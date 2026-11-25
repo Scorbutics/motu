@@ -55,6 +55,7 @@ import {
   openIslandWindow,
   closeIslandWindow,
   regionIdOfStore,
+  resolveHostBridge,
   type IslandSpec
 } from '@motujs/core';
 import type { ElementSpec, ReactElementSpec } from './bootstrap';
@@ -66,7 +67,8 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 interface ArchipelagoValue {
   config: AnyArchipelagoConfig;
   store: Store;
-  host: HostBridge | undefined;
+  /** Always a bridge — `resolveHostBridge` fills the warning no-op when the provider got none. */
+  host: HostBridge;
   byTag: Map<string, ReactElementSpec>;
   /**
    * Tags registered by `define` rather than as a React component — an AngularJS island, or anything
@@ -216,7 +218,7 @@ export function ArchipelagoProvider({ config, elements, host, seed, channels, re
     const ctx: ArchipelagoValue = {
       config,
       store,
-      host,
+      host: resolveHostBridge(host),
       byTag: new Map(
         elements.filter((e): e is ReactElementSpec => 'component' in e).map((e) => [e.tag, e]),
       ),
@@ -461,7 +463,7 @@ export function Island({ slot, fit, props: extra, className, children }: IslandP
         // Tag the island as the writer, so the lens attributes store writes the same way it does for
         // an event dispatched by the custom element. `applyOutput` is shared with the element path:
         // declared `writes` first, then any `on` handler, so an island behaves the same either way.
-        runWithWriteSource(slot, () => applyOutput(spec, eventName, detail, { store: ctx.store, host: ctx.host! }));
+        runWithWriteSource(slot, () => applyOutput(spec, eventName, detail, { store: ctx.store, host: ctx.host }));
       };
     }
     return out;
@@ -664,7 +666,7 @@ function CustomElementIsland({
     const listeners = Object.keys((spec.on ?? {}) as Record<string, unknown>).map((eventName) => {
       const fn = (e: Event) => {
         const detail = (e as CustomEvent).detail;
-        runWithWriteSource(slot, () => applyOutput(spec, eventName, detail, { store: ctx.store, host: ctx.host! }));
+        runWithWriteSource(slot, () => applyOutput(spec, eventName, detail, { store: ctx.store, host: ctx.host }));
       };
       el.addEventListener(eventName, fn);
       return [eventName, fn] as const;

@@ -29,6 +29,19 @@ const warnHost: HostBridge = {
   action: (name) => console.warn(`motu: no host bridge configured; action intent -> ${name}`),
 };
 
+/**
+ * The bridge an island's handlers receive: the host's own, or the warning no-op when none was given.
+ *
+ * ONE resolution for every mount path. The custom-element path always fell back to `warnHost`, but the
+ * React path kept the raw option and handed `ctx.host!` to `applyOutput` — so a region created without
+ * `useHost` gave its `on:` handlers `host === undefined`, and the first `host.action(...)` threw on the
+ * click ("can't access property 'action', host is undefined") instead of warning. Optional at the
+ * composition root means optional: a region whose islands never navigate must not need a bridge.
+ */
+export function resolveHostBridge(host: HostBridge | undefined): HostBridge {
+  return host ?? warnHost;
+}
+
 export interface IslandContext {
   store: Store;
   host: HostBridge;
@@ -1769,7 +1782,7 @@ export function defineArchipelago(config: ArchipelagoConfig, opts: ArchipelagoOp
     }
   }
   declareReaders(store, readers);
-  const host = DEBUG ? instrumentHost(opts.host ?? warnHost) : opts.host ?? warnHost;
+  const host = DEBUG ? instrumentHost(resolveHostBridge(opts.host)) : resolveHostBridge(opts.host);
   for (const island of config.islands) {
     slots.set(island.slot, { spec: island, store, host });
   }

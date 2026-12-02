@@ -393,7 +393,7 @@ ${PRIMARY_DETECT_JS}
       f.setAttribute('loading', 'lazy');
       // The member's own address when it has one, otherwise this view's relative frame.
       var chosenBtn = document.querySelector('button.member[data-i="' + i + '"]');
-      f.src = (chosenBtn && chosenBtn.dataset.href) ? chosenBtn.dataset.href : 'f/' + i;
+      f.src = (chosenBtn && chosenBtn.dataset.href) ? chosenBtn.dataset.href + arrivedWith(i, chosenBtn.dataset.href) : 'f/' + i;
       stage.appendChild(f);
       frames[i] = f;
     }
@@ -447,13 +447,93 @@ ${PRIMARY_DETECT_JS}
     // an escape before it is ever code — the regex form emitted as a line comment and took the rest
     // of the function with it. Backticks are the same trap (one ended the literal here an edit
     // earlier). Prefer forms that need neither.
-    var pageHref = null;
-    if (chosen && FOLLOWS_MEMBER && chosen.dataset.href) {
-      pageHref = chosen.dataset.href.split('/__motu_frame')[0];
-    }
+    //
+    // WITH THE FRAME'S QUERY. The bare path dropped the state the lagoon is in, so the bar named the
+    // lagoon and never the screen, region or flow on view inside it (see followTheFrame).
+    var pageHref = pageAddress(i);
     if (history.replaceState) history.replaceState(null, '', pageHref || '#' + i);
     wearTheLagoonsColour(i);
     driveTheLagoon(i);
+    followTheFrame(i);
+  }
+  // --- the address is the frame's ------------------------------------------------------------------
+  //
+  // The lagoon writes what it shows into ITS OWN address (?screen=, ?region=, ?flow=, ?state=, ?world=)
+  // with replaceState, which moves the frame's URL and nothing out here. So the bar kept naming the
+  // page you arrived on while you clicked through screens, and a link copied from it reopened that.
+  //
+  // IN: the query this page was opened with goes to the frame it names, once. The frame's src was the
+  // bare frame address, so a link carrying a state opened the lagoon's default instead -- a lagoon
+  // address that names something must not render something else. A share token is the page's, not
+  // the frame's: the route answers it, and forwarding it would unlock twice. A server that already
+  // built the query into the href (the node host does, for the lagoon opened) is left alone -- the
+  // app's rail (host-app railMembers) does not, and that is the shell motu.bulgarelli.dev serves.
+  var forwarded = false;
+  function arrivedWith(i, href) {
+    if (forwarded || i !== FOCUS || !FOLLOWS_MEMBER) return '';
+    forwarded = true;
+    if (href.indexOf('?') >= 0) return '';
+    var q = new URLSearchParams(location.search);
+    q.delete('k');
+    var s = q.toString();
+    return s ? '?' + s : '';
+  }
+  // The frame's query: from its live document once it has one, from its src until then (a frame not
+  // yet loaded is about:blank, and reading that would wipe the state from the bar before it boots).
+  function frameSearch(f) {
+    var href = '';
+    try { href = String(f.contentWindow.location.href); } catch (e) { /* not ours */ }
+    if (href.indexOf('/__motu_frame') < 0) href = f.src || '';
+    try { return new URL(href, location.href).search; } catch (e) { return ''; }
+  }
+  /** This page's address for member i, with the frame's state on it; null where the rail is a group. */
+  function pageAddress(i) {
+    var btn = document.querySelector('button.member[data-i="' + i + '"]');
+    if (!btn || !FOLLOWS_MEMBER || !btn.dataset.href) return null;
+    return btn.dataset.href.split('/__motu_frame')[0] + (frames[i] ? frameSearch(frames[i]) : '');
+  }
+  // OUT: every change the lagoon reports, mirrored into the bar. Deferred a tick because the lagoon
+  // tells its watchers and rewrites its address in either order (a flow tells first). replaceState,
+  // as the lagoon itself does: a step through screens is not a page of history to go back through.
+  var unfollow = null;
+  function mirror(i) {
+    if (current !== i || !history.replaceState) return;
+    var next = pageAddress(i);
+    if (next && next !== location.pathname + location.search) history.replaceState(null, '', next);
+  }
+  function followTheFrame(i) {
+    if (unfollow) { unfollow(); unfollow = null; }
+    var f = frames[i];
+    if (!f) return;
+    // ONE SUBSCRIPTION PER DOCUMENT. A live lagoon reloads (and "As seeded" reloads on purpose), and
+    // the new document has a new control surface; the generation stops an older attach from
+    // subscribing a second time once the next one has started.
+    var gen = 0;
+    var off = null;
+    var poll = null;
+    var detach = function () {
+      if (poll) { clearInterval(poll); poll = null; }
+      if (off) { try { off(); } catch (e) { /* that document is gone */ } off = null; }
+    };
+    var attach = function () {
+      detach();
+      var mine = ++gen;
+      var tries = 0;
+      mirror(i);
+      poll = setInterval(function () {
+        if (mine !== gen || tries++ > 160) { clearInterval(poll); poll = null; return; }
+        var ctl = null;
+        try { ctl = f.contentWindow && f.contentWindow.__motuLagoonControl; } catch (e) { clearInterval(poll); poll = null; return; }
+        if (!ctl || typeof ctl.subscribe !== 'function') return;
+        clearInterval(poll);
+        poll = null;
+        off = ctl.subscribe(function () { setTimeout(function () { mirror(i); }, 0); });
+        mirror(i);
+      }, 250);
+    };
+    f.addEventListener('load', attach);
+    attach();
+    unfollow = function () { gen++; detach(); f.removeEventListener('load', attach); };
   }
   // --- the dock, drawn out here rather than inside the artifact -----------------------------------
   //

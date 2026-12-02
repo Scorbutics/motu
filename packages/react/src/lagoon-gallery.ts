@@ -634,7 +634,15 @@ markSandbox();
     else url.searchParams.set('world', w);
     history.replaceState(null, '', url);
     rebuildRegionsForWorld();
-    if (current.startsWith(SCREEN) && lastScreenPath) openScreen(lastScreenPath);
+    // A HARD REMOUNT of the screen. `rebuildRegionsForWorld` has just disposed every region's store,
+    // and reopening the same layout reconciles IN PLACE (a screen's soft navigation) — so the islands
+    // stayed bound to the stores just thrown away, nothing was registered as mounted, and the next
+    // flow played on the screen refused with "no island mounted under slot". Taking the screen down
+    // first is what makes its regions start again from the new world.
+    if (current.startsWith(SCREEN) && lastScreenPath) {
+      unmountScreen(root!);
+      openScreen(lastScreenPath);
+    }
     else if (current) mount(current);
     controlChanged();
   });
@@ -651,6 +659,10 @@ markSandbox();
       // A region on a screen that REFERENCES another region resolves it the way its station does.
       regionRefs: regionRefOptions(),
       onNavigated: (sc, to) => {
+        // THE SCREEN ON VIEW IS THE ONE NAVIGATED TO. A world change reopens `lastScreenPath`; left at
+        // the path the lagoon OPENED on, a flow with its own world, played on a screen reached by
+        // clicking through the app, threw the view back to the first screen and refused as "not mounted".
+        lastScreenPath = to;
         current = SCREEN + sc.id;
         writeScreenAddress(sc, to);
         controlChanged();

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A static server with HTTP Range support (CheerpJ fetches /app/ jars in ranges) that follows symlinks
 // and logs how many bytes it actually sent — the spike's "download size".
-//   node serve.mjs [dir=../build/web] [port=8790]
+//   node serve.mjs [dir=../build/web] [port=8790]      HOST=0.0.0.0 to serve the LAN (default: this machine only)
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, dirname } from 'node:path';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '../build/web'));
 const PORT = Number(process.argv[3] ?? 8790);
+const HOST = process.env.HOST ?? '127.0.0.1';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.jar': 'application/java-archive' };
 let sent = 0;
 const perFile = new Map();
@@ -53,4 +54,4 @@ createServer((req, res) => {
   log.push(`${Date.now() - t0}ms ${url} ${start}-${end}`);
   perFile.set(url, (perFile.get(url) ?? 0) + end - start + 1);
   createReadStream(file, { start, end }).pipe(res);
-}).listen(PORT, '127.0.0.1', () => console.log(`serving ${ROOT} on http://127.0.0.1:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`serving ${ROOT} on http://${HOST}:${PORT}`));

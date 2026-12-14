@@ -1,6 +1,6 @@
 # Android lagoon — a live WebGL surface (scope)
 
-Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline (2026-12-14; see "Step 4 — first cut"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
+Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
 
@@ -169,6 +169,53 @@ path, that is what a GPU raster would actually fix.
 Next on this path: raster only the damage is NOT worth it (raster is ~1.7 ms); the
 record (~7 ms) and the looper/Compose frame (~5 ms) are where the time is. The GPU steps (1–3) would
 take ~1.7 ms of raster away — not worth their weeks while the frame is this shape.
+
+## Step 1 — result: Skia's GL backend on WebGL2, the ripple 50–120× faster
+
+**What was built.**
+- `build.py --gl` compiles libskia with Ganesh and GL (`SK_GANESH`, `SK_GL`) into
+  `build/wasm-native-gl`:
+  - the android target's GPU and SkSL→GLSL sources, minus AHardwareBuffer, EGL and Vulkan;
+  - CanvasKit's WebGL interface (`GrGLMakeNativeInterface_webgl.cpp`).
+
+  That is 819 compile steps, which compiled with no patches. The CPU build is untouched.
+- `web/native/gl/build-bench.sh` links a bench against it. Skia's dependencies come from the CPU
+  build's archives. The bench wasm, with Skia included, is 4.3 MB.
+
+**What the bench draws.** Android's own ripple shader: `RippleShader.SHADER`, read at build time from
+the android-all jar the renderer runs. It draws it over CounterControls' "Add" button (172×80 px) and
+over half the screen (720×640 px), with the progress moving. Each frame is drawn twice: through a
+WebGL2 `SkSurface`, and through a CPU raster `SkSurface` (today's path). GPU frames are timed to
+completion (a 1-pixel readback).
+
+Median ms per frame, headless Chromium:
+
+| | Intel UHD 630 (ANGLE → GL) | SwiftShader (software GL) | Skia CPU raster in wasm (today) |
+|---|---|---|---|
+| Button | **0.5** | 1.1 | 57–59 |
+| Half the screen | **2.5** | 12.5 | ~1,950 |
+
+- **Context and first frame.** The context takes ~5 ms. The first GPU frame compiles the shader:
+  93 ms cold, ~1.5 ms once the browser's shader cache has it.
+- **Same frame, both paths** (progress 0.35, 7,361 pixels painted):
+  - SwiftShader: identical to the CPU frame.
+  - Intel GPU: 15 of 13,760 pixels differ, by at most 3 levels.
+
+  So evidence frames stay on the CPU raster (step 3), as planned.
+- **Software GL alone is enough to win.** Without a GPU (SwiftShader), the GL path is still ~50×
+  faster than Skia's CPU raster in wasm. Skia's CPU pipeline interprets the SkSL; WebGL compiles it.
+
+**What it settles.** The ripple's ~100 ms frames in the browser renderer are the CPU raster
+interpreting a runtime shader. On WebGL the same shader costs 0.5–1 ms. That puts the ripple frame back
+inside the ~10 ms frame the CPU pipeline already achieves for everything else. So step 2 (hwui's GL
+pipeline) is worth its days for animation, though not for plain frames: their raster was 1.7 ms.
+
+**Next: step 2.**
+- Compile `SkiaOpenGLPipeline` and `EglManager` into the host hwui, over Emscripten's EGL on the
+  page's canvas.
+- hwui must then be built against the GL Skia, the same `SkUserConfig` on both sides.
+- The live surface's `HardwareRenderer` draws to that canvas instead of an `ImageReader`. The
+  per-frame readback and the page's pixel copy go away with it.
 
 ## How we know it worked
 

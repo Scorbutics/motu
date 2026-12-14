@@ -64,6 +64,15 @@ EXTRA_INCLUDES = {"libandroid_runtime": ["system/core/libgrallocusage/include", 
 # Branches beyond TARGETS a module needs: Skia keeps its host config (and RAW codec) under host_linux.
 EXTRA_TARGETS = {"libskia": ["host_linux"]}
 
+# --gl: Skia with its Ganesh GL backend on WebGL2, for the live surface (android-lagoon-webgl-surface.md).
+# The android target's GPU and SkSL->GLSL sources, minus what is tied to Android's buffers, EGL or
+# Vulkan; the interface is CanvasKit's (Emscripten's WebGL). Built into its own out dir: the CPU build,
+# which evidence frames come from, is untouched.
+GL = "--gl" in sys.argv
+GL_DROP = re.compile(r"AHardwareBuffer|/android/|/egl/|/vk/|Vulkan|SkSL(HLSL|Metal|SPIRV|WGSL)|SPIRVtoHLSL")
+GL_SRCS = ["src/gpu/ganesh/gl/webgl/GrGLMakeNativeInterface_webgl.cpp"]
+GL_FLAGS = ["-DSK_GANESH", "-DSK_GL", "-DSK_DISABLE_LEGACY_SHADERCONTEXT"]
+
 # Soong's global include dirs, added to every module (build/soong/cc/config/global.go).
 GLOBAL_INCLUDES = ["system/core/include", "system/logging/liblog/include", "frameworks/native/include",
                    "frameworks/native/opengl/include", "libnativehelper/include_jni",
@@ -120,6 +129,12 @@ class Build:
             p["srcs"] = [s for s in p.get("srcs", []) if s not in RUNTIME_DROP]
         for k in DEP_KEYS + ("generated_headers",):
             p[k] = [SUBSTITUTE.get(d, d) for d in p.get(k, []) if d not in PRUNE]
+        if GL and name == "libskia":
+            android = self.mod(name).props.get("target", {}).get("android", {}).get("srcs", [])
+            have = set(p.get("srcs", []))
+            gpu = [x for x in android if ("/gpu/" in x or "/sksl/codegen/" in x) and not GL_DROP.search(x) and x not in have]
+            p["srcs"] = p.get("srcs", []) + gpu + GL_SRCS
+            p["cflags"] = p.get("cflags", []) + GL_FLAGS
         return p
 
     def path(self, name, rel):
@@ -310,7 +325,7 @@ def shell(f):
 
 
 if __name__ == "__main__":
-    only = None
+    only = {"libskia"} if GL else None
     if "--only" in sys.argv:
         only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
     # backport/: files written INTO the checkout (headers included by quote from their own directory

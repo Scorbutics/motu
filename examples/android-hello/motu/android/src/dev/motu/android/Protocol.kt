@@ -7,7 +7,7 @@ import org.json.JSONObject
  * Native Renderer Protocol, v0 (POC). JSON text frames over one WebSocket.
  *
  *   lagoon → renderer   hello {v}                       → ready
- *                       mount {seq, slot, target, seed} → settled | error
+ *                       mount {seq, slot, target, seed, screen?} → settled | error
  *                       keys  {seq, slot, values}       → settled | error
  *                       input {seq, slot, action:"tap", node? | text?} → event* then settled | error
  *                       unmount {seq, slot}             → settled
@@ -19,6 +19,15 @@ import org.json.JSONObject
  * mount / keys / input may carry `frame: "png" | "raw"`. `raw` exists only on the page transport: the
  * pixels go to the page through `PageBridge.frame` just before a settled {…, frame:"raw", width,
  * height} that carries no png.
+ *
+ * A SCREEN: mount may carry `screen: {root, param}` — the region's declared root (the app's own
+ * composable, e.g. `dev.example.hello.CounterScreenKt.CounterScreen`) and the parameter of it this
+ * island fills. The renderer then composes the root once, at the window's size, with every placed
+ * island in its place; each settled for a placed slot carries the WHOLE screen as its frame, plus
+ * `screen` (the root) and `at: [left, top, width, height]`, where the slot sits in it (device px).
+ * Its semantics stay relative to the slot. `places: {slot: [l, t, w, h]}` gives every placed slot's
+ * position, since one slot changing size moves the others. A renderer shows one screen or one frame
+ * per slot, not both.
  *
  * The one rule: every mount / keys / input / unmount is answered by exactly ONE settled or ONE error.
  * Error codes keep motu's exit semantics: 1 = contradicted, fix something; 2 = could not run, retry.

@@ -23,6 +23,7 @@ import {
   slotNameOf,
   regionRefOf,
   exclusiveViolations,
+  isElementRoot,
   type RegionOf,
   type SlotsOf,
   type ProducedKeys,
@@ -188,6 +189,12 @@ export function createRegion<C extends AnyArchipelagoConfig>(
       throw new Error(
         `motu: region "${config.id}" has no \`root\` — declare the application's own component as ` +
           `\`root\` in the archipelago, or compose the page yourself with <${config.id}.Island>.`,
+      );
+    }
+    if (isElementRoot(declared.root)) {
+      throw new Error(
+        `motu: region "${config.id}" declares an element root (<${declared.root.motuElementRoot}>): its ` +
+          `arrangement is rendered outside the browser (a native screen), so no page renders <${config.id}.Root>.`,
       );
     }
     // A CAST GOT PAST THE TYPE. `RootPropsOf` makes two non-null members of an exclusive group a compile

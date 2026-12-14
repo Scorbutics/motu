@@ -462,6 +462,67 @@ They also drop three guarantees, harmless for a renderer that is one long test:
 Decorated handles (`@Filter`s, interceptors) are recognised and keep `invokedynamic`. Each stub sits
 in the package and loader of what it calls, so nothing relies on CheerpJ skipping access checks.
 
+### The boot: 52.7 s → 39.8 s
+
+Measured with `?boot&watchdog=2`, a Chrome CPU profile and the network log (2026-12-14). The boot is
+CPU-bound in CheerpJ: after the first 8 s the main thread is almost never idle. Its JIT is cheap
+(24,000 compiles, 1.25 s of `eval`). What costs is running a lot of Java for the first time.
+
+| Milestone (READY) | before | − BouncyCastle | − runtime class fix |
+|---|---|---|---|
+| JUnit started | 5.7 s | 6.6 s | 7.2 s |
+| `JNI_OnLoad` done | 24.4 s | 15.5 s | 15.1 s |
+| test instance created | 37.6 s | 30.2 s | 26.8 s |
+| test body entered | 48.3 s | 42.0 s | 36.9 s |
+| **renderer ready** | **52.7 s** | **44.9 s** | **39.8 s** |
+
+- **BouncyCastle, 14 s.** Robolectric's `AndroidTestEnvironment.<clinit>` builds a
+  `BouncyCastleProvider` and installs it in case a test uses crypto. Built cold on CheerpJ, it takes
+  14 s; a second one takes 0.2 s. The browser patches replace it with an empty provider named "BC"
+  (`web/patches/org/bouncycastle/…`).
+- **MotuClassFix at load time, ~6 s.** Staging now runs it once over the android-all jar on the
+  desktop JDK (`web/tools/MotuPrefix.java`, 40 s, cached in `build/android-all-prefixed/`). The
+  sandbox loader skips classes read from a jar marked `META-INF/MOTU-PREFIXED`. `MOTU_NO_PREFIX=1`
+  stages the original jar. The jar grows from 207 to 225 MB.
+
+What is left of the ~40 s: about 3,800 sandbox classes read from jars (5.3 s), defined (3.0 s) and
+fixed (1.6 s, the androidx/Compose classes that do not come from android-all). The rest is
+first-time execution of Robolectric's setup, the Activity launch and Compose.
+
+### The screen: the app's own arrangement, one frame
+
+Until now each island was its own composition and its own canvas: the region declared no arrangement,
+so the lagoon showed one frame per slot. `MainActivity`'s arrangement is now its own composable,
+`CounterScreen(controls, summary)`, and the region declares it:
+
+```ts
+root: nativeRoot({ platform: 'android', target: 'dev.example.hello.CounterScreenKt.CounterScreen' }),
+slots: { controls: 'controls', summary: 'summary' },
+```
+
+- **Core:** a root may be an element root (`elementRoot`). The lagoon renders its custom element with
+  each island in a child marked `data-motu-root-slot="<prop>"`. `slots`, `when`/`unless` and
+  `exclusive` apply unchanged. `<X.Root>` on a page refuses one, since a native app has no web page.
+- **Protocol:** `mount` takes `screen: {root, param}`. The renderer composes the root once at the
+  window's size (360×640 dp, 720×1280 px), with each island in its place. Every reply for a placed
+  slot carries the whole screen as its frame, plus `at` and `places`: where each placed slot sits,
+  since one slot growing moves the others. A renderer shows one screen or one frame per slot, never
+  both.
+- **`@motujs/native`:** `<motu-native-screen>` draws the device (a plain bezel: lagoon chrome) and the
+  frame. Each island keeps its readable layer of text and buttons at its place, so `expectRender` and
+  `click: 'Add'` work unchanged.
+- **The spike page** shows the same phone; `?slots` gives the per-slot view, which the gate compares.
+
+What shows outside the islands is the app's: `Surface` wraps the column in its own colour and the
+window background fills the rest, as on a device.
+
+**Open: the frame after a tap shows a ripple that never finishes.** The renderer's clock moves only when
+it moves it, and the frame after a tap keeps a lighter, speckled button. A fresh screen at count 1 has a
+solid one; the frames differ only over the button. None of these brought it to rest: advancing Compose's
+clock 1 s, idling Robolectric's main looper 1 s, or drawing frames in between. The likely cause is the
+ripple's hwui render-thread animation, which none of those clocks drive. Not fixed; the attempts were
+reverted, since they tripled the cost of a tap.
+
 ## How it runs
 
 ```

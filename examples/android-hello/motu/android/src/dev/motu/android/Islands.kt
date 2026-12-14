@@ -9,6 +9,7 @@ import kotlin.metadata.KmType
 import kotlin.metadata.declaresDefaultValue
 import kotlin.metadata.isNullable
 import kotlin.metadata.jvm.KotlinClassMetadata
+import kotlin.metadata.jvm.annotations
 import org.json.JSONObject
 
 /**
@@ -24,7 +25,29 @@ class IslandBinding(val target: String, private val method: ComposableMethod, va
         val classifier: String = (type.classifier as? KmClassifier.Class)?.name ?: type.classifier.toString()
         /** `kotlin/Function1` → 1; null for a value parameter. */
         val lambdaArity: Int? = Regex("^kotlin/Function(\\d+)$").find(classifier)?.groupValues?.get(1)?.toInt()
+        /** `@Composable () -> Unit`: content a caller passes in — in a screen's root, a place an island fills. */
+        val composable: Boolean = lambdaArity != null &&
+            type.annotations.any { it.className == "androidx/compose/runtime/Composable" }
     }
+
+    /** A root's places: its composable-lambda parameters, by name. */
+    val places: List<String> get() = params.filter { it.composable }.map { it.name }
+
+    /**
+     * The arguments of a screen's ROOT: each place gets the content [place] returns for it (nothing when
+     * no island fills it yet); every other parameter its own default. A root decides nothing, so a plain
+     * lambda it declares (a back callback, say) is called into a no-op rather than reported.
+     */
+    fun rootArguments(place: (String) -> (@Composable () -> Unit)): Array<Any?> =
+        params.map { p ->
+            when {
+                p.composable -> place(p.name)
+                p.lambdaArity != null -> lambda(p.lambdaArity) { }
+                p.hasDefault -> null
+                p.type.isNullable -> null
+                else -> throw Contradicted("$target: a screen root's parameter '${p.name}' (${p.classifier}) has no default, and a root takes only its places")
+            }
+        }.toTypedArray()
 
     val outputs: List<String> get() = params.filter { it.lambdaArity != null }.map { it.name }
 

@@ -294,6 +294,10 @@ export interface ArchipelagoConfig<TRegion = Record<string, unknown>, TTag exten
    * With a root declared, neither side composes. The page renders `<X.Root prop={…} />` using the
    * APPLICATION's own prop names and never writes a slot; the lagoon renders the same component with
    * islands in the same props and writes no JSX at all.
+   *
+   * A root the browser does not render — a native app's own screen composable — is an ELEMENT ROOT
+   * (`elementRoot`, e.g. `nativeRoot` from @motujs/native): the lagoon renders its custom element with
+   * each island inside a child marked with the prop it fills, and the element composes them.
    */
   root?: unknown;
   /**
@@ -675,6 +679,31 @@ export interface RegionBrand<TRegion> {
 
 /** The region type carried by a branded config, or an open record when there is none. */
 export type RegionOf<C> = C extends RegionBrand<infer R> ? (unknown extends R ? Record<string, unknown> : R) : Record<string, unknown>;
+
+/**
+ * A ROOT RENDERED BY A CUSTOM ELEMENT instead of a component the page imports: the application's
+ * arrangement lives where the browser cannot run it (an Android screen composable), so what the
+ * lagoon mounts is an element that composes it there. The lagoon renders `<tag {...attributes}>` with
+ * one child per filled prop — `<div data-motu-root-slot="<prop>">` holding the island — exactly the
+ * props `<X.Root>` would have passed a component, so `slots`, `when`/`unless` and `exclusive` apply
+ * unchanged.
+ */
+export interface ElementRoot {
+  readonly motuElementRoot: string;
+  readonly attributes?: Readonly<Record<string, string>>;
+}
+
+/** Declare an element root: the custom element's tag and the attributes it is rendered with. */
+export function elementRoot(tag: string, attributes: Record<string, string> = {}): ElementRoot {
+  return { motuElementRoot: tag, attributes };
+}
+
+export function isElementRoot(root: unknown): root is ElementRoot {
+  return !!root && typeof root === 'object' && typeof (root as { motuElementRoot?: unknown }).motuElementRoot === 'string';
+}
+
+/** The attribute marking the child of an element root that holds the island filling one prop. */
+export const ROOT_SLOT_ATTRIBUTE = 'data-motu-root-slot';
 
 /** A root slot's name, whichever form it was declared in. */
 export function slotNameOf(entry: string | { slot: string }): string {

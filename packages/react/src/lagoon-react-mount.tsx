@@ -8,7 +8,7 @@
 //
 // So the React host's lagoon renders through the same `<ArchipelagoProvider>` / `<Island>` its pages
 // do. One React root for the whole lagoon — the same as a page has — not one per island.
-import { Component, createElement, Fragment, StrictMode, useEffect, useState, type ReactNode } from 'react';
+import { Component, createElement, Fragment, isValidElement, StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { lagoonHarness } from './lagoon-harness';
 import { registerLagoonRegion, subscribeRegionRemount } from './lagoon-player';
@@ -41,7 +41,7 @@ import { ArchipelagoProvider, Island, setNullIsland, useRegion } from './react-i
 import { renderArchipelagoLayout } from './archipelago-layout';
 import { RegionRefSlot, type ResolvedRegionRef } from './region-ref-slot';
 import { dockClaimsOf, fillDocks, placeDocked, useDockPlacements } from './docks';
-import { dockAddress, type DockClaim } from '@motujs/core';
+import { dockAddress, isElementRoot, ROOT_SLOT_ATTRIBUTE, type DockClaim, type ElementRoot } from '@motujs/core';
 import type { ElementSpec } from './bootstrap';
 
 /** One React root per container, so a re-mount replaces rather than stacks. */
@@ -366,8 +366,22 @@ function renderRegionRoot(
   const props = keepOneAlternative(declared, composed);
   const claims = dockClaimsOf(config);
   const portals = placeDocked(props, claims, placements, config.id);
-  const rootEl = createElement(declared.root as never, props as never);
+  const rootEl = isElementRoot(declared.root)
+    ? elementRootNode(declared.root, props)
+    : createElement(declared.root as never, props as never);
   return claims.length ? createElement(Fragment, null, rootEl, ...portals) : rootEl;
+}
+
+/**
+ * An ELEMENT ROOT (core's `elementRoot`): the arrangement is composed by a custom element, out of the
+ * browser's reach (a native screen). It gets each filled prop as a marked child holding the island,
+ * and nothing else: a plain prop has no way into an arrangement React does not render.
+ */
+function elementRootNode(root: ElementRoot, props: Record<string, unknown>): ReactNode {
+  const children = Object.entries(props)
+    .filter(([, node]) => node !== null && node !== undefined && isValidElement(node))
+    .map(([prop, node]) => createElement('div', { key: prop, [ROOT_SLOT_ATTRIBUTE]: prop }, node as ReactNode));
+  return createElement(root.motuElementRoot, { ...(root.attributes ?? {}) }, ...children);
 }
 
 /**

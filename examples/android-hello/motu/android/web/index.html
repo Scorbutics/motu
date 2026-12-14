@@ -12,6 +12,16 @@
     .slot h3 { margin: 0 0 8px; font: 600 11px/1 ui-monospace, monospace; color: #7b8794; text-transform: uppercase; }
     .node { display: block; margin: 4px 0; }
     button.node { font: inherit; padding: 6px 18px; border-radius: 999px; border: 0; background: #6750a4; color: #fff; cursor: pointer; }
+    /* The phone: the lagoon's chrome around the one frame the renderer draws for CounterScreen. */
+    .device { display: inline-block; padding: 14px; border-radius: 36px; background: #1f2328; margin: 16px 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
+    .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000; width: 360px; height: 640px; }
+    .screen canvas, .screen img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .place { position: absolute; }
+    .place .tnode { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent;
+      color: transparent; font: 1px/1 sans-serif; overflow: hidden; white-space: nowrap; }
+    .place button.tnode { cursor: pointer; border-radius: 999px; }
+    .place button.tnode:focus-visible { outline: 2px solid #5a67f2; }
     pre { background: #f5f7fa; padding: 12px; border-radius: 6px; max-height: 320px; overflow: auto; font-size: 12px; }
   </style>
 </head>
@@ -20,7 +30,14 @@
   <p>Robolectric + the app's own Compose code on a JVM compiled to WebAssembly (CheerpJ). No server
     behind this page: only static files. Without <code>?native</code>: legacy graphics, semantics and no pixels. With it: Robolectric's
     native graphics, AOSP's libandroid_runtime compiled to WebAssembly, and the frames it draws.</p>
-  <div class="slots">
+  <!-- The screen (default): CounterScreen, the app's own arrangement, composed once with both islands in it.
+       ?slots: one frame per island instead (what the gate and the timings compare against the desktop). -->
+  <div class="device" id="device"><div class="screen" id="screen" role="img" aria-label="CounterScreen">
+    <canvas id="frame" width="720" height="1280"></canvas>
+    <div class="place" data-place="controls"></div>
+    <div class="place" data-place="summary"></div>
+  </div></div>
+  <div class="slots" id="slots" hidden>
     <div class="slot" data-slot="controls"><h3>controls · CounterControls</h3><div class="body">…</div></div>
     <div class="slot" data-slot="summary"><h3>summary · CountSummary</h3><div class="body">…</div></div>
   </div>
@@ -117,7 +134,12 @@
         // Without ?native, every Robolectric mode that would load its native runtime stays LEGACY.
         `robolectric.graphicsMode=${NATIVE ? 'NATIVE' : 'LEGACY'}`,
         `motu.wasm=${NATIVE}`,
-        ...(new URLSearchParams(location.search).has('watchdog') ? ['motu.watchdog=15'] : []),
+        // ?watchdog[=seconds]: every thread's stack and Robolectric's own phase timings on that period.
+        ...(new URLSearchParams(location.search).has('watchdog')
+          ? [`motu.watchdog=${new URLSearchParams(location.search).get('watchdog') || 15}`] : []),
+        // ?boot: the renderer's own trace points (test body, setContent, first settle) with timestamps.
+        ...(new URLSearchParams(location.search).has('boot') ? ['motu.trace=true'] : []),
+        ...(new URLSearchParams(location.search).has('timebc') ? ['motu.timeBc=true'] : []),
         ...(PROFILE ? ['motu.phases=true'] : []),
         // ?nodirect: every framework call through Robolectric's invokedynamic, as before MotuDirect.
         ...(new URLSearchParams(location.search).has('nodirect') ? ['motu.direct=false'] : []),
@@ -178,8 +200,44 @@
       controls: 'dev.example.hello.CounterControlsKt.CounterControls',
       summary: 'dev.example.hello.CountSummaryKt.CountSummary',
     };
+    const ROOT = 'dev.example.hello.CounterScreenKt.CounterScreen';
+    const SCREEN = !new URLSearchParams(location.search).has('slots');
+    document.getElementById(SCREEN ? 'slots' : 'device').hidden = true;
+    document.getElementById(SCREEN ? 'device' : 'slots').hidden = false;
     const state = { count: 0 };
+    // The screen: the reply's frame is the whole of CounterScreen; `at` is where this slot sits in it.
+    // The picture is what a person sees; the transparent nodes over it are what a tap and a reader find.
+    const paintScreen = async (slot, r) => {
+      const place = document.querySelector(`[data-place="${slot}"]`);
+      if (r.type !== 'settled') { place.textContent = `error: ${r.message}`; return; }
+      const d = r.density ?? 1;
+      const screen = document.getElementById('screen');
+      screen.style.width = `${r.width / d}px`;
+      screen.style.height = `${r.height / d}px`;
+      const canvas = document.getElementById('frame');
+      canvas.width = r.width;
+      canvas.height = r.height;
+      if (r.rgba) canvas.getContext('2d').putImageData(new ImageData(r.rgba, r.width, r.height), 0, 0);
+      else if (r.png) canvas.getContext('2d').drawImage(await createImageBitmap(await (await fetch(`data:image/png;base64,${r.png}`)).blob()), 0, 0);
+      canvas.dataset.sha = r.pixelsSha256 ?? r.pngSha256 ?? '';
+      // Every place, not just this one: a slot that grew or appeared moved the others.
+      for (const [name, at] of Object.entries(r.places ?? { [slot]: r.at })) {
+        const el = document.querySelector(`[data-place="${name}"]`);
+        const [l, t, w, h] = at.map((v) => v / d);
+        if (el) Object.assign(el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
+      }
+      place.replaceChildren(...r.semantics.nodes.map((n) => {
+        const el = document.createElement(n.clickable ? 'button' : 'span');
+        el.className = 'tnode';
+        el.textContent = n.text;
+        const [nl, nt, nw, nh] = n.bounds.map((v) => v / d);
+        Object.assign(el.style, { left: `${nl}px`, top: `${nt}px`, width: `${nw}px`, height: `${nh}px` });
+        if (n.clickable) el.onclick = () => tap(slot, n.id);
+        return el;
+      }));
+    };
     const paint = (slot, r) => {
+      if (SCREEN) return paintScreen(slot, r);
       const body = document.querySelector(`[data-slot="${slot}"] .body`);
       body.replaceChildren();
       if (r.type !== 'settled') { body.textContent = `error: ${r.message}`; return; }
@@ -209,7 +267,8 @@
       }
     };
     const mount = async (slot) => {
-      const r = await window.nrp.request({ type: 'mount', slot, target: TARGETS[slot], seed: { count: state.count } });
+      const r = await window.nrp.request({ type: 'mount', slot, target: TARGETS[slot], seed: { count: state.count },
+        ...(SCREEN ? { screen: { root: ROOT, param: slot } } : {}) });
       paint(slot, r);
       return r;
     };
@@ -221,7 +280,9 @@
       log(`tap → ${r.events.map((e) => `${e.name}(${e.detail})`).join(', ') || 'no event'} in ${r.ms} ms`);
       if (inc) {
         state.count = inc.detail[0];
-        const [a, b] = await Promise.all([mount('controls'), mount('summary')]);
+        // In order: each reply carries the whole screen, so the last one painted is the latest frame.
+        const a = await mount('controls');
+        const b = await mount('summary');
         log(`re-rendered both islands: ${a.ms} ms / ${b.ms} ms`);
       }
       return r;

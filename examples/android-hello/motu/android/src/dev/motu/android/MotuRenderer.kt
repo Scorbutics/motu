@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +29,7 @@ import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assume
 import org.junit.Rule
@@ -67,7 +70,8 @@ class MotuRenderer {
     @get:Rule
     val rule = createComposeRule()
 
-    private class Slot(val target: String, val binding: IslandBinding, var seed: JSONObject, val generation: Int)
+    /** [place]: the parameter of the screen's root this island fills, or null in the one-frame-per-slot view. */
+    private class Slot(val target: String, val binding: IslandBinding, var seed: JSONObject, val generation: Int, val place: String? = null)
 
     private class Request(val conn: Client, val msg: JSONObject)
 
@@ -76,6 +80,13 @@ class MotuRenderer {
     /** slot name → what it renders; replaced immutably so Compose sees every change. */
     private var slots by mutableStateOf(sortedMapOf<String, Pair<Slot, Array<Any?>>>())
     private var generation = 0
+
+    /**
+     * The SCREEN, when a region declares its arrangement: the app's own root composable (target and
+     * binding), composed once at the window's size with each island in the place it fills. Null: every
+     * slot is its own frame. One or the other: a slot outside the screen could not be captured on its own.
+     */
+    private var screen by mutableStateOf<Pair<String, IslandBinding>?>(null)
 
     /** Which connection mounted each slot, so a client that goes away takes its slots with it. */
     private val owners = HashMap<String, Client>()
@@ -147,12 +158,32 @@ class MotuRenderer {
 
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            Column {
-                for ((name, entry) in slots) {
-                    val (slot, args) = entry
-                    key(name, slot.generation) {
-                        Box(Modifier.testTag(tagOf(name))) {
-                            MotuProviders { slot.binding.Render(args) }
+            val root = screen
+            if (root != null) {
+                // The window, filled: what a device shows, with the app's own root arranging the islands.
+                // The root brings the app's theme, so a placed island gets no MotuProviders of its own.
+                Box(Modifier.fillMaxSize().testTag(SCREEN_TAG)) {
+                    val placed = slots.entries.associateBy { it.value.first.place }
+                    root.second.Render(root.second.rootArguments { param ->
+                        val entry = placed[param] ?: return@rootArguments NOTHING
+                        val name = entry.key
+                        val (slot, args) = entry.value
+                        val content: @Composable () -> Unit = {
+                            key(name, slot.generation) {
+                                Box(Modifier.testTag(tagOf(name))) { slot.binding.Render(args) }
+                            }
+                        }
+                        content
+                    })
+                }
+            } else {
+                Column {
+                    for ((name, entry) in slots) {
+                        val (slot, args) = entry
+                        key(name, slot.generation) {
+                            Box(Modifier.testTag(tagOf(name))) {
+                                MotuProviders { slot.binding.Render(args) }
+                            }
                         }
                     }
                 }
@@ -217,7 +248,8 @@ class MotuRenderer {
                 if (name.isEmpty()) throw Contradicted("mount needs a slot")
                 val target = m.getString("target")
                 val binding = IslandBinding.resolve(target)
-                put(name, Slot(target, binding, m.optJSONObject("seed") ?: JSONObject(), ++generation))
+                val place = placeFor(name, m.optJSONObject("screen"))
+                put(name, Slot(target, binding, m.optJSONObject("seed") ?: JSONObject(), ++generation, place))
                 owners[name] = req.conn
                 settled(seq, name, started = System.nanoTime(), frame = m.optString("frame", defaultFrame))
             }
@@ -227,7 +259,7 @@ class MotuRenderer {
                 val merged = JSONObject(current.seed.toString())
                 values.keys().forEach { merged.put(it, values.get(it)) }
                 // Same generation: a key update recomposes, it does not remount (remembered state survives).
-                put(name, Slot(current.target, current.binding, merged, current.generation))
+                put(name, Slot(current.target, current.binding, merged, current.generation, current.place))
                 settled(seq, name, started = System.nanoTime(), frame = m.optString("frame", defaultFrame))
             }
             "input" -> {
@@ -266,6 +298,39 @@ class MotuRenderer {
 
     private fun removeSlot(name: String) {
         if (name in slots) slots = sortedMapOf<String, Pair<Slot, Array<Any?>>>().apply { putAll(slots); remove(name) }
+        if (slots.isEmpty()) screen = null
+    }
+
+    /**
+     * Where a mounting slot goes: `screen: {root, param}` places it in the app's root composable (the
+     * region's declared arrangement), which becomes THE screen; no `screen` keeps the one-frame-per-slot
+     * view. The two do not mix in one renderer: a slot outside the screen could not be captured alone.
+     */
+    private fun placeFor(name: String, spec: JSONObject?): String? {
+        val others = slots.filterKeys { it != name }.values.map { it.first }
+        if (spec == null) {
+            if (screen != null && others.isNotEmpty()) {
+                throw Contradicted("slot '$name' has no place: the renderer is showing the screen ${screen!!.first} (unmount it first)")
+            }
+            screen = null
+            return null
+        }
+        val root = spec.getString("root")
+        val param = spec.getString("param")
+        val current = screen
+        if (current?.first != root && others.isNotEmpty()) {
+            throw Contradicted("slot '$name' asks for the screen $root, but the renderer is showing " +
+                (current?.first ?: "one frame per slot") + " (unmount those slots first)")
+        }
+        val binding = if (current != null && current.first == root) current.second else IslandBinding.resolve(root)
+        if (param !in binding.places) {
+            throw Contradicted("$root has no place '$param' (its places: ${binding.places.joinToString().ifEmpty { "none" }})")
+        }
+        others.firstOrNull { it.place == param }?.let {
+            throw Contradicted("the place '$param' of $root is already filled by ${it.target}")
+        }
+        if (current?.first != root) screen = root to binding
+        return param
     }
 
     private fun tap(name: String, m: JSONObject) {
@@ -302,8 +367,24 @@ class MotuRenderer {
         val semantics = phase("semantics") { Semantics.describe(node.fetchSemanticsNode()) }
         val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", name)
             .put("semantics", semantics).put("density", rule.density.density.toDouble())
+        // In a screen the frame is the WHOLE screen, and `at` says where this slot sits in it (device px).
+        val root = screen?.takeIf { slots[name]?.first?.place != null }
+        val captured = if (root != null) rule.onNodeWithTag(SCREEN_TAG) else node
+        if (root != null) {
+            val origin = captured.fetchSemanticsNode().boundsInRoot
+            val b = node.fetchSemanticsNode().boundsInRoot
+            out.put("screen", root.first).put("at", JSONArray().put(b.left - origin.left).put(b.top - origin.top).put(b.width).put(b.height))
+            // EVERY placed slot: a slot that mounts or changes size re-lays the root, and moves the others.
+            val places = JSONObject()
+            for ((other, entry) in slots) {
+                if (entry.first.place == null) continue
+                val ob = rule.onNodeWithTag(tagOf(other)).fetchSemanticsNode().boundsInRoot
+                places.put(other, JSONArray().put(ob.left - origin.left).put(ob.top - origin.top).put(ob.width).put(ob.height))
+            }
+            out.put("places", places)
+        }
         if (!frames) return out.put("ms", (System.nanoTime() - started) / 1_000_000)
-        val bitmap = phase("capture") { node.captureToImage().asAndroidBitmap() }
+        val bitmap = phase("capture") { captured.captureToImage().asAndroidBitmap() }
         if (frame == "raw") {
             if (!pageTransport) throw Contradicted("frame 'raw' needs the page transport; ask for 'png'")
             val w = bitmap.width
@@ -311,24 +392,25 @@ class MotuRenderer {
             // Unpremultiplied 0xAARRGGBB, one native call; the page swizzles it into a canvas.
             val pixels = phase("pixels") { IntArray(w * h).also { bitmap.getPixels(it, 0, w, 0, 0, w, h) } }
             phase("handoff") { PageBridge.frame(seq, name, w, h, pixels) }
-            return JSONObject().put("type", "settled").put("seq", seq).put("slot", name)
-                .put("frame", "raw").put("width", w).put("height", h)
-                .put("density", rule.density.density.toDouble())
-                .put("semantics", semantics)
+            return out.put("frame", "raw").put("width", w).put("height", h)
                 .put("ms", (System.nanoTime() - started) / 1_000_000)
         }
         val png = phase("png") { ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray() }
         val sha = phase("sha") { MessageDigest.getInstance("SHA-256").digest(png).joinToString("") { "%02x".format(it) } }
         val b64 = phase("base64") { Base64.getEncoder().encodeToString(png) }
-        return JSONObject().put("type", "settled").put("seq", seq).put("slot", name)
-            .put("png", b64).put("pngSha256", sha)
+        return out.put("png", b64).put("pngSha256", sha)
             .put("width", bitmap.width).put("height", bitmap.height)
-            .put("density", rule.density.density.toDouble())
-            .put("semantics", semantics)
             .put("ms", (System.nanoTime() - started) / 1_000_000)
     }
 
     private fun tagOf(slot: String) = "motu-slot:$slot"
+
+
+    private companion object {
+        const val SCREEN_TAG = "motu-screen"
+        /** A place no island fills (yet): the root lays out around nothing. */
+        val NOTHING: @Composable () -> Unit = {}
+    }
 
     private val motuDirect: Class<*>? by lazy {
         try { Class.forName("org.robolectric.internal.bytecode.MotuDirect") } catch (e: ClassNotFoundException) { null }

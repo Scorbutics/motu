@@ -14,7 +14,7 @@
 // What it does NOT do: compute anything. A tap is forwarded to the renderer; the island's own lambda
 // runs THERE; what it called comes back as an `event`, which is dispatched as the declared CustomEvent.
 // The store write that follows is the archipelago's, exactly as for a React island.
-import { defineIsland, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 
 // ------------------------------------------------------------------------------------------ protocol
 
@@ -40,6 +40,12 @@ export interface Settled {
   semantics?: { text: string; size: [number, number]; nodes: SemanticsNode[] };
   ms?: number;
   unmounted?: boolean;
+  /** In a screen: the root composable this slot is placed in; the frame is then the whole screen. */
+  screen?: string;
+  /** In a screen: where this slot sits in it, [left, top, width, height] in device pixels. */
+  at?: [number, number, number, number];
+  /** In a screen: where EVERY placed slot sits — one slot changing size moves the others. */
+  places?: Record<string, [number, number, number, number]>;
 }
 export interface NrpError {
   type: 'error';
@@ -188,6 +194,103 @@ export function nativeElement<const C extends NativeContract>(spec: NativeElemen
   };
 }
 
+// ------------------------------------------------------------------------------------------ the screen
+
+const SCREEN_TAG = 'motu-native-screen';
+
+export interface NativeRootSpec {
+  platform: 'android';
+  /** The app's own arrangement: a composable whose `@Composable () -> Unit` parameters are the places islands fill. */
+  target: string;
+}
+
+/**
+ * The region's ROOT, when it is a native screen: the app's own root composable (e.g.
+ * `dev.example.hello.CounterScreenKt.CounterScreen`). Declare it as the archipelago's `root`, with
+ * `slots` mapping each of its places to an island. The lagoon renders `<motu-native-screen>`; the
+ * renderer composes the root once at the device's size with every island in its place, and the
+ * screen shows that one frame — the arrangement the app itself draws, not a copy of it.
+ */
+export function nativeRoot(spec: NativeRootSpec): ElementRoot {
+  defineScreen();
+  return elementRoot(SCREEN_TAG, { platform: spec.platform, target: spec.target });
+}
+
+interface NativeScreenElement extends HTMLElement {
+  paintFrame(png: string, width: number, height: number, density: number): void;
+  /** Which element holds the island mounted as renderer slot [slot], so a reply can move it. */
+  register(slot: string, holder: HTMLElement | null): void;
+  place(places: Record<string, [number, number, number, number]>, density: number): void;
+}
+
+/**
+ * A device's screen: the frame the renderer drew for the whole root, at its CSS size, inside a plain
+ * bezel (the lagoon's chrome — nothing in it comes from the app). The islands stay this element's
+ * children, as React rendered them; a <slot> lays them over the frame, each where its place is.
+ */
+function defineScreen(): void {
+  if (typeof customElements === 'undefined' || customElements.get(SCREEN_TAG)) return;
+  customElements.define(
+    SCREEN_TAG,
+    class extends HTMLElement implements NativeScreenElement {
+      #img?: HTMLImageElement;
+      #screen?: HTMLDivElement;
+      #holders = new Map<string, HTMLElement>();
+
+      register(slot: string, holder: HTMLElement | null) {
+        if (holder) this.#holders.set(slot, holder);
+        else this.#holders.delete(slot);
+      }
+
+      place(places: Record<string, [number, number, number, number]>, density: number) {
+        for (const [slot, at] of Object.entries(places)) {
+          const holder = this.#holders.get(slot);
+          if (!holder) continue;
+          const [l, t, w, h] = at.map((v) => v / density);
+          Object.assign(holder.style, { position: 'absolute', left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
+        }
+      }
+
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        const root = this.attachShadow({ mode: 'open' });
+        const style = document.createElement('style');
+        style.textContent = `
+:host { display: inline-block; line-height: 0; }
+.device { display: inline-block; margin: 16px; padding: 14px; border-radius: 36px; background: #1f2328;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
+.screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
+  width: 360px; height: 640px; }
+.frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+:host([data-motu-pending]) .frame { opacity: .9; }`;
+        const device = document.createElement('div');
+        device.className = 'device';
+        device.setAttribute('part', 'device');
+        const screen = document.createElement('div');
+        screen.className = 'screen';
+        screen.setAttribute('part', 'screen');
+        const img = document.createElement('img');
+        img.className = 'frame';
+        img.alt = '';
+        img.draggable = false;
+        screen.append(img, document.createElement('slot'));
+        device.append(screen);
+        root.append(style, device);
+        this.#img = img;
+        this.#screen = screen;
+        this.dataset.motuNativeScreen = this.getAttribute('target') ?? '';
+      }
+
+      paintFrame(png: string, width: number, height: number, density: number) {
+        if (!this.#img || !this.#screen) this.connectedCallback();
+        this.#screen!.style.width = `${width / density}px`;
+        this.#screen!.style.height = `${height / density}px`;
+        this.#img!.src = `data:image/png;base64,${png}`;
+      }
+    },
+  );
+}
+
 let pageSlots = 0;
 const PAGE = Math.random().toString(36).slice(2, 8);
 
@@ -210,6 +313,15 @@ function mountNative(
   const client = clientFor(rendererUrl());
   const slot = `${spec.tag}#${PAGE}.${++pageSlots}`;
   let props = initial;
+
+  // Inside a SCREEN (an element root, `nativeRoot`): this island fills one place of the app's own root
+  // composable. It mounts INTO that place, the screen element draws the whole frame, and this island
+  // keeps only its readable layer — positioned where its slot sits.
+  const holder = container.closest(`[${ROOT_SLOT_ATTRIBUTE}]`) as HTMLElement | null;
+  const screenEl = holder?.parentElement?.closest(SCREEN_TAG) as NativeScreenElement | null;
+  const place = screenEl && holder ? { root: screenEl.getAttribute('target') ?? '', param: holder.getAttribute(ROOT_SLOT_ATTRIBUTE) ?? '' } : null;
+
+  screenEl?.register(slot, holder);
 
   const frame = document.createElement('div');
   frame.className = 'motu-native';
@@ -266,7 +378,7 @@ function mountNative(
           const values = wanted;
           reply = sent
             ? await client.request({ type: 'keys', slot, values: changed(sent, values) })
-            : await client.request({ type: 'mount', slot, target: spec.target, seed: values });
+            : await client.request({ type: 'mount', slot, target: spec.target, seed: values, ...(place ? { screen: place } : {}) });
           if (reply.type === 'settled') sent = values;
         } else break;
         if (disposed) return;
@@ -290,6 +402,19 @@ function mountNative(
     if (m.type !== 'settled' || !m.png || !m.semantics) return;
     frame.dataset.motuNativeState = 'settled';
     const density = m.density ?? 1;
+    if (m.screen && m.at && screenEl && holder) {
+      // The frame is the screen's; this island is its slot's rectangle in it, holding the readable nodes.
+      screenEl.paintFrame(m.png, m.width ?? 0, m.height ?? 0, density);
+      screenEl.place(m.places ?? { [slot]: m.at }, density);
+      const [, , w, h] = m.at.map((v) => v / density);
+      frame.style.width = `${w}px`;
+      frame.style.height = `${h}px`;
+      const layer = document.createElement('div');
+      layer.className = 'motu-native__nodes';
+      for (const n of m.semantics.nodes) layer.append(nodeEl(n, density));
+      frame.replaceChildren(layer);
+      return;
+    }
     const img = document.createElement('img');
     img.className = 'motu-native__frame';
     img.src = `data:image/png;base64,${m.png}`;
@@ -337,6 +462,7 @@ function mountNative(
     unmount() {
       disposed = true;
       client.onEvents(slot, null);
+      screenEl?.register(slot, null);
       if (sent) void client.request({ type: 'unmount', slot });
       container.replaceChildren();
     },

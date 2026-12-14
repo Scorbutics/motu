@@ -34,7 +34,7 @@ export { traced, traceModule, hostCalls, calledModules, resetHostCalls, tracedEx
 export type { HostCall, Outbound, OutboundVia, LiveCall, LiveCallStart, LiveCallEnd } from './provenance';
 export { checkCatalogue } from './catalogue';
 export type { CatalogueMember, CatalogueReport, CatalogueCheckInput } from './catalogue';
-export { pageOf, channelFrom, channelWithArgs, channelSourceId, rawChannel, channelRegionId, slotNameOf, slotShows, exclusiveProblems, exclusiveViolations, keepOneAlternative, undeclaredAlternatives, regionRefOf, regionRefs, regionRefGraph, regionRefProblems, answerHostIntent, archipelago, bindEntries, hostFedKeys, regionIdOfStore, applyOutput, outputEvents, writtenKeys, defineArchipelago, mountIsland, getArchipelagoLayout, getArchipelagoSlots, getArchipelagoStore, disposeArchipelago, pinRegionKeys, archipelagoConfigs, getSlotStore, seededValue, getMountedIslands, subscribeMounts, observeHostIntents, registerMountedIsland, provideToArchipelago, seedArchipelago, restartRegionChannels, resolveHostBridge } from './archipelago';
+export { elementRoot, isElementRoot, ROOT_SLOT_ATTRIBUTE, pageOf, channelFrom, channelWithArgs, channelSourceId, rawChannel, channelRegionId, slotNameOf, slotShows, exclusiveProblems, exclusiveViolations, keepOneAlternative, undeclaredAlternatives, regionRefOf, regionRefs, regionRefGraph, regionRefProblems, answerHostIntent, archipelago, bindEntries, hostFedKeys, regionIdOfStore, applyOutput, outputEvents, writtenKeys, defineArchipelago, mountIsland, getArchipelagoLayout, getArchipelagoSlots, getArchipelagoStore, disposeArchipelago, pinRegionKeys, archipelagoConfigs, getSlotStore, seededValue, getMountedIslands, subscribeMounts, observeHostIntents, registerMountedIsland, provideToArchipelago, seedArchipelago, restartRegionChannels, resolveHostBridge } from './archipelago';
 export type {
   HostBridge,
   IslandContext,
@@ -70,6 +70,7 @@ export type {
   HostIntent,
   PageDeclaration,
   PagePropsOf,
+  ElementRoot,
 } from './archipelago';
 export { dockOf, dockIntoOf, docksOf, dockClaimsOf, dockAddress, dockGraph, dockProblems, dockClaimant, dockStates, composePath } from './docks';
 export type { DockSlot, DockInto, DockClaim, DockNode, DockGraph, DockProblem } from './docks';

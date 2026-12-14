@@ -12,6 +12,7 @@ import org.json.JSONObject
  *                       input {seq, slot, action:"tap", node? | text?} → event* then settled | error
  *                       unmount {seq, slot}             → settled
  *                       bench {seq, budgetMs?, only?}   → settled {bench: {case: {nsPerOp, ops}}}
+ *                       frames {seq, count?, dtMs?, anim, capture?, slot?, text?} → settled {javaMs[], captureMs[], draws[], …}
  *                       shutdown                        → (process exits)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}

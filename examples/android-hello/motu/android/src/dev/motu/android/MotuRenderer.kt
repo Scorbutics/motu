@@ -88,6 +88,9 @@ class MotuRenderer {
      */
     private var screen by mutableStateOf<Pair<String, IslandBinding>?>(null)
 
+    /** NRP `frames` with a bench animation: while it runs, the renderer shows [FrameBench] alone. */
+    private var benchKind by mutableStateOf<String?>(null)
+
     /** Which connection mounted each slot, so a client that goes away takes its slots with it. */
     private val owners = HashMap<String, Client>()
 
@@ -159,7 +162,10 @@ class MotuRenderer {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             val root = screen
-            if (root != null) {
+            val bench = benchKind
+            if (bench != null) {
+                FrameBench.Content(bench)
+            } else if (root != null) {
                 // The window, filled: what a device shows, with the app's own root arranging the islands.
                 // The root brings the app's theme, so a placed island gets no MotuProviders of its own.
                 Box(Modifier.fillMaxSize().testTag(SCREEN_TAG)) {
@@ -271,6 +277,7 @@ class MotuRenderer {
                 }
                 settled(seq, name, started, frame = m.optString("frame", defaultFrame))
             }
+            "frames" -> frames(seq, m)
             "bench" -> JSONObject().put("type", "settled").put("seq", seq)
                 .put("bench", Bench.run(m.optLong("budgetMs", 200), m.optString("only").ifEmpty { null }))
                 .put("direct", motuDirect?.getMethod("summary")?.invoke(null) ?: "n/a")
@@ -385,6 +392,11 @@ class MotuRenderer {
         }
         if (!frames) return out.put("ms", (System.nanoTime() - started) / 1_000_000)
         val bitmap = phase("capture") { captured.captureToImage().asAndroidBitmap() }
+        return withFrame(out, seq, name, bitmap, frame, started)
+    }
+
+    /** The frame into the reply: raw pixels through the page, or a PNG in the JSON. */
+    private fun withFrame(out: JSONObject, seq: Int, name: String, bitmap: Bitmap, frame: String, started: Long): JSONObject {
         if (frame == "raw") {
             if (!pageTransport) throw Contradicted("frame 'raw' needs the page transport; ask for 'png'")
             val w = bitmap.width
@@ -404,6 +416,74 @@ class MotuRenderer {
     }
 
     private fun tagOf(slot: String) = "motu-slot:$slot"
+
+    /**
+     * NRP `frames {count, dtMs, anim, capture, slot?, text?}`: advance the clock [count] frames of
+     * [dtMs] each and time every one, split in two: `javaMs`, the frame itself (Choreographer, Compose:
+     * recompose, layout, record the drawing), and `captureMs`, drawing it to pixels (what a surface
+     * would do every frame). `anim` is a bench animation (`draw`, `recompose`, `idle`: see [FrameBench],
+     * shown alone while it runs) or `ripple`: tap `text` in `slot` and time the frames after it.
+     * `capture`: `each` | `last` | `none`. `realMs`: wall time slept after each frame, untimed. The reply carries the last frame, like any settled.
+     */
+    private fun frames(seq: Int, m: JSONObject): JSONObject {
+        val count = m.optInt("count", 30)
+        val dt = m.optLong("dtMs", 16)
+        val realMs = m.optLong("realMs", 0) // wall time to let pass after each frame (render-thread animators run on it)
+        val anim = m.optString("anim", "draw")
+        val capture = m.optString("capture", "each")
+        val name = m.optString("slot")
+        val started = System.nanoTime()
+        when (anim) {
+            "draw", "recompose", "idle" -> { benchKind = anim; settle() }
+            "ripple" -> {
+                if (slots[name] == null) throw Contradicted("ripple needs a mounted slot to tap")
+                tap(name, m)
+            }
+            else -> throw Contradicted("frames anim '$anim': one of draw, recompose, idle, ripple")
+        }
+        try {
+            val node = when {
+                benchKind != null -> rule.onNodeWithTag(FrameBench.TAG)
+                screen != null -> rule.onNodeWithTag(SCREEN_TAG)
+                else -> rule.onNodeWithTag(tagOf(name))
+            }
+            val javaMs = JSONArray()
+            val captureMs = JSONArray()
+            val draws = JSONArray()
+            val compositions = JSONArray()
+            val angles = JSONArray()
+            var last: Bitmap? = null
+            for (i in 0 until count) {
+                val d0 = FrameBench.draws
+                val c0 = FrameBench.compositions
+                val t0 = System.nanoTime()
+                phase("frame") {
+                    Snapshot.sendApplyNotifications()
+                    rule.mainClock.advanceTimeBy(dt)
+                    rule.waitForIdle()
+                }
+                if (realMs > 0) Thread.sleep(realMs)
+                val t1 = System.nanoTime()
+                if (frames && (capture == "each" || (capture == "last" && i == count - 1))) {
+                    last = phase("capture") { node.captureToImage().asAndroidBitmap() }
+                }
+                val t2 = System.nanoTime()
+                javaMs.put((t1 - t0) / 1e6)
+                captureMs.put((t2 - t1) / 1e6)
+                draws.put(FrameBench.draws - d0)
+                compositions.put(FrameBench.compositions - c0)
+                angles.put(FrameBench.angle.toDouble())
+            }
+            val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", name.ifEmpty { "bench" })
+                .put("anim", anim).put("dtMs", dt)
+                .put("javaMs", javaMs).put("captureMs", captureMs)
+                .put("draws", draws).put("compositions", compositions).put("angles", angles)
+            val bitmap = last ?: return out.put("ms", (System.nanoTime() - started) / 1_000_000)
+            return withFrame(out, seq, name.ifEmpty { "bench" }, bitmap, m.optString("frame", defaultFrame), started)
+        } finally {
+            if (benchKind != null) { benchKind = null; settle() }
+        }
+    }
 
 
     private companion object {

@@ -1,6 +1,6 @@
 # Android lagoon — a live WebGL surface (scope)
 
-Status: scoped, not started (2026-12-14). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
+Status: step 0 done — GO, with the plan reordered (2026-12-14; see "Step 0 — result"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
 
@@ -55,6 +55,49 @@ drawn continuously. Stop the loop when nothing is animating.
 semantics clicks. That is what makes a press, a drag or a scroll feel live.
 
 Total: about 1½–2½ weeks after step 0, which can stop it on day one.
+
+## Step 0 — result: GO, and the frame loop comes before the GPU
+
+Measured with NRP `frames` (the renderer advances the clock N frames of 16 ms and times each one; see
+`Protocol.kt`), on CheerpJ in headless Chromium, warm (second pass), 30 frames per case, full screen
+720×1280. The animations are the renderer's own ([FrameBench.kt](../../examples/android-hello/motu/android/src/dev/motu/android/FrameBench.kt)),
+not the app's. `frame` is the Choreographer frame (clock, Compose recompose and layout); `capture` is
+what draws it to pixels today (record, sync, CPU raster, PixelCopy into a bitmap).
+
+| Per frame (ms) | idle | draw-only (turning square) | recomposing (square + text) | ripple after a tap |
+|---|---|---|---|---|
+| browser: frame, median | 6.6 | 9.6 | 17.3 | 2.3 |
+| browser: capture, median | 20.4 | 23.2 | 24.4 | 21.8 |
+| browser: frame + capture | 27 | **33 (~30 fps)** | **42 (~24 fps)** | 24 |
+| capture split (`?profile`): Java / wasm | 10.6 / 10.7 | 11.9 / 13.0 | 13.5 / 14.0 | — |
+| desktop JVM: frame + capture | 5.4 | 6.0 | 5.3 | 5.9 |
+
+What it says:
+
+- **Java keeps up.** The step's threshold was 30 ms of Java per frame. A live surface keeps the frame and
+  the RECORDING, not the capture: recording is the capture's Java above the idle case (~1.3 ms draw-only,
+  ~2.9 ms recomposing), so Java per live frame is about **9 ms draw-only and 19 ms recomposing**. The
+  6.6 ms idle floor is partly the test harness (`advanceTimeBy` + `waitForIdle`), which a real loop
+  does not need.
+- **Nothing is drawn without a capture.** With `capture: none` the square's draw lambda never runs
+  (`draws 0`): under Robolectric, recording happens inside the capture, not in the Choreographer frame.
+  A live loop must therefore draw the root explicitly each frame — the capture path already does.
+- **Half of today's capture is fixed overhead.** With nothing moving it still costs 10.6 ms of Java
+  (PixelCopy, `ImageReader`, the bitmap) and 10.7 ms of wasm (a full-screen CPU raster). A live surface
+  drops the first entirely; the GPU only replaces the second.
+- **So the CPU path is already near live:** draw-only at ~30 fps and recomposing at ~24 fps,
+  end to end, with today's pipeline and its overhead. A frame loop on it, drawing straight into a
+  bitmap the page shows (no PixelCopy), is the cheapest way to see animations play.
+- **The ripple is not on Robolectric's clock.** Its state after N frames depends on the number of
+  render-thread draws and wall time, not consistently on either (desktop: 30 frames with no wall time
+  stays mid-ripple, 2 frames comes out solid, 2 frames 600 ms apart slightly light). Open, and step 4's
+  problem: a continuous loop is what render-thread animators expect.
+
+Reordered plan: **4 (the frame loop) first, on the CPU pipeline**, with the capture's PixelCopy
+replaced by a direct draw into a reused bitmap — it delivers live animation at ~25–30 fps without any
+GPU work, and measures what the GPU would still buy. Then 1–3 (Skia on WebGL, hwui's GL pipeline, two
+pipelines) only if raster is then the bottleneck: they take the ~11–14 ms of wasm raster per frame
+to near zero, not the Java. 5 (input) is independent of both.
 
 ## How we know it worked
 

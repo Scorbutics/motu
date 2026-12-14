@@ -75,6 +75,13 @@ object PageBridge {
     /** The same frame as bytes (4 per pixel, same order), when that is what the JVM already holds. */
     @JvmStatic external fun frameBytes(seq: Int, width: Int, height: Int, bytes: ByteArray)
 
+    /**
+     * The live view on the page's own WebGL2 canvas: true when the page has the GL native module
+     * (`?gl`), which then gives the NEXT HardwareRenderer created the WebGL pipeline. Its frames are
+     * on the canvas; nothing is read back.
+     */
+    @JvmStatic external fun liveOnCanvas(): Boolean
+
     /** -Dmotu.phases=true: the renderer enters the step [phase] ("" = between steps), for the page's counters. */
     @JvmStatic external fun mark(phase: String)
 }

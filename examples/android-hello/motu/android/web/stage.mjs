@@ -109,6 +109,10 @@ classpath.unshift('/app/cp/000-motu-config.jar');
 // android-all jar, which the page writes into the module's memory file system.
 const nativeOut = join(ANDROID, 'build/native-out');
 let native = false;
+// The same runtime linked with the live surface on WebGL2 (MOTU_GL=… link.sh -> build/native-out-gl),
+// loaded by the page with ?gl.
+const nativeGl = join(ANDROID, 'build/native-out-gl');
+if (existsSync(join(nativeGl, 'motu_native.wasm'))) cpSync(nativeGl, join(OUT, 'native-gl'), { recursive: true });
 if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
   const nat = join(OUT, 'native');
   mkdirSync(join(nat, 'fonts'), { recursive: true });

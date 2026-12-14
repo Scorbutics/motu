@@ -23,8 +23,16 @@ import java.nio.ByteOrder
  * little-endian, is B, G, R, A in memory — the page swaps R and B), and PREMULTIPLIED: exact for the opaque window, slightly dark on translucent pixels — a live view,
  * never evidence. Evidence frames keep going through the capture, which this does not touch.
  */
-class LiveSurface private constructor(private val root: View, val width: Int, val height: Int) {
+class LiveSurface private constructor(private val root: View, val width: Int, val height: Int, page: Boolean) {
     private val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+
+    /**
+     * On the page's WebGL2 canvas (browser, `?gl`): asked BEFORE the renderer exists, since the page
+     * arms the pipeline of the next one created. Frames are then drawn by Skia's GL backend straight
+     * onto the canvas; the reader only gives the window its size, and nothing is read back.
+     */
+    val onCanvas: Boolean = page && PageBridge.liveOnCanvas()
+
     private val renderer = HardwareRenderer().apply {
         setSurface(reader.surface)
         // Robolectric's screenshot reads these from the theme's Lighting attributes; its defaults.
@@ -83,6 +91,7 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
         }
         animating = dirty || sync and HardwareRenderer.SYNC_REDRAW_REQUESTED != 0
         drawn++
+        if (onCanvas) return sync // on the canvas already
         var image: android.media.Image? = null
         phase("acquire") { image = reader.acquireNextImage() }
         val img = image ?: return sync
@@ -120,10 +129,10 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
         private val updateDisplayList = View::class.java.getDeclaredMethod("updateDisplayListIfDirty").apply { isAccessible = true }
 
         /** The surface for [root]'s current size: [current] if it still fits, else a new one (and [current] closed). */
-        fun of(root: View, current: LiveSurface?): LiveSurface {
+        fun of(root: View, current: LiveSurface?, page: Boolean = false): LiveSurface {
             if (current != null && current.root === root && current.width == root.width && current.height == root.height) return current
             current?.close()
-            return LiveSurface(root, root.width, root.height)
+            return LiveSurface(root, root.width, root.height, page)
         }
     }
 }

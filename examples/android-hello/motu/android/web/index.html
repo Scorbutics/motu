@@ -25,6 +25,8 @@
     #appbar { margin: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     #toast { background: #333; color: #fff; padding: 6px 14px; border-radius: 16px; }
     #leaves { width: 100%; margin: 0; font-size: 13px; }
+    #gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    #gl[hidden] { display: none; }
     pre { background: #f5f7fa; padding: 12px; border-radius: 6px; max-height: 320px; overflow: auto; font-size: 12px; }
   </style>
 </head>
@@ -37,6 +39,7 @@
        ?slots: one frame per island instead (what the gate and the timings compare against the desktop). -->
   <div class="device" id="device"><div class="screen" id="screen" role="img" aria-label="CounterScreen">
     <canvas id="frame" width="720" height="1280"></canvas>
+    <canvas id="gl" width="720" height="1280" hidden></canvas>
     <div class="place" data-place="controls"></div>
     <div class="place" data-place="summary"></div>
   </div></div>
@@ -81,18 +84,21 @@
       window.motuJni = jni;
       // The Java side's System.load (MotuNativeWasm.load): instantiate, put the ICU data where
       // icu.data.path says, then JNI_OnLoad — which registers every native through `natives`.
+      // ?gl: the runtime linked with the live surface on WebGL2 (web/native/gl); same data files.
+      const NATIVE = new URLSearchParams(location.search).has('gl') ? '/native-gl' : '/native';
       natives.Java_dev_motu_android_web_MotuNativeWasm_load = async (lib, loader) => {
         const t = performance.now();
         // motu_native.sync.json: the natives proved never to call back into Java, entered without JSPI
         // (?nosync: every native through JSPI, to compare).
         const [{ default: factory }, icu, sync] = await Promise.all([
-          import('/native/motu_native.mjs'),
+          import(`${NATIVE}/motu_native.mjs`),
           fetch('/native/icudt75l.dat').then((r) => r.arrayBuffer()),
           new URLSearchParams(location.search).has('nosync') ? { sync: [] }
-            : fetch('/native/motu_native.sync.json').then((r) => (r.ok ? r.json() : { sync: [] })),
+            : fetch(`${NATIVE}/motu_native.sync.json`).then((r) => (r.ok ? r.json() : { sync: [] })),
         ]);
-        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `/native/${f}`,
+        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `${NATIVE}/${f}`,
           print: (t) => log('[native]', t), printErr: (t) => log('[native!]', t) });
+        window.motuNative = M;
         M.FS.mkdir('/icu');
         M.FS.writeFile('/icu/icudt75l.dat', new Uint8Array(icu));
         log(`native module ready in ${Math.round(performance.now() - t)} ms; JNI_OnLoad…`);
@@ -180,6 +186,17 @@
             ? new Uint32Array(bytes.buffer, bytes.byteOffset, width * height)
             : new Uint32Array(Uint8Array.from(bytes).buffer);
           pixels.set(s, { width, height, rgba: toRgba(words) });
+        },
+        // The live view on WebGL2: arm the GL module's pipeline for the next renderer. Its canvas is
+        // shown once it holds a whole frame (the pipeline calls motuGLFrame after each one): the first
+        // GL frame takes a while, and an empty canvas over the CPU frame meanwhile is a black screen.
+        Java_dev_motu_android_PageBridge_liveOnCanvas(lib) {
+          const M = window.motuNative;
+          if (!(LIVE || APP) || !M?._motu_webgl_arm) return 0; // only a page that shows the live view
+          M._motu_webgl_arm(1);
+          globalThis.motuGLFrame = () => { document.getElementById('gl').hidden = false; globalThis.motuGLFrame = undefined; };
+          log('live view: Skia on WebGL2');
+          return 1;
         },
         Java_dev_motu_android_PageBridge_mark(lib, phase) {
           jni?.profiler.mark(phase);

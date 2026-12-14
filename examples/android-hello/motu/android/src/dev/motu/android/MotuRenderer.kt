@@ -547,7 +547,7 @@ class MotuRenderer {
     private fun drawLive(force: Boolean) {
         val view = windowRoot() ?: return
         softenRipples()
-        LiveSurface.of(view, live).also { live = it }.draw(force)
+        LiveSurface.of(view, live, pageTransport).also { live = it }.draw(force)
         liveStale = true // drawn outside a tick: the page has not seen it
     }
 
@@ -664,7 +664,7 @@ class MotuRenderer {
         }
         val t1 = System.nanoTime()
         softenRipples()
-        val surface = LiveSurface.of(view, live).also { live = it }
+        val surface = LiveSurface.of(view, live, pageTransport).also { live = it }
         if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
         val settling = android.os.SystemClock.uptimeMillis() < liveUntil
         val sync = surface.draw(force = liveStale || settling, ::phase)
@@ -676,6 +676,7 @@ class MotuRenderer {
             .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
             .put("width", surface.width).put("height", surface.height)
         if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows
+        if (surface.onCanvas) return out.put("frame", "gl").put("ms", (System.nanoTime() - started) / 1_000_000) // drawn on the page's canvas
         if (pageTransport) {
             val bytes = surface.bytes
             if (bytes != null) PageBridge.frameBytes(seq, surface.width, surface.height, bytes)

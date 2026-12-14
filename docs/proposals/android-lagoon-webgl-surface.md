@@ -217,6 +217,80 @@ pipeline) is worth its days for animation, though not for plain frames: their ra
 - The live surface's `HardwareRenderer` draws to that canvas instead of an `ImageReader`. The
   per-frame readback and the page's pixel copy go away with it.
 
+## Step 2 — result: hwui's live frame on WebGL2, and step 3 with it
+
+**What changed from the plan.** It does not port `SkiaOpenGLPipeline`, `EglManager` or Emscripten's
+EGL. hwui's frame already goes through one interface, `IRenderPipeline`, and the host build implements
+it with `SkiaCpuPipeline`. `web/native/gl/SkiaWebGLPipeline.cpp` is a sibling of that class:
+- a `SkiaPipeline`, so recording, display lists, damage and layers stay hwui's own;
+- it renders into a Ganesh surface that wraps the page's `#gl` WebGL2 canvas (framebuffer 0);
+- layers are Ganesh render targets on the same context;
+- the window is still the `ImageReader`'s, but only its size is read. Nothing is queued into it, and
+  the browser presents the canvas.
+
+So the EGL extensions the plan worried about never come up.
+
+**Step 3 came with it.** `CanvasContext::create` (a patched copy under `web/native/patches/`) asks a
+weak hook, `motu_live_pipeline`, for each new renderer:
+- The page arms it (`motu_webgl_arm`) just before the live view's renderer is made. That one renderer
+  takes the WebGL pipeline.
+- Every other renderer gets null and stays on the CPU raster. That covers every evidence capture.
+- `Properties::overrideRenderPipelineType` is never touched.
+- The CPU build links no hook, so its behaviour is the unpatched one.
+
+**Wiring.**
+- `link.sh` with `MOTU_GL=<the --gl build>` links the module against the GL Skia, adds the pipeline
+  and allows WebGL2 only.
+- The page loads that module with `?gl`.
+- `PageBridge.liveOnCanvas()` answers yes only on a page that shows the live view (`?live`, `?app`).
+  `LiveSurface` then skips the `ImageReader` readback, and a tick replies `frame: "gl"` with no pixels.
+
+**Sizes.** The wasm is 8.08 MB against 6.58 MB on the CPU module (+1.5 MB). The page fetches only one
+of them.
+
+**Measured.** Hold "Add" for 1.5 s, release, and watch for 4 s (`?native&live`, headless Chromium):
+
+| | CPU raster, then copied to the page | WebGL2, Intel UHD 630 | WebGL2, SwiftShader |
+|---|---|---|---|
+| Frames delivered | 44 (10.8/s) | **81 (20.0/s)** | 63 (15.6/s) |
+| Renderer per tick, median / p90 | 12.0 / 83.8 ms | **14.2 / 20.1 ms** | 14.4 / 23.1 ms |
+| Round trip per tick, median / p90 | 19 / 91 ms | **15 / 21 ms** | 20 / 28 ms |
+| Worst tick (the first frame) | 289 ms | 310 ms | 380 ms |
+
+- The p90 is the ripple frame. On the CPU it is the raster interpreting `RippleShader`; on WebGL it
+  falls to the Java frame's own cost.
+- What is left per tick is Java: the Choreographer frame on CheerpJ (step 0's floor). The ~14 ms
+  median is now the ceiling, not the drawing.
+- On the GPU the ripple's lighter fill is on screen by 800 ms into the press. On the CPU it appears
+  only at 1,200 ms.
+
+**A black frame, found and fixed.** The first cut unhid the canvas when the live renderer was made.
+The first GL frame comes ~800 ms later: the live surface is created, and Ganesh compiles its programs.
+Until then the page showed an empty WebGL canvas, which is black, over the CPU frame.
+
+Ruled out first:
+- A suspension inside a draw: a JS ticker never moved during one.
+- A resize: `setSurface` ran once.
+- A frame that was black once drawn: the centre pixel was never black after a flush.
+
+The fix: the pipeline calls `motuGLFrame` after each whole frame, and the page shows the canvas on the
+first one. `setSurface` also resizes the canvas only when its size moved, since a resize clears it.
+After the fix, 0 of 60 screenshots and 0 of 179 animation-frame samples are black while the canvas is
+visible.
+
+**Checks.**
+- The gate holds through both modules: 0 of 30,976 pixels differ, sha `3edbaf57…`. Evidence frames
+  are unchanged.
+- Desktop: 7/7.
+- The multi-activity journey on `?native&app&gl`: every Activity's window gets its own WebGL pipeline
+  on the one canvas, and navigation, the toast and the share all play.
+- No WebGL `readPixels` during a live press.
+
+**Left.**
+- The first live frame costs ~300 ms (program compiles, then the browser's shader cache).
+- The live page's ticks are Java-bound. Step 5 (pointer input as MotionEvents) is next on the plan.
+- Making `?gl` the default is a decision about the +1.5 MB.
+
 ## How we know it worked
 
 - CounterScreen drawn by Skia-GL on the page; differs from the CPU frame only by anti-aliasing.

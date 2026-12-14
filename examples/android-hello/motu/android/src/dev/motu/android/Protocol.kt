@@ -15,6 +15,8 @@ import org.json.JSONObject
  *                       frames {seq, count?, dtMs?, anim, capture?, slot?, text?} → settled {javaMs[], captureMs[], draws[], …}
  *                       live {seq, bench?}               → settled (the live view shows a bench animation, or the screen)
  *                       tick {seq, dtMs}                 → settled {live, animating, frameMs, drawMs, frame:"rgba" | png}
+ *                       input {…, action:"down" | "up", node? | text? | x,y} and keys {…, live:true}: LIVE
+ *                         changes, answered without a frame (no settle): the next ticks show them.
  *                       shutdown                        → (process exits)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}

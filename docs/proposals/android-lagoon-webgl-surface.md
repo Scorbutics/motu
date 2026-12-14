@@ -138,13 +138,35 @@ What it took, each found by looking at a frame:
   touch input" before).
 - The page updates the islands after a tap with `keys`, not a re-mount, so what they remember survives.
 
-Open — **the ripple**. With the clock and the looper moving and frames drawn every tick, the button
-keeps a constant mid-ripple tint forever (desktop and browser alike): the ripple is never released, or
-its exit never runs, under Robolectric. It is the evidence frames' open issue too, and now known not to
-be about frames or time. It also costs: its runtime shader keeps being rastered (CPU-interpreted SkSL
-in wasm), and a frame under it took ~64 ms instead of ~12.
+**The ripple — fixed.** The button kept a ripple's tint forever, in evidence frames and live. Three
+causes, each found by reading the sandbox's state rather than the pixels:
 
-Next on this path: the ripple; raster only the damage is NOT worth it (raster is ~1.7 ms); the
+1. **Render-thread animations never finish under Robolectric's native runtime.** On a hardware canvas a
+   ripple animates with `RenderNodeAnimator`s on canvas properties; their end never comes back, so the
+   session stays in `RippleDrawable.mRunningAnimations` and is drawn at a frozen value. The renderer
+   sets `mForceSoftware` on every `RippleDrawable` in the window before its first draw: the same
+   animations then run as `ValueAnimator`s on the main looper. (By reflection, not a shadow: the
+   browser JVM's framework is linked offline against the shadows it knew.)
+2. **Robolectric's Choreographer, unpaused, advances the clock by itself for every frame asked for.**
+   A 400 ms `ValueAnimator` ended inside one 33 ms tick, and an endless one (a held ripple's noise)
+   kept the main thread from ever being idle — anything waiting for idle hung. A tick now pauses the
+   Choreographer and moves time by `dtMs` itself; animations play at the speed of the page's clock.
+   (It cannot stay paused: Compose's `waitForIdle` waits for a Choreographer frame.)
+3. **Before anything settles, the renderer runs View animations to their end** on the sandbox's
+   clock, a frame at a time, drawing now and then (a released ripple starts its exit in its next
+   draw). A settled frame is the state after the animations, deterministically; one still running
+   after 2 s is endless and the request answers code 2 instead of hanging.
+
+With it, **live input**: `input {action: "down" | "up"}` is a real `MotionEvent` to the window (Compose's
+test injection waits for idle, which a held press never is), and `keys {live: true}` applies values
+without a settled frame. On the page (`?live`) a button pressed with the pointer shows the ripple
+growing under it, held, and fading after release while the count changes — then the settled update.
+
+The ripple's cost: its runtime shader is SkSL interpreted on the CPU in wasm, and a frame showing a
+ripple takes ~90–110 ms instead of ~12 (9 fps for the half second it shows). Of everything on this
+path, that is what a GPU raster would actually fix.
+
+Next on this path: raster only the damage is NOT worth it (raster is ~1.7 ms); the
 record (~7 ms) and the looper/Compose frame (~5 ms) are where the time is. The GPU steps (1–3) would
 take ~1.7 ms of raster away — not worth their weeks while the frame is this shape.
 

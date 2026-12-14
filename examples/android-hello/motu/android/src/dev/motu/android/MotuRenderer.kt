@@ -248,6 +248,15 @@ class MotuRenderer {
                 continue
             }
             if (type != "tick") liveStale = true
+            // A request that waits for idle must not meet a running View animation (see finishAnimations);
+            // a held press is the one state where one runs on purpose, and only live input comes then.
+            val liveInput = (type == "input" && req.msg.optString("action") in setOf("down", "up")) ||
+                (type == "keys" && req.msg.optBoolean("live", false))
+            if (type != "tick" && !liveInput && type != "closed") {
+                try { finishAnimations() } catch (e: Contradicted) {
+                    reply(req.conn, Nrp.error(req.msg.optInt("seq", -1), 2, e.message ?: "an animation never ends")); continue
+                }
+            }
             val answer = try {
                 handle(type, req)
             } catch (e: Contradicted) {
@@ -289,6 +298,11 @@ class MotuRenderer {
                 values.keys().forEach { merged.put(it, values.get(it)) }
                 // Same generation: a key update recomposes, it does not remount (remembered state survives).
                 put(name, Slot(current.target, current.binding, merged, current.generation, current.place))
+                // `live`: no settled frame — the next ticks show the recomposition, alongside whatever is
+                // animating (a released ripple fading). A settled frame would end those animations first.
+                if (m.optBoolean("live", false)) {
+                    return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true)
+                }
                 settled(seq, name, started = System.nanoTime(), frame = m.optString("frame", defaultFrame))
             }
             "input" -> {
@@ -296,6 +310,12 @@ class MotuRenderer {
                 val started = System.nanoTime()
                 when (val action = m.optString("action")) {
                     "tap" -> phase("tap") { tap(name, m) }
+                    "down", "up" -> {
+                        // Live input: no settled frame (that would wait for idle while a held press animates
+                        // forever); the next ticks show it. Events it raised still precede this reply.
+                        press(name, m, down = action == "down")
+                        return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true).put("action", action)
+                    }
                     else -> throw Contradicted("input action '$action' is not supported yet")
                 }
                 settled(seq, name, started, frame = m.optString("frame", defaultFrame))
@@ -372,6 +392,85 @@ class MotuRenderer {
         return param
     }
 
+    /**
+     * Every `RippleDrawable` in the window animates in SOFTWARE (`mForceSoftware`). On the hardware
+     * canvas a ripple's animations run on the render thread (`RenderNodeAnimator`s on canvas
+     * properties), and under Robolectric's native runtime those never finish: the session stays in
+     * `mRunningAnimations` and the button keeps a ripple's tint forever, after the press was released
+     * and in every later frame. In software the same animations are `ValueAnimator`s on the main
+     * looper, which the sandbox's clock drives: they play in a live view and end, deterministically.
+     *
+     * It must happen before a ripple's first draw, where its animation session starts: so after an
+     * input (a press creates the ripple) and before every frame. Not a shadow: on the browser JVM the
+     * framework is linked offline against the shadows it knew, and a shadow added later is bypassed.
+     */
+    private fun softenRipples() {
+        val root = hostView?.rootView ?: return
+        fun soften(d: android.graphics.drawable.Drawable?) {
+            if (d is android.graphics.drawable.RippleDrawable && softened.add(d)) rippleForceSoftware.setBoolean(d, true)
+        }
+        fun walk(v: android.view.View) {
+            soften(v.background)
+            soften(v.foreground)
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+    }
+
+    private val softened = java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.graphics.drawable.Drawable, Boolean>())
+    private val rippleForceSoftware by lazy {
+        android.graphics.drawable.RippleDrawable::class.java.getDeclaredField("mForceSoftware").apply { isAccessible = true }
+    }
+
+    /**
+     * `down` presses a node and holds it; `up` lifts the finger. In between the node is pressed for as
+     * long as the client waits, live ticks drawing it: a ripple grows and stays, as under a finger.
+     *
+     * Real pointer input: a `MotionEvent` to the window at the node's centre (or `x`,`y` in window px),
+     * not Compose's test injection, which waits for idle first, and a held press never is idle (its
+     * ripple's noise loops forever). The centre is found at `down`, before anything is held; `up` lands
+     * where `down` did.
+     */
+    private fun press(name: String, m: JSONObject, down: Boolean) {
+        val view = hostView?.rootView ?: throw Contradicted("nothing is composed yet")
+        val now = android.os.SystemClock.uptimeMillis()
+        if (down) {
+            if (pressDown != null) throw Contradicted("down in '$name': a press is already held (send up first)")
+            val at = if (m.has("x") && m.has("y")) m.getDouble("x").toFloat() to m.getDouble("y").toFloat() else {
+                val b = target(name, m, "down").fetchSemanticsNode().boundsInWindow
+                (b.left + b.right) / 2 to (b.top + b.bottom) / 2
+            }
+            pressDown = Triple(now, at.first, at.second)
+            touch(view, now, now, android.view.MotionEvent.ACTION_DOWN, at.first, at.second)
+        } else {
+            val (downTime, x, y) = pressDown ?: throw Contradicted("up in '$name': no press is held")
+            pressDown = null
+            touch(view, downTime, now, android.view.MotionEvent.ACTION_UP, x, y)
+        }
+        softenRipples()
+    }
+
+    /** The held press: when it went down, and where (window px). */
+    private var pressDown: Triple<Long, Float, Float>? = null
+
+    private fun touch(view: android.view.View, downTime: Long, time: Long, action: Int, x: Float, y: Float) {
+        val ev = android.view.MotionEvent.obtain(downTime, time, action, x, y, 0)
+        ev.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+        try { view.dispatchTouchEvent(ev) } finally { ev.recycle() }
+    }
+
+    private fun target(name: String, m: JSONObject, what: String): androidx.compose.ui.test.SemanticsNodeInteraction {
+        val inSlot = hasAnyAncestor(hasTestTag(tagOf(name)))
+        return when {
+            m.has("node") -> {
+                val id = m.getInt("node")
+                rule.onNode(SemanticsMatcher("semantics id $id") { it.id == id } and inSlot)
+            }
+            m.has("text") -> rule.onNode(hasText(m.getString("text")) and hasClickAction() and inSlot)
+            else -> throw Contradicted("$what needs 'node' or 'text'")
+        }
+    }
+
     private fun tap(name: String, m: JSONObject) {
         val inSlot = hasAnyAncestor(hasTestTag(tagOf(name)))
         val node = when {
@@ -384,13 +483,60 @@ class MotuRenderer {
         }
         try {
             node.performClick()
+            softenRipples()
         } catch (e: AssertionError) {
             throw Contradicted("tap in '$name': ${e.message?.lineSequence()?.firstOrNull()}")
         }
     }
 
+    /**
+     * Run every View animation (`ValueAnimator`s: a ripple in software, a View fading) to its end on the
+     * sandbox's clock, the Choreographer paused, a frame (16 ms) at a time, before anything waits for
+     * idle. Left to Robolectric, an unpaused Choreographer advances the clock by itself frame after frame
+     * and Espresso's idle never comes while one runs — after a press the renderer hung. Ending them here
+     * makes a settled frame the state after the animations, deterministically. One that has not ended
+     * after [maxMs] never will (a spinner): the request cannot settle, and says so (code 2), rather than hang.
+     */
+    private fun finishAnimations(maxMs: Long = 2000) {
+        if (pressDown != null) return // a held press animates for as long as it is held
+        fun running() = (animationCallbacks.get(animationHandler.invoke(null)) as java.util.List<*>).count { it != null }
+        if (running() == 0) return
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        try {
+            var waited = 0L
+            var frame = 0
+            while (running() > 0) {
+                if (waited >= maxMs) throw Contradicted("${running()} View animation(s) still running after ${maxMs} ms of sandbox time: an endless animation (a spinner?) leaves no settled state to show")
+                // Some animations START when drawn (a released ripple begins its exit in its next draw):
+                // a frame now and then, on the live surface, so they can.
+                if (frame++ % 8 == 0) drawLive(force = true)
+                looper.idleFor(java.time.Duration.ofMillis(16))
+                waited += 16
+            }
+        } finally {
+            org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        }
+    }
+
+    /** One frame on the live surface (its pixels stay there for the next tick). */
+    private fun drawLive(force: Boolean) {
+        val view = hostView?.rootView ?: return
+        softenRipples()
+        LiveSurface.of(view, live).also { live = it }.draw(force)
+        liveStale = true // drawn outside a tick: the page has not seen it
+    }
+
+    private val animationHandler by lazy {
+        Class.forName("android.animation.AnimationHandler").getDeclaredMethod("getInstance").apply { isAccessible = true }
+    }
+    private val animationCallbacks by lazy {
+        Class.forName("android.animation.AnimationHandler").getDeclaredField("mAnimationCallbacks").apply { isAccessible = true }
+    }
+
     /** Drain the looper and Compose, one frame at a time, until nothing is pending. Time never runs on its own. */
     private fun settle() {
+        finishAnimations()
         // A state write reaches Compose only once its snapshot is applied; THEN a frame can compose it.
         Snapshot.sendApplyNotifications()
         rule.waitForIdle()
@@ -402,6 +548,7 @@ class MotuRenderer {
 
     private fun settled(seq: Int, name: String, started: Long, frame: String = defaultFrame): JSONObject {
         phase("settle") { settle() }
+        softenRipples()
         val node = rule.onNodeWithTag(tagOf(name))
         val semantics = phase("semantics") { Semantics.describe(node.fetchSemanticsNode()) }
         val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", name)
@@ -449,6 +596,7 @@ class MotuRenderer {
 
     private fun tagOf(slot: String) = "motu-slot:$slot"
 
+
     /**
      * NRP `tick {dtMs}`: one LIVE frame. The clock moves by `dtMs` (the page's real elapsed time,
      * capped at 100), then the window is drawn on the [LiveSurface]; the page gets its pixels and
@@ -463,15 +611,25 @@ class MotuRenderer {
         phase("frame") {
             Snapshot.sendApplyNotifications()
             if (dt > 0) {
+                // Robolectric's Choreographer, unpaused, advances the clock BY ITSELF for every frame asked
+                // for: a 400 ms ValueAnimator (a ripple in software, any View animation) ran to its end inside
+                // one 33 ms tick. Paused, a frame waits for the clock, which the tick moves by dt. Only during
+                // a tick: Compose's waitForIdle waits for a Choreographer frame, and would wait forever.
+                org.robolectric.shadows.ShadowChoreographer.setPaused(true)
                 rule.mainClock.advanceTimeBy(dt)
                 // Compose's test clock moves Compose's frames, not the main looper: without this, what the
                 // framework posts with a delay (RippleHostView releasing a ripple) never runs, and
                 // SystemClock stands still.
-                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(dt))
+                try {
+                    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(dt))
+                } finally {
+                    org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+                }
             }
             if (m.optBoolean("idle", false)) rule.waitForIdle()
         }
         val t1 = System.nanoTime()
+        softenRipples()
         val surface = LiveSurface.of(view, live).also { live = it }
         if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
         val settling = android.os.SystemClock.uptimeMillis() < liveUntil
@@ -479,7 +637,8 @@ class MotuRenderer {
         liveStale = false
         val t2 = System.nanoTime()
         val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("live", true)
-            .put("animating", surface.animating || settling).put("sync", sync)
+            .put("animating", surface.animating || settling)
+            .put("sync", sync)
             .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
             .put("width", surface.width).put("height", surface.height)
         if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows

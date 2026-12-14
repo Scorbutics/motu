@@ -222,6 +222,8 @@
     };
     const ROOT = 'dev.example.hello.CounterScreenKt.CounterScreen';
     const SCREEN = !new URLSearchParams(location.search).has('slots');
+    // ?live (screen only): frames drawn as they happen, and the phone's buttons pressed like a finger.
+    const LIVE = SCREEN && new URLSearchParams(location.search).has('live');
     document.getElementById(SCREEN ? 'slots' : 'device').hidden = true;
     document.getElementById(SCREEN ? 'device' : 'slots').hidden = false;
     const state = { count: 0 };
@@ -252,7 +254,12 @@
         el.textContent = n.text;
         const [nl, nt, nw, nh] = n.bounds.map((v) => v / d);
         Object.assign(el.style, { left: `${nl}px`, top: `${nt}px`, width: `${nw}px`, height: `${nh}px` });
-        if (n.clickable) el.onclick = () => window.nrp.tap(slot, n.id);
+        if (n.clickable && LIVE) {
+          // Live: a finger. Down presses and holds (the ripple grows under it), up releases (the click).
+          // A keyboard activation (no pointer) is still a tap.
+          el.onpointerdown = (e) => { e.preventDefault(); window.nrp.press(slot, n.id); };
+          el.onclick = (e) => { if (e.detail === 0) window.nrp.tap(slot, n.id); };
+        } else if (n.clickable) el.onclick = () => window.nrp.tap(slot, n.id);
         return el;
       }));
     };
@@ -295,9 +302,19 @@
     // The region's one rule, by hand: controls' onIncrement writes `count`, both islands re-render.
     const tap = async (slot, node) => {
       const r = await window.nrp.request({ type: 'input', slot, action: 'tap', node });
-      if (r.type === 'error') { log(`tap → error ${r.code}: ${r.message}`); return r; }
+      return afterInput('tap', r);
+    };
+    const afterInput = async (what, r, live = false) => {
+      if (r.type === 'error') { log(`${what} → error ${r.code}: ${r.message}`); return r; }
       const inc = r.events.find((e) => e.name === 'onIncrement');
-      log(`tap → ${r.events.map((e) => `${e.name}(${e.detail})`).join(', ') || 'no event'} in ${r.ms} ms`);
+      log(`${what} → ${r.events.map((e) => `${e.name}(${e.detail})`).join(', ') || 'no event'} in ${r.ms} ms`);
+      if (inc && live) {
+        // Live: the new count goes in without a settled frame, so the ticks show it WHILE the press's
+        // ripple fades; once nothing moves, the settled update below refreshes what the overlay reads.
+        state.count = inc.detail[0];
+        for (const slot of ['controls', 'summary']) await window.nrp.request({ type: 'keys', slot, values: { count: state.count }, live: true });
+        await window.nrp.loop();
+      }
       if (inc) {
         state.count = inc.detail[0];
         // In order: each reply carries the whole screen, so the last one painted is the latest frame.
@@ -311,6 +328,23 @@
     };
     window.nrp.mount = mount;
     window.nrp.tap = tap;
+    // A held press (live only): `down` at the node, `up` wherever the pointer is released.
+    let held = null;
+    window.nrp.press = async (slot, node) => {
+      if (held) return;
+      held = slot;
+      const r = await window.nrp.request({ type: 'input', slot, action: 'down', node });
+      if (r.type === 'error') { held = null; log(`down → error ${r.code}: ${r.message}`); return; }
+      window.nrp.loop?.();
+    };
+    window.addEventListener('pointerup', async () => {
+      if (!held) return;
+      const slot = held;
+      held = null;
+      const r = await window.nrp.request({ type: 'input', slot, action: 'up' });
+      window.nrp.loop?.();
+      await afterInput('press', r, true);
+    });
 
     const first = await mount('summary');
     log(`first mount (CountSummary): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
@@ -319,19 +353,20 @@
     // ---- LIVE (?live): after a tap, or while the bench spins, the renderer is ticked once per animation
     // frame with the real time elapsed, and every frame it draws is put on the screen. The loop stops
     // when the renderer says nothing is animating (after a short grace: a press settles over frames).
-    const LIVE = SCREEN && new URLSearchParams(location.search).has('live');
-    let looping = false;
+    let looping = null;
     let spinning = false;
     const fpsEl = document.getElementById('fps');
-    const loop = async () => {
-      if (!LIVE || looping) return;
-      looping = true;
+    const loop = () => {
+      if (!LIVE) return Promise.resolve();
+      return (looping ??= run().finally(() => { looping = null; }));
+    };
+    const run = async () => {
       const canvas = document.getElementById('frame');
       const ctx = canvas.getContext('2d');
       let last = performance.now();
       let still = 0;
       let frames = 0, javaMs = 0, windowStart = last;
-      while (spinning || still < 10) {
+      while (spinning || held || still < 10) {
         await new Promise(requestAnimationFrame);
         const now = performance.now();
         const r = await window.nrp.request({ type: 'tick', dtMs: Math.min(100, Math.round(now - last)) });
@@ -348,7 +383,6 @@
         }
       }
       fpsEl.textContent += ' · idle';
-      looping = false;
     };
     if (LIVE) {
       document.getElementById('livebar').hidden = false;

@@ -53,6 +53,8 @@
   </div>
   <div id="livebar" hidden>
     <button id="spin" type="button">Spin a square (bench)</button>
+    <button id="pinchbench" type="button">Pinch a square (bench)</button>
+    <button id="textbench" type="button">Type in a field (bench)</button>
     <span id="fps" aria-live="off"></span>
   </div>
   <div class="slots" id="slots" hidden>
@@ -373,11 +375,13 @@
     };
     window.nrp.mount = mount;
     window.nrp.tap = tap;
-    // ---- THE FINGER (?live, ?app): pointer events on the phone's screen go to the app as the
-    // touchscreen's MotionEvents — down, moves, up — at window px. What they do is the app's: a press and
-    // its ripple, a click, a slide off a button that cancels it, a scroll and its fling. Moves are
-    // coalesced (one in flight, the latest position wins); the ticks run while the finger is down.
-    let held = null;
+    // ---- THE FINGERS (?live, ?app): pointer events on the phone's screen go to the app as the
+    // touchscreen's MotionEvents — every finger in one stream (down, pointer down, moves, pointer up, up)
+    // at window px. What they do is the app's: a press and its ripple, a click, a slide off a button that
+    // cancels it, a scroll and its fling, a pinch. Moves are coalesced (one in flight, every finger at its
+    // latest place); the ticks run while a finger is down. A trackpad pinch (the browser's Ctrl+wheel) is
+    // two fingers either side of the cursor, as an emulator gives a desktop one.
+    let held = 0; // fingers down
     let density = 1;
     const screenEl = document.getElementById('screen');
     // Where (window px) and when (the event's own time: the app's velocity tracker reads the gaps).
@@ -386,7 +390,6 @@
       return { x: Math.round((e.clientX - b.left) * density), y: Math.round((e.clientY - b.top) * density), t: Math.round(e.timeStamp) };
     };
     let fingerChain = Promise.resolve();
-    let movePending = null;
     const pointerMsg = (phase, at) => APP
       ? { type: 'app', action: 'pointer', phase, ...at }
       : { type: 'input', slot: 'controls', action: 'pointer', phase, ...at };
@@ -395,46 +398,165 @@
       if (r.type === 'error') log(`pointer ${phase} → error ${r.code}: ${r.message}`);
       return r;
     }));
+    // Moves waiting to go: each finger's latest place, sent together in one move.
+    const moved = new Map();
+    let moveT = 0;
+    const queueMove = (id, at) => {
+      const waiting = moved.size > 0;
+      moved.set(id, { id, x: at.x, y: at.y });
+      moveT = at.t;
+      if (waiting) return; // a move is already queued: it takes these places
+      fingerChain = fingerChain.then(async () => {
+        const pointers = [...moved.values()];
+        moved.clear();
+        if (!pointers.length) return;
+        const r = await window.nrp.request(pointerMsg('move', { pointers, t: moveT }));
+        if (r.type === 'error') log(`pointer move → error ${r.code}: ${r.message}`);
+      });
+    };
+    const fingers = new Set(); // the page's pointer ids down
+    const down = (id, at) => {
+      fingers.add(id);
+      held = fingers.size;
+      finger('down', { id, ...at });
+      window.nrp.loop?.();
+    };
+    const lift = async (id, at, phase) => {
+      if (!fingers.has(id)) return;
+      fingers.delete(id);
+      held = fingers.size;
+      if (phase === 'cancel') { fingers.clear(); held = 0; }
+      moved.delete(id);
+      const r = await finger(phase, { id, ...at });
+      window.nrp.loop?.();
+      // Only the LAST finger's up ends the gesture (a finger lifting while others stay is a `lift`).
+      if (r.type === 'error' || phase === 'cancel' || r.phase === 'lift') return;
+      window.nrp.lastUp = r; // what the app answered as the gesture ended
+      if (APP) {
+        window.nrp.showApp?.(r);
+        // The up's reply is the app's state when the finger lifted: what the click changed is composed
+        // in the next frames, which the ticks draw. Once they go still, read the state again, so the
+        // nodes a reader (and the keyboard) finds are the ones on screen. Nothing moves then to cut short.
+        await window.nrp.loop?.();
+        if (!held) window.nrp.showApp?.(await window.nrp.request({ type: 'app', action: 'state' }));
+      } else await afterInput('press', r, true);
+      window.nrp.fingerUps = (window.nrp.fingerUps ?? 0) + 1;
+    };
     if (LIVE || APP) {
       screenEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || held) return;
+        if (e.pointerType === 'mouse' ? (e.button !== 0 || held) : fingers.has(e.pointerId)) return;
         e.preventDefault();
         screenEl.setPointerCapture(e.pointerId);
-        held = e.pointerId;
-        finger('down', toWindow(e));
-        window.nrp.loop?.();
+        down(e.pointerId, toWindow(e));
       });
-      screenEl.addEventListener('pointermove', (e) => {
-        if (held !== e.pointerId) return;
-        const queued = movePending;
-        movePending = toWindow(e);
-        if (queued) return; // a move is already waiting: it takes this position
+      screenEl.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) queueMove(e.pointerId, toWindow(e)); });
+      screenEl.addEventListener('pointerup', (e) => lift(e.pointerId, toWindow(e), 'up'));
+      screenEl.addEventListener('pointercancel', (e) => lift(e.pointerId, toWindow(e), 'cancel'));
+      // A wheel (no Ctrl): Android's own mouse-wheel event at the pointer, in notches (the browser's
+      // pixels / 100, lines / 3), positive up / right. Wheel turns are summed while one is in flight. In
+      // the app, once the frames go still, its state is read again (what a reader finds moved with it).
+      let wheelSum = null;
+      let wheelRefresh = 0;
+      screenEl.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || held) return;
+        e.preventDefault(); // the app scrolls, not the page
+        const per = e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 1 : 100;
+        const at = toWindow(e);
+        const queued = wheelSum;
+        wheelSum = { x: at.x, y: at.y, vscroll: (queued?.vscroll ?? 0) - e.deltaY / per, hscroll: (queued?.hscroll ?? 0) + e.deltaX / per };
+        if (queued) return;
         fingerChain = fingerChain.then(async () => {
-          const at = movePending;
-          movePending = null;
-          const r = await window.nrp.request(pointerMsg('move', at));
-          if (r.type === 'error') log(`pointer move → error ${r.code}: ${r.message}`);
+          const w = wheelSum;
+          wheelSum = null;
+          const r = await window.nrp.request(pointerMsg('scroll', w));
+          if (r.type === 'error') log(`wheel → error ${r.code}: ${r.message}`);
+          window.nrp.wheels = (window.nrp.wheels ?? 0) + 1;
+          // Not awaited here: the next wheel turn or touch must not wait for the frames to go still.
+          const frames = window.nrp.loop?.();
+          if (APP) frames?.then(() => {
+            clearTimeout(wheelRefresh);
+            wheelRefresh = setTimeout(async () => { if (!held && !wheelSum) window.nrp.showApp?.(await window.nrp.request({ type: 'app', action: 'state' })); }, 50);
+          });
         });
+      }, { passive: false });
+      // A trackpad pinch: Ctrl+wheel, two fingers either side of the cursor, their gap following the
+      // wheel; both lift once the wheel has been still for a moment.
+      let pinch = null;
+      const pinchAt = (p) => [{ id: -1, x: Math.round(p.cx - p.gap / 2), y: p.cy }, { id: -2, x: Math.round(p.cx + p.gap / 2), y: p.cy }];
+      screenEl.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault(); // the page does not zoom: the app does
+        const at = toWindow(e);
+        if (!pinch) {
+          if (held) return;
+          pinch = { cx: at.x, cy: at.y, gap: 160 * density, timer: 0 };
+          for (const p of pinchAt(pinch)) down(p.id, { x: p.x, y: p.y, t: at.t });
+        }
+        pinch.gap = Math.min(screenEl.clientWidth * density, Math.max(24 * density, pinch.gap * Math.exp(-e.deltaY / 100)));
+        for (const p of pinchAt(pinch)) queueMove(p.id, { x: p.x, y: p.y, t: at.t });
+        clearTimeout(pinch.timer);
+        pinch.timer = setTimeout(() => {
+          const t = Math.round(performance.now());
+          const [a, b] = pinchAt(pinch);
+          pinch = null;
+          lift(a.id, { x: a.x, y: a.y, t }, 'up');
+          lift(b.id, { x: b.x, y: b.y, t }, 'up');
+        }, 250);
+      }, { passive: false });
+    }
+
+    // ---- THE KEYBOARD (?live, ?app): a hidden text input inside the screen takes the page's typing.
+    // Text goes to the app's focused field through its InputConnection, as an IME's would (composition
+    // included: accents, CJK, a phone keyboard's suggestions); Backspace, Enter, Tab, arrows, Escape and
+    // shortcuts go as key events. It is focused while the app wants a keyboard (a text field has focus),
+    // and on a finger's release (inside the person's gesture, where a phone lets a keyboard open).
+    let keyboardWanted = false;
+    const kbd = document.createElement('textarea');
+    Object.assign(kbd, { id: 'kbd', autocapitalize: 'off', autocomplete: 'off', spellcheck: false });
+    kbd.setAttribute('autocorrect', 'off');
+    kbd.setAttribute('aria-label', 'keyboard input to the app');
+    kbd.setAttribute('inputmode', 'none');
+    Object.assign(kbd.style, { position: 'absolute', left: '0', top: '0', width: '1px', height: '1px', opacity: '0', border: '0', padding: '0', resize: 'none', pointerEvents: 'none' });
+    const keyMsg = (action, extra) => APP ? { type: 'app', action, ...extra } : { type: 'input', slot: 'controls', action, ...extra };
+    const typed = (action, extra) => {
+      fingerChain = fingerChain.then(async () => {
+        const r = await window.nrp.request(keyMsg(action, extra));
+        if (r.type === 'error') log(`${action} → error ${r.code}: ${r.message}`);
+        window.nrp.keys = (window.nrp.keys ?? 0) + 1;
       });
-      const lift = async (e, phase) => {
-        if (held !== e.pointerId) return;
-        held = null;
-        const r = await finger(phase, toWindow(e));
-        window.nrp.loop?.();
-        if (r.type === 'error' || phase === 'cancel') return;
-        window.nrp.lastUp = r; // what the app answered as the finger lifted
-        if (APP) {
-          window.nrp.showApp?.(r);
-          // The up's reply is the app's state when the finger lifted: what the click changed is composed
-          // in the next frames, which the ticks draw. Once they go still, read the state again, so the
-          // nodes a reader (and the keyboard) finds are the ones on screen. Nothing moves then to cut short.
-          await window.nrp.loop?.();
-          if (!held) window.nrp.showApp?.(await window.nrp.request({ type: 'app', action: 'state' }));
-        } else await afterInput('press', r, true);
-        window.nrp.fingerUps = (window.nrp.fingerUps ?? 0) + 1;
-      };
-      screenEl.addEventListener('pointerup', (e) => lift(e, 'up'));
-      screenEl.addEventListener('pointercancel', (e) => lift(e, 'cancel'));
+      window.nrp.loop?.();
+    };
+    const KEYS = new Set(['Backspace', 'Delete', 'Enter', 'NumpadEnter', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
+    const showKeyboard = (want) => {
+      keyboardWanted = want;
+      kbd.setAttribute('inputmode', want ? 'text' : 'none');
+      if (want && document.activeElement !== kbd) kbd.focus({ preventScroll: true });
+      if (!want && document.activeElement === kbd) kbd.blur();
+    };
+    window.nrp.showKeyboard = showKeyboard;
+    if (LIVE || APP) {
+      screenEl.append(kbd);
+      screenEl.addEventListener('pointerup', () => { if (keyboardWanted) kbd.focus({ preventScroll: true }); });
+      kbd.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return; // the input method has it
+        const shortcut = (e.ctrlKey || e.metaKey || e.altKey) && /^(Key[A-Z]|Digit\d)$/.test(e.code);
+        if (!KEYS.has(e.code) && !shortcut) return; // text: it arrives as input
+        e.preventDefault();
+        typed('key', { key: e.code, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, meta: e.metaKey });
+      });
+      kbd.addEventListener('beforeinput', (e) => {
+        if (e.isComposing || e.inputType === 'insertCompositionText') return; // composition events carry it
+        e.preventDefault();
+        if (e.inputType === 'deleteContentBackward') typed('key', { key: 'Backspace' });
+        else if (e.inputType === 'deleteContentForward') typed('key', { key: 'Delete' });
+        else if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') typed('key', { key: 'Enter' });
+        else {
+          const text = e.data ?? e.dataTransfer?.getData('text/plain') ?? '';
+          if (text) typed('text', { text });
+        }
+      });
+      kbd.addEventListener('compositionupdate', (e) => typed('text', { text: e.data, composing: true }));
+      kbd.addEventListener('compositionend', (e) => { typed('text', { text: e.data }); kbd.value = ''; });
     }
 
     if (!APP) {
@@ -449,21 +571,36 @@
     let looping = null;
     let spinning = false;
     const fpsEl = document.getElementById('fps');
-    const loop = () => {
+    // Still is not finished: the renderer says when the app has its next task due (`wakeInMs`: a
+    // `delay`, a Handler post, a timeout), and the loop comes back then, its first tick advancing the
+    // time the page was idle — so the app's own timers move without anyone touching it.
+    let lastTick = 0;
+    let wakeIn = null;
+    let wakeTimer = 0;
+    const loop = (waking = false) => {
       if (!LIVE && !APP) return Promise.resolve();
-      return (looping ??= run().finally(() => { looping = null; }));
+      if (!waking) clearTimeout(wakeTimer);
+      return (looping ??= run(waking).finally(() => {
+        looping = null;
+        if (wakeIn != null) { clearTimeout(wakeTimer); wakeTimer = setTimeout(() => loop(true), Math.max(16, wakeIn)); }
+      }));
     };
-    const run = async () => {
+    const run = async (waking) => {
       const canvas = document.getElementById('frame');
       const ctx = canvas.getContext('2d');
-      let last = performance.now();
+      let last = waking && lastTick ? lastTick : performance.now();
+      let wake = waking;
       let still = 0;
       let frames = 0, javaMs = 0, windowStart = last;
       while (spinning || held || still < 10) {
         await new Promise(requestAnimationFrame);
         const now = performance.now();
-        const r = await window.nrp.request({ type: 'tick', dtMs: Math.min(100, Math.round(now - last)) });
+        const r = await window.nrp.request({ type: 'tick', ...(wake ? { dtMs: Math.round(now - last), wake: true } : { dtMs: Math.min(100, Math.round(now - last)) }) });
+        wake = false;
         last = now;
+        lastTick = now;
+        wakeIn = r.wakeInMs ?? null;
+        if (r.keyboard != null && r.keyboard !== keyboardWanted) window.nrp.showKeyboard?.(r.keyboard);
         if (r.type !== 'settled') { log(`tick → ${r.type}: ${r.message}`); break; }
         if (r.rgba) {
           if (canvas.width !== r.width || canvas.height !== r.height) { canvas.width = r.width; canvas.height = r.height; }
@@ -486,6 +623,22 @@
         spinning = !spinning;
         e.target.textContent = spinning ? 'Stop the square' : 'Spin a square (bench)';
         await window.nrp.request({ type: 'live', ...(spinning ? { bench: 'draw' } : {}) });
+        loop();
+      };
+      // The renderer's pinch bench over the screen: a square under Compose's own transformable, for two
+      // fingers (or a trackpad pinch). Again: the screen.
+      let typing = false;
+      document.getElementById('textbench').onclick = async (e) => {
+        typing = !typing;
+        e.target.textContent = typing ? 'Back to the screen' : 'Type in a field (bench)';
+        await window.nrp.request({ type: 'live', ...(typing ? { bench: 'text' } : {}) });
+        loop();
+      };
+      let pinching = false;
+      document.getElementById('pinchbench').onclick = async (e) => {
+        pinching = !pinching;
+        e.target.textContent = pinching ? 'Back to the screen' : 'Pinch a square (bench)';
+        await window.nrp.request({ type: 'live', ...(pinching ? { bench: 'pinch' } : {}) });
         loop();
       };
       const tapped = tap;

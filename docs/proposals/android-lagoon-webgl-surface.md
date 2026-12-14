@@ -339,7 +339,21 @@ Two things decided along the way:
 - The gate holds (0 of 30,976 pixels differ), desktop 7/7, the app's tests pass, `motu check` passes.
 
 **Left.**
-- One finger: no multi-touch (pinch).
+- ~~One finger~~. Multi-touch is done:
+  - Every page pointer is a finger in ONE stream: `ACTION_POINTER_DOWN`/`_UP`, and moves carrying
+    every finger. Each gets the lowest free Android pointer id, as a device assigns them.
+  - Only the last lift is the gesture's `up` (a non-last one replies `lift`).
+  - A trackpad pinch (the browser's Ctrl+wheel) is two fingers either side of the cursor.
+  - The `pinch` live bench is a square under Compose's `transformable`, with its transform on each tick.
+
+  Checked with two real touch points (CDP):
+  - Past Compose's touch slop, the scale follows the gap's ratio exactly (×1.500, ×0.667), and the
+    rotation follows the fingers (+45.0° for +45°).
+  - The trackpad pinch zooms, and the page itself does not.
+  - Accepting one finger only (mutation) fails all three.
+
+  Compose spends a gesture's first ~16 dp on its slop: that part of a pinch never zooms, as on a
+  device. The test asserts from mid-gesture for that reason.
 - Moves are coalesced, so a very fast drag sends fewer samples than the browser saw.
   `getCoalescedEvents()` could send them all if a fling ever reads short.
 

@@ -10,7 +10,7 @@
 //                                     web/patches/ (FIRST on the path)
 //   build/web/classpath.json        the CheerpJ classpath, in order
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -124,14 +124,29 @@ if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
   // fonts.xml falls back to after sans-serif, as the same unnamed fallback family.
   const SYMBOLS = 'NotoSansSymbols-Regular-Subsetted.ttf';
   execFileSync('unzip', ['-oqj', dist, 'fonts/Roboto-*.ttf', `fonts/${SYMBOLS}`, '-d', join(nat, 'fonts')]);
+  // Emoji (9.4 MB) and CJK (18.7 MB) are fallbacks Android has and Roboto lacks. The loader copies every
+  // font listed into the sandbox at boot, so they ship when the APP's text needs them — read from its
+  // own string resources, every locale — or when MOTU_FONTS=all asks (text typed or fetched at run time).
+  const { emoji, cjk } = scriptsUsed(join(APP, 'src/main/res'));
+  const all = process.env.MOTU_FONTS === 'all';
+  const EMOJI = 'NotoColorEmoji.ttf', CJK = 'NotoSansCJK-Regular.ttc';
+  const extra = [...(all || cjk ? [CJK] : []), ...(all || emoji ? [EMOJI] : [])];
+  if (extra.length) execFileSync('unzip', ['-oqj', dist, ...extra.map((f) => `fonts/${f}`), '-d', join(nat, 'fonts')]);
+  console.log(`fonts: Roboto, symbols${extra.length ? ', ' + extra.join(', ') : ''}${all ? ' (MOTU_FONTS=all)' : extra.length ? ' (the app\'s strings use them)' : ' (no emoji or CJK in the app\'s strings; MOTU_FONTS=all adds them)'}`);
+  // As Android's own fonts.xml declares them: one CJK collection, a face per language; emoji last.
+  const extraFamilies = [
+    ...(extra.includes(CJK) ? [['zh-Hans', 2], ['zh-Hant,zh-Bopo', 3], ['ja', 0], ['ko', 1]].map(([lang, i]) =>
+      `  <family lang="${lang}">\n    <font weight="400" style="normal" index="${i}">${CJK}</font>\n  </family>\n`) : []),
+    ...(extra.includes(EMOJI) ? [`  <family lang="und-Zsye">\n    <font weight="400" style="normal">${EMOJI}</font>\n  </family>\n`] : []),
+  ].join('');
   const weights = [[100, 'Thin'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [900, 'Black']];
   const fonts = weights.flatMap(([w, n]) => [
     `    <font weight="${w}" style="normal">Roboto-${n}.ttf</font>`,
     `    <font weight="${w}" style="italic">Roboto-${n === 'Regular' ? '' : n}Italic.ttf</font>`]);
-  writeFileSync(join(nat, 'fonts/fonts.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<familyset version="23">\n  <family name="sans-serif">\n${fonts.join('\n')}\n  </family>\n  <family>\n    <font weight="400" style="normal">${SYMBOLS}</font>\n  </family>\n</familyset>\n`);
+  writeFileSync(join(nat, 'fonts/fonts.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<familyset version="23">\n  <family name="sans-serif">\n${fonts.join('\n')}\n  </family>\n  <family>\n    <font weight="400" style="normal">${SYMBOLS}</font>\n  </family>\n${extraFamilies}</familyset>\n`);
   execFileSync('unzip', ['-oqj', join(m2, ver, allJar), 'icu/icudt*.dat', '-d', nat]);
   // The loader copies these into /files/ (java.io.File needs a real directory; /app/ is HTTP).
-  writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1')), SYMBOLS].join('\n') + '\n');
+  writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1')), SYMBOLS, ...extra].join('\n') + '\n');
   native = true;
 }
 
@@ -140,3 +155,16 @@ cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
 // Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.
 if (existsSync(join(ANDROID, 'build/bench'))) symlinkSync('../bench', join(OUT, 'bench'));
 console.log(`staged ${classpath.length} classpath jars + ${allJar} -> ${OUT}`);
+
+/** Which fallback scripts the app's own string resources use (every values* directory). */
+function scriptsUsed(res) {
+  let text = '';
+  if (existsSync(res)) for (const d of readdirSync(res)) {
+    if (!d.startsWith('values')) continue;
+    for (const f of readdirSync(join(res, d))) if (f.endsWith('.xml')) text += readFileSync(join(res, d, f), 'utf8');
+  }
+  return {
+    emoji: /\p{Extended_Pictographic}/u.test(text.replace(/[©®™]/g, '')),
+    cjk: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text),
+  };
+}

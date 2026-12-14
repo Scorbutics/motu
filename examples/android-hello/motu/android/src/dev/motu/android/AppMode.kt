@@ -35,7 +35,8 @@ import org.robolectric.shadows.ShadowToast
  * `back` (the system's Back), `state`. Every reply is the stack, the top Activity's semantics, and what
  * happened since the last reply — except a pointer's down and moves, which are live: the ticks show them.
  */
-class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit, private val finger: Finger) {
+class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit, private val finger: Finger,
+              private val keyboard: Keyboard) {
     private class Entry(val controller: ActivityController<out Activity>, val intent: Intent, val requestCode: Int?) {
         val activity: Activity get() = controller.get()
     }
@@ -63,9 +64,15 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 follow(settleFirst = false)
                 return reply(seq)
             }
+            "key", "text" -> {
+                // The page's keyboard on the top window (see Keyboard): live, the ticks show it.
+                val view = window ?: throw Contradicted("the app is not running: send app launch first")
+                if (action == "key") keyboard.key(view, m) else keyboard.text(view, m)
+                return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true)
+            }
             "back" -> back()
             "state" -> {}
-            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, back, state")
+            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, state")
         }
         follow()
         return reply(seq)

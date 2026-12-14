@@ -222,9 +222,16 @@ export function nativeRoot(spec: NativeRootSpec): ElementRoot {
 
 interface NativeScreenElement extends HTMLElement {
   paintFrame(png: string, width: number, height: number, density: number): void;
-  /** Which element holds the island mounted as renderer slot [slot], so a reply can move it. */
-  register(slot: string, holder: HTMLElement | null): void;
+  /**
+   * Which element holds the island mounted as renderer slot [slot], so a reply can move it; and how to
+   * read that island again (a settled reply: its frame and readable nodes) once live frames go still.
+   */
+  register(slot: string, holder: HTMLElement | null, refresh?: () => void): void;
   place(places: Record<string, [number, number, number, number]>, density: number): void;
+  /** LIVE: a person's pointer is the app's finger and frames are drawn as they happen (see below). */
+  readonly live: boolean;
+  /** After an island's input or key change in live mode: draw the frames that follow it. */
+  frames(): void;
 }
 
 /**
@@ -240,10 +247,208 @@ function defineScreen(): void {
       #img?: HTMLImageElement;
       #screen?: HTMLDivElement;
       #holders = new Map<string, HTMLElement>();
+      #refresh = new Map<string, () => void>();
+      #density = 1;
+      #live = false;
+      #liveButton?: HTMLButtonElement;
 
-      register(slot: string, holder: HTMLElement | null) {
+      get live() {
+        return this.#live;
+      }
+
+      register(slot: string, holder: HTMLElement | null, refresh?: () => void) {
         if (holder) this.#holders.set(slot, holder);
         else this.#holders.delete(slot);
+        if (holder && refresh) this.#refresh.set(slot, refresh);
+        else this.#refresh.delete(slot);
+      }
+
+      // ---- LIVE. Off by default: the region's checks drive this screen through its readable nodes (a
+      // flow's `click` is a settled tap), and that stays deterministic. A person turns it on with the
+      // bezel's button. Then the pointer on the screen is the app's FINGER — touchscreen MotionEvents,
+      // every finger in one stream (a press and its ripple, a scroll and its fling, a pinch), Ctrl+wheel a
+      // pinch, the wheel a mouse wheel — and the renderer's frames are drawn as they happen, one `tick` per
+      // animation frame, until nothing moves; it comes back when the app has a task due (`wakeInMs`).
+      // What the app's lambdas call still arrives as each island's declared events, into the region's
+      // store. Once the frames go still, every island reads its readable nodes again.
+      #client?: NrpClient;
+      #chain: Promise<unknown> = Promise.resolve();
+      #fingers = new Set<number>();
+      #moved = new Map<number, { id: number; x: number; y: number }>();
+      #moveT = 0;
+      #looping?: Promise<void>;
+      #lastTick = 0;
+      #wakeIn: number | null = null;
+      #wakeTimer = 0;
+      #wheel: { x: number; y: number; vscroll: number; hscroll: number } | null = null;
+      #pinch: { cx: number; cy: number; gap: number; timer: number } | null = null;
+
+      #setLive(on: boolean) {
+        this.#live = on;
+        this.toggleAttribute('data-motu-live', on);
+        if (this.#liveButton) {
+          this.#liveButton.textContent = on ? '● live' : '○ live';
+          this.#liveButton.setAttribute('aria-pressed', String(on));
+          this.#liveButton.title = on
+            ? 'Live: your pointer is the app\'s finger. Click to go back to the settled frames the checks see.'
+            : 'Use the app live: touch, drag, scroll, pinch, with every frame drawn';
+        }
+        if (on) this.frames();
+        else {
+          clearTimeout(this.#wakeTimer);
+          this.#wakeIn = null;
+          for (const refresh of this.#refresh.values()) refresh();
+        }
+      }
+
+      #anySlot(): string | undefined {
+        return this.#holders.keys().next().value;
+      }
+
+      /**
+       * One request after the last, in order. A function is called when its turn comes, so what was
+       * coalesced while it waited (moves, wheel turns) goes in it; null sends nothing.
+       */
+      #send(msg: Record<string, unknown> | (() => Record<string, unknown> | null)): Promise<Terminal | null> {
+        this.#client ??= clientFor(rendererUrl());
+        const next = this.#chain.then(() => {
+          const m = typeof msg === 'function' ? msg() : msg;
+          if (!m) return null;
+          const slot = this.#anySlot();
+          if (!slot) return { type: 'error', seq: -1, code: 2, message: 'no island is mounted on this screen' } as NrpError;
+          return this.#client!.request({ ...m, slot });
+        });
+        this.#chain = next.catch(() => null);
+        return next;
+      }
+
+      #toWindow(e: PointerEvent | WheelEvent) {
+        const b = this.#screen!.getBoundingClientRect();
+        const d = this.#density;
+        return { x: Math.round((e.clientX - b.left) * d), y: Math.round((e.clientY - b.top) * d), t: Math.round(e.timeStamp) };
+      }
+
+      #finger(phase: string, at: Record<string, unknown>) {
+        return this.#send({ type: 'input', action: 'pointer', phase, ...at }).then((r) => {
+          if (r?.type === 'error') console.error(`motu: live pointer ${phase}: ${r.message}`);
+          return r;
+        });
+      }
+
+      #queueMove(id: number, at: { x: number; y: number; t: number }) {
+        const waiting = this.#moved.size > 0;
+        this.#moved.set(id, { id, x: at.x, y: at.y });
+        this.#moveT = at.t;
+        if (waiting) return;
+        void this.#send(() => {
+          const pointers = [...this.#moved.values()];
+          this.#moved.clear();
+          return pointers.length ? { type: 'input', action: 'pointer', phase: 'move', pointers, t: this.#moveT } : null;
+        });
+      }
+
+      frames() {
+        if (!this.#live) return;
+        clearTimeout(this.#wakeTimer);
+        void this.#loop(false);
+      }
+
+      #loop(waking: boolean): Promise<void> {
+        return (this.#looping ??= this.#run(waking).finally(() => {
+          this.#looping = undefined;
+          if (!this.#live) return;
+          if (this.#wakeIn != null) {
+            clearTimeout(this.#wakeTimer);
+            this.#wakeTimer = window.setTimeout(() => void this.#loop(true), Math.max(16, this.#wakeIn));
+          }
+          if (!this.#fingers.size) for (const refresh of this.#refresh.values()) refresh();
+        }));
+      }
+
+      async #run(waking: boolean) {
+        let last = waking && this.#lastTick ? this.#lastTick : performance.now();
+        let wake = waking;
+        let still = 0;
+        while (this.#live && (this.#fingers.size > 0 || still < 10)) {
+          await new Promise(requestAnimationFrame);
+          const now = performance.now();
+          const r = await this.#send({ type: 'tick', ...(wake ? { dtMs: Math.round(now - last), wake: true } : { dtMs: Math.min(100, Math.round(now - last)) }) });
+          wake = false;
+          last = this.#lastTick = now;
+          if (!r || r.type !== 'settled') { console.error(`motu: live tick: ${(r as NrpError | null)?.message}`); break; }
+          const t = r as Settled & { animating?: boolean; wakeInMs?: number };
+          this.#wakeIn = t.wakeInMs ?? null;
+          if (t.png) this.paintFrame(t.png, t.width ?? 0, t.height ?? 0, this.#density);
+          still = t.animating ? 0 : still + 1;
+        }
+      }
+
+      #lift(id: number, at: Record<string, unknown>, phase: 'up' | 'cancel') {
+        if (!this.#fingers.has(id)) return;
+        this.#fingers.delete(id);
+        if (phase === 'cancel') this.#fingers.clear();
+        this.#moved.delete(id);
+        void this.#finger(phase, { id, ...at });
+        this.frames();
+      }
+
+      #wire(screen: HTMLDivElement) {
+        screen.addEventListener('pointerdown', (e) => {
+          if (!this.#live) return;
+          if (e.pointerType === 'mouse' ? e.button !== 0 || this.#fingers.size > 0 : this.#fingers.has(e.pointerId)) return;
+          e.preventDefault();
+          screen.setPointerCapture(e.pointerId);
+          this.#fingers.add(e.pointerId);
+          void this.#finger('down', { id: e.pointerId, ...this.#toWindow(e) });
+          this.frames();
+        });
+        screen.addEventListener('pointermove', (e) => {
+          if (this.#live && this.#fingers.has(e.pointerId)) this.#queueMove(e.pointerId, this.#toWindow(e));
+        });
+        screen.addEventListener('pointerup', (e) => this.#lift(e.pointerId, this.#toWindow(e), 'up'));
+        screen.addEventListener('pointercancel', (e) => this.#lift(e.pointerId, this.#toWindow(e), 'cancel'));
+        screen.addEventListener('wheel', (e) => {
+          if (!this.#live) return;
+          e.preventDefault(); // the app scrolls or zooms, not the page
+          const at = this.#toWindow(e);
+          if (e.ctrlKey) return this.#pinchWheel(e, at);
+          if (this.#fingers.size) return;
+          const per = e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 1 : 100;
+          const queued = this.#wheel;
+          this.#wheel = { x: at.x, y: at.y, vscroll: (queued?.vscroll ?? 0) - e.deltaY / per, hscroll: (queued?.hscroll ?? 0) + e.deltaX / per };
+          if (queued) return;
+          void this.#send(() => {
+            const w = this.#wheel;
+            this.#wheel = null;
+            return w ? { type: 'input', action: 'pointer', phase: 'scroll', ...w } : null;
+          }).then(() => this.frames());
+        }, { passive: false });
+      }
+
+      #pinchWheel(e: WheelEvent, at: { x: number; y: number; t: number }) {
+        const d = this.#density;
+        const ends = (p: { cx: number; cy: number; gap: number }) => [
+          { id: -1, x: Math.round(p.cx - p.gap / 2), y: p.cy },
+          { id: -2, x: Math.round(p.cx + p.gap / 2), y: p.cy },
+        ];
+        if (!this.#pinch) {
+          if (this.#fingers.size) return;
+          this.#pinch = { cx: at.x, cy: at.y, gap: 160 * d, timer: 0 };
+          for (const p of ends(this.#pinch)) {
+            this.#fingers.add(p.id);
+            void this.#finger('down', { ...p, t: at.t });
+          }
+          this.frames();
+        }
+        const p = this.#pinch;
+        p.gap = Math.min(this.#screen!.clientWidth * d, Math.max(24 * d, p.gap * Math.exp(-e.deltaY / 100)));
+        for (const q of ends(p)) this.#queueMove(q.id, { x: q.x, y: q.y, t: at.t });
+        clearTimeout(p.timer);
+        p.timer = window.setTimeout(() => {
+          const t = Math.round(performance.now());
+          this.#pinch = null;
+          for (const q of ends(p)) this.#lift(q.id, { x: q.x, y: q.y, t }, 'up');
+        }, 250);
       }
 
       place(places: Record<string, [number, number, number, number]>, density: number) {
@@ -266,7 +471,11 @@ function defineScreen(): void {
 .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
-:host([data-motu-pending]) .frame { opacity: .9; }`;
+:host([data-motu-pending]) .frame { opacity: .9; }
+.live { display: block; margin: 8px auto 0; font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
+  border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
+.live[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
+:host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }`;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -278,15 +487,24 @@ function defineScreen(): void {
         img.alt = '';
         img.draggable = false;
         screen.append(img, document.createElement('slot'));
-        device.append(screen);
+        const live = document.createElement('button');
+        live.type = 'button';
+        live.className = 'live';
+        live.setAttribute('part', 'live');
+        live.addEventListener('click', () => this.#setLive(!this.#live));
+        this.#liveButton = live;
+        device.append(screen, live);
         root.append(style, device);
         this.#img = img;
         this.#screen = screen;
         this.dataset.motuNativeScreen = this.getAttribute('target') ?? '';
+        this.#wire(screen);
+        this.#setLive(false);
       }
 
       paintFrame(png: string, width: number, height: number, density: number) {
         if (!this.#img || !this.#screen) this.connectedCallback();
+        this.#density = density;
         this.#screen!.style.width = `${width / density}px`;
         this.#screen!.style.height = `${height / density}px`;
         this.#img!.src = `data:image/png;base64,${png}`;
@@ -331,7 +549,12 @@ function mountNative(
   const screenEl = holder?.parentElement?.closest(SCREEN_TAG) as NativeScreenElement | null;
   const place = screenEl && holder ? { root: screenEl.getAttribute('target') ?? '', param: holder.getAttribute(ROOT_SLOT_ATTRIBUTE) ?? '' } : null;
 
-  screenEl?.register(slot, holder);
+  // Live (the screen's toggle): once its frames go still, read this island again — a settled reply,
+  // its frame and its readable nodes — so what a reader finds is what is on screen.
+  screenEl?.register(slot, holder, () => {
+    work.push(() => client.request({ type: 'keys', slot, values: {} }));
+    void pump();
+  });
 
   const frame = document.createElement('div');
   frame.className = 'motu-native';
@@ -386,10 +609,14 @@ function mountNative(
         }
         else if (!sent || JSON.stringify(sent) !== JSON.stringify(wanted)) {
           const values = wanted;
+          // Live: the change goes in without a settled frame (that would end what is animating — a released
+          // ripple); the screen's frames show it, and the island is read again once they go still.
+          const live = !!screenEl?.live;
           reply = sent
-            ? await client.request({ type: 'keys', slot, values: changed(sent, values) })
+            ? await client.request({ type: 'keys', slot, values: changed(sent, values), ...(live ? { live: true } : {}) })
             : await client.request({ type: 'mount', slot, target: spec.target, seed: values, ...(place ? { screen: place } : {}) });
           if (reply.type === 'settled') sent = values;
+          if (live && sent) screenEl?.frames();
         } else break;
         if (disposed) return;
         paint(reply);
@@ -454,6 +681,9 @@ function mountNative(
       if (n.disabled) (el as HTMLButtonElement).disabled = true;
       el.addEventListener('click', (ev) => {
         ev.preventDefault();
+        // Live: a pointer is the finger on the screen (it already pressed what is under it); this node
+        // answers the keyboard only (a click with no pointer: detail 0).
+        if (screenEl?.live && (ev as MouseEvent).detail > 0) return;
         work.push(() => client.request({ type: 'input', slot, action: 'tap', node: n.id }));
         void pump();
       });

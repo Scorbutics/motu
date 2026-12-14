@@ -1,0 +1,90 @@
+package dev.motu.android
+
+import android.content.Context
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
+import org.json.JSONObject
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * The page's keyboard, on the window the device shows (NRP `key` / `text`), through the two channels a
+ * device has — nothing here edits any text:
+ *
+ *  - TEXT goes through the focused view's `InputConnection`, the channel a soft keyboard (an IME) uses:
+ *    `commitText`, or `setComposingText` while the page composes (accents, CJK input methods). What
+ *    the app's text field does with it is the field's own.
+ *  - KEYS — Backspace, Enter, Tab, arrows, Escape, and anything with Ctrl/Alt/Meta — are real
+ *    `KeyEvent`s (down then up) dispatched to the window, as a hardware keyboard sends them.
+ *
+ * [wanted] is whether the app asked for a keyboard: a focused text field calls
+ * `InputMethodManager.showSoftInput`, which the sandbox records. The page shows (focuses) its own
+ * keyboard input only then — on a phone, that brings up the phone's keyboard.
+ */
+class Keyboard {
+    private var connection: InputConnection? = null
+    private var connectedTo: View? = null
+
+    /** `{key: <DOM KeyboardEvent.code>, ctrl?, alt?, shift?, meta?}`: one key pressed and released. */
+    fun key(window: View, m: JSONObject) {
+        val code = m.optString("key")
+        val keyCode = KEYS[code] ?: throw Contradicted("key '$code' has no Android key code here")
+        var meta = 0
+        if (m.optBoolean("shift")) meta = meta or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        if (m.optBoolean("ctrl")) meta = meta or KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+        if (m.optBoolean("alt")) meta = meta or KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
+        if (m.optBoolean("meta")) meta = meta or KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON
+        val now = SystemClock.uptimeMillis()
+        for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            val ev = KeyEvent(now, now, action, keyCode, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                KeyEvent.FLAG_FROM_SYSTEM, InputDevice.SOURCE_KEYBOARD)
+            window.dispatchKeyEvent(ev)
+        }
+    }
+
+    /** `{text, composing?}`: text the page's input produced — committed, or still being composed. */
+    fun text(window: View, m: JSONObject) {
+        val ic = connection(window) ?: throw Contradicted("no text field has focus: nothing takes typed text")
+        val text = m.optString("text")
+        if (m.optBoolean("composing", false)) ic.setComposingText(text, 1) else ic.commitText(text, 1)
+    }
+
+    /** Did the app ask for a keyboard (a focused text field shows the soft input)? */
+    fun wanted(window: View): Boolean = runCatching {
+        val imm = window.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        shadowOf(imm).isSoftInputVisible
+    }.getOrDefault(false)
+
+    /**
+     * The focused view's InputConnection, as an IME gets it: created when the focus moves to a new view,
+     * reused while it stays (a text field's session keeps its state in it).
+     */
+    private fun connection(window: View): InputConnection? {
+        val focused = window.findFocus() ?: return null.also { connection = null; connectedTo = null }
+        if (focused !== connectedTo || connection == null) {
+            connection = focused.onCreateInputConnection(EditorInfo())
+            connectedTo = focused
+        }
+        return connection
+    }
+
+    private companion object {
+        /** DOM `KeyboardEvent.code` → Android key code, for the keys that are not text. */
+        val KEYS: Map<String, Int> = buildMap {
+            put("Backspace", KeyEvent.KEYCODE_DEL); put("Delete", KeyEvent.KEYCODE_FORWARD_DEL)
+            put("Enter", KeyEvent.KEYCODE_ENTER); put("NumpadEnter", KeyEvent.KEYCODE_NUMPAD_ENTER)
+            put("Tab", KeyEvent.KEYCODE_TAB); put("Escape", KeyEvent.KEYCODE_ESCAPE); put("Space", KeyEvent.KEYCODE_SPACE)
+            put("ArrowLeft", KeyEvent.KEYCODE_DPAD_LEFT); put("ArrowRight", KeyEvent.KEYCODE_DPAD_RIGHT)
+            put("ArrowUp", KeyEvent.KEYCODE_DPAD_UP); put("ArrowDown", KeyEvent.KEYCODE_DPAD_DOWN)
+            put("Home", KeyEvent.KEYCODE_MOVE_HOME); put("End", KeyEvent.KEYCODE_MOVE_END)
+            put("PageUp", KeyEvent.KEYCODE_PAGE_UP); put("PageDown", KeyEvent.KEYCODE_PAGE_DOWN)
+            for (c in 'A'..'Z') put("Key$c", KeyEvent.KEYCODE_A + (c - 'A'))
+            for (d in 0..9) put("Digit$d", KeyEvent.KEYCODE_0 + d)
+        }
+    }
+}

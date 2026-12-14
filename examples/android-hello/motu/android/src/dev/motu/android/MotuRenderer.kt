@@ -274,8 +274,8 @@ class MotuRenderer {
             if (type != "tick") liveStale = true
             // A request that waits for idle must not meet a running View animation (see finishAnimations);
             // a held press is the one state where one runs on purpose, and only live input comes then.
-            val liveInput = (type == "input" && req.msg.optString("action") in setOf("down", "up", "pointer")) ||
-                (type == "app" && req.msg.optString("action") == "pointer") ||
+            val liveInput = (type == "input" && req.msg.optString("action") in setOf("down", "up", "pointer", "key", "text")) ||
+                (type == "app" && req.msg.optString("action") in setOf("pointer", "key", "text")) ||
                 (type == "keys" && req.msg.optBoolean("live", false))
             if (type != "tick" && !liveInput && type != "closed") {
                 try { finishAnimations() } catch (e: Contradicted) {
@@ -344,6 +344,12 @@ class MotuRenderer {
                         press(name, m, down = action == "down")
                         return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true).put("action", action)
                     }
+                    "key", "text" -> {
+                        // The page's keyboard on the window the device shows (see Keyboard): live.
+                        val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
+                        if (action == "key") keyboard.key(view, m) else keyboard.text(view, m)
+                        return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true).put("action", action)
+                    }
                     "pointer" -> {
                         // A finger on the screen the page shows, at x,y (window px): live, like down/up.
                         val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
@@ -360,7 +366,7 @@ class MotuRenderer {
             "live" -> {
                 // The live view's content: a bench animation that never stops, or (null) the screen again.
                 benchKind = m.optString("bench").ifEmpty { null }?.also {
-                    if (it !in setOf("draw", "recompose", "idle")) throw Contradicted("live bench '$it': one of draw, recompose, idle")
+                    if (it !in setOf("draw", "recompose", "idle", "pinch", "timer", "text")) throw Contradicted("live bench '$it': one of draw, recompose, idle, pinch, timer, text")
                 }
                 settle()
                 JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("bench", benchKind ?: JSONObject.NULL)
@@ -477,8 +483,11 @@ class MotuRenderer {
     /** The one finger on the screen: a node press (down/up) and the page's pointer events (see [Finger]). */
     private val finger = Finger()
 
+    /** The page's keyboard on the window the device shows (see [Keyboard]). */
+    private val keyboard = Keyboard()
+
     /** The app's own Activities, when a client launched it (NRP `app`): see [AppMode]. */
-    private val app by lazy { AppMode(settle = ::settle, afterInput = ::softenRipples, finger = finger) }
+    private val app by lazy { AppMode(settle = ::settle, afterInput = ::softenRipples, finger = finger, keyboard = keyboard) }
 
     /** The window the device shows: the app's top Activity while the app runs, else the renderer's own. */
     private fun windowRoot(): android.view.View? = app.window ?: hostView?.rootView
@@ -637,10 +646,38 @@ class MotuRenderer {
      * `animating` (did this frame ask for another), and stops ticking when nothing moves.
      * Over a socket the frame comes back as a PNG, for checking; the live view is the page's.
      */
+    /**
+     * In how many ms (sandbox time) the app has its next task due, or null when nothing is scheduled:
+     * the nearer of the main looper's next message (a `Handler.postDelayed`, a framework timeout) and the
+     * next task on Compose's clock (a `delay` in an effect). The live page stops ticking once nothing
+     * moves; with this it comes back when the app has something to do, so a timer the app runs is seen
+     * without a touch.
+     */
+    private fun wakeInMs(): Long? {
+        val now = android.os.SystemClock.uptimeMillis()
+        val looper = runCatching {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).nextScheduledTaskTime.toMillis()
+        }.getOrNull()?.takeIf { it > 0 }?.let { it - now }
+        val compose = runCatching {
+            val clock = rule.mainClock // AbstractMainTestClock: internal to Kotlin, public to the JVM
+            val scheduler = clock.javaClass.getMethod("getScheduler").invoke(clock) as kotlinx.coroutines.test.TestCoroutineScheduler
+            val heap = schedulerEvents.get(scheduler)
+            val next = heap.javaClass.getMethod("peek").apply { isAccessible = true }.invoke(heap) ?: return@runCatching null
+            next.javaClass.getField("time").getLong(next) - scheduler.currentTime
+        }.getOrNull()
+        return listOfNotNull(looper, compose).map { maxOf(0, it) }.minOrNull()
+    }
+
+    private val schedulerEvents by lazy {
+        kotlinx.coroutines.test.TestCoroutineScheduler::class.java.getDeclaredField("events").apply { isAccessible = true }
+    }
+
     private fun tick(seq: Int, m: JSONObject): JSONObject {
         val started = System.nanoTime()
         val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
-        val dt = m.optLong("dtMs", 16).coerceIn(0, 100)
+        // A frame advances at most 100 ms (a throttled tab must not jump an animation to its end). A WAKE
+        // — the page coming back for a task the app scheduled (see [wakeInMs]) — advances the idle time.
+        val dt = m.optLong("dtMs", 16).coerceIn(0, if (m.optBoolean("wake", false)) 60_000 else 100)
         val t0 = System.nanoTime()
         phase("frame") {
             Snapshot.sendApplyNotifications()
@@ -675,6 +712,11 @@ class MotuRenderer {
             .put("sync", sync)
             .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
             .put("width", surface.width).put("height", surface.height)
+        wakeInMs()?.let { out.put("wakeInMs", it) }
+        out.put("keyboard", keyboard.wanted(view)) // the app asked for a keyboard: the page shows its own
+        if (benchKind == "text") out.put("text", FrameBench.text)
+        if (benchKind == "timer") out.put("timer", JSONObject().put("delay", FrameBench.delayTicks).put("handler", FrameBench.handlerTicks))
+        if (benchKind == "pinch") out.put("pinch", JSONObject().put("scale", FrameBench.scale.toDouble()).put("rotation", FrameBench.rotation.toDouble()))
         if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows
         if (surface.onCanvas) return out.put("frame", "gl").put("ms", (System.nanoTime() - started) / 1_000_000) // drawn on the page's canvas
         if (pageTransport) {

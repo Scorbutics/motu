@@ -31,10 +31,11 @@ import org.robolectric.shadows.ShadowToast
  * the app (the share sheet) and a Toast are REPORTED, as what a device would show over the app.
  *
  * Actions: `launch {activity?, fresh?}` (the manifest's LAUNCHER by default), `tap {node | text}` (a
- * real touch at the node's centre), `back` (the system's Back), `state`. Every reply is the stack, the
- * top Activity's semantics, and what happened since the last reply.
+ * real touch at the node's centre), `pointer {phase, x, y}` (a finger on the top window, see [Finger]),
+ * `back` (the system's Back), `state`. Every reply is the stack, the top Activity's semantics, and what
+ * happened since the last reply — except a pointer's down and moves, which are live: the ticks show them.
  */
-class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit) {
+class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit, private val finger: Finger) {
     private class Entry(val controller: ActivityController<out Activity>, val intent: Intent, val requestCode: Int?) {
         val activity: Activity get() = controller.get()
     }
@@ -51,9 +52,20 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         when (val action = m.optString("action")) {
             "launch" -> launch(m)
             "tap" -> tap(m)
+            "pointer" -> {
+                val phase = finger.apply(window ?: throw Contradicted("the app is not running: send app launch first"), m)
+                afterInput()
+                if (phase != "up") {
+                    return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true).put("phase", phase)
+                }
+                // What the finger did is the app's: a click may start or finish an Activity. Only then is
+                // there something to settle — a scroll's fling keeps going in the ticks.
+                follow(settleFirst = false)
+                return reply(seq)
+            }
             "back" -> back()
             "state" -> {}
-            else -> throw Contradicted("app action '$action': one of launch, tap, back, state")
+            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, back, state")
         }
         follow()
         return reply(seq)
@@ -73,6 +85,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     private fun push(intent: Intent, requestCode: Int?) {
+        finger.drop() // the window under it goes away
         val component = intent.component ?: throw Contradicted("cannot start $intent: no component")
         val cls = Class.forName(component.className).asSubclass(Activity::class.java)
         stack.lastOrNull()?.controller?.pause()
@@ -111,9 +124,9 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     /** Settle, then do what the app asked for, until it asks for nothing more. */
-    private fun follow() {
-        repeat(20) {
-            settle()
+    private fun follow(settleFirst: Boolean = true) {
+        repeat(20) { i ->
+            if (settleFirst || i > 0) settle()
             shadowOf(Looper.getMainLooper()).idle()
             noteToasts()
             val entry = stack.lastOrNull() ?: return
@@ -141,6 +154,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
 
     /** The top Activity finished: it leaves, and its answer goes to the Activity below if it asked for one. */
     private fun pop(entry: Entry) {
+        finger.drop()
         stack.removeAt(stack.size - 1)
         val done = shadowOf(entry.activity)
         val resultCode = done.resultCode

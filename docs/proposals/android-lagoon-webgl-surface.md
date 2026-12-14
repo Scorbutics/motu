@@ -1,6 +1,6 @@
 # Android lagoon — a live WebGL surface (scope)
 
-Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
+Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"); steps 2 and 3 (hwui's live frame on WebGL2, evidence on the CPU) done; step 5 (the pointer as the app's finger) done. Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
 
@@ -290,6 +290,53 @@ visible.
 - The first live frame costs ~300 ms (program compiles, then the browser's shader cache).
 - The live page's ticks are Java-bound. Step 5 (pointer input as MotionEvents) is next on the plan.
 - Making `?gl` the default is a decision about the +1.5 MB.
+
+## Step 5 — result: the page's pointer is the app's finger
+
+**What was built.** NRP `pointer {phase: down | move | up | cancel, x, y, t}`:
+- It arrives as `input` on the live screen (`?live`) and as `app` on the running app (`?app`).
+- `Finger` (renderer) dispatches each phase to the window the device shows as a touchscreen
+  `MotionEvent`. Nothing in it knows what is under the finger.
+- A press and its ripple, a click, a slide off a button that cancels it, a scroll and its fling are the
+  app's own handling of the stream: Compose's touch slop, clickable and velocity tracker. No second
+  copy of any of it.
+- The node-based `down`/`up` press is now a use of the same finger.
+
+The page:
+- Listens on the phone's screen (pointer capture, `touch-action: none`), so a phone on the LAN drags
+  the app, not the page.
+- Coalesces moves: one in flight, the latest position wins.
+- Keeps the semantics overlay for the keyboard and screen readers.
+
+Two things decided along the way:
+- **A finger's time is its own.** Each message carries the event's `timeStamp`. `Finger` lays the
+  stream on the sandbox clock from the DOWN, with the gaps the person made, never going back.
+  - Stamped with the sandbox clock alone, a flick's moves arrived at almost the same instant, and the
+    up arrived after whatever a tick had advanced.
+  - Compose's velocity tracker takes a pointer still for 40 ms as stopped, so there was no fling at all.
+- **An up settles only when the app navigated.** In `?app`, the up follows what the click started or
+  finished, as a tap does, and settles only if there is a new Activity to show. Otherwise a fling would
+  be cut short.
+  - The cost: the up's reply holds the semantics from before the click's recomposition.
+  - The page reads the app's state again once the frames go still, so the overlay follows by about a
+    second. The pixels do not lag.
+
+**Checks** (headless Chromium, a real mouse, `?gl`, asserted on what the app answered):
+- `?live`: press and release on Add counts one.
+- `?live`: press, slide 150 px off Add and release counts none. With the page's moves removed
+  (mutation), it counts one, so the check fails as it should.
+- `?app`: 60 finger taps count 60.
+- `?app`: on History, a 200 px slow drag scrolls 184 px, which is the drag less the touch slop.
+- `?app`: a 100 px flick moves the list 84 px under the finger, then the fling carries it another
+  173 px after the finger lifts, in the live frames.
+- The multi-activity journey (every click now a finger) passes on both modules, toast and share
+  included.
+- The gate holds (0 of 30,976 pixels differ), desktop 7/7, the app's tests pass, `motu check` passes.
+
+**Left.**
+- One finger: no multi-touch (pinch).
+- Moves are coalesced, so a very fast drag sends fewer samples than the browser saw.
+  `getCoalescedEvents()` could send them all if a fling ever reads short.
 
 ## How we know it worked
 

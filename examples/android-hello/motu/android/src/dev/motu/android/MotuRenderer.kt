@@ -274,7 +274,8 @@ class MotuRenderer {
             if (type != "tick") liveStale = true
             // A request that waits for idle must not meet a running View animation (see finishAnimations);
             // a held press is the one state where one runs on purpose, and only live input comes then.
-            val liveInput = (type == "input" && req.msg.optString("action") in setOf("down", "up")) ||
+            val liveInput = (type == "input" && req.msg.optString("action") in setOf("down", "up", "pointer")) ||
+                (type == "app" && req.msg.optString("action") == "pointer") ||
                 (type == "keys" && req.msg.optBoolean("live", false))
             if (type != "tick" && !liveInput && type != "closed") {
                 try { finishAnimations() } catch (e: Contradicted) {
@@ -342,6 +343,14 @@ class MotuRenderer {
                         // forever); the next ticks show it. Events it raised still precede this reply.
                         press(name, m, down = action == "down")
                         return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true).put("action", action)
+                    }
+                    "pointer" -> {
+                        // A finger on the screen the page shows, at x,y (window px): live, like down/up.
+                        val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
+                        val phase = finger.apply(view, m)
+                        softenRipples()
+                        return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true)
+                            .put("action", action).put("phase", phase)
                     }
                     else -> throw Contradicted("input action '$action' is not supported yet")
                 }
@@ -450,38 +459,29 @@ class MotuRenderer {
      * where `down` did.
      */
     private fun press(name: String, m: JSONObject, down: Boolean) {
-        val view = hostView?.rootView ?: throw Contradicted("nothing is composed yet")
-        val now = android.os.SystemClock.uptimeMillis()
+        val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
         if (down) {
-            if (pressDown != null) throw Contradicted("down in '$name': a press is already held (send up first)")
+            if (finger.held) throw Contradicted("down in '$name': a press is already held (send up first)")
             val at = if (m.has("x") && m.has("y")) m.getDouble("x").toFloat() to m.getDouble("y").toFloat() else {
                 val b = target(name, m, "down").fetchSemanticsNode().boundsInWindow
                 (b.left + b.right) / 2 to (b.top + b.bottom) / 2
             }
-            pressDown = Triple(now, at.first, at.second)
-            touch(view, now, now, android.view.MotionEvent.ACTION_DOWN, at.first, at.second)
+            finger.apply(view, JSONObject().put("phase", "down").put("x", at.first.toDouble()).put("y", at.second.toDouble()))
         } else {
-            val (downTime, x, y) = pressDown ?: throw Contradicted("up in '$name': no press is held")
-            pressDown = null
-            touch(view, downTime, now, android.view.MotionEvent.ACTION_UP, x, y)
+            if (!finger.held) throw Contradicted("up in '$name': no press is held")
+            finger.apply(view, JSONObject().put("phase", "up")) // where down landed
         }
         softenRipples()
     }
 
-    /** The held press: when it went down, and where (window px). */
-    private var pressDown: Triple<Long, Float, Float>? = null
+    /** The one finger on the screen: a node press (down/up) and the page's pointer events (see [Finger]). */
+    private val finger = Finger()
 
     /** The app's own Activities, when a client launched it (NRP `app`): see [AppMode]. */
-    private val app by lazy { AppMode(settle = ::settle, afterInput = ::softenRipples) }
+    private val app by lazy { AppMode(settle = ::settle, afterInput = ::softenRipples, finger = finger) }
 
     /** The window the device shows: the app's top Activity while the app runs, else the renderer's own. */
     private fun windowRoot(): android.view.View? = app.window ?: hostView?.rootView
-
-    private fun touch(view: android.view.View, downTime: Long, time: Long, action: Int, x: Float, y: Float) {
-        val ev = android.view.MotionEvent.obtain(downTime, time, action, x, y, 0)
-        ev.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
-        try { view.dispatchTouchEvent(ev) } finally { ev.recycle() }
-    }
 
     private fun target(name: String, m: JSONObject, what: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val inSlot = hasAnyAncestor(hasTestTag(tagOf(name)))
@@ -522,7 +522,7 @@ class MotuRenderer {
      * after [maxMs] never will (a spinner): the request cannot settle, and says so (code 2), rather than hang.
      */
     private fun finishAnimations(maxMs: Long = 2000) {
-        if (pressDown != null) return // a held press animates for as long as it is held
+        if (finger.held) return // a held finger animates for as long as it is held
         fun running() = (animationCallbacks.get(animationHandler.invoke(null)) as java.util.List<*>).count { it != null }
         if (running() == 0) return
         val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())

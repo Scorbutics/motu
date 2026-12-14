@@ -17,7 +17,11 @@ import org.json.JSONObject
  *                       tick {seq, dtMs}                 → settled {live, animating, frameMs, drawMs, frame:"rgba" | png}
  *                       input {…, action:"down" | "up", node? | text? | x,y} and keys {…, live:true}: LIVE
  *                         changes, answered without a frame (no settle): the next ticks show them.
- *                       app {seq, action: "launch" {activity?, fresh?} | "tap" {node | text} | "back" | "state"}
+ *                       input {…, action:"pointer", phase:"down"|"move"|"up"|"cancel", x, y}: a finger on the
+ *                         window the device shows (window px), as touchscreen MotionEvents (see Finger). Live.
+ *                       app {seq, action: "launch" {activity?, fresh?} | "tap" {node | text} | "back" | "state"
+ *                         | "pointer" {phase, x, y}} — a pointer's down and moves are live ({live:true}); its up
+ *                         answers like a tap, settling only if the app started or finished an Activity.
  *                         → settled {slot:"app", stack[], activity, title, density, semantics, happened[]}: the APP
  *                         itself, its real Activities (see AppMode). happened: {kind:"finished", activity,
  *                         result}, {kind:"toast", text}, {kind:"intent", chooser, action, type, extras} (left

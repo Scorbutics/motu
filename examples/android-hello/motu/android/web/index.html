@@ -16,6 +16,8 @@
     .device { display: inline-block; padding: 14px; border-radius: 36px; background: #1f2328; margin: 16px 0;
       box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
     .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000; width: 360px; height: 640px; }
+    /* The finger's: a drag on the phone scrolls the app, not the page. */
+    .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
     .screen canvas, .screen img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .place { position: absolute; }
     .place .tnode { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent;
@@ -261,6 +263,7 @@
       const place = document.querySelector(`[data-place="${slot}"]`);
       if (r.type !== 'settled') { place.textContent = `error: ${r.message}`; return; }
       const d = r.density ?? 1;
+      density = d;
       const screen = document.getElementById('screen');
       screen.style.width = `${r.width / d}px`;
       screen.style.height = `${r.height / d}px`;
@@ -283,9 +286,7 @@
         const [nl, nt, nw, nh] = n.bounds.map((v) => v / d);
         Object.assign(el.style, { left: `${nl}px`, top: `${nt}px`, width: `${nw}px`, height: `${nh}px` });
         if (n.clickable && LIVE) {
-          // Live: a finger. Down presses and holds (the ripple grows under it), up releases (the click).
-          // A keyboard activation (no pointer) is still a tap.
-          el.onpointerdown = (e) => { e.preventDefault(); window.nrp.press(slot, n.id); };
+          // Live: the pointer is the FINGER (below), on the screen; this node answers the keyboard only.
           el.onclick = (e) => { if (e.detail === 0) window.nrp.tap(slot, n.id); };
         } else if (n.clickable) el.onclick = () => window.nrp.tap(slot, n.id);
         return el;
@@ -356,23 +357,69 @@
     };
     window.nrp.mount = mount;
     window.nrp.tap = tap;
-    // A held press (live only): `down` at the node, `up` wherever the pointer is released.
+    // ---- THE FINGER (?live, ?app): pointer events on the phone's screen go to the app as the
+    // touchscreen's MotionEvents — down, moves, up — at window px. What they do is the app's: a press and
+    // its ripple, a click, a slide off a button that cancels it, a scroll and its fling. Moves are
+    // coalesced (one in flight, the latest position wins); the ticks run while the finger is down.
     let held = null;
-    window.nrp.press = async (slot, node) => {
-      if (held) return;
-      held = slot;
-      const r = await window.nrp.request({ type: 'input', slot, action: 'down', node });
-      if (r.type === 'error') { held = null; log(`down → error ${r.code}: ${r.message}`); return; }
-      window.nrp.loop?.();
+    let density = 1;
+    const screenEl = document.getElementById('screen');
+    // Where (window px) and when (the event's own time: the app's velocity tracker reads the gaps).
+    const toWindow = (e) => {
+      const b = screenEl.getBoundingClientRect();
+      return { x: Math.round((e.clientX - b.left) * density), y: Math.round((e.clientY - b.top) * density), t: Math.round(e.timeStamp) };
     };
-    window.addEventListener('pointerup', async () => {
-      if (!held) return;
-      const slot = held;
-      held = null;
-      const r = await window.nrp.request({ type: 'input', slot, action: 'up' });
-      window.nrp.loop?.();
-      await afterInput('press', r, true);
-    });
+    let fingerChain = Promise.resolve();
+    let movePending = null;
+    const pointerMsg = (phase, at) => APP
+      ? { type: 'app', action: 'pointer', phase, ...at }
+      : { type: 'input', slot: 'controls', action: 'pointer', phase, ...at };
+    const finger = (phase, at) => (fingerChain = fingerChain.then(async () => {
+      const r = await window.nrp.request(pointerMsg(phase, at));
+      if (r.type === 'error') log(`pointer ${phase} → error ${r.code}: ${r.message}`);
+      return r;
+    }));
+    if (LIVE || APP) {
+      screenEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || held) return;
+        e.preventDefault();
+        screenEl.setPointerCapture(e.pointerId);
+        held = e.pointerId;
+        finger('down', toWindow(e));
+        window.nrp.loop?.();
+      });
+      screenEl.addEventListener('pointermove', (e) => {
+        if (held !== e.pointerId) return;
+        const queued = movePending;
+        movePending = toWindow(e);
+        if (queued) return; // a move is already waiting: it takes this position
+        fingerChain = fingerChain.then(async () => {
+          const at = movePending;
+          movePending = null;
+          const r = await window.nrp.request(pointerMsg('move', at));
+          if (r.type === 'error') log(`pointer move → error ${r.code}: ${r.message}`);
+        });
+      });
+      const lift = async (e, phase) => {
+        if (held !== e.pointerId) return;
+        held = null;
+        const r = await finger(phase, toWindow(e));
+        window.nrp.loop?.();
+        if (r.type === 'error' || phase === 'cancel') return;
+        window.nrp.lastUp = r; // what the app answered as the finger lifted
+        if (APP) {
+          window.nrp.showApp?.(r);
+          // The up's reply is the app's state when the finger lifted: what the click changed is composed
+          // in the next frames, which the ticks draw. Once they go still, read the state again, so the
+          // nodes a reader (and the keyboard) finds are the ones on screen. Nothing moves then to cut short.
+          await window.nrp.loop?.();
+          if (!held) window.nrp.showApp?.(await window.nrp.request({ type: 'app', action: 'state' }));
+        } else await afterInput('press', r, true);
+        window.nrp.fingerUps = (window.nrp.fingerUps ?? 0) + 1;
+      };
+      screenEl.addEventListener('pointerup', (e) => lift(e, 'up'));
+      screenEl.addEventListener('pointercancel', (e) => lift(e, 'cancel'));
+    }
 
     if (!APP) {
       const first = await mount('summary');
@@ -441,6 +488,7 @@
         if (r.type !== 'settled') { log(`app → ${r.type} ${r.code}: ${r.message}`); return r; }
         document.getElementById('stack').textContent = r.stack.join(' › ');
         const d = r.density ?? 1;
+        density = d;
         const [w, h] = r.semantics?.size ?? [720, 1280];
         const screen = document.getElementById('screen');
         screen.style.width = `${w / d}px`;
@@ -453,7 +501,8 @@
           if (n.selected != null) el.setAttribute('aria-selected', String(n.selected));
           const [nl, nt, nw, nh] = n.bounds.map((v) => v / d);
           Object.assign(el.style, { left: `${nl}px`, top: `${nt}px`, width: `${nw}px`, height: `${nh}px` });
-          if (n.clickable) el.onclick = () => app({ action: 'tap', node: n.id }, `tap "${n.text}"`);
+          // The pointer is the finger, on the screen; this node answers the keyboard (no pointer) only.
+          if (n.clickable) el.onclick = (e) => { if (e.detail === 0) app({ action: 'tap', node: n.id }, `tap "${n.text}"`); };
           return el;
         }));
         for (const e of r.happened ?? []) {
@@ -477,6 +526,7 @@
         return r;
       };
       window.nrp.app = app;
+      window.nrp.showApp = show;
       document.getElementById('back').onclick = () => app({ action: 'back' }, 'back');
       await app({ action: 'launch', fresh: true }, 'launch');
     }

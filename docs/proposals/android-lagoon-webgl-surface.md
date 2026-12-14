@@ -241,7 +241,12 @@ weak hook, `motu_live_pipeline`, for each new renderer:
 **Wiring.**
 - `link.sh` with `MOTU_GL=<the --gl build>` links the module against the GL Skia, adds the pipeline
   and allows WebGL2 only.
-- The page loads that module with `?gl`.
+- The page loads that module by default where it shows the live view (`?live`, `?app`).
+  - `?slots` loads the CPU module. It draws no live frames, and the evidence frames are the CPU's in
+    both modules, so the extra 1.5 MB would buy nothing there.
+  - `?cpu` keeps a live page on the CPU, and `?gl` takes the GL module anywhere.
+  - A browser without WebGL2, or a staging without the GL build, falls back to the CPU module, and the
+    page's log says which runtime it loaded.
 - `PageBridge.liveOnCanvas()` answers yes only on a page that shows the live view (`?live`, `?app`).
   `LiveSurface` then skips the `ImageReader` readback, and a tick replies `frame: "gl"` with no pixels.
 
@@ -289,7 +294,7 @@ visible.
 **Left.**
 - The first live frame costs ~300 ms (program compiles, then the browser's shader cache).
 - The live page's ticks are Java-bound. Step 5 (pointer input as MotionEvents) is next on the plan.
-- Making `?gl` the default is a decision about the +1.5 MB.
+- ~~Making `?gl` the default~~: done, for the pages that show the live view (see "Wiring").
 
 ## Step 5 — result: the page's pointer is the app's finger
 

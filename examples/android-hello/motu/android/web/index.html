@@ -86,19 +86,35 @@
       window.motuJni = jni;
       // The Java side's System.load (MotuNativeWasm.load): instantiate, put the ICU data where
       // icu.data.path says, then JNI_OnLoad — which registers every native through `natives`.
-      // ?gl: the runtime linked with the live surface on WebGL2 (web/native/gl); same data files.
-      const NATIVE = new URLSearchParams(location.search).has('gl') ? '/native-gl' : '/native';
+      // Which runtime: the one linked with the live surface on WebGL2 (web/native/gl; same data files)
+      // by DEFAULT on a page that shows the live view (?live, ?app) — the only frames it draws. The
+      // evidence frames are the CPU raster's in both, so ?slots loads the smaller CPU one. ?cpu keeps the
+      // live view on the CPU; ?gl takes the GL one anywhere. Without WebGL2, or with no GL runtime
+      // staged, the CPU one — said in the log.
+      const nativeDir = async () => {
+        const q = new URLSearchParams(location.search);
+        const live = !q.has('slots') && (q.has('live') || q.has('app'));
+        if (q.has('cpu') || !(q.has('gl') || live)) return '/native';
+        if (!document.createElement('canvas').getContext('webgl2')) { log('no WebGL2 here: the live view stays on the CPU'); return '/native'; }
+        if (!(await fetch('/native-gl/motu_native.wasm', { method: 'HEAD' }).then((r) => r.ok, () => false))) {
+          log('no GL runtime staged (web/native/gl): the live view stays on the CPU');
+          return '/native';
+        }
+        return '/native-gl';
+      };
       natives.Java_dev_motu_android_web_MotuNativeWasm_load = async (lib, loader) => {
         const t = performance.now();
+        const DIR = await nativeDir();
+        log(`native runtime: ${DIR === '/native-gl' ? 'live view on WebGL2' : 'CPU raster'} (${DIR})`);
         // motu_native.sync.json: the natives proved never to call back into Java, entered without JSPI
         // (?nosync: every native through JSPI, to compare).
         const [{ default: factory }, icu, sync] = await Promise.all([
-          import(`${NATIVE}/motu_native.mjs`),
+          import(`${DIR}/motu_native.mjs`),
           fetch('/native/icudt75l.dat').then((r) => r.arrayBuffer()),
           new URLSearchParams(location.search).has('nosync') ? { sync: [] }
-            : fetch(`${NATIVE}/motu_native.sync.json`).then((r) => (r.ok ? r.json() : { sync: [] })),
+            : fetch(`${DIR}/motu_native.sync.json`).then((r) => (r.ok ? r.json() : { sync: [] })),
         ]);
-        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `${NATIVE}/${f}`,
+        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `${DIR}/${f}`,
           print: (t) => log('[native]', t), printErr: (t) => log('[native!]', t) });
         window.motuNative = M;
         M.FS.mkdir('/icu');

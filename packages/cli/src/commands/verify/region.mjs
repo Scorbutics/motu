@@ -126,13 +126,16 @@ async function regionRuntime(argv, report, id, region, hasLayout) {
     // DIAGNOSTIC layout and reported a page that overflows by 197px as fitting every viewport. The
     // trap this file already documents, walked into by the check that needed the region view most.
     if (hasLayout && argv.audit === true) await regionAuditCheck(report, id, 5300 + Math.floor(Math.random() * 400));
-    if (hasLayout) await wiringProbe(report, id, 5300 + Math.floor(Math.random() * 400));
+    // The wires and the flows are driven in the MOUNTPOINTS view, which frames every slot on its own:
+    // they need no arrangement. Gating them on one meant a region whose arrangement is not a web one
+    // (a native host's screen, a region only its host composes) never had a flow run, and said nothing.
+    await wiringProbe(report, id, 5300 + Math.floor(Math.random() * 400));
     // THE COMPOSED PAGE, at each declared viewport. Island `responsive` mounts each island alone, so
     // every one of them fits and the arrangement still overflows — a fixed-rail grid fits nothing on
     // a phone and no island in it is at fault. Only under `--audit`, beside the island checks whose
     // answer changes when the RENDERING changes rather than when a key moves.
     // One call, both questions: do the flows hold, and could they have failed.
-    if (hasLayout) await regionFlowCheck(report, id, 5300 + Math.floor(Math.random() * 400), region);
+    await regionFlowCheck(report, id, 5300 + Math.floor(Math.random() * 400), region);
     // WHERE a docked island renders — inside the dock in the composed state, at its fallback alone.
     if (hasLayout) await dockPlacementCheck(report, id, 5300 + Math.floor(Math.random() * 400));
     if (!hasLayout) {

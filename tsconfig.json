@@ -26,6 +26,9 @@
       "path": "./packages/debug-overlay"
     },
     {
+      "path": "./packages/native"
+    },
+    {
       "path": "./demo-app"
     }
   ]

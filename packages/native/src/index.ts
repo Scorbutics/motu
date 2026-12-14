@@ -1,0 +1,398 @@
+// @motujs/native — an island the browser does not render.
+//
+// A native island is a motu island like any other: a custom element with declared inputs and outputs,
+// placed in a slot, fed by the region's store, writing through its declared events. Only its RENDERER
+// differs. Where a React island hands props to React, a native island hands them, over the Native
+// Renderer Protocol (NRP), to a platform process — for Android, a Robolectric sandbox running the app's
+// own Compose code — and paints what comes back: one frame and the semantics tree.
+//
+// The semantics tree is drawn as REAL DOM TEXT, positioned over the frame: each node becomes an element
+// at its bounds, carrying its text, with `role="button"` where the node is clickable. So everything
+// motu already does with a slot's DOM works unchanged on a native island — `expectRender` reads the text,
+// a flow's `click: 'Add'` finds the node, a person reads the picture and an agent reads the words.
+//
+// What it does NOT do: compute anything. A tap is forwarded to the renderer; the island's own lambda
+// runs THERE; what it called comes back as an `event`, which is dispatched as the declared CustomEvent.
+// The store write that follows is the archipelago's, exactly as for a React island.
+import { defineIsland, type IslandInstance, type MotuTheme } from '@motujs/core';
+
+// ------------------------------------------------------------------------------------------ protocol
+
+/** NRP v0 messages the renderer sends (see motu/android/src/dev/motu/android/Protocol.kt). */
+export interface SemanticsNode {
+  id: number;
+  text: string;
+  role: string | null;
+  clickable: boolean;
+  disabled: boolean;
+  /** [left, top, width, height] in device pixels, relative to the slot. */
+  bounds: [number, number, number, number];
+}
+export interface Settled {
+  type: 'settled';
+  seq: number;
+  slot: string;
+  png?: string;
+  pngSha256?: string;
+  width?: number;
+  height?: number;
+  density?: number;
+  semantics?: { text: string; size: [number, number]; nodes: SemanticsNode[] };
+  ms?: number;
+  unmounted?: boolean;
+}
+export interface NrpError {
+  type: 'error';
+  seq: number;
+  /** motu's exit semantics: 1 contradicted (fix something), 2 could not run (retry). */
+  code: 1 | 2;
+  message: string;
+}
+export interface NrpEvent {
+  type: 'event';
+  seq: number;
+  slot: string;
+  name: string;
+  detail: unknown[];
+}
+type Terminal = Settled | NrpError | { type: 'ready'; seq: number; platform: string; renderer: string; sdk: number };
+
+const DEFAULT_PORT = 8787;
+
+/**
+ * Where the renderer listens. Set `window.__MOTU_NATIVE_URL__` (or `VITE_MOTU_NATIVE_URL` at build time)
+ * to override; the default is port 8787 on the host that served the lagoon.
+ */
+export function rendererUrl(): string {
+  const g = globalThis as { __MOTU_NATIVE_URL__?: string; location?: Location };
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+  return g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL ?? `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
+}
+
+/** One WebSocket per page, shared by every native island on it. Requests resolve on their ONE terminal reply. */
+class NrpClient {
+  #ws?: WebSocket;
+  #open?: Promise<WebSocket>;
+  #seq = 0;
+  #waiting = new Map<number, (m: Terminal) => void>();
+  #listeners = new Map<string, (e: NrpEvent) => void>();
+
+  constructor(readonly url: string) {}
+
+  onEvents(slot: string, fn: ((e: NrpEvent) => void) | null): void {
+    if (fn) this.#listeners.set(slot, fn);
+    else this.#listeners.delete(slot);
+  }
+
+  request(msg: Record<string, unknown>): Promise<Terminal> {
+    return this.#connect().then(
+      (ws) =>
+        new Promise<Terminal>((resolve) => {
+          const seq = ++this.#seq;
+          this.#waiting.set(seq, resolve);
+          ws.send(JSON.stringify({ ...msg, seq }));
+        }),
+      (e: Error): Terminal => ({ type: 'error', seq: -1, code: 2, message: e.message }),
+    );
+  }
+
+  #connect(): Promise<WebSocket> {
+    if (this.#ws?.readyState === WebSocket.OPEN) return Promise.resolve(this.#ws);
+    if (this.#open) return this.#open;
+    this.#open = new Promise<WebSocket>((resolve, reject) => {
+      const ws = new WebSocket(this.url);
+      ws.onopen = () => {
+        this.#ws = ws;
+        resolve(ws);
+      };
+      ws.onerror = () => reject(new Error(`the native renderer is not reachable at ${this.url}`));
+      ws.onclose = () => {
+        this.#open = undefined;
+        this.#ws = undefined;
+        // Anything still waiting will never be answered: could not run, retry.
+        for (const [seq, done] of this.#waiting) done({ type: 'error', seq, code: 2, message: 'the native renderer closed the connection' });
+        this.#waiting.clear();
+      };
+      ws.onmessage = (e) => {
+        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent;
+        if (m.type === 'event') {
+          this.#listeners.get(m.slot)?.(m);
+          return;
+        }
+        const done = this.#waiting.get(m.seq);
+        if (done) {
+          this.#waiting.delete(m.seq);
+          done(m);
+        }
+      };
+    }).finally(() => {
+      if (!this.#ws) this.#open = undefined;
+    });
+    return this.#open;
+  }
+}
+
+const clients = new Map<string, NrpClient>();
+function clientFor(url: string): NrpClient {
+  let c = clients.get(url);
+  if (!c) clients.set(url, (c = new NrpClient(url)));
+  return c;
+}
+
+// ------------------------------------------------------------------------------------------ the island
+
+/** An input by Kotlin parameter name, or `{ name, default }` when the composable has no default of its own. */
+export type NativeInput = string | { readonly name: string; readonly default?: unknown; readonly required?: boolean };
+const inputName = (i: NativeInput) => (typeof i === 'string' ? i : i.name);
+
+export interface NativeContract {
+  /**
+   * The composable's value parameters this island takes from the region (by Kotlin parameter name).
+   * A default declared HERE is motu's, not the app's: use it where the Kotlin parameter has none, so
+   * the island still renders from defaults alone, and take the value from the host's own starting state.
+   */
+  input?: readonly NativeInput[];
+  /** Kotlin lambda parameter -> the island's event name, e.g. `{ onIncrement: 'increment' }`. */
+  output?: Readonly<Record<string, string>>;
+}
+
+export interface NativeElementSpec<C extends NativeContract> {
+  tag: string;
+  platform: 'android';
+  /** Fully qualified function: `<package>.<FileKt>.<function>`, e.g. `dev.example.hello.CountSummaryKt.CountSummary`. */
+  target: string;
+  contract: C;
+}
+
+/**
+ * A native island as an element-registry entry. It registers itself (`define`), the way an AngularJS
+ * island does, and carries its contract as a literal type so the archipelago's wiring check
+ * (`RegionWiringOk`) sees the events it declares.
+ */
+export function nativeElement<const C extends NativeContract>(spec: NativeElementSpec<C>) {
+  return {
+    tag: spec.tag,
+    platform: spec.platform,
+    target: spec.target,
+    define: (shared: { css?: string; defaultTheme?: MotuTheme }) =>
+      defineIsland(spec.tag, (ctx) => mountNative(spec, ctx.container, ctx.props), {
+        contract: {
+          input: (spec.contract.input ?? []).map((i) => (typeof i === 'string' ? i : { ...i })),
+          output: { ...(spec.contract.output ?? {}) },
+        },
+        css: shared.css,
+        defaultTheme: shared.defaultTheme,
+        isolation: 'light',
+      }),
+    options: { contract: spec.contract },
+  };
+}
+
+let pageSlots = 0;
+const PAGE = Math.random().toString(36).slice(2, 8);
+
+/** The values the renderer seeds from: declared inputs only, functions and `undefined` left out (defaults apply). */
+function seedOf(spec: NativeElementSpec<NativeContract>, props: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const name of (spec.contract.input ?? []).map(inputName)) {
+    const v = props[name];
+    if (v !== undefined && typeof v !== 'function') out[name] = v;
+  }
+  return out;
+}
+
+function mountNative(
+  spec: NativeElementSpec<NativeContract>,
+  container: HTMLElement,
+  initial: Record<string, unknown>,
+): IslandInstance {
+  ensureStyle();
+  const client = clientFor(rendererUrl());
+  const slot = `${spec.tag}#${PAGE}.${++pageSlots}`;
+  let props = initial;
+
+  const frame = document.createElement('div');
+  frame.className = 'motu-native';
+  frame.dataset.motuNative = spec.platform;
+  frame.dataset.motuNativeTarget = spec.target;
+  container.replaceChildren(frame);
+
+  // Outputs: the island's own lambda ran in the renderer; report it as the declared CustomEvent by
+  // calling the handler defineIsland built for that output (it dispatches the event).
+  client.onEvents(slot, (e) => {
+    const handler = props[e.name];
+    if (typeof handler !== 'function') {
+      console.error(`motu: <${spec.tag}> called ${e.name}, which its contract does not declare as an output`);
+      return;
+    }
+    (handler as (d: unknown) => void)(e.detail.length === 0 ? undefined : e.detail.length === 1 ? e.detail[0] : e.detail);
+  });
+
+  // One request at a time; while one is in flight, only the LATEST wanted seed is kept.
+  let sent: Record<string, unknown> | null = null;
+  let wanted = seedOf(spec, props);
+  let busy = false;
+  let disposed = false;
+  const work: Array<() => Promise<Terminal>> = [];
+
+  // `data-motu-pending` is motu's own "not settled" marker: the harness waits for it before it reads a
+  // slot. `aria-busy` says the same to assistive technology.
+  const pending = (on: boolean) => {
+    if (on) {
+      frame.setAttribute('data-motu-pending', '');
+      frame.setAttribute('aria-busy', 'true');
+    } else {
+      frame.removeAttribute('data-motu-pending');
+      frame.removeAttribute('aria-busy');
+    }
+  };
+
+  const pump = async () => {
+    if (busy || disposed) return;
+    busy = true;
+    pending(true);
+    try {
+      for (;;) {
+        let reply: Terminal;
+        const job = work.shift();
+        if (job) {
+          reply = await job();
+          // An input's events have been dispatched; the store write they cause re-renders the region,
+          // which hands this island (and its neighbours) new props. Stay pending through that frame,
+          // so "not pending" never means "settled on the state before the tap".
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+        }
+        else if (!sent || JSON.stringify(sent) !== JSON.stringify(wanted)) {
+          const values = wanted;
+          reply = sent
+            ? await client.request({ type: 'keys', slot, values: changed(sent, values) })
+            : await client.request({ type: 'mount', slot, target: spec.target, seed: values });
+          if (reply.type === 'settled') sent = values;
+        } else break;
+        if (disposed) return;
+        paint(reply);
+        if (reply.type === 'error') break;
+      }
+    } finally {
+      busy = false;
+      if (!disposed) pending(work.length > 0 || !sent || JSON.stringify(sent) !== JSON.stringify(wanted));
+      if (!disposed && work.length) void pump();
+    }
+  };
+
+  const paint = (m: Terminal) => {
+    if (m.type === 'error') {
+      frame.dataset.motuNativeState = 'error';
+      frame.replaceChildren(errorBox(spec, m));
+      console.error(`motu: <${spec.tag}> ${m.code === 2 ? 'could not run' : 'contradicted'}: ${m.message}`);
+      return;
+    }
+    if (m.type !== 'settled' || !m.png || !m.semantics) return;
+    frame.dataset.motuNativeState = 'settled';
+    const density = m.density ?? 1;
+    const img = document.createElement('img');
+    img.className = 'motu-native__frame';
+    img.src = `data:image/png;base64,${m.png}`;
+    img.alt = '';
+    img.draggable = false;
+    img.style.width = `${(m.width ?? 0) / density}px`;
+    img.style.height = `${(m.height ?? 0) / density}px`;
+    const layer = document.createElement('div');
+    layer.className = 'motu-native__nodes';
+    for (const n of m.semantics.nodes) layer.append(nodeEl(n, density));
+    frame.replaceChildren(img, layer);
+  };
+
+  const nodeEl = (n: SemanticsNode, density: number) => {
+    const el = document.createElement(n.clickable ? 'button' : 'span');
+    el.className = 'motu-native__node';
+    el.textContent = n.text;
+    el.dataset.motuNode = String(n.id);
+    if (n.role) el.dataset.motuRole = n.role;
+    const [l, t, w, h] = n.bounds.map((v) => v / density);
+    Object.assign(el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
+    if (n.clickable) {
+      (el as HTMLButtonElement).type = 'button';
+      if (n.disabled) (el as HTMLButtonElement).disabled = true;
+      el.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        work.push(() => client.request({ type: 'input', slot, action: 'tap', node: n.id }));
+        void pump();
+      });
+    }
+    return el;
+  };
+
+  void pump();
+
+  return {
+    update(next) {
+      props = next;
+      wanted = seedOf(spec, next);
+      if (!sent || JSON.stringify(sent) !== JSON.stringify(wanted)) {
+        pending(true);
+        void pump();
+      }
+    },
+    unmount() {
+      disposed = true;
+      client.onEvents(slot, null);
+      if (sent) void client.request({ type: 'unmount', slot });
+      container.replaceChildren();
+    },
+  };
+}
+
+/** The entries that differ; a key that disappeared is sent as null (the renderer then uses the default). */
+function changed(before: Record<string, unknown>, after: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) out[k] = k in after ? after[k] : null;
+  }
+  return out;
+}
+
+function errorBox(spec: NativeElementSpec<NativeContract>, m: NrpError): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'motu-native__error';
+  box.dataset.motuNativeCode = String(m.code);
+  const head = document.createElement('strong');
+  head.textContent = m.code === 2 ? `${spec.tag}: the native renderer could not run` : `${spec.tag}: the renderer refused this state`;
+  const body = document.createElement('div');
+  body.textContent = m.message;
+  box.append(head, body);
+  if (m.code === 2) {
+    const hint = document.createElement('div');
+    hint.className = 'motu-native__hint';
+    hint.textContent = 'Start it with motu/android/run-renderer.sh, then reload.';
+    box.append(hint);
+  }
+  return box;
+}
+
+const STYLE_ID = 'motu-native-style';
+function ensureStyle(): void {
+  if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  // The overlay text is transparent: the picture is what a person sees, the text is what the DOM reads.
+  style.textContent = `
+.motu-native { position: relative; display: inline-block; line-height: 0; }
+.motu-native[data-motu-pending] .motu-native__frame { opacity: .85; }
+.motu-native__frame { display: block; user-select: none; }
+.motu-native__nodes { position: absolute; inset: 0; }
+.motu-native__node {
+  position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent;
+  color: transparent; font: 1px/1 sans-serif; overflow: hidden; white-space: nowrap; text-align: left;
+}
+button.motu-native__node { cursor: pointer; border-radius: 6px; }
+.motu-native:hover .motu-native__node { outline: 1px dashed rgba(90,103,242,.55); }
+button.motu-native__node:focus-visible { outline: 2px solid rgb(90,103,242); }
+.motu-native__error {
+  line-height: 1.5; font: 12px/1.5 ui-monospace, monospace; color: #b45309; padding: 12px;
+  border: 1px dashed #b45309; border-radius: 6px; max-width: 480px; white-space: pre-wrap;
+}
+.motu-native__hint { opacity: .8; margin-top: 6px; }
+`;
+  document.head.appendChild(style);
+}

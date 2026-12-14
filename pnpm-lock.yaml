@@ -193,6 +193,27 @@ importers:
         specifier: ^5.4.10
         version: 5.4.21(@types/node@26.2.0)
 
+  examples/android-hello/motu:
+    dependencies:
+      '@motujs/core':
+        specifier: workspace:*
+        version: link:../../../packages/core
+      '@motujs/native':
+        specifier: workspace:*
+        version: link:../../../packages/native
+      '@motujs/react':
+        specifier: workspace:*
+        version: link:../../../packages/react
+      '@motujs/runtime':
+        specifier: workspace:*
+        version: link:../../../packages/runtime
+      react:
+        specifier: '>=18'
+        version: 19.2.8
+      react-dom:
+        specifier: '>=18'
+        version: 19.2.8(react@19.2.8)
+
   host-app:
     dependencies:
       '@motujs/adapter-next':
@@ -433,6 +454,12 @@ importers:
       '@motujs/coverage':
         specifier: workspace:*
         version: link:../coverage
+
+  packages/native:
+    dependencies:
+      '@motujs/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/react:
     dependencies:

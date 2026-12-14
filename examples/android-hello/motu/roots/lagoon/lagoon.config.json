@@ -1,0 +1,7 @@
+{
+  "about": "The Android example app's islands, rendered by its own Compose code in a Robolectric renderer (motu/android). Start the renderer first: motu/android/run-renderer.sh",
+  "transport": "mock",
+  "defaultTheme": "motu",
+  "mount": "react",
+  "stations": {}
+}

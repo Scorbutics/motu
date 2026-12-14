@@ -518,7 +518,11 @@ async function waitForStableRender(page, tag, { timeoutMs, quietSamples = 3, int
   while (Date.now() < deadline) {
     let html = '';
     try {
-      html = await page.evaluate((t) => window.__motuRendered(window.__motuFindIsland(t)), tag);
+      // An island still `data-motu-pending` (an out-of-process renderer between frames) is not stable.
+      html = await page.evaluate((t) => {
+        const el = window.__motuFindIsland(t);
+        return el?.querySelector?.('[data-motu-pending]') ? null : window.__motuRendered(el);
+      }, tag);
     } catch {
       // Execution context destroyed by Vite's dep re-optimization reload — re-poll on the new one.
       last = null;
@@ -955,6 +959,10 @@ export async function runRegionFlows({ id, port = 5199, scenarios = [], chartWit
               }
             };
             await new Promise((r) => setTimeout(r, 60));
+            // An island that renders OUT OF PROCESS (a native renderer) marks itself
+            // `data-motu-pending` until its frame for the current state is back. Reading the slot
+            // before that reads the previous state's frame: keys right, screen one step behind.
+            await settled(() => !document.querySelector('[data-motu-slot] [data-motu-pending]'));
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
             await settled(() =>
               Object.entries(st.expect ?? {}).every(([key, expected]) => same(expected, lagoon.read(key))),

@@ -1,0 +1,47 @@
+// motu for Android — POC script plugin. The app applies it with ONE line:
+//     apply(from = "../motu/android/motu.gradle")
+// Delete that line and the motu/ folder and the app is exactly what it was.
+//
+// Everything here is TEST-scoped, except ui-test-manifest (debugImplementation): it declares the
+// empty ComponentActivity the renderer mounts into. Debug variant only; nothing reaches release.
+
+def motuDir = buildscript.sourceFile.parentFile
+def rendererPort = project.findProperty('motu.renderer') ?: ''
+
+android {
+    sourceSets {
+        test {
+            kotlin.srcDir(new File(motuDir, 'src'))
+        }
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                systemProperty 'motu.renderer', rendererPort
+                systemProperty 'robolectric.graphicsMode', 'NATIVE'
+                testLogging {
+                    showStandardStreams = true
+                    events 'started', 'skipped', 'failed'
+                }
+                if (rendererPort) {
+                    // A renderer run is a server, never a cached test result.
+                    outputs.upToDateWhen { false }
+                    maxHeapSize = '2g'
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation platform('androidx.compose:compose-bom:2026.08.00')
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+    testImplementation 'androidx.test.ext:junit:1.3.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.java-websocket:Java-WebSocket:1.6.0'
+    testImplementation 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0'
+    testImplementation 'org.slf4j:slf4j-nop:2.0.17'
+}

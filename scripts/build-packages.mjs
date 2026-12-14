@@ -31,6 +31,7 @@ const COMPILED = [
   'packages/coverage',
   'packages/react',
   'packages/debug-overlay',
+  'packages/native',
   'packages/adapters/angularjs',
   'packages/adapters/next',
 ];

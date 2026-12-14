@@ -13,3 +13,6 @@ packages:
   # The host's islands package (`motu-host-islands`). A separate package because the Next app root is
   # its parent — acme's layout exactly, which is the arrangement known to work with `"host": "next"`.
   - 'host-app/motu'
+  # The Android lagoon POC's motu project (docs/proposals/android-lagoon-poc.md). The Android app beside it
+  # is a Gradle project; this package holds its native islands, region and lagoon root.
+  - 'examples/android-hello/motu'

@@ -253,6 +253,8 @@ export function noInstallAliases(paths) {
     { find: /^@motujs\/runtime$/, replacement: motu('packages/runtime/src/index.ts') },
     { find: /^@motujs\/debug-overlay$/, replacement: motu('packages/debug-overlay/src/index.ts') },
     { find: /^@motujs\/adapter-next$/, replacement: motu('packages/adapters/next/src/index.ts') },
+    // Native islands (an out-of-process platform renderer over NRP). POC: docs/proposals/android-lagoon-poc.md
+    { find: /^@motujs\/native$/, replacement: motu('packages/native/src/index.ts') },
     ...project,
   ];
 }

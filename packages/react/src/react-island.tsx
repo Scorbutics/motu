@@ -35,6 +35,7 @@ import {
 } from 'react';
 import {
   applyOutput,
+  outputEvents,
   defineArchipelago,
   disposeArchipelago,
   getArchipelagoStore,
@@ -206,6 +207,12 @@ export function ArchipelagoProvider({ config, elements, host, seed, channels, re
       // registry types attributes per-prop, the element machinery by name.
       if ('component' in entry) {
         registerIslandDefinition(entry.tag, (entry.options ?? {}) as unknown as IslandElementOptions);
+      } else if (typeof customElements !== 'undefined' && !customElements.get(entry.tag)) {
+        // A SELF-REGISTERING island (an adapter's: AngularJS, a native renderer) is placed below by
+        // `CustomElementIsland` as its TAG — which renders nothing until the tag is defined. The
+        // element path defines the registry in `defineMotuApp`; this path never did, so such an island
+        // mounted as an empty, unknown element and every flow on it found nothing to read or click.
+        entry.define({});
       }
     }
 
@@ -537,7 +544,10 @@ export function Island({ slot, fit, props: extra, className, children }: IslandP
     // and callbacks; an adapter-registered element takes PROPERTIES and emits DOM EVENTS. It is the
     // same island either way, so the slot renders — through the custom element it registered.
     if (ctx.customTags.has(spec.element)) {
-      return createElement(CustomElementIsland, { slot, spec, ctx, fit, className, extra });
+      // Null islands apply here too: without this, a nulled self-registering island kept rendering,
+      // and `null-island` reported the evidence as constraining nothing when it was the mutant that
+      // never took effect.
+      return createElement(CustomElementIsland, { slot, spec, ctx, fit, className, extra, nulled: nullIslands.get(slot) });
     }
     console.warn(`motu: slot "${slot}" wants <${spec.element}>, which is not in the element registry`);
     return null;
@@ -643,6 +653,7 @@ function CustomElementIsland({
   fit,
   className,
   extra,
+  nulled,
 }: {
   slot: string;
   spec: IslandSpec;
@@ -650,8 +661,18 @@ function CustomElementIsland({
   fit?: string;
   className?: string;
   extra?: Record<string, unknown>;
+  /** A null island (see `nullIslands`): `defaults` = static props only, `nothing` = no element at all. */
+  nulled?: 'defaults' | 'nothing';
 }) {
   const ref = useRef<HTMLElement | null>(null);
+  const wrapper = useRef<HTMLDivElement | null>(null);
+  // MOUNTED, for the harness's `emit` and the seam lens. `Island` registers through a wrapper ref only
+  // the React branch attaches, so a self-registering island was never registered: the wiring probe
+  // reported "this region mounts no island under that slot" over an island on screen.
+  useEffect(() => {
+    if (!wrapper.current) return;
+    return registerMountedIsland({ slot, element: spec.element, el: wrapper.current, spec, store: ctx.store });
+  }, [slot, spec, ctx.store]);
   useSyncExternalStore(
     (cb) => ctx.store.subscribe(cb),
     () => ctx.store.getRevision(),
@@ -663,7 +684,9 @@ function CustomElementIsland({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const listeners = Object.keys((spec.on ?? {}) as Record<string, unknown>).map((eventName) => {
+    // `writes` AND `on`, as `mountIsland` listens — a writes-only island (the usual shape: an event that
+    // sets a key) dispatched its event into nothing here, and the key it owns never moved.
+    const listeners = outputEvents(spec).map((eventName) => {
       const fn = (e: Event) => {
         const detail = (e as CustomEvent).detail;
         runWithWriteSource(slot, () => applyOutput(spec, eventName, detail, { store: ctx.store, host: ctx.host }));
@@ -679,19 +702,20 @@ function CustomElementIsland({
     const el = ref.current as (HTMLElement & Record<string, unknown>) | null;
     if (!el) return;
     const props: Record<string, unknown> = { ...(spec.props ?? {}) };
-    for (const [prop, key] of bindEntries(spec)) {
+    for (const [prop, key] of nulled ? [] : bindEntries(spec)) {
       if (!key) continue;
       const value = ctx.store.get(key);
       if (value !== undefined) props[prop] = value;
     }
     if (fit) props.fit = fit;
-    Object.assign(props, extra ?? {});
+    if (!nulled) Object.assign(props, extra ?? {});
     for (const [k, v] of Object.entries(props)) el[k] = v;
   });
 
   return createElement(
     'div',
     {
+      ref: wrapper,
       className,
       'data-motu-island': spec.element,
       'data-motu-slot': slot,
@@ -700,7 +724,7 @@ function CustomElementIsland({
       'data-motu-region': regionIdOfStore(ctx.store) ?? undefined,
       style: className ? undefined : { display: 'contents' },
     },
-    createElement(spec.element, { ref }),
+    nulled === 'nothing' ? null : createElement(spec.element, { ref }),
   );
 }
 

@@ -25,6 +25,10 @@ export interface SemanticsNode {
   role: string | null;
   clickable: boolean;
   disabled: boolean;
+  /** The node's own selection state (a radio row, a tab), when it has one: Compose's `Selected`. */
+  selected?: boolean | null;
+  /** A toggle's state (a checkbox, a switch), when it has one: Compose's `ToggleableState`. */
+  checked?: 'on' | 'off' | 'indeterminate' | null;
   /** [left, top, width, height] in device pixels, relative to the slot. */
   bounds: [number, number, number, number];
 }
@@ -294,11 +298,17 @@ function defineScreen(): void {
 let pageSlots = 0;
 const PAGE = Math.random().toString(36).slice(2, 8);
 
-/** The values the renderer seeds from: declared inputs only, functions and `undefined` left out (defaults apply). */
+/**
+ * The values the renderer seeds from: declared inputs only, functions left out. An input the region
+ * holds no value for (undefined or null) takes the default declared for it here (motu's, for a parameter with none of its
+ * own); a plain-name input is left out, so the composable's own default applies.
+ */
 function seedOf(spec: NativeElementSpec<NativeContract>, props: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const name of (spec.contract.input ?? []).map(inputName)) {
-    const v = props[name];
+  for (const input of spec.contract.input ?? []) {
+    const name = inputName(input);
+    // `null` is "no value" too: the region cleared the key, so the declared default applies again.
+    const v = props[name] != null ? props[name] : typeof input === 'string' ? undefined : input.default;
     if (v !== undefined && typeof v !== 'function') out[name] = v;
   }
   return out;
@@ -434,6 +444,9 @@ function mountNative(
     el.textContent = n.text;
     el.dataset.motuNode = String(n.id);
     if (n.role) el.dataset.motuRole = n.role;
+    // The node's state, as the app's semantics state it — what a person hears, and what expectRender reads.
+    if (n.selected != null) el.setAttribute('aria-selected', String(n.selected));
+    if (n.checked != null) el.setAttribute('aria-checked', n.checked === 'indeterminate' ? 'mixed' : String(n.checked === 'on'));
     const [l, t, w, h] = n.bounds.map((v) => v / density);
     Object.assign(el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
     if (n.clickable) {

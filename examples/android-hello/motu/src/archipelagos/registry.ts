@@ -6,9 +6,13 @@ import './coverage.generated';
 
 import type { ArchipelagoConfig } from '@motujs/core';
 import { counterArchipelago } from './counter/counter.archipelago';
+import { historyArchipelago } from './history/history.archipelago';
+import { settingsArchipelago } from './settings/settings.archipelago';
 
 export const ARCHIPELAGOS: Record<string, ArchipelagoConfig> = {
   [counterArchipelago.id]: counterArchipelago,
+  [settingsArchipelago.id]: settingsArchipelago,
+  [historyArchipelago.id]: historyArchipelago,
 };
 
 /** Resolve an archipelago config by id (undefined if unknown). */

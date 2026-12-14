@@ -1,8 +1,9 @@
 package dev.motu.android
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Composer
+import java.lang.reflect.Method
 import androidx.compose.runtime.currentComposer
-import androidx.compose.runtime.reflect.ComposableMethod
 import androidx.compose.runtime.reflect.asComposableMethod
 import kotlin.metadata.KmClassifier
 import kotlin.metadata.KmType
@@ -10,16 +11,16 @@ import kotlin.metadata.declaresDefaultValue
 import kotlin.metadata.isNullable
 import kotlin.metadata.jvm.KotlinClassMetadata
 import kotlin.metadata.jvm.annotations
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * Mount an island BY NAME, with no edit to the app: `dev.example.hello.CounterControlsKt.CounterControls`.
  *
- * Parameter names, types and defaults come from the Kotlin metadata of the file facade; the call goes
- * through Compose's own `ComposableMethod` (the mechanism @Preview uses), which passes `null` as
- * "use this parameter's default". Lambda parameters become proxies that report an output event.
+ * Parameter names, types and defaults come from the Kotlin metadata of the file facade; the call sets
+ * the function's own default mask for a `null` argument, so its compiled defaults apply. Lambda parameters become proxies that report an output event.
  */
-class IslandBinding(val target: String, private val method: ComposableMethod, val params: List<Param>) {
+class IslandBinding(val target: String, private val method: Method, val params: List<Param>) {
 
     class Param(val name: String, val type: KmType, val hasDefault: Boolean) {
         val classifier: String = (type.classifier as? KmClassifier.Class)?.name ?: type.classifier.toString()
@@ -58,7 +59,7 @@ class IslandBinding(val target: String, private val method: ComposableMethod, va
             when {
                 arity != null -> lambda(arity) { args -> emit(p.name, args) }
                 seed.has(p.name) && !seed.isNull(p.name) -> decode(p, seed)
-                p.hasDefault -> null // ComposableMethod: null = use the default
+                p.hasDefault -> null // null = the function's own default (see call)
                 p.type.isNullable -> null
                 else -> throw Contradicted("$target: the seed has no value for required parameter '${p.name}' (${p.classifier})")
             }
@@ -66,17 +67,66 @@ class IslandBinding(val target: String, private val method: ComposableMethod, va
 
     @Composable
     fun Render(args: Array<Any?>) {
-        method.invoke(currentComposer, null, *args)
+        call(currentComposer, args)
     }
 
-    private fun decode(p: Param, seed: JSONObject): Any? = when (p.classifier) {
-        "kotlin/Int" -> seed.getInt(p.name)
-        "kotlin/Long" -> seed.getLong(p.name)
-        "kotlin/Double" -> seed.getDouble(p.name)
-        "kotlin/Float" -> seed.getDouble(p.name).toFloat()
-        "kotlin/Boolean" -> seed.getBoolean(p.name)
-        "kotlin/String" -> seed.getString(p.name)
-        else -> throw Contradicted("$target: parameter '${p.name}' has type ${p.classifier}, which the POC seed mapper cannot build yet")
+    /*
+     * The call the Compose compiler laid out: (params…, Composer, changed ints, default masks). A null
+     * argument sets its bit in the default mask, so the FUNCTION computes the default — its own compiled
+     * code, never a value guessed here. (Compose's ComposableMethod does the same but also passes the
+     * null as the value, which a primitive slot — `step: Int = 1` — refuses.)
+     */
+    private val changedCount = if (params.isEmpty()) 1 else (params.size + 9) / 10
+    private val defaultsCount = method.parameterCount - params.size - 1 - changedCount
+    private val types = method.parameterTypes
+
+    private fun call(composer: Composer, args: Array<Any?>) {
+        val all = arrayOfNulls<Any?>(method.parameterCount)
+        val masks = IntArray(defaultsCount)
+        for (i in params.indices) {
+            val a = args[i]
+            if (a == null && params[i].hasDefault && defaultsCount > 0) masks[i / 31] = masks[i / 31] or (1 shl (i % 31))
+            all[i] = a ?: zero(types[i])
+        }
+        all[params.size] = composer
+        for (c in 0 until changedCount) all[params.size + 1 + c] = 0
+        for (d in 0 until defaultsCount) all[params.size + 1 + changedCount + d] = masks[d]
+        method.invoke(null, *all)
+    }
+
+    private fun zero(t: Class<*>): Any? = when (t) {
+        java.lang.Integer.TYPE -> 0
+        java.lang.Long.TYPE -> 0L
+        java.lang.Double.TYPE -> 0.0
+        java.lang.Float.TYPE -> 0f
+        java.lang.Boolean.TYPE -> false
+        java.lang.Short.TYPE -> 0.toShort()
+        java.lang.Byte.TYPE -> 0.toByte()
+        java.lang.Character.TYPE -> 0.toChar()
+        else -> null
+    }
+
+    private fun decode(p: Param, seed: JSONObject): Any? = value(p.name, p.type, seed.get(p.name))
+
+    /** A JSON value as the Kotlin type the parameter declares: scalars, and lists of them. */
+    private fun value(name: String, type: KmType, v: Any): Any? {
+        val classifier = (type.classifier as? KmClassifier.Class)?.name ?: type.classifier.toString()
+        fun num() = (v as? Number) ?: throw Contradicted("$target: '$name' wants $classifier, the seed has $v")
+        return when (classifier) {
+            "kotlin/Int" -> num().toInt()
+            "kotlin/Long" -> num().toLong()
+            "kotlin/Double" -> num().toDouble()
+            "kotlin/Float" -> num().toFloat()
+            "kotlin/Boolean" -> v as? Boolean ?: throw Contradicted("$target: '$name' wants a Boolean, the seed has $v")
+            "kotlin/String" -> v as? String ?: throw Contradicted("$target: '$name' wants a String, the seed has $v")
+            "kotlin/collections/List" -> {
+                val arr = v as? JSONArray ?: throw Contradicted("$target: '$name' wants a list, the seed has $v")
+                val item = type.arguments.singleOrNull()?.type
+                    ?: throw Contradicted("$target: '$name' is a list of an unknown type")
+                List(arr.length()) { i -> value("$name[$i]", item, arr.get(i)) }
+            }
+            else -> throw Contradicted("$target: parameter '$name' has type $classifier, which the POC seed mapper cannot build yet")
+        }
     }
 
     private fun lambda(arity: Int, call: (List<Any?>) -> Unit): Any {
@@ -113,8 +163,7 @@ class IslandBinding(val target: String, private val method: ComposableMethod, va
             val params = fns[0].valueParameters.map { Param(it.name, it.type, it.declaresDefaultValue) }
             val method = cls.declaredMethods
                 .filter { it.name == fnName }
-                .mapNotNull { it.asComposableMethod() }
-                .firstOrNull { it.parameterCount == params.size }
+                .firstOrNull { it.asComposableMethod()?.parameterCount == params.size }
                 ?: throw Contradicted("$target is not a @Composable function with ${params.size} parameters")
             IslandBinding(target, method, params)
         }

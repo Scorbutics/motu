@@ -17,6 +17,11 @@ import org.json.JSONObject
  *                       tick {seq, dtMs}                 → settled {live, animating, frameMs, drawMs, frame:"rgba" | png}
  *                       input {…, action:"down" | "up", node? | text? | x,y} and keys {…, live:true}: LIVE
  *                         changes, answered without a frame (no settle): the next ticks show them.
+ *                       app {seq, action: "launch" {activity?, fresh?} | "tap" {node | text} | "back" | "state"}
+ *                         → settled {slot:"app", stack[], activity, title, density, semantics, happened[]}: the APP
+ *                         itself, its real Activities (see AppMode). happened: {kind:"finished", activity,
+ *                         result}, {kind:"toast", text}, {kind:"intent", chooser, action, type, extras} (left
+ *                         the app). While it runs, live / tick draw its top Activity's window.
  *                       shutdown                        → (process exits)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}
@@ -31,8 +36,9 @@ import org.json.JSONObject
  * island in its place; each settled for a placed slot carries the WHOLE screen as its frame, plus
  * `screen` (the root) and `at: [left, top, width, height]`, where the slot sits in it (device px).
  * Its semantics stay relative to the slot. `places: {slot: [l, t, w, h]}` gives every placed slot's
- * position, since one slot changing size moves the others. A renderer shows one screen or one frame
- * per slot, not both.
+ * position, since one slot changing size moves the others. A renderer holds every arrangement asked
+ * for (each screen, and the one-frame-per-slot view), composed, and shows the FRONT one, as a device
+ * holds Activities: a request naming a slot brings its arrangement to the front.
  *
  * The one rule: every mount / keys / input / unmount is answered by exactly ONE settled or ONE error.
  * Error codes keep motu's exit semantics: 1 = contradicted, fix something; 2 = could not run, retry.

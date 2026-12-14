@@ -5,7 +5,10 @@
 import type { ElementSpec } from '@motujs/react';
 import { setDefaultIsolation } from '@motujs/core';
 import { element as countSummaryElement } from './count-summary.island';
+import { element as counterActionsElement } from './counter-actions.island';
 import { element as counterControlsElement } from './counter-controls.island';
+import { element as stepPickerElement } from './step-picker.island';
+import { element as tapHistoryElement } from './tap-history.island';
 
 // ISOLATION, from motu.config.json, applied by IMPORTING this file.
 //
@@ -19,7 +22,7 @@ import { element as counterControlsElement } from './counter-controls.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [countSummaryElement, counterControlsElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [countSummaryElement, counterActionsElement, counterControlsElement, stepPickerElement, tapHistoryElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -28,5 +31,8 @@ export const ELEMENT_REGISTRY: ElementSpec[] = [countSummaryElement, counterCont
  */
 export interface ElementTypes {
   'x-count-summary': typeof countSummaryElement;
+  'x-counter-actions': typeof counterActionsElement;
   'x-counter-controls': typeof counterControlsElement;
+  'x-step-picker': typeof stepPickerElement;
+  'x-tap-history': typeof tapHistoryElement;
 }

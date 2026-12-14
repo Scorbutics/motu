@@ -2,7 +2,8 @@
 // Split out of commands/verify.mjs; verify.mjs re-exports the public surface.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { listIslands } from '../../lib/islands.mjs';
-import { LEGACY_FIT, islandComponentExport, islandComponentPath, names, paths } from '../../lib/util.mjs';
+import { LEGACY_FIT, REPO_ROOT, islandComponentExport, islandComponentPath, names, paths } from '../../lib/util.mjs';
+import { nativeAppBase, nativeIslandChecks, readNativeElement } from '../../lib/native-island.mjs';
 import { a11yCheck, adapterChecks, inputCoverageCheck, readScenarios, responsiveCheck, runtimeCheckBrowser, runtimeCheckFast, runtimeDifferentiationCheck, runtimeErrorCheck, seedTransportCheck } from './island-runtime.mjs';
 import { configChecks, cssChecks, islandOwnCss, staticChecks } from './island-static.mjs';
 import { reportBrowserOverride } from './reach.mjs';
@@ -58,6 +59,18 @@ export async function runIslandVerify(argv, name) {
     existsSync(uiDir) &&
     readdirSync(uiDir).some((f) => f.endsWith('.ng.ts'));
   const report = makeReport();
+  // A NATIVE island's component is the app's own function in another language — read from its source,
+  // not looked for under ui/. Its runtime checks are the renderer's (motu/android), driven per region.
+  const elementPath = paths.elementFile(kebab);
+  const native = existsSync(elementPath) ? readNativeElement(readFileSync(elementPath, 'utf8')) : null;
+  if (native) {
+    nativeIslandChecks(report, native, elementPath, nativeAppBase(REPO_ROOT));
+    return {
+      kebab, tag, report, cached: null, runtimeRan: false,
+      errors: report.findings.filter((f) => f.level === 'error'),
+      warns: report.findings.filter((f) => f.level === 'warn'),
+    };
+  }
   if (!isReactIsland && !isAdapterIsland) {
     report.error('component', `no island component at ${paths.rel(componentPath)}`);
     return { kebab, tag, report, errors: report.findings, warns: [] };

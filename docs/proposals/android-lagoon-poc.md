@@ -349,10 +349,10 @@ Plus, in the CLI:
 
 | Check | Message | Native equivalent |
 | --- | --- | --- |
-| island `component` | no island component at `src/ui/<kebab>/<Pascal>.tsx` | resolve `target` to the Kotlin function (the renderer already does, via metadata) |
+| island `component` | no island component at `src/ui/<kebab>/<Pascal>.tsx` | **done** (multi-activity port, below): `target` resolved to the Kotlin source, inputs and outputs held to its parameters |
 | `generated` contracts | sync writes `input: []`, `output: {}` for define-only islands | read the contract from `nativeElement` (it is a literal), or from the manifest |
 | `region-root` | no `root` | the host composable (`MainActivity`'s content) as `root`, its island calls as `slots` |
-| integration `composed` | no `createRegion(...)` in the host | the Kotlin host calls each island function, read from source or the manifest |
+| integration `composed` | no `createRegion(...)` in the host | **done** (below): an Activity calls the root, fills each place with its island, passes each routed callback |
 | `lagoon-render` (warning) | no arrangement | a native region view: the host composable rendered whole by the renderer |
 | `flow-mutation` (skip) | a `click` stimulus is not mutated | a gap for `click` on any host, not only native |
 
@@ -383,3 +383,101 @@ requires.
   device they share one `Surface`. That is the missing native region view (table above).
 
 `@motujs/native` is now in `scripts/build-packages.mjs`, so its `dist` is built like the others.
+
+## The multi-activity app — 2026-12-14
+
+The example is now an app with three Activities, using Android's own mechanisms:
+- **Counter** (`MainActivity`) counts, and keeps the count, the step and every total in
+  `SharedPreferences`.
+- **Settings** is opened for a result (an Activity Result contract). Save answers
+  `setResult(RESULT_OK)` and `finish()`; the system Back answers cancelled. The counter shows a
+  `Toast`.
+- **History** is opened with the totals in its `Intent` extras.
+- **Share** is an implicit `ACTION_SEND`, in a chooser.
+- Strings and plurals are resources.
+
+The app has its own Robolectric tests (`app/src/test`, 8 tests).
+
+### Regions: one per Activity, navigation not declared
+
+| Region | Root | Islands | Keys |
+| --- | --- | --- | --- |
+| `counter` | `CounterScreen` | controls, summary, actions | `count` (controls writes it), `step` (host-fed: Settings' result) |
+| `settings` | `SettingsScreen` | picker | `step` (picker writes it); `save` routes to no key |
+| `history` | `HistoryScreen` | history | `totals` (host-fed: the Intent) |
+
+Where an output leads (another Activity, a result, the share sheet) is not in any declaration. It is
+the app's, and the renderer's **app mode** runs it. NRP `app {action: launch | tap | back | state}`
+starts the real Activities in the sandbox:
+- what the app starts is read back from Robolectric's instrumentation;
+- an Intent that resolves to one of the app's Activities creates that Activity with the app's own
+  Intent;
+- a finishing Activity's result goes to the Activity that asked (`receiveResult`), and the one below
+  restarts;
+- an Intent that leaves the app, and every Toast, are reported in `happened`.
+
+While the app runs, `live` and `tick` draw its top Activity's window. The spike page has `?app`, with a
+Back button.
+
+Measured on CheerpJ, through the whole journey:
+- each step (a tap, an Activity starting or finishing) took 0.1–1.1 s;
+- the first launch took 3.3 s, after the unchanged ~40 s boot;
+- the browser gate still matches the desktop: 0 of 30,976 pixels differ.
+
+### What running the real Activities found
+
+The app drew the platform theme's ActionBar over its content. With targetSdk 35 the window is
+edge-to-edge, so the ActionBar sat on top of the Compose content, and a tap on "Add" hit the bar. A
+phone shows the same thing. The islands never showed it, because they are composed in the renderer's
+own Activity.
+
+The fix is in the app: a `NoActionBar` theme, and `safeDrawingPadding()` on each screen's column.
+
+### Framework changes this needed
+
+**In the renderer**
+- **Parameter defaults are the function's own.** Compose's `ComposableMethod` passes the null that
+  means "use the default" as the argument itself, and a primitive slot (`step: Int = 1`) refuses it.
+  The renderer now calls the composable directly, setting its default mask, so the compiled default
+  applies. Nothing restates the value.
+- **List seeds.** `totals: List<Int>` is decoded from a JSON array, checked item by item.
+- **Several arrangements at once.** The lagoon keeps more than one region view alive on a page, and
+  the renderer used to refuse a second one. It now holds every screen, and the one-frame-per-slot
+  view, composed, as a device holds Activities:
+  - only the front one is laid out and drawn;
+  - a request naming a slot brings its arrangement to the front.
+- **Selection state reaches the page.** `Selected` and `ToggleableState` go out in the semantics,
+  and @motujs/native sets them as `aria-selected` / `aria-checked`, so a flow can assert
+  `expectRender: { picker: '5 selected' }`.
+
+**In @motujs/native**
+- An input with no value in the region (undefined, or null as a cleared key) is seeded with its
+  declared default. A plain-name input is left out, so the composable's own default applies.
+
+**In the static checks** (`packages/cli/src/lib/native-island.mjs`)
+- A native island's component is its Kotlin function, read from source. Its declared inputs and
+  outputs must be that function's parameters, and every callback must be a declared output.
+- `integrate check` reads the app's Kotlin. For each native region it asks three questions:
+  - **composed:** does an Activity call the root?
+  - **placed:** does each place hold its island?
+  - **read:** is each routed callback passed?
+
+  Each was seen failing on a mutated `MainActivity`.
+
+**On the browser stage**
+- It now ships the symbols font Android falls back to after Roboto: the history's "→" drew as a box.
+
+### Correction
+
+`motu check` run from `examples/android-hello` (rather than its `motu/` folder) resolves the
+repository's demo-app config and checks that project instead. The "26 islands, 6 regions" PASS seen
+there earlier was the demo app's. Run from `motu/`, the native islands had been failing `component`
+all along. They pass now.
+
+### Open
+
+- **Native islands get no browser pass of their own.** `island verify` returns after the static
+  checks; they are driven inside their regions (`motu check --region`).
+- **No flow can describe the app mode yet.** Flows describe regions. A journey across Activities
+  is not yet something motu can assert on, only something the renderer can run.
+- **The ripple is still CPU-shaded on CheerpJ** (~100 ms a frame while it plays): the WebGL step.

@@ -14,7 +14,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { sep } from 'node:path';
-import { blankComments, color, paths, HOST_ROOT, APP_ROOT, resolveAppImport } from '../lib/util.mjs';
+import { blankComments, color, paths, HOST_ROOT, APP_ROOT, REPO_ROOT, resolveAppImport } from '../lib/util.mjs';
+import { nativeAppBase, nativeIslandTargets, nativeRegionIntegration } from '../lib/native-island.mjs';
 import { readRegions } from '../lib/eject.mjs';
 import { SyntaxKind } from 'ts-morph';
 import { declaredSourcesOf } from '../lib/declared-sources.mjs';
@@ -1204,8 +1205,19 @@ export function conditionallyPlaced(sources, islandNames, code) {
 }
 
 export function integrationResults(only) {
-  const regions = readRegions(paths.archipelagosDir).filter((r) => !only || r.id === only);
-  if (!regions.length) return [];
+  const all = readRegions(paths.archipelagosDir).filter((r) => !only || r.id === only);
+  if (!all.length) return [];
+  // A NATIVE region is composed by the app's Kotlin (an Activity calling its root), not by a JS host:
+  // answered from that source, and it needs no host-source scan.
+  const targets = nativeIslandTargets(paths.islandsDir);
+  const native = [];
+  const regions = [];
+  for (const r of all) {
+    const findings = nativeRegionIntegration(readFileSync(r.file, 'utf8'), r.islands, targets, nativeAppBase(REPO_ROOT));
+    if (findings) native.push({ id: r.id, findings });
+    else regions.push(r);
+  }
+  if (!regions.length) return native;
   const sources = hostSources();
   // A CHECK THAT LOOKED AT NOTHING HAS NOT PASSED — and, worse here, has not FAILED either. With no
   // host files in view every region reports "the application never composes it", which reads as a
@@ -1220,7 +1232,7 @@ export function integrationResults(only) {
     );
     process.exit(2);
   }
-  return regions.map((r) => checkRegion(r, sources));
+  return [...native, ...regions.map((r) => checkRegion(r, sources))];
 }
 
 /** The mark an integrate row carries — its OWN level's, so the tally and the rows cannot disagree. */

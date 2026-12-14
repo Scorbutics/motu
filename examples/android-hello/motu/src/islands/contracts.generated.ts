@@ -16,7 +16,22 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-counter-actions': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-counter-controls': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-step-picker': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-tap-history': {
     input: [],
     output: {  },
     effects: [],

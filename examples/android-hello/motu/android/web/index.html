@@ -22,6 +22,9 @@
       color: transparent; font: 1px/1 sans-serif; overflow: hidden; white-space: nowrap; }
     .place button.tnode { cursor: pointer; border-radius: 999px; }
     .place button.tnode:focus-visible { outline: 2px solid #5a67f2; }
+    #appbar { margin: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    #toast { background: #333; color: #fff; padding: 6px 14px; border-radius: 16px; }
+    #leaves { width: 100%; margin: 0; font-size: 13px; }
     pre { background: #f5f7fa; padding: 12px; border-radius: 6px; max-height: 320px; overflow: auto; font-size: 12px; }
   </style>
 </head>
@@ -37,6 +40,12 @@
     <div class="place" data-place="controls"></div>
     <div class="place" data-place="summary"></div>
   </div></div>
+  <div id="appbar" hidden>
+    <button id="back" type="button">◁ Back</button>
+    <span id="stack" aria-live="polite"></span>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <ul id="leaves" aria-label="What left the app"></ul>
+  </div>
   <div id="livebar" hidden>
     <button id="spin" type="button">Spin a square (bench)</button>
     <span id="fps" aria-live="off"></span>
@@ -224,6 +233,8 @@
     const SCREEN = !new URLSearchParams(location.search).has('slots');
     // ?live (screen only): frames drawn as they happen, and the phone's buttons pressed like a finger.
     const LIVE = SCREEN && new URLSearchParams(location.search).has('live');
+    // ?app: the APP itself — its real Activities, what it starts and what it answers — not two islands.
+    const APP = SCREEN && new URLSearchParams(location.search).has('app');
     document.getElementById(SCREEN ? 'slots' : 'device').hidden = true;
     document.getElementById(SCREEN ? 'device' : 'slots').hidden = false;
     const state = { count: 0 };
@@ -346,10 +357,12 @@
       await afterInput('press', r, true);
     });
 
-    const first = await mount('summary');
-    log(`first mount (CountSummary): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
-    const second = await mount('controls');
-    log(`second mount (CounterControls): ${second.ms} ms → ${JSON.stringify(second.semantics?.text ?? second.message)}`);
+    if (!APP) {
+      const first = await mount('summary');
+      log(`first mount (CountSummary): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
+      const second = await mount('controls');
+      log(`second mount (CounterControls): ${second.ms} ms → ${JSON.stringify(second.semantics?.text ?? second.message)}`);
+    }
     // ---- LIVE (?live): after a tap, or while the bench spins, the renderer is ticked once per animation
     // frame with the real time elapsed, and every frame it draws is put on the screen. The loop stops
     // when the renderer says nothing is animating (after a short grace: a press settles over frames).
@@ -357,7 +370,7 @@
     let spinning = false;
     const fpsEl = document.getElementById('fps');
     const loop = () => {
-      if (!LIVE) return Promise.resolve();
+      if (!LIVE && !APP) return Promise.resolve();
       return (looping ??= run().finally(() => { looping = null; }));
     };
     const run = async () => {
@@ -372,7 +385,10 @@
         const r = await window.nrp.request({ type: 'tick', dtMs: Math.min(100, Math.round(now - last)) });
         last = now;
         if (r.type !== 'settled') { log(`tick → ${r.type}: ${r.message}`); break; }
-        if (r.rgba) ctx.putImageData(new ImageData(r.rgba, r.width, r.height), 0, 0);
+        if (r.rgba) {
+          if (canvas.width !== r.width || canvas.height !== r.height) { canvas.width = r.width; canvas.height = r.height; }
+          ctx.putImageData(new ImageData(r.rgba, r.width, r.height), 0, 0);
+        }
         still = r.animating ? 0 : still + 1;
         frames++;
         javaMs += r.frameMs + r.drawMs;
@@ -396,6 +412,57 @@
       window.nrp.tap = async (slot, node) => { const r = await tapped(slot, node); loop(); return r; };
     }
     window.nrp.loop = loop;
+    if (APP) {
+      // The window the device shows is the top Activity's; its nodes, over the frame, are what a tap finds.
+      document.getElementById('appbar').hidden = false;
+      document.querySelector('[data-place="summary"]').remove();
+      const place = document.querySelector('[data-place="controls"]');
+      Object.assign(place.style, { left: '0', top: '0', right: '0', bottom: '0' });
+      const toastEl = document.getElementById('toast');
+      let toastTimer = 0;
+      const show = (r) => {
+        if (r.type !== 'settled') { log(`app → ${r.type} ${r.code}: ${r.message}`); return r; }
+        document.getElementById('stack').textContent = r.stack.join(' › ');
+        const d = r.density ?? 1;
+        const [w, h] = r.semantics?.size ?? [720, 1280];
+        const screen = document.getElementById('screen');
+        screen.style.width = `${w / d}px`;
+        screen.style.height = `${h / d}px`;
+        screen.setAttribute('aria-label', r.activity ?? 'the app');
+        place.replaceChildren(...(r.semantics?.nodes ?? []).map((n) => {
+          const el = document.createElement(n.clickable ? 'button' : 'span');
+          el.className = 'tnode';
+          el.textContent = n.text;
+          if (n.selected != null) el.setAttribute('aria-selected', String(n.selected));
+          const [nl, nt, nw, nh] = n.bounds.map((v) => v / d);
+          Object.assign(el.style, { left: `${nl}px`, top: `${nt}px`, width: `${nw}px`, height: `${nh}px` });
+          if (n.clickable) el.onclick = () => app({ action: 'tap', node: n.id }, `tap "${n.text}"`);
+          return el;
+        }));
+        for (const e of r.happened ?? []) {
+          if (e.kind === 'toast') {
+            toastEl.textContent = e.text;
+            toastEl.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2000); // Toast.LENGTH_SHORT
+          } else if (e.kind === 'intent') {
+            const li = document.createElement('li');
+            li.textContent = `left the app: ${e.chooser ? 'a chooser for ' : ''}${e.action} (${e.type ?? 'no type'}) ${Object.values(e.extras).join(' ')}`;
+            document.getElementById('leaves').append(li);
+          }
+        }
+        log(`${r.activity}: ${(r.happened ?? []).map((e) => e.kind === 'finished' ? `${e.activity} finished (${e.result ?? 'no result asked'})` : e.kind).join(', ') || 'no event'} · ${r.ms} ms`);
+        return r;
+      };
+      const app = async (msg, what) => {
+        const r = show(await window.nrp.request({ type: 'app', ...msg }));
+        loop();
+        return r;
+      };
+      window.nrp.app = app;
+      document.getElementById('back').onclick = () => app({ action: 'back' }, 'back');
+      await app({ action: 'launch', fresh: true }, 'launch');
+    }
     window.nrp.ready = true;
     log('ready — tap Add');
   </script>

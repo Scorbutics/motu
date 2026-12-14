@@ -3,5 +3,5 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: 'nothing counted yet', seed: { count: 0 } },
-  { name: 'three counted', seed: { count: 3 } },
+  { name: 'two counted', seed: { count: 2 } },
 ];

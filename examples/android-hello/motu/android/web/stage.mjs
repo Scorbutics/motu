@@ -104,8 +104,8 @@ rmSync(join(OUT, 'config-src'), { recursive: true });
 classpath.unshift('/app/cp/000-motu-config.jar');
 
 // Spike B — the native runtime as WebAssembly (web/native/: build.py, ninja, link.sh -> build/native-out),
-// with what it reads: Roboto and a fonts.xml naming only it (the frame needs sans-serif, and every
-// font the full list names is a download and a Font$Builder round trip), and the ICU data from the
+// with what it reads: Roboto, the symbols fallback, and a fonts.xml naming only them (the frame needs
+// sans-serif, and every font the full list names is a download and a Font$Builder round trip), and the ICU data from the
 // android-all jar, which the page writes into the module's memory file system.
 const nativeOut = join(ANDROID, 'build/native-out');
 let native = false;
@@ -116,15 +116,18 @@ if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
   cpSync(join(HERE, 'native/jni/motu_jni.mjs'), join(nat, 'motu_jni.mjs'));
   const gradle = join(homedir(), '.gradle/caches/modules-2/files-2.1/org.robolectric/nativeruntime-dist-compat');
   const dist = execFileSync('find', [gradle, '-name', 'nativeruntime-dist-compat-*.jar']).toString().trim().split('\n').pop();
-  execFileSync('unzip', ['-oqj', dist, 'fonts/Roboto-*.ttf', '-d', join(nat, 'fonts')]);
+  // Roboto has no arrows or symbols ("+5 → 6" in the app's history): the symbols font Android's own
+  // fonts.xml falls back to after sans-serif, as the same unnamed fallback family.
+  const SYMBOLS = 'NotoSansSymbols-Regular-Subsetted.ttf';
+  execFileSync('unzip', ['-oqj', dist, 'fonts/Roboto-*.ttf', `fonts/${SYMBOLS}`, '-d', join(nat, 'fonts')]);
   const weights = [[100, 'Thin'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [900, 'Black']];
   const fonts = weights.flatMap(([w, n]) => [
     `    <font weight="${w}" style="normal">Roboto-${n}.ttf</font>`,
     `    <font weight="${w}" style="italic">Roboto-${n === 'Regular' ? '' : n}Italic.ttf</font>`]);
-  writeFileSync(join(nat, 'fonts/fonts.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<familyset version="23">\n  <family name="sans-serif">\n${fonts.join('\n')}\n  </family>\n</familyset>\n`);
+  writeFileSync(join(nat, 'fonts/fonts.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<familyset version="23">\n  <family name="sans-serif">\n${fonts.join('\n')}\n  </family>\n  <family>\n    <font weight="400" style="normal">${SYMBOLS}</font>\n  </family>\n</familyset>\n`);
   execFileSync('unzip', ['-oqj', join(m2, ver, allJar), 'icu/icudt*.dat', '-d', nat]);
   // The loader copies these into /files/ (java.io.File needs a real directory; /app/ is HTTP).
-  writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1'))].join('\n') + '\n');
+  writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1')), SYMBOLS].join('\n') + '\n');
   native = true;
 }
 

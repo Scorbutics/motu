@@ -23,7 +23,8 @@ public final class BrowserMain {
           {
             StringBuilder c = new StringBuilder("MOTU_LOADER now=" + org.robolectric.internal.bytecode.SandboxClassLoader.motuLoading
                 + " phase=" + org.robolectric.internal.bytecode.SandboxClassLoader.motuPhase + " for "
-                + (System.currentTimeMillis() - org.robolectric.internal.bytecode.SandboxClassLoader.motuSince) + "ms; recent:");
+                + (System.currentTimeMillis() - org.robolectric.internal.bytecode.SandboxClassLoader.motuSince) + "ms; "
+                + org.robolectric.internal.bytecode.SandboxClassLoader.motuLoaderStats() + "; recent:");
             int at = org.robolectric.internal.bytecode.SandboxClassLoader.motuRecentAt;
             for (int i = 1; i <= 8; i++) {
               String n = org.robolectric.internal.bytecode.SandboxClassLoader.MOTU_RECENT[(at - i) & 31];
@@ -63,6 +64,14 @@ public final class BrowserMain {
       }, "motu-watchdog");
       dog.setDaemon(true);
       dog.start();
+    }
+    // -Dmotu.timeBc=true: what Robolectric's AndroidTestEnvironment.<clinit> pays for its BouncyCastleProvider.
+    if (Boolean.getBoolean("motu.timeBc")) {
+      long t = System.nanoTime();
+      new org.bouncycastle.jce.provider.BouncyCastleProvider();
+      long t2 = System.nanoTime();
+      new org.bouncycastle.jce.provider.BouncyCastleProvider();
+      System.out.println("MOTU_BC first " + (t2 - t) / 1_000_000 + "ms, second " + (System.nanoTime() - t2) / 1_000_000 + "ms");
     }
     org.junit.runner.JUnitCore.main("dev.motu.android.MotuRenderer");
   }

@@ -10,7 +10,8 @@
 //                                     web/patches/ (FIRST on the path)
 //   build/web/classpath.json        the CheerpJ classpath, in order
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -71,14 +72,36 @@ if (patches.length) {
   }
 }
 execFileSync('jar', ['--create', '--no-compress', '--file', join(OUT, 'cp/000-motu-config.jar'), '-C', join(OUT, 'config-src'), '.']);
-rmSync(join(OUT, 'config-src'), { recursive: true });
-classpath.unshift('/app/cp/000-motu-config.jar');
 
-// Robolectric's framework jar, resolved offline (robolectric.dependency.dir).
+// Robolectric's framework jar, resolved offline (robolectric.dependency.dir). Staged through
+// MotuPrefix (web/tools/), which runs MotuClassFix over it here instead of in the browser at every
+// boot; cached under build/android-all-prefixed/, keyed by the jar and the class-fix sources.
 const m2 = join(homedir(), '.m2/repository/org/robolectric/android-all-instrumented');
 const ver = execFileSync('ls', [m2]).toString().trim().split('\n').pop();
 const allJar = `android-all-instrumented-${ver}.jar`;
-symlinkSync(join(m2, ver, allJar), join(OUT, 'android-all', allJar));
+const fixSources = ['MotuClassFix.java', 'MotuDirect.java', 'MotuNativeCount.java']
+  .map((f) => readFileSync(join(HERE, 'patches/org/robolectric/internal/bytecode', f)));
+const key = createHash('sha256').update(ver).update(readFileSync(join(HERE, 'tools/MotuPrefix.java')));
+fixSources.forEach((b) => key.update(b));
+const prefixedDir = join(ANDROID, 'build/android-all-prefixed', key.digest('hex').slice(0, 16));
+const prefixed = join(prefixedDir, allJar);
+if (process.env.MOTU_NO_PREFIX) {
+  symlinkSync(join(m2, ver, allJar), join(OUT, 'android-all', allJar));
+} else {
+  if (!existsSync(prefixed)) {
+    rmSync(join(ANDROID, 'build/android-all-prefixed'), { recursive: true, force: true });
+    mkdirSync(prefixedDir, { recursive: true });
+    const toolOut = join(OUT, 'prefix-tool');
+    const cp = [join(OUT, 'config-src'), ...entries.filter((e) => existsSync(e))].join(':');
+    execFileSync('javac', ['--release', '11', '-nowarn', '-d', toolOut, '-cp', cp, join(HERE, 'tools/MotuPrefix.java')], { stdio: 'inherit' });
+    execFileSync('java', ['-cp', `${toolOut}:${cp}`, 'MotuPrefix', join(m2, ver, allJar), prefixed + '.tmp'], { stdio: 'inherit' });
+    renameSync(prefixed + '.tmp', prefixed);
+    rmSync(toolOut, { recursive: true });
+  }
+  symlinkSync(prefixed, join(OUT, 'android-all', allJar));
+}
+rmSync(join(OUT, 'config-src'), { recursive: true });
+classpath.unshift('/app/cp/000-motu-config.jar');
 
 // Spike B — the native runtime as WebAssembly (web/native/: build.py, ninja, link.sh -> build/native-out),
 // with what it reads: Roboto and a fonts.xml naming only it (the frame needs sans-serif, and every

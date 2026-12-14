@@ -533,6 +533,17 @@ renderer can be the in-browser one, published with the lagoon.
   - Over a plain-HTTP LAN address (not a secure context, so no `crypto.subtle`): every reply hung on
     the frame digest. The page now hashes in JavaScript when it must (checked against Node's SHA-256
     at the padding boundaries); the published lagoon renders there in ~51 s from a cold browser.
+- *Trimmed jars.* Two classpath jars carried what only the DESKTOP native loader reads:
+  `nativeruntime-dist-compat` (165 MB, no classes: fonts 166 MB, linux/mac/windows libraries 67 MB,
+  ICU data 26 MB, hyphen data 2 MB uncompressed) and the framework jar's own `native/` and `icu/`
+  (108 MB). In a browser `motuLoadWasm` loads the wasm library and reads the fonts and ICU data
+  staged under `native/` — unzipped from the ORIGINAL jars — so nothing asks the classpath for them.
+  `stage.mjs` serves trimmed copies (`TRIM`, cached under `build/trimmed-jars/` by jar and rule;
+  `MOTU_NO_TRIM=1` opts out); the desktop renderer's jars are untouched. The dist jar goes to 305
+  bytes, the framework jar 225 → 182 MB, a published build 592 → 394 MB (the republish sent the 26
+  changed parts, 163 MB gzipped). Checked: the pixel gate is identical (`3edbaf57…`, 0 of 30,976
+  pixels differ, 242,027 delegators), the app page drives every screen with no hwui warning, the
+  bridge suite holds, and the republished lagoon renders and counts a tap.
 - Limits: the viewer waits for the boot (~30 s warm, more cold); a held press shows ~3 frames in
   0.8 s where the desktop renderer shows 5; CheerpJ's runtime comes from its CDN, under its licence.
 

@@ -28,6 +28,32 @@ mkdirSync(join(OUT, 'cp'), { recursive: true });
 mkdirSync(join(OUT, 'res'), { recursive: true });
 mkdirSync(join(OUT, 'android-all'), { recursive: true });
 
+// What the browser never reads, left out of the jars it is served (and of a published lagoon). The
+// native runtime's own data is the DESKTOP loader's: in a browser (DefaultNativeRuntimeLoader's
+// motuLoadWasm) the library is web/native's wasm, the fonts and the ICU data are the copies staged
+// under native/ below — read from the ORIGINAL jars — and nothing asks the classpath for them.
+// Trimmed copies are cached under build/trimmed-jars/, keyed by the jar and the rule.
+const TRIM = [
+  // fonts/ 166 MB, native/ 67 MB (linux/mac/windows libraries), icu/ 26 MB, hyphen-data/ 2 MB: no classes.
+  { jar: /^nativeruntime-dist-compat-.*\.jar$/, drop: ['fonts/*', 'native/*', 'icu/*', 'hyphen-data/*'] },
+  // Robolectric's framework jar carries the same desktop libraries (80 MB) and ICU data (28 MB).
+  { jar: /^android-all-instrumented-.*\.jar$/, drop: ['native/*', 'icu/*'] },
+];
+function trimmed(jar) {
+  const rule = TRIM.find((r) => r.jar.test(basename(jar)));
+  if (!rule || process.env.MOTU_NO_TRIM) return jar;
+  const k = createHash('sha256').update(resolve(jar)).update(String(statSync(jar).size)).update(rule.drop.join(','));
+  const out = join(ANDROID, 'build/trimmed-jars', k.digest('hex').slice(0, 16), basename(jar));
+  if (!existsSync(out)) {
+    mkdirSync(dirname(out), { recursive: true });
+    cpSync(jar, out + '.tmp', { dereference: true });
+    // zip exits 12 when a pattern matches nothing: the rule is a no-op on this jar, not a failure.
+    try { execFileSync('zip', ['-q', '-d', out + '.tmp', ...rule.drop]); } catch (e) { if (e.status !== 12) throw e; }
+    renameSync(out + '.tmp', out);
+  }
+  return out;
+}
+
 const entries = readFileSync(cpFile, 'utf8').trim().split('\n');
 const classpath = [];
 let n = 1;
@@ -38,7 +64,7 @@ for (const entry of entries) {
     // A class directory: CheerpJ's classpath takes jars, so pack it (stored, no compression).
     execFileSync('jar', ['--create', '--no-compress', '--file', join(OUT, 'cp', name), '-C', entry, '.']);
   } else {
-    symlinkSync(entry, join(OUT, 'cp', name));
+    symlinkSync(trimmed(entry), join(OUT, 'cp', name));
   }
   classpath.push(`/app/cp/${name}`);
 }
@@ -98,7 +124,7 @@ if (process.env.MOTU_NO_PREFIX) {
     renameSync(prefixed + '.tmp', prefixed);
     rmSync(toolOut, { recursive: true });
   }
-  symlinkSync(prefixed, join(OUT, 'android-all', allJar));
+  symlinkSync(trimmed(prefixed), join(OUT, 'android-all', allJar));
 }
 // The boot class archive (patches/…/MotuBootClasses): the bytes the sandbox loader would define for every
 // class a recorded boot loaded (build/boot-classes.txt, written by web/record-boot.mjs), packed from the

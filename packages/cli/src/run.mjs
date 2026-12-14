@@ -173,6 +173,8 @@ ${color.bold('lagoon publish flags:')}
   --remote [url]       upload it to a lagoon host (or $MOTU_HOST_URL) as chunks, and print the URLs —
                        only the chunks the host does not already have are sent
   --single             with --remote: upload one self-contained page instead (a host without chunks)
+  --native-web <dir>   with --remote: send a native renderer's staged web build too (the Android one:
+                       motu/android/build/web), so native islands run in the viewer's browser
   --token <secret>     the host's upload token (or $MOTU_HOST_TOKEN)
   --json          machine-readable report
   ${color.dim('no target => every archipelago, with the switcher. Always mock-backed: an artifact has no backend.')}

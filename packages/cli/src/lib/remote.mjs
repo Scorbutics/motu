@@ -144,7 +144,9 @@ export async function uploadLagoon({ url, token, repo, slug, title, sha, branch,
  */
 export async function uploadManifest({ url, token, repo, slug, title, sha, branch, brand, bundle, manifest }) {
   const base = String(url).replace(/\/+$/, '');
-  const chunks = await sendMissingChunks({ base, token, files: bundle.files, hashes: manifest.hashes });
+  // Only the bundle's own files: a manifest's other refs were sent by whoever added them.
+  const own = Object.fromEntries(Object.entries(manifest.hashes).filter(([name]) => bundle.files.has(name)));
+  const chunks = await sendMissingChunks({ base, token, files: bundle.files, hashes: own });
   const qs = new URLSearchParams({ repo, slug, title });
   if (sha) qs.set('sha', sha);
   if (branch) qs.set('branch', branch);

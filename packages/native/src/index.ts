@@ -92,7 +92,9 @@ const DEFAULT_PORT = 8787;
 
 /**
  * Where the renderer listens. Set `window.__MOTU_NATIVE_URL__` (or `VITE_MOTU_NATIVE_URL` at build time)
- * to override; the default is port 8787 on the host that served the lagoon.
+ * to override; the default is port 8787 on the host that served the lagoon. A `ws:`/`wss:` address is a
+ * renderer process; any other address is a PAGE that runs the renderer in the browser (the Android
+ * renderer's web build, `?bridge`), opened in a hidden frame and spoken to with postMessage.
  */
 export function rendererUrl(): string {
   const g = globalThis as { __MOTU_NATIVE_URL__?: string; location?: Location };
@@ -100,10 +102,74 @@ export function rendererUrl(): string {
   return g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL ?? `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
 }
 
-/** One WebSocket per page, shared by every native island on it. Requests resolve on their ONE terminal reply. */
+/** The little of a WebSocket NrpClient uses: a renderer process, or a renderer running in a frame. */
+interface NrpSocket {
+  readonly readyState: number;
+  send(text: string): void;
+  onopen: (() => void) | null;
+  onerror: (() => void) | null;
+  onclose: (() => void) | null;
+  onmessage: ((e: { data: unknown }) => void) | null;
+}
+const OPEN = 1;
+
+/**
+ * The renderer as a page in a hidden frame (the Android renderer's web build with `?bridge`): it boots a
+ * JVM in the browser, then answers each NRP message posted to it with the same replies a renderer
+ * process sends. One frame per page, like one WebSocket. Booting takes a while; requests wait for it.
+ */
+class FrameSocket implements NrpSocket {
+  readyState = 0;
+  onopen: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onclose: (() => void) | null = null;
+  onmessage: ((e: { data: unknown }) => void) | null = null;
+  #frame: HTMLIFrameElement;
+  #origin: string;
+
+  constructor(url: string) {
+    const at = new URL(url, location.href);
+    this.#origin = at.origin;
+    const frame = (this.#frame = document.createElement('iframe'));
+    frame.src = at.href;
+    frame.title = 'Android renderer (runs in this browser)';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
+    // Off screen but rendered: a display:none frame may be throttled, and this one does the work.
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
+      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string };
+      if (d?.motuNrpReady) {
+        this.readyState = OPEN;
+        this.onopen?.();
+      } else if (d?.motuNrpFailed) {
+        console.error(`motu: the in-browser renderer did not start: ${d.motuNrpFailed}`);
+        this.readyState = 3;
+        removeEventListener('message', onMessage);
+        this.onerror?.();
+        this.onclose?.();
+      } else if (typeof d?.motuNrp === 'string') {
+        this.onmessage?.({ data: d.motuNrp });
+      }
+    };
+    addEventListener('message', onMessage);
+    document.body.append(frame);
+  }
+
+  send(text: string): void {
+    this.#frame.contentWindow?.postMessage({ motuNrp: text }, this.#origin);
+  }
+}
+
+function openSocket(url: string): NrpSocket {
+  return /^wss?:/i.test(url) ? (new WebSocket(url) as unknown as NrpSocket) : new FrameSocket(url);
+}
+
+/** One connection per page, shared by every native island on it. Requests resolve on their ONE terminal reply. */
 class NrpClient {
-  #ws?: WebSocket;
-  #open?: Promise<WebSocket>;
+  #ws?: NrpSocket;
+  #open?: Promise<NrpSocket>;
   #seq = 0;
   #waiting = new Map<number, (m: Terminal) => void>();
   #listeners = new Map<string, (e: NrpEvent) => void>();
@@ -143,11 +209,11 @@ class NrpClient {
     );
   }
 
-  #connect(): Promise<WebSocket> {
-    if (this.#ws?.readyState === WebSocket.OPEN) return Promise.resolve(this.#ws);
+  #connect(): Promise<NrpSocket> {
+    if (this.#ws?.readyState === OPEN) return Promise.resolve(this.#ws);
     if (this.#open) return this.#open;
-    this.#open = new Promise<WebSocket>((resolve, reject) => {
-      const ws = new WebSocket(this.url);
+    this.#open = new Promise<NrpSocket>((resolve, reject) => {
+      const ws = openSocket(this.url);
       ws.onopen = () => {
         this.#ws = ws;
         // This page's display, before anything it mounts (one connection's requests are taken in order).

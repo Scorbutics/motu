@@ -27,6 +27,7 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
 import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig } from '../lib/remote.mjs';
+import { nativeWebTrees, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
 
@@ -312,7 +313,29 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
     console.error(color.red(`✗ ${err.message}`));
     process.exit(1);
   }
-  const manifest = manifestOf(bundle.html, bundle.files);
+  // --native-web <dir>: the native renderer's staged web build goes with the lagoon, and its native
+  // islands run the app in the viewer's browser instead of asking a renderer process (lib/native-web.mjs).
+  let refs = {};
+  let nativeWeb = null;
+  if (typeof argv['native-web'] === 'string') {
+    const dir = resolve(process.cwd(), argv['native-web']);
+    try {
+      const trees = nativeWebTrees(dir);
+      if (!json) console.log(color.dim(`native web build ${shownDir(dir)}: ${(trees.bytes / 1048576).toFixed(0)} MB in ${trees.blobs.size} part(s) and tree(s) — sending what the host lacks…`));
+      let last = 0;
+      const sentNative = await sendNativeWeb({
+        base: url.replace(/\/+$/, ''), token, blobs: trees.blobs,
+        onProgress: (n, of, b) => { if (!json && Date.now() - last > 2000) { last = Date.now(); console.log(color.dim(`  ${n}/${of} sent (${(b / 1048576).toFixed(0)} MB gzipped)`)); } },
+      });
+      refs = Object.fromEntries([...trees.blobs.keys()].map((h) => [`__native/${h}`, h]));
+      bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(trees.rendererUrl)}</script>\n${bundle.html}` };
+      nativeWeb = { ...sentNative, bytes: trees.bytes, renderer: trees.rendererUrl };
+    } catch (err) {
+      console.error(color.red(`✗ native web build: ${err.message}`));
+      process.exit(1);
+    }
+  }
+  const manifest = manifestOf(bundle.html, bundle.files, refs);
   const out = publishFile(slug).replace(/\.html$/, '.manifest.json');
   mkdirSync(resolve(out, '..'), { recursive: true });
   writeFileSync(out, manifest.json, 'utf8');
@@ -333,12 +356,14 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   const immutable = `${res.base}${res.urls.immutable}`;
   const chunks = res.chunks;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
   console.log(`${color.green('✓')} ${color.bold(title)} — ${(bytes / 1024).toFixed(0)} kB in ${chunks.total} chunk(s)` +
     color.dim(` · sent ${chunks.sent}, ${chunks.reused} already on the host (${(res.sentBytes / 1024).toFixed(0)} kB gzipped)${res.deduped ? ' · unchanged, deduped' : ''}`));
+  if (nativeWeb)
+    console.log(color.dim(`  native islands run in the viewer's browser: ${(nativeWeb.bytes / 1048576).toFixed(0)} MB build, sent ${nativeWeb.sent} part(s) (${(nativeWeb.sentBytes / 1048576).toFixed(0)} MB gzipped), ${nativeWeb.reused} already on the host`));
   console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
   if (res.live)

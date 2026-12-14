@@ -59,9 +59,12 @@ export function readChunkedBuild(htmlPath, title) {
 }
 
 /** The manifest for a page whose html has already been through whatever the caller injects. */
-export function manifestOf(html, files) {
+export function manifestOf(html, files, refs = {}) {
   const hashes = {};
+  // `refs`: chunks already on the host that this lagoon needs alive (a native web build's parts and
+  // trees), named so the record keeps them — the host frees a chunk once no record names it.
   for (const [name, bytes] of [...files].sort(([a], [b]) => (a < b ? -1 : 1))) hashes[name] = sha256(bytes);
+  for (const [name, h] of Object.entries(refs).sort(([a], [b]) => (a < b ? -1 : 1))) hashes[name] = h;
   const json = JSON.stringify({ motu: MANIFEST_FORMAT, html, files: hashes });
   return { json, hash: sha256(Buffer.from(json, 'utf8')), hashes };
 }

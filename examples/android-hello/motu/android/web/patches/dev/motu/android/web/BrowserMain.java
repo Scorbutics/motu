@@ -65,6 +65,19 @@ public final class BrowserMain {
       dog.setDaemon(true);
       dog.start();
     }
+    // -Dmotu.sampleMs=<n> (with -Dmotu.watchdog): every n ms, the next thread through a framework call
+    // prints its stack (MOTU_SAMPLE) — a sampling profiler for a JVM that cannot read other threads.
+    long sampleMs = Long.getLong("motu.sampleMs", 0L);
+    if (sampleMs > 0) {
+      Thread sampler = new Thread(() -> {
+        while (true) {
+          try { Thread.sleep(sampleMs); } catch (InterruptedException e) { return; }
+          org.robolectric.internal.bytecode.RoboCallSite.sample = true;
+        }
+      }, "motu-sampler");
+      sampler.setDaemon(true);
+      sampler.start();
+    }
     // -Dmotu.timeBc=true: what Robolectric's AndroidTestEnvironment.<clinit> pays for its BouncyCastleProvider.
     if (Boolean.getBoolean("motu.timeBc")) {
       long t = System.nanoTime();
@@ -73,6 +86,10 @@ public final class BrowserMain {
       new org.bouncycastle.jce.provider.BouncyCastleProvider();
       System.out.println("MOTU_BC first " + (t2 - t) / 1_000_000 + "ms, second " + (System.nanoTime() - t2) / 1_000_000 + "ms");
     }
+    // AndroidJUnit4 delegates to the runner this names: Robolectric's, reading the app's resources
+    // where the page is (MotuBrowserRunner).
+    if (System.getProperty("android.junit.runner") == null)
+      System.setProperty("android.junit.runner", "dev.motu.android.web.MotuBrowserRunner");
     org.junit.runner.JUnitCore.main("dev.motu.android.MotuRenderer");
   }
 }

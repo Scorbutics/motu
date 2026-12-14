@@ -26,7 +26,7 @@ import { gunzipSync, brotliDecompressSync } from 'node:zlib';
 import { timingSafeEqual } from 'node:crypto';
 import { openStore, normalizeRepo, normalizeSegment, DEFAULT_MAX_RECORDS, DEFAULT_MAX_BYTES } from './store.mjs';
 import { wrapFragment, withRepoMeta } from './document.mjs';
-import { parseManifest, manifestPage, contentTypeOf, MANIFEST_TYPE } from './manifest.mjs';
+import { parseManifest, manifestPage, contentTypeOf, MANIFEST_TYPE, parseTree, parseRange } from './manifest.mjs';
 import { hashBytes } from './store.mjs';
 import { lagoonPage, rootIndexPage, repoIndexPage, errorPage } from './views.mjs';
 import { loadAccess, isPublic, canRead, canIngest, ingestRepoOf, cookieValue, readSecretFrom, READ_COOKIE, digest } from './access.mjs';
@@ -391,6 +391,32 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     return m;
   }
 
+  /** Recently read file trees, by hash: a JVM asks for hundreds of ranges, and a tree never changes. */
+  const treeCache = new Map();
+  function treeByHash(hash) {
+    if (treeCache.has(hash)) return treeCache.get(hash);
+    const bytes = /^[0-9a-f]{64}$/.test(hash) ? store.readHash(hash) : null;
+    const t = bytes ? parseTree(bytes) : null;
+    if (t) {
+      treeCache.set(hash, t);
+      if (treeCache.size > 512) treeCache.delete(treeCache.keys().next().value);
+    }
+    return t;
+  }
+
+  /** Bytes [start, end) of a tree's file, gathered from the parts they span; null if a part is gone. */
+  function readTreeFile(tree, file, start, end) {
+    const out = [];
+    for (let i = Math.floor(start / tree.part); i * tree.part < end; i++) {
+      const from = Math.max(start, i * tree.part) - i * tree.part;
+      const to = Math.min(end, (i + 1) * tree.part) - i * tree.part;
+      const b = store.readHashRange(file.parts[i], from, to);
+      if (!b || b.length !== to - from) return null;
+      out.push(b);
+    }
+    return Buffer.concat(out);
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://host');
     const path = url.pathname;
@@ -752,6 +778,31 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     }
 
     const segments = path.split('/').filter(Boolean).map(decodeURIComponent);
+
+    // ONE FILE of a file tree (manifest.mjs): whole, or the byte range asked for — a JVM in the browser
+    // reads its jars that way. Keyed by the tree's content, so cached for a year; not gated by repo, for
+    // the reason the chunks below are not: the address is a 256-bit hash only an allowed page holds.
+    if (segments[0] === '__motu_tree' && segments.length >= 3) {
+      const tree = treeByHash(segments[1]);
+      const name = segments.slice(2).join('/');
+      const file = tree?.files[name];
+      if (!file) return json(res, 404, { error: 'no such file' });
+      const head = { 'content-type': contentTypeOf(name), 'accept-ranges': 'bytes', ...IMMUTABLE };
+      const range = parseRange(req.headers.range, file.size);
+      if (range === false) {
+        res.writeHead(416, { ...head, 'content-range': `bytes */${file.size}` });
+        return res.end();
+      }
+      const [start, end] = range ?? [0, file.size];
+      if (range) head['content-range'] = `bytes ${start}-${end - 1}/${file.size}`;
+      if (req.method === 'HEAD') {
+        res.writeHead(range ? 206 : 200, { ...head, 'content-length': end - start });
+        return res.end();
+      }
+      const bytes = readTreeFile(tree, file, start, end);
+      if (!bytes) return json(res, 404, { error: 'a part of this file is not on this host' });
+      return send(res, range ? 206 : 200, head['content-type'], bytes, head);
+    }
 
     // The bytes of one shot, by content hash — immutable, so cache it for a year.
     if (segments[0] === 'shot' && segments[1]) {

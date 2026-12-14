@@ -193,7 +193,9 @@ public class SandboxClassLoader extends URLClassLoader implements ClassTracker {
 
   private InputStream getClassBytesAsStreamPreferringLocalUrls(String className) {
     String resName = className.replace('.', '/') + ".class";
+    long tf = System.nanoTime();
     InputStream fromUrlsClassLoader = resourceProvider.getResourceAsStream(resName);
+    motuFindNs += System.nanoTime() - tf;
     motuFromUrls = fromUrlsClassLoader != null;
     if (fromUrlsClassLoader != null) {
       if (LOG_RESOURCE_USAGE) {
@@ -272,7 +274,8 @@ public class SandboxClassLoader extends URLClassLoader implements ClassTracker {
   public static int motuRecentAt;
   // Boot accounting: classes this loader defined, and the time each step of maybeInstrumentClass took.
   public static volatile int motuClasses;
-  public static volatile long motuReadNs, motuDetailsNs, motuInstrumentNs, motuFixNs, motuDefineNs;
+  public static volatile long motuReadNs, motuDetailsNs, motuInstrumentNs, motuFixNs, motuDefineNs, motuPackageNs, motuFindNs;
+  public static volatile int motuFixed;
 
   private boolean motuFromUrls;
   private int motuPrefixedState; // 0 unknown, 1 yes, 2 no
@@ -296,7 +299,9 @@ public class SandboxClassLoader extends URLClassLoader implements ClassTracker {
   public static String motuLoaderStats() {
     return motuClasses + " classes · read " + motuReadNs / 1_000_000 + "ms · details " + motuDetailsNs / 1_000_000
         + "ms · instrument " + motuInstrumentNs / 1_000_000 + "ms · fix " + motuFixNs / 1_000_000
-        + "ms · define " + motuDefineNs / 1_000_000 + "ms";
+        + "ms (package " + motuPackageNs / 1_000_000 + "ms, " + motuFixed + " fixed) · define " + motuDefineNs / 1_000_000
+        + "ms · find " + motuFindNs / 1_000_000 + "ms of read · from the boot archive " + MotuBootClasses.used
+        + " in " + MotuBootClasses.usedNs / 1_000_000 + "ms";
   }
 
   private static void motuPhase(String name, String phase) {
@@ -311,6 +316,22 @@ public class SandboxClassLoader extends URLClassLoader implements ClassTracker {
     if (stub != null) {
       ensurePackage(className);
       return defineClass(className, stub, 0, stub.length);
+    }
+    // motu: the boot class archive (MotuBootClasses) holds what this method would define for a class
+    // it does not instrument — found as below, already fixed. Robolectric still decides.
+    byte[] archived = MotuNativeCount.ON ? null : MotuBootClasses.get(className);
+    if (archived != null) {
+      long ta = System.nanoTime();
+      if (!config.shouldInstrument(new ClassDetails(archived))) {
+        motuPrefixed(); // its marker carries the delegator count the summary reports
+        ensurePackage(className);
+        Class<?> c = defineClass(className, archived, 0, archived.length);
+        MotuBootClasses.used++;
+        MotuBootClasses.usedNs += System.nanoTime() - ta;
+        motuClasses++;
+        MOTU_RECENT[motuRecentAt++ & 31] = className;
+        return c;
+      }
     }
     String outer = motuLoading, outerPhase = motuPhase;
     long t0 = System.nanoTime();
@@ -328,13 +349,16 @@ public class SandboxClassLoader extends URLClassLoader implements ClassTracker {
     }
     long t3 = System.nanoTime();
     ensurePackage(className);
+    motuPackageNs += System.nanoTime() - t3;
     motuPhase(className, "fix");
     // The android-all jar staged by MotuPrefix already went through MotuClassFix; a class this loader
     // instrumented itself, or one from elsewhere, did not. (Fixing twice is harmless, only slow: a
     // rewritten delegator no longer matches, and the countNatives probe needs this pass.)
     if (!(motuFromUrls && !instrument && motuPrefixed() && !MotuNativeCount.ON)) {
       classBytes = MotuClassFix.fix(classBytes);
+      motuFixed++;
     }
+    if (!instrument) MotuBootClasses.record(className);
     long t4 = System.nanoTime();
     motuPhase(className, "define " + classBytes.length + "b");
     Class<?> c = defineClass(className, classBytes, 0, classBytes.length);

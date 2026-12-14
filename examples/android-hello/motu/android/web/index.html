@@ -111,7 +111,14 @@
       }
     };
 
-    const { classpath, androidAll, native, dirs = {} } = await (await fetch('/classpath.json')).json();
+    // Relative to this page, like every path below that the JVM does not read: a published copy of the
+    // page lives under a content address, not at the server root.
+    const { classpath, androidAll, native, dirs = {}, bootClasses } = await (await fetch('classpath.json')).json();
+    // ?bridge: no page of its own — the renderer for the lagoon page that framed this one (packages/native:
+    // FrameSocket), answering the NRP messages it posts. See the BRIDGE section below.
+    const BRIDGE = new URLSearchParams(location.search).has('bridge') && window.parent !== window;
+    // A bridge's live frames come from the GL pipeline, snapshotted off its canvas after each one.
+    let bridgeGLFrame = null;
     // The native runtimes at their content-addressed paths (stage.mjs): cached for good, asked for once.
     const at = (dir) => dirs[dir] ?? dir;
     // ?native: spike B — Robolectric's NATIVE graphics, its native runtime compiled to WebAssembly.
@@ -145,7 +152,7 @@
       // staged, the CPU one — said in the log.
       const nativeDir = async () => {
         const q = new URLSearchParams(location.search);
-        const live = !q.has('slots') && (q.has('live') || q.has('app'));
+        const live = !q.has('slots') && (q.has('live') || q.has('app') || BRIDGE);
         if (q.has('cpu') || !(q.has('gl') || live)) return '/native';
         if (!document.createElement('canvas').getContext('webgl2')) { log('no WebGL2 here: the live view stays on the CPU'); return '/native'; }
         if (!(await fetch(`${at('/native-gl')}/motu_native.wasm`, { method: 'HEAD' }).then((r) => r.ok, () => false))) {
@@ -194,8 +201,47 @@
       }
       return out;
     };
-    const sha256 = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
-      .map((b) => b.toString(16).padStart(2, '0')).join('');
+    // SHA-256, hex. crypto.subtle exists only in a secure context: a page served over plain HTTP from
+    // another machine (a LAN address) gets this JavaScript one instead, slower and the same digest.
+    const sha256Js = (data) => {
+      const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+        0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+        0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
+        0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f,
+        0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+      const msg = new Uint8Array(data.buffer ? data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) : data);
+      const len = msg.length, total = Math.ceil((len + 9) / 64) * 64;
+      const m = new Uint8Array(total);
+      m.set(msg);
+      m[len] = 0x80;
+      const dv = new DataView(m.buffer);
+      dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+      dv.setUint32(total - 4, (len * 8) >>> 0);
+      const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+      const W = new Uint32Array(64);
+      const r = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let o = 0; o < total; o += 64) {
+        for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+        for (let i = 16; i < 64; i++) {
+          const s0 = r(W[i - 15], 7) ^ r(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+          const s1 = r(W[i - 2], 17) ^ r(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+          const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+      }
+      return [...H].map((x) => x.toString(16).padStart(8, '0')).join('');
+    };
+    const sha256 = async (bytes) => crypto.subtle
+      ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('')
+      : sha256Js(bytes);
     let seq = 0;
     let markBooted;
     const timings = { cheerpjInitMs: null, bootedMs: null, sandboxMs: null };
@@ -216,7 +262,7 @@
     // CheerpJ's own runtime (its JDK, from its CDN) in the ranges a boot reads — recorded with
     // `cjGetRuntimeResources()` after one (web/cheerpj-preload.json) — fetched at once and in parallel,
     // not one range at a time as the JVM reaches them: what a first boot on a slow link waits on.
-    const preloadResources = await fetch('/cheerpj-preload.json').then((r) => (r.ok ? r.json() : undefined), () => undefined);
+    const preloadResources = await fetch('cheerpj-preload.json').then((r) => (r.ok ? r.json() : undefined), () => undefined);
     await cheerpjInit({
       version: 17,
       status: 'none',
@@ -232,6 +278,16 @@
         // ?watchdog[=seconds]: every thread's stack and Robolectric's own phase timings on that period.
         ...(new URLSearchParams(location.search).has('watchdog')
           ? [`motu.watchdog=${new URLSearchParams(location.search).get('watchdog') || 15}`] : []),
+        // ?sample=<ms> (with ?watchdog): a stack every <ms>, at the next framework call (MOTU_SAMPLE).
+        ...(new URLSearchParams(location.search).has('sample')
+          ? [`motu.sampleMs=${new URLSearchParams(location.search).get('sample') || 100}`] : []),
+        // The boot class archive (stage.mjs): the classes a boot loads, packed and fixed ahead of time.
+        // ?noboot leaves it out; ?recordboot prints the classes a boot loads, for web/record-boot.mjs.
+        ...(bootClasses && !new URLSearchParams(location.search).has('noboot') ? [`motu.bootClasses=${bootClasses}`] : []),
+        ...(new URLSearchParams(location.search).has('recordboot') ? ['motu.recordBoot=true'] : []),
+        // Where this page is, for what the JVM reads beside it (MotuBrowserRunner: the app's resources).
+        `motu.root=/app${location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1)}`,
+        `motu.wasm.fonts=/app${at('/native')}/fonts/`,
         // ?boot: the renderer's own trace points (test body, setContent, first settle) with timestamps.
         ...(new URLSearchParams(location.search).has('boot') ? ['motu.trace=true'] : []),
         ...(new URLSearchParams(location.search).has('timebc') ? ['motu.timeBc=true'] : []),
@@ -268,6 +324,15 @@
         // GL frame takes a while, and an empty canvas over the CPU frame meanwhile is a black screen.
         Java_dev_motu_android_PageBridge_liveOnCanvas(lib) {
           const M = window.motuNative;
+          // A bridge draws its live frames on its own (unseen) canvas too, and hands each one on: the
+          // pipeline calls motuGLFrame once a frame is flushed, and the canvas keeps its drawing buffer.
+          if (BRIDGE) {
+            if (!M?._motu_webgl_arm) return 0;
+            M._motu_webgl_arm(1);
+            globalThis.motuGLFrame = () => { bridgeGLFrame = createImageBitmap(document.getElementById('gl')); };
+            log('bridge: live frames from Skia on WebGL2');
+            return 1;
+          }
           if (!(LIVE || APP) || !M?._motu_webgl_arm) return 0; // only a page that shows the live view
           M._motu_webgl_arm(1);
           globalThis.motuGLFrame = () => { document.getElementById('gl').hidden = false; globalThis.motuGLFrame = undefined; };
@@ -293,14 +358,14 @@
           pixels.delete(m.seq);
           if (px && m.live) {
             // A live frame is never evidence: no digest, straight to the screen.
-            w.resolve({ ...m, rgba: px.rgba, events: w.events, ms: Math.round(performance.now() - w.t),
+            w.resolve({ ...m, rgba: px.rgba, width: m.width ?? px.width, height: m.height ?? px.height, events: w.events, ms: Math.round(performance.now() - w.t),
               ...(PROFILE && jni ? { prof: jni.profiler.take() } : {}) });
             return;
           }
           if (px) {
             // Hash off Java's path: the reply settles once the digest is in, Java is already free.
             const ms = Math.round(performance.now() - w.t);
-            sha256(px.rgba).then((pixelsSha256) => w.resolve({ ...m, rgba: px.rgba, pixelsSha256, events: w.events, ms,
+            sha256(px.rgba).then((pixelsSha256) => w.resolve({ ...m, rgba: px.rgba, width: m.width ?? px.width, height: m.height ?? px.height, pixelsSha256, events: w.events, ms,
               ...(PROFILE && jni ? { prof: jni.profiler.take() } : {}) }));
             return;
           }
@@ -312,10 +377,48 @@
     log(`CheerpJ ready (Java 17). Starting the renderer: ${classpath.length} jars + ${androidAll.split('/').pop()}`);
 
     cheerpjRunMain('dev.motu.android.web.BrowserMain', classpath.join(':'))
-      .then((code) => log(`JVM exited with ${code}`));
+      .then((code) => {
+        log(`JVM exited with ${code}`);
+        if (BRIDGE) window.parent.postMessage({ motuNrpFailed: `the JVM exited with ${code}` }, '*');
+      });
 
     await window.nrp.booted;
     log(`renderer booted (sandbox ${timings.sandboxMs} ms inside the JVM)`);
+
+    // ---- BRIDGE: the renderer of the page that framed this one. Each NRP message it posts goes to the JVM
+    // as it would over the renderer's WebSocket, and comes back as a renderer process answers: its events
+    // one by one, then the terminal reply with the frame as a PNG. In order, one reply per request.
+    if (BRIDGE) {
+      const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
+      const toPng = async (rgba, width, height) => {
+        const c = new OffscreenCanvas(width, height);
+        if (rgba instanceof ImageBitmap) c.getContext('2d').drawImage(rgba, 0, 0);
+        else c.getContext('2d').putImageData(new ImageData(rgba, width, height), 0, 0);
+        const bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+        return { png: b64(bytes), pngSha256: await sha256(bytes) };
+      };
+      let inOrder = Promise.resolve();
+      addEventListener('message', (e) => {
+        if (e.source !== window.parent || typeof e.data?.motuNrp !== 'string') return;
+        const { seq, ...msg } = JSON.parse(e.data.motuNrp);
+        const answer = window.nrp.request(msg);
+        const post = (m) => window.parent.postMessage({ motuNrp: JSON.stringify(m) }, e.origin);
+        inOrder = inOrder.then(async () => {
+          const { events = [], rgba, pixelsSha256, prof, ...r } = await answer;
+          for (const ev of events) post({ ...ev, seq });
+          // A live frame drawn on the GL canvas carries no pixels: the snapshot taken as it was flushed.
+          const gl = r.live && !rgba && bridgeGLFrame ? await bridgeGLFrame : null;
+          if (gl) bridgeGLFrame = null;
+          const frame = gl ? { ...(await toPng(gl, gl.width, gl.height)), width: gl.width, height: gl.height }
+            : rgba && r.width && r.height ? await toPng(rgba, r.width, r.height) : {};
+          post({ ...r, ...frame, ...(frame.png ? { frame: 'png' } : {}), seq });
+        }).catch((err) => post({ type: 'error', seq, code: 2, message: `the in-browser renderer: ${err?.message ?? err}` }));
+      });
+      // Nothing of the app's goes with this one: the frame's origin is not known yet.
+      window.parent.postMessage({ motuNrpReady: true }, '*');
+      log('bridge: answering the page that framed this one');
+      await new Promise(() => {}); // the rest of this page is its own UI, which a bridge does not have
+    }
 
     // ---- Paint a slot from its semantics: text as text, clickable nodes as buttons that tap.
     const TARGETS = {

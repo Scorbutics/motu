@@ -1,0 +1,171 @@
+// A NATIVE renderer's WEB BUILD, published beside a lagoon: the lagoon's native islands then run their
+// app in the viewer's browser (a JVM on WebAssembly) instead of asking a renderer process somebody keeps
+// running. The build is a staged directory (the Android renderer's `motu/android/web/stage.mjs`):
+//
+//   index.html  classpath.json  cheerpj-preload.json  res/…      the page, and what it reads beside it
+//   h/<hash>/<path>                                              content-addressed links to the rest
+//   android-all/<jar>                                            the Android framework (215 MB)
+//
+// On the host it becomes FILE TREES (packages/host/src/manifest.mjs), served whole or by byte range at
+// /__motu_tree/<tree hash>/<path>. One tree per content-addressed piece — each jar, the boot archive,
+// each native runtime directory — so a republish that changed one jar keeps every other URL, and the
+// viewer's cache with it; and one tree for the page itself, whose classpath.json names the others.
+// Each file is stored as parts of PART bytes: the framework jar is far over what one upload may be.
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { join, relative } from 'node:path';
+
+export const TREE_FORMAT = 'file-tree/1';
+export const PART = 16 * 1024 * 1024;
+
+const sha256 = (b) => createHash('sha256').update(b).digest('hex');
+
+/** A file's parts, hashed without holding the file: [{ hash, file, start, end }]. */
+function partsOf(file) {
+  const size = statSync(file).size;
+  const parts = [];
+  const fd = openSync(file, 'r');
+  try {
+    for (let start = 0; start < size || parts.length === 0; start += PART) {
+      const end = Math.min(size, start + PART);
+      const buf = Buffer.alloc(end - start);
+      readSync(fd, buf, 0, buf.length, start);
+      parts.push({ hash: sha256(buf), file, start, end });
+      if (end >= size) break;
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return { size, parts };
+}
+
+const filesUnder = (dir) =>
+  readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((f) => statSync(join(dir, f)).isFile())
+    .sort();
+
+/**
+ * The trees of a staged web build. Returns the page's URL on a host, every blob to send (parts and the
+ * trees themselves), and how many bytes the build holds.
+ */
+export function nativeWebTrees(dir) {
+  if (!existsSync(join(dir, 'classpath.json')) || !existsSync(join(dir, 'index.html'))) {
+    throw new Error(`${dir} is not a staged native web build (no classpath.json / index.html) — stage it first`);
+  }
+  const cp = JSON.parse(readFileSync(join(dir, 'classpath.json'), 'utf8'));
+  const blobs = new Map(); // hash -> { bytes } | { file, start, end }
+  let bytes = 0;
+
+  /** A tree of [name, absolute path] pairs; its hash. */
+  const tree = (entries) => {
+    const files = {};
+    for (const [name, file] of entries.sort(([a], [b]) => (a < b ? -1 : 1))) {
+      const { size, parts } = partsOf(realpathSync(file));
+      for (const p of parts) blobs.set(p.hash, p);
+      files[name] = { size, parts: parts.map((p) => p.hash) };
+      bytes += size;
+    }
+    const json = Buffer.from(JSON.stringify({ motu: TREE_FORMAT, part: PART, files }));
+    const h = sha256(json);
+    blobs.set(h, { bytes: json });
+    return h;
+  };
+
+  // A served path (`/app/h/<hash>/cp/x.jar`, `/h/<hash>/native`, `/app/android-all/x.jar`) → the staged file.
+  const staged = (served) => join(dir, served.replace(/^\/app\//, '/').replace(/^\/h\/[0-9a-f]+\//, '/'));
+  const oneFile = (served) => {
+    const file = staged(served);
+    const name = file.split('/').pop();
+    return `/__motu_tree/${tree([[name, file]])}/${name}`;
+  };
+
+  const classpath = cp.classpath.map((p) => `/app${oneFile(p)}`);
+  const androidAll = `/app${oneFile(cp.androidAll)}`;
+  const bootClasses = cp.bootClasses ? `/app${oneFile(cp.bootClasses)}` : null;
+  const dirs = {};
+  for (const [name, served] of Object.entries(cp.dirs ?? {})) {
+    const at = staged(served);
+    dirs[name] = `/__motu_tree/${tree(filesUnder(at).map((f) => [f, join(at, f)]))}`;
+  }
+
+  // The page's own tree: the page, what it fetches beside itself, and the app's resources (the JVM
+  // reads them under -Dmotu.root, which the page sets from its own location).
+  const classpathJson = Buffer.from(JSON.stringify({ ...cp, classpath, androidAll, dirs, bootClasses }, null, 2));
+  const pageEntries = ['index.html', 'cheerpj-preload.json']
+    .filter((f) => existsSync(join(dir, f)))
+    .map((f) => [f, join(dir, f)]);
+  for (const f of filesUnder(join(dir, 'res'))) pageEntries.push([`res/${f}`, join(dir, 'res', f)]);
+  const pageFiles = {};
+  for (const [name, file] of pageEntries.sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const { size, parts } = partsOf(file);
+    for (const p of parts) blobs.set(p.hash, p);
+    pageFiles[name] = { size, parts: parts.map((p) => p.hash) };
+    bytes += size;
+  }
+  const cpHash = sha256(classpathJson);
+  blobs.set(cpHash, { bytes: classpathJson });
+  pageFiles['classpath.json'] = { size: classpathJson.length, parts: [cpHash] };
+  const sortedPage = Object.fromEntries(Object.entries(pageFiles).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const pageJson = Buffer.from(JSON.stringify({ motu: TREE_FORMAT, part: PART, files: sortedPage }));
+  const page = sha256(pageJson);
+  blobs.set(page, { bytes: pageJson });
+
+  return {
+    // The renderer, as the lagoon's native islands address it (packages/native: a page, not ws:).
+    rendererUrl: `/__motu_tree/${page}/index.html?native&bridge`,
+    blobs,
+    bytes,
+  };
+}
+
+const read = (b) => {
+  if (b.bytes) return b.bytes;
+  const buf = Buffer.alloc(b.end - b.start);
+  const fd = openSync(b.file, 'r');
+  try {
+    readSync(fd, buf, 0, buf.length, b.start);
+  } finally {
+    closeSync(fd);
+  }
+  return buf;
+};
+
+/** Send the blobs the host lacks. Returns { sent, reused, total, sentBytes }. */
+export async function sendNativeWeb({ base, token, blobs, onProgress }) {
+  const auth = token ? { authorization: `Bearer ${token}` } : {};
+  const all = [...blobs.keys()];
+  const missing = [];
+  for (let i = 0; i < all.length; i += 500) {
+    const ask = await fetch(`${base}/api/blobs/missing`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...auth },
+      body: JSON.stringify({ hashes: all.slice(i, i + 500) }),
+    });
+    if (!ask.ok) throw new Error(`host refused the chunk check (${ask.status}): ${(await ask.text()).slice(0, 200)}`);
+    missing.push(...((await ask.json()).missing ?? []));
+  }
+  let sent = 0;
+  let sentBytes = 0;
+  const queue = [...missing];
+  const worker = async () => {
+    for (let h = queue.shift(); h; h = queue.shift()) {
+      const gz = gzipSync(read(blobs.get(h)), { level: 1 });
+      const res = await fetch(`${base}/api/blobs/${h}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/octet-stream', 'content-encoding': 'gzip', ...auth },
+        body: gz,
+      });
+      if (!res.ok) throw new Error(`host refused part ${h.slice(0, 12)} (${res.status}): ${(await res.text()).slice(0, 200)}`);
+      sent++;
+      sentBytes += gz.length;
+      onProgress?.(sent, missing.length, sentBytes);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  return { sent, reused: all.length - missing.length, total: all.length, sentBytes };
+}
+
+/** The relative path of a staged build, for messages. */
+export const shown = (dir, from = process.cwd()) => relative(from, dir) || '.';

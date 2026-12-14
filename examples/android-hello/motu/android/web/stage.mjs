@@ -100,6 +100,23 @@ if (process.env.MOTU_NO_PREFIX) {
   }
   symlinkSync(prefixed, join(OUT, 'android-all', allJar));
 }
+// The boot class archive (patches/…/MotuBootClasses): the bytes the sandbox loader would define for every
+// class a recorded boot loaded (build/boot-classes.txt, written by web/record-boot.mjs), packed from the
+// jars just staged — so they are always this build's, whatever the list's age. No list, no archive.
+const bootList = join(ANDROID, 'build/boot-classes.txt');
+let bootClasses = null;
+if (existsSync(bootList) && !process.env.MOTU_NO_BOOT_ARCHIVE) {
+  const toolOut = join(OUT, 'boot-tool');
+  const cp = [join(OUT, 'config-src'), ...entries.filter((e) => existsSync(e))].join(':');
+  execFileSync('javac', ['--release', '11', '-nowarn', '-d', toolOut, '-cp', cp, join(HERE, 'tools/MotuBootArchive.java')], { stdio: 'inherit' });
+  mkdirSync(join(OUT, 'boot'), { recursive: true });
+  const jars = [join(OUT, 'android-all', allJar), join(OUT, 'cp/000-motu-config.jar'), ...classpath.map((p) => join(OUT, p.replace(/^\/app\//, '')))];
+  execFileSync('java', ['-cp', `${toolOut}:${cp}`, 'MotuBootArchive', join(OUT, 'boot/boot-classes.bin'), bootList, ...jars], { stdio: 'inherit' });
+  rmSync(toolOut, { recursive: true });
+  bootClasses = 'boot/boot-classes.bin';
+} else if (!existsSync(bootList)) {
+  console.log('no boot class archive (build/boot-classes.txt is missing: node motu/android/web/record-boot.mjs records it)');
+}
 rmSync(join(OUT, 'config-src'), { recursive: true });
 classpath.unshift('/app/cp/000-motu-config.jar');
 
@@ -170,7 +187,8 @@ for (const d of ['native', 'native-gl']) {
   for (const f of filesUnder(join(OUT, d))) h.update(f).update(hashOf(join(OUT, d, f)));
   dirs[`/${d}`] = link(h.digest('hex').slice(0, 16), d);
 }
-writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath: versioned, androidAll: `/app/android-all/${allJar}`, native, dirs }, null, 2));
+const boot = bootClasses ? `/app${link(hashOf(join(OUT, bootClasses)), bootClasses)}` : null;
+writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath: versioned, androidAll: `/app/android-all/${allJar}`, native, dirs, bootClasses: boot }, null, 2));
 cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
 cpSync(join(HERE, 'cheerpj-preload.json'), join(OUT, 'cheerpj-preload.json'));
 // Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.

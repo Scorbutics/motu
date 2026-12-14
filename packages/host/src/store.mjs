@@ -18,7 +18,7 @@
 // not on you. Eviction orders by LAST ACCESS rather than publish date: the six-week-old lagoon
 // somebody bookmarked is exactly the one that must survive ten builds from this morning.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, writeFileSync, renameSync, rmSync, statSync } from 'node:fs';
 // THE FOLD IS NOT REIMPLEMENTED HERE. Merging two corpora is arithmetic on motu's own format, and the
 // moment a second copy of it exists the two stop agreeing — which is the whole reason `mergeCorpora`
 // lives in @motujs/coverage instead of in every backend that stores one. The package compiles to plain
@@ -255,6 +255,28 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
   function readHash(hash) {
     const file = blobPath(hash);
     return existsSync(file) ? readFileSync(file) : null;
+  }
+
+  /**
+   * Bytes [start, end) of a blob, read from that offset — what a Range request into a large file needs,
+   * without reading a whole part for every few kilobytes asked. Null when the blob is not here.
+   */
+  function readHashRange(hash, start, end) {
+    const file = blobPath(hash);
+    if (!existsSync(file)) return null;
+    const fd = openSync(file, 'r');
+    try {
+      const out = Buffer.alloc(Math.max(0, end - start));
+      let got = 0;
+      while (got < out.length) {
+        const n = readSync(fd, out, got, out.length - got, start + got);
+        if (n === 0) break;
+        got += n;
+      }
+      return got === out.length ? out : out.subarray(0, got);
+    } finally {
+      closeSync(fd);
+    }
   }
 
   /**
@@ -665,6 +687,7 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
     resolveRef,
     read,
     readHash,
+    readHashRange,
     putBlob,
     missingBlobs,
     putShot,

@@ -1,6 +1,6 @@
 # Android lagoon — a live WebGL surface (scope)
 
-Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"); steps 2 and 3 (hwui's live frame on WebGL2, evidence on the CPU) done; step 5 (the pointer as the app's finger) done; the follow-up plan — the live phone in the lagoon, app timers, the wheel, the keyboard, emoji/CJK fonts, other browsers, boot and caching, rotate/resize — done (2026-12-15; see "After step 5"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
+Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"); steps 2 and 3 (hwui's live frame on WebGL2, evidence on the CPU) done; step 5 (the pointer as the app's finger) done; the follow-up plan — the live phone in the lagoon, app timers, the wheel, the keyboard, emoji/CJK fonts, other browsers, boot and caching, rotate/resize — done (2026-12-15; see "After step 5"); the boot class archive (−22% warm boot) and the lagoon published with the in-browser renderer — done (see the last two result sections). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
 
@@ -429,7 +429,7 @@ fix, 0 with it.
 - Restarts avoided:
   - `↻ Relaunch` starts the app fresh in the running sandbox: 724 ms instead of a reload.
   - The display changes in place, and the address follows it, so a reload or a shared link keeps it.
-- Not reduced: the CPU boot itself. CheerpJ keeps no compiled code between loads.
+- The CPU boot itself: see "The boot, profiled" below.
 
 **Rotate and resize** (`Display.kt`, NRP `display {width, height} | {reset: true}`).
 - It is a configuration change, as Android makes it. `RuntimeEnvironment.setQualifiers` gives the
@@ -470,6 +470,71 @@ fix, 0 with it.
   the test frame clock's own `hasAwaiters`. An endless animation is refused after 5 s of sandbox
   time, as for Views; benches and a held finger are exempt. *Checked:* the frame after `keys {step:5}`
   is now byte-identical to a fresh mount at 5; before, it was identical to the step-1 frame.
+
+## The boot, profiled — and the boot class archive
+
+A warm boot (everything cached, localhost) took 37–38 s, all CPU. Profiled with Chrome's sampling
+profiler, CheerpJ's generated-code counters, and Java stack samples (`?watchdog&sample=<ms>`):
+- **Loading classes: ~13 s.** The sandbox loader defines 5,106 classes. Reading and inflating them
+  took ~4.4 s, finding each among 183 jars ~2.5 s, defining them in CheerpJ 3.6 s, and MotuClassFix
+  2.3 s (the app's and libraries' classes; the framework jar is fixed at stage time already).
+  Robolectric's instrumentation: 0.09 s.
+- **CheerpJ compiling Java to JavaScript: 1.3 s.** So caching its compiled code is not worth it, and a
+  heap snapshot is not possible (closures, compiled WebAssembly, the page's objects).
+- **The rest is running the start-up code once:** static initialisers through reflection (37% of the
+  samples), Robolectric's sandbox, the Compose test rule and the Activity launch.
+
+**The boot class archive** (`MotuBootClasses`, `tools/MotuBootArchive.java`, `web/record-boot.mjs`).
+- `record-boot.mjs` boots each page mode with `?recordboot` and writes the classes the sandbox loader
+  defined without instrumenting (5,220) to `build/boot-classes.txt`.
+- `stage.mjs` packs, for each, the bytes the loader WOULD define — found where it looks (the framework
+  jar, then the classpath), already fixed — into one file (49.6 MB), content-addressed like the jars.
+  The bytes are rebuilt from the jars at every stage; only the list can be old.
+- The loader reads it once (0.45 s). For a listed class it still asks Robolectric whether to
+  instrument, and takes its normal path if so; a class not listed takes the normal path. A stale list
+  costs speed, never correctness. `?noboot` turns it off.
+- *Checked:* warm boot 29.6 s with it, 38.1 s without, same conditions, twice (−22%). The pixel gate
+  is identical (`3edbaf57…`, 0 of 30,976 pixels differ from the desktop), the same 242,027
+  delegators are rewritten, and the in-browser suites (app journey, display, finger, keyboard,
+  timers, wheel, pinch) all hold.
+
+## The lagoon on the in-browser renderer, and publishing it
+
+A published lagoon's native islands used to need a renderer process the viewer could reach. Now the
+renderer can be the in-browser one, published with the lagoon.
+- **The bridge page** (`index.html?native&bridge`, in a hidden frame): boots the JVM without its own UI
+  and answers each NRP message posted to it as the renderer process would — events one by one, then
+  the terminal reply, frames as PNG. Evidence frames are the CPU raster's (as everywhere); live frames
+  come from Skia on WebGL2, snapshotted off its canvas as each is flushed.
+- **packages/native:** a renderer address that is not `ws:`/`wss:` is a page; `FrameSocket` frames it
+  and speaks postMessage in place of the WebSocket. Every island, the bezel's controls and the live
+  phone are unchanged on top.
+- **Paths:** the page reads what is beside it relative to itself, and passes its location to the JVM
+  (`motu.root`); `MotuBrowserRunner` (AndroidJUnit4's delegate in the browser) reads the app's
+  resources from there. CheerpJ's `/app/` is the server root, so `/app/__motu_tree/…` is a host path.
+- **The host** (`packages/host`): file trees at `/__motu_tree/<hash>/<path>`, whole or by byte range,
+  cached for good. A tree is a chunk listing its files as parts of 16 MiB — the framework jar is
+  215 MB, over what one upload may be. The lagoon's manifest names every part and tree, so the record
+  keeps them alive and the budget counts them once.
+- **The CLI:** `motu lagoon publish --remote --native-web motu/android/build/web`. One tree per jar,
+  per native runtime and for the boot archive, so a republish keeps every unchanged URL and the
+  viewer's cache; the page's own tree carries `classpath.json` rewritten to the tree URLs.
+- *Checked:*
+  - Locally (lagoon on :8817, bridge from the page server): the counter region renders and a tap
+    on Add reaches the summary island, with no socket to the desktop renderer; rotate, resize,
+    `display=` and a what-if state hold; the live phone holds, with ripple frames in 30–50 ms on GL
+    (80–300 ms on the CPU raster, which it used first).
+  - Published to a local host: 592 MB in 423 parts and trees, 478 MB gzipped, sent in 17.5 s; an
+    unchanged republish sends nothing, one after a restage 13 parts. The published lagoon renders
+    in ~31 s in a fresh browser and a tap counts, with no renderer process anywhere.
+  - Host tests (`file-tree`: ranges across parts, suffix, past the end, a missing part) and a CLI
+    test that publishes a small build and reads it back through the rewritten URLs; its
+    straddling-range assertion fails when the part arithmetic is broken.
+  - Over a plain-HTTP LAN address (not a secure context, so no `crypto.subtle`): every reply hung on
+    the frame digest. The page now hashes in JavaScript when it must (checked against Node's SHA-256
+    at the padding boundaries); the published lagoon renders there in ~51 s from a cold browser.
+- Limits: the viewer waits for the boot (~30 s warm, more cold); a held press shows ~3 frames in
+  0.8 s where the desktop renderer shows 5; CheerpJ's runtime comes from its CDN, under its licence.
 
 ## How we know it worked
 

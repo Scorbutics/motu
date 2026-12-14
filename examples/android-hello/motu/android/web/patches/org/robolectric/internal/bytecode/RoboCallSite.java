@@ -72,7 +72,7 @@ public class RoboCallSite extends MutableCallSite {
         sample = false;
         StringBuilder b = new StringBuilder("MOTU_SAMPLE [" + Thread.currentThread().getName() + "]\n");
         StackTraceElement[] st = new Throwable().getStackTrace();
-        for (int i = 1; i < Math.min(st.length, 40); i++) b.append("    ").append(st[i]).append('\n');
+        for (int i = 1; i < Math.min(st.length, 90); i++) b.append("    ").append(st[i]).append('\n');
         System.out.print(b);
       }
       return target;

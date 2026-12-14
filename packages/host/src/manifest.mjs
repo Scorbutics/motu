@@ -45,6 +45,7 @@ export function manifestPage(manifest, manifestHash) {
 }
 
 const TYPES = {
+  html: 'text/html; charset=utf-8',
   js: 'text/javascript; charset=utf-8',
   mjs: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8',
@@ -66,3 +67,53 @@ const TYPES = {
   webm: 'video/webm',
 };
 export const contentTypeOf = (name) => TYPES[String(name).split('.').pop().toLowerCase()] ?? 'application/octet-stream';
+
+// A FILE TREE: a directory of files, each stored as content-addressed parts, served whole or by byte
+// range at `/__motu_tree/<tree hash>/<path>`. What a lagoon that runs an app IN the browser needs: the
+// Android renderer's web build is ~200 files, some far over a chunk's size (the framework jar is
+// 215 MB), read by a JVM that asks for byte ranges and resolves its siblings by relative path.
+//
+//   { "motu": "file-tree/1", "part": 16777216, "files": { "cp/x.jar": { "size": 123, "parts": ["<sha256>", …] } } }
+//
+// Every part but a file's last is exactly `part` bytes. The tree is itself a chunk, so its address is
+// its content: a tree that did not change keeps its URL across publishes, and a browser its cache.
+export const TREE_FORMAT = 'file-tree/1';
+
+/** The tree in these bytes, or null. */
+export function parseTree(bytes) {
+  let t;
+  try {
+    t = JSON.parse(Buffer.isBuffer(bytes) ? bytes.toString('utf8') : String(bytes));
+  } catch {
+    return null;
+  }
+  if (!t || t.motu !== TREE_FORMAT || !Number.isInteger(t.part) || t.part <= 0 || !t.files || typeof t.files !== 'object') return null;
+  for (const [name, f] of Object.entries(t.files)) {
+    if (!NAME.test(name) || name.includes('..')) return null;
+    if (!f || !Number.isInteger(f.size) || f.size < 0 || !Array.isArray(f.parts)) return null;
+    if (f.parts.length !== Math.max(1, Math.ceil(f.size / t.part)) || !f.parts.every((h) => typeof h === 'string' && HASH.test(h))) return null;
+  }
+  return t;
+}
+
+/**
+ * One `Range: bytes=…` header against a file of `size` bytes: [start, end) to send, `null` for the whole
+ * file (no header, or one this does not honour — several ranges), or `false` when it cannot be satisfied.
+ */
+export function parseRange(header, size) {
+  if (!header) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header).trim());
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  let start, end;
+  if (m[1] === '') {
+    const n = Number(m[2]);
+    if (n === 0) return false;
+    start = Math.max(0, size - n);
+    end = size;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === '' ? size : Math.min(size, Number(m[2]) + 1);
+  }
+  if (start >= size || start >= end) return false;
+  return [start, end];
+}

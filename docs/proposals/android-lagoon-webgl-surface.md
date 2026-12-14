@@ -1,6 +1,6 @@
 # Android lagoon — a live WebGL surface (scope)
 
-Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"); steps 2 and 3 (hwui's live frame on WebGL2, evidence on the CPU) done; step 5 (the pointer as the app's finger) done. Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
+Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"); steps 2 and 3 (hwui's live frame on WebGL2, evidence on the CPU) done; step 5 (the pointer as the app's finger) done; the follow-up plan — the live phone in the lagoon, app timers, the wheel, the keyboard, emoji/CJK fonts, other browsers, boot and caching, rotate/resize — done (2026-12-15; see "After step 5"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
 
@@ -356,6 +356,120 @@ Two things decided along the way:
   device. The test asserts from mid-gesture for that reason.
 - Moves are coalesced, so a very fast drag sends fewer samples than the browser saw.
   `getCoalescedEvents()` could send them all if a fling ever reads short.
+
+## After step 5 — the rest of the plan, and the display
+
+Each item drives the platform's own mechanism, never a second copy of it. Checks are headless Chromium
+against the in-browser page (`web/index.html`, :8790) or the desktop renderer (:8787) and the lagoon.
+
+**The live phone in the lagoon** (`packages/native`, `motu-native-screen`). A `○ live` bezel button, off
+by default so a flow's `click` stays a settled tap. Live: the pointer is the finger (multi-touch,
+Ctrl+wheel pinch, the wheel), frames are ticked per animation frame, and every island reads its nodes
+again once they go still. *Checked:* held on Add, 6 different frames in 0.8 s; the summary (another
+island, through the region store) then reads Count: 1; live off, a click is a settled tap again.
+
+**App timers.** Each tick reports `wakeInMs`: the earliest of the main looper's next task and Compose's
+test scheduler's next event. The page comes back then, and the tick advances the time it was idle.
+*Checked:* nothing ticks at rest for 3 s; a `delay` loop and a `Handler` post both fire 5 times in
+5.5 s. Ignoring `wakeInMs` (mutation) fires each once.
+
+**The mouse wheel**: `ACTION_SCROLL` from `SOURCE_MOUSE` through `dispatchGenericMotionEvent`. *Checked:*
+3 notches move History's entry 358 → 166 px and back; the page itself does not scroll.
+
+**The keyboard** (`Keyboard.kt`).
+- Text goes through the focused view's `InputConnection`, as an IME's does, composition included.
+- Keys are `KeyEvent`s dispatched to the window.
+- The page shows its hidden input while `InputMethodManager` says the app wants a keyboard, which
+  brings up a phone's own keyboard.
+- Two fixes found on the way:
+  - **Ctrl+A typed "a".** Robolectric's `ShadowKeyCharacterMap` ignores Ctrl. The `KeyMap` shadow
+    returns no character when Ctrl, Alt or Meta is held, as the real map does.
+  - **The first Ctrl+A after an IME commit selected nothing.** A text field reads keys against its
+    last composition, and the page's keys arrived back to back with no frame between them. Now a key
+    or text that follows another within one frame lets the app draw a frame first, as a person's
+    typing always does. Without it (mutation) the check fails.
+- *Checked:* typing, Backspace, IME composition ("にほん" → "日本"), Ctrl+A then Backspace (empty),
+  Ctrl+A then "X".
+- The lagoon's screen takes the keyboard the same way. The example app has no text field, so the
+  lagoon port is typechecked, not exercised.
+
+**Emoji and CJK fonts** are staged when the app's string resources use them, or with `MOTU_FONTS=all`.
+They are declared in fonts.xml as Android's own fonts.xml declares them. *Checked:* "日本 한국 😀 →"
+renders; with the default fonts, tofu.
+
+**The ripple on the live view** (`WindowRenderer.kt`). A View's render-thread animators (a ripple's)
+register with the window's renderer. The sandbox's window has none, so on the live GL view hwui logged
+"Trying to start new animators … without an animation handle!" every frame, and the animators never
+ran (seen on a phone's Chrome). A window the live view draws now has that renderer as its own, via
+`ViewRootImpl.registerAnimatingRenderNode`. *Checked:* 28 warnings in the app journey without the
+fix, 0 with it.
+
+**Other browsers.**
+- Firefox 162 (stock, driven over WebDriver BiDi): the app boots on WebGL2 in 34.5 s; taps and
+  rotation work; no console errors.
+- JSPI is what the native runtime needs. A browser without it (Safari, as far as known; not tried
+  here) gets a clear line in the log and the legacy graphics (nodes, no pixels), not a failure deep
+  in the boot. Checked by deleting `WebAssembly.Suspending` in Chromium.
+
+**Boot and restarts.** The boot is ~37 s on a desktop.
+- Where it goes: ~9 s to the native runtime, ~22 s for Robolectric's sandbox, ~4 s of first mounts.
+  All of it is CPU, inside CheerpJ.
+- What changed is everything that was network:
+  - **HTTP caching.** The server sent `no-store`, so 192 MB over 1,320 requests on every boot. Every
+    file now has a validator (`no-cache` plus an ETag: an unchanged file costs a bodiless 304).
+  - **Content-addressed copies.** `stage.mjs` links each classpath jar under its own hash and each
+    native runtime directory under the hash of its files (`/h/<hash>/…`, still only static files);
+    the server marks them `immutable`. A rebuild re-downloads only what changed.
+  - Measured with a 20 ms link emulated: second boot 6.4 MB instead of 192 MB, 109 requests instead
+    of 1,243, 101.6 s → 61.3 s (DevTools throttling also delays cache hits, so the real gain on a
+    phone is larger). On localhost, where the network costs nothing, 38.6 s → 37.2 s.
+  - **CheerpJ's runtime** (its JDK, from its CDN) is preloaded in the ranges a boot reads
+    (`preloadResources`, recorded with `cjGetRuntimeResources()` in `web/cheerpj-preload.json`).
+    Not measured separately.
+- Restarts avoided:
+  - `↻ Relaunch` starts the app fresh in the running sandbox: 724 ms instead of a reload.
+  - The display changes in place, and the address follows it, so a reload or a shared link keeps it.
+- Not reduced: the CPU boot itself. CheerpJ keeps no compiled code between loads.
+
+**Rotate and resize** (`Display.kt`, NRP `display {width, height} | {reset: true}`).
+- It is a configuration change, as Android makes it. `RuntimeEnvironment.setQualifiers` gives the
+  sandbox the new display. Then:
+  - **The app's Activities** take it through `ActivityController.configurationChange`: one that does
+    not declare the change is recreated, its saved state restored. The sandbox's relaunch does not
+    add the new window, which a device's ActivityThread does, so the renderer adds it (`visible()`).
+  - **The window the regions' screens live in** declares the change (`configChanges`: orientation,
+    screen size and layout), as a Compose app's manifest commonly does, so Android delivers it in
+    place and the islands keep their state. Undeclared, Android relaunched the window, and every
+    island composed in it was gone.
+- The display is the device's: every page on a renderer shares it.
+- Controls:
+  - On the in-browser page: a display bar (⟳ Rotate, presets, a custom size), `?display=640x360`,
+    `window.nrp.display()` / `rotate()` / `displayNow`.
+  - In the lagoon: the bezel's ⟳ and size menu; `display=<w>x<h>` in any state's address (so a
+    landscape or tablet state is a URL like any other); the element's `display()` / `rotate()` /
+    `displayNow`; `data-motu-display`.
+  - A lagoon page that names no display asks the renderer for its own when it connects, so a check
+    or a fresh tab never inherits another page's rotation.
+- *Checked:*
+  - A screen rotates to 1280×720 px with its island's state kept; a tablet is 1600×2560; reset
+    returns to 360×640; a 10 dp display is refused.
+  - In Settings with 5 chosen (not saved), rotating recreates both Activities and Settings still has
+    5 (`rememberSaveable`); Save in landscape works.
+  - In the lagoon, a what-if state at `display=640x360` keeps every node inside the screen.
+
+**Found by the final look, fixed.**
+- **Every region what-if state refused** ("the place 'controls' … is already filled"). The view
+  remounts its islands at once, and an island unmounted while its mount was in flight never told
+  the renderer. It now sends `unmount` in that case too; one connection's requests are taken in order.
+- **Two pages on one region** (two tabs, two agents' checks) shared one arrangement, and the second
+  page was refused. A screen is now one page's: the arrangement is keyed by the root and the
+  connection. *Checked:* two tabs in two states of one region each show their own.
+- **A settled frame after a key change showed the state before it.** The radio's dot animates, and
+  the frame was captured on the animation's first frame, while the readable nodes already said 5.
+  Settling now runs Compose's animations to their end, as it did for the View system's: it waits on
+  the test frame clock's own `hasAwaiters`. An endless animation is refused after 5 s of sandbox
+  time, as for Views; benches and a held finger are exempt. *Checked:* the frame after `keys {step:5}`
+  is now byte-identical to a fresh mount at 5; before, it was identical to the step-1 frame.
 
 ## How we know it worked
 

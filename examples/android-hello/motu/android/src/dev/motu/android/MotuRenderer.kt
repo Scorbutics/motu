@@ -59,7 +59,7 @@ import org.robolectric.annotation.LooperMode
 @RunWith(AndroidJUnit4::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @LooperMode(LooperMode.Mode.PAUSED)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [KeyMap::class, WindowRenderer::class])
 class MotuRenderer {
 
     /** -Dmotu.trace=true: where a slow JVM (a browser one) is spending its time. */
@@ -76,10 +76,21 @@ class MotuRenderer {
 
     /**
      * [root]: the screen (the app's root composable) this island is placed in, or null in the
-     * one-frame-per-slot view; [place]: the root's parameter it fills.
+     * one-frame-per-slot view; [place]: the root's parameter it fills; [screen]: the arrangement it is
+     * in — the root as one PAGE shows it (see [screenOf]).
      */
     private class Slot(val target: String, val binding: IslandBinding, var seed: JSONObject, val generation: Int,
-                       val root: String? = null, val place: String? = null)
+                       val root: String? = null, val place: String? = null, val screen: String? = null) {
+        /** The arrangement this slot lives in: its screen, or the one-frame-per-slot view. */
+        val arrangement: String get() = screen ?: FRAMES
+    }
+
+    /**
+     * A screen is one page's: two pages (two tabs on one region, two agents' checks) that place islands
+     * in the same root composable each get their own copy of it, as two devices would — never one
+     * arrangement whose places the second page finds already filled by the first.
+     */
+    private fun screenOf(root: String, conn: Client) = "$root@${System.identityHashCode(conn).toString(36)}"
 
     private class Request(val conn: Client, val msg: JSONObject)
 
@@ -102,7 +113,9 @@ class MotuRenderer {
 
     /** The front arrangement when it is a screen: its root and binding. */
     private val screen: Pair<String, IslandBinding>?
-        get() = front?.takeIf { it != FRAMES }?.let { it to rootBindings.getValue(it) }
+        get() = front?.takeIf { it != FRAMES }?.let { id ->
+            slots.values.firstOrNull { it.first.screen == id }?.first?.root?.let { id to rootBindings.getValue(it) }
+        }
 
     /** NRP `frames` with a bench animation: while it runs, the renderer shows [FrameBench] alone. */
     private var benchKind by mutableStateOf<String?>(null)
@@ -200,7 +213,7 @@ class MotuRenderer {
             // so the semantics ids a client already holds still name the same nodes afterwards.
             Box {
             FrontOnly(shown) {
-                for ((arrangement, entries) in slots.entries.groupBy { it.value.first.root ?: FRAMES }) {
+                for ((arrangement, entries) in slots.entries.groupBy { it.value.first.arrangement }) {
                     key(arrangement) {
                         Box(Modifier.layoutId(arrangement)) {
                             if (arrangement == FRAMES) {
@@ -218,7 +231,7 @@ class MotuRenderer {
                                 // The window, filled: what a device shows, with the app's own root arranging
                                 // the islands. The root brings the app's theme, so a placed island gets no
                                 // MotuProviders of its own.
-                                val root = rootBindings.getValue(arrangement)
+                                val root = rootBindings.getValue(entries.first().value.first.root!!)
                                 Box(Modifier.fillMaxSize().testTag(screenTag(arrangement))) {
                                     val placed = entries.associateBy { it.value.first.place }
                                     root.Render(root.rootArguments { param ->
@@ -306,16 +319,18 @@ class MotuRenderer {
         val seq = m.optInt("seq", -1)
         val name = m.optString("slot")
         // The page that sent this is looking at the slot's arrangement: bring it to the front.
-        slots[name]?.first?.let { front = it.root ?: FRAMES }
+        slots[name]?.first?.let { front = it.arrangement; appInFront = false }
+        if (type == "app" || (type == "display" && m.optBoolean("app", false))) appInFront = true
         return when (type) {
             "hello" -> Nrp.ready(robolectricVersion(), Build.VERSION.SDK_INT)
             "mount" -> {
                 if (name.isEmpty()) throw Contradicted("mount needs a slot")
                 val target = m.getString("target")
                 val binding = IslandBinding.resolve(target)
-                val (root, place) = placeFor(name, m.optJSONObject("screen"))
-                put(name, Slot(target, binding, m.optJSONObject("seed") ?: JSONObject(), ++generation, root, place))
-                front = root ?: FRAMES
+                val (root, place) = placeFor(name, m.optJSONObject("screen"), req.conn)
+                val screenId = root?.let { screenOf(it, req.conn) }
+                put(name, Slot(target, binding, m.optJSONObject("seed") ?: JSONObject(), ++generation, root, place, screenId))
+                front = screenId ?: FRAMES
                 owners[name] = req.conn
                 settled(seq, name, started = System.nanoTime(), frame = m.optString("frame", defaultFrame))
             }
@@ -325,7 +340,7 @@ class MotuRenderer {
                 val merged = JSONObject(current.seed.toString())
                 values.keys().forEach { merged.put(it, values.get(it)) }
                 // Same generation: a key update recomposes, it does not remount (remembered state survives).
-                put(name, Slot(current.target, current.binding, merged, current.generation, current.root, current.place))
+                put(name, Slot(current.target, current.binding, merged, current.generation, current.root, current.place, current.screen))
                 // `live`: no settled frame — the next ticks show the recomposition, alongside whatever is
                 // animating (a released ripple fading). A settled frame would end those animations first.
                 if (m.optBoolean("live", false)) {
@@ -347,6 +362,7 @@ class MotuRenderer {
                     "key", "text" -> {
                         // The page's keyboard on the window the device shows (see Keyboard): live.
                         val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
+                        keyboard.catchUp()
                         if (action == "key") keyboard.key(view, m) else keyboard.text(view, m)
                         return JSONObject().put("type", "settled").put("seq", seq).put("slot", name).put("live", true).put("action", action)
                     }
@@ -372,6 +388,15 @@ class MotuRenderer {
                 JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("bench", benchKind ?: JSONObject.NULL)
             }
             "tick" -> tick(seq, m)
+            "display" -> {
+                // Rotate or resize the device (see Display): a configuration change, settled.
+                val shown = display.change(m, hostView)
+                settle()
+                // To a page driving the app (`app: true`) the reply is the app's — its stack, what happened
+                // (each Activity recreated or not), the top's nodes — with the display in it.
+                (if (m.optBoolean("app", false) && app.window != null) app.handle(seq, JSONObject().put("action", "state")) else
+                    JSONObject().put("type", "settled").put("seq", seq).put("slot", name)).put("display", shown)
+            }
             "app" -> app.handle(seq, m).also { liveStale = true }
             "bench" -> JSONObject().put("type", "settled").put("seq", seq)
                 .put("bench", Bench.run(m.optLong("budgetMs", 200), m.optString("only").ifEmpty { null }))
@@ -402,7 +427,7 @@ class MotuRenderer {
         if (name in slots) slots = sortedMapOf<String, Pair<Slot, Array<Any?>>>().apply { putAll(slots); remove(name) }
         // The front arrangement emptied: the one below it (any that still has slots) comes back.
         val shown = front
-        if (slots.values.none { (it.first.root ?: FRAMES) == shown }) front = slots.values.lastOrNull()?.first?.let { it.root ?: FRAMES }
+        if (slots.values.none { it.first.arrangement == shown }) front = slots.values.lastOrNull()?.first?.arrangement
     }
 
     /**
@@ -411,7 +436,7 @@ class MotuRenderer {
      * Arrangements do not exclude each other — the device holds them all and shows the front one — but
      * within one screen a place holds one island.
      */
-    private fun placeFor(name: String, spec: JSONObject?): Pair<String?, String?> {
+    private fun placeFor(name: String, spec: JSONObject?, conn: Client): Pair<String?, String?> {
         if (spec == null) return null to null
         val root = spec.getString("root")
         val param = spec.getString("param")
@@ -419,7 +444,8 @@ class MotuRenderer {
         if (param !in binding.places) {
             throw Contradicted("$root has no place '$param' (its places: ${binding.places.joinToString().ifEmpty { "none" }})")
         }
-        slots.filterKeys { it != name }.values.map { it.first }.firstOrNull { it.root == root && it.place == param }?.let {
+        val screenId = screenOf(root, conn)
+        slots.filterKeys { it != name }.values.map { it.first }.firstOrNull { it.screen == screenId && it.place == param }?.let {
             throw Contradicted("the place '$param' of $root is already filled by ${it.target}")
         }
         return root to param
@@ -484,13 +510,24 @@ class MotuRenderer {
     private val finger = Finger()
 
     /** The page's keyboard on the window the device shows (see [Keyboard]). */
-    private val keyboard = Keyboard()
+    private val keyboard = Keyboard(frame = {
+        Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeByFrame()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+    })
 
     /** The app's own Activities, when a client launched it (NRP `app`): see [AppMode]. */
+    private val display by lazy { Display { app } }
     private val app by lazy { AppMode(settle = ::settle, afterInput = ::softenRipples, finger = finger, keyboard = keyboard) }
 
     /** The window the device shows: the app's top Activity while the app runs, else the renderer's own. */
-    private fun windowRoot(): android.view.View? = app.window ?: hostView?.rootView
+    /**
+     * The window live input and ticks go to: the running app's, while the app is what the pages last
+     * asked about, else the window the regions' screens are composed in. A page driving the app and a
+     * page showing a region can share one renderer; the app running must not take the region's finger.
+     */
+    private var appInFront = false
+    private fun windowRoot(): android.view.View? = (if (appInFront) app.window else null) ?: hostView?.rootView
 
     private fun target(name: String, m: JSONObject, what: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val inSlot = hasAnyAncestor(hasTestTag(tagOf(name)))
@@ -552,6 +589,36 @@ class MotuRenderer {
         }
     }
 
+    /**
+     * Compose's animations to their end, as [finishAnimations] does for the View system's: a settled
+     * frame is the state the app comes to rest in, not the first frame of its way there. A radio chosen
+     * by a key change animates its dot; captured at once, the frame showed the radio before — and the
+     * readable nodes, already the new state, contradicted the picture. A Compose animation waits for its
+     * next frame on the test clock (`hasAwaiters`); an app's timer (a `delay`) is not one.
+     */
+    private fun finishComposeAnimations(maxMs: Long = 5000) {
+        if (finger.held || benchKind != null) return // a held press, a bench: animating on purpose
+        var waited = 0L
+        while (composeFrameAwaited()) {
+            if (waited >= maxMs) throw Contradicted("a Compose animation still running after $maxMs ms of sandbox time: an endless animation (a spinner?) leaves no settled state to show")
+            rule.mainClock.advanceTimeByFrame()
+            rule.waitForIdle()
+            waited += FRAME_MS
+        }
+    }
+
+    /** Something composed waits for Compose's next frame: the test environment's frame clock has awaiters. */
+    private fun composeFrameAwaited(): Boolean = frameClock?.let { it.javaClass.getMethod("getHasAwaiters").invoke(it) as Boolean } ?: false
+
+    /** The rule's TestMonotonicFrameClock (AndroidComposeTestRule.environment.frameClock), the clock every composed animation waits on. */
+    private val frameClock: Any? by lazy {
+        runCatching {
+            val env = rule.javaClass.getDeclaredField("environment").apply { isAccessible = true }.get(rule)
+            generateSequence<Class<*>>(env.javaClass) { it.superclass }.firstNotNullOf { c -> c.declaredFields.firstOrNull { it.name == "frameClock" } }
+                .apply { isAccessible = true }.get(env)
+        }.onFailure { println("motu: Compose's frame clock not found (${it.message}): settled frames do not wait for Compose animations") }.getOrNull()
+    }
+
     /** One frame on the live surface (its pixels stay there for the next tick). */
     private fun drawLive(force: Boolean) {
         val view = windowRoot() ?: return
@@ -576,6 +643,8 @@ class MotuRenderer {
         trace("  settle: idle")
         rule.mainClock.advanceTimeByFrame()
         rule.waitForIdle()
+        finishComposeAnimations()
+        keyboard.framed()
         trace("  settle: frame")
     }
 
@@ -587,8 +656,9 @@ class MotuRenderer {
         val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", name)
             .put("semantics", semantics).put("density", rule.density.density.toDouble())
         // In a screen the frame is the WHOLE screen, and `at` says where this slot sits in it (device px).
-        val root = slots[name]?.first?.root?.let { it to rootBindings.getValue(it) }
-        val captured = if (root != null) rule.onNodeWithTag(screenTag(root.first)) else node
+        val placedIn = slots[name]?.first
+        val root = placedIn?.root?.let { it to rootBindings.getValue(it) }
+        val captured = if (root != null) rule.onNodeWithTag(screenTag(placedIn.arrangement)) else node
         if (root != null) {
             val origin = captured.fetchSemanticsNode().boundsInRoot
             val b = node.fetchSemanticsNode().boundsInRoot
@@ -596,7 +666,7 @@ class MotuRenderer {
             // EVERY placed slot: a slot that mounts or changes size re-lays the root, and moves the others.
             val places = JSONObject()
             for ((other, entry) in slots) {
-                if (entry.first.root != root.first) continue
+                if (entry.first.screen != placedIn.screen) continue
                 val ob = rule.onNodeWithTag(tagOf(other)).fetchSemanticsNode().boundsInRoot
                 places.put(other, JSONArray().put(ob.left - origin.left).put(ob.top - origin.top).put(ob.width).put(ob.height))
             }
@@ -696,6 +766,7 @@ class MotuRenderer {
                 } finally {
                     org.robolectric.shadows.ShadowChoreographer.setPaused(false)
                 }
+                keyboard.framed()
             }
             if (m.optBoolean("idle", false)) rule.waitForIdle()
         }
@@ -804,6 +875,8 @@ class MotuRenderer {
 
     private companion object {
         const val SCREEN_TAG = "motu-screen"
+        /** Compose's frame on the test clock (ms). */
+        const val FRAME_MS = 16L
         /** The one-frame-per-slot arrangement's name (a screen's is its root target). */
         const val FRAMES = "motu:frames"
         /** A place no island fills (yet): the root lays out around nothing. */

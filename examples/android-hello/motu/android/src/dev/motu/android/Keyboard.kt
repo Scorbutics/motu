@@ -26,9 +26,27 @@ import org.robolectric.Shadows.shadowOf
  * `InputMethodManager.showSoftInput`, which the sandbox records. The page shows (focuses) its own
  * keyboard input only then — on a phone, that brings up the phone's keyboard.
  */
-class Keyboard {
+class Keyboard(private val frame: () -> Unit) {
+    /** A key or text reached the app since its last frame. */
+    private var sinceFrame = false
+
     private var connection: InputConnection? = null
     private var connectedTo: View? = null
+
+    /**
+     * Before a key or text: if another already reached the app since its last frame, the app draws a
+     * frame first. On a device a frame always comes between two keystrokes (a person types far slower
+     * than 60 Hz); here the page's keys arrive back to back, and a text field reads its keys against
+     * the value of its last composition — Ctrl+A then Backspace within one frame deleted one
+     * character, because the selection Ctrl+A made only reaches the field on the next frame.
+     */
+    fun catchUp() {
+        if (sinceFrame) frame()
+        sinceFrame = true
+    }
+
+    /** The app drew a frame (a tick): what came before it has been taken in. */
+    fun framed() { sinceFrame = false }
 
     /** `{key: <DOM KeyboardEvent.code>, ctrl?, alt?, shift?, meta?}`: one key pressed and released. */
     fun key(window: View, m: JSONObject) {

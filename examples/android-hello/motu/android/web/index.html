@@ -25,6 +25,8 @@
     .place button.tnode { cursor: pointer; border-radius: 999px; }
     .place button.tnode:focus-visible { outline: 2px solid #5a67f2; }
     #appbar { margin: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    #displaybar { margin: 8px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+    #displaybar input { width: 5em; }
     #toast { background: #333; color: #fff; padding: 6px 14px; border-radius: 16px; }
     #leaves { width: 100%; margin: 0; font-size: 13px; }
     #gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -47,9 +49,25 @@
   </div></div>
   <div id="appbar" hidden>
     <button id="back" type="button">◁ Back</button>
+    <button id="relaunch" type="button" title="Start the app again, its stored data cleared — no page reload, no new boot">↻ Relaunch</button>
     <span id="stack" aria-live="polite"></span>
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <ul id="leaves" aria-label="What left the app"></ul>
+  </div>
+  <!-- The device's display: rotate it, or give it another size (a configuration change in the app). -->
+  <div id="displaybar" hidden>
+    <button id="rotate" type="button" title="Rotate the device: the app takes the configuration change">⟳ Rotate</button>
+    <label>Display <select id="preset" aria-label="Display size">
+      <option value="360x640">Phone · 360×640 dp</option>
+      <option value="320x568">Small phone · 320×568 dp</option>
+      <option value="412x915">Large phone · 412×915 dp</option>
+      <option value="600x960">Small tablet · 600×960 dp</option>
+      <option value="800x1280">Tablet · 800×1280 dp</option>
+      <option value="custom">Custom…</option>
+    </select></label>
+    <input id="dw" type="number" min="120" max="4000" aria-label="Width in dp" size="5">×<input id="dh" type="number" min="120" max="4000" aria-label="Height in dp" size="5"> dp
+    <button id="resize" type="button">Resize</button>
+    <span id="displayinfo" aria-live="polite"></span>
   </div>
   <div id="livebar" hidden>
     <button id="spin" type="button">Spin a square (bench)</button>
@@ -66,13 +84,45 @@
     const T0 = performance.now();
     const since = () => Math.round(performance.now() - T0);
     const log = (...a) => {
+      lastNative = null;
       document.getElementById('log').textContent += `[${(since() / 1000).toFixed(1)}s] ${a.join(' ')}\n`;
       console.log('[spike]', ...a);
     };
+    // The native runtime's own log (logcat lines on stderr): a message repeated line after line — hwui's
+    // warning once per frame, minikin's one per locale — is shown once with its count, the console
+    // keeps every line. Lines are split first (one write may carry several, without newlines between).
+    let lastNative = null;
+    const nativeLog = (t) => {
+      for (const line of String(t).split(/(?=\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} )/)) {
+        if (!line.trim()) continue;
+        console.log('[native!]', line);
+        const body = line.replace(/^\d\d-\d\d [\d:.]+\s+\d+\s+\d+\s+/, '');
+        const key = body.replace(/(\b0x[0-9a-f]+\b|\s\S+$)/g, '…');
+        if (lastNative && lastNative.key === key) {
+          lastNative.n++;
+          const el = document.getElementById('log');
+          el.textContent = el.textContent.slice(0, lastNative.at) + `[native!] ${lastNative.body} (×${lastNative.n}, last: ${body.split(/\s/).pop()})\n`;
+          continue;
+        }
+        const el = document.getElementById('log');
+        el.textContent += `[${(since() / 1000).toFixed(1)}s] `;
+        lastNative = { key, body, n: 1, at: el.textContent.length };
+        el.textContent += `[native!] ${body}\n`;
+      }
+    };
 
-    const { classpath, androidAll, native } = await (await fetch('/classpath.json')).json();
+    const { classpath, androidAll, native, dirs = {} } = await (await fetch('/classpath.json')).json();
+    // The native runtimes at their content-addressed paths (stage.mjs): cached for good, asked for once.
+    const at = (dir) => dirs[dir] ?? dir;
     // ?native: spike B — Robolectric's NATIVE graphics, its native runtime compiled to WebAssembly.
-    const NATIVE = native && new URLSearchParams(location.search).has('native');
+    // The native runtime needs JSPI (WebAssembly.Suspending / promising: its natives call back into the
+    // JVM and wait): Chrome 137+, Firefox (tried on 162). A browser without it (Safari, today) runs
+    // the legacy graphics — the nodes, no pixels — and says why, rather than failing deep in the boot.
+    const JSPI = typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
+    const NATIVE = native && new URLSearchParams(location.search).has('native') && JSPI;
+    if (native && new URLSearchParams(location.search).has('native') && !JSPI) {
+      log('this browser has no JSPI (WebAssembly.Suspending): the native runtime needs it (Chrome 137+, Firefox). Running the legacy graphics instead: the nodes, no pixels.');
+    }
     // ?profile: every reply carries `phases` (the renderer's µs per step) and `prof` (this page's
     // counters per step: natives into wasm, upcalls into Java, and their time).
     const PROFILE = new URLSearchParams(location.search).has('profile');
@@ -82,7 +132,7 @@
     const natives = {};
     let jni = null;
     if (NATIVE) {
-      const { createMotuJni } = await import('/native/motu_jni.mjs');
+      const { createMotuJni } = await import(`${at('/native')}/motu_jni.mjs`);
       jni = createMotuJni({ natives, log: (...a) => log('[jni]', ...a), trace: new URLSearchParams(location.search).has('trace'),
         traceNatives: new URLSearchParams(location.search).has('natives'), profile: PROFILE });
       window.motuJni = jni;
@@ -98,7 +148,7 @@
         const live = !q.has('slots') && (q.has('live') || q.has('app'));
         if (q.has('cpu') || !(q.has('gl') || live)) return '/native';
         if (!document.createElement('canvas').getContext('webgl2')) { log('no WebGL2 here: the live view stays on the CPU'); return '/native'; }
-        if (!(await fetch('/native-gl/motu_native.wasm', { method: 'HEAD' }).then((r) => r.ok, () => false))) {
+        if (!(await fetch(`${at('/native-gl')}/motu_native.wasm`, { method: 'HEAD' }).then((r) => r.ok, () => false))) {
           log('no GL runtime staged (web/native/gl): the live view stays on the CPU');
           return '/native';
         }
@@ -106,18 +156,19 @@
       };
       natives.Java_dev_motu_android_web_MotuNativeWasm_load = async (lib, loader) => {
         const t = performance.now();
-        const DIR = await nativeDir();
-        log(`native runtime: ${DIR === '/native-gl' ? 'live view on WebGL2' : 'CPU raster'} (${DIR})`);
+        const NAME = await nativeDir();
+        const DIR = at(NAME);
+        log(`native runtime: ${NAME === '/native-gl' ? 'live view on WebGL2' : 'CPU raster'} (${NAME})`);
         // motu_native.sync.json: the natives proved never to call back into Java, entered without JSPI
         // (?nosync: every native through JSPI, to compare).
         const [{ default: factory }, icu, sync] = await Promise.all([
           import(`${DIR}/motu_native.mjs`),
-          fetch('/native/icudt75l.dat').then((r) => r.arrayBuffer()),
+          fetch(`${at('/native')}/icudt75l.dat`).then((r) => r.arrayBuffer()),
           new URLSearchParams(location.search).has('nosync') ? { sync: [] }
             : fetch(`${DIR}/motu_native.sync.json`).then((r) => (r.ok ? r.json() : { sync: [] })),
         ]);
         const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `${DIR}/${f}`,
-          print: (t) => log('[native]', t), printErr: (t) => log('[native!]', t) });
+          print: (t) => log('[native]', t), printErr: nativeLog });
         window.motuNative = M;
         M.FS.mkdir('/icu');
         M.FS.writeFile('/icu/icudt75l.dat', new Uint8Array(icu));
@@ -162,9 +213,14 @@
       },
     };
 
+    // CheerpJ's own runtime (its JDK, from its CDN) in the ranges a boot reads — recorded with
+    // `cjGetRuntimeResources()` after one (web/cheerpj-preload.json) — fetched at once and in parallel,
+    // not one range at a time as the JVM reaches them: what a first boot on a slow link waits on.
+    const preloadResources = await fetch('/cheerpj-preload.json').then((r) => (r.ok ? r.json() : undefined), () => undefined);
     await cheerpjInit({
       version: 17,
       status: 'none',
+      ...(preloadResources ? { preloadResources } : {}),
       javaProperties: [
         'motu.transport=page',
         `motu.frames=${NATIVE}`,
@@ -383,6 +439,12 @@
     // two fingers either side of the cursor, as an emulator gives a desktop one.
     let held = 0; // fingers down
     let density = 1;
+    const sizeScreen = (w, h) => {
+      const el = document.getElementById('screen');
+      const cw = `${w / density}px`, ch = `${h / density}px`;
+      if (el.style.width !== cw) el.style.width = cw;
+      if (el.style.height !== ch) el.style.height = ch;
+    };
     const screenEl = document.getElementById('screen');
     // Where (window px) and when (the event's own time: the app's velocity tracker reads the gaps).
     const toWindow = (e) => {
@@ -602,6 +664,7 @@
         wakeIn = r.wakeInMs ?? null;
         if (r.keyboard != null && r.keyboard !== keyboardWanted) window.nrp.showKeyboard?.(r.keyboard);
         if (r.type !== 'settled') { log(`tick → ${r.type}: ${r.message}`); break; }
+        if (r.width && r.height) sizeScreen(r.width, r.height); // a rotated or resized display
         if (r.rgba) {
           if (canvas.width !== r.width || canvas.height !== r.height) { canvas.width = r.width; canvas.height = r.height; }
           ctx.putImageData(new ImageData(r.rgba, r.width, r.height), 0, 0);
@@ -697,7 +760,62 @@
       window.nrp.app = app;
       window.nrp.showApp = show;
       document.getElementById('back').onclick = () => app({ action: 'back' }, 'back');
+      // A fresh start of the app in the running sandbox: what a reload would give, without the boot.
+      document.getElementById('relaunch').onclick = () => { document.getElementById('leaves').replaceChildren(); return app({ action: 'launch', fresh: true }, 'relaunch'); };
       await app({ action: 'launch', fresh: true }, 'launch');
+    }
+    // ---- THE DISPLAY (screen, ?live, ?app): rotate the device or give it another size. It is a
+    // configuration change in the app (see Display.kt): the app's Activities are recreated as Android
+    // recreates them (their saved state restored), the screen's islands recomposed at the new size.
+    // `?display=640x360` opens the page on that display; `window.nrp.display({width, height})` /
+    // `window.nrp.rotate()` drive it; `window.nrp.displayNow` is the display as it is.
+    if (SCREEN) {
+      const bar = document.getElementById('displaybar');
+      bar.hidden = false;
+      const preset = document.getElementById('preset');
+      const dw = document.getElementById('dw'), dh = document.getElementById('dh');
+      const info = document.getElementById('displayinfo');
+      const shown = (d) => {
+        window.nrp.displayNow = d;
+        dw.value = d.width; dh.value = d.height;
+        const portrait = d.width <= d.height ? `${d.width}x${d.height}` : `${d.height}x${d.width}`;
+        preset.value = [...preset.options].some((o) => o.value === portrait) ? portrait : 'custom';
+        info.textContent = `${d.width}×${d.height} dp · ${d.orientation}`;
+        document.getElementById('screen').dataset.display = `${d.width}x${d.height}`;
+        // The address says the display (a reload, or the link shared, opens on it) — without a reload.
+        const q = new URLSearchParams(location.search);
+        if (d.width === 360 && d.height === 640) q.delete('display'); else q.set('display', `${d.width}x${d.height}`);
+        history.replaceState(null, '', `${location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`);
+      };
+      let displayChain = Promise.resolve();
+      const display = (size) => (displayChain = displayChain.then(async () => {
+        const t0 = performance.now();
+        const r = await window.nrp.request({ type: 'display', ...size, ...(APP ? { app: true } : {}) });
+        if (r.type !== 'settled') { log(`display → ${r.type} ${r.code}: ${r.message}`); return r; }
+        shown(r.display);
+        if (APP) window.nrp.showApp(r);
+        else {
+          // Every island again: the screen was relaid, each place moved.
+          for (const slot of Object.keys(TARGETS)) paint(slot, await window.nrp.request({ type: 'keys', slot, values: {} }));
+        }
+        const recreated = (r.happened ?? []).filter((e) => e.kind === 'configuration' && e.recreated).map((e) => e.activity);
+        log(`display ${r.display.width}×${r.display.height} dp (${r.display.orientation})${recreated.length ? ` — recreated: ${recreated.join(', ')}` : ''} · ${Math.round(performance.now() - t0)} ms`);
+        loop();
+        return r;
+      }));
+      window.nrp.display = display;
+      window.nrp.rotate = () => { const d = window.nrp.displayNow; return display({ width: d.height, height: d.width }); };
+      document.getElementById('rotate').onclick = () => window.nrp.rotate();
+      preset.onchange = () => {
+        if (preset.value === 'custom') { dw.focus(); return; }
+        const [w, h] = preset.value.split('x').map(Number);
+        const land = window.nrp.displayNow.width > window.nrp.displayNow.height;
+        display(land ? { width: h, height: w } : { width: w, height: h });
+      };
+      document.getElementById('resize').onclick = () => display({ width: Number(dw.value), height: Number(dh.value) });
+      const asked = new URLSearchParams(location.search).get('display')?.match(/^(\d+)x(\d+)$/);
+      if (asked) await display({ width: Number(asked[1]), height: Number(asked[2]) });
+      else shown((await window.nrp.request({ type: 'display' })).display);
     }
     window.nrp.ready = true;
     log('ready — tap Add');

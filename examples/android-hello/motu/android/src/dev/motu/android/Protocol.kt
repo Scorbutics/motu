@@ -26,6 +26,13 @@ import org.json.JSONObject
  *                         itself, its real Activities (see AppMode). happened: {kind:"finished", activity,
  *                         result}, {kind:"toast", text}, {kind:"intent", chooser, action, type, extras} (left
  *                         the app). While it runs, live / tick draw its top Activity's window.
+ *                       input / app {…, action:"key", key:<DOM code>, ctrl?, alt?, shift?, meta?} and
+ *                         {…, action:"text", text, composing?}: the page's keyboard (see Keyboard). Live.
+ *                       display {seq, width?, height? (dp) | reset:true, app?} → settled {display:{width, height,
+ *                         orientation, density}}: rotate / resize the device, a configuration change (see
+ *                         Display); with app:true the reply is the app's, happened[] then carrying
+ *                         {kind:"configuration", activity, recreated}. Ticks report wakeInMs (the app's next
+ *                         task) and keyboard (the app wants one).
  *                       shutdown                        → (process exits)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}

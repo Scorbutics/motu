@@ -67,12 +67,13 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             "key", "text" -> {
                 // The page's keyboard on the top window (see Keyboard): live, the ticks show it.
                 val view = window ?: throw Contradicted("the app is not running: send app launch first")
+                keyboard.catchUp()
                 if (action == "key") keyboard.key(view, m) else keyboard.text(view, m)
                 return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true)
             }
             "back" -> back()
             "state" -> {}
-            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, state")
+            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, state (the display: NRP display)")
         }
         follow()
         return reply(seq)
@@ -99,6 +100,25 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         val controller = Robolectric.buildActivity(cls, intent).setup()
         stack.lastOrNull()?.controller?.stop()
         stack += Entry(controller, intent, requestCode)
+    }
+
+    /**
+     * The device's configuration changed (see [Display]): every Activity takes it as Android delivers
+     * it — recreated unless its manifest declares the change. The finger's window goes away with it.
+     */
+    fun configurationChanged(config: android.content.res.Configuration) {
+        if (stack.isEmpty()) return
+        finger.drop()
+        for (entry in stack) {
+            val before = entry.activity
+            entry.controller.configurationChange(config)
+            // A relaunch makes a new window; the sandbox's relaunch does not add it (ActivityThread does,
+            // on a device, as it did when this Activity started — `setup()` ends with it).
+            if (entry.activity !== before && !entry.activity.window.decorView.isAttachedToWindow) entry.controller.visible()
+            events.put(JSONObject().put("kind", "configuration").put("activity", entry.activity.localClassName)
+                .put("recreated", entry.activity !== before))
+        }
+        follow()
     }
 
     private fun top(): Entry = stack.lastOrNull() ?: throw Contradicted("the app is not running: send app launch first")

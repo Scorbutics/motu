@@ -38,9 +38,27 @@ createServer((req, res) => {
   if (st.isDirectory()) { res.writeHead(404).end(); return; }
   res.setHeader('accept-ranges', 'bytes');
   res.setHeader('content-type', TYPES[extname(file)] ?? 'application/octet-stream');
-  res.setHeader('cache-control', 'no-store');
+  // Caching, so a second boot does not download the renderer again (192 MB on the first): every file
+  // carries a validator (size + mtime) and is revalidated — an unchanged one costs a bodiless 304, a
+  // restaged one is sent again, so a rebuild is never served stale. A file whose NAME is its version
+  // (android-all-instrumented-<sdk>-robolectric-<build>-i<n>.jar), or whose path is its content's hash
+  // (/h/…), never changes: the browser keeps it.
+  const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+  res.setHeader('etag', etag);
+  res.setHeader('last-modified', st.mtime.toUTCString());
+  // /h/<hash>/…: a content-addressed copy (stage.mjs) — the browser keeps it, never asks again.
+  const immutable = url.startsWith('/h/') || /android-all-instrumented-\d+-robolectric-\d+-\d+-i\d+\.jar$/.test(file);
+  res.setHeader('cache-control', immutable ? 'public, max-age=31536000, immutable' : 'no-cache');
+  const ifRange = req.headers['if-range'];
+  if (req.headers['if-none-match'] === etag && !(req.headers.range && ifRange && ifRange !== etag)) {
+    log.push(`${Date.now() - t0}ms ${url} 304`);
+    res.writeHead(304).end();
+    return;
+  }
   let start = 0, end = st.size - 1, status = 200;
-  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+  // A range asked `If-Range` a version that is no longer this file's: the whole file instead.
+  const stale = req.headers['if-range'] && req.headers['if-range'] !== etag;
+  const m = stale ? null : /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
   if (m) {
     if (m[1] === '') { start = Math.max(0, st.size - Number(m[2])); } else { start = Number(m[1]); if (m[2] !== '') end = Math.min(Number(m[2]), st.size - 1); }
     if (start > end || start >= st.size) { res.writeHead(416, { 'content-range': `bytes */${st.size}` }).end(); return; }

@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
@@ -150,8 +150,29 @@ if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
   native = true;
 }
 
-writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath, androidAll: `/app/android-all/${allJar}`, native }, null, 2));
+// CONTENT-ADDRESSED copies, so a browser keeps them (serve.mjs: /h/ is immutable) and a second boot asks
+// the network for none of them: each classpath jar under its own hash — a rebuild re-downloads only the
+// jars that changed — and each native runtime directory under the hash of all its files (its modules
+// load their siblings by relative path). /h/<hash>/<path> is a link to <path>: still only static files.
+const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
+const filesUnder = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((f) => statSync(join(dir, f)).isFile()).sort();
+const link = (hash, rel) => {
+  const at = join(OUT, 'h', hash, rel);
+  mkdirSync(dirname(at), { recursive: true });
+  symlinkSync(relative(dirname(at), join(OUT, rel)), at);
+  return `/h/${hash}/${rel}`;
+};
+const versioned = classpath.map((p) => `/app${link(hashOf(join(OUT, p.replace(/^\/app\//, ''))), p.replace(/^\/app\//, ''))}`);
+const dirs = {};
+for (const d of ['native', 'native-gl']) {
+  if (!existsSync(join(OUT, d))) continue;
+  const h = createHash('sha256');
+  for (const f of filesUnder(join(OUT, d))) h.update(f).update(hashOf(join(OUT, d, f)));
+  dirs[`/${d}`] = link(h.digest('hex').slice(0, 16), d);
+}
+writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath: versioned, androidAll: `/app/android-all/${allJar}`, native, dirs }, null, 2));
 cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
+cpSync(join(HERE, 'cheerpj-preload.json'), join(OUT, 'cheerpj-preload.json'));
 // Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.
 if (existsSync(join(ANDROID, 'build/bench'))) symlinkSync('../bench', join(OUT, 'bench'));
 console.log(`staged ${classpath.length} classpath jars + ${allJar} -> ${OUT}`);

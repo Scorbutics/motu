@@ -42,6 +42,11 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
     }
     private val ints = IntArray(width * height)
 
+    init { live[root.rootView] = this }
+
+    /** A node of this window starting render-thread animators: this renderer runs them (see [WindowRenderer]). */
+    fun registerAnimating(node: RenderNode) { registerAnimatingNode.invoke(renderer, node) }
+
     /**
      * The last frame as BYTES, when the plane's buffer already is a Java array: the browser JVM's JNI
      * bridge copies native memory into a `ByteBuffer.wrap(byte[])`, and walking that copy again through
@@ -121,11 +126,18 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
     }
 
     fun close() {
+        live.remove(root.rootView, this)
         renderer.destroy()
         reader.close()
     }
 
     companion object {
+        private val live = java.util.WeakHashMap<View, LiveSurface>()
+        private val registerAnimatingNode = HardwareRenderer::class.java.getMethod("registerAnimatingRenderNode", RenderNode::class.java)
+
+        /** The live surface drawing the window whose root view is [windowRoot], if one is. */
+        fun drawing(windowRoot: View?): LiveSurface? = windowRoot?.let { live[it] }
+
         private val updateDisplayList = View::class.java.getDeclaredMethod("updateDisplayListIfDirty").apply { isAccessible = true }
 
         /** The surface for [root]'s current size: [current] if it still fits, else a new one (and [current] closed). */

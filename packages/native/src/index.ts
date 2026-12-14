@@ -67,6 +67,27 @@ export interface NrpEvent {
 }
 type Terminal = Settled | NrpError | { type: 'ready'; seq: number; platform: string; renderer: string; sdk: number };
 
+/** The device's display, as the renderer reports it (dp; density in px per dp). */
+export interface NativeDisplay {
+  width: number;
+  height: number;
+  orientation: 'portrait' | 'landscape';
+  density: number;
+}
+/** A display to ask for: a size in dp (`width > height` is landscape), or the renderer's own again. */
+export type NativeDisplayRequest = { width: number; height: number } | { reset: true };
+
+/**
+ * The display this PAGE asks for: `display=<w>x<h>` (dp) in its address — so a landscape or tablet
+ * state is a URL like any other — else the renderer's own. Asked first on every connection, so a page
+ * (a check, a fresh tab) never inherits the rotation another page left on the shared device.
+ */
+export function pageDisplay(): NativeDisplayRequest {
+  const g = globalThis as { location?: Location };
+  const m = new URLSearchParams(g.location?.search ?? '').get('display')?.match(/^(\d+)x(\d+)$/);
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : { reset: true };
+}
+
 const DEFAULT_PORT = 8787;
 
 /**
@@ -86,8 +107,24 @@ class NrpClient {
   #seq = 0;
   #waiting = new Map<number, (m: Terminal) => void>();
   #listeners = new Map<string, (e: NrpEvent) => void>();
+  #displayListeners = new Set<(d: NativeDisplay) => void>();
+  /** The device's display as last reported on this connection. */
+  display?: NativeDisplay;
 
   constructor(readonly url: string) {}
+
+  onDisplay(fn: (d: NativeDisplay) => void): () => void {
+    this.#displayListeners.add(fn);
+    if (this.display) fn(this.display);
+    return () => this.#displayListeners.delete(fn);
+  }
+
+  #noteDisplay(m: Terminal) {
+    const d = m.type === 'settled' ? (m as Settled & { display?: NativeDisplay }).display : undefined;
+    if (!d) return;
+    this.display = d;
+    for (const fn of this.#displayListeners) fn(d);
+  }
 
   onEvents(slot: string, fn: ((e: NrpEvent) => void) | null): void {
     if (fn) this.#listeners.set(slot, fn);
@@ -113,6 +150,12 @@ class NrpClient {
       const ws = new WebSocket(this.url);
       ws.onopen = () => {
         this.#ws = ws;
+        // This page's display, before anything it mounts (one connection's requests are taken in order).
+        const seq = ++this.#seq;
+        this.#waiting.set(seq, (m) => {
+          if (m.type === 'error') console.error(`motu: the display this page asks for: ${m.message}`);
+        });
+        ws.send(JSON.stringify({ type: 'display', ...pageDisplay(), seq }));
         resolve(ws);
       };
       ws.onerror = () => reject(new Error(`the native renderer is not reachable at ${this.url}`));
@@ -129,6 +172,7 @@ class NrpClient {
           this.#listeners.get(m.slot)?.(m);
           return;
         }
+        this.#noteDisplay(m);
         const done = this.#waiting.get(m.seq);
         if (done) {
           this.#waiting.delete(m.seq);
@@ -232,13 +276,31 @@ interface NativeScreenElement extends HTMLElement {
   readonly live: boolean;
   /** After an island's input or key change in live mode: draw the frames that follow it. */
   frames(): void;
+  /** The device's display, as last reported. */
+  readonly displayNow: NativeDisplay | undefined;
+  /** Rotate or resize the device (a configuration change in the app), then read every island again. */
+  display(size: NativeDisplayRequest): Promise<NativeDisplay | undefined>;
+  /** Swap the display's width and height. */
+  rotate(): Promise<NativeDisplay | undefined>;
 }
+
+/** The sizes the bezel offers (portrait, dp); rotating swaps them. */
+const DISPLAY_PRESETS: ReadonlyArray<readonly [string, number, number]> = [
+  ['Phone', 360, 640],
+  ['Small phone', 320, 568],
+  ['Large phone', 412, 915],
+  ['Small tablet', 600, 960],
+  ['Tablet', 800, 1280],
+];
 
 /**
  * A device's screen: the frame the renderer drew for the whole root, at its CSS size, inside a plain
  * bezel (the lagoon's chrome — nothing in it comes from the app). The islands stay this element's
  * children, as React rendered them; a <slot> lays them over the frame, each where its place is.
  */
+/** The keys that go to the app as KeyEvents (DOM `KeyboardEvent.code`); everything else typed is text. */
+const KEYS = new Set(['Backspace', 'Delete', 'Enter', 'NumpadEnter', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
+
 function defineScreen(): void {
   if (typeof customElements === 'undefined' || customElements.get(SCREEN_TAG)) return;
   customElements.define(
@@ -254,6 +316,55 @@ function defineScreen(): void {
 
       get live() {
         return this.#live;
+      }
+
+      // ---- THE DISPLAY. Rotate or resize the device: the renderer makes it a configuration change (the
+      // app's Activities recreated as Android recreates them, a region's screen relaid with its islands'
+      // state kept), and every island is read again at the new size. The display is the DEVICE's: every
+      // page on the renderer shares it; a page asks for its own (`display=` in its address) when it opens.
+      #displayNow?: NativeDisplay;
+      #rotateButton?: HTMLButtonElement;
+      #sizeSelect?: HTMLSelectElement;
+
+      get displayNow() {
+        return this.#displayNow;
+      }
+
+      #showDisplay(d: NativeDisplay) {
+        this.#displayNow = d;
+        this.dataset.motuDisplay = `${d.width}x${d.height}`;
+        if (this.#sizeSelect) {
+          const [w, h] = d.width <= d.height ? [d.width, d.height] : [d.height, d.width];
+          const known = DISPLAY_PRESETS.some(([, pw, ph]) => pw === w && ph === h);
+          this.#sizeSelect.value = known ? `${w}x${h}` : 'other';
+          // Each option reads as the screen would be drawn now: rotated, "Phone" is 640×360.
+          const land = d.width > d.height;
+          for (const [label, pw, ph] of DISPLAY_PRESETS) {
+            const option = this.#sizeSelect.querySelector(`option[value="${pw}x${ph}"]`) as HTMLOptionElement;
+            option.textContent = `${label} · ${land ? `${ph}×${pw}` : `${pw}×${ph}`}`;
+          }
+          const other = this.#sizeSelect.querySelector('option[value="other"]') as HTMLOptionElement;
+          other.hidden = known;
+          other.textContent = `${d.width}×${d.height}`;
+        }
+        if (this.#rotateButton) this.#rotateButton.title = `Rotate the device (now ${d.width}×${d.height} dp, ${d.orientation})`;
+      }
+
+      async display(size: NativeDisplayRequest): Promise<NativeDisplay | undefined> {
+        const r = await this.#send({ type: 'display', ...size });
+        if (!r || r.type !== 'settled') {
+          console.error(`motu: display: ${(r as NrpError | null)?.message ?? 'no island is mounted on this screen'}`);
+          return this.#displayNow;
+        }
+        // Every island again: the screen was relaid, the frame has the new size, each place moved.
+        for (const refresh of this.#refresh.values()) refresh();
+        this.frames();
+        return this.#displayNow;
+      }
+
+      rotate() {
+        const d = this.#displayNow;
+        return d ? this.display({ width: d.height, height: d.width }) : Promise.resolve(undefined);
       }
 
       register(slot: string, holder: HTMLElement | null, refresh?: () => void) {
@@ -282,6 +393,8 @@ function defineScreen(): void {
       #wakeTimer = 0;
       #wheel: { x: number; y: number; vscroll: number; hscroll: number } | null = null;
       #pinch: { cx: number; cy: number; gap: number; timer: number } | null = null;
+      #kbd?: HTMLTextAreaElement;
+      #keyboardWanted = false;
 
       #setLive(on: boolean) {
         this.#live = on;
@@ -297,6 +410,7 @@ function defineScreen(): void {
         else {
           clearTimeout(this.#wakeTimer);
           this.#wakeIn = null;
+          this.#showKeyboard(false);
           for (const refresh of this.#refresh.values()) refresh();
         }
       }
@@ -376,8 +490,9 @@ function defineScreen(): void {
           wake = false;
           last = this.#lastTick = now;
           if (!r || r.type !== 'settled') { console.error(`motu: live tick: ${(r as NrpError | null)?.message}`); break; }
-          const t = r as Settled & { animating?: boolean; wakeInMs?: number };
+          const t = r as Settled & { animating?: boolean; wakeInMs?: number; keyboard?: boolean };
           this.#wakeIn = t.wakeInMs ?? null;
+          if (t.keyboard != null && t.keyboard !== this.#keyboardWanted) this.#showKeyboard(t.keyboard);
           if (t.png) this.paintFrame(t.png, t.width ?? 0, t.height ?? 0, this.#density);
           still = t.animating ? 0 : still + 1;
         }
@@ -392,7 +507,61 @@ function defineScreen(): void {
         this.frames();
       }
 
+      // The KEYBOARD: a hidden text input inside the screen takes the person's typing while the app wants
+      // a keyboard (a text field has focus — the tick says so). Text goes to the focused field through its
+      // InputConnection, as an IME's would, composition included; Backspace, Enter, Tab, arrows, Escape
+      // and shortcuts go as KeyEvents. Nothing here edits text: the app's field does.
+      #typed(action: 'key' | 'text', extra: Record<string, unknown>) {
+        void this.#send({ type: 'input', action, ...extra }).then((r) => {
+          if (r?.type === 'error') console.error(`motu: live ${action}: ${r.message}`);
+        });
+        this.frames();
+      }
+
+      #showKeyboard(want: boolean) {
+        this.#keyboardWanted = want;
+        const kbd = this.#kbd;
+        if (!kbd) return;
+        kbd.setAttribute('inputmode', want ? 'text' : 'none');
+        const focused = this.shadowRoot?.activeElement === kbd;
+        if (want && !focused) kbd.focus({ preventScroll: true });
+        if (!want && focused) kbd.blur();
+      }
+
+      #keyboard(screen: HTMLDivElement) {
+        const kbd = document.createElement('textarea');
+        Object.assign(kbd, { autocapitalize: 'off', autocomplete: 'off', spellcheck: false });
+        kbd.setAttribute('autocorrect', 'off');
+        kbd.setAttribute('aria-label', 'keyboard input to the app');
+        kbd.setAttribute('inputmode', 'none');
+        kbd.className = 'kbd';
+        screen.append(kbd);
+        this.#kbd = kbd;
+        screen.addEventListener('pointerup', () => { if (this.#live && this.#keyboardWanted) kbd.focus({ preventScroll: true }); });
+        kbd.addEventListener('keydown', (e) => {
+          if (!this.#live || e.isComposing || e.keyCode === 229) return; // the input method has it
+          const shortcut = (e.ctrlKey || e.metaKey || e.altKey) && /^(Key[A-Z]|Digit\d)$/.test(e.code);
+          if (!KEYS.has(e.code) && !shortcut) return; // text: it arrives as input
+          e.preventDefault();
+          this.#typed('key', { key: e.code, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, meta: e.metaKey });
+        });
+        kbd.addEventListener('beforeinput', (e) => {
+          if (!this.#live || e.isComposing || e.inputType === 'insertCompositionText') return;
+          e.preventDefault();
+          if (e.inputType === 'deleteContentBackward') this.#typed('key', { key: 'Backspace' });
+          else if (e.inputType === 'deleteContentForward') this.#typed('key', { key: 'Delete' });
+          else if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') this.#typed('key', { key: 'Enter' });
+          else {
+            const text = e.data ?? e.dataTransfer?.getData('text/plain') ?? '';
+            if (text) this.#typed('text', { text });
+          }
+        });
+        kbd.addEventListener('compositionupdate', (e) => { if (this.#live) this.#typed('text', { text: e.data, composing: true }); });
+        kbd.addEventListener('compositionend', (e) => { if (this.#live) this.#typed('text', { text: e.data }); kbd.value = ''; });
+      }
+
       #wire(screen: HTMLDivElement) {
+        this.#keyboard(screen);
         screen.addEventListener('pointerdown', (e) => {
           if (!this.#live) return;
           if (e.pointerType === 'mouse' ? e.button !== 0 || this.#fingers.size > 0 : this.#fingers.has(e.pointerId)) return;
@@ -472,10 +641,14 @@ function defineScreen(): void {
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 :host([data-motu-pending]) .frame { opacity: .9; }
-.live { display: block; margin: 8px auto 0; font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
+.bar { display: flex; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
+.live, .rotate, .size { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
   border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
+.size { padding: 0 6px; }
+.size option { color: #111; }
 .live[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
-:host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }`;
+:host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
+.kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }`;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -493,7 +666,31 @@ function defineScreen(): void {
         live.setAttribute('part', 'live');
         live.addEventListener('click', () => this.#setLive(!this.#live));
         this.#liveButton = live;
-        device.append(screen, live);
+        const rotate = document.createElement('button');
+        rotate.type = 'button';
+        rotate.className = 'rotate';
+        rotate.setAttribute('part', 'rotate');
+        rotate.setAttribute('aria-label', 'Rotate the device');
+        rotate.textContent = '⟳';
+        rotate.addEventListener('click', () => void this.rotate());
+        this.#rotateButton = rotate;
+        const size = document.createElement('select');
+        size.className = 'size';
+        size.setAttribute('part', 'size');
+        size.setAttribute('aria-label', 'Display size');
+        for (const [label, w, h] of DISPLAY_PRESETS) size.append(new Option(`${label} · ${w}×${h}`, `${w}x${h}`));
+        size.append(Object.assign(new Option('', 'other'), { hidden: true, disabled: true }));
+        size.addEventListener('change', () => {
+          const [w, h] = size.value.split('x').map(Number);
+          const land = (this.#displayNow?.width ?? 0) > (this.#displayNow?.height ?? 1);
+          void this.display(land ? { width: h, height: w } : { width: w, height: h });
+        });
+        this.#sizeSelect = size;
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.append(live, rotate, size);
+        device.append(screen, bar);
+        clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
         root.append(style, device);
         this.#img = img;
         this.#screen = screen;
@@ -578,6 +775,7 @@ function mountNative(
   let wanted = seedOf(spec, props);
   let busy = false;
   let disposed = false;
+  let mounting = false;
   const work: Array<() => Promise<Terminal>> = [];
 
   // `data-motu-pending` is motu's own "not settled" marker: the harness waits for it before it reads a
@@ -612,9 +810,11 @@ function mountNative(
           // Live: the change goes in without a settled frame (that would end what is animating — a released
           // ripple); the screen's frames show it, and the island is read again once they go still.
           const live = !!screenEl?.live;
+          mounting = !sent;
           reply = sent
             ? await client.request({ type: 'keys', slot, values: changed(sent, values), ...(live ? { live: true } : {}) })
             : await client.request({ type: 'mount', slot, target: spec.target, seed: values, ...(place ? { screen: place } : {}) });
+          mounting = false;
           if (reply.type === 'settled') sent = values;
           if (live && sent) screenEl?.frames();
         } else break;
@@ -706,7 +906,10 @@ function mountNative(
       disposed = true;
       client.onEvents(slot, null);
       screenEl?.register(slot, null);
-      if (sent) void client.request({ type: 'unmount', slot });
+      // Also while the mount is in flight (a view that remounts its islands at once): the renderer takes
+      // one connection's requests in order, so this lands after the mount — else the slot would stay, and
+      // the island replacing this one would find its place already filled.
+      if (sent || mounting) void client.request({ type: 'unmount', slot });
       container.replaceChildren();
     },
   };

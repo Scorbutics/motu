@@ -1,0 +1,45 @@
+package dev.motu.android
+
+import java.net.InetSocketAddress
+import org.java_websocket.WebSocket
+import org.java_websocket.exceptions.WebsocketNotConnectedException
+import org.java_websocket.handshake.ClientHandshake
+import org.java_websocket.server.WebSocketServer
+
+/** NRP over a WebSocket server on 127.0.0.1:[port]. Loaded by name (see [Transports]). */
+class WebSocketTransport(private val port: Int) : Transport {
+    private var server: WebSocketServer? = null
+    private val clients = HashMap<WebSocket, Client>()
+
+    private fun clientOf(conn: WebSocket): Client = synchronized(clients) {
+        clients.getOrPut(conn) {
+            object : Client {
+                override val isOpen get() = conn.isOpen
+                override fun send(text: String) {
+                    // A client may go away with a request in flight; its answer is dropped.
+                    try { conn.send(text) } catch (e: WebsocketNotConnectedException) {}
+                }
+            }
+        }
+    }
+
+    override fun start(onMessage: (Client, String) -> Unit, onClose: (Client) -> Unit, onReady: (String) -> Unit) {
+        server = object : WebSocketServer(InetSocketAddress("127.0.0.1", port)) {
+            override fun onOpen(conn: WebSocket, handshake: ClientHandshake) {}
+            override fun onClose(conn: WebSocket, code: Int, reason: String?, remote: Boolean) {
+                onClose(clientOf(conn))
+                synchronized(clients) { clients.remove(conn) }
+            }
+            override fun onMessage(conn: WebSocket, message: String) = onMessage(clientOf(conn), message)
+            override fun onError(conn: WebSocket?, ex: Exception) { System.err.println("motu renderer: ${ex.message}") }
+            override fun onStart() = onReady("port=$port")
+        }.apply {
+            isReuseAddr = true
+            start()
+        }
+    }
+
+    override fun stop() {
+        server?.stop(1000)
+    }
+}

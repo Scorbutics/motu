@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// Stage the renderer for a BROWSER JVM (CheerpJ): a static directory a Range-capable server can serve
+// as CheerpJ's /app/. Run `./gradlew :app:motuClasspath` first; needs a JDK (javac, jar) on PATH.
+//
+//   build/web/index.html            the page (boots the JVM, implements the NRP natives)
+//   build/web/cp/NNN-<name>.jar     every classpath entry, class directories packed as jars
+//   build/web/android-all/<jar>     Robolectric's Android framework (resolved offline from here)
+//   build/web/res/                  the app's compiled resources, merged manifest, assets
+//   build/web/cp/000-motu-config.jar  test_config.properties pointing at /app/res/…, plus the compiled
+//                                     web/patches/ (FIRST on the path)
+//   build/web/classpath.json        the CheerpJ classpath, in order
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ANDROID = resolve(HERE, '..');
+const APP = resolve(ANDROID, '../../app');
+const OUT = join(ANDROID, 'build/web');
+const cpFile = join(ANDROID, 'build/classpath.txt');
+if (!existsSync(cpFile)) { console.error('no build/classpath.txt — run ./gradlew :app:motuClasspath'); process.exit(2); }
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(join(OUT, 'cp'), { recursive: true });
+mkdirSync(join(OUT, 'res'), { recursive: true });
+mkdirSync(join(OUT, 'android-all'), { recursive: true });
+
+const entries = readFileSync(cpFile, 'utf8').trim().split('\n');
+const classpath = [];
+let n = 1;
+for (const entry of entries) {
+  if (!existsSync(entry)) continue;
+  const name = `${String(n++).padStart(3, '0')}-${basename(entry).replace(/\.jar$/, '')}.jar`;
+  if (statSync(entry).isDirectory()) {
+    // A class directory: CheerpJ's classpath takes jars, so pack it (stored, no compression).
+    execFileSync('jar', ['--create', '--no-compress', '--file', join(OUT, 'cp', name), '-C', entry, '.']);
+  } else {
+    symlinkSync(entry, join(OUT, 'cp', name));
+  }
+  classpath.push(`/app/cp/${name}`);
+}
+
+// The app's resources, as AGP's unit-test config names them — but at /app/res/… for the browser.
+const cfgDir = entries.find((e) => e.includes('unit_test_config_directory'));
+const cfg = readFileSync(join(cfgDir, 'com/android/tools/test_config.properties'), 'utf8');
+const prop = (k) => cfg.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1];
+cpSync(join(APP, prop('android_resource_apk')), join(OUT, 'res/resources.ap_'));
+cpSync(join(APP, prop('android_merged_manifest')), join(OUT, 'res/AndroidManifest.xml'));
+const assets = join(APP, prop('android_merged_assets'));
+mkdirSync(join(OUT, 'res/assets'), { recursive: true });
+if (existsSync(assets)) cpSync(assets, join(OUT, 'res/assets'), { recursive: true });
+const cfgOut = join(OUT, 'config-src/com/android/tools');
+mkdirSync(cfgOut, { recursive: true });
+writeFileSync(join(cfgOut, 'test_config.properties'),
+  `android_custom_package=${prop('android_custom_package')}\n` +
+  'android_merged_assets=/app/res/assets\n' +
+  'android_merged_manifest=/app/res/AndroidManifest.xml\n' +
+  'android_resource_apk=/app/res/resources.ap_\n');
+// Browser-only patches (web/patches/): compiled against the real classpath, shadowing the originals
+// because 000-motu-config.jar is first. See RoboCallSite.java for why.
+const patches = execFileSync('find', [join(HERE, 'patches'), '-name', '*.java']).toString().trim().split('\n').filter(Boolean);
+if (patches.length) {
+  try {
+    execFileSync('javac', ['--release', '11', '-nowarn', '-d', join(OUT, 'config-src'),
+      '-cp', entries.filter((e) => existsSync(e)).join(':'), ...patches], { stdio: 'inherit' });
+  } catch {
+    console.error('web/patches/ did not compile (javac output above)');
+    process.exit(1);
+  }
+}
+execFileSync('jar', ['--create', '--no-compress', '--file', join(OUT, 'cp/000-motu-config.jar'), '-C', join(OUT, 'config-src'), '.']);
+rmSync(join(OUT, 'config-src'), { recursive: true });
+classpath.unshift('/app/cp/000-motu-config.jar');
+
+// Robolectric's framework jar, resolved offline (robolectric.dependency.dir).
+const m2 = join(homedir(), '.m2/repository/org/robolectric/android-all-instrumented');
+const ver = execFileSync('ls', [m2]).toString().trim().split('\n').pop();
+const allJar = `android-all-instrumented-${ver}.jar`;
+symlinkSync(join(m2, ver, allJar), join(OUT, 'android-all', allJar));
+
+// Spike B — the native runtime as WebAssembly (web/native/: build.py, ninja, link.sh -> build/native-out),
+// with what it reads: Roboto and a fonts.xml naming only it (the frame needs sans-serif, and every
+// font the full list names is a download and a Font$Builder round trip), and the ICU data from the
+// android-all jar, which the page writes into the module's memory file system.
+const nativeOut = join(ANDROID, 'build/native-out');
+let native = false;
+if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
+  const nat = join(OUT, 'native');
+  mkdirSync(join(nat, 'fonts'), { recursive: true });
+  cpSync(nativeOut, nat, { recursive: true });
+  cpSync(join(HERE, 'native/jni/motu_jni.mjs'), join(nat, 'motu_jni.mjs'));
+  const gradle = join(homedir(), '.gradle/caches/modules-2/files-2.1/org.robolectric/nativeruntime-dist-compat');
+  const dist = execFileSync('find', [gradle, '-name', 'nativeruntime-dist-compat-*.jar']).toString().trim().split('\n').pop();
+  execFileSync('unzip', ['-oqj', dist, 'fonts/Roboto-*.ttf', '-d', join(nat, 'fonts')]);
+  const weights = [[100, 'Thin'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [900, 'Black']];
+  const fonts = weights.flatMap(([w, n]) => [
+    `    <font weight="${w}" style="normal">Roboto-${n}.ttf</font>`,
+    `    <font weight="${w}" style="italic">Roboto-${n === 'Regular' ? '' : n}Italic.ttf</font>`]);
+  writeFileSync(join(nat, 'fonts/fonts.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<familyset version="23">\n  <family name="sans-serif">\n${fonts.join('\n')}\n  </family>\n</familyset>\n`);
+  execFileSync('unzip', ['-oqj', join(m2, ver, allJar), 'icu/icudt*.dat', '-d', nat]);
+  // The loader copies these into /files/ (java.io.File needs a real directory; /app/ is HTTP).
+  writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1'))].join('\n') + '\n');
+  native = true;
+}
+
+writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath, androidAll: `/app/android-all/${allJar}`, native }, null, 2));
+cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
+// Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.
+if (existsSync(join(ANDROID, 'build/bench'))) symlinkSync('../bench', join(OUT, 'bench'));
+console.log(`staged ${classpath.length} classpath jars + ${allJar} -> ${OUT}`);

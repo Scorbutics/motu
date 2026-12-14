@@ -11,9 +11,14 @@ import org.json.JSONObject
  *                       keys  {seq, slot, values}       → settled | error
  *                       input {seq, slot, action:"tap", node? | text?} → event* then settled | error
  *                       unmount {seq, slot}             → settled
+ *                       bench {seq, budgetMs?, only?}   → settled {bench: {case: {nsPerOp, ops}}}
  *                       shutdown                        → (process exits)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}
+ *
+ * mount / keys / input may carry `frame: "png" | "raw"`. `raw` exists only on the page transport: the
+ * pixels go to the page through `PageBridge.frame` just before a settled {…, frame:"raw", width,
+ * height} that carries no png.
  *
  * The one rule: every mount / keys / input / unmount is answered by exactly ONE settled or ONE error.
  * Error codes keep motu's exit semantics: 1 = contradicted, fix something; 2 = could not run, retry.

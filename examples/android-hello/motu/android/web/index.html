@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>motu · Android renderer in the browser (spike)</title>
+  <!-- CheerpJ: a JVM compiled to WebAssembly/JS. Non-commercial use shows its notice. -->
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; color: #1f2933; }
+    .slots { display: flex; gap: 16px; margin: 16px 0; }
+    .slot { border: 1px dashed #b8c2cc; border-radius: 8px; padding: 12px 16px; min-width: 200px; }
+    .slot h3 { margin: 0 0 8px; font: 600 11px/1 ui-monospace, monospace; color: #7b8794; text-transform: uppercase; }
+    .node { display: block; margin: 4px 0; }
+    button.node { font: inherit; padding: 6px 18px; border-radius: 999px; border: 0; background: #6750a4; color: #fff; cursor: pointer; }
+    pre { background: #f5f7fa; padding: 12px; border-radius: 6px; max-height: 320px; overflow: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Android renderer, running in this tab</h1>
+  <p>Robolectric + the app's own Compose code on a JVM compiled to WebAssembly (CheerpJ). No server
+    behind this page: only static files. Without <code>?native</code>: legacy graphics, semantics and no pixels. With it: Robolectric's
+    native graphics, AOSP's libandroid_runtime compiled to WebAssembly, and the frames it draws.</p>
+  <div class="slots">
+    <div class="slot" data-slot="controls"><h3>controls · CounterControls</h3><div class="body">…</div></div>
+    <div class="slot" data-slot="summary"><h3>summary · CountSummary</h3><div class="body">…</div></div>
+  </div>
+  <pre id="log"></pre>
+  <script type="module">
+    const T0 = performance.now();
+    const since = () => Math.round(performance.now() - T0);
+    const log = (...a) => {
+      document.getElementById('log').textContent += `[${(since() / 1000).toFixed(1)}s] ${a.join(' ')}\n`;
+      console.log('[spike]', ...a);
+    };
+
+    const { classpath, androidAll, native } = await (await fetch('/classpath.json')).json();
+    // ?native: spike B — Robolectric's NATIVE graphics, its native runtime compiled to WebAssembly.
+    const NATIVE = native && new URLSearchParams(location.search).has('native');
+    // ?profile: every reply carries `phases` (the renderer's µs per step) and `prof` (this page's
+    // counters per step: natives into wasm, upcalls into Java, and their time).
+    const PROFILE = new URLSearchParams(location.search).has('profile');
+    // Frames arrive as raw pixels (PageBridge.frame) and are drawn into a canvas; ?png asks the renderer
+    // for its encoded PNG instead, as a socket client gets it.
+    const FRAME = new URLSearchParams(location.search).has('png') ? 'png' : 'raw';
+    const natives = {};
+    let jni = null;
+    if (NATIVE) {
+      const { createMotuJni } = await import('/native/motu_jni.mjs');
+      jni = createMotuJni({ natives, log: (...a) => log('[jni]', ...a), trace: new URLSearchParams(location.search).has('trace'),
+        traceNatives: new URLSearchParams(location.search).has('natives'), profile: PROFILE });
+      window.motuJni = jni;
+      // The Java side's System.load (MotuNativeWasm.load): instantiate, put the ICU data where
+      // icu.data.path says, then JNI_OnLoad — which registers every native through `natives`.
+      natives.Java_dev_motu_android_web_MotuNativeWasm_load = async (lib, loader) => {
+        const t = performance.now();
+        // motu_native.sync.json: the natives proved never to call back into Java, entered without JSPI
+        // (?nosync: every native through JSPI, to compare).
+        const [{ default: factory }, icu, sync] = await Promise.all([
+          import('/native/motu_native.mjs'),
+          fetch('/native/icudt75l.dat').then((r) => r.arrayBuffer()),
+          new URLSearchParams(location.search).has('nosync') ? { sync: [] }
+            : fetch('/native/motu_native.sync.json').then((r) => (r.ok ? r.json() : { sync: [] })),
+        ]);
+        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `/native/${f}`,
+          print: (t) => log('[native]', t), printErr: (t) => log('[native!]', t) });
+        M.FS.mkdir('/icu');
+        M.FS.writeFile('/icu/icudt75l.dat', new Uint8Array(icu));
+        log(`native module ready in ${Math.round(performance.now() - t)} ms; JNI_OnLoad…`);
+        const r = await jni.load(lib, loader, M, sync.sync);
+        log(`JNI_OnLoad → ${r} in ${Math.round(performance.now() - t)} ms (${jni.stats.upcalls} upcalls)`);
+        return r;
+      };
+    }
+
+    // ---- NRP over two natives: Java polls for the next request, and sends replies back.
+    const inbox = [];
+    let wake = null;
+    const waiters = new Map();
+    const pixels = new Map(); // seq -> the raw frame PageBridge.frame handed over before its settled reply
+    // 0xAARRGGBB ints (unpremultiplied, as Bitmap.getPixels gives them) -> RGBA bytes for ImageData.
+    const toRgba = (argb) => {
+      const out = new Uint8ClampedArray(argb.length * 4);
+      const o32 = new Uint32Array(out.buffer);
+      for (let i = 0; i < argb.length; i++) {
+        const v = argb[i];
+        o32[i] = (v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16); // swap R and B (little-endian)
+      }
+      return out;
+    };
+    const sha256 = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+      .map((b) => b.toString(16).padStart(2, '0')).join('');
+    let seq = 0;
+    let markBooted;
+    const timings = { cheerpjInitMs: null, bootedMs: null, sandboxMs: null };
+    window.nrp = {
+      timings,
+      booted: new Promise((r) => (markBooted = r)),
+      request(msg) {
+        const s = ++seq;
+        if (PROFILE && jni && !waiters.size) jni.profiler.take(); // start this request's counters clean
+        return new Promise((resolve) => {
+          waiters.set(s, { resolve, events: [], t: performance.now() });
+          inbox.push(JSON.stringify({ ...msg, seq: s }));
+          wake?.();
+        });
+      },
+    };
+
+    await cheerpjInit({
+      version: 17,
+      status: 'none',
+      javaProperties: [
+        'motu.transport=page',
+        `motu.frames=${NATIVE}`,
+        `motu.frameFormat=${FRAME}`,
+        // Diagnostics for a stuck renderer (see the spike write-up): 'motu.watchdog=20', 'motu.stopStuck=true'.
+        // Without ?native, every Robolectric mode that would load its native runtime stays LEGACY.
+        `robolectric.graphicsMode=${NATIVE ? 'NATIVE' : 'LEGACY'}`,
+        `motu.wasm=${NATIVE}`,
+        ...(new URLSearchParams(location.search).has('watchdog') ? ['motu.watchdog=15'] : []),
+        ...(PROFILE ? ['motu.phases=true'] : []),
+        // ?nodirect: every framework call through Robolectric's invokedynamic, as before MotuDirect.
+        ...(new URLSearchParams(location.search).has('nodirect') ? ['motu.direct=false'] : []),
+        'robolectric.sqliteMode=LEGACY',
+        'robolectric.offline=true',
+        `robolectric.dependency.dir=${androidAll.slice(0, androidAll.lastIndexOf('/'))}`,
+        'java.io.tmpdir=/files',
+      ],
+      // CheerpJ looks a native up in this object at its first call: the JNI bridge adds to it later.
+      natives: Object.assign(natives, {
+        async Java_dev_motu_android_PageBridge_poll(lib) {
+          while (!inbox.length) await new Promise((r) => (wake = r));
+          return inbox.shift();
+        },
+        // The typed array is a view of Java's int[]: copy it now, before returning.
+        Java_dev_motu_android_PageBridge_frame(lib, s, slot, width, height, argb) {
+          pixels.set(s, { width, height, rgba: toRgba(argb) });
+        },
+        Java_dev_motu_android_PageBridge_mark(lib, phase) {
+          jni?.profiler.mark(phase);
+        },
+        async Java_dev_motu_android_PageBridge_send(lib, text) {
+          const m = JSON.parse(text);
+          if (m.type === 'booted') {
+            timings.bootedMs = since();
+            timings.sandboxMs = m.sandboxMs;
+            markBooted(m);
+            return;
+          }
+          const w = waiters.get(m.seq);
+          if (!w) return;
+          if (m.type === 'event') { w.events.push(m); return; }
+          waiters.delete(m.seq);
+          const px = pixels.get(m.seq);
+          pixels.delete(m.seq);
+          if (px) {
+            // Hash off Java's path: the reply settles once the digest is in, Java is already free.
+            const ms = Math.round(performance.now() - w.t);
+            sha256(px.rgba).then((pixelsSha256) => w.resolve({ ...m, rgba: px.rgba, pixelsSha256, events: w.events, ms,
+              ...(PROFILE && jni ? { prof: jni.profiler.take() } : {}) }));
+            return;
+          }
+          w.resolve({ ...m, events: w.events, ms: Math.round(performance.now() - w.t), ...(PROFILE && jni ? { prof: jni.profiler.take() } : {}) });
+        },
+      }),
+    });
+    timings.cheerpjInitMs = since();
+    log(`CheerpJ ready (Java 17). Starting the renderer: ${classpath.length} jars + ${androidAll.split('/').pop()}`);
+
+    cheerpjRunMain('dev.motu.android.web.BrowserMain', classpath.join(':'))
+      .then((code) => log(`JVM exited with ${code}`));
+
+    await window.nrp.booted;
+    log(`renderer booted (sandbox ${timings.sandboxMs} ms inside the JVM)`);
+
+    // ---- Paint a slot from its semantics: text as text, clickable nodes as buttons that tap.
+    const TARGETS = {
+      controls: 'dev.example.hello.CounterControlsKt.CounterControls',
+      summary: 'dev.example.hello.CountSummaryKt.CountSummary',
+    };
+    const state = { count: 0 };
+    const paint = (slot, r) => {
+      const body = document.querySelector(`[data-slot="${slot}"] .body`);
+      body.replaceChildren();
+      if (r.type !== 'settled') { body.textContent = `error: ${r.message}`; return; }
+      if (r.rgba) {
+        const canvas = document.createElement('canvas');
+        canvas.width = r.width;
+        canvas.height = r.height;
+        canvas.getContext('2d').putImageData(new ImageData(r.rgba, r.width, r.height), 0, 0);
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', r.semantics?.text ?? slot);
+        canvas.dataset.sha = r.pixelsSha256;
+        body.append(canvas);
+      }
+      if (r.png) {
+        const img = document.createElement('img');
+        img.src = `data:image/png;base64,${r.png}`;
+        img.alt = r.semantics?.text ?? slot;
+        img.dataset.sha = r.pngSha256;
+        body.append(img);
+      }
+      for (const n of r.semantics.nodes) {
+        const el = document.createElement(n.clickable ? 'button' : 'span');
+        el.className = 'node';
+        el.textContent = n.text;
+        if (n.clickable) el.onclick = () => tap(slot, n.id);
+        body.append(el);
+      }
+    };
+    const mount = async (slot) => {
+      const r = await window.nrp.request({ type: 'mount', slot, target: TARGETS[slot], seed: { count: state.count } });
+      paint(slot, r);
+      return r;
+    };
+    // The region's one rule, by hand: controls' onIncrement writes `count`, both islands re-render.
+    const tap = async (slot, node) => {
+      const r = await window.nrp.request({ type: 'input', slot, action: 'tap', node });
+      if (r.type === 'error') { log(`tap → error ${r.code}: ${r.message}`); return r; }
+      const inc = r.events.find((e) => e.name === 'onIncrement');
+      log(`tap → ${r.events.map((e) => `${e.name}(${e.detail})`).join(', ') || 'no event'} in ${r.ms} ms`);
+      if (inc) {
+        state.count = inc.detail[0];
+        const [a, b] = await Promise.all([mount('controls'), mount('summary')]);
+        log(`re-rendered both islands: ${a.ms} ms / ${b.ms} ms`);
+      }
+      return r;
+    };
+    window.nrp.mount = mount;
+    window.nrp.tap = tap;
+
+    const first = await mount('summary');
+    log(`first mount (CountSummary): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
+    const second = await mount('controls');
+    log(`second mount (CounterControls): ${second.ms} ms → ${JSON.stringify(second.semantics?.text ?? second.message)}`);
+    window.nrp.ready = true;
+    log('ready — tap Add');
+  </script>
+</body>
+</html>

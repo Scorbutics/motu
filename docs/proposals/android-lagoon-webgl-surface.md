@@ -1,6 +1,6 @@
 # Android lagoon — a live WebGL surface (scope)
 
-Status: step 0 done — GO, with the plan reordered (2026-12-14; see "Step 0 — result"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
+Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline (2026-12-14; see "Step 4 — first cut"). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
 
@@ -98,6 +98,55 @@ replaced by a direct draw into a reused bitmap — it delivers live animation at
 GPU work, and measures what the GPU would still buy. Then 1–3 (Skia on WebGL, hwui's GL pipeline, two
 pipelines) only if raster is then the bottleneck: they take the ~11–14 ms of wasm raster per frame
 to near zero, not the Java. 5 (input) is independent of both.
+
+## Step 4 — first cut: the frame loop on the CPU pipeline
+
+The spike page with `?native&live` ticks the renderer once per `requestAnimationFrame` (NRP `tick {dtMs}`,
+the real time elapsed), and puts every frame it draws on the phone's canvas. "Spin a square" shows the
+bench animation live; a tap on Add starts the loop and it stops by itself when nothing moves.
+
+How a frame is drawn ([LiveSurface.kt](../../examples/android-hello/motu/android/src/dev/motu/android/LiveSurface.kt)):
+one `HardwareRenderer` and one `ImageReader` for the window's lifetime (the capture builds a reader per
+frame), record the root, `syncAndDraw` at the sandbox's clock, take the plane's bytes as they are.
+
+Measured on CheerpJ, headless Chromium, the bench square turning, full screen 720×1280:
+
+| | ms per frame |
+|---|---|
+| clock + Compose frame + main looper | ~5 |
+| record the root (Java 3.3, wasm 3.7) | ~7 |
+| raster the whole window (wasm) | ~1.7 |
+| take the image and its bytes | ~4 |
+| **renderer total** | **~17 → 35–42 fps on the page** |
+
+What it took, each found by looking at a frame:
+
+- **hwui skips a frame with no damage**, and Robolectric's `ImageReader` then waits forever. A frame is
+  skipped before drawing (nothing dirty, nothing animating, nothing else happened since) or the root
+  is invalidated so it draws. Rastering the whole window is cheap (~1.7 ms); recording and moving
+  pixels are what cost.
+- **An evidence capture consumes the views' dirty state** through its own renderer, so after a tap the
+  live surface saw nothing dirty and re-showed the old frame. Any request but a tick now forces the
+  next live frame.
+- **Reading the image is the trap on CheerpJ.** The JNI bridge already copies the plane into a Java
+  `byte[]`; walking it again through an `IntBuffer` cost ~13 ms a frame. The bytes go to the page as
+  they are (BGRA — Skia's native order on the host build; the page swaps R and B).
+- **Compose's test clock does not move the main looper.** `tick` advances both, else nothing the
+  framework posts with a delay runs and `SystemClock` stands still.
+- **A bench animation is drawn over the screen, not instead of it**, so the slots stay composed and
+  the semantics ids a page holds stay valid (a tap after the bench failed with "Failed to inject
+  touch input" before).
+- The page updates the islands after a tap with `keys`, not a re-mount, so what they remember survives.
+
+Open — **the ripple**. With the clock and the looper moving and frames drawn every tick, the button
+keeps a constant mid-ripple tint forever (desktop and browser alike): the ripple is never released, or
+its exit never runs, under Robolectric. It is the evidence frames' open issue too, and now known not to
+be about frames or time. It also costs: its runtime shader keeps being rastered (CPU-interpreted SkSL
+in wasm), and a frame under it took ~64 ms instead of ~12.
+
+Next on this path: the ripple; raster only the damage is NOT worth it (raster is ~1.7 ms); the
+record (~7 ms) and the looper/Compose frame (~5 ms) are where the time is. The GPU steps (1–3) would
+take ~1.7 ms of raster away — not worth their weeks while the frame is this shape.
 
 ## How we know it worked
 

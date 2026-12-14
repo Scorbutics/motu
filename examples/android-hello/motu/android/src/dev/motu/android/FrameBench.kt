@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +31,8 @@ import androidx.compose.ui.unit.sp
  *              nothing recomposes or re-lays out (the cheapest a moving frame can be)
  *   recompose  the same square, plus a text showing the angle: every frame recomposes and re-lays out
  *   idle       nothing moves: the floor of advancing the clock one frame
+ *
+ * It is drawn over whatever the renderer shows (opaque), which stays composed underneath.
  */
 object FrameBench {
     const val TAG = "motu-frame-bench"
@@ -46,7 +49,7 @@ object FrameBench {
             initialValue = 0f, targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "turn",
         )
-        Box(Modifier.fillMaxSize().testTag(TAG)) {
+        Box(Modifier.fillMaxSize().background(Color(0xFFFAFAFA)).testTag(TAG)) { // opaque: it covers the screen
             Column {
                 if (kind == "recompose") {
                     val shown = turn.value.toInt() // read in composition: every frame recomposes

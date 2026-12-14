@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
@@ -91,6 +93,21 @@ class MotuRenderer {
     /** NRP `frames` with a bench animation: while it runs, the renderer shows [FrameBench] alone. */
     private var benchKind by mutableStateOf<String?>(null)
 
+    /** The window's view (the compose host), for the live surface. */
+    private var hostView: android.view.View? = null
+    private var live: LiveSurface? = null
+
+    /** Something other than a tick ran since the last live frame (a mount, a tap, a capture): draw the next one. */
+    private var liveStale = true
+
+    /**
+     * Until this sandbox time (ms), live frames are drawn whether anything looks dirty or not. hwui's
+     * host build does not report running render-thread animators (a ripple's fade) through
+     * `SYNC_REDRAW_REQUESTED`, and they only advance when a frame is drawn: so for a second after
+     * anything happens, every tick draws.
+     */
+    private var liveUntil = 0L
+
     /** Which connection mounted each slot, so a client that goes away takes its slots with it. */
     private val owners = HashMap<String, Client>()
 
@@ -161,11 +178,14 @@ class MotuRenderer {
 
         rule.mainClock.autoAdvance = false
         rule.setContent {
+            val view = LocalView.current
+            SideEffect { hostView = view }
             val root = screen
             val bench = benchKind
-            if (bench != null) {
-                FrameBench.Content(bench)
-            } else if (root != null) {
+            // A bench animation is drawn OVER the content, never instead of it: the slots stay composed,
+            // so the semantics ids a client already holds still name the same nodes afterwards.
+            Box {
+            if (root != null) {
                 // The window, filled: what a device shows, with the app's own root arranging the islands.
                 // The root brings the app's theme, so a placed island gets no MotuProviders of its own.
                 Box(Modifier.fillMaxSize().testTag(SCREEN_TAG)) {
@@ -193,6 +213,8 @@ class MotuRenderer {
                         }
                     }
                 }
+            }
+            if (bench != null) FrameBench.Content(bench)
             }
         }
         trace("setContent returned")
@@ -225,6 +247,7 @@ class MotuRenderer {
                 settle()
                 continue
             }
+            if (type != "tick") liveStale = true
             val answer = try {
                 handle(type, req)
             } catch (e: Contradicted) {
@@ -278,6 +301,15 @@ class MotuRenderer {
                 settled(seq, name, started, frame = m.optString("frame", defaultFrame))
             }
             "frames" -> frames(seq, m)
+            "live" -> {
+                // The live view's content: a bench animation that never stops, or (null) the screen again.
+                benchKind = m.optString("bench").ifEmpty { null }?.also {
+                    if (it !in setOf("draw", "recompose", "idle")) throw Contradicted("live bench '$it': one of draw, recompose, idle")
+                }
+                settle()
+                JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("bench", benchKind ?: JSONObject.NULL)
+            }
+            "tick" -> tick(seq, m)
             "bench" -> JSONObject().put("type", "settled").put("seq", seq)
                 .put("bench", Bench.run(m.optLong("budgetMs", 200), m.optString("only").ifEmpty { null }))
                 .put("direct", motuDirect?.getMethod("summary")?.invoke(null) ?: "n/a")
@@ -416,6 +448,54 @@ class MotuRenderer {
     }
 
     private fun tagOf(slot: String) = "motu-slot:$slot"
+
+    /**
+     * NRP `tick {dtMs}`: one LIVE frame. The clock moves by `dtMs` (the page's real elapsed time,
+     * capped at 100), then the window is drawn on the [LiveSurface]; the page gets its pixels and
+     * `animating` (did this frame ask for another), and stops ticking when nothing moves.
+     * Over a socket the frame comes back as a PNG, for checking; the live view is the page's.
+     */
+    private fun tick(seq: Int, m: JSONObject): JSONObject {
+        val started = System.nanoTime()
+        val view = (hostView ?: throw Contradicted("nothing is composed yet")).rootView
+        val dt = m.optLong("dtMs", 16).coerceIn(0, 100)
+        val t0 = System.nanoTime()
+        phase("frame") {
+            Snapshot.sendApplyNotifications()
+            if (dt > 0) {
+                rule.mainClock.advanceTimeBy(dt)
+                // Compose's test clock moves Compose's frames, not the main looper: without this, what the
+                // framework posts with a delay (RippleHostView releasing a ripple) never runs, and
+                // SystemClock stands still.
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(dt))
+            }
+            if (m.optBoolean("idle", false)) rule.waitForIdle()
+        }
+        val t1 = System.nanoTime()
+        val surface = LiveSurface.of(view, live).also { live = it }
+        if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
+        val settling = android.os.SystemClock.uptimeMillis() < liveUntil
+        val sync = surface.draw(force = liveStale || settling, ::phase)
+        liveStale = false
+        val t2 = System.nanoTime()
+        val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("live", true)
+            .put("animating", surface.animating || settling).put("sync", sync)
+            .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
+            .put("width", surface.width).put("height", surface.height)
+        if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows
+        if (pageTransport) {
+            val bytes = surface.bytes
+            if (bytes != null) PageBridge.frameBytes(seq, surface.width, surface.height, bytes)
+            else PageBridge.frameRgba(seq, surface.width, surface.height, surface.pixels)
+            return out.put("frame", "rgba").put("ms", (System.nanoTime() - started) / 1_000_000)
+        }
+        // A socket client: the same pixels as a PNG (unpremultiplying is moot on the opaque window).
+        val bitmap = Bitmap.createBitmap(surface.width, surface.height, Bitmap.Config.ARGB_8888)
+        bitmap.copyPixelsFromBuffer(java.nio.IntBuffer.wrap(surface.pixels).let { ib ->
+            java.nio.ByteBuffer.allocate(ib.capacity() * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).also { it.asIntBuffer().put(ib) }
+        })
+        return withFrame(out, seq, "live", bitmap, "png", started)
+    }
 
     /**
      * NRP `frames {count, dtMs, anim, capture, slot?, text?}`: advance the clock [count] frames of

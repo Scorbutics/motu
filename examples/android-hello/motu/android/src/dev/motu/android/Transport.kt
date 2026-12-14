@@ -69,6 +69,12 @@ object PageBridge {
      */
     @JvmStatic external fun frame(seq: Int, slot: String, width: Int, height: Int, pixels: IntArray)
 
+    /** One LIVE frame for the page: [rgba] in the surface's byte order (BGRA on the host build), premultiplied (see [LiveSurface]). Precedes the tick's settled. */
+    @JvmStatic external fun frameRgba(seq: Int, width: Int, height: Int, rgba: IntArray)
+
+    /** The same frame as bytes (4 per pixel, same order), when that is what the JVM already holds. */
+    @JvmStatic external fun frameBytes(seq: Int, width: Int, height: Int, bytes: ByteArray)
+
     /** -Dmotu.phases=true: the renderer enters the step [phase] ("" = between steps), for the page's counters. */
     @JvmStatic external fun mark(phase: String)
 }

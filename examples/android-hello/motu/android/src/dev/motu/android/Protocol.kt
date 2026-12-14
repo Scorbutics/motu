@@ -13,6 +13,8 @@ import org.json.JSONObject
  *                       unmount {seq, slot}             → settled
  *                       bench {seq, budgetMs?, only?}   → settled {bench: {case: {nsPerOp, ops}}}
  *                       frames {seq, count?, dtMs?, anim, capture?, slot?, text?} → settled {javaMs[], captureMs[], draws[], …}
+ *                       live {seq, bench?}               → settled (the live view shows a bench animation, or the screen)
+ *                       tick {seq, dtMs}                 → settled {live, animating, frameMs, drawMs, frame:"rgba" | png}
  *                       shutdown                        → (process exits)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}

@@ -37,6 +37,10 @@
     <div class="place" data-place="controls"></div>
     <div class="place" data-place="summary"></div>
   </div></div>
+  <div id="livebar" hidden>
+    <button id="spin" type="button">Spin a square (bench)</button>
+    <span id="fps" aria-live="off"></span>
+  </div>
   <div class="slots" id="slots" hidden>
     <div class="slot" data-slot="controls"><h3>controls · CounterControls</h3><div class="body">…</div></div>
     <div class="slot" data-slot="summary"><h3>summary · CountSummary</h3><div class="body">…</div></div>
@@ -158,6 +162,16 @@
         Java_dev_motu_android_PageBridge_frame(lib, s, slot, width, height, argb) {
           pixels.set(s, { width, height, rgba: toRgba(argb) });
         },
+        // A LIVE frame: the surface's own BGRA bytes (premultiplied; the window is opaque): swap R and B.
+        Java_dev_motu_android_PageBridge_frameRgba(lib, s, width, height, bgra) {
+          pixels.set(s, { width, height, rgba: toRgba(bgra) });
+        },
+        Java_dev_motu_android_PageBridge_frameBytes(lib, s, width, height, bytes) {
+          const words = bytes.byteOffset % 4 === 0
+            ? new Uint32Array(bytes.buffer, bytes.byteOffset, width * height)
+            : new Uint32Array(Uint8Array.from(bytes).buffer);
+          pixels.set(s, { width, height, rgba: toRgba(words) });
+        },
         Java_dev_motu_android_PageBridge_mark(lib, phase) {
           jni?.profiler.mark(phase);
         },
@@ -175,6 +189,12 @@
           waiters.delete(m.seq);
           const px = pixels.get(m.seq);
           pixels.delete(m.seq);
+          if (px && m.live) {
+            // A live frame is never evidence: no digest, straight to the screen.
+            w.resolve({ ...m, rgba: px.rgba, events: w.events, ms: Math.round(performance.now() - w.t),
+              ...(PROFILE && jni ? { prof: jni.profiler.take() } : {}) });
+            return;
+          }
           if (px) {
             // Hash off Java's path: the reply settles once the digest is in, Java is already free.
             const ms = Math.round(performance.now() - w.t);
@@ -232,7 +252,7 @@
         el.textContent = n.text;
         const [nl, nt, nw, nh] = n.bounds.map((v) => v / d);
         Object.assign(el.style, { left: `${nl}px`, top: `${nt}px`, width: `${nw}px`, height: `${nh}px` });
-        if (n.clickable) el.onclick = () => tap(slot, n.id);
+        if (n.clickable) el.onclick = () => window.nrp.tap(slot, n.id);
         return el;
       }));
     };
@@ -262,7 +282,7 @@
         const el = document.createElement(n.clickable ? 'button' : 'span');
         el.className = 'node';
         el.textContent = n.text;
-        if (n.clickable) el.onclick = () => tap(slot, n.id);
+        if (n.clickable) el.onclick = () => window.nrp.tap(slot, n.id);
         body.append(el);
       }
     };
@@ -281,8 +301,10 @@
       if (inc) {
         state.count = inc.detail[0];
         // In order: each reply carries the whole screen, so the last one painted is the latest frame.
-        const a = await mount('controls');
-        const b = await mount('summary');
+        // `keys`, not a re-mount: the islands recompose with what they remember (a ripple keeps playing).
+        const update = async (slot) => { const r = await window.nrp.request({ type: 'keys', slot, values: { count: state.count } }); paint(slot, r); return r; };
+        const a = await update('controls');
+        const b = await update('summary');
         log(`re-rendered both islands: ${a.ms} ms / ${b.ms} ms`);
       }
       return r;
@@ -294,6 +316,52 @@
     log(`first mount (CountSummary): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
     const second = await mount('controls');
     log(`second mount (CounterControls): ${second.ms} ms → ${JSON.stringify(second.semantics?.text ?? second.message)}`);
+    // ---- LIVE (?live): after a tap, or while the bench spins, the renderer is ticked once per animation
+    // frame with the real time elapsed, and every frame it draws is put on the screen. The loop stops
+    // when the renderer says nothing is animating (after a short grace: a press settles over frames).
+    const LIVE = SCREEN && new URLSearchParams(location.search).has('live');
+    let looping = false;
+    let spinning = false;
+    const fpsEl = document.getElementById('fps');
+    const loop = async () => {
+      if (!LIVE || looping) return;
+      looping = true;
+      const canvas = document.getElementById('frame');
+      const ctx = canvas.getContext('2d');
+      let last = performance.now();
+      let still = 0;
+      let frames = 0, javaMs = 0, windowStart = last;
+      while (spinning || still < 10) {
+        await new Promise(requestAnimationFrame);
+        const now = performance.now();
+        const r = await window.nrp.request({ type: 'tick', dtMs: Math.min(100, Math.round(now - last)) });
+        last = now;
+        if (r.type !== 'settled') { log(`tick → ${r.type}: ${r.message}`); break; }
+        if (r.rgba) ctx.putImageData(new ImageData(r.rgba, r.width, r.height), 0, 0);
+        still = r.animating ? 0 : still + 1;
+        frames++;
+        javaMs += r.frameMs + r.drawMs;
+        if (now - windowStart > 1000) {
+          fpsEl.textContent = `${(frames * 1000 / (now - windowStart)).toFixed(0)} fps · renderer ${(javaMs / frames).toFixed(1)} ms/frame`;
+          window.nrp.fps = { fps: frames * 1000 / (now - windowStart), rendererMs: javaMs / frames };
+          frames = 0; javaMs = 0; windowStart = now;
+        }
+      }
+      fpsEl.textContent += ' · idle';
+      looping = false;
+    };
+    if (LIVE) {
+      document.getElementById('livebar').hidden = false;
+      document.getElementById('spin').onclick = async (e) => {
+        spinning = !spinning;
+        e.target.textContent = spinning ? 'Stop the square' : 'Spin a square (bench)';
+        await window.nrp.request({ type: 'live', ...(spinning ? { bench: 'draw' } : {}) });
+        loop();
+      };
+      const tapped = tap;
+      window.nrp.tap = async (slot, node) => { const r = await tapped(slot, node); loop(); return r; };
+    }
+    window.nrp.loop = loop;
     window.nrp.ready = true;
     log('ready — tap Add');
   </script>

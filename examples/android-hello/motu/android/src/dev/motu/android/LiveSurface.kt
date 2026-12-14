@@ -1,0 +1,129 @@
+package dev.motu.android
+
+import android.graphics.HardwareRenderer
+import android.graphics.PixelFormat
+import android.graphics.RenderNode
+import android.media.ImageReader
+import android.os.SystemClock
+import android.view.View
+import java.nio.ByteOrder
+
+/**
+ * The LIVE surface: the window drawn every frame, for a page that shows animations as they play
+ * (docs/proposals/android-lagoon-webgl-surface.md, step 4 on the CPU pipeline).
+ *
+ * An evidence capture (compose's `captureToImage`, Robolectric's PixelCopy) builds an `ImageReader`
+ * per frame, copies the image into a `Bitmap`, and the renderer then reads the bitmap back
+ * unpremultiplied: right for one settled frame, ~10 ms of fixed Java per frame on CheerpJ. Here ONE
+ * reader and ONE renderer live as long as the window's size does, and a frame is: record what is
+ * dirty, sync and draw (render-thread animators advance on the frame time given), read the plane
+ * into a reused array. No bitmap, no unpremultiply.
+ *
+ * [pixels] are the surface's own bytes: Skia's native order, BGRA on the host build (each int,
+ * little-endian, is B, G, R, A in memory — the page swaps R and B), and PREMULTIPLIED: exact for the opaque window, slightly dark on translucent pixels — a live view,
+ * never evidence. Evidence frames keep going through the capture, which this does not touch.
+ */
+class LiveSurface private constructor(private val root: View, val width: Int, val height: Int) {
+    private val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+    private val renderer = HardwareRenderer().apply {
+        setSurface(reader.surface)
+        // Robolectric's screenshot reads these from the theme's Lighting attributes; its defaults.
+        val d = root.resources.displayMetrics.density
+        setLightSourceGeometry(width / 2f, 0f, 600f * d, 800f * d)
+        setLightSourceAlpha(0.039f, 0.19f)
+    }
+    private val ints = IntArray(width * height)
+
+    /**
+     * The last frame as BYTES, when the plane's buffer already is a Java array: the browser JVM's JNI
+     * bridge copies native memory into a `ByteBuffer.wrap(byte[])`, and walking that copy again through
+     * an `IntBuffer` cost ~13 ms a frame on CheerpJ. Null on a JVM whose buffers are direct.
+     */
+    var bytes: ByteArray? = null
+        private set
+
+    /** The last frame as ints (one per pixel, same byte order); filled from [bytes] when that is what we have. */
+    val pixels: IntArray
+        get() {
+            bytes?.let { java.nio.ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(ints, 0, width * height); bytes = null }
+            return ints
+        }
+
+    /** Whether the last frame asked for another: something recorded changed, or a render-thread animator runs. */
+    var animating = false
+        private set
+
+    /** Frames drawn and skipped (nothing dirty, nothing animating: [pixels] still hold the screen). */
+    var drawn = 0
+        private set
+    var skipped = 0
+        private set
+
+    /**
+     * Record, sync and draw one frame at the sandbox's clock, then read it into [pixels]. Returns the
+     * sync result, or -1 when the frame was skipped.
+     *
+     * hwui skips a frame with no damage, and Robolectric's `ImageReader` then waits forever for an
+     * image that never comes. And an evidence capture draws the same views through ANOTHER renderer,
+     * which consumes their dirty flags and display-list changes: this renderer then sees no damage
+     * although the screen changed. So a frame is either skipped HERE (nothing dirty, the last frame
+     * asked for no other, and the caller says nothing else drew since: [force]) or the root is
+     * invalidated and the window rastered whole — ~2 ms of wasm on CheerpJ, the cheap part of a frame.
+     */
+    fun draw(force: Boolean, phase: (String, () -> Unit) -> Unit = { _, b -> b() }): Int {
+        val dirty = root.isDirty
+        if (!force && !dirty && !animating && drawn > 0) { skipped++; return -1 }
+        root.invalidate()
+        var sync = 0
+        phase("record") { renderer.setContentRoot(updateDisplayList.invoke(root) as RenderNode) }
+        phase("raster") {
+            sync = renderer.createRenderRequest()
+                .setVsyncTime(SystemClock.uptimeMillis() * 1_000_000) // the sandbox's clock: animators follow it
+                .syncAndDraw()
+        }
+        animating = dirty || sync and HardwareRenderer.SYNC_REDRAW_REQUESTED != 0
+        drawn++
+        var image: android.media.Image? = null
+        phase("acquire") { image = reader.acquireNextImage() }
+        val img = image ?: return sync
+        phase("read") { read(img) }
+        return sync
+    }
+
+    private fun read(image: android.media.Image) {
+        try {
+            val plane = image.planes[0]
+            val buffer = plane.buffer
+            val stride = plane.rowStride / 4
+            if (buffer.hasArray() && buffer.arrayOffset() == 0 && stride == width && buffer.array().size == width * height * 4) {
+                bytes = buffer.array() // already a copy the image does not own
+                return
+            }
+            bytes = null
+            val view = buffer.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
+            if (stride == width) {
+                view.get(ints, 0, width * height)
+            } else {
+                for (y in 0 until height) { view.position(y * stride); view.get(ints, y * width, width) }
+            }
+        } finally {
+            image.close()
+        }
+    }
+
+    fun close() {
+        renderer.destroy()
+        reader.close()
+    }
+
+    companion object {
+        private val updateDisplayList = View::class.java.getDeclaredMethod("updateDisplayListIfDirty").apply { isAccessible = true }
+
+        /** The surface for [root]'s current size: [current] if it still fits, else a new one (and [current] closed). */
+        fun of(root: View, current: LiveSurface?): LiveSurface {
+            if (current != null && current.root === root && current.width == root.width && current.height == root.height) return current
+            current?.close()
+            return LiveSurface(root, root.width, root.height)
+        }
+    }
+}

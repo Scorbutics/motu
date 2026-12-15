@@ -346,7 +346,9 @@ class MotuRenderer {
                 if (finger.held && fingerOwner === req.conn) { finger.drop(); liveStale = true }
                 owners.filterValues { it === req.conn }.keys.toList().forEach { owners.remove(it); removeSlot(it) }
                 if (stream?.conn === req.conn) stream = null
-                if (!finger.held) settle()
+                // Settling for the pages that stay must never end the renderer: what cannot settle now (an
+                // animation that outlives the wait) is said, and the next request settles again.
+                if (!finger.held) try { settle() } catch (e: Contradicted) { println("motu renderer: after a page left: ${e.message}") }
                 continue
             }
             if (type == "ack") {
@@ -735,7 +737,11 @@ class MotuRenderer {
             var waited = 0L
             var frame = 0
             while (running() > 0) {
-                if (waited >= maxMs) throw Contradicted("${running()} View animation(s) still running after ${maxMs} ms of sandbox time: an endless animation (a spinner?) leaves no settled state to show")
+                if (waited >= maxMs) {
+                    val which = (animationCallbacks.get(animationHandler.invoke(null)) as java.util.List<*>).filterNotNull()
+                        .joinToString { a -> (a as? android.animation.ValueAnimator)?.let { v -> "${v.javaClass.simpleName}(${v.duration} ms, repeat ${v.repeatCount}, ${v.values?.joinToString { it.propertyName }})" } ?: a.javaClass.name }
+                    throw Contradicted("${running()} View animation(s) still running after ${maxMs} ms of sandbox time: an endless animation (a spinner?) leaves no settled state to show [$which]")
+                }
                 // Some animations START when drawn (a released ripple begins its exit in its next draw):
                 // a frame now and then, on the live surface, so they can.
                 if (frame++ % 8 == 0) drawLive(force = true)
@@ -780,6 +786,7 @@ class MotuRenderer {
     /** One frame on the live surface (its pixels stay there for the next tick). */
     private fun drawLive(force: Boolean) {
         val view = windowRoot() ?: return
+        if (view.width <= 0 || view.height <= 0) return // a window just opened, not laid out yet: nothing to draw
         softenRipples()
         LiveSurface.of(view, live, pageTransport).also { live = it }.draw(force)
         // Drawn outside a tick: the page has not seen it. For another page's request while one streams, the
@@ -1026,6 +1033,14 @@ class MotuRenderer {
         }
         val t1 = System.nanoTime()
         softenRipples()
+        if (view.width <= 0 || view.height <= 0) {
+            // A window just opened (an Activity started by a tap) and not laid out yet: nothing new to show.
+            // The page keeps what it shows; animating, so the stream asks again until the window has a size.
+            val kept = live ?: throw Contradicted("the window is not laid out yet")
+            val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("live", true)
+                .put("animating", true).put("sync", -1).put("width", kept.width).put("height", kept.height)
+            return Triple(out, kept, -1)
+        }
         val surface = LiveSurface.of(view, live, pageTransport).also { live = it }
         if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
         val settling = android.os.SystemClock.uptimeMillis() < liveUntil

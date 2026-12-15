@@ -741,6 +741,26 @@ over the link.
   - **A flow step waits for native islands before acting.** With four lanes sharing one renderer, a
     click landed on a frame that did not yet have the region's members.
 
+- **A renderer on the viewer's computer, and a phone that is the page.**
+  - **`motu renderer`** (`npx @motujs/cli renderer`) starts the renderer the project declares in
+    `lagoon.config.json` (`native.renderer`). `motu lagoon serve` starts it too (`--no-renderer` leaves
+    it out) and stops it with the lagoon. A published lagoon offers it on the bezel as "This computer".
+    It is looked for only once chosen, because a public page reaching localhost makes a browser ask
+    first. Until it answers, the page says how to start it and connects the moment it does.
+  - **Only lagoon pages may drive it.** A renderer on a person's machine is reachable by every site
+    their browser opens, so `motu.renderer.origins` (`MOTU_RENDERER_ORIGINS`) refuses any other
+    Origin at the handshake. `motu renderer` always sets it: localhost and the lagoon hosts it knows.
+  - **Immersive on a small screen.** The phone fills the viewport, the app is given exactly that
+    display, and the page under it stops scrolling. A thin bar keeps Back, Relaunch, live, what
+    happened, and ✕. Leaving gives the page its scrolling and the display back.
+  - **What happened is a panel, not the last line.** Toasts, shares and errors are kept beside the
+    device (a bottom sheet when immersive). A Toast is also drawn on the screen, where Android draws it.
+  - **Live is the default for a person, on every renderer.** It is what scrolls and flings. A check
+    (`navigator.webdriver`) keeps the settled screen; a page whose live phone someone else holds
+    says so and stays settled.
+  - **Neither a page leaving mid-tap nor a window not yet laid out stops the renderer.** Settling for
+    the pages that stay logs what could not settle. A live tap does not wait for an animation the
+    live frames show anyway. A window with no size yet is skipped until it has one.
 ## How we know it worked
 
 - CounterScreen drawn by Skia-GL on the page; differs from the CPU frame only by anti-aliasing.

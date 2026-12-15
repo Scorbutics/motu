@@ -418,6 +418,7 @@ default.
 | `env` | `{ NAME: value }` | `{}` | Merged into `process.env` for the lagoon build, over `NODE_ENV: 'development'` | `scaffold.mjs:264` |
 | `defaultTheme` | string | `"motu"` | The theme axis the lagoon opens on | `lagoon-bootstrap.ts:466` |
 | `title` | string | derived | The project's name in a lagoon host's listing. Prefer this over `motu lagoon publish --title`: a republish that forgets the flag renames the project back | `commands/lagoon.mjs:161-168`, `:219-221` |
+| `native` | `{ web, server }` | none | What renders a NATIVE island once the lagoon is published: `web`, a native renderer's staged web build (a directory, relative to this file) sent with the lagoon so the viewer's browser runs it; `server`, a renderer process (`wss://…`, or a path on the lagoon host such as `/__motu_renderer`). With both, the viewer picks on the phone's bezel. Prefer this over `motu lagoon publish --native-web/--native-server`: a republish that forgot `--native-server` used to drop the server silently, and the bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave one out | `commands/lagoon.mjs` (`publishChunked`) |
 
 **What does NOT go here.** Anything that is a function or a live object — `layout`, `seed`, `channels`,
 `providers`, `setup`, `transportFor` — belongs in `<lagoon>/src/lagoon.tsx`, the overrides module. A

@@ -3,5 +3,10 @@
   "transport": "mock",
   "defaultTheme": "motu",
   "mount": "react",
-  "stations": {}
+  "stations": {},
+  "native": {
+    "renderer": "../../android/run-renderer.sh",
+    "web": "../../android/build/web",
+    "server": "/__motu_renderer"
+  }
 }

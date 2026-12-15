@@ -315,10 +315,19 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   }
   // --native-web <dir>: the native renderer's staged web build goes with the lagoon, and its native
   // islands run the app in the viewer's browser instead of asking a renderer process (lib/native-web.mjs).
+  // Both can be DECLARED instead, in lagoon.config.json's `native` — `{ "web": "<dir, from the config
+  // file>", "server": "<url>" }` — so a publish keeps what the lagoon offers without anyone retyping
+  // it: a publish that forgot `--native-server` used to drop the renderer process silently, and the
+  // viewer's bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave
+  // the declared one out for this publish.
+  const declaredNative = readLagoonConfig()?.native ?? {};
   let refs = {};
   let nativeWeb = null;
-  if (typeof argv['native-web'] === 'string') {
-    const dir = resolve(process.cwd(), argv['native-web']);
+  const nativeWebDir = typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
+    : argv['native-web'] !== false && typeof declaredNative.web === 'string' ? resolve(paths.lagoonDir, declaredNative.web)
+    : null;
+  if (nativeWebDir) {
+    const dir = nativeWebDir;
     try {
       const trees = nativeWebTrees(dir);
       if (!json) console.log(color.dim(`native web build ${shownDir(dir)}: ${(trees.bytes / 1048576).toFixed(0)} MB in ${trees.blobs.size} part(s) and tree(s) — sending what the host lacks…`));
@@ -337,10 +346,13 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   }
   // --native-server <url>: a renderer PROCESS (wss://, or a path on the lagoon host the host forwards to
   // one) beside — or instead of — the in-browser build; the viewer picks on the phone's bezel.
-  const nativeServer = typeof argv['native-server'] === 'string' ? argv['native-server'] : null;
+  const nativeServer = typeof argv['native-server'] === 'string' ? argv['native-server']
+    : argv['native-server'] !== false && typeof declaredNative.server === 'string' ? declaredNative.server
+    : null;
   if (nativeServer) {
     if (!/^(wss?:\/\/|\/)/i.test(nativeServer)) {
-      console.error(color.red(`✗ --native-server: "${nativeServer}" is neither a ws:// / wss:// address nor a path on the host`));
+      const from = typeof argv['native-server'] === 'string' ? '--native-server' : 'lagoon.config.json native.server';
+      console.error(color.red(`✗ ${from}: "${nativeServer}" is neither a ws:// / wss:// address nor a path on the host`));
       process.exit(1);
     }
     bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_SERVER__=${JSON.stringify(nativeServer)}</script>\n${bundle.html}` };
@@ -366,7 +378,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   const immutable = `${res.base}${res.urls.immutable}`;
   const chunks = res.chunks;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), ...(nativeServer ? { nativeServer } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
@@ -374,6 +386,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
     color.dim(` · sent ${chunks.sent}, ${chunks.reused} already on the host (${(res.sentBytes / 1024).toFixed(0)} kB gzipped)${res.deduped ? ' · unchanged, deduped' : ''}`));
   if (nativeWeb)
     console.log(color.dim(`  native islands run in the viewer's browser: ${(nativeWeb.bytes / 1048576).toFixed(0)} MB build, sent ${nativeWeb.sent} part(s) (${(nativeWeb.sentBytes / 1048576).toFixed(0)} MB gzipped), ${nativeWeb.reused} already on the host`));
+  if (nativeServer) console.log(color.dim(`  native islands can also run on a renderer process: ${nativeServer}${nativeWeb ? ' — the viewer picks on the bezel' : ''}`));
   console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
   if (res.live)
@@ -808,6 +821,28 @@ export async function lagoonServeCommand(argv) {
     console.log(color.dim('  Ctrl-C to stop.'));
   });
 
+  // THIS COMPUTER'S RENDERER, when the project declares one (lagoon.config.json `native.renderer`) and
+  // nothing holds its port: the lagoon's native islands look for it there, so serving the lagoon starts
+  // it — and stopping the lagoon stops it. `--no-renderer` leaves it to `motu renderer`, or to nobody.
+  let renderer = null;
+  if (argv.renderer !== false) {
+    const { declaredRenderer, startRenderer, listening } = await import('./renderer.mjs');
+    if (declaredRenderer()) {
+      if (await listening()) console.log(color.dim('  native renderer: already running on this computer (port 8787)'));
+      else {
+        console.log(color.dim('  native renderer: starting this project\'s, on this computer (the first start builds it)'));
+        startRenderer()
+          .then((child) => {
+            if (!child) return;
+            renderer = child;
+            if (stopping) child.kill('SIGTERM');
+            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim('(port 8787; --no-renderer to leave it out)')}`);
+          })
+          .catch((err) => console.error(color.yellow(`⚠ native renderer did not start — native islands will wait for one: ${err.message}`)));
+      }
+    }
+  }
+
   if (watching) startWatching();
   // `--no-live`: a lagoon on a shared machine that should not become the address a team is looking at.
   if (watching && argv.live !== false && !argv['no-live']) registerLive();
@@ -1099,6 +1134,7 @@ export async function lagoonServeCommand(argv) {
     stopping = true;
     console.log('');
     await sayGoodbye();
+    renderer?.kill('SIGTERM');
     for (const res of viewers) res.end();
     server.close(() => process.exit(0));
     // If the server has open connections that will not close, do not hang for ever on the way out.

@@ -79,7 +79,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 }
                 // What the finger did is the app's: a click may start or finish an Activity. Only then is
                 // there something to settle — a scroll's fling keeps going in the ticks.
-                follow(settleFirst = false)
+                follow(settleFirst = false, live = true)
                 return reply(seq)
             }
             "key", "text" -> {
@@ -169,9 +169,14 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     /** Settle, then do what the app asked for, until it asks for nothing more. */
-    private fun follow(settleFirst: Boolean = true) {
+    private fun follow(settleFirst: Boolean = true, live: Boolean = false) {
         repeat(20) { i ->
-            if (settleFirst || i > 0) settle()
+            // LIVE, an animation still running when the next Activity opens is the live frames' to show, not
+            // a reason to refuse the finger: only a settled tap (a check's) must end on a state at rest.
+            if (settleFirst || i > 0) {
+                if (live) try { settle() } catch (e: Contradicted) { println("motu renderer: live tap, not at rest yet: ${e.message}") }
+                else settle()
+            }
             shadowOf(Looper.getMainLooper()).idle()
             noteToasts()
             val entry = stack.lastOrNull() ?: return

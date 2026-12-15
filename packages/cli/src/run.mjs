@@ -89,6 +89,10 @@ ${color.bold('Usage:')}
   motu lagoon serve [island]                        build that same page and serve it (preview it in a browser)
   motu lagoon serve --watch [--host]                ...and keep it current: rebuild on save, reload viewers (the loop)
   motu lagoon serve --watch --detach | --stop       ...left running after the shell exits, and stopped
+  motu lagoon serve ... --no-renderer             ...without starting the project's native renderer (lagoon.config.json native.renderer)
+  motu renderer [--origin <url>]                    this project's native renderer on this computer (lagoon.config.json
+                                                    native.renderer): a served lagoon uses it by itself, a published one
+                                                    offers it as "This computer" — also \`npx @motujs/cli renderer\`
   motu removal-check [--force]                      prove motu is removable from the host app (C2)
   motu codegen [manifest] [outDir]                  regenerate @motujs/contract from motu-manifest.json
   motu skills install [dir]                         install the motu agent skills into a repo (Copilot + Claude Code)
@@ -179,6 +183,9 @@ ${color.bold('lagoon publish flags:')}
                        path on the lagoon host such as /__motu_renderer); with --native-web the viewer
                        picks either on the phone's bezel (the server by default, the browser when it is
                        not reachable)
+                       Both can be declared once in lagoon.config.json, "native": { "web": <dir from
+                       that file>, "server": <url> }; a flag wins, --no-native-web/--no-native-server
+                       leave the declared one out
   --token <secret>     the host's upload token (or $MOTU_HOST_TOKEN)
   --json          machine-readable report
   ${color.dim('no target => every archipelago, with the switcher. Always mock-backed: an artifact has no backend.')}
@@ -385,6 +392,10 @@ async function main() {
   if (group === 'removal-check') return removalCheckCommand(parse([sub, ...rest].filter(Boolean)));
 
   if (group === 'check') return checkCommand(parse([sub, ...rest].filter(Boolean)));
+  if (group === 'renderer') {
+    const { rendererCommand } = await import('./commands/renderer.mjs');
+    return rendererCommand(parse([sub, ...rest].filter(Boolean)));
+  }
 
   if (group === 'codegen') {
     // Top-level verb: sub + rest are positional args ([manifest, outDir]).

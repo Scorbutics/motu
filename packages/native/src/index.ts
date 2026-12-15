@@ -152,11 +152,16 @@ const DEFAULT_PORT = 8787;
  */
 export function rendererUrl(): string {
   const r = renderers();
-  if (r.server && r.browser) return renderer() === 'browser' ? r.browser : r.server;
+  const chosen = renderer();
+  if (chosen === 'local' && r.local) return r.local;
+  if (r.server && r.browser) return chosen === 'browser' ? r.browser : r.server;
   return (r.server ?? r.browser)!;
 }
 
-export type RendererKind = 'server' | 'browser';
+export type RendererKind = 'server' | 'browser' | 'local';
+
+/** What starts a renderer on a person's own computer (`motu renderer`, in the project). */
+export const LOCAL_RENDERER_COMMAND = 'npx @motujs/cli renderer';
 
 /**
  * The renderers this page can use. A lagoon may carry BOTH: the in-browser renderer
@@ -164,7 +169,7 @@ export type RendererKind = 'server' | 'browser';
  * `ws:`/`wss:` address or a path on this page's own host). With neither, the server is port 8787 on the
  * host that served the page.
  */
-export function renderers(): { server?: string; browser?: string } {
+export function renderers(): { server?: string; browser?: string; local?: string } {
   const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; location?: Location };
   const env = (import.meta as { env?: Record<string, string | undefined> }).env;
   const url = g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL;
@@ -172,8 +177,13 @@ export function renderers(): { server?: string; browser?: string } {
   if (server?.startsWith('/') && g.location) server = `${g.location.protocol === 'https:' ? 'wss' : 'ws'}://${g.location.host}${server}`;
   if (url && /^wss?:/i.test(url)) server ??= url;
   const browser = url && !/^wss?:/i.test(url) ? url : undefined;
+  // A lagoon that names a renderer is a HOSTED one: a renderer on the viewer's own computer
+  // (`motu renderer`) is offered beside it — never looked for unless chosen, because reaching localhost
+  // from a public page makes a browser ask the person first. A lagoon naming none is served from the
+  // project, and its default (port 8787 on its own host) already IS this computer's renderer.
+  const local = server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
   if (!server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
-  return { server, browser };
+  return { server, browser, local };
 }
 
 const CHOICE = 'motu.native.renderer';
@@ -194,6 +204,7 @@ function store(kind: 'localStorage' | 'sessionStorage'): Storage | undefined {
 export function renderer(): RendererKind {
   const chosen = store('localStorage')?.getItem(CHOICE);
   if (chosen === 'server' || chosen === 'browser') return chosen;
+  if (chosen === 'local' && renderers().local) return chosen;
   return store('sessionStorage')?.getItem(FELL_BACK) ? 'browser' : 'server';
 }
 
@@ -202,6 +213,27 @@ export function chooseRenderer(kind: RendererKind): void {
   store('localStorage')?.setItem(CHOICE, kind);
   store('sessionStorage')?.removeItem(FELL_BACK);
   (globalThis as { location?: Location }).location?.reload();
+}
+
+/** A browser driven by a check (Playwright, WebDriver): it keeps the settled, deterministic screen. */
+function automated(): boolean {
+  return !!(globalThis as { navigator?: { webdriver?: boolean } }).navigator?.webdriver;
+}
+
+/** A screen small enough that the phone should BE the page (immersive) rather than sit in it. */
+const SMALL_SCREEN = '(max-width: 600px)';
+
+/** Looks for a renderer at [url] every 2 s and reloads the page once one answers (once per page). */
+let watchingLocal = false;
+function watchForLocal(url: string): void {
+  if (watchingLocal || typeof WebSocket === 'undefined') return;
+  watchingLocal = true;
+  const look = () => {
+    const ws = new WebSocket(url);
+    ws.onopen = () => { ws.close(); (globalThis as { location?: Location }).location?.reload(); };
+    ws.onerror = () => setTimeout(look, 2000);
+  };
+  setTimeout(look, 2000);
 }
 
 /** True when the server is in use only because nobody chose it: a failure may then fall back. */
@@ -550,10 +582,15 @@ class NrpClient {
             (globalThis as { location?: Location }).location?.reload();
           }
         }
+        const local = !this.#opened && this.url === renderers().local && renderer() === 'local';
         if (!this.boot.ready) {
-          this.boot.failed = message;
+          this.boot.failed = local
+            ? `No renderer is running on this computer. In the project, run: ${LOCAL_RENDERER_COMMAND} — this page connects as soon as it starts.`
+            : message;
           this.#emitBoot();
         }
+        // The person chose this computer's renderer: watch for it, and start over the moment it answers.
+        if (local) watchForLocal(this.url);
         reject(new Error(message));
       };
       ws.onclose = () => {
@@ -891,6 +928,13 @@ function defineScreen(): void {
       disconnectedCallback() {
         if (this.#bootTimer) clearInterval(this.#bootTimer);
         this.#bootTimer = undefined;
+        if (this.#immersive) {
+          // Gone (another state mounted): give the page its scrolling back; the next screen decides again.
+          document.documentElement.style.overflow = this.#overflowBefore;
+          (window.visualViewport ?? window).removeEventListener('resize', this.#onViewport);
+          this.#immersive = false;
+          this.removeAttribute('data-motu-immersive');
+        }
       }
 
       #endBoot() {
@@ -900,10 +944,12 @@ function defineScreen(): void {
         this.#bootOff = undefined;
         this.#boot?.remove();
         this.#boot = undefined;
-        // In this browser, live is the default: the phone is this page's own, and live is what draws the
-        // app's animations as they run. On a renderer process it stays a choice: one live phone per
-        // process, and turning it on takes it from whoever else is looking.
-        if (!this.#liveChosen && !clientFor(rendererUrl()).canStream) this.#setLive(true);
+        // LIVE IS THE DEFAULT for a person, on every renderer: it is what scrolls, flings and animates,
+        // and a streamed phone is now quick enough that the settled frames have nothing left to offer
+        // them. A check keeps the settled screen (deterministic: a flow's `click` is a settled tap). On a
+        // renderer process the live phone is one person's: when someone else holds it, this page says so
+        // and stays settled — it never takes it from them.
+        if (!this.#liveChosen && (!clientFor(rendererUrl()).canStream || !automated())) this.#setLive(true);
       }
       /** The person turned live on or off themselves: nothing turns it on for them after that. */
       #liveChosen = false;
@@ -919,9 +965,103 @@ function defineScreen(): void {
       #displayNow?: NativeDisplay;
       #said?: HTMLDivElement;
 
-      /** A line under the device, for what the person should know now (and not after a reload). */
-      #say(text: string) {
-        if (this.#said) this.#said.textContent = text;
+      // ---- WHAT HAPPENED. What the person should know — a Toast, a share the app handed to the system,
+      // an error, the live phone being busy — is kept, newest first, in a panel BESIDE the device (a bottom
+      // sheet in immersive mode), never as a line that replaces the last one under the screen. A Toast is
+      // also drawn on the screen for a moment, where Android draws it.
+      #events: Array<{ at: Date; text: string; kind: string }> = [];
+      #eventsList?: HTMLOListElement;
+      #eventsCount?: HTMLElement;
+
+      #say(text: string, kind: 'toast' | 'share' | 'error' | 'note' = 'note') {
+        if (!text) return;
+        this.#events.unshift({ at: new Date(), text, kind });
+        this.#events.length = Math.min(this.#events.length, 100);
+        if (this.#said) this.#said.textContent = text; // announced (visually hidden)
+        this.#renderEvents();
+      }
+
+      #renderEvents() {
+        const list = this.#eventsList;
+        if (!list) return;
+        list.replaceChildren(...this.#events.map((e) => {
+          const li = document.createElement('li');
+          li.dataset.kind = e.kind;
+          const time = document.createElement('time');
+          time.dateTime = e.at.toISOString();
+          time.textContent = e.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const what = document.createElement('span');
+          what.textContent = e.text;
+          li.append(time, what);
+          return li;
+        }));
+        const empty = list.parentElement?.querySelector('.events-empty') as HTMLElement | null;
+        if (empty) empty.hidden = this.#events.length > 0;
+        if (this.#eventsCount) this.#eventsCount.textContent = this.#events.length ? String(this.#events.length) : '';
+      }
+
+      #toast(text: string) {
+        const screen = this.#screen;
+        if (!screen) return;
+        screen.querySelector('.toast')?.remove();
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.setAttribute('aria-hidden', 'true'); // the panel announces it
+        t.textContent = text;
+        screen.append(t);
+        setTimeout(() => t.remove(), 2500);
+      }
+
+      // ---- IMMERSIVE. On a small screen the phone IS the page: it fills the viewport, the app is given
+      // exactly that display (no scaling, no letterbox), the page under it stops scrolling, and a thin bar
+      // on top keeps Back, Relaunch, live, what happened, and the way out. Entered by itself on a small
+      // screen (never under a check), and from the bezel's ⛶ on a larger one.
+      #immersive = false;
+      #displayBefore?: NativeDisplay;
+      #overflowBefore = '';
+      #fitTimer = 0;
+      #onViewport = () => {
+        clearTimeout(this.#fitTimer);
+        this.#fitTimer = window.setTimeout(() => this.#fit(), 250);
+      };
+
+      get immersive() {
+        return this.#immersive;
+      }
+
+      setImmersive(on: boolean) {
+        if (on === this.#immersive) return;
+        this.#immersive = on;
+        this.toggleAttribute('data-motu-immersive', on);
+        this.toggleAttribute('data-motu-sheet', false);
+        const html = document.documentElement;
+        const vv = window.visualViewport;
+        if (on) {
+          this.#displayBefore = this.#displayNow;
+          this.#overflowBefore = html.style.overflow;
+          html.style.overflow = 'hidden';
+          (vv ?? window).addEventListener('resize', this.#onViewport);
+          this.#fit();
+        } else {
+          html.style.overflow = this.#overflowBefore;
+          (vv ?? window).removeEventListener('resize', this.#onViewport);
+          // The display it had — or, entered before one was known (a small screen, at mount), the page's own.
+          const d = this.#displayBefore;
+          if (!d) void this.display(pageDisplay());
+          else if (d.width !== this.#displayNow?.width || d.height !== this.#displayNow?.height) void this.display({ width: d.width, height: d.height });
+        }
+      }
+
+      /** The display the viewport holds under the immersive bar, in dp (a CSS px is a dp here). */
+      #fit() {
+        if (!this.#immersive) return;
+        const bar = this.shadowRoot?.querySelector('.bar') as HTMLElement | null;
+        const vv = window.visualViewport;
+        const width = Math.floor(vv?.width ?? window.innerWidth);
+        const height = Math.floor((vv?.height ?? window.innerHeight) - (bar?.offsetHeight ?? 44));
+        const now = this.#displayNow;
+        if (width < 200 || height < 200 || (now && now.width === width && now.height === height)) return;
+        void this.display({ width, height });
       }
       #rotateButton?: HTMLButtonElement;
       #sizeSelect?: HTMLSelectElement;
@@ -1107,7 +1247,7 @@ function defineScreen(): void {
               this.#streaming = false;
               client.onStream(null);
               this.#setLive(false);
-              this.#say('Another page took the live phone after this one sat idle. Turn live on to take it back when it is free.');
+              this.#say('Another page took the live phone after this one sat idle. Turn live on to take it back when it is free.', 'error');
               return;
             }
             if (m.keyboard != null && m.keyboard !== this.#keyboardWanted) this.#showKeyboard(m.keyboard);
@@ -1128,9 +1268,10 @@ function defineScreen(): void {
             client.onStream(null);
             this.#streaming = false;
             this.#setLive(false);
-            this.#say(renderers().browser
-              ? 'Someone else is using the live phone on the server. Switch to "In this browser" to use your own.'
-              : 'Someone else is using the live phone on this renderer. Try again in a moment.');
+            const other = [renderers().local && '"This computer"', renderers().browser && '"In this browser"'].filter(Boolean);
+            this.#say(other.length
+              ? `Someone else is using the live phone on the server, so this one shows settled frames (taps work, scrolling does not). Switch to ${other.join(' or ')} to use your own.`
+              : 'Someone else is using the live phone on this renderer, so this one shows settled frames (taps work, scrolling does not). Turn live on again in a moment.', 'error');
             return;
           }
           // This renderer does not push: tick it from here.
@@ -1420,8 +1561,40 @@ function defineScreen(): void {
   border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
 .size, .where { padding: 0 6px; }
 .size option, .where option { color: #111; }
-.said { margin-top: 8px; color: #e6e8eb; font: 12px/1.45 system-ui, sans-serif; text-align: center; }
-.said:empty { display: none; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stage { display: flex; flex-wrap: wrap; align-items: flex-start; line-height: normal; }
+.events { box-sizing: border-box; width: 260px; max-height: 760px; margin: 16px 16px 16px 0; padding: 12px; border-radius: 14px;
+  background: #161b22; color: #e6e8eb; font: 12px/1.45 system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.events-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13px; }
+.events-clear { font: 11px system-ui, sans-serif; color: #9aa4b2; background: none; border: 0; cursor: pointer; padding: 0; }
+.events-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: grid; gap: 6px; }
+.events-list:empty { display: none; }
+.events-empty { margin: 0; color: #8b949e; }
+.events-list li { display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; background: #0d1117; border-left: 3px solid #4b5563; }
+.events-list li[data-kind="toast"] { border-left-color: #22c55e; }
+.events-list li[data-kind="share"] { border-left-color: #60a5fa; }
+.events-list li[data-kind="error"] { border-left-color: #f87171; }
+.events-list time { color: #8b949e; font-size: 11px; font-variant-numeric: tabular-nums; }
+.toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 3; max-width: 80%;
+  padding: 8px 14px; border-radius: 18px; background: rgba(50,50,50,.92); color: #fff; font: 14px/1.4 system-ui, sans-serif;
+  text-align: center; pointer-events: none; animation: toast-in .2s ease-out; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.immersive-in, .immersive-out, .sheet-toggle { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
+  border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
+.immersive-out, .sheet-toggle { display: none; }
+.sheet-toggle .count:not(:empty) { margin-left: 4px; padding: 0 5px; border-radius: 999px; background: #22c55e; color: #0d1117; font-weight: 600; }
+@media (min-width: 901px) { .immersive-in { display: none; } }
+:host([data-motu-immersive]) .device { position: fixed; inset: 0; z-index: 2147483646; margin: 0; padding: 0; border-radius: 0;
+  width: auto; display: flex; flex-direction: column; background: #000; box-shadow: none; }
+:host([data-motu-immersive]) .bar { order: -1; margin: 0; padding: 6px 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+  background: #1f2328; min-height: 32px; }
+:host([data-motu-immersive]) .screen { border-radius: 0; margin: 0 auto; }
+:host([data-motu-immersive]) :is(.rotate, .size, .immersive-in, .credit) { display: none; }
+:host([data-motu-immersive]) :is(.immersive-out, .sheet-toggle) { display: inline-block; flex: none; }
+:host([data-motu-immersive]) .immersive-out { margin-left: auto; }
+:host([data-motu-immersive]) .events { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647; width: auto; max-height: 55vh;
+  margin: 0; border-radius: 16px 16px 0 0; transform: translateY(100%); transition: transform .2s ease-out; }
+:host([data-motu-immersive][data-motu-sheet]) .events { transform: none; box-shadow: 0 -8px 24px rgba(0,0,0,.4); }
 .credit { margin-top: 6px; font: 11px/1.4 system-ui, sans-serif; text-align: center; color: #9aa4b2; }
 .credit:empty { display: none; }
 .credit a { color: inherit; }
@@ -1529,25 +1702,65 @@ function defineScreen(): void {
           bar.append(back, again);
         }
         bar.append(live, rotate, size);
-        // Where Android runs, when the lagoon offers both: a renderer process (fast, one person at a time)
-        // or this browser (anyone, a long first start). Kept per browser; taking it reloads the page.
+        // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
+        // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
+        // start). Kept per browser; taking it reloads the page.
         const offered = renderers();
-        if (offered.server && offered.browser) {
+        const choices = ([['server', 'Server'], ['local', 'This computer'], ['browser', 'In this browser']] as const)
+          .filter(([k]) => offered[k]);
+        if (choices.length > 1) {
           const where = document.createElement('select');
           where.className = 'where';
           where.setAttribute('part', 'renderer');
           where.setAttribute('aria-label', 'Where Android runs');
-          where.append(new Option('Server', 'server'), new Option('In this browser', 'browser'));
+          for (const [k, label] of choices) where.append(new Option(label, k));
           where.value = renderer();
-          where.title = 'Server: Android runs on a machine and the frames are streamed. In this browser: Android runs here (the first start downloads it).';
+          where.title = 'Server: Android runs on a machine and the frames are streamed. This computer: a renderer you start in the project ('
+            + LOCAL_RENDERER_COMMAND + '). In this browser: Android runs here (the first start downloads it).';
           where.addEventListener('change', () => chooseRenderer(where.value as RendererKind));
           bar.append(where);
         }
+        // Immersive: in (⛶, on a smaller screen) and out (✕), and what happened, as a bottom sheet.
+        const enter = document.createElement('button');
+        enter.type = 'button';
+        enter.className = 'immersive-in';
+        enter.textContent = '⛶';
+        enter.setAttribute('aria-label', 'Fill the screen with the phone');
+        enter.title = 'Fill the screen with the phone';
+        enter.addEventListener('click', () => this.setImmersive(true));
+        const sheet = document.createElement('button');
+        sheet.type = 'button';
+        sheet.className = 'sheet-toggle';
+        sheet.setAttribute('aria-label', 'What happened');
+        sheet.title = 'What happened: toasts, shares, errors';
+        const count = document.createElement('span');
+        count.className = 'count';
+        sheet.append('☰', count);
+        sheet.addEventListener('click', () => this.toggleAttribute('data-motu-sheet'));
+        this.#eventsCount = count;
+        const out = document.createElement('button');
+        out.type = 'button';
+        out.className = 'immersive-out';
+        out.textContent = '✕';
+        out.setAttribute('aria-label', 'Leave full screen');
+        out.title = 'Leave full screen';
+        out.addEventListener('click', () => this.setImmersive(false));
+        bar.append(enter, sheet, out);
         const said = document.createElement('div');
         said.className = 'said';
         said.setAttribute('role', 'status');
+        said.setAttribute('aria-live', 'polite');
         this.#said = said;
         device.append(screen, bar, said);
+        const events = document.createElement('aside');
+        events.className = 'events';
+        events.setAttribute('part', 'events');
+        events.setAttribute('aria-label', 'What happened');
+        events.innerHTML = '<div class="events-head"><span>What happened</span><button type="button" class="events-clear">Clear</button></div>'
+          + '<p class="events-empty">Nothing yet. Toasts, shares the app hands to the system, and errors appear here.</p><ol class="events-list"></ol>';
+        events.querySelector('.events-clear')!.addEventListener('click', () => { this.#events = []; this.#renderEvents(); });
+        this.#eventsList = events.querySelector('.events-list') as HTMLOListElement;
+        this.#renderEvents();
         clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
         const client = clientFor(rendererUrl());
         this.#bootOff = client.onBoot((b) => this.#showBoot(b));
@@ -1569,12 +1782,17 @@ function defineScreen(): void {
           } else credit.replaceChildren(b.credit.text);
         });
         this.#bootTimer = setInterval(() => this.#showBoot(client.boot), 500);
-        root.append(style, device);
+        const stage = document.createElement('div');
+        stage.className = 'stage';
+        stage.append(device, events);
+        root.append(style, stage);
         this.#img = img;
         this.#screen = screen;
         this.dataset.motuNativeScreen = this.getAttribute('target') ?? '';
         this.#wire(screen);
         this.#setLive(false);
+        if (!automated() && window.matchMedia?.(SMALL_SCREEN).matches && !document.querySelector('[data-motu-immersive]')) this.setImmersive(true);
+        this.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.#immersive) this.setImmersive(false); });
         if (this.#isApp()) {
           ensureStyle();
           // Read again once live frames go still (its nodes), and after a display change (its picture too).
@@ -1612,7 +1830,7 @@ function defineScreen(): void {
       #showApp(r: AppReply | NrpError) {
         if (r.type === 'error') {
           console.error(`motu: the app: ${r.message}`);
-          this.#say(`The app: ${r.message}`);
+          this.#say(`The app: ${r.message}`, 'error');
           return;
         }
         if (r.composed) {
@@ -1645,7 +1863,10 @@ function defineScreen(): void {
           layer.replaceChildren(...r.semantics.nodes.map((n) => this.#appNode(n, density)));
         }
         for (const e of r.happened ?? []) {
-          if (e.kind === 'toast' && 'text' in e) this.#say(e.text);
+          if (e.kind === 'toast' && 'text' in e) {
+            this.#toast(e.text);
+            this.#say(`Toast: ${e.text}`, 'toast');
+          }
           else if (e.kind === 'intent' && 'action' in e) {
             // What a person would see: the app's own title for a chooser (its share sheet), then what it
             // hands over. An Intent with no title is named by its action, which is all the app gave it.
@@ -1653,7 +1874,7 @@ function defineScreen(): void {
             const title = 'title' in e && typeof e.title === 'string' && e.title ? e.title : null;
             this.#say(title
               ? `${title}${what ? `: “${what}”` : ''} — the system's share sheet, outside the app`
-              : `Left the app: ${e.action ?? 'an Intent'}${what ? ` — ${what}` : ''}`);
+              : `Left the app: ${e.action ?? 'an Intent'}${what ? ` — ${what}` : ''}`, 'share');
           }
         }
       }

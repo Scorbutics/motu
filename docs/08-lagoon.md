@@ -87,7 +87,7 @@ a human to look at, and the chrome is most of what makes the lagoon worth lookin
 ## Declaring a lagoon
 
 A project **declares** its lagoon rather than coding it. What JSON can hold goes in
-`roots/lagoon/lagoon.config.json` (`about`, `transport`, `defaultTheme`, `mount`, `chrome`,
+`roots/lagoon/lagoon.config.json` (`about`, `transport`, `defaultTheme`, `mount`, `chrome`, `native`,
 `stations`, `viewports`, `alias`, `env`; see [04 — Configuration](04-configuration.md)). What JSON
 cannot hold — functions and objects — goes in `roots/lagoon/src/lagoon.tsx` (or `.ts`), resolved at
 `packages/cli/src/lib/lagoon-materialize.mjs:62-63` and imported by **both** entries

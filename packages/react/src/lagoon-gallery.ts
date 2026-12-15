@@ -13,7 +13,7 @@
 // hands it in).
 import { configure, HttpTransport, type Transport } from '@motujs/runtime';
 import { MockTransport, type Fixture } from '@motujs/runtime/mock';
-import { setDefaultIsolation, applyMotuChrome, markSandbox, liveCalls, subscribeCalls, regionRefGraph, regionRefProblems, disposeArchipelago, defineArchipelago, pinRegionKeys, dockGraph, dockStates } from '@motujs/core';
+import { bindEntries, isElementRoot, setDefaultIsolation, applyMotuChrome, markSandbox, liveCalls, subscribeCalls, regionRefGraph, regionRefProblems, disposeArchipelago, defineArchipelago, pinRegionKeys, dockGraph, dockStates } from '@motujs/core';
 import { installMotuChrome } from '@motujs/chrome/css';
 import { PAGE_SHELL_CSS } from '@motujs/chrome/html';
 import { detectPrimarySettled, primaryVars } from '@motujs/chrome/primary';
@@ -1141,14 +1141,75 @@ markSandbox();
     writeStateAddress();
   }
 
+  /**
+   * THE REGION THE APP IS SHOWING, on a screen whose layout is the running app (`nativeApp`). The app
+   * moves itself — its own Activities, its own navigation — and says, after each request, which declared
+   * composables it has on screen and with what arguments (`motu-app-composed`). A region is in view
+   * when its ROOT is composed; its keys are the arguments its islands were called with, through each
+   * island's `bind`. Nothing here decides where the app goes: it only names what the app already drew.
+   */
+  let follows: { region: string; keys: Record<string, unknown>; owners: Record<string, string> } | null = null;
+
+  /** The regions in view: those mounted here, and on an app screen the one the app is showing. */
+  function inView(): string[] {
+    const mounted = regionsInView();
+    return follows && current.startsWith(SCREEN) && !mounted.includes(follows.region) ? [...mounted, follows.region] : mounted;
+  }
+
+  function followApp(detail: { composed?: { target: string; tag: string | null; args: Record<string, unknown> }[] }): void {
+    if (!current.startsWith(SCREEN)) return;
+    const composed = detail.composed ?? [];
+    const roots = new Set(composed.filter((c) => c.tag === null).map((c) => c.target));
+    const region = Object.entries(opts.archipelagos).find(([, cfg]) => {
+      const root = (cfg as { root?: unknown }).root;
+      return isElementRoot(root) && !!root.attributes?.target && roots.has(root.attributes.target);
+    })?.[0];
+    let next: typeof follows = null;
+    if (region) {
+      const keys: Record<string, unknown> = {};
+      // Who OWNS each key is the region's declaration, not where the value was read: a key an island
+      // `writes` is that island's even though the app hands it back as an argument; the rest are host-fed.
+      const owners: Record<string, string> = {};
+      const islands = ((opts.archipelagos[region] as { islands?: readonly { slot?: string; element?: string; bind?: never; writes?: Record<string, string> }[] }).islands ?? []);
+      for (const isl of islands) for (const key of Object.values(isl.writes ?? {})) owners[key] = isl.slot ?? isl.element ?? 'an island';
+      for (const isl of islands) {
+        const hit = composed.find((c) => c.tag !== null && c.tag === isl.element);
+        if (!hit) continue;
+        for (const [prop, key] of bindEntries(isl)) if (prop in hit.args) {
+          keys[key] = hit.args[prop];
+          owners[key] ??= 'host';
+        }
+      }
+      for (const k of Object.keys(owners)) if (!(k in keys)) delete owners[k];
+      next = { region, keys, owners };
+    }
+    if (JSON.stringify(next) === JSON.stringify(follows)) return;
+    follows = next;
+    const url = new URL(location.href);
+    if (follows) url.searchParams.set('follow', follows.region);
+    else url.searchParams.delete('follow');
+    history.replaceState(null, '', url);
+    controlChanged();
+  }
+  if (typeof document !== 'undefined') {
+    // `follow` DESCRIBES what the running app shows; it does not address it. An app starts where it
+    // starts (its launcher), so a `follow` carried in from a copied link is dropped until the app says.
+    const opened = new URL(location.href);
+    if (opened.searchParams.has('follow')) {
+      opened.searchParams.delete('follow');
+      history.replaceState(null, '', opened);
+    }
+    document.addEventListener('motu-app-composed', (e) => followApp((e as CustomEvent).detail ?? {}));
+  }
+
   /** The active states, as the address — after every change, and after a navigation keeps some. */
   function writeStateAddress(): void {
     const url = new URL(location.href);
     url.searchParams.delete('state');
     for (const d of composedDocks) if (d.region === current) url.searchParams.append('state', formatStateParam(d));
-    const inView = regionsInView();
+    const shown = inView();
     for (const a of activeStates()) {
-      if (!inView.includes(a.ref.region)) continue;
+      if (!shown.includes(a.ref.region)) continue;
       // The region view's own flow is already `flow=`; writing it twice would let the two disagree.
       if (!current.startsWith(SCREEN) && a.ref.kind === 'flow' && a.ref.region === current) continue;
       url.searchParams.append('state', formatStateParam(a.ref));
@@ -1161,6 +1222,15 @@ markSandbox();
     if ('error' in ref) {
       reportState({ ok: false, target: 'this lagoon', kind: 'none', error: ref.error });
       return ref;
+    }
+    // A state of the region the APP is showing: the app's own state is the app's, and a flow cannot be
+    // seeded into it — so the region opens at its own station, where its keys are declared, and plays there.
+    if (follows?.region === ref.region && !regionsInView().includes(ref.region)) {
+      onStation(ref.region);
+      // A whole flow is the station's own: `?region=<id>&flow=<name>`, as the dock plays it there.
+      if (ref.kind === 'flow' && ref.step == null) return onFlow(ref.name);
+      const until = Date.now() + 8000;
+      while (!regionsInView().includes(ref.region) && Date.now() < until) await new Promise((r) => setTimeout(r, 50));
     }
     const outcome = await playState(ref, opts.evidence);
     reportState(outcome);
@@ -1208,6 +1278,9 @@ markSandbox();
         scenario: currentScenario,
         // What the page last pointed at — the dock opens on its states (`n` tells one pointing from the next).
         focus,
+        // On an app screen: the region the running app is showing, and its keys as the app holds them.
+        // `mounted` false: motu drew none of it — the app did, and nothing here seeded or fed it.
+        follows: current.startsWith(SCREEN) && follows ? { ...follows, mounted: regionsInView().includes(follows.region) } : null,
       }),
       show: (id: string) => onStation(id),
       /** Open the dock on a region's states (and one island's scenarios, unfolded). */
@@ -1218,9 +1291,9 @@ markSandbox();
        * The same list on a screen, a region and a region referenced from another one.
        */
       states: () => ({
-        regions: statesFor(regionsInView(), opts.evidence),
+        regions: statesFor(inView(), opts.evidence),
         active: activeStates()
-          .filter((a) => regionsInView().includes(a.ref.region))
+          .filter((a) => inView().includes(a.ref.region))
           .map((a) => ({ ...a.ref, claim: a.outcome.claim, forged: a.outcome.forged ?? [], applied: a.outcome.applied, of: a.outcome.of })),
       }),
       /** Put one region into one state — a `StateRef`, or its address form (`events.flow.full@2`). */
@@ -1536,6 +1609,8 @@ markSandbox();
       // And a screen's address, or reloading would reopen the screen the station was picked over.
       url.searchParams.delete('screen');
       url.searchParams.delete('path');
+      url.searchParams.delete('follow');
+      follows = null;
       url.searchParams.set('region', id);
       url.searchParams.delete('flow');
       url.searchParams.delete('step');

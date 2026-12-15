@@ -706,6 +706,19 @@ over the link.
   as a live tick draws it. Nothing about Activities or navigation is declared in motu. Held: the app on
   the server and in the browser, live taps, rotation. Not yet: a world for an app, since this one has
   no backend.
+- **The app screen follows the region the app shows.** Every `app` request carries `observe`: each
+  declared composable, meaning each island's function and each region's root. The reply's `composed`
+  lists those the top Activity holds, with their arguments.
+  - **Where the arguments come from.** Compose keeps them in the group's restart lambda, as captured
+    fields in declared order. The names come from the function's Kotlin metadata, as a binding reads
+    them.
+  - **What the gallery does with them.** It maps a composed root to its region and the island
+    arguments to keys through `bind`. That region is then in view, as a region on a web screen is.
+  - **What changes on screen.** The dock lists its states and says "the app shows settings (step 5)".
+    The address carries `follow=settings`.
+  - **Playing a state.** A state chosen there opens the region at its own station. The app's state is
+    the app's, so a flow's seed cannot go into it. `follow` describes the view and does not address it:
+    a copied link drops it, and the app starts at its launcher.
 
 ## How we know it worked
 

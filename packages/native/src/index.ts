@@ -97,6 +97,10 @@ export interface NativeBoot {
   /** What has come down the wire so far (an in-browser renderer's count), and the rate of late, bytes/s. */
   bytes?: number;
   rate?: number;
+  /** How busy the in-browser renderer's thread was over the last second (0–1): the CPU's share of the wait. */
+  cpu?: number;
+  /** The memory its page holds, bytes (the JS heap where the browser says, and the graphics runtime's). */
+  heap?: number;
   /** Whose runtime an in-browser renderer runs on, as it asks to be credited: the renderer says, the bezel shows it. */
   credit?: NativeCredit;
 }
@@ -215,6 +219,8 @@ interface NrpSocket {
   onprogress?: ((step: string) => void) | null;
   /** The bytes an in-browser renderer has downloaded so far. */
   onbytes?: ((bytes: number) => void) | null;
+  /** How busy its thread is (0–1) and the memory its page holds. */
+  onload?: ((load: { cpu: number; heap?: number }) => void) | null;
   /** The credit an in-browser renderer's runtime asks for. */
   oncredit?: ((credit: NativeCredit) => void) | null;
   send(text: string): void;
@@ -239,6 +245,7 @@ class FrameSocket implements NrpSocket {
   onprogress: ((step: string) => void) | null = null;
   onbytes: ((bytes: number) => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
+  onload: ((load: { cpu: number; heap?: number }) => void) | null = null;
   failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
@@ -255,7 +262,7 @@ class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown };
+      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -266,6 +273,8 @@ class FrameSocket implements NrpSocket {
       } else if (d?.motuNrpProgress) {
         if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step);
         if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
+        const { cpu, heap } = d.motuNrpProgress;
+        if (typeof cpu === 'number') this.onload?.({ cpu, ...(typeof heap === 'number' ? { heap } : {}) });
       } else if (d?.motuNrpReady) {
         this.readyState = OPEN;
         this.onopen?.();
@@ -500,6 +509,11 @@ class NrpClient {
       const ws = openSocket(this.url);
       ws.onprogress = (step) => this.#bootStep(step);
       ws.onbytes = (bytes) => this.#bootBytes(bytes);
+      ws.onload = ({ cpu, heap }) => {
+        this.boot.cpu = cpu;
+        if (heap != null) this.boot.heap = heap;
+        this.#emitBoot();
+      };
       ws.oncredit = (credit) => {
         this.boot.credit = credit;
         this.#emitBoot();
@@ -619,6 +633,7 @@ export interface NativeElementSpec<C extends NativeContract> {
  * (`RegionWiringOk`) sees the events it declares.
  */
 export function nativeElement<const C extends NativeContract>(spec: NativeElementSpec<C>) {
+  observed.set(spec.target, spec.tag);
   return {
     tag: spec.tag,
     platform: spec.platform,
@@ -639,6 +654,27 @@ export function nativeElement<const C extends NativeContract>(spec: NativeElemen
 
 // ------------------------------------------------------------------------------------------ the screen
 
+/**
+ * Every composable this lagoon declares — an island's function (with its tag) or a region's root (null) —
+ * so the APP screen can ask the renderer which of them the running app composed, and with what.
+ */
+const observed = new Map<string, string | null>();
+
+/** What the app composed of the declared composables, after a request (`AppMode.composed`). */
+export interface AppComposed {
+  /** The Activity in front. */
+  activity: string | null;
+  /** Each declared composable on screen: its function, its island tag (null for a root), its arguments. */
+  composed: { target: string; tag: string | null; args: Record<string, unknown> }[];
+}
+
+/**
+ * The event the app screen dispatches (bubbling, out of its shadow root) after every reply that says
+ * what the app composed. Nothing on the native side decides what a region IS: the gallery maps the
+ * targets to its own declarations.
+ */
+export const APP_COMPOSED_EVENT = 'motu-app-composed';
+
 const SCREEN_TAG = 'motu-native-screen';
 
 export interface NativeRootSpec {
@@ -655,6 +691,7 @@ export interface NativeRootSpec {
  * screen shows that one frame — the arrangement the app itself draws, not a copy of it.
  */
 export function nativeRoot(spec: NativeRootSpec): ElementRoot {
+  observed.set(spec.target, null);
   defineScreen();
   return elementRoot(SCREEN_TAG, { platform: spec.platform, target: spec.target });
 }
@@ -683,7 +720,13 @@ type AppHappened =
   | { kind: 'intent'; action?: string; type?: string; chooser?: boolean; title?: string | null; extras?: Record<string, unknown> }
   | { kind: 'finished'; activity: string; result?: string }
   | { kind: string };
-type AppReply = Settled & { activity?: string | null; title?: string | null; stack?: string[]; happened?: AppHappened[] };
+type AppReply = Settled & {
+  activity?: string | null;
+  title?: string | null;
+  stack?: string[];
+  happened?: AppHappened[];
+  composed?: { target: string; args?: Record<string, unknown> }[];
+};
 
 interface NativeScreenElement extends HTMLElement {
   paintFrame(png: string, width: number, height: number, density: number): void;
@@ -790,8 +833,52 @@ function defineScreen(): void {
         box.querySelector('.boot-total')!.textContent = `${secs(now - b.started)}`;
         // Network or CPU? What has come down, and how fast of late: a slow step at a low rate is the network.
         const mb = (n: number) => (n >= 1e7 ? `${Math.round(n / 1e6)}` : (n / 1e6).toFixed(1));
-        box.querySelector('.boot-net')!.textContent = b.bytes == null ? ''
-          : `${mb(b.bytes)} MB loaded${b.rate != null && !b.failed ? ` · ${mb(b.rate)} MB/s` : ''}`;
+        // What the boot is waiting on: the NETWORK (bytes coming in) or the CPU (the renderer's thread busy
+        // starting Java and Android), with a meter each, and the memory the page holds. Said in one line
+        // too, since that is the question a long boot raises.
+        const net = box.querySelector('.boot-net') as HTMLElement;
+        if (b.bytes == null && b.cpu == null) net.replaceChildren();
+        else {
+          const row = (name: string, fill: number | null, value: string) => {
+            const r = document.createElement('div');
+            r.className = 'boot-meter';
+            const n = document.createElement('span');
+            n.className = 'boot-meter-name';
+            n.textContent = name;
+            const bar = document.createElement('span');
+            bar.className = 'boot-meter-bar';
+            if (fill != null) {
+              const f = document.createElement('span');
+              f.style.width = `${Math.round(Math.max(0, Math.min(1, fill)) * 100)}%`;
+              bar.append(f);
+            } else bar.style.visibility = 'hidden';
+            const v = document.createElement('span');
+            v.className = 'boot-meter-value';
+            v.textContent = value;
+            r.append(n, bar, v);
+            return r;
+          };
+          const live = !b.failed;
+          const rate = live ? (b.rate ?? 0) : 0;
+          // Log scale: 10 kB/s is empty, 10 MB/s full — a phone's link and a desktop's both move it.
+          const netFill = rate > 0 ? Math.log10(rate / 1e4) / 3 : 0;
+          const rows = [
+            row('Network', netFill, `${b.rate != null && live ? `${mb(b.rate)} MB/s · ` : ''}${mb(b.bytes ?? 0)} MB loaded`),
+          ];
+          if (b.cpu != null) rows.push(row('CPU', live ? b.cpu : 0, `${Math.round((live ? b.cpu : 0) * 100)}% busy`));
+          if (b.heap != null) rows.push(row('Memory', null, `${Math.round(b.heap / 1e6)} MB`));
+          if (live && b.cpu != null) {
+            const downloading = rate > 20e3, working = b.cpu > 0.4;
+            const why = document.createElement('div');
+            why.className = 'boot-why';
+            why.textContent = downloading && working ? 'Downloading and working: both the network and the CPU are busy'
+              : downloading ? 'Waiting on the network: downloading'
+              : working ? 'Waiting on the CPU: the network is done, this device is working'
+              : 'Neither the network nor the CPU is busy';
+            rows.push(why);
+          }
+          net.replaceChildren(...rows);
+        }
         const note = box.querySelector('.boot-note')!;
         note.textContent = b.failed ?? (b.inBrowser ? 'A first visit downloads the runtime; later ones start from this browser\'s cache.' : '');
         // Said once per step, not once a second: the live region holds the step's name only.
@@ -960,6 +1047,8 @@ function defineScreen(): void {
           if (this.#isApp()) {
             if (m.type === 'input') m = { ...m, type: 'app' };
             else if (m.type === 'display') m = { ...m, app: true };
+            // Ask, with every request, which declared composables the app has on screen.
+            if (m.type === 'app' && observed.size) m = { ...m, observe: [...observed.keys()] };
           }
           const slot = this.#isApp() ? 'app' : this.#anySlot();
           if (!slot) {
@@ -1358,7 +1447,11 @@ function defineScreen(): void {
 .boot[data-state="failed"] .boot-fill { background: #f87171; }
 .boot-foot { display: flex; justify-content: space-between; gap: 12px; color: #8b949e; font-size: 12px; }
 .boot-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.boot-net { margin-top: -8px; color: #8b949e; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.45em; }
+.boot-net { margin-top: -8px; color: #8b949e; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.45em; display: grid; gap: 3px; }
+.boot-meter { display: grid; grid-template-columns: 5.5em 1fr auto; gap: 8px; align-items: center; }
+.boot-meter-bar { height: 4px; border-radius: 2px; background: #21262d; overflow: hidden; }
+.boot-meter-bar > span { display: block; height: 100%; background: #58a6ff; transition: width .4s; }
+.boot-why { color: #c9d1d9; margin-top: 2px; }
 .boot-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes boot-pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }`;
@@ -1521,6 +1614,13 @@ function defineScreen(): void {
           console.error(`motu: the app: ${r.message}`);
           this.#say(`The app: ${r.message}`);
           return;
+        }
+        if (r.composed) {
+          const detail: AppComposed = {
+            activity: r.activity ?? null,
+            composed: r.composed.map((c) => ({ target: c.target, tag: observed.get(c.target) ?? null, args: c.args ?? {} })),
+          };
+          this.dispatchEvent(new CustomEvent(APP_COMPOSED_EVENT, { detail, bubbles: true, composed: true }));
         }
         const density = r.density ?? this.#density;
         if (r.png) this.paintFrame(r.png, r.width ?? 0, r.height ?? 0, density);

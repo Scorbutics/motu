@@ -7,7 +7,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.tooling.CompositionData
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.tooling.data.Group
+import androidx.compose.ui.tooling.data.UiToolingDataApi
+import androidx.compose.ui.tooling.data.asTree
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -42,6 +46,19 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     private val stack = ArrayList<Entry>()
+
+    /**
+     * The composables a page asks to be told about (`observe`: `pkg.FileKt.Function` targets — a region's
+     * root, its islands): each reply says which the top Activity composed, with the arguments the APP
+     * passed them (`composed`). Read from Compose's own record of the composition — what Layout
+     * Inspector reads — so which Activity shows which region is the app's, never declared.
+     */
+    private var observing: List<String> = emptyList()
+
+    init {
+        // Compositions keep their slot tables for inspection only when this is on, from their creation.
+        androidx.compose.ui.platform.isDebugInspectorInfoEnabled = true
+    }
     private val events = JSONArray()
     private var toasts = 0
     private val context get() = ApplicationProvider.getApplicationContext<android.app.Application>()
@@ -50,6 +67,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     val window: View? get() = stack.lastOrNull()?.activity?.window?.decorView
 
     fun handle(seq: Int, m: JSONObject): JSONObject {
+        m.optJSONArray("observe")?.let { a -> observing = (0 until a.length()).map { a.getString(it) } }
         when (val action = m.optString("action")) {
             "launch" -> launch(m)
             "tap" -> tap(m)
@@ -232,7 +250,68 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         out.put("activity", entry.activity.localClassName).put("title", entry.activity.title?.toString() ?: JSONObject.NULL)
             .put("density", entry.activity.resources.displayMetrics.density.toDouble())
         semanticsRoot(entry.activity)?.let { out.put("semantics", Semantics.describe(it)) }
+        if (observing.isNotEmpty()) out.put("composed", composed(entry.activity))
         return out
+    }
+
+    /** Each observed composable the activity's composition holds, with its JSON-able arguments. */
+    @OptIn(UiToolingDataApi::class)
+    private fun composed(activity: Activity): JSONArray {
+        val out = JSONArray()
+        fun find(v: View): View? {
+            if (v is ViewRootForTest) return v
+            if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))?.let { return it }
+            return null
+        }
+        val view = find(activity.window.decorView) ?: return out
+        @Suppress("UNCHECKED_CAST")
+        val tables = view.getTag(androidx.compose.ui.R.id.inspection_slot_table_set) as? Set<CompositionData> ?: return out
+        // A group records the function's NAME and the file it is CALLED from (SettingsScreen@SettingsActivity.kt),
+        // not the file it is defined in: so a target is matched by its function's name, and two observed
+        // targets sharing a name are left out rather than guessed between.
+        val byName = observing.groupBy { it.substringAfterLast('.') }.filterValues { it.size == 1 }.mapValues { it.value.single() }
+        fun walk(g: Group) {
+            g.name?.let { byName[it] }?.let { target ->
+                out.put(JSONObject().put("target", target).put("args", argsOf(target, g)))
+            }
+            g.children.forEach(::walk)
+        }
+        for (t in tables.toList()) walk(t.asTree())
+        return out
+    }
+
+    /**
+     * The arguments a composable was last called with, by parameter name. Compose keeps them in the
+     * group's restart lambda — `{ StepPicker(step, onStep, onSave, ...) }` — whose captured fields are
+     * the parameters in declared order, followed by the compiler's own `$changed`/`$default` ints. The
+     * names are the function's own, from its Kotlin metadata (as a binding reads them). Only values a
+     * key can hold are reported; a lambda or a state holder is left out.
+     */
+    @OptIn(UiToolingDataApi::class)
+    private fun argsOf(target: String, g: Group): JSONObject {
+        val args = JSONObject()
+        val names = try { IslandBinding.resolve(target).params.map { it.name } } catch (e: Throwable) { return args }
+        val scope = g.data.firstOrNull() ?: return args
+        val block = try {
+            scope.javaClass.declaredFields.firstOrNull { it.name == "block" }?.apply { isAccessible = true }?.get(scope)
+        } catch (e: Throwable) { null } ?: return args
+        val captured = block.javaClass.declaredFields
+            .filter { it.name.startsWith("arg$") }
+            .sortedBy { it.name.removePrefix("arg$").toIntOrNull() ?: Int.MAX_VALUE }
+        if (captured.size < names.size) return args
+        names.forEachIndexed { i, name ->
+            val v = try { captured[i].apply { isAccessible = true }.get(block) } catch (e: Throwable) { return@forEachIndexed }
+            jsonable(v)?.let { args.put(name, it) }
+        }
+        return args
+    }
+
+    private fun jsonable(v: Any?): Any? = when (v) {
+        null -> JSONObject.NULL
+        is String, is Boolean, is Int, is Long, is Double, is Float -> v
+        is Enum<*> -> v.name
+        is List<*> -> v.map { jsonable(it) ?: return null }.let { JSONArray(it) }
+        else -> null // a lambda, a state holder, an object: not a key's value
     }
 
     private fun semanticsRoot(activity: Activity): SemanticsNode? {

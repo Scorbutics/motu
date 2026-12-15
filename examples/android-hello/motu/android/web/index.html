@@ -83,6 +83,20 @@
     // The JVM, behind one module (jvm/README.md): the page uses its exports, never the JVM's own globals.
     import * as jvm from './jvm/cheerpj.mjs';
     const T0 = performance.now();
+    // Every WebAssembly memory this page makes, for the memory shown while booting: made by the
+    // constructor, or by a module that defines its own (read from the instance's exports).
+    const wasmMemories = [];
+    {
+      const W = WebAssembly, seen = new WeakSet();
+      const note = (m) => { if (m instanceof W.Memory && !seen.has(m)) { seen.add(m); wasmMemories.push(new WeakRef(m)); } };
+      const fromInstance = (r) => { const inst = r?.instance ?? r; for (const v of Object.values(inst?.exports ?? {})) note(v); return r; };
+      const Memory = W.Memory;
+      W.Memory = new Proxy(Memory, { construct(t, a) { const m = Reflect.construct(t, a); note(m); return m; } });
+      for (const k of ['instantiate', 'instantiateStreaming']) {
+        const f = W[k];
+        if (f) W[k] = function (...a) { return f.apply(this, a).then(fromInstance); };
+      }
+    }
     const since = () => Math.round(performance.now() - T0);
     const log = (...a) => {
       lastNative = null;
@@ -154,9 +168,27 @@
         return send.apply(this, a);
       };
       if (BRIDGE) {
+        // And the CPU: a 10 ms timer, chained, on this page's main thread — where the JVM, CheerpJ's compiler
+        // and the graphics runtime all run — late by however long the thread was busy with something else.
+        // Busy = lateness over the time measured. (setInterval keeps its own cadence and hides lateness;
+        // a long beat misses work done in short slices.) The memory: every WebAssembly memory the page
+        // made (the JVM's runtime, the graphics runtime), and the JS heap where the browser says.
+        let busy = 0, from = performance.now(), beatOn = true;
+        const beat = (expect) => setTimeout(() => {
+          const now = performance.now();
+          busy += Math.max(0, now - expect);
+          if (beatOn) beat(now + 10);
+        }, 10);
+        beat(performance.now() + 10);
         const tick = setInterval(() => {
-          window.parent.postMessage({ motuNrpProgress: { bytes: netBytes, at: since() } }, '*');
-          if (netDone) clearInterval(tick);
+          const now = performance.now();
+          const cpu = Math.min(1, busy / Math.max(1, now - from));
+          busy = 0; from = now;
+          let wasm = 0;
+          for (const m of wasmMemories) wasm += m.deref()?.buffer.byteLength ?? 0;
+          const heap = wasm + (performance.memory?.usedJSHeapSize ?? 0);
+          window.parent.postMessage({ motuNrpProgress: { bytes: netBytes, cpu, ...(heap ? { heap } : {}), at: since() } }, '*');
+          if (netDone) { clearInterval(tick); beatOn = false; }
         }, 1000);
       }
     }

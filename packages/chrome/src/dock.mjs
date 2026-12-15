@@ -2836,17 +2836,42 @@ function motuMountDock(opts) {
     return v;
   };
 
+  /**
+   * THE REGION THE RUNNING APP DREW, on an app screen: in view because the app composed its root, not
+   * because motu mounted it. Its keys are the app's own arguments — nothing was seeded or fed — so the
+   * harbour/seed vocabulary does not apply to it, and its flows open the region at its own station.
+   */
+  var appHeld = function (regId) {
+    var c = control();
+    var n = c && c.current ? c.current() : null;
+    var f = n && n.follows;
+    return f && !f.mounted && (regId == null || f.region === regId) ? f : null;
+  };
+  var heldKeys = function (f) {
+    return Object.keys(f.keys || {}).map(function (k) { return k + ' ' + JSON.stringify(f.keys[k]); }).join(', ');
+  };
+
   var drawNow = function (aim, labelOf) {
     if (!voyage || voyage.title.parentNode !== nowBox) voyage = buildVoyage();
     var v = voyage;
     var region = labelOf(aim.regId);
     var flows = aim.reg.flows || [];
-    var anchored = !!aim.activeScenario;
-    var seed = !anchored && !aim.activeFlow;
+    var held = appHeld(aim.regId);
+    var anchored = !held && !!aim.activeScenario;
+    var seed = !held && !anchored && !aim.activeFlow;
     // A flow the region view runs itself has no step control (it remounts whole): one leg, arrived.
     var legs = aim.steps ? aim.steps.of : 1;
     var at = seed ? 0 : aim.steps ? aim.steps.at : 1;
-    if (anchored) {
+    if (held) {
+      var keysNow = heldKeys(held);
+      v.kicker.textContent = region + ' · in the app';
+      v.title.textContent = 'As the app holds it';
+      v.route.textContent = 'The running app drew this region itself' + (keysNow ? ', with ' + keysNow : '') + '. '
+        + (flows.length ? 'A flow opens the region at its own station.' : 'This region declares no flows.');
+      v.from.textContent = '';
+      v.to.textContent = '';
+      v.status.textContent = pending ? pending.label : 'In the app';
+    } else if (anchored) {
       var slot = slotOf(aim.reg, aim.activeScenario.island);
       v.kicker.textContent = region + ' · what-if · ' + slot;
       v.title.textContent = aim.activeScenario.name;
@@ -2877,7 +2902,7 @@ function motuMountDock(opts) {
       v.status.textContent = pending ? pending.label : at >= legs ? 'Arrived' : 'At step ' + at + ' of ' + legs;
     }
     if (!anchored) v.about.hidden = true;
-    nowBox.dataset.mode = anchored ? 'anchored' : seed ? 'harbour' : 'sailing';
+    nowBox.dataset.mode = held ? 'app' : anchored ? 'anchored' : seed ? 'harbour' : 'sailing';
     nowBox.dataset.pending = pending ? 'true' : 'false';
     // The passage: buoys for the steps (none at anchor — there was no passage), the boat at its buoy.
     var buoys = [];
@@ -3316,8 +3341,12 @@ function motuMountDock(opts) {
       drawAtoll(aim);
       drawNow(aim, labelOf);
       flowsSect.cap.textContent = 'Flows';
-      flowsSect.hint.textContent = 'the region gets there itself';
-      var flowRows = [track('As seeded', !aim.activeFlow && !aim.activeScenario, null, playIn(aim, null), 'Making for harbour\u2026')];
+      var heldHere = appHeld(aim.regId);
+      flowsSect.hint.textContent = heldHere ? 'each opens the region at its own station' : 'the region gets there itself';
+      // On the app, the row in force is the app's own state — there is no seed to go back to here.
+      var flowRows = [heldHere
+        ? track('As the app holds it', true, heldKeys(heldHere) || null, function () {})
+        : track('As seeded', !aim.activeFlow && !aim.activeScenario, null, playIn(aim, null), 'Making for harbour\u2026')];
       (aim.reg.flows || []).forEach(function (name) {
         var on = aim.activeFlow === name;
         flowRows.push(track(name, on, on && aim.steps ? 'step ' + aim.steps.at + '/' + aim.steps.of : null, playIn(aim, name)));
@@ -3328,13 +3357,14 @@ function motuMountDock(opts) {
       (info.regions || []).forEach(function (r) {
         nStates += (r.flows || []).length + (r.islands || []).reduce(function (s, i) { return s + i.scenarios.length; }, 0);
       });
-      showingName = aim.activeScenario ? aim.activeScenario.name : aim.activeFlow || 'As seeded';
+      showingName = heldHere ? 'As the app holds it' : aim.activeScenario ? aim.activeScenario.name : aim.activeFlow || 'As seeded';
       // The screen, then the region — once, when a screen is named after the region it is built on.
       where = onScreen && onScreen.label !== labelOf(aim.regId) ? onScreen.label + ' \u203a ' + labelOf(aim.regId) : labelOf(aim.regId);
 
       // THE BAR'S TRANSPORT is the panel's: the same chevrons, the same water along its top edge.
       var st = aim.steps;
-      if (aim.activeScenario) where = 'At anchor \u00b7 ' + where;
+      if (heldHere) where = 'In the app \u00b7 ' + where;
+      else if (aim.activeScenario) where = 'At anchor \u00b7 ' + where;
       else if (!aim.activeFlow) where = 'In harbour \u00b7 ' + where;
       else if (st) where += ' \u00b7 step ' + st.at + '/' + st.of;
       if (pending) where = pending.label + ' ' + where;
@@ -3550,7 +3580,35 @@ function motuMountDock(opts) {
     // ── seams ────────────────────────────────────────────────────────────────────────────────
     // COUNTS, AND THE FINDINGS THEMSELVES. No headline over them: a sentence summarising a region
     // cannot be contradicted by the region, and a verdict that cannot be wrong cannot be trusted.
-    if (panel.dataset.tab === 'seams') {
+    var heldSeams = panel.dataset.tab === 'seams' ? appHeld(null) : null;
+    if (heldSeams) {
+      // THE APP'S REGION has no lens to read: motu mounted nothing of it, seeded nothing and fed
+      // nothing, so "came from the seed" or "0 mounted" would be false. Say what is true instead.
+      var appRows = Object.keys(heldSeams.keys || {}).map(function (k) {
+        // The OWNER is the region's declaration (an island that writes it, or the page); the VALUE is
+        // what the running app passed when it drew the region.
+        var owner = (heldSeams.owners || {})[k] || 'host';
+        var byIsland = owner !== 'host';
+        return el('div', { class: 'sheet__row', title: k + ' \u2014 ' + (byIsland ? 'written by ' + owner : 'set by the page')
+          + '; the value is the one the running app drew the region with' }, [
+          el('span', { class: 'sheet__k' }, [k]),
+          el('span', { class: 'sheet__own', 'data-kind': byIsland ? 'island' : 'host' }, [byIsland ? owner : 'the page']),
+          el('span', { class: 'sheet__rd' }, ['']),
+          el('span', { class: 'sheet__val' }, [JSON.stringify(heldSeams.keys[k])]),
+          el('span', { class: 'sheet__moved', 'data-moved': 'false' }, ['']),
+        ]);
+      });
+      seams.replaceChildren(
+        el('div', { class: 'sect__head' }, [
+          el('span', { class: 'motu-cap' }, ['Region \u00b7 in the app']),
+          el('span', { class: 'count' }, [appRows.length + ' key' + (appRows.length === 1 ? '' : 's')]),
+        ]),
+        el('div', { class: 'sheet' }, appRows),
+        el('p', { class: 'motu-empty' }, ['The running app drew ' + labelOf(heldSeams.region) + ' itself; the values are the ones it '
+          + 'drew it with, the owners the region\u2019s declaration. motu mounted, seeded and fed nothing here, so there is nothing for the lens to report. '
+          + 'Open one of its flows to see the region at its own station, where it does.']),
+      );
+    } else if (panel.dataset.tab === 'seams') {
       // THE REGION SHEET FIRST, because it is what the lens opens on: one row per declared key, who
       // owns it, who reads it, what it holds, and whether anything has moved it. The findings under
       // it are conclusions; this is the declaration proved by the region that is running, and it is
@@ -3964,7 +4022,12 @@ function motuMountDock(opts) {
       // A screen is named by its label — its id is `screen:<id>`, an address rather than a name.
       bayTitle.textContent = onScreen ? onScreen.label : now.region || '—';
       var nRegions = info ? (info.regions || []).length : 1;
-      baySub.textContent = (onScreen ? 'screen · ' : '') + nStates + (nStates === 1 ? ' state' : ' states') + (nRegions > 1 ? ' across ' + nRegions + ' regions' : '');
+      baySub.textContent = (onScreen ? 'screen · ' : '') + nStates + (nStates === 1 ? ' declared state' : ' declared states') + (nRegions > 1 ? ' across ' + nRegions + ' regions' : '');
+      // AN APP SCREEN says which region the running app is showing, and its keys as the app holds them.
+      if (onScreen && now.follows) {
+        var held = Object.keys(now.follows.keys || {}).map(function (k) { return k + ' ' + JSON.stringify(now.follows.keys[k]); }).join(', ');
+        baySub.textContent += ' · the app shows ' + labelOf(now.follows.region) + (held ? ' (' + held + ')' : '');
+      }
       railLabel.textContent = onScreen ? onScreen.label : now.region || 'lagoon';
     }
   };

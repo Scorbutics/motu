@@ -12,6 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -54,6 +55,10 @@ function trimmed(jar) {
   return out;
 }
 
+// The same classes pack to the same bytes (entries dated, not timestamped): a restage keeps each jar's
+// content address, so the browser's cache, a republish and the recorded boot ranges all still hold.
+const SAME_BYTES = ['--date', '2010-01-01T00:00:02Z'];
+
 const entries = readFileSync(cpFile, 'utf8').trim().split('\n');
 const classpath = [];
 let n = 1;
@@ -62,7 +67,7 @@ for (const entry of entries) {
   const name = `${String(n++).padStart(3, '0')}-${basename(entry).replace(/\.jar$/, '')}.jar`;
   if (statSync(entry).isDirectory()) {
     // A class directory: CheerpJ's classpath takes jars, so pack it (stored, no compression).
-    execFileSync('jar', ['--create', '--no-compress', '--file', join(OUT, 'cp', name), '-C', entry, '.']);
+    execFileSync('jar', ['--create', '--no-compress', ...SAME_BYTES, '--file', join(OUT, 'cp', name), '-C', entry, '.']);
   } else {
     symlinkSync(trimmed(entry), join(OUT, 'cp', name));
   }
@@ -97,7 +102,7 @@ if (patches.length) {
     process.exit(1);
   }
 }
-execFileSync('jar', ['--create', '--no-compress', '--file', join(OUT, 'cp/000-motu-config.jar'), '-C', join(OUT, 'config-src'), '.']);
+execFileSync('jar', ['--create', '--no-compress', ...SAME_BYTES, '--file', join(OUT, 'cp/000-motu-config.jar'), '-C', join(OUT, 'config-src'), '.']);
 
 // Robolectric's framework jar, resolved offline (robolectric.dependency.dir). Staged through
 // MotuPrefix (web/tools/), which runs MotuClassFix over it here instead of in the browser at every
@@ -213,7 +218,29 @@ for (const d of ['native', 'native-gl']) {
   for (const f of filesUnder(join(OUT, d))) h.update(f).update(hashOf(join(OUT, d, f)));
   dirs[`/${d}`] = link(h.digest('hex').slice(0, 16), d);
 }
+// A FIRST VISIT is a download: the page fetches its three big files itself, from the start and at once,
+// as gzip (the host serves bytes as they are) — the boot archive (into the JVM's memory), the ICU data
+// and the graphics runtime. `<file>.gz` beside each; the page falls back to the file when one is missing.
+const GZ = [bootClasses, 'native/icudt75l.dat', 'native/motu_native.wasm', 'native-gl/motu_native.wasm'].filter((f) => f && existsSync(join(OUT, f)));
+for (const f of GZ) writeFileSync(join(OUT, f + '.gz'), gzipSync(readFileSync(join(OUT, f)), { level: 9 }));
 const boot = bootClasses ? `/app${link(hashOf(join(OUT, bootClasses)), bootClasses)}` : null;
+if (boot) link(hashOf(join(OUT, bootClasses)), bootClasses + '.gz');
+// The byte ranges a boot reads from each jar (build/boot-ranges.json, recorded by record-boot.mjs), for
+// CheerpJ's preload: it fetches a file's listed ranges in one go when it first opens the file, instead
+// of 128 KB at a time as classes are looked up. Keyed by the jar's name, kept only where the jar is
+// still the one recorded (its content hash), so a rebuilt jar simply goes without.
+const rangesFile = join(ANDROID, 'build/boot-ranges.json');
+if (existsSync(rangesFile)) {
+  const recorded = JSON.parse(readFileSync(rangesFile, 'utf8'));
+  const current = new Map([...classpath.map((p) => join(OUT, p.replace(/^\/app\//, ''))), join(OUT, 'android-all', allJar)].map((f) => [basename(f), f]));
+  const kept = {};
+  for (const [name, { sha, ranges }] of Object.entries(recorded)) {
+    const f = current.get(name);
+    if (f && hashOf(f) === sha) kept[name] = ranges;
+  }
+  writeFileSync(join(OUT, 'boot-ranges.json'), JSON.stringify(kept));
+  console.log(`boot ranges: ${Object.keys(kept).length} of ${Object.keys(recorded).length} recorded jars unchanged`);
+}
 writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath: versioned, androidAll: `/app/android-all/${allJar}`, native, dirs, bootClasses: boot }, null, 2));
 cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
 cpSync(join(HERE, 'cheerpj-preload.json'), join(OUT, 'cheerpj-preload.json'));

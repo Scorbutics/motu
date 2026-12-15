@@ -4,10 +4,16 @@
 // writes the classes the sandbox loader defined without instrumenting — first-loaded first — to
 // build/boot-classes.txt, and stages again so the archive is built from them.
 //
-// Re-run it when the app or the renderer changes much: a class the list lacks still loads, only slower.
+// Then, with the archive staged, it boots each mode again as a page normally does (?nopreload: no ranges
+// preloaded yet) and records the byte ranges the JVM reads from each jar — build/boot-ranges.json, keyed
+// by the jar's name and content hash, for CheerpJ's preload (stage.mjs) — and stages once more.
+//
+// Re-run it when the app or the renderer changes much: a class the list lacks still loads, only slower;
+// a jar whose ranges were not recorded is read as it was, 128 KB at a time.
 // Needs a JDK on PATH (for stage.mjs).
 import { execFileSync, spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,4 +57,55 @@ try {
 if (!names.size) { console.error('no MOTU_BOOTCLASSES lines: did the page pass motu.recordBoot?'); process.exit(1); }
 writeFileSync(join(ANDROID, 'build/boot-classes.txt'), [...names].join('\n') + '\n');
 console.log(`wrote build/boot-classes.txt (${names.size} classes); staging with the archive`);
+stage();
+
+// ---- The ranges. The served path of each jar → its name and content hash (the hash is in the path).
+const WEB = join(ANDROID, 'build/web');
+const cp = JSON.parse(readFileSync(join(WEB, 'classpath.json'), 'utf8'));
+const jars = new Map();
+for (const p of cp.classpath) jars.set(p.replace(/^\/app/, ''), { name: p.split('/').pop(), sha: p.match(/\/h\/([0-9a-f]+)\//)[1] });
+const allFile = join(WEB, cp.androidAll.replace(/^\/app\//, ''));
+jars.set(cp.androidAll.replace(/^\/app/, ''), { name: allFile.split('/').pop(), sha: createHash('sha256').update(readFileSync(allFile)).digest('hex').slice(0, 16) });
+const read = new Map(); // name -> { sha, spans: [[start, end)] }
+const server2 = spawn('node', [join(HERE, 'serve.mjs'), WEB, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise((ok) => server2.stdout.once('data', ok));
+let browser2;
+try {
+  const pw = await import(createRequire(join(REPO, 'packages/cli/package.json')).resolve('playwright'));
+  browser2 = await (pw.chromium ?? pw.default.chromium).launch({ headless: true });
+  for (const mode of MODES) {
+    const ctx = await browser2.newContext(); // a cold cache: every range a first visit reads
+    const page = await ctx.newPage();
+    page.on('request', (r) => {
+      const jar = jars.get(decodeURIComponent(new URL(r.url()).pathname));
+      const m = /bytes=(\d+)-(\d+)/.exec(r.headers()['range'] ?? '');
+      if (!jar || !m) return;
+      const e = read.get(jar.name) ?? { sha: jar.sha, spans: [] };
+      e.spans.push([+m[1], +m[2] + 1]);
+      read.set(jar.name, e);
+    });
+    const t0 = Date.now();
+    await page.goto(`http://127.0.0.1:${PORT}/?${mode}&nopreload`);
+    await page.waitForFunction(() => window.nrp?.ready, null, { timeout: 400000, polling: 500 });
+    console.log(`?${mode}: ranges after ${((Date.now() - t0) / 1000).toFixed(1)} s, ${read.size} jars read so far`);
+    await ctx.close();
+  }
+} finally {
+  await browser2?.close();
+  server2.kill();
+}
+const ranges = {};
+for (const [name, { sha, spans }] of read) {
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const [a, b] of spans) {
+    const last = merged[merged.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else merged.push([a, b]);
+  }
+  ranges[name] = { sha, ranges: merged.flat() };
+}
+writeFileSync(join(ANDROID, 'build/boot-ranges.json'), JSON.stringify(ranges, null, 1));
+const total = Object.values(ranges).reduce((n, { ranges: r }) => n + r.reduce((m, v, i) => m + (i % 2 ? v - r[i - 1] : 0), 0), 0);
+console.log(`wrote build/boot-ranges.json (${read.size} jars, ${(total / 1e6).toFixed(1)} MB); staging with them`);
 stage();

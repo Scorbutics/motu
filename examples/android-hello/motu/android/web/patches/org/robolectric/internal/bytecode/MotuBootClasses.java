@@ -51,6 +51,12 @@ final class MotuBootClasses {
     if (path.isEmpty() || RECORD) return;
     long t = System.nanoTime();
     try {
+      // In the page's memory (/str/): the page fetches it from the start, compressed, and adds it when it
+      // has arrived — wait for that here, at the first class looked up, not before the JVM starts.
+      if (path.startsWith("/str/")) motuAwait(path);
+      long waited = System.nanoTime() - t;
+      if (waited > 50_000_000L) System.out.println("MOTU_BOOT_ARCHIVE waited " + waited / 1_000_000 + " ms for the page");
+      t = System.nanoTime();
       data = Files.readAllBytes(Paths.get(path));
       int p = 0;
       if (data.length < 8 || data[0] != 'M' || data[1] != 'B' || data[2] != 'C' || data[3] != '1') {
@@ -71,13 +77,16 @@ final class MotuBootClasses {
       }
       System.out.println("MOTU_BOOT_ARCHIVE " + count + " classes, " + data.length / 1024 + " KB, read in "
           + (System.nanoTime() - t) / 1_000_000 + " ms");
-    } catch (Exception e) {
+    } catch (Exception | UnsatisfiedLinkError e) {
       // No archive is only slower: every class takes the normal path.
       System.out.println("MOTU_BOOT_ARCHIVE not used (" + path + "): " + e);
       index.clear();
       data = null;
     }
   }
+
+  /** Implemented by the page (index.html): returns once the archive is in /str/, or will never be. */
+  private static native void motuAwait(String path);
 
   private static int readInt(byte[] b, int p) {
     return ((b[p] & 0xff) << 24) | ((b[p + 1] & 0xff) << 16) | ((b[p + 2] & 0xff) << 8) | (b[p + 3] & 0xff);

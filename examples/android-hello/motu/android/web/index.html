@@ -126,6 +126,26 @@
       if (BRIDGE) window.parent.postMessage({ motuNrpProgress: { step, at: since() } }, '*');
     };
     progress('runtime');
+
+    // A FIRST VISIT is a download, and the big files are most of it. This page fetches them itself, from
+    // the start and at once, as gzip (stage.mjs writes `<file>.gz`; the file itself when one is missing):
+    // the boot class archive goes into the JVM's memory (/str/, MotuBootClasses waits for it), the ICU
+    // data and the graphics runtime into the native module. CheerpJ would read them later, uncompressed.
+    const gunzip = async (url) => {
+      if (typeof DecompressionStream === 'function') {
+        const r = await fetch(`${url}.gz`).catch(() => null);
+        if (r?.ok) return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      }
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      return new Uint8Array(await r.arrayBuffer());
+    };
+    const BOOT_STR = '/str/boot-classes.bin';
+    const bootBytes = bootClasses && !new URLSearchParams(location.search).has('noboot')
+      ? gunzip(bootClasses.replace(/^\/app/, '')).catch((e) => (log(`boot class archive: ${e.message}; booting without it`), null))
+      : null;
+    let markArchive;
+    const archiveAdded = new Promise((r) => (markArchive = r));
     // A bridge's live frames come from the GL pipeline, snapshotted off its canvas after each one.
     let bridgeGLFrame = null;
     // The native runtimes at their content-addressed paths (stage.mjs): cached for good, asked for once.
@@ -170,21 +190,28 @@
         }
         return '/native-gl';
       };
+      const nativeDirP = nativeDir();
+      const icuEarly = gunzip(`${at('/native')}/icudt75l.dat`);
+      const wasmEarly = nativeDirP.then((N) => gunzip(`${at(N)}/motu_native.wasm`));
+      // Not unhandled while the JVM is still starting: the load below awaits (and reports) them.
+      icuEarly.catch(() => {}); wasmEarly.catch(() => {});
       natives.Java_dev_motu_android_web_MotuNativeWasm_load = async (lib, loader) => {
         const t = performance.now();
         progress('graphics');
-        const NAME = await nativeDir();
+        const NAME = await nativeDirP;
         const DIR = at(NAME);
         log(`native runtime: ${NAME === '/native-gl' ? 'live view on WebGL2' : 'CPU raster'} (${NAME})`);
         // motu_native.sync.json: the natives proved never to call back into Java, entered without JSPI
         // (?nosync: every native through JSPI, to compare).
         const [{ default: factory }, icu, sync] = await Promise.all([
           import(`${DIR}/motu_native.mjs`),
-          fetch(`${at('/native')}/icudt75l.dat`).then((r) => r.arrayBuffer()),
+          icuEarly,
           new URLSearchParams(location.search).has('nosync') ? { sync: [] }
             : fetch(`${DIR}/motu_native.sync.json`).then((r) => (r.ok ? r.json() : { sync: [] })),
         ]);
-        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => `${DIR}/${f}`,
+        // The runtime this page already holds, as a URL the module can stream-compile from.
+        const wasmUrl = URL.createObjectURL(new Blob([await wasmEarly], { type: 'application/wasm' }));
+        const M = await factory({ motuJni: jni.bridge, locateFile: (f) => (f.endsWith('.wasm') ? wasmUrl : `${DIR}/${f}`),
           print: (t) => log('[native]', t), printErr: nativeLog });
         window.motuNative = M;
         M.FS.mkdir('/icu');
@@ -273,7 +300,16 @@
     // CheerpJ's own runtime (its JDK, from its CDN) in the ranges a boot reads — recorded with
     // `cjGetRuntimeResources()` after one (web/cheerpj-preload.json) — fetched at once and in parallel,
     // not one range at a time as the JVM reaches them: what a first boot on a slow link waits on.
-    const preloadResources = await fetch('cheerpj-preload.json').then((r) => (r.ok ? r.json() : undefined), () => undefined);
+    const [runtimeRanges, jarRanges] = await Promise.all([
+      fetch('cheerpj-preload.json').then((r) => (r.ok ? r.json() : undefined), () => undefined),
+      new URLSearchParams(location.search).has('nopreload') ? {}
+        : fetch('boot-ranges.json').then((r) => (r.ok ? r.json() : {}), () => ({})),
+    ]);
+    // And the byte ranges a boot reads from each jar (record-boot.mjs → stage.mjs), by the jar's name:
+    // CheerpJ fetches a file's listed ranges in one go when it first opens it, not 128 KB per lookup.
+    const servedJar = new Map([...classpath, androidAll].map((p) => [p.split('/').pop(), p]));
+    const preloadResources = { ...(runtimeRanges ?? {}) };
+    for (const [name, ranges] of Object.entries(jarRanges)) if (servedJar.has(name)) preloadResources[servedJar.get(name)] = ranges;
     await cheerpjInit({
       version: 17,
       status: 'none',
@@ -294,7 +330,7 @@
           ? [`motu.sampleMs=${new URLSearchParams(location.search).get('sample') || 100}`] : []),
         // The boot class archive (stage.mjs): the classes a boot loads, packed and fixed ahead of time.
         // ?noboot leaves it out; ?recordboot prints the classes a boot loads, for web/record-boot.mjs.
-        ...(bootClasses && !new URLSearchParams(location.search).has('noboot') ? [`motu.bootClasses=${bootClasses}`] : []),
+        ...(bootBytes ? [`motu.bootClasses=${BOOT_STR}`] : []),
         ...(new URLSearchParams(location.search).has('recordboot') ? ['motu.recordBoot=true'] : []),
         // Where this page is, for what the JVM reads beside it (MotuBrowserRunner: the app's resources).
         `motu.root=/app${location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1)}`,
@@ -314,6 +350,9 @@
       natives: Object.assign(natives, {
         Java_dev_motu_android_web_MotuProgress_report(lib, step) {
           progress(step);
+        },
+        async Java_org_robolectric_internal_bytecode_MotuBootClasses_motuAwait(lib, path) {
+          await archiveAdded;
         },
         async Java_dev_motu_android_PageBridge_poll(lib) {
           while (!inbox.length) await new Promise((r) => (wake = r));
@@ -391,6 +430,10 @@
     progress('jvm');
     log(`CheerpJ ready (Java 17). Starting the renderer: ${classpath.length} jars + ${androidAll.split('/').pop()}`);
 
+    // The archive into the JVM's memory when it has arrived; the JVM starts meanwhile, and waits for it
+    // only when its first class is looked up (MotuBootClasses.motuAwait).
+    if (bootBytes) bootBytes.then((b) => { if (b) cheerpOSAddStringFile(BOOT_STR, b); markArchive(); });
+    else markArchive();
     cheerpjRunMain('dev.motu.android.web.BrowserMain', classpath.join(':'))
       .then((code) => {
         log(`JVM exited with ${code}`);

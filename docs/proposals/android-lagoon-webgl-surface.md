@@ -553,6 +553,22 @@ renderer can be the in-browser one, published with the lagoon.
   posts `motuNrpProgress`, `NrpClient.boot` holds it, and an island outside a phone shows it as one
   line. A renderer process shows "Connecting", and one that cannot be reached says so there. Warm,
   the steps take 0.3 / 0.7 / 4 / 5 / 0.8 / 0.4 / 8 / 9 / 2.5 s (31 s); the bar's shares are those.
+- *A faster first visit.* A cold boot downloaded 162 MB in ~750 requests, the JVM's 128 KB jar reads
+  one after another, from a host serving ~5.8 MB/s at ~60–170 ms a request. Two changes, packaging
+  only:
+  - the page fetches its three big files itself, from page load and at once, gzipped (`<file>.gz`
+    from stage.mjs): the boot archive (50.8 → 15.9 MB) goes into the JVM's memory (`/str/`;
+    `MotuBootClasses` waits for it at its first lookup, so the JVM starts meanwhile), the ICU data
+    (28 → 11 MB) and the graphics runtime (8 → 3 MB, handed to the module as a blob URL);
+  - `record-boot.mjs` also records the byte ranges a normal boot reads from each jar
+    (`build/boot-ranges.json`, by name and content hash; a rebuilt jar drops out), and the page adds
+    them to CheerpJ's `preloadResources`: a file's ranges come in one go when it is first opened.
+  The packed class directories are now dated (`jar --date`), so a restage keeps their hashes.
+  Cold, on motu.bulgarelli.dev: 82 → 60 s (the framework step 33 → 17 s); emulated (80 ms, 5.8
+  MB/s) 117 → 70 s, 130 MB. What remains is ~180 jars opened one after another (their indexes are
+  12 MB, the framework jar's alone 7 MB) and the classes the system loader reads (44 MB); merging
+  the dependency jars would answer the first, at the price of service files, signed and
+  multi-release jars.
 - Limits: the viewer waits for the boot (~30 s warm, more cold); a held press shows ~3 frames in
   0.8 s where the desktop renderer shows 5; CheerpJ's runtime comes from its CDN, under its licence.
 

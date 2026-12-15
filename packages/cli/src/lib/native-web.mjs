@@ -75,10 +75,13 @@ export function nativeWebTrees(dir) {
 
   // A served path (`/app/h/<hash>/cp/x.jar`, `/h/<hash>/native`, `/app/android-all/x.jar`) → the staged file.
   const staged = (served) => join(dir, served.replace(/^\/app\//, '/').replace(/^\/h\/[0-9a-f]+\//, '/'));
+  // With its `.gz` beside it when the build has one (the page fetches the boot archive compressed).
   const oneFile = (served) => {
     const file = staged(served);
     const name = file.split('/').pop();
-    return `/__motu_tree/${tree([[name, file]])}/${name}`;
+    const entries = [[name, file]];
+    if (existsSync(`${file}.gz`)) entries.push([`${name}.gz`, `${file}.gz`]);
+    return `/__motu_tree/${tree(entries)}/${name}`;
   };
 
   const classpath = cp.classpath.map((p) => `/app${oneFile(p)}`);
@@ -93,7 +96,7 @@ export function nativeWebTrees(dir) {
   // The page's own tree: the page, what it fetches beside itself, and the app's resources (the JVM
   // reads them under -Dmotu.root, which the page sets from its own location).
   const classpathJson = Buffer.from(JSON.stringify({ ...cp, classpath, androidAll, dirs, bootClasses }, null, 2));
-  const pageEntries = ['index.html', 'cheerpj-preload.json']
+  const pageEntries = ['index.html', 'cheerpj-preload.json', 'boot-ranges.json']
     .filter((f) => existsSync(join(dir, f)))
     .map((f) => [f, join(dir, f)]);
   for (const f of filesUnder(join(dir, 'res'))) pageEntries.push([`res/${f}`, join(dir, 'res', f)]);

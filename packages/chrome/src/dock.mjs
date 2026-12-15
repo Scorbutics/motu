@@ -2343,12 +2343,32 @@ function motuMountDock(opts) {
       return String(location.href);
     }
   };
+  /**
+   * ON AN APP SCREEN the app's own state is not something a link can reopen: the app starts at its
+   * launcher. So the link offered there is the region's STATION — a declared state that reproduces —
+   * and the note says that is what it is, rather than "a link to this state".
+   */
+  var stationUrl = function (region) {
+    try {
+      var u = new URL(shareUrl());
+      ['screen', 'path', 'follow', 'state', 'flow', 'step', 'target', 'scenario'].forEach(function (k) { u.searchParams.delete(k); });
+      u.searchParams.set('region', region);
+      return String(u);
+    } catch (e) {
+      return shareUrl();
+    }
+  };
   var shareTimer = null;
   var share = function () {
-    var url = shareUrl();
+    var held = appHeld(null);
+    var url = held ? stationUrl(held.region) : shareUrl();
     var say = function (copied) {
+      var what = held
+        ? (copied ? 'Link to the ' : 'Copy this link to the ') + held.region + ' station' + (copied ? ' copied' : '')
+          + ' \u2014 the app\u2019s own state cannot be reopened from a link'
+        : copied ? 'Link to this state copied' : 'Copy this link';
       shareNote.replaceChildren(
-        el('b', {}, [copied ? 'Link to this state copied' : 'Copy this link']),
+        el('b', {}, [what]),
         el('span', { class: 'share-note__url' }, [url]),
       );
       shareNote.hidden = false;
@@ -3343,10 +3363,9 @@ function motuMountDock(opts) {
       flowsSect.cap.textContent = 'Flows';
       var heldHere = appHeld(aim.regId);
       flowsSect.hint.textContent = heldHere ? 'each opens the region at its own station' : 'the region gets there itself';
-      // On the app, the row in force is the app's own state — there is no seed to go back to here.
-      var flowRows = [heldHere
-        ? track('As the app holds it', true, heldKeys(heldHere) || null, function () {})
-        : track('As seeded', !aim.activeFlow && !aim.activeScenario, null, playIn(aim, null), 'Making for harbour\u2026')];
+      // On the app, the state in force is the app's own, which the card above names; the list holds
+      // only what the region DECLARES, so it matches its count — and there is no seed to go back to.
+      var flowRows = heldHere ? [] : [track('As seeded', !aim.activeFlow && !aim.activeScenario, null, playIn(aim, null), 'Making for harbour\u2026')];
       (aim.reg.flows || []).forEach(function (name) {
         var on = aim.activeFlow === name;
         flowRows.push(track(name, on, on && aim.steps ? 'step ' + aim.steps.at + '/' + aim.steps.of : null, playIn(aim, name)));
@@ -4028,6 +4047,8 @@ function motuMountDock(opts) {
         var held = Object.keys(now.follows.keys || {}).map(function (k) { return k + ' ' + JSON.stringify(now.follows.keys[k]); }).join(', ');
         baySub.textContent += ' · the app shows ' + labelOf(now.follows.region) + (held ? ' (' + held + ')' : '');
       }
+      var shareTitle = appHeld(null) ? 'Copy a link to the ' + labelOf(now.follows.region) + ' station' : 'Copy a link to this state';
+      [railShare, bayShare].forEach(function (b) { b.title = shareTitle; b.setAttribute('aria-label', shareTitle); });
       railLabel.textContent = onScreen ? onScreen.label : now.region || 'lagoon';
     }
   };

@@ -1633,6 +1633,7 @@ function defineScreen(): void {
             holder.className = 'motu-native';
             holder.dataset.motuNative = this.getAttribute('platform') ?? 'android';
             holder.dataset.motuNativeState = 'settled';
+            holder.dataset.motuApp = '';
             holder.style.cssText = 'position:absolute;left:0;top:0';
             layer = this.#appLayer = document.createElement('div');
             layer.className = 'motu-native__nodes';
@@ -2037,7 +2038,8 @@ function ensureStyle(): void {
   color: transparent; font: 1px/1 sans-serif; overflow: hidden; white-space: nowrap; text-align: left;
 }
 button.motu-native__node { cursor: pointer; border-radius: 6px; }
-.motu-native:hover .motu-native__node { outline: 1px dashed rgba(90,103,242,.55); }
+/* An island's readable nodes show on hover; the APP's do not — the app draws no such boxes. */
+.motu-native:not([data-motu-app]):hover .motu-native__node { outline: 1px dashed rgba(90,103,242,.55); }
 button.motu-native__node:focus-visible { outline: 2px solid rgb(90,103,242); }
 .motu-native__error {
   line-height: 1.5; font: 12px/1.5 ui-monospace, monospace; color: #b45309; padding: 12px;

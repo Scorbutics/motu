@@ -666,6 +666,14 @@
     // as it would over the renderer's WebSocket, and comes back as a renderer process answers: its events
     // one by one, then the terminal reply with the frame as a PNG. In order, one reply per request.
     if (BRIDGE) {
+      // This page's own demo names the counter screen ("CounterScreen", "controls · CounterControls")
+      // whatever the app is showing. A bridge draws for the page that framed it and shows nothing of its
+      // own, so none of that stays in its document: only the canvases it draws on.
+      document.getElementById('slots')?.remove();
+      const demoScreen = document.getElementById('screen');
+      demoScreen.removeAttribute('role');
+      demoScreen.removeAttribute('aria-label');
+      document.querySelectorAll('h1, body > p:not(#credit), #appbar, #displaybar, #livebar').forEach((n) => n.remove());
       const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
       const toPng = async (rgba, width, height) => {
         const c = new OffscreenCanvas(width, height);

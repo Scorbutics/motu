@@ -4,11 +4,16 @@
 // application imports through its own bundler, and `import.meta.glob` is Vite-only.
 import type { ElementSpec } from '@motujs/react';
 import { setDefaultIsolation } from '@motujs/core';
-import { element as countSummaryElement } from './count-summary.island';
-import { element as counterActionsElement } from './counter-actions.island';
-import { element as counterControlsElement } from './counter-controls.island';
-import { element as stepPickerElement } from './step-picker.island';
-import { element as tapHistoryElement } from './tap-history.island';
+import { element as addPersonElement } from './add-person.island';
+import { element as balanceListElement } from './balance-list.island';
+import { element as expenseFormElement } from './expense-form.island';
+import { element as expenseListElement } from './expense-list.island';
+import { element as groupActionsElement } from './group-actions.island';
+import { element as groupSummaryElement } from './group-summary.island';
+import { element as memberFilterElement } from './member-filter.island';
+import { element as peopleListElement } from './people-list.island';
+import { element as settlePlanElement } from './settle-plan.island';
+import { element as splitPreviewElement } from './split-preview.island';
 
 // ISOLATION, from motu.config.json, applied by IMPORTING this file.
 //
@@ -22,7 +27,7 @@ import { element as tapHistoryElement } from './tap-history.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [countSummaryElement, counterActionsElement, counterControlsElement, stepPickerElement, tapHistoryElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [addPersonElement, balanceListElement, expenseFormElement, expenseListElement, groupActionsElement, groupSummaryElement, memberFilterElement, peopleListElement, settlePlanElement, splitPreviewElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -30,9 +35,14 @@ export const ELEMENT_REGISTRY: ElementSpec[] = [countSummaryElement, counterActi
  * the same information in a form the compiler can look up by tag.
  */
 export interface ElementTypes {
-  'x-count-summary': typeof countSummaryElement;
-  'x-counter-actions': typeof counterActionsElement;
-  'x-counter-controls': typeof counterControlsElement;
-  'x-step-picker': typeof stepPickerElement;
-  'x-tap-history': typeof tapHistoryElement;
+  'x-add-person': typeof addPersonElement;
+  'x-balance-list': typeof balanceListElement;
+  'x-expense-form': typeof expenseFormElement;
+  'x-expense-list': typeof expenseListElement;
+  'x-group-actions': typeof groupActionsElement;
+  'x-group-summary': typeof groupSummaryElement;
+  'x-member-filter': typeof memberFilterElement;
+  'x-people-list': typeof peopleListElement;
+  'x-settle-plan': typeof settlePlanElement;
+  'x-split-preview': typeof splitPreviewElement;
 }

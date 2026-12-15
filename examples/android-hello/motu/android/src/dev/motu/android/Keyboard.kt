@@ -67,15 +67,28 @@ class Keyboard(private val frame: () -> Unit) {
 
     /** `{text, composing?}`: text the page's input produced — committed, or still being composed. */
     fun text(window: View, m: JSONObject) {
-        val ic = connection(window) ?: throw Contradicted("no text field has focus: nothing takes typed text")
         val text = m.optString("text")
-        if (m.optBoolean("composing", false)) ic.setComposingText(text, 1) else ic.commitText(text, 1)
+        val composing = m.optBoolean("composing", false)
+        fun send(ic: InputConnection) = if (composing) ic.setComposingText(text, 1) else ic.commitText(text, 1)
+        val ic = connection(window) ?: throw Contradicted("no text field has focus: nothing takes typed text")
+        // Compose hosts EVERY field in one view: moving to another field ends the first one's input
+        // session, and its connection — still the same view's — refuses the text. Open the new one.
+        if (!send(ic)) {
+            connection = null
+            val fresh = connection(window) ?: throw Contradicted("no text field has focus: nothing takes typed text")
+            if (!send(fresh)) throw Contradicted("the focused field refused the text")
+        }
     }
 
-    /** Did the app ask for a keyboard (a focused text field shows the soft input)? */
+    /**
+     * Did the app ask for a keyboard? A View text field calls `showSoftInput`, which the sandbox records;
+     * Compose on API 30+ asks through the window's insets controller instead, which it does not — so
+     * also ask the focused view what an IME asks it: is it editing text (`onCheckIsTextEditor`, true
+     * for a Compose host while a text field holds an input session)?
+     */
     fun wanted(window: View): Boolean = runCatching {
         val imm = window.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        shadowOf(imm).isSoftInputVisible
+        shadowOf(imm).isSoftInputVisible || window.findFocus()?.onCheckIsTextEditor() == true
     }.getOrDefault(false)
 
     /**

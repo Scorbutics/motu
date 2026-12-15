@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -113,6 +114,9 @@ class MotuRenderer {
      * is looking at. [FRAMES] names the one-frame-per-slot view.
      */
     private var front by mutableStateOf<String?>(null)
+
+    /** In the one-frame-per-slot view, the slot the last request named: the only one laid out and drawn. */
+    private var frameFocus by mutableStateOf<String?>(null)
     private val rootBindings = HashMap<String, IslandBinding>()
 
     /** The front arrangement when it is a screen: its root and binding. */
@@ -245,11 +249,15 @@ class MotuRenderer {
                     key(arrangement) {
                         Box(Modifier.layoutId(arrangement)) {
                             if (arrangement == FRAMES) {
-                                Column {
+                                // One island at a time, alone at the window's top: the one the request is
+                                // about ([frameFocus]). The others stay COMPOSED — their state kept, as the
+                                // screens below the front one are — but are not laid out, so a tall island
+                                // never pushes another off the window, and none is drawn over another.
+                                Box {
                                     for ((name, entry) in entries) {
                                         val (slot, args) = entry
                                         key(name, slot.generation) {
-                                            Box(Modifier.testTag(tagOf(name))) {
+                                            Box(Modifier.placedOnlyIf(name == frameFocus).testTag(tagOf(name))) {
                                                 MotuProviders { slot.binding.Render(args) }
                                             }
                                         }
@@ -398,7 +406,7 @@ class MotuRenderer {
         val seq = m.optInt("seq", -1)
         val name = m.optString("slot")
         // The page that sent this is looking at the slot's arrangement: bring it to the front.
-        slots[name]?.first?.let { bringToFront(it.arrangement) }
+        slots[name]?.first?.let { bringToFront(it.arrangement); if (it.arrangement == FRAMES) focusFrame(name) }
         if (type == "app" || (type == "display" && m.optBoolean("app", false))) appInFront = true
         return when (type) {
             "hello" -> Nrp.ready(robolectricVersion(), Build.VERSION.SDK_INT)
@@ -410,6 +418,7 @@ class MotuRenderer {
                 val screenId = root?.let { screenOf(it, req.conn) }
                 put(name, Slot(target, binding, m.optJSONObject("seed") ?: JSONObject(), ++generation, root, place, screenId))
                 front = screenId ?: FRAMES
+                if (screenId == null) frameFocus = name
                 owners[name] = req.conn
                 settled(seq, name, started = System.nanoTime(), frame = m.optString("frame", defaultFrame))
             }
@@ -418,8 +427,15 @@ class MotuRenderer {
                 val values = m.optJSONObject("values") ?: JSONObject()
                 val merged = JSONObject(current.seed.toString())
                 values.keys().forEach { merged.put(it, values.get(it)) }
-                // Same generation: a key update recomposes, it does not remount (remembered state survives).
-                put(name, Slot(current.target, current.binding, merged, current.generation, current.root, current.place, current.screen))
+                // Same generation: a key update recomposes, it does not remount (remembered state survives) —
+                // unless it changes WHICH parameters take their default. Compose assumes a call site always
+                // passes the same arguments: a parameter left to its default records no value, so when it is
+                // later given, the change goes unseen (a summary seeded {} then handed the group stayed empty).
+                // An app's own call cannot do that; a seed can, so that call starts afresh.
+                val p = current.binding.params
+                fun defaulted(seed: JSONObject) = p.filter { it.hasDefault && it.lambdaArity == null && (!seed.has(it.name) || seed.isNull(it.name)) }.map { it.name }
+                val gen = if (defaulted(current.seed) != defaulted(merged)) ++generation else current.generation
+                put(name, Slot(current.target, current.binding, merged, gen, current.root, current.place, current.screen))
                 // `live`: no settled frame — the next ticks show the recomposition, alongside whatever is
                 // animating (a released ripple fading). A settled frame would end those animations first.
                 if (m.optBoolean("live", false)) {
@@ -545,6 +561,15 @@ class MotuRenderer {
         if (front == arrangement && !appInFront) return
         front = arrangement
         appInFront = false
+        frontMoved = true
+        Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeByFrame()
+    }
+
+    /** [name] becomes the one island the per-slot view lays out — at once, so a tap lands on IT, not the last one shown. */
+    private fun focusFrame(name: String) {
+        if (frameFocus == name) return
+        frameFocus = name
         frontMoved = true
         Snapshot.sendApplyNotifications()
         rule.mainClock.advanceTimeByFrame()
@@ -810,7 +835,13 @@ class MotuRenderer {
         if (!frames) return out.put("ms", (System.nanoTime() - started) / 1_000_000)
         // The page's live stream already shows these pixels: readable nodes and places only.
         if (frame == "none") return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000)
-        val bitmap = phase("capture") { captured.captureToImage().asAndroidBitmap() }
+        // An island that draws nothing (an empty list) has no size, and a capture of nothing throws: its
+        // frame is one transparent pixel — the state is real, it just shows nothing.
+        val bitmap = phase("capture") {
+            val size = captured.fetchSemanticsNode().size
+            if (size.width <= 0 || size.height <= 0) Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            else captured.captureToImage().asAndroidBitmap()
+        }
         return withFrame(out, seq, name, bitmap, frame, started)
     }
 
@@ -1105,3 +1136,12 @@ class MotuRenderer {
         "device ${Build.MANUFACTURER} ${Build.MODEL}"
     }
 }
+
+/** Lay the content out and place it only when [placed]; otherwise it stays composed and takes no room. */
+private fun Modifier.placedOnlyIf(placed: Boolean): Modifier = this.then(
+    Modifier.layout { measurable, constraints ->
+        if (!placed) return@layout layout(0, 0) {}
+        val p = measurable.measure(constraints)
+        layout(p.width, p.height) { p.place(0, 0) }
+    }
+)

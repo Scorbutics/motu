@@ -42,7 +42,7 @@ import org.json.JSONObject
  * height} that carries no png.
  *
  * A SCREEN: mount may carry `screen: {root, param}` — the region's declared root (the app's own
- * composable, e.g. `dev.example.hello.CounterScreenKt.CounterScreen`) and the parameter of it this
+ * composable, e.g. `dev.example.hello.GroupScreenKt.GroupScreen`) and the parameter of it this
  * island fills. The renderer then composes the root once, at the window's size, with every placed
  * island in its place; each settled for a placed slot carries the WHOLE screen as its frame, plus
  * `screen` (the root) and `at: [left, top, width, height]`, where the slot sits in it (device px).
@@ -63,7 +63,7 @@ object Nrp {
 
     fun event(seq: Int, slot: String, name: String, detail: List<Any?>) = JSONObject()
         .put("type", "event").put("seq", seq).put("slot", slot).put("name", name)
-        .put("detail", JSONArray().also { a -> detail.forEach { a.put(it ?: JSONObject.NULL) } })
+        .put("detail", JSONArray().also { a -> detail.forEach { a.put(Values.encode(it) ?: it?.toString() ?: JSONObject.NULL) } })
 
     fun error(seq: Int, code: Int, message: String) = JSONObject()
         .put("type", "error").put("seq", seq).put("code", code).put("message", message)

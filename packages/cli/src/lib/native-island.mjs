@@ -1,6 +1,6 @@
 // A NATIVE island (`nativeElement` from @motujs/native) has no React component: its component is the app's
-// own function, named by `target` — `dev.example.hello.CounterControlsKt.CounterControls` is
-// `fun CounterControls(…)` in `dev/example/hello/CounterControls.kt`. The static question is the one
+// own function, named by `target` — `dev.example.hello.ExpenseListKt.ExpenseList` is
+// `fun ExpenseList(…)` in `dev/example/hello/ExpenseList.kt`. The static question is the one
 // `props-match` asks of a React island: does every input and output the contract declares still name a
 // parameter of that function? It is read from the SOURCE — the function the app compiles — never from a
 // copy of its signature kept here.

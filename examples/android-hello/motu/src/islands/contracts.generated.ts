@@ -11,27 +11,52 @@ import { islandElement } from '@motujs/react';
 
 
 export const CONTRACTS = {
-  'x-count-summary': {
+  'x-add-person': {
     input: [],
     output: {  },
     effects: [],
   },
-  'x-counter-actions': {
+  'x-balance-list': {
     input: [],
     output: {  },
     effects: [],
   },
-  'x-counter-controls': {
+  'x-expense-form': {
     input: [],
     output: {  },
     effects: [],
   },
-  'x-step-picker': {
+  'x-expense-list': {
     input: [],
     output: {  },
     effects: [],
   },
-  'x-tap-history': {
+  'x-group-actions': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-group-summary': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-member-filter': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-people-list': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-settle-plan': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-split-preview': {
     input: [],
     output: {  },
     effects: [],

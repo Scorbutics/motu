@@ -306,13 +306,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         return args
     }
 
-    private fun jsonable(v: Any?): Any? = when (v) {
-        null -> JSONObject.NULL
-        is String, is Boolean, is Int, is Long, is Double, is Float -> v
-        is Enum<*> -> v.name
-        is List<*> -> v.map { jsonable(it) ?: return null }.let { JSONArray(it) }
-        else -> null // a lambda, a state holder, an object: not a key's value
-    }
+    private fun jsonable(v: Any?): Any? = Values.encode(v)
 
     private fun semanticsRoot(activity: Activity): SemanticsNode? {
         fun find(v: View): ViewRootForTest? {

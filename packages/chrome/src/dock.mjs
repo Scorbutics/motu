@@ -2867,8 +2867,14 @@ function motuMountDock(opts) {
     var f = n && n.follows;
     return f && !f.mounted && (regId == null || f.region === regId) ? f : null;
   };
+  // A line, not a dump: a list is its length, an object is `{…}` — the Seams tab has the values whole.
+  var heldValue = function (v) {
+    if (Array.isArray(v)) return v.length === 1 ? '1 item' : v.length + ' items';
+    if (v && typeof v === 'object') return '{…}';
+    return JSON.stringify(v);
+  };
   var heldKeys = function (f) {
-    return Object.keys(f.keys || {}).map(function (k) { return k + ' ' + JSON.stringify(f.keys[k]); }).join(', ');
+    return Object.keys(f.keys || {}).map(function (k) { return k + ' ' + heldValue(f.keys[k]); }).join(', ');
   };
 
   var drawNow = function (aim, labelOf) {
@@ -4044,7 +4050,7 @@ function motuMountDock(opts) {
       baySub.textContent = (onScreen ? 'screen · ' : '') + nStates + (nStates === 1 ? ' declared state' : ' declared states') + (nRegions > 1 ? ' across ' + nRegions + ' regions' : '');
       // AN APP SCREEN says which region the running app is showing, and its keys as the app holds them.
       if (onScreen && now.follows) {
-        var held = Object.keys(now.follows.keys || {}).map(function (k) { return k + ' ' + JSON.stringify(now.follows.keys[k]); }).join(', ');
+        var held = heldKeys(now.follows);
         baySub.textContent += ' · the app shows ' + labelOf(now.follows.region) + (held ? ' (' + held + ')' : '');
       }
       var shareTitle = appHeld(null) ? 'Copy a link to the ' + labelOf(now.follows.region) + ' station' : 'Copy a link to this state';

@@ -10,7 +10,7 @@
     .slot h3 { margin: 0 0 8px; font: 600 11px/1 ui-monospace, monospace; color: #7b8794; text-transform: uppercase; }
     .node { display: block; margin: 4px 0; }
     button.node { font: inherit; padding: 6px 18px; border-radius: 999px; border: 0; background: #6750a4; color: #fff; cursor: pointer; }
-    /* The phone: the lagoon's chrome around the one frame the renderer draws for CounterScreen. */
+    /* The phone: the lagoon's chrome around the one frame the renderer draws for GroupScreen. */
     .device { display: inline-block; padding: 14px; border-radius: 36px; background: #1f2328; margin: 16px 0;
       box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
     .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000; width: 360px; height: 640px; }
@@ -37,13 +37,13 @@
   <p>Robolectric + the app's own Compose code on a JVM compiled to WebAssembly. No server
     behind this page: only static files. Without <code>?native</code>: legacy graphics, semantics and no pixels. With it: Robolectric's
     native graphics, AOSP's libandroid_runtime compiled to WebAssembly, and the frames it draws.</p>
-  <!-- The screen (default): CounterScreen, the app's own arrangement, composed once with both islands in it.
+  <!-- The screen (default): GroupScreen, the app's own arrangement, composed once with two islands in it.
        ?slots: one frame per island instead (what the gate and the timings compare against the desktop). -->
-  <div class="device" id="device"><div class="screen" id="screen" role="img" aria-label="CounterScreen">
+  <div class="device" id="device"><div class="screen" id="screen" role="img" aria-label="GroupScreen">
     <canvas id="frame" width="720" height="1280"></canvas>
     <canvas id="gl" width="720" height="1280" hidden></canvas>
-    <div class="place" data-place="controls"></div>
-    <div class="place" data-place="summary"></div>
+    <div class="place" data-place="filter"></div>
+    <div class="place" data-place="expenses"></div>
   </div></div>
   <div id="appbar" hidden>
     <button id="back" type="button">◁ Back</button>
@@ -74,8 +74,8 @@
     <span id="fps" aria-live="off"></span>
   </div>
   <div class="slots" id="slots" hidden>
-    <div class="slot" data-slot="controls"><h3>controls · CounterControls</h3><div class="body">…</div></div>
-    <div class="slot" data-slot="summary"><h3>summary · CountSummary</h3><div class="body">…</div></div>
+    <div class="slot" data-slot="filter"><h3>filter · MemberFilter</h3><div class="body">…</div></div>
+    <div class="slot" data-slot="expenses"><h3>expenses · ExpenseList</h3><div class="body">…</div></div>
   </div>
   <p id="credit"></p>
   <pre id="log"></pre>
@@ -666,7 +666,7 @@
     // as it would over the renderer's WebSocket, and comes back as a renderer process answers: its events
     // one by one, then the terminal reply with the frame as a PNG. In order, one reply per request.
     if (BRIDGE) {
-      // This page's own demo names the counter screen ("CounterScreen", "controls · CounterControls")
+      // This page's own demo names the group screen ("GroupScreen", "filter · MemberFilter")
       // whatever the app is showing. A bridge draws for the page that framed it and shows nothing of its
       // own, so none of that stays in its document: only the canvases it draws on.
       document.getElementById('slots')?.remove();
@@ -708,10 +708,10 @@
 
     // ---- Paint a slot from its semantics: text as text, clickable nodes as buttons that tap.
     const TARGETS = {
-      controls: 'dev.example.hello.CounterControlsKt.CounterControls',
-      summary: 'dev.example.hello.CountSummaryKt.CountSummary',
+      filter: 'dev.example.hello.MemberFilterKt.MemberFilter',
+      expenses: 'dev.example.hello.ExpenseListKt.ExpenseList',
     };
-    const ROOT = 'dev.example.hello.CounterScreenKt.CounterScreen';
+    const ROOT = 'dev.example.hello.GroupScreenKt.GroupScreen';
     const SCREEN = !new URLSearchParams(location.search).has('slots');
     // ?live (screen only): frames drawn as they happen, and the phone's buttons pressed like a finger.
     const LIVE = SCREEN && new URLSearchParams(location.search).has('live');
@@ -719,8 +719,13 @@
     const APP = SCREEN && new URLSearchParams(location.search).has('app');
     document.getElementById(SCREEN ? 'slots' : 'device').hidden = true;
     document.getElementById(SCREEN ? 'device' : 'slots').hidden = false;
-    const state = { count: 0 };
-    // The screen: the reply's frame is the whole of CounterScreen; `at` is where this slot sits in it.
+    // The group a first launch shows: the app's own sample (res/raw/sample_group.json, staged beside this page).
+    const sample = APP ? null : await (await fetch('sample_group.json')).json();
+    const state = { filter: null };
+    const seedOf = (slot) => slot === 'filter'
+      ? { members: sample.members, selected: state.filter }
+      : { members: sample.members, expenses: sample.expenses, filter: state.filter };
+    // The screen: the reply's frame is the whole of GroupScreen; `at` is where this slot sits in it.
     // The picture is what a person sees; the transparent nodes over it are what a tap and a reader find.
     const paintScreen = async (slot, r) => {
       const place = document.querySelector(`[data-place="${slot}"]`);
@@ -786,34 +791,34 @@
       }
     };
     const mount = async (slot) => {
-      const r = await window.nrp.request({ type: 'mount', slot, target: TARGETS[slot], seed: { count: state.count },
+      const r = await window.nrp.request({ type: 'mount', slot, target: TARGETS[slot], seed: seedOf(slot),
         ...(SCREEN ? { screen: { root: ROOT, param: slot } } : {}) });
       paint(slot, r);
       return r;
     };
-    // The region's one rule, by hand: controls' onIncrement writes `count`, both islands re-render.
+    // The region's one rule, by hand: the filter's onSelect writes `filter`, both islands re-render.
     const tap = async (slot, node) => {
       const r = await window.nrp.request({ type: 'input', slot, action: 'tap', node });
       return afterInput('tap', r);
     };
     const afterInput = async (what, r, live = false) => {
       if (r.type === 'error') { log(`${what} → error ${r.code}: ${r.message}`); return r; }
-      const inc = r.events.find((e) => e.name === 'onIncrement');
+      const inc = r.events.find((e) => e.name === 'onSelect');
       log(`${what} → ${r.events.map((e) => `${e.name}(${e.detail})`).join(', ') || 'no event'} in ${r.ms} ms`);
       if (inc && live) {
-        // Live: the new count goes in without a settled frame, so the ticks show it WHILE the press's
+        // Live: the new filter goes in without a settled frame, so the ticks show it WHILE the press's
         // ripple fades; once nothing moves, the settled update below refreshes what the overlay reads.
-        state.count = inc.detail[0];
-        for (const slot of ['controls', 'summary']) await window.nrp.request({ type: 'keys', slot, values: { count: state.count }, live: true });
+        state.filter = inc.detail[0];
+        for (const slot of ['filter', 'expenses']) await window.nrp.request({ type: 'keys', slot, values: seedOf(slot), live: true });
         await window.nrp.loop();
       }
       if (inc) {
-        state.count = inc.detail[0];
+        state.filter = inc.detail[0];
         // In order: each reply carries the whole screen, so the last one painted is the latest frame.
         // `keys`, not a re-mount: the islands recompose with what they remember (a ripple keeps playing).
-        const update = async (slot) => { const r = await window.nrp.request({ type: 'keys', slot, values: { count: state.count } }); paint(slot, r); return r; };
-        const a = await update('controls');
-        const b = await update('summary');
+        const update = async (slot) => { const r = await window.nrp.request({ type: 'keys', slot, values: seedOf(slot) }); paint(slot, r); return r; };
+        const a = await update('filter');
+        const b = await update('expenses');
         log(`re-rendered both islands: ${a.ms} ms / ${b.ms} ms`);
       }
       return r;
@@ -843,7 +848,7 @@
     let fingerChain = Promise.resolve();
     const pointerMsg = (phase, at) => APP
       ? { type: 'app', action: 'pointer', phase, ...at }
-      : { type: 'input', slot: 'controls', action: 'pointer', phase, ...at };
+      : { type: 'input', slot: 'filter', action: 'pointer', phase, ...at };
     const finger = (phase, at) => (fingerChain = fingerChain.then(async () => {
       const r = await window.nrp.request(pointerMsg(phase, at));
       if (r.type === 'error') log(`pointer ${phase} → error ${r.code}: ${r.message}`);
@@ -968,7 +973,7 @@
     kbd.setAttribute('aria-label', 'keyboard input to the app');
     kbd.setAttribute('inputmode', 'none');
     Object.assign(kbd.style, { position: 'absolute', left: '0', top: '0', width: '1px', height: '1px', opacity: '0', border: '0', padding: '0', resize: 'none', pointerEvents: 'none' });
-    const keyMsg = (action, extra) => APP ? { type: 'app', action, ...extra } : { type: 'input', slot: 'controls', action, ...extra };
+    const keyMsg = (action, extra) => APP ? { type: 'app', action, ...extra } : { type: 'input', slot: 'filter', action, ...extra };
     const typed = (action, extra) => {
       fingerChain = fingerChain.then(async () => {
         const r = await window.nrp.request(keyMsg(action, extra));
@@ -1011,10 +1016,10 @@
     }
 
     if (!APP) {
-      const first = await mount('summary');
-      log(`first mount (CountSummary): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
-      const second = await mount('controls');
-      log(`second mount (CounterControls): ${second.ms} ms → ${JSON.stringify(second.semantics?.text ?? second.message)}`);
+      const first = await mount('expenses');
+      log(`first mount (ExpenseList): ${first.ms} ms → ${JSON.stringify(first.semantics?.text ?? first.message)}`);
+      const second = await mount('filter');
+      log(`second mount (MemberFilter): ${second.ms} ms → ${JSON.stringify(second.semantics?.text ?? second.message)}`);
     }
     // ---- LIVE (?live): after a tap, or while the bench spins, the renderer is ticked once per animation
     // frame with the real time elapsed, and every frame it draws is put on the screen. The loop stops
@@ -1100,8 +1105,8 @@
     if (APP) {
       // The window the device shows is the top Activity's; its nodes, over the frame, are what a tap finds.
       document.getElementById('appbar').hidden = false;
-      document.querySelector('[data-place="summary"]').remove();
-      const place = document.querySelector('[data-place="controls"]');
+      document.querySelector('[data-place="expenses"]').remove();
+      const place = document.querySelector('[data-place="filter"]');
       Object.assign(place.style, { left: '0', top: '0', right: '0', bottom: '0' });
       const toastEl = document.getElementById('toast');
       let toastTimer = 0;

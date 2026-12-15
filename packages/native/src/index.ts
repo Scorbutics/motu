@@ -622,7 +622,7 @@ export interface NativeContract {
 export interface NativeElementSpec<C extends NativeContract> {
   tag: string;
   platform: 'android';
-  /** Fully qualified function: `<package>.<FileKt>.<function>`, e.g. `dev.example.hello.CountSummaryKt.CountSummary`. */
+  /** Fully qualified function: `<package>.<FileKt>.<function>`, e.g. `dev.example.hello.GroupSummaryKt.GroupSummary`. */
   target: string;
   contract: C;
 }
@@ -685,7 +685,7 @@ export interface NativeRootSpec {
 
 /**
  * The region's ROOT, when it is a native screen: the app's own root composable (e.g.
- * `dev.example.hello.CounterScreenKt.CounterScreen`). Declare it as the archipelago's `root`, with
+ * `dev.example.hello.GroupScreenKt.GroupScreen`). Declare it as the archipelago's `root`, with
  * `slots` mapping each of its places to an island. The lagoon renders `<motu-native-screen>`; the
  * renderer composes the root once at the device's size with every island in its place, and the
  * screen shows that one frame — the arrangement the app itself draws, not a copy of it.

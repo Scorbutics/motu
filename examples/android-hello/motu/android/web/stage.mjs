@@ -243,6 +243,8 @@ if (existsSync(rangesFile)) {
 }
 writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath: versioned, androidAll: `/app/android-all/${allJar}`, native, dirs, bootClasses: boot }, null, 2));
 cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
+// The demo page's group (its own screen without ?app): the app's sample, the file a first launch reads.
+cpSync(join(ANDROID, '../../app/src/main/res/raw/sample_group.json'), join(OUT, 'sample_group.json'));
 // The browser JVM's module and what it reads beside it (jvm/README.md).
 cpSync(join(HERE, 'jvm'), join(OUT, 'jvm'), { recursive: true, filter: (f) => !f.endsWith('.md') });
 // Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.

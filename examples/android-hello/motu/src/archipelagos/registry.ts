@@ -5,14 +5,16 @@
 import './coverage.generated';
 
 import type { ArchipelagoConfig } from '@motujs/core';
-import { counterArchipelago } from './counter/counter.archipelago';
-import { historyArchipelago } from './history/history.archipelago';
-import { settingsArchipelago } from './settings/settings.archipelago';
+import { addExpenseArchipelago } from './add-expense/add-expense.archipelago';
+import { balancesArchipelago } from './balances/balances.archipelago';
+import { groupArchipelago } from './group/group.archipelago';
+import { peopleArchipelago } from './people/people.archipelago';
 
 export const ARCHIPELAGOS: Record<string, ArchipelagoConfig> = {
-  [counterArchipelago.id]: counterArchipelago,
-  [settingsArchipelago.id]: settingsArchipelago,
-  [historyArchipelago.id]: historyArchipelago,
+  [groupArchipelago.id]: groupArchipelago,
+  [addExpenseArchipelago.id]: addExpenseArchipelago,
+  [balancesArchipelago.id]: balancesArchipelago,
+  [peopleArchipelago.id]: peopleArchipelago,
 };
 
 /** Resolve an archipelago config by id (undefined if unknown). */

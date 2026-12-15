@@ -719,6 +719,27 @@ over the link.
   - **Playing a state.** A state chosen there opens the region at its own station. The app's state is
     the app's, so a flow's seed cannot go into it. `follow` describes the view and does not address it:
     a copied link drops it, and the app starts at its launcher.
+- **The example became an app with people in it.** The counter is replaced by *Settle*, a
+  shared-expenses app: a group, its expenses, a filter per person, adding an expense, balances,
+  the payments that settle the group, and who is "me". Its four Activities are four regions with ten
+  islands. Its rules are plain Kotlin (`Ledger.kt`), unit-tested apart from Android. Its first launch
+  reads `res/raw/sample_group.json`, the same file the evidence and the lagoon seeds import. What it
+  asked of the renderer:
+  - **Data classes and enums cross the wire.** Arguments are built by the class's primary constructor,
+    read from Kotlin metadata, with the constructor's own defaults (`Values.kt`). Events and
+    `composed` encode them back by the same names. An unknown field is refused and named.
+  - **A parameter that moves between defaulted and given remounts its island.** Compose records no
+    value for a defaulted parameter, so a later value went unseen. A summary seeded `{}` and then
+    handed the group stayed empty. An app's own call site never does this; a seed does.
+  - **The per-slot view lays out one island at a time.** Stacked in one column, a long list pushed the
+    other islands off the window, and their captures were empty. An island that draws nothing answers
+    with a one-pixel frame, because an empty list is a real state.
+  - **Typing reaches Compose fields.** On API 30+, Compose asks for the keyboard through the insets
+    controller, which the IME shadow does not record. The focused view's `onCheckIsTextEditor` does
+    see it. Compose hosts every field in one view, so the connection is reopened when moving to the
+    next field.
+  - **A flow step waits for native islands before acting.** With four lanes sharing one renderer, a
+    click landed on a frame that did not yet have the region's members.
 
 ## How we know it worked
 

@@ -7,7 +7,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".SettingsActivity" android:label="@string/settings_title" android:exported="false" />
-        <activity android:name=".HistoryActivity" android:label="@string/history_title" android:exported="false" />
+        <activity android:name=".AddExpenseActivity" android:label="@string/add_expense_title" android:exported="false" />
+        <activity android:name=".BalancesActivity" android:label="@string/balances_title" android:exported="false" />
+        <activity android:name=".PeopleActivity" android:label="@string/people_title" android:exported="false" />
     </application>
 </manifest>

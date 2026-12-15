@@ -1,30 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hello counter</string>
+    <string name="app_name">Settle</string>
 
-    <!-- The counter -->
-    <plurals name="taps">
-        <item quantity="one">%d tap</item>
-        <item quantity="other">%d taps</item>
+    <!-- The group -->
+    <plurals name="people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
     </plurals>
-    <string name="add">Add</string>
-    <string name="add_step">Add %d</string>
-    <string name="count">Count: %d</string>
-    <string name="nothing_counted">Nothing counted yet</string>
-    <string name="open_settings">Settings</string>
-    <string name="open_history">History</string>
-    <string name="share">Share</string>
-    <string name="share_text">I counted to %d.</string>
-    <string name="share_title">Share your count</string>
-    <string name="step_set">Each tap now adds %d</string>
+    <string name="group_line">%1$s · %2$s spent</string>
+    <string name="you_are_owed">You are owed %s</string>
+    <string name="you_owe">You owe %s</string>
+    <string name="you_are_even">You are settled up</string>
+    <string name="who_are_you">Who are you? Pick yourself in People.</string>
+    <string name="filter_everyone">Everyone</string>
+    <string name="filter_label">Show expenses for</string>
+    <string name="no_expenses">No expenses yet</string>
+    <string name="no_expenses_for">Nothing involving %s</string>
+    <string name="paid_for">%1$s paid %2$s</string>
+    <plurals name="split_between">
+        <item quantity="one">for %d</item>
+        <item quantity="other">split %d ways</item>
+    </plurals>
+    <string name="paid_back">%1$s paid %2$s back</string>
+    <string name="share_of">%1$s\'s part: %2$s</string>
+    <string name="add_expense">Add expense</string>
+    <string name="open_balances">Balances</string>
+    <string name="open_people">People</string>
+    <string name="expense_added">Added “%s”</string>
 
-    <!-- Settings -->
-    <string name="settings_title">Settings</string>
-    <string name="step_question">Each tap adds</string>
+    <!-- Add an expense -->
+    <string name="add_expense_title">Add an expense</string>
+    <string name="field_title">What was it for?</string>
+    <string name="field_amount">Amount (€)</string>
+    <string name="field_paid_by">Paid by</string>
+    <string name="field_shares">Split between</string>
     <string name="save">Save</string>
+    <string name="problem_no_title">Say what it was for</string>
+    <string name="problem_no_amount">Enter the amount</string>
+    <string name="problem_bad_amount">The amount should look like 12.50</string>
+    <string name="problem_no_payer">Pick who paid</string>
+    <string name="problem_no_shares">Pick at least one person to split with</string>
+    <string name="preview_paid">%1$s pays %2$s</string>
+    <string name="preview_owes">%1$s owes %2$s</string>
+    <string name="preview_own_part">%1$s\'s own part: %2$s</string>
 
-    <!-- History -->
-    <string name="history_title">History</string>
-    <string name="history_empty">No taps yet</string>
-    <string name="history_entry">+%1$d → %2$d</string>
+    <!-- Balances -->
+    <string name="balances_title">Balances</string>
+    <string name="balance_owed">%1$s is owed %2$s</string>
+    <string name="balance_owes">%1$s owes %2$s</string>
+    <string name="balance_even">%s is even</string>
+    <string name="you_suffix">%s (you)</string>
+    <string name="plan_title">To settle up</string>
+    <string name="plan_transfer">%1$s pays %2$s %3$s</string>
+    <string name="plan_done">Everyone is settled up</string>
+    <string name="mark_paid">Mark paid</string>
+    <string name="mark_paid_label">Mark %1$s paying %2$s as done</string>
+    <string name="share_plan">Share the plan</string>
+    <string name="share_plan_title">Share how to settle up</string>
+    <string name="share_plan_text">%1$s — to settle up:\n%2$s</string>
+    <string name="recorded">Recorded: %1$s paid %2$s %3$s</string>
+
+    <!-- People -->
+    <string name="people_title">People</string>
+    <string name="this_is_me">This is me</string>
+    <string name="me_set">You are %s</string>
+    <string name="add_person_label">Name</string>
+    <string name="add_person">Add</string>
+    <string name="person_needs_name">Enter a name</string>
+    <string name="person_taken">%s is already in the group</string>
+    <string name="joins">Joins %s</string>
+    <string name="person_added">%s joined the group</string>
 </resources>

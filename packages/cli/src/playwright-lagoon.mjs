@@ -883,6 +883,13 @@ export async function runRegionFlows({ id, port = 5199, scenarios = [], chartWit
               for (const [k, v] of Object.entries(seed ?? {})) (lagoon.seed ?? lagoon.provide)(k, v);
               await new Promise((r) => setTimeout(r, 120));
             }
+            // BEFORE acting, too: an out-of-process island still drawing the last state
+            // (`data-motu-pending`) shows controls the renderer has already replaced — a click on its
+            // stale frame finds nothing, or the wrong thing. Measured: four lanes on one Android
+            // renderer, a flow's first click ran before the island had the region's members.
+            for (const until = Date.now() + 10000; Date.now() < until && document.querySelector('[data-motu-slot] [data-motu-pending]'); ) {
+              await new Promise((r) => setTimeout(r, 50));
+            }
             // Setup done. From here, a host write is a RESPONSE to what the island did.
             window.__motuSuspects?.reset?.();
             if (st.emit) {

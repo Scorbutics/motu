@@ -7,7 +7,7 @@
 // Exit codes are motu's: 0 the gate holds · 1 contradicted (a check failed) · 2 could not run.
 // Frames and semantics dumps are written to examples/android-hello/motu/android/build/gate/.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +16,11 @@ const APP = join(ROOT, 'examples/android-hello');
 const OUT = join(APP, 'motu/android/build/gate');
 const PORT = Number(process.env.MOTU_RENDERER_PORT ?? 8787);
 const ATTACH = process.argv.includes('--attach');
-const CONTROLS = 'dev.example.hello.CounterControlsKt.CounterControls';
-const SUMMARY = 'dev.example.hello.CountSummaryKt.CountSummary';
+const FILTER = 'dev.example.hello.MemberFilterKt.MemberFilter';
+const SUMMARY = 'dev.example.hello.GroupSummaryKt.GroupSummary';
+// The app's own sample group (what a first launch shows): data classes Member and Expense, as JSON.
+const SAMPLE = JSON.parse(readFileSync(join(APP, 'app/src/main/res/raw/sample_group.json'), 'utf8'));
+const GROUP = { groupName: SAMPLE.name, members: SAMPLE.members, expenses: SAMPLE.expenses };
 
 const results = [];
 const check = (name, ok, detail = '') => {
@@ -124,17 +127,17 @@ try {
   if (ready.type !== 'ready') couldNotRun(`hello answered with ${JSON.stringify(ready)}`);
   console.log(`renderer: ${ready.platform} · ${ready.renderer} · sdk ${ready.sdk}${coldMs ? ` · cold start ${(coldMs / 1000).toFixed(1)} s` : ''}\n`);
 
-  // 1. Text from a seed.
-  const c0 = await request({ type: 'mount', slot: 'controls', target: CONTROLS, seed: { count: 0 } });
-  save('controls-count0', c0);
-  check('1a CounterControls{count:0} renders "Add"', c0.type === 'settled' && /"Add"/.test(textOf(c0)), JSON.stringify(textOf(c0)));
-  const s3 = await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: { count: 3 } });
-  save('summary-count3', s3);
-  check('1b CountSummary{count:3} renders "Count: 3"', s3.type === 'settled' && /Count: 3/.test(textOf(s3)), JSON.stringify(textOf(s3)));
+  // 1. Text from a seed — data classes (Member, Expense) built from JSON by their constructors.
+  const f0 = await request({ type: 'mount', slot: 'filter', target: FILTER, seed: { members: SAMPLE.members } });
+  save('filter-everyone', f0);
+  check('1a MemberFilter{members} renders a chip per member', f0.type === 'settled' && /"Chloé"/.test(textOf(f0)), JSON.stringify(textOf(f0)));
+  const s3 = await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: GROUP });
+  save('summary-sample', s3);
+  check('1b GroupSummary{sample group} renders "4 people · €611.55 spent"', s3.type === 'settled' && /4 people · €611\.55 spent/.test(textOf(s3)), JSON.stringify(textOf(s3)));
 
   // 2. Determinism: the same seed twice — first in the same slot, then in a FRESH slot.
-  const s3b = await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: { count: 3 } });
-  const s3c = await request({ type: 'mount', slot: 'summary-again', target: SUMMARY, seed: { count: 3 } });
+  const s3b = await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: GROUP });
+  const s3c = await request({ type: 'mount', slot: 'summary-again', target: SUMMARY, seed: GROUP });
   await request({ type: 'unmount', slot: 'summary-again' });
   const samePng = s3.pngSha256 === s3b.pngSha256 && s3b.pngSha256 === s3c.pngSha256;
   const sameText = textOf(s3) === textOf(s3b) && textOf(s3b) === textOf(s3c);
@@ -142,28 +145,28 @@ try {
     `png ${[s3, s3b, s3c].map((r) => r.pngSha256?.slice(0, 12)).join(' / ')}`);
 
   // 3. The check can fail: a changed seed must change the dump.
-  const s4 = await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: { count: 4 } });
-  save('summary-count4', s4);
+  const s4 = await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: { ...GROUP, me: 'ana' } });
+  save('summary-as-ana', s4);
   check('3  changed seed → different PNG and semantics', s4.pngSha256 !== s3.pngSha256 && textOf(s4) !== textOf(s3),
     JSON.stringify(textOf(s4)));
 
   // 4. A tap reaches the island's lambda as an output event, then exactly one settled.
-  const tap = await request({ type: 'input', slot: 'controls', action: 'tap', text: 'Add' });
-  save('controls-after-tap', tap);
+  const tap = await request({ type: 'input', slot: 'filter', action: 'tap', text: 'Ben' });
+  save('filter-after-tap', tap);
   const stray = await strays();
   const ev = tap.events[0];
-  check('4  tap "Add" → event onIncrement [1], then exactly one settled',
-    tap.type === 'settled' && tap.events.length === 1 && ev?.name === 'onIncrement' &&
-      JSON.stringify(ev.detail) === '[1]' && stray.length === 0,
+  check('4  tap "Ben" → event onSelect ["ben"], then exactly one settled',
+    tap.type === 'settled' && tap.events.length === 1 && ev?.name === 'onSelect' &&
+      JSON.stringify(ev.detail) === '["ben"]' && stray.length === 0,
     `events ${JSON.stringify(tap.events.map((e) => [e.name, e.detail]))}, terminal ${tap.type}, strays ${stray.length}`);
 
-  // A refusal is an error, never a hang: a required parameter the seed does not give.
-  const bad = await request({ type: 'mount', slot: 'bad', target: SUMMARY, seed: {} });
-  check('-  a seed missing a required parameter → error code 1', bad.type === 'error' && bad.code === 1, bad.message);
+  // A refusal is an error, never a hang: a seed whose shape is not the data class's.
+  const bad = await request({ type: 'mount', slot: 'bad', target: SUMMARY, seed: { members: [{ id: 'a', nickname: 'A' }] } });
+  check('-  a seed with a field the data class lacks → error code 1', bad.type === 'error' && bad.code === 1, bad.message);
 
   // 5. Timings: warm re-mount (median of 10 alternating seeds).
   const rtts = [];
-  for (let i = 0; i < 10; i++) rtts.push((await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: { count: i } })).rtt);
+  for (let i = 0; i < 10; i++) rtts.push((await request({ type: 'mount', slot: 'summary', target: SUMMARY, seed: { ...GROUP, me: SAMPLE.members[i % 4].id } })).rtt);
   rtts.sort((a, b) => a - b);
   const median = rtts[5];
   check('5  warm re-mount under 1 s (median of 10)', median < 1000,

@@ -15,7 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Mount an island BY NAME, with no edit to the app: `dev.example.hello.CounterControlsKt.CounterControls`.
+ * Mount an island BY NAME, with no edit to the app: `dev.example.hello.ExpenseListKt.ExpenseList`.
  *
  * Parameter names, types and defaults come from the Kotlin metadata of the file facade; the call sets
  * the function's own default mask for a `null` argument, so its compiled defaults apply. Lambda parameters become proxies that report an output event.
@@ -106,28 +106,8 @@ class IslandBinding(val target: String, private val method: Method, val params: 
         else -> null
     }
 
-    private fun decode(p: Param, seed: JSONObject): Any? = value(p.name, p.type, seed.get(p.name))
-
-    /** A JSON value as the Kotlin type the parameter declares: scalars, and lists of them. */
-    private fun value(name: String, type: KmType, v: Any): Any? {
-        val classifier = (type.classifier as? KmClassifier.Class)?.name ?: type.classifier.toString()
-        fun num() = (v as? Number) ?: throw Contradicted("$target: '$name' wants $classifier, the seed has $v")
-        return when (classifier) {
-            "kotlin/Int" -> num().toInt()
-            "kotlin/Long" -> num().toLong()
-            "kotlin/Double" -> num().toDouble()
-            "kotlin/Float" -> num().toFloat()
-            "kotlin/Boolean" -> v as? Boolean ?: throw Contradicted("$target: '$name' wants a Boolean, the seed has $v")
-            "kotlin/String" -> v as? String ?: throw Contradicted("$target: '$name' wants a String, the seed has $v")
-            "kotlin/collections/List" -> {
-                val arr = v as? JSONArray ?: throw Contradicted("$target: '$name' wants a list, the seed has $v")
-                val item = type.arguments.singleOrNull()?.type
-                    ?: throw Contradicted("$target: '$name' is a list of an unknown type")
-                List(arr.length()) { i -> value("$name[$i]", item, arr.get(i)) }
-            }
-            else -> throw Contradicted("$target: parameter '$name' has type $classifier, which the POC seed mapper cannot build yet")
-        }
-    }
+    /** A seed value as the Kotlin type the parameter declares (see [Values]). */
+    private fun decode(p: Param, seed: JSONObject): Any? = Values.decode(target, p.name, p.type, seed.get(p.name))
 
     private fun lambda(arity: Int, call: (List<Any?>) -> Unit): Any {
         val f0: () -> Unit = { call(emptyList()) }

@@ -1,16 +1,20 @@
 // Lagoon overrides for the Android example. Everything a native island needs is in the renderer
-// (motu/android) and in the region's evidence; nothing is overridden here.
+// (motu/android) and in the region's evidence; what is set here is where each region STARTS.
 import type { LagoonOverrides } from '@motujs/react';
-import { counterArchipelago } from '../../../src/archipelagos/counter/counter.archipelago';
-import { historyArchipelago } from '../../../src/archipelagos/history/history.archipelago';
-import { settingsArchipelago } from '../../../src/archipelagos/settings/settings.archipelago';
+import { addExpenseArchipelago } from '../../../src/archipelagos/add-expense/add-expense.archipelago';
+import { balancesArchipelago } from '../../../src/archipelagos/balances/balances.archipelago';
+import { groupArchipelago } from '../../../src/archipelagos/group/group.archipelago';
+import { peopleArchipelago } from '../../../src/archipelagos/people/people.archipelago';
+import { expenses, groupName, members, startDraft } from '../../../src/shared/sample';
 
-// Each region starts where its Activity does on a first launch: CounterStore's count 0,
-// SettingsActivity's `getIntExtra(EXTRA_STEP, 1)`, HistoryActivity's `.orEmpty()`.
+// Each region starts where its Activity does on a first launch: LedgerStore's sample group
+// (res/raw/sample_group.json), nobody picked as "me", the list unfiltered, and AddExpenseActivity's
+// draft with no payer, split between everyone.
 export const regions: LagoonOverrides['regions'] = {
-  [counterArchipelago.id]: { seed: { count: 0 } }, // step: unset, so CounterControls' own default (1) applies
-  [settingsArchipelago.id]: { seed: { step: 1 } },
-  [historyArchipelago.id]: { seed: { totals: [] } },
+  [groupArchipelago.id]: { seed: { groupName, members, expenses } },
+  [addExpenseArchipelago.id]: { seed: { members, draft: startDraft } },
+  [balancesArchipelago.id]: { seed: { members, expenses } },
+  [peopleArchipelago.id]: { seed: { members } },
 };
 
 // The app's screens (src/screens/screens.ts): the gallery reads them from this module.

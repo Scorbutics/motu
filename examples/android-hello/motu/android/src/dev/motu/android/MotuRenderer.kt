@@ -196,6 +196,17 @@ class MotuRenderer {
 
     /** Frames in a row with nothing moving before a stream rests (the page's live loop allowed 10 at 60 fps). */
     private val STREAM_REST = 10
+    private fun isLiveInput(m: JSONObject): Boolean {
+        val type = m.optString("type")
+        return (type == "input" && m.optString("action") in setOf("down", "up", "pointer", "key", "text")) ||
+            (type == "app" && m.optString("action") in setOf("pointer", "key", "text")) ||
+            (type == "keys" && m.optBoolean("live", false))
+    }
+
+    /** Requests put off while another page's press is held, with when they arrived. */
+    private val deferred = ArrayDeque<Pair<Request, Long>>()
+    private val HELD_WAIT_NS = 1_500_000_000L
+
     /** The connection whose live input came last: the one a held press belongs to. */
     private var fingerOwner: Client? = null
     /** A live phone left this long without input may be taken by another page. */
@@ -287,10 +298,27 @@ class MotuRenderer {
 
         while (true) {
             // A streaming client gets its next frame whenever one is due, between requests or for want of any.
+            asking = null
             stream?.let { if (streamDue(it)) streamFrame(it) }
-            val req = queue.poll(stream?.let { streamWaitMs(it) } ?: 200, TimeUnit.MILLISECONDS) ?: continue
+            // A request put off while another page held a press comes back once the press ends, or is
+            // taken anyway after HELD_WAIT_NS (the press is then cancelled: see below).
+            val due = deferred.firstOrNull()?.takeIf { !finger.held || System.nanoTime() - it.second > HELD_WAIT_NS }
+            val req = if (due != null) deferred.removeFirst().first else {
+                val wait = stream?.let { streamWaitMs(it) } ?: 200
+                val next = queue.poll(if (deferred.isEmpty()) wait else minOf(wait, 16), TimeUnit.MILLISECONDS) ?: continue
+                val t = next.msg.optString("type")
+                // Another page's request that would settle, while a press is held: it waits for the release
+                // (a tap is a few ms), in order with whatever that page sent before it.
+                val settles = t !in setOf("tick", "ack", "closed", "shutdown") && !isLiveInput(next.msg)
+                if (deferred.any { it.first.conn === next.conn } || (settles && finger.held && fingerOwner != null && next.conn !== fingerOwner)) {
+                    deferred.addLast(next to System.nanoTime())
+                    continue
+                }
+                next
+            }
             val type = req.msg.optString("type")
             val seq = req.msg.optInt("seq", -1)
+            asking = req.conn
             if (public && type in setOf("shutdown", "bench", "frames")) {
                 reply(req.conn, Nrp.error(seq, 1, "$type is not offered by a public renderer"))
                 continue
@@ -302,7 +330,7 @@ class MotuRenderer {
                 if (finger.held && fingerOwner === req.conn) { finger.drop(); liveStale = true }
                 owners.filterValues { it === req.conn }.keys.toList().forEach { owners.remove(it); removeSlot(it) }
                 if (stream?.conn === req.conn) stream = null
-                settle()
+                if (!finger.held) settle()
                 continue
             }
             if (type == "ack") {
@@ -310,12 +338,12 @@ class MotuRenderer {
                 stream?.takeIf { it.conn === req.conn }?.ack(req.msg.optInt("frame"))
                 continue
             }
-            if (type != "tick") liveStale = true
+            // What a request changes is shown to the streaming page only when it is that page's: another
+            // page's screen is not on the stream (it is brought back in front for each frame).
+            if (type != "tick" && (stream == null || stream?.conn === req.conn)) liveStale = true
             // A request that waits for idle must not meet a running View animation (see finishAnimations);
             // a held press is the one state where one runs on purpose, and only live input comes then.
-            val liveInput = (type == "input" && req.msg.optString("action") in setOf("down", "up", "pointer", "key", "text")) ||
-                (type == "app" && req.msg.optString("action") in setOf("pointer", "key", "text")) ||
-                (type == "keys" && req.msg.optBoolean("live", false))
+            val liveInput = isLiveInput(req.msg)
             // Live input wakes the stream for a full rest period, so it ends with the "still" notice the page
             // re-reads its islands on — even when the input moved nothing that animates.
             if (liveInput) fingerOwner = req.conn
@@ -341,7 +369,8 @@ class MotuRenderer {
                 req.msg.optString("slot").takeIf { it.isNotEmpty() }?.let { removeSlot(it) }
                 Nrp.error(seq, 1, "${e.javaClass.simpleName}: ${e.message}")
             }
-            for ((slot, ev) in pendingEvents) reply(req.conn, Nrp.event(seq, slot, ev.first, ev.second))
+            asking = null
+            for ((slot, ev) in pendingEvents) emit(slot, ev, req.conn, seq)
             pendingEvents.clear()
             reply(req.conn, withPhases(answer))
             if (countNatives) println(nativeCounter.getMethod("dump", String::class.java).invoke(null, type).also {
@@ -356,7 +385,7 @@ class MotuRenderer {
         val seq = m.optInt("seq", -1)
         val name = m.optString("slot")
         // The page that sent this is looking at the slot's arrangement: bring it to the front.
-        slots[name]?.first?.let { front = it.arrangement; appInFront = false }
+        slots[name]?.first?.let { bringToFront(it.arrangement) }
         if (type == "app" || (type == "display" && m.optBoolean("app", false))) appInFront = true
         return when (type) {
             "hello" -> Nrp.ready(robolectricVersion(), Build.VERSION.SDK_INT)
@@ -474,6 +503,30 @@ class MotuRenderer {
     private fun put(name: String, slot: Slot) {
         val args = slot.binding.arguments(slot.seed) { output, detail -> pendingEvents += name to (output to detail) }
         slots = sortedMapOf<String, Pair<Slot, Array<Any?>>>().apply { putAll(slots); put(name, slot to args) }
+    }
+
+    /**
+     * [arrangement] to the front, laid out at once when it was not: a pointer goes to what the window
+     * has LAID OUT, and a front changed only in state is shown at the next frame — a page's tap,
+     * right after another page's request, landed on that page's island.
+     */
+    private var frontMoved = false
+    /** The connection whose request is being handled (null between requests, in a pushed frame). */
+    private var asking: Client? = null
+
+    private fun bringToFront(arrangement: String) {
+        if (front == arrangement && !appInFront) return
+        front = arrangement
+        appInFront = false
+        frontMoved = true
+        Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeByFrame()
+    }
+
+    /** An island's event goes to the page that owns the island (which is not always the one that asked). */
+    private fun emit(slot: String, ev: Pair<String, List<Any?>>, asker: Client, seq: Int) {
+        val owner = owners[slot] ?: asker
+        reply(owner, Nrp.event(if (owner === asker) seq else -1, slot, ev.first, ev.second))
     }
 
     private fun removeSlot(name: String) {
@@ -677,7 +730,9 @@ class MotuRenderer {
         val view = windowRoot() ?: return
         softenRipples()
         LiveSurface.of(view, live, pageTransport).also { live = it }.draw(force)
-        liveStale = true // drawn outside a tick: the page has not seen it
+        // Drawn outside a tick: the page has not seen it. For another page's request while one streams, the
+        // next frame is only redrawn — it does not count as that screen moving (it would never rest).
+        if (stream == null || asking == null || asking === stream?.conn) liveStale = true else frontMoved = true
     }
 
     private val animationHandler by lazy {
@@ -816,6 +871,8 @@ class MotuRenderer {
 
     /** One pushed frame: the clock moves by the wall time since the last one, as a page's tick does. */
     private fun streamFrame(s: LiveStream) {
+        // The streaming page sees its own screen, whatever another page's request brought forward.
+        slots.entries.firstOrNull { owners[it.key] === s.conn }?.value?.first?.let { bringToFront(it.arrangement) }
         val now = System.nanoTime()
         val waking = s.still >= STREAM_REST && s.wakeAtNs?.let { now >= it } == true
         val dt = if (s.lastTickNs == 0L) 16L else (now - s.lastTickNs) / 1_000_000
@@ -831,7 +888,7 @@ class MotuRenderer {
             phases.clear() // a streamed frame's phases are no request's
         }
         val tickMs = (System.nanoTime() - now) / 1e6
-        for ((slot, ev) in pendingEvents) reply(s.conn, Nrp.event(-1, slot, ev.first, ev.second))
+        for ((slot, ev) in pendingEvents) emit(slot, ev, s.conn, -1)
         pendingEvents.clear()
         val animating = out.optBoolean("animating")
         val wasMoving = s.still < STREAM_REST
@@ -900,8 +957,9 @@ class MotuRenderer {
         val surface = LiveSurface.of(view, live, pageTransport).also { live = it }
         if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
         val settling = android.os.SystemClock.uptimeMillis() < liveUntil
-        val sync = surface.draw(force = liveStale || settling, ::phase)
+        val sync = surface.draw(force = liveStale || settling || frontMoved, ::phase)
         liveStale = false
+        frontMoved = false
         val t2 = System.nanoTime()
         val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("live", true)
             .put("animating", surface.animating || settling)

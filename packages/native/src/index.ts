@@ -354,6 +354,28 @@ class NrpClient {
   #onStreamStill: ((m: StreamNotice) => void) | null = null;
   #onStreamEnd: (() => void) | null = null;
 
+  #opened = false;
+  #retryMs = 1000;
+  #retryTimer: ReturnType<typeof setTimeout> | undefined;
+  #reopenListeners = new Set<() => void>();
+
+  /** Called each time the connection opens again after it was lost: re-establish what the renderer held. */
+  onReopen(listener: () => void): () => void {
+    this.#reopenListeners.add(listener);
+    return () => this.#reopenListeners.delete(listener);
+  }
+
+  #reconnectSoon(): void {
+    if (this.#retryTimer) return;
+    this.#retryTimer = setTimeout(() => {
+      this.#retryTimer = undefined;
+      this.#connect().catch(() => {
+        this.#retryMs = Math.min(this.#retryMs * 2, 15000);
+        this.#reconnectSoon();
+      });
+    }, this.#retryMs);
+  }
+
   /** A renderer process can push live frames; an in-browser one is ticked by its page. */
   get canStream(): boolean {
     return !this.boot.inBrowser;
@@ -445,6 +467,11 @@ class NrpClient {
           if (m.type === 'error') console.error(`motu: the display this page asks for: ${m.message}`);
         });
         ws.send(JSON.stringify({ type: 'display', ...pageDisplay(), seq }));
+        // Open again after a connection that went away: the renderer may be a new one (restarted, a tunnel
+        // re-made) that knows none of this page's islands. They mount again, in order, before anything else.
+        if (this.#opened) for (const listener of [...this.#reopenListeners]) listener();
+        this.#opened = true;
+        this.#retryMs = 1000;
         resolve(ws);
       };
       ws.onerror = () => {
@@ -468,6 +495,8 @@ class NrpClient {
         this.#open = undefined;
         this.#ws = undefined;
         this.#onStreamEnd?.();
+        // A renderer PROCESS that went away is looked for again, so the page is back before the next tap.
+        if (this.#opened && this.canStream) this.#reconnectSoon();
         // Anything still waiting will never be answered: could not run, retry.
         for (const [seq, done] of this.#waiting) done({ type: 'error', seq, code: 2, message: 'the native renderer closed the connection' });
         this.#waiting.clear();
@@ -788,6 +817,7 @@ function defineScreen(): void {
       // on a canvas over the settled frame, each acknowledged so it keeps a few in flight, no more. The
       // in-browser renderer runs in this page, so it is ticked from here instead (`#run`).
       #streaming = false;
+      #streamReopenOff?: () => void;
       #canvas?: HTMLCanvasElement;
       #drawn: Promise<void> = Promise.resolve();
 
@@ -864,6 +894,11 @@ function defineScreen(): void {
       #startStream() {
         const client = this.#client!;
         this.#streaming = true;
+        // A renderer that came back (restarted, reconnected) streams to no one: ask again.
+        this.#streamReopenOff?.();
+        this.#streamReopenOff = client.onReopen(() => {
+          if (this.#live) this.#startStream();
+        });
         client.onStream(
           (f) => this.#drawStream(f),
           (m) => {
@@ -901,6 +936,8 @@ function defineScreen(): void {
       }
 
       #stopStream() {
+        this.#streamReopenOff?.();
+        this.#streamReopenOff = undefined;
         this.#streaming = false;
         this.#client?.onStream(null);
         void this.#send({ type: 'stream', on: false });
@@ -1346,6 +1383,7 @@ function mountNative(
     }
   };
 
+  const retried = new WeakSet<object>();
   const pump = async () => {
     if (busy || disposed) return;
     busy = true;
@@ -1353,9 +1391,17 @@ function mountNative(
     try {
       for (;;) {
         let reply: Terminal;
-        const job = work.shift();
+        // Not mounted (yet, or again): the mount goes first, whatever is queued behind it.
+        const job = sent ? work.shift() : undefined;
         if (job) {
           reply = await job();
+          if (reply.type === 'error' && /which is not mounted/.test(reply.message) && !retried.has(job)) {
+            // Sent to a renderer that no longer holds this island: mount it again, then do this again.
+            retried.add(job);
+            sent = null;
+            work.unshift(job);
+            continue;
+          }
           // An input's events have been dispatched; the store write they cause re-renders the region,
           // which hands this island (and its neighbours) new props. Stay pending through that frame,
           // so "not pending" never means "settled on the state before the tap".
@@ -1449,6 +1495,12 @@ function mountNative(
     return el;
   };
 
+  // The renderer was replaced under this page (restarted, reconnected): mount again with what it shows now.
+  const offReopen = client.onReopen(() => {
+    sent = null;
+    void pump();
+  });
+
   void pump();
 
   return {
@@ -1463,6 +1515,7 @@ function mountNative(
     unmount() {
       disposed = true;
       bootOff?.();
+      offReopen();
       client.onEvents(slot, null);
       screenEl?.register(slot, null);
       // Also while the mount is in flight (a view that remounts its islands at once): the renderer takes

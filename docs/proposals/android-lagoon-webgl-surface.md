@@ -597,7 +597,21 @@ renderer process on a server, and the person picks.
   renders from several pages still queue on the one renderer. A held press belongs to the page that
   pressed: it is cancelled when that page goes away (a phone browser put in the background mid-press
   never sends the up) and before any settled request — which would otherwise wait for an idle a held
-  press never gives, and wedge the renderer for everyone (found through the tunnel).
+  press never gives, and wedge the renderer for everyone (found through the tunnel). Another page's
+  settled request waits for the release instead (up to 1.5 s, in order with that page's others).
+- **Several pages, one device.** Each page has its own copy of the screen, and a request brings its
+  page's to the front. That front is now laid out AT ONCE (it used to be only at the next frame, so a
+  tap right after another page's request landed on that page's island, and the event reached the
+  wrong page); an island's events go to the page that owns it; each pushed frame brings the
+  streaming page's screen back; and another page's work no longer counts as that screen moving (it
+  never came to rest, so its islands were never re-read). Measured with a second page tapping every
+  0.7 s: 12 of 12 live taps and 55 of 55 settled ones counted (before: 11 of 12, and the second page
+  lost its islands).
+- **A renderer that comes back.** A page whose renderer process restarted (or whose tunnel was
+  re-made) used to keep talking to one that held none of its islands: every tap was refused ("not
+  mounted"). The client now reconnects by itself (1 s, doubling to 15 s), every island mounts again
+  with what it shows, a live screen asks for its stream again, and a tap that raced the remount is
+  sent again after it.
 - **Public mode.** `-Pmotu.renderer.public=true` refuses what only its operator may send
   (`shutdown`, `bench`, `frames`).
 - **The server.** The lagoon host is too small to run one, so a machine that can lends it through an

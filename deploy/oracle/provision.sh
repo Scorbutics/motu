@@ -287,8 +287,15 @@ $(printf '%s, ' "${DOMAINS[@]}" | sed 's/, $//') {
 	}
 	# Not visits: the API (the CLI's live heartbeat posts every 30 s), the reload stream, HMR,
 	# lagoon assets, and the report itself. \`__motu_frame\` is NOT here — it is the state view.
-	@noise path /api/* /favicon.ico /_stats /_stats/* *__motu_reload* *__motu_hmr* *__motu_assets*
+	@noise path /api/* /favicon.ico /_stats /_stats/* *__motu_reload* *__motu_hmr* *__motu_assets* /__motu_renderer
 	log_skip @noise
+
+	# A native renderer for published lagoons (\`--native-server /__motu_renderer\`): this host is too
+	# small to run one, so a machine that can puts it here through an SSH reverse tunnel
+	# (deploy/oracle/renderer-tunnel.sh). No tunnel: 502, and the lagoon runs Android in the browser.
+	handle /__motu_renderer {
+		reverse_proxy 127.0.0.1:8788
+	}
 
 	# \`_stats\` cannot be a lagoon owner: GitHub logins have no underscore.
 	redir /_stats /_stats/

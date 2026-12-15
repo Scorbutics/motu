@@ -126,6 +126,32 @@
       if (BRIDGE) window.parent.postMessage({ motuNrpProgress: { step, at: since() } }, '*');
     };
     progress('runtime');
+    // What has come down the wire, for the lagoon to show beside the steps: is a slow boot the network or
+    // the CPU? Every request this page and CheerpJ make (fetch and XHR), counted by its content-length
+    // — the compressed bytes; a cached answer counts too, which is why the lagoon says "loaded".
+    let netBytes = 0;
+    let netDone = false;
+    // The page's own big downloads are counted as their bytes arrive (gunzip), not at their headers.
+    const streamed = new Set();
+    {
+      const pageFetch = window.fetch.bind(window);
+      window.fetch = async (...a) => {
+        const r = await pageFetch(...a);
+        if (!streamed.has(String(a[0])) && a[1]?.method !== 'HEAD') netBytes += +(r.headers.get('content-length') ?? 0) || 0;
+        return r;
+      };
+      const send = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.send = function (...a) {
+        this.addEventListener('loadend', () => { netBytes += +(this.getResponseHeader('content-length') ?? 0) || 0; });
+        return send.apply(this, a);
+      };
+      if (BRIDGE) {
+        const tick = setInterval(() => {
+          window.parent.postMessage({ motuNrpProgress: { bytes: netBytes, at: since() } }, '*');
+          if (netDone) clearInterval(tick);
+        }, 1000);
+      }
+    }
 
     // A FIRST VISIT is a download, and the big files are most of it. This page fetches them itself, from
     // the start and at once, as gzip (stage.mjs writes `<file>.gz`; the file itself when one is missing):
@@ -133,8 +159,10 @@
     // data and the graphics runtime into the native module. CheerpJ would read them later, uncompressed.
     const gunzip = async (url) => {
       if (typeof DecompressionStream === 'function') {
+        streamed.add(`${url}.gz`);
         const r = await fetch(`${url}.gz`).catch(() => null);
-        if (r?.ok) return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+        const counted = new TransformStream({ transform(chunk, out) { netBytes += chunk.byteLength; out.enqueue(chunk); } });
+        if (r?.ok) return new Uint8Array(await new Response(r.body.pipeThrough(counted).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       }
       const r = await fetch(url);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -441,6 +469,7 @@
       });
 
     await window.nrp.booted;
+    netDone = true;
     log(`renderer booted (sandbox ${timings.sandboxMs} ms inside the JVM)`);
 
     // ---- BRIDGE: the renderer of the page that framed this one. Each NRP message it posts goes to the JVM

@@ -572,6 +572,46 @@ renderer can be the in-browser one, published with the lagoon.
 - Limits: the viewer waits for the boot (~30 s warm, more cold); a held press shows ~3 frames in
   0.8 s where the desktop renderer shows 5; CheerpJ's runtime comes from its CDN, under its licence.
 
+## A renderer on a server, streamed — and the choice on the bezel
+
+On a phone the in-browser renderer is too slow to be the only way in (Firefox and Chrome on a
+mid-range phone: 176 s to start Java, 818 s more for the framework). The lagoon can now ALSO use a
+renderer process on a server, and the person picks.
+
+- **Pushed frames.** Live, a socket client asks `stream {on, window}` instead of ticking. The
+  renderer ticks on its own clock (up to 60/s) while something moves — a finger down, an animation,
+  input it has not drawn, a due wake — and sends only what changed: the rectangle that differs from
+  the last frame sent, as an RGB PNG (Sub filter, deflate level 1; `LiveStream.kt`), in a binary
+  message (`MOTF`, a u32 JSON length, the JSON, the PNG). The page draws it on a canvas over the
+  settled frame and acknowledges it (`ack {frame}`). Frames in flight are capped by the page's
+  window, widened to cover the link's SHORTEST recent round trip at the frame rate — the distance,
+  not the queue. At rest nothing is sent; coming to rest sends `{type:'stream', state:'still'}` and
+  the page re-reads its islands. Live input restarts the rest count, so a keystroke ends with that
+  notice too. The in-browser renderer still ticks (it runs in the page).
+- **The choice.** `motu lagoon publish --native-web <dir> --native-server <wss://… | /path>`
+  gives the lagoon both; the bezel shows "Server / In this browser", kept per browser (taking it
+  reloads). Nobody chose: the server, and if it cannot be reached, this tab falls back to the
+  browser by itself.
+- **One live phone.** A renderer streams to one page; a second is told it is busy (and pointed at
+  "In this browser"). A phone left idle for two minutes may be taken, and its page is told. Settled
+  renders from several pages still queue on the one renderer. A held press belongs to the page that
+  pressed: it is cancelled when that page goes away (a phone browser put in the background mid-press
+  never sends the up) and before any settled request — which would otherwise wait for an idle a held
+  press never gives, and wedge the renderer for everyone (found through the tunnel).
+- **Public mode.** `-Pmotu.renderer.public=true` refuses what only its operator may send
+  (`shutdown`, `bench`, `frames`).
+- **The server.** The lagoon host is too small to run one, so a machine that can lends it through an
+  SSH reverse tunnel (`deploy/oracle/renderer-tunnel.sh`); caddy forwards `/__motu_renderer` to it
+  (`deploy/oracle/README.md`).
+
+Measured locally (desktop renderer, 720×1280): 57.7 fps on a moving screen, ~4–18 KB a frame, and the
+composed canvas equals a full capture (0 of 921,600 pixels differ). Through motu.bulgarelli.dev and
+the tunnel, from a phone-class browser (CPU ×4, phone screen and touch): the islands render 1.5 s
+after opening (in-browser: 60–170 s); live on to the first frame 0.36 s; a press to its first
+frame 140 ms; the ripple at 46 fps (frames 16 ms apart, a few 50–70 ms stalls); the shortest round
+trip ~95 ms. A release reaches another island in ~1.4 s: the rest count, then each island re-read
+over the link.
+
 ## How we know it worked
 
 - CounterScreen drawn by Skia-GL on the page; differs from the CPU frame only by anti-aliasing.

@@ -175,6 +175,10 @@ ${color.bold('lagoon publish flags:')}
   --single             with --remote: upload one self-contained page instead (a host without chunks)
   --native-web <dir>   with --remote: send a native renderer's staged web build too (the Android one:
                        motu/android/build/web), so native islands run in the viewer's browser
+  --native-server <url> with --remote: a native renderer process the lagoon can use too (wss://…, or a
+                       path on the lagoon host such as /__motu_renderer); with --native-web the viewer
+                       picks either on the phone's bezel (the server by default, the browser when it is
+                       not reachable)
   --token <secret>     the host's upload token (or $MOTU_HOST_TOKEN)
   --json          machine-readable report
   ${color.dim('no target => every archipelago, with the switcher. Always mock-backed: an artifact has no backend.')}

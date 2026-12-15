@@ -14,6 +14,8 @@ import java.io.InputStreamReader
 interface Client {
     val isOpen: Boolean
     fun send(text: String)
+    /** One binary message (a pushed live frame, see [LiveStream]); only a socket client takes them. */
+    fun sendBinary(bytes: ByteArray): Unit = throw UnsupportedOperationException("this transport takes text only")
 }
 
 interface Transport {

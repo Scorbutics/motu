@@ -21,6 +21,7 @@ android {
                 systemProperty 'motu.renderer', rendererPort
                 systemProperty 'motu.renderer.host', project.findProperty('motu.renderer.host') ?: '127.0.0.1'
                 systemProperty 'motu.phases', project.findProperty('motu.phases') ?: 'false'
+                systemProperty 'motu.renderer.public', project.findProperty('motu.renderer.public') ?: 'false'
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
                 testLogging {
                     showStandardStreams = true

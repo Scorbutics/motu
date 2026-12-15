@@ -94,6 +94,9 @@ export interface NativeBoot {
   /** The connection is open: requests are being answered. */
   ready: boolean;
   failed?: string;
+  /** What has come down the wire so far (an in-browser renderer's count), and the rate of late, bytes/s. */
+  bytes?: number;
+  rate?: number;
 }
 
 /**
@@ -137,9 +140,63 @@ const DEFAULT_PORT = 8787;
  * renderer's web build, `?bridge`), opened in a hidden frame and spoken to with postMessage.
  */
 export function rendererUrl(): string {
-  const g = globalThis as { __MOTU_NATIVE_URL__?: string; location?: Location };
+  const r = renderers();
+  if (r.server && r.browser) return renderer() === 'browser' ? r.browser : r.server;
+  return (r.server ?? r.browser)!;
+}
+
+export type RendererKind = 'server' | 'browser';
+
+/**
+ * The renderers this page can use. A lagoon may carry BOTH: the in-browser renderer
+ * (`__MOTU_NATIVE_URL__`, any non-`ws:` address) and a renderer process (`__MOTU_NATIVE_SERVER__`, a
+ * `ws:`/`wss:` address or a path on this page's own host). With neither, the server is port 8787 on the
+ * host that served the page.
+ */
+export function renderers(): { server?: string; browser?: string } {
+  const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; location?: Location };
   const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL ?? `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
+  const url = g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL;
+  let server = g.__MOTU_NATIVE_SERVER__;
+  if (server?.startsWith('/') && g.location) server = `${g.location.protocol === 'https:' ? 'wss' : 'ws'}://${g.location.host}${server}`;
+  if (url && /^wss?:/i.test(url)) server ??= url;
+  const browser = url && !/^wss?:/i.test(url) ? url : undefined;
+  if (!server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
+  return { server, browser };
+}
+
+const CHOICE = 'motu.native.renderer';
+const FELL_BACK = 'motu.native.renderer.fellBack';
+
+function store(kind: 'localStorage' | 'sessionStorage'): Storage | undefined {
+  try {
+    return (globalThis as unknown as Record<string, Storage | undefined>)[kind];
+  } catch {
+    return undefined; // storage refused (a sandboxed frame): no memory, the default applies
+  }
+}
+
+/**
+ * Which renderer runs this page's native islands, when both are on offer: the person's choice, kept per
+ * browser; else the server, unless it could not be reached earlier in this tab.
+ */
+export function renderer(): RendererKind {
+  const chosen = store('localStorage')?.getItem(CHOICE);
+  if (chosen === 'server' || chosen === 'browser') return chosen;
+  return store('sessionStorage')?.getItem(FELL_BACK) ? 'browser' : 'server';
+}
+
+/** The person's choice: kept per browser, and taken by reloading (every island moves to it at once). */
+export function chooseRenderer(kind: RendererKind): void {
+  store('localStorage')?.setItem(CHOICE, kind);
+  store('sessionStorage')?.removeItem(FELL_BACK);
+  (globalThis as { location?: Location }).location?.reload();
+}
+
+/** True when the server is in use only because nobody chose it: a failure may then fall back. */
+function serverByDefault(): boolean {
+  const r = renderers();
+  return !!(r.server && r.browser) && !store('localStorage')?.getItem(CHOICE) && renderer() === 'server';
 }
 
 /** The little of a WebSocket NrpClient uses: a renderer process, or a renderer running in a frame. */
@@ -149,6 +206,8 @@ interface NrpSocket {
   readonly failure?: string;
   /** A boot step reported by an in-browser renderer. */
   onprogress?: ((step: string) => void) | null;
+  /** The bytes an in-browser renderer has downloaded so far. */
+  onbytes?: ((bytes: number) => void) | null;
   send(text: string): void;
   onopen: (() => void) | null;
   onerror: (() => void) | null;
@@ -169,6 +228,7 @@ class FrameSocket implements NrpSocket {
   onclose: (() => void) | null = null;
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onprogress: ((step: string) => void) | null = null;
+  onbytes: ((bytes: number) => void) | null = null;
   failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
@@ -185,9 +245,10 @@ class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown } };
-      if (typeof d?.motuNrpProgress?.step === 'string') {
-        this.onprogress?.(d.motuNrpProgress.step);
+      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown } };
+      if (d?.motuNrpProgress) {
+        if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step);
+        if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
       } else if (d?.motuNrpReady) {
         this.readyState = OPEN;
         this.onopen?.();
@@ -212,7 +273,41 @@ class FrameSocket implements NrpSocket {
 }
 
 function openSocket(url: string): NrpSocket {
-  return /^wss?:/i.test(url) ? (new WebSocket(url) as unknown as NrpSocket) : new FrameSocket(url);
+  if (!/^wss?:/i.test(url)) return new FrameSocket(url);
+  const ws = new WebSocket(url);
+  ws.binaryType = 'arraybuffer'; // pushed live frames (see StreamFrame)
+  return ws as unknown as NrpSocket;
+}
+
+/**
+ * A live frame a renderer PUSHED (NRP `stream`): the rectangle `x y w h` of the `width`×`height` surface
+ * that changed since the frame before, as a PNG. Wire: `MOTF`, a u32 (big-endian) JSON length, the JSON,
+ * the PNG.
+ */
+export interface StreamFrame {
+  frame: number;
+  x: number; y: number; w: number; h: number;
+  width: number; height: number;
+  full: boolean;
+  animating?: boolean;
+  keyboard?: boolean;
+  png: Uint8Array;
+}
+
+/** What a renderer says about the stream: it went `still`, or it `ended` (another page took the phone). */
+export interface StreamNotice {
+  type: 'stream';
+  state: 'still' | 'ended';
+  keyboard?: boolean;
+  reason?: string;
+}
+
+function parseStreamFrame(data: ArrayBuffer): StreamFrame | null {
+  const b = new Uint8Array(data);
+  if (b.length < 8 || b[0] !== 0x4d || b[1] !== 0x4f || b[2] !== 0x54 || b[3] !== 0x46) return null; // MOTF
+  const n = new DataView(data).getUint32(4);
+  const meta = JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + n)));
+  return { ...meta, png: b.subarray(8 + n) };
 }
 
 /** One connection per page, shared by every native island on it. Requests resolve on their ONE terminal reply. */
@@ -250,6 +345,40 @@ class NrpClient {
 
   #emitBoot() {
     for (const fn of this.#bootListeners) fn(this.boot);
+  }
+
+  #byteSamples: Array<[number, number]> = [];
+
+  // ---- THE STREAM (a renderer process only): frames it pushes while a screen is live, acknowledged one by one.
+  #onStreamFrame: ((f: StreamFrame) => void) | null = null;
+  #onStreamStill: ((m: StreamNotice) => void) | null = null;
+  #onStreamEnd: (() => void) | null = null;
+
+  /** A renderer process can push live frames; an in-browser one is ticked by its page. */
+  get canStream(): boolean {
+    return !this.boot.inBrowser;
+  }
+
+  onStream(frame: ((f: StreamFrame) => void) | null, still?: (m: StreamNotice) => void, end?: () => void): void {
+    this.#onStreamFrame = frame;
+    this.#onStreamStill = frame ? (still ?? null) : null;
+    this.#onStreamEnd = frame ? (end ?? null) : null;
+  }
+
+  /** A pushed frame is drawn: room for the next (the renderer keeps a few in flight, no more). */
+  ack(frame: number): void {
+    if (this.#ws?.readyState === OPEN) this.#ws.send(JSON.stringify({ type: 'ack', frame }));
+  }
+
+  /** The renderer's download so far; the rate is over the last few seconds. */
+  #bootBytes(bytes: number) {
+    const now = performance.now();
+    const s = this.#byteSamples;
+    s.push([now, bytes]);
+    while (s.length > 2 && now - s[0][0] > 4000) s.shift();
+    this.boot.bytes = bytes;
+    this.boot.rate = s.length > 1 && now > s[0][0] ? ((bytes - s[0][1]) * 1000) / (now - s[0][0]) : undefined;
+    this.#emitBoot();
   }
 
   /** A step began: the one under way is over, any between were passed without a word (a build without them). */
@@ -301,6 +430,7 @@ class NrpClient {
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
       const ws = openSocket(this.url);
       ws.onprogress = (step) => this.#bootStep(step);
+      ws.onbytes = (bytes) => this.#bootBytes(bytes);
       ws.onopen = () => {
         this.#ws = ws;
         this.#bootStep('screen');
@@ -319,6 +449,15 @@ class NrpClient {
       };
       ws.onerror = () => {
         const message = ws.failure ?? `the native renderer is not reachable at ${this.url}`;
+        if (!this.boot.ready && serverByDefault()) {
+          // Nobody chose the server and it is not there: this tab runs Android in the browser instead.
+          const tab = store('sessionStorage');
+          tab?.setItem(FELL_BACK, '1');
+          if (tab?.getItem(FELL_BACK)) {
+            console.warn(`motu: ${message} — running the native islands in this browser instead`);
+            (globalThis as { location?: Location }).location?.reload();
+          }
+        }
         if (!this.boot.ready) {
           this.boot.failed = message;
           this.#emitBoot();
@@ -328,12 +467,22 @@ class NrpClient {
       ws.onclose = () => {
         this.#open = undefined;
         this.#ws = undefined;
+        this.#onStreamEnd?.();
         // Anything still waiting will never be answered: could not run, retry.
         for (const [seq, done] of this.#waiting) done({ type: 'error', seq, code: 2, message: 'the native renderer closed the connection' });
         this.#waiting.clear();
       };
       ws.onmessage = (e) => {
-        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent;
+        if (e.data instanceof ArrayBuffer) {
+          const f = parseStreamFrame(e.data);
+          if (f) this.#onStreamFrame?.(f);
+          return;
+        }
+        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent | StreamNotice;
+        if (m.type === 'stream') {
+          this.#onStreamStill?.(m as StreamNotice);
+          return;
+        }
         if (m.type === 'event') {
           this.#listeners.get(m.slot)?.(m);
           return;
@@ -521,6 +670,10 @@ function defineScreen(): void {
         const part = b.failed ? 0 : w * (1 - Math.exp(-(now - b.since) / (w * 1000)));
         (box.querySelector('.boot-fill') as HTMLElement).style.width = `${Math.min(100, ((done + part) / total) * 100).toFixed(1)}%`;
         box.querySelector('.boot-total')!.textContent = `${secs(now - b.started)}`;
+        // Network or CPU? What has come down, and how fast of late: a slow step at a low rate is the network.
+        const mb = (n: number) => (n >= 1e7 ? `${Math.round(n / 1e6)}` : (n / 1e6).toFixed(1));
+        box.querySelector('.boot-net')!.textContent = b.bytes == null ? ''
+          : `${mb(b.bytes)} MB loaded${b.rate != null && !b.failed ? ` · ${mb(b.rate)} MB/s` : ''}`;
         const note = box.querySelector('.boot-note')!;
         note.textContent = b.failed ?? (b.inBrowser ? 'A first visit downloads the runtime; later ones start from this browser\'s cache.' : '');
         // Said once per step, not once a second: the live region holds the step's name only.
@@ -553,6 +706,12 @@ function defineScreen(): void {
       // state kept), and every island is read again at the new size. The display is the DEVICE's: every
       // page on the renderer shares it; a page asks for its own (`display=` in its address) when it opens.
       #displayNow?: NativeDisplay;
+      #said?: HTMLDivElement;
+
+      /** A line under the device, for what the person should know now (and not after a reload). */
+      #say(text: string) {
+        if (this.#said) this.#said.textContent = text;
+      }
       #rotateButton?: HTMLButtonElement;
       #sizeSelect?: HTMLSelectElement;
 
@@ -625,6 +784,12 @@ function defineScreen(): void {
       #pinch: { cx: number; cy: number; gap: number; timer: number } | null = null;
       #kbd?: HTMLTextAreaElement;
       #keyboardWanted = false;
+      // A renderer PROCESS pushes the live frames (NRP `stream`): only the rectangle that changed, drawn
+      // on a canvas over the settled frame, each acknowledged so it keeps a few in flight, no more. The
+      // in-browser renderer runs in this page, so it is ticked from here instead (`#run`).
+      #streaming = false;
+      #canvas?: HTMLCanvasElement;
+      #drawn: Promise<void> = Promise.resolve();
 
       #setLive(on: boolean) {
         this.#live = on;
@@ -636,8 +801,13 @@ function defineScreen(): void {
             ? 'Live: your pointer is the app\'s finger. Click to go back to the settled frames the checks see.'
             : 'Use the app live: touch, drag, scroll, pinch, with every frame drawn';
         }
-        if (on) this.frames();
-        else {
+        if (on) {
+          this.#say('');
+          this.#client ??= clientFor(rendererUrl());
+          if (this.#client.canStream) this.#startStream();
+          else this.frames();
+        } else {
+          if (this.#streaming) this.#stopStream();
           clearTimeout(this.#wakeTimer);
           this.#wakeIn = null;
           this.#showKeyboard(false);
@@ -691,8 +861,86 @@ function defineScreen(): void {
         });
       }
 
+      #startStream() {
+        const client = this.#client!;
+        this.#streaming = true;
+        client.onStream(
+          (f) => this.#drawStream(f),
+          (m) => {
+            if (m.state === 'ended') {
+              this.#streaming = false;
+              client.onStream(null);
+              this.#setLive(false);
+              this.#say('Another page took the live phone after this one sat idle. Turn live on to take it back when it is free.');
+              return;
+            }
+            if (m.keyboard != null && m.keyboard !== this.#keyboardWanted) this.#showKeyboard(m.keyboard);
+            // The frames went still: every island reads its readable nodes again.
+            if (!this.#fingers.size) for (const refresh of this.#refresh.values()) refresh();
+          },
+          () => { this.#streaming = false; },
+        );
+        void this.#send({ type: 'stream', on: true, window: 4 }).then((r) => {
+          if (r?.type === 'settled' && (r as Settled & { stream?: boolean }).stream) return;
+          if (r?.type === 'error' && /\bbusy\b/i.test(r.message)) {
+            // One live phone per renderer process: someone else holds it.
+            client.onStream(null);
+            this.#streaming = false;
+            this.#setLive(false);
+            this.#say(renderers().browser
+              ? 'Someone else is using the live phone on the server. Switch to "In this browser" to use your own.'
+              : 'Someone else is using the live phone on this renderer. Try again in a moment.');
+            return;
+          }
+          // This renderer does not push: tick it from here.
+          console.warn(`motu: live stream refused (${(r as NrpError | null)?.message ?? 'no answer'}), ticking instead`);
+          this.#streaming = false;
+          client.onStream(null);
+          this.frames();
+        });
+      }
+
+      #stopStream() {
+        this.#streaming = false;
+        this.#client?.onStream(null);
+        void this.#send({ type: 'stream', on: false });
+        if (this.#canvas) this.#canvas.hidden = true;
+      }
+
+      #drawStream(f: StreamFrame) {
+        const client = this.#client!;
+        const bitmap = createImageBitmap(new Blob([f.png as BlobPart], { type: 'image/png' }));
+        // Decoded in parallel, drawn in order: each rectangle is relative to the one before.
+        this.#drawn = this.#drawn.then(async () => {
+          const bmp = await bitmap;
+          const canvas = (this.#canvas ??= this.#makeCanvas());
+          if (f.full || canvas.width !== f.width || canvas.height !== f.height) {
+            canvas.width = f.width;
+            canvas.height = f.height;
+          }
+          canvas.getContext('2d')!.drawImage(bmp, f.x, f.y);
+          bmp.close();
+          if (this.#boot) this.#endBoot();
+          this.#screen!.style.width = `${f.width / this.#density}px`;
+          this.#screen!.style.height = `${f.height / this.#density}px`;
+          canvas.hidden = false;
+          if (f.keyboard != null && f.keyboard !== this.#keyboardWanted) this.#showKeyboard(f.keyboard);
+          client.ack(f.frame);
+        }).catch((e) => {
+          console.error('motu: live frame', e);
+          client.ack(f.frame);
+        });
+      }
+
+      #makeCanvas() {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'frame';
+        this.#img!.after(canvas);
+        return canvas;
+      }
+
       frames() {
-        if (!this.#live) return;
+        if (!this.#live || this.#streaming) return;
         clearTimeout(this.#wakeTimer);
         void this.#loop(false);
       }
@@ -868,17 +1116,19 @@ function defineScreen(): void {
         const style = document.createElement('style');
         style.textContent = `
 :host { display: inline-block; line-height: 0; }
-.device { display: inline-block; margin: 16px; padding: 14px; border-radius: 36px; background: #1f2328;
+.device { display: inline-block; width: min-content; margin: 16px; padding: 14px; border-radius: 36px; background: #1f2328;
   box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
 .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 :host([data-motu-pending]) .frame { opacity: .9; }
-.bar { display: flex; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
-.live, .rotate, .size { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
+.bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
+.live, .rotate, .size, .where { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
   border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
-.size { padding: 0 6px; }
-.size option { color: #111; }
+.size, .where { padding: 0 6px; }
+.size option, .where option { color: #111; }
+.said { margin-top: 8px; color: #e6e8eb; font: 12px/1.45 system-ui, sans-serif; text-align: center; }
+.said:empty { display: none; }
 .live[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
 :host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
 .kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
@@ -900,6 +1150,7 @@ function defineScreen(): void {
 .boot[data-state="failed"] .boot-fill { background: #f87171; }
 .boot-foot { display: flex; justify-content: space-between; gap: 12px; color: #8b949e; font-size: 12px; }
 .boot-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.boot-net { margin-top: -8px; color: #8b949e; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.45em; }
 .boot-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes boot-pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }`;
@@ -917,7 +1168,7 @@ function defineScreen(): void {
         const boot = document.createElement('div');
         boot.className = 'boot';
         boot.setAttribute('part', 'boot');
-        boot.innerHTML = '<div class="boot-title"></div><ol class="boot-steps"></ol><div class="boot-bar"><div class="boot-fill"></div></div>'
+        boot.innerHTML = '<div class="boot-title"></div><ol class="boot-steps"></ol><div class="boot-bar"><div class="boot-fill"></div></div><div class="boot-net"></div>'
           + '<div class="boot-foot"><span class="boot-note"></span><span class="boot-total"></span></div><div class="boot-now" role="status" aria-live="polite"></div>';
         screen.append(boot);
         this.#boot = boot;
@@ -950,7 +1201,25 @@ function defineScreen(): void {
         const bar = document.createElement('div');
         bar.className = 'bar';
         bar.append(live, rotate, size);
-        device.append(screen, bar);
+        // Where Android runs, when the lagoon offers both: a renderer process (fast, one person at a time)
+        // or this browser (anyone, a long first start). Kept per browser; taking it reloads the page.
+        const offered = renderers();
+        if (offered.server && offered.browser) {
+          const where = document.createElement('select');
+          where.className = 'where';
+          where.setAttribute('part', 'renderer');
+          where.setAttribute('aria-label', 'Where Android runs');
+          where.append(new Option('Server', 'server'), new Option('In this browser', 'browser'));
+          where.value = renderer();
+          where.title = 'Server: Android runs on a machine and the frames are streamed. In this browser: Android runs here (the first start downloads it).';
+          where.addEventListener('change', () => chooseRenderer(where.value as RendererKind));
+          bar.append(where);
+        }
+        const said = document.createElement('div');
+        said.className = 'said';
+        said.setAttribute('role', 'status');
+        this.#said = said;
+        device.append(screen, bar, said);
         clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
         const client = clientFor(rendererUrl());
         this.#bootOff = client.onBoot((b) => this.#showBoot(b));
@@ -970,6 +1239,8 @@ function defineScreen(): void {
         this.#screen!.style.width = `${width / density}px`;
         this.#screen!.style.height = `${height / density}px`;
         this.#img!.src = `data:image/png;base64,${png}`;
+        // A settled frame is the whole screen; the live canvas keeps what was pushed, for the next push.
+        if (this.#canvas) this.#canvas.hidden = true;
       }
     },
   );

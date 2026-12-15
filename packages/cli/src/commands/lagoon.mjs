@@ -335,6 +335,16 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
       process.exit(1);
     }
   }
+  // --native-server <url>: a renderer PROCESS (wss://, or a path on the lagoon host the host forwards to
+  // one) beside — or instead of — the in-browser build; the viewer picks on the phone's bezel.
+  const nativeServer = typeof argv['native-server'] === 'string' ? argv['native-server'] : null;
+  if (nativeServer) {
+    if (!/^(wss?:\/\/|\/)/i.test(nativeServer)) {
+      console.error(color.red(`✗ --native-server: "${nativeServer}" is neither a ws:// / wss:// address nor a path on the host`));
+      process.exit(1);
+    }
+    bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_SERVER__=${JSON.stringify(nativeServer)}</script>\n${bundle.html}` };
+  }
   const manifest = manifestOf(bundle.html, bundle.files, refs);
   const out = publishFile(slug).replace(/\.html$/, '.manifest.json');
   mkdirSync(resolve(out, '..'), { recursive: true });

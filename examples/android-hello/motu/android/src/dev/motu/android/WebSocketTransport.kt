@@ -23,6 +23,9 @@ class WebSocketTransport(private val port: Int) : Transport {
                     // A client may go away with a request in flight; its answer is dropped.
                     try { conn.send(text) } catch (e: WebsocketNotConnectedException) {}
                 }
+                override fun sendBinary(bytes: ByteArray) {
+                    try { conn.send(bytes) } catch (e: WebsocketNotConnectedException) {}
+                }
             }
         }
     }
@@ -39,6 +42,7 @@ class WebSocketTransport(private val port: Int) : Transport {
             override fun onStart() = onReady("port=$port")
         }.apply {
             isReuseAddr = true
+            isTcpNoDelay = true // small frames go at once, not when Nagle has gathered enough
             start()
         }
     }

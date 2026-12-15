@@ -185,6 +185,22 @@ ssh ubuntu@<ip> sudo /tmp/provision.sh lagoon.example.com    # plus any other na
 To change the password, edit `/etc/motu-stats.env` and re-run `provision.sh`. To reset the
 counts: `sudo rm -rf /var/lib/motu-stats/db/*`.
 
+## A renderer for the lagoon
+
+A published lagoon's native islands can run in the viewer's browser (`--native-web`), which is slow to
+start on a phone, or on a native renderer PROCESS that streams the frames. This host is too small to
+run one, so another machine lends it through an SSH reverse tunnel:
+
+    examples/android-hello/motu/android/run-renderer.sh -Pmotu.renderer.public=true   # on that machine
+    deploy/oracle/renderer-tunnel.sh ubuntu@<host>                                     # same machine
+    motu lagoon publish --remote --native-web motu/android/build/web --native-server /__motu_renderer
+
+The Caddyfile forwards `/__motu_renderer` to the tunnel's end (127.0.0.1:8788). The phone's bezel then
+offers "Server" and "In this browser"; the server is the default, and a lagoon whose tunnel is down
+falls back to the browser by itself. One person can hold the live phone at a time (a second is told it
+is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
+`bench` and `frames`: stop it on its own machine.
+
 ## Living with Always Free
 
 - **Idle reclamation.** Oracle may reclaim an Always Free compute instance that stays

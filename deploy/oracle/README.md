@@ -201,6 +201,10 @@ falls back to the browser by itself. One person can hold the live phone at a tim
 is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
 `bench` and `frames`: stop it on its own machine.
 
+With `ffmpeg` (libvpx-vp9) on the renderer's machine, live frames go to a page that can decode them
+(WebCodecs) as VP9: 10–35x fewer bytes than the PNG rectangles, which is what a phone's link waits for.
+Without it, or in a browser without a VP9 decoder, they stay PNG rectangles (exact pixels).
+
 ## Living with Always Free
 
 - **Idle reclamation.** Oracle may reclaim an Always Free compute instance that stays

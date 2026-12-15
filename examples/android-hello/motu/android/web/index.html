@@ -3,8 +3,6 @@
 <head>
   <meta charset="utf-8" />
   <title>motu · Android renderer in the browser (spike)</title>
-  <!-- CheerpJ: a JVM compiled to WebAssembly/JS. Non-commercial use shows its notice. -->
-  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
   <style>
     body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; color: #1f2933; }
     .slots { display: flex; gap: 16px; margin: 16px 0; }
@@ -36,7 +34,7 @@
 </head>
 <body>
   <h1>Android renderer, running in this tab</h1>
-  <p>Robolectric + the app's own Compose code on a JVM compiled to WebAssembly (CheerpJ). No server
+  <p>Robolectric + the app's own Compose code on a JVM compiled to WebAssembly. No server
     behind this page: only static files. Without <code>?native</code>: legacy graphics, semantics and no pixels. With it: Robolectric's
     native graphics, AOSP's libandroid_runtime compiled to WebAssembly, and the frames it draws.</p>
   <!-- The screen (default): CounterScreen, the app's own arrangement, composed once with both islands in it.
@@ -79,8 +77,11 @@
     <div class="slot" data-slot="controls"><h3>controls · CounterControls</h3><div class="body">…</div></div>
     <div class="slot" data-slot="summary"><h3>summary · CountSummary</h3><div class="body">…</div></div>
   </div>
+  <p id="credit"></p>
   <pre id="log"></pre>
   <script type="module">
+    // The JVM, behind one module (jvm/README.md): the page uses its exports, never the JVM's own globals.
+    import * as jvm from './jvm/cheerpj.mjs';
     const T0 = performance.now();
     const since = () => Math.round(performance.now() - T0);
     const log = (...a) => {
@@ -125,6 +126,13 @@
       log(`boot step: ${step}`);
       if (BRIDGE) window.parent.postMessage({ motuNrpProgress: { step, at: since() } }, '*');
     };
+    // The JVM's credit (its licence asks for one in the application): on this page, and on the phone's
+    // bezel in the lagoon that framed it, which shows whatever the renderer declares.
+    if (BRIDGE) window.parent.postMessage({ motuNrpCredit: jvm.credit }, '*');
+    {
+      const a = Object.assign(document.createElement('a'), { href: jvm.credit.href, textContent: jvm.credit.text, target: '_blank', rel: 'noopener' });
+      document.getElementById('credit').append(a);
+    }
     progress('runtime');
     // What has come down the wire, for the lagoon to show beside the steps: is a slow boot the network or
     // the CPU? Every request this page and CheerpJ make (fetch and XHR), counted by its content-length
@@ -167,6 +175,160 @@
       const r = await fetch(url);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
       return new Uint8Array(await r.arrayBuffer());
+    };
+    // ---- The jars' boot ranges, fetched IN PARALLEL before the JVM asks. CheerpJ reads a jar 128 KB at a
+    // time, each read waiting for the one before (and its own preload too): ~700 requests in a row, a
+    // round trip each — on a phone's 0.7 s link, minutes of waiting at ~100 KB/s whatever the bandwidth.
+    // Here every recorded range (boot-ranges.json) is asked for at once, PREFETCH_LANES at a time, and a
+    // read the JVM makes inside one is answered from memory (a 206 built from those bytes). A read
+    // outside them goes to the network as before; a piece is let go once all its bytes were read.
+    const PREFETCH_LANES = 16, PREFETCH_PIECE = 1 << 20;
+    const prefetched = new Map(); // server path -> [{ a, b, bytes: Promise<Uint8Array>, total, served, job }]
+    const realFetch = window.fetch.bind(window);
+    window.__motuPrefetch = { pieces: 0, bytes: 0, hits: 0, hitBytes: 0, misses: 0, stored: 0, fromStore: 0 };
+    // ---- KEPT, by content address. Every file the page fetches here sits under its own hash
+    // (/__motu_tree/<sha256>/, or /h/<sha>/ when staged locally), so what was fetched once is good for
+    // ever. The browser's HTTP cache keeps whole files but NOT range answers (a 206 is fetched again on
+    // every visit: ~90 MB of jar reads, every load), and a phone may evict 150 MB of it anyway. So the
+    // page keeps them itself, in Cache Storage: a range under `<path>?motu-bytes=<a>-<b>`, a whole
+    // file under its path. Nothing there goes stale; a file of the same name under a NEW hash replaces
+    // the old one's entries (a new version), and nothing else is ever dropped.
+    const IMMUTABLE = /\/(__motu_tree\/[0-9a-f]{64}|h\/[0-9a-f]{8,})\//;
+    let storeOpened;
+    const store = () => (storeOpened ??= (async () => {
+      try {
+        navigator.storage?.persist?.().catch(() => {}); // kept under storage pressure, where the browser allows
+        return await caches.open('motu-native');
+      } catch { return null; } // no Cache Storage (an insecure origin): the network, as before
+    })());
+    performance.setResourceTimingBufferSize?.(10000); // pruneStore reads what this visit fetched
+    const rangeKey = (path, a, b) => `${location.origin}${path}?motu-bytes=${a}-${b}`;
+    const keep = (key, bytes, total) => store().then((c) => c?.put(key, new Response(bytes, { headers: total ? { 'x-motu-total': String(total) } : {} })))
+      .then(() => { window.__motuPrefetch.stored += bytes.length; }, () => {});
+    const kept = async (key) => {
+      const r = await (await store())?.match(key).catch(() => undefined);
+      if (!r) return null;
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      window.__motuPrefetch.fromStore += bytes.length;
+      return { bytes, total: +r.headers.get('x-motu-total') || null };
+    };
+    // A new version of a file (same name, new hash): the old one's entries go. Run once the boot is up.
+    async function pruneStore() {
+      const c = await store();
+      if (!c) return;
+      const current = new Map(); // file name -> the path it is served at now
+      for (const r of performance.getEntriesByType('resource')) {
+        const u = new URL(r.name);
+        if (u.origin === location.origin && IMMUTABLE.test(u.pathname)) current.set(u.pathname.split('/').pop(), u.pathname);
+      }
+      for (const req of await c.keys()) {
+        const path = new URL(req.url).pathname;
+        const now = current.get(path.split('/').pop());
+        if (now && now !== path) await c.delete(req);
+      }
+    }
+    function prefetchRanges(jarRanges, servedJar) {
+      const jobs = [];
+      for (const [name, flat] of Object.entries(jarRanges)) {
+        const p = servedJar.get(name);
+        if (!p) continue;
+        const path = p.replace(/^\/app/, '');
+        const pieces = [];
+        for (let i = 0; i + 1 < flat.length; i += 2) {
+          for (let a = flat[i]; a < flat[i + 1]; a += PREFETCH_PIECE) {
+            const piece = { a, b: Math.min(flat[i + 1], a + PREFETCH_PIECE), total: null, served: 0 };
+            piece.bytes = new Promise((ok, fail) => jobs.push(piece.job = { path, piece, ok, fail, started: false }));
+            piece.bytes.catch(() => {}); // a failed piece is read from the network instead
+            pieces.push(piece);
+          }
+        }
+        prefetched.set(path, pieces);
+      }
+      window.__motuPrefetch.pieces = jobs.length;
+      // In the recorded order (jars as the boot first read them); a read the JVM makes before its piece's
+      // turn starts that piece at once (see the fetch below), so the queue never holds the boot back.
+      let next = 0;
+      const lane = async () => {
+        while (next < jobs.length) {
+          const job = jobs[next++];
+          if (!job.started) await fetchPiece(job);
+        }
+      };
+      for (let i = 0; i < PREFETCH_LANES; i++) lane();
+    }
+    async function fetchPiece(job) {
+      job.started = true;
+      const { path, piece, ok, fail } = job;
+      try {
+        const key = rangeKey(path, piece.a, piece.b);
+        const hit = IMMUTABLE.test(path) ? await kept(key) : null;
+        if (hit) { piece.total = hit.total; ok(hit.bytes); return; }
+        const r = await realFetch(path, { headers: { Range: `bytes=${piece.a}-${piece.b - 1}` } });
+        if (r.status !== 206) throw new Error(`${path}: ${r.status}`);
+        piece.total = +(r.headers.get('Content-Range') ?? '').split('/')[1] || null;
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        window.__motuPrefetch.bytes += bytes.length;
+        if (IMMUTABLE.test(path)) keep(key, bytes, piece.total);
+        ok(bytes);
+      } catch (e) {
+        fail(e);
+      }
+    }
+    window.fetch = async function (input, init) {
+      const h = init?.headers;
+      const range = h instanceof Headers ? h.get('Range') : Array.isArray(h) ? h.find(([k]) => /^range$/i.test(k))?.[1] : h?.Range ?? h?.range;
+      const m = range && /^bytes=(\d+)-(\d+)$/.exec(range);
+      const pieces = m && prefetched.get(decodeURIComponent(new URL(typeof input === 'string' ? input : input.url, location.href).pathname));
+      if (pieces) {
+        const x = +m[1], y = +m[2] + 1;
+        // The pieces covering [x, y), contiguous: a read inside what was prefetched.
+        const cover = pieces.filter((p) => p.b > x && p.a < y).sort((p, q) => p.a - q.a);
+        let reach = x;
+        for (const p of cover) { if (p.a > reach) break; reach = Math.max(reach, p.b); }
+        if (cover.length && cover[0].a <= x && reach >= y) {
+          try {
+            for (const p of cover) if (!p.job.started) fetchPiece(p.job); // wanted now: no waiting for its turn
+            const parts = await Promise.all(cover.map((p) => p.bytes));
+            const out = new Uint8Array(y - x);
+            cover.forEach((p, i) => {
+              const from = Math.max(x, p.a), to = Math.min(y, p.b);
+              out.set(parts[i].subarray(from - p.a, to - p.a), from - x);
+              p.served += to - from;
+              if (p.served >= p.b - p.a) { const at = pieces.indexOf(p); if (at >= 0) pieces.splice(at, 1); }
+            });
+            const total = cover.find((p) => p.total)?.total;
+            window.__motuPrefetch.hits++; window.__motuPrefetch.hitBytes += out.length;
+            return new Response(out, { status: 206, headers: {
+              'Content-Range': `bytes ${x}-${y - 1}/${total ?? '*'}`, 'Content-Length': String(out.length), 'Content-Type': 'application/octet-stream' } });
+          } catch { /* a piece failed: the network answers */ }
+        }
+        window.__motuPrefetch.misses++;
+      }
+      // Anything else from a content-addressed path: kept on its first fetch, read from the store after.
+      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      const method = (init?.method ?? (typeof input === 'string' ? 'GET' : input.method) ?? 'GET').toUpperCase();
+      if (method === 'GET' && url.origin === location.origin && IMMUTABLE.test(url.pathname) && !init?.body) {
+        if (m) {
+          const x = +m[1], y = +m[2] + 1, key = rangeKey(url.pathname, x, y);
+          const hit = await kept(key);
+          if (hit) return new Response(hit.bytes, { status: 206, headers: {
+            'Content-Range': `bytes ${x}-${y - 1}/${hit.total ?? '*'}`, 'Content-Length': String(hit.bytes.length), 'Content-Type': 'application/octet-stream' } });
+          const r = await realFetch(input, init);
+          if (r.status !== 206) return r;
+          const bytes = new Uint8Array(await r.arrayBuffer());
+          keep(key, bytes, +(r.headers.get('Content-Range') ?? '').split('/')[1] || null);
+          return new Response(bytes, { status: 206, headers: r.headers });
+        }
+        if (!range) {
+          const c = await store();
+          const hit = await c?.match(url.href).catch(() => undefined);
+          if (hit) { window.__motuPrefetch.fromStore += +(hit.headers.get('Content-Length') ?? 0); return hit; }
+          const r = await realFetch(input, init);
+          if (r.status === 200 && c) c.put(url.href, r.clone()).catch(() => {});
+          return r;
+        }
+      }
+      return realFetch(input, init);
     };
     const BOOT_STR = '/str/boot-classes.bin';
     const bootBytes = bootClasses && !new URLSearchParams(location.search).has('noboot')
@@ -310,7 +472,7 @@
       : sha256Js(bytes);
     let seq = 0;
     let markBooted;
-    const timings = { cheerpjInitMs: null, bootedMs: null, sandboxMs: null };
+    const timings = { jvmInitMs: null, bootedMs: null, sandboxMs: null };
     window.nrp = {
       timings,
       booted: new Promise((r) => (markBooted = r)),
@@ -325,24 +487,20 @@
       },
     };
 
-    // CheerpJ's own runtime (its JDK, from its CDN) in the ranges a boot reads — recorded with
-    // `cjGetRuntimeResources()` after one (web/cheerpj-preload.json) — fetched at once and in parallel,
-    // not one range at a time as the JVM reaches them: what a first boot on a slow link waits on.
-    const [runtimeRanges, jarRanges] = await Promise.all([
-      fetch('cheerpj-preload.json').then((r) => (r.ok ? r.json() : undefined), () => undefined),
-      new URLSearchParams(location.search).has('nopreload') ? {}
-        : fetch('boot-ranges.json').then((r) => (r.ok ? r.json() : {}), () => ({})),
-    ]);
-    // And the byte ranges a boot reads from each jar (record-boot.mjs → stage.mjs), by the jar's name:
-    // CheerpJ fetches a file's listed ranges in one go when it first opens it, not 128 KB per lookup.
+    // The byte ranges a boot reads from each jar (record-boot.mjs → stage.mjs), by the jar's name: fetched
+    // in parallel by this page (prefetchRanges), or with ?noprefetch handed to the JVM's own preload.
+    // (The JVM module preloads its own runtime's ranges.)
+    const jarRanges = new URLSearchParams(location.search).has('nopreload') ? {}
+      : await fetch('boot-ranges.json').then((r) => (r.ok ? r.json() : {}), () => ({}));
     const servedJar = new Map([...classpath, androidAll].map((p) => [p.split('/').pop(), p]));
-    const preloadResources = { ...(runtimeRanges ?? {}) };
-    for (const [name, ranges] of Object.entries(jarRanges)) if (servedJar.has(name)) preloadResources[servedJar.get(name)] = ranges;
-    await cheerpjInit({
-      version: 17,
-      status: 'none',
-      ...(preloadResources ? { preloadResources } : {}),
-      javaProperties: [
+    const preload = {};
+    if (new URLSearchParams(location.search).has('noprefetch')) {
+      for (const [name, ranges] of Object.entries(jarRanges)) if (servedJar.has(name)) preload[servedJar.get(name)] = ranges;
+    } else prefetchRanges(jarRanges, servedJar);
+    await jvm.start({
+      javaVersion: 17,
+      preload,
+      properties: [
         'motu.transport=page',
         `motu.frames=${NATIVE}`,
         `motu.frameFormat=${FRAME}`,
@@ -374,7 +532,7 @@
         `robolectric.dependency.dir=${androidAll.slice(0, androidAll.lastIndexOf('/'))}`,
         'java.io.tmpdir=/files',
       ],
-      // CheerpJ looks a native up in this object at its first call: the JNI bridge adds to it later.
+      // The JVM looks a native up in this object at its first call: the JNI bridge adds to it later.
       natives: Object.assign(natives, {
         Java_dev_motu_android_web_MotuProgress_report(lib, step) {
           progress(step);
@@ -454,15 +612,15 @@
         },
       }),
     });
-    timings.cheerpjInitMs = since();
+    timings.jvmInitMs = since();
     progress('jvm');
-    log(`CheerpJ ready (Java 17). Starting the renderer: ${classpath.length} jars + ${androidAll.split('/').pop()}`);
+    log(`${jvm.name} ready (Java 17). Starting the renderer: ${classpath.length} jars + ${androidAll.split('/').pop()}`);
 
     // The archive into the JVM's memory when it has arrived; the JVM starts meanwhile, and waits for it
     // only when its first class is looked up (MotuBootClasses.motuAwait).
-    if (bootBytes) bootBytes.then((b) => { if (b) cheerpOSAddStringFile(BOOT_STR, b); markArchive(); });
+    if (bootBytes) bootBytes.then((b) => { if (b) jvm.addFile(BOOT_STR, b); markArchive(); });
     else markArchive();
-    cheerpjRunMain('dev.motu.android.web.BrowserMain', classpath.join(':'))
+    jvm.runMain('dev.motu.android.web.BrowserMain', classpath)
       .then((code) => {
         log(`JVM exited with ${code}`);
         if (BRIDGE) window.parent.postMessage({ motuNrpFailed: `the JVM exited with ${code}` }, '*');
@@ -1009,6 +1167,7 @@
       else shown((await window.nrp.request({ type: 'display' })).display);
     }
     window.nrp.ready = true;
+    setTimeout(() => pruneStore().catch(() => {}), 5000); // old versions' entries, once nothing waits on the network
     log('ready — tap Add');
   </script>
 </body>

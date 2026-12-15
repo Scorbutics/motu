@@ -16,7 +16,7 @@
 // The layout is the APPLICATION'S component — the same rule as a region's `root` and the lagoon's
 // `layout`: a second, hand-drawn copy of the arrangement is the drift this framework exists to avoid.
 import type { ComponentType, ReactNode } from 'react';
-import type { AnyArchipelagoConfig } from '@motujs/core';
+import type { AnyArchipelagoConfig, ElementRoot } from '@motujs/core';
 
 /**
  * A part of the layout that is NOT a motu region yet — a page still written as plain components.
@@ -48,8 +48,12 @@ export interface ScreenConfig {
   label?: string;
   /** The route, Express-style: `/events`, `/member/:memberId`. Matched against a whole pathname. */
   path: string;
-  /** The application's own layout component. Each key of `slots` is one of its props. */
-  layout: ComponentType<Record<string, unknown>>;
+  /**
+   * The application's own layout component. Each key of `slots` is one of its props. Or an ELEMENT
+   * ROOT, as a region's `root` may be: an arrangement a custom element composes out of React's reach —
+   * a native app running its own screens (`@motujs/native`'s `nativeApp`).
+   */
+  layout: ComponentType<Record<string, unknown>> | ElementRoot;
   /**
    * What the app renders AROUND this layout, outermost first — the providers of the layouts above it
    * that cannot themselves render here (a Next root layout draws <html>/<body> and loads fonts). The

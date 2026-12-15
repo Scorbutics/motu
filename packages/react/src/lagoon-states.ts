@@ -75,6 +75,8 @@ export interface StateRequest {
 export interface StateOutcome {
   ok: boolean;
   target: string;
+  /** Stopped because another state was asked for on the region meanwhile: nothing to report. */
+  superseded?: true;
   /**
    * `region`: the region's PLAIN view (`?region=<id>`, no state) — reported once its islands have
    * mounted, so a reader has something to read before believing a screenshot of it, exactly as for a
@@ -405,11 +407,25 @@ function noClickableNamed(step: number, name: string): string {
   );
 }
 
+/**
+ * An island still drawing its state: `data-motu-pending`, motu's own "not settled" marker (the CLI's
+ * harness waits on it too). A native island marks itself so while its renderer works — and an Android
+ * renderer running in THIS browser on a phone takes seconds to draw a region that was just remounted.
+ * Counting those seconds against a step's budget failed the flow with "nothing clickable is rendered"
+ * on a screen that was simply not drawn yet.
+ */
+const somethingPending = () => document.querySelector('[data-motu-pending]') !== null;
+/** How long a step waits for pending islands at most, past its own budget. */
+const PENDING_CAP_MS = 180_000;
+
 async function waitForClickable(name: string, budgetMs = 4000): Promise<HTMLElement | null> {
-  const until = Date.now() + budgetMs;
+  let until = Date.now() + budgetMs;
+  const cap = Date.now() + PENDING_CAP_MS;
   for (;;) {
     const el = findClickable(name);
     if (el) return el;
+    // The budget starts when nothing is drawing any more, not while an island is still on its way.
+    if (somethingPending() && Date.now() < cap) until = Math.max(until, Date.now() + budgetMs);
     if (Date.now() >= until) return null;
     await new Promise((r) => setTimeout(r, 50));
   }
@@ -423,9 +439,17 @@ async function waitForClickable(name: string, budgetMs = 4000): Promise<HTMLElem
  */
 async function waitForDomQuiet(stillMs = 120, budgetMs = 4000): Promise<void> {
   const snapshot = () => document.body.innerHTML.length;
-  const until = Date.now() + budgetMs;
+  let until = Date.now() + budgetMs;
+  const cap = Date.now() + PENDING_CAP_MS;
   let last = -1;
   while (Date.now() < until) {
+    // Not quiet while an island is still drawing (see `somethingPending`).
+    if (somethingPending() && Date.now() < cap) {
+      until = Math.max(until, Date.now() + budgetMs);
+      last = -1;
+      await settle(stillMs);
+      continue;
+    }
     const now = snapshot();
     if (now === last) return;
     last = now;
@@ -574,6 +598,12 @@ export async function replayFlow(
    * HOLDS at each step rather than what the step said it would do.
    */
   onStep?: (applied: number) => void | Promise<void>,
+  /**
+   * Still the state asked for? False once another was asked for on the region: the flow stops before
+   * its next step. Without it, a flow left mid-way went on clicking — into the NEXT state's islands,
+   * which a native island (its renderer slot kept across the switch) then counted as its own.
+   */
+  current: () => boolean = () => true,
 ): Promise<StateOutcome> {
   const base: StateOutcome = { ok: false, target: '', kind: 'flow', name: flow.name, of: (flow.steps ?? []).length };
   if (!lagoon || typeof lagoon.emit !== 'function') {
@@ -605,6 +635,7 @@ export async function replayFlow(
   }
 
   for (let i = 0; i < limit; i++) {
+    if (!current()) return { ...base, applied: i, superseded: true, error: 'another state was asked for' };
     const step = steps[i] as RegionStep;
     if (step.emit) {
       if (!lagoon.emit(step.emit.slot, step.emit.event, step.emit.detail)) {
@@ -626,6 +657,7 @@ export async function replayFlow(
       if (!el) {
         return { ...base, applied: i, error: noClickableNamed(i + 1, step.click) };
       }
+      if (!current()) return { ...base, applied: i, superseded: true, error: 'another state was asked for' };
       el.click();
     }
     // A step that only asserts (`expectRender`) moves nothing — it is still a step, and skipping it

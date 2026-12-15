@@ -20,7 +20,7 @@ test('a staged web build is published as trees the bridge page can read', async 
   const framework = Buffer.alloc(PART + 5);
   for (let i = 0; i < framework.length; i++) framework[i] = (i * 7) & 0xff;
   put(dir, 'index.html', '<!doctype html><p>bridge</p>');
-  put(dir, 'cheerpj-preload.json', '[]');
+  put(dir, 'jvm/cheerpj-preload.json', '{}');
   put(dir, 'res/AndroidManifest.xml', '<manifest/>');
   put(dir, 'cp/001-app.jar', 'APPJAR');
   put(dir, 'android-all/framework.jar', framework);
@@ -53,6 +53,7 @@ test('a staged web build is published as trees the bridge page can read', async 
     assert.equal(await (await fetch(`${base}${cp.bootClasses.replace(/^\/app/, '')}`)).text(), 'MBC1');
     assert.equal(await (await fetch(`${base}${cp.dirs['/native']}/fonts/Roboto-Regular.ttf`)).text(), 'FONT');
     assert.equal(await (await fetch(`${base}${pageDir}res/AndroidManifest.xml`)).text(), '<manifest/>');
+    assert.equal(await (await fetch(`${base}${pageDir}jvm/cheerpj-preload.json`)).text(), '{}');
     assert.equal(await (await fetch(`${base}${pageDir}index.html`)).text(), '<!doctype html><p>bridge</p>');
 
     // The framework jar, by a range that straddles its two parts.

@@ -92,7 +92,11 @@ class MotuRenderer {
      */
     private fun screenOf(root: String, conn: Client) = "$root@${System.identityHashCode(conn).toString(36)}"
 
-    private class Request(val conn: Client, val msg: JSONObject)
+    private class Request(val conn: Client, val msg: JSONObject) {
+        val at = System.nanoTime()
+        /** From its arrival to now, minus nothing: the time it queued plus the time it took. */
+        fun waitedMs() = (System.nanoTime() - at) / 1_000_000
+    }
 
     private val queue = LinkedBlockingQueue<Request>()
 
@@ -126,6 +130,7 @@ class MotuRenderer {
 
     /** A socket client's pushed live frames (NRP `stream`, see [LiveStream]); one client streams at a time. */
     private var stream: LiveStream? = null
+        set(v) { if (field !== v) field?.close(); field = v } // its encoder goes with it
 
     /** Something other than a tick ran since the last live frame (a mount, a tap, a capture): draw the next one. */
     private var liveStale = true
@@ -307,10 +312,11 @@ class MotuRenderer {
                 val wait = stream?.let { streamWaitMs(it) } ?: 200
                 val next = queue.poll(if (deferred.isEmpty()) wait else minOf(wait, 16), TimeUnit.MILLISECONDS) ?: continue
                 val t = next.msg.optString("type")
-                // Another page's request that would settle, while a press is held: it waits for the release
-                // (a tap is a few ms), in order with whatever that page sent before it.
+                // A request that would settle, while a press is held — another page's, or the pressing page's
+                // own island re-read racing its finger: it waits for the release (a tap is a few ms), in
+                // order with whatever that page sent before it. Live input is never held back.
                 val settles = t !in setOf("tick", "ack", "closed", "shutdown") && !isLiveInput(next.msg)
-                if (deferred.any { it.first.conn === next.conn } || (settles && finger.held && fingerOwner != null && next.conn !== fingerOwner)) {
+                if (settles && (finger.held || deferred.any { it.first.conn === next.conn })) {
                     deferred.addLast(next to System.nanoTime())
                     continue
                 }
@@ -319,12 +325,14 @@ class MotuRenderer {
             val type = req.msg.optString("type")
             val seq = req.msg.optInt("seq", -1)
             asking = req.conn
+            val handledFrom = System.nanoTime()
             if (public && type in setOf("shutdown", "bench", "frames")) {
                 reply(req.conn, Nrp.error(seq, 1, "$type is not offered by a public renderer"))
                 continue
             }
             if (type == "shutdown") break
             if (type == "closed") {
+                if (public) println("MOTU_REQ ${System.identityHashCode(req.conn).toString(36)} closed")
                 // The client went away: its slots go with it, and nobody is left to answer. A press it held
                 // is cancelled (a page closed mid-press never sends the up), or nothing would settle again.
                 if (finger.held && fingerOwner === req.conn) { finger.drop(); liveStale = true }
@@ -373,6 +381,11 @@ class MotuRenderer {
             for ((slot, ev) in pendingEvents) emit(slot, ev, req.conn, seq)
             pendingEvents.clear()
             reply(req.conn, withPhases(answer))
+            if (public) {
+                // A public renderer's operator sees who asks what (no values): one line a request.
+                val what = listOf(req.msg.optString("action"), req.msg.optString("phase"), if (req.msg.optBoolean("live")) "live" else "").filter { it.isNotEmpty() }.joinToString("/")
+                println("MOTU_REQ ${System.currentTimeMillis() % 1_000_000} took=${(System.nanoTime() - handledFrom) / 1_000_000}ms waited=${req.waitedMs()}ms ${System.identityHashCode(req.conn).toString(36)} $type${if (what.isEmpty()) "" else " $what"} -> ${answer.optString("type")}${answer.optString("message").takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: ""}")
+            }
             if (countNatives) println(nativeCounter.getMethod("dump", String::class.java).invoke(null, type).also {
                 nativeCounter.getMethod("reset").invoke(null)
             })
@@ -465,10 +478,15 @@ class MotuRenderer {
                 if (m.optBoolean("on", true)) {
                     // Left idle, it is taken over; its page is told, and goes back to settled frames.
                     if (held != null) reply(held.conn, JSONObject().put("type", "stream").put("state", "ended").put("reason", "taken"))
-                    stream = LiveStream(req.conn, m.optInt("window", 4).coerceIn(1, 16), m.optInt("maxFps", 60))
+                    // VP9 when the page decodes it (it says so) and this machine has the encoder; else PNG rectangles.
+                    val asks = m.optJSONArray("codecs")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+                    val codec = "vp9".takeIf { it in asks && Vp9Encoder.available }
+                    if (public) println("MOTU_STREAM ${System.identityHashCode(req.conn).toString(36)} on: page vp9=${m.optString("vp9", "?")} asks=$asks encoder=${Vp9Encoder.available} -> ${codec ?: "png"}")
+                    stream = LiveStream(req.conn, m.optInt("window", 4).coerceIn(1, 16), m.optInt("maxFps", 60), codec)
                     liveStale = true
                 } else if (stream?.conn === req.conn) stream = null
                 JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("stream", stream?.conn === req.conn)
+                    .put("codec", stream?.takeIf { it.conn === req.conn }?.codec ?: "png")
             }
             "display" -> {
                 // Rotate or resize the device (see Display): a configuration change, settled.
@@ -479,7 +497,16 @@ class MotuRenderer {
                 (if (m.optBoolean("app", false) && app.window != null) app.handle(seq, JSONObject().put("action", "state")) else
                     JSONObject().put("type", "settled").put("seq", seq).put("slot", name)).put("display", shown)
             }
-            "app" -> app.handle(seq, m).also { liveStale = true }
+            "app" -> app.handle(seq, m).also { liveStale = true }.let { r ->
+                // `picture`: the window as the live view draws it, in the reply — for a page that shows the
+                // app as a screen and is not live (a settled frame, as an island's), or wants one now.
+                if (!m.optBoolean("picture", false) || r.optString("type") != "settled" || app.window == null) r
+                else {
+                    val t = tick(seq, JSONObject().put("dtMs", 0))
+                    for (k in listOf("frame", "width", "height", "png", "pngSha256", "pixelsSha256", "live")) if (t.has(k)) r.put(k, t.get(k))
+                    r
+                }
+            }
             "bench" -> JSONObject().put("type", "settled").put("seq", seq)
                 .put("bench", Bench.run(m.optLong("budgetMs", 200), m.optString("only").ifEmpty { null }))
                 .put("direct", motuDirect?.getMethod("summary")?.invoke(null) ?: "n/a")
@@ -781,6 +808,8 @@ class MotuRenderer {
             out.put("places", places)
         }
         if (!frames) return out.put("ms", (System.nanoTime() - started) / 1_000_000)
+        // The page's live stream already shows these pixels: readable nodes and places only.
+        if (frame == "none") return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000)
         val bitmap = phase("capture") { captured.captureToImage().asAndroidBitmap() }
         return withFrame(out, seq, name, bitmap, frame, started)
     }
@@ -853,8 +882,11 @@ class MotuRenderer {
     /** Whether [s] wants a frame now: room in its window, and something moving, stale, held or due. */
     private fun streamWants(s: LiveStream, now: Long = System.nanoTime()): Boolean {
         if (!s.conn.isOpen) { stream = null; return false }
-        if (s.inFlight >= s.inFlightCap || windowRoot() == null) return false
-        return liveStale || s.still < STREAM_REST || finger.held || (s.wakeAtNs?.let { now >= it } ?: false)
+        if (windowRoot() == null) return false
+        val wants = liveStale || s.still < STREAM_REST || finger.held || (s.wakeAtNs?.let { now >= it } ?: false)
+        // A frame wanted and held back by the link: the next frame's delivery rate measures the LINK.
+        if (wants && !s.hasRoom) { s.capLimited = true; return false }
+        return wants
     }
 
     private fun streamDue(s: LiveStream): Boolean {
@@ -899,10 +931,19 @@ class MotuRenderer {
             val meta = JSONObject().put("animating", animating).put("keyboard", out.opt("keyboard"))
                 .put("rttMs", s.rttMs ?: JSONObject.NULL).put("inFlightCap", s.inFlightCap).put("tickMs", Math.round(tickMs * 10) / 10.0).put("frameMs", out.opt("frameMs")).put("drawMs", out.opt("drawMs"))
             out.optLong("wakeInMs", -1).takeIf { it >= 0 }?.let { meta.put("wakeInMs", it) }
-            s.encode(surface.pixels, surface.width, surface.height, meta)?.let { s.conn.sendBinary(it) }
+            s.encode(surface.pixels, surface.width, surface.height, meta)?.let {
+                s.conn.sendBinary(it)
+                if (public && (s.sent <= 3 || s.sent % 30 == 0)) println("MOTU_STREAM ${System.currentTimeMillis() % 1_000_000} ${System.identityHashCode(s.conn).toString(36)} ${s.codec ?: "png"} sent=${s.sent} acked=${s.acked} cap=${s.inFlightCap} rtt=${s.rttMs} rate=${s.rateKBps}KB/s queued=${s.inFlightBytes} bytes=${it.size}")
+            }
         }
         // The screen came to rest: said once, so the page reads its islands again (what is on screen).
-        if (wasMoving && s.still >= STREAM_REST) reply(s.conn, JSONObject().put("type", "stream").put("state", "still").put("keyboard", out.opt("keyboard")))
+        // Only when a frame went out since it was last said: the page's re-read wakes the stream, and a
+        // notice for a screen that did not change would ask for another re-read, every rest, for ever.
+        if (wasMoving && s.still >= STREAM_REST && s.sent != s.sentAtStill) {
+            s.sentAtStill = s.sent
+            reply(s.conn, JSONObject().put("type", "stream").put("state", "still").put("keyboard", out.opt("keyboard")))
+            if (public) println("MOTU_STREAM ${System.identityHashCode(s.conn).toString(36)} still sent=${s.sent} acked=${s.acked}")
+        }
     }
 
     private fun tick(seq: Int, m: JSONObject): JSONObject {

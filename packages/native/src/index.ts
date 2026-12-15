@@ -97,6 +97,13 @@ export interface NativeBoot {
   /** What has come down the wire so far (an in-browser renderer's count), and the rate of late, bytes/s. */
   bytes?: number;
   rate?: number;
+  /** Whose runtime an in-browser renderer runs on, as it asks to be credited: the renderer says, the bezel shows it. */
+  credit?: NativeCredit;
+}
+/** A credit a renderer's runtime asks for. The lagoon names no runtime itself: it shows what the renderer declares. */
+export interface NativeCredit {
+  readonly text: string;
+  readonly href?: string;
 }
 
 /**
@@ -208,6 +215,8 @@ interface NrpSocket {
   onprogress?: ((step: string) => void) | null;
   /** The bytes an in-browser renderer has downloaded so far. */
   onbytes?: ((bytes: number) => void) | null;
+  /** The credit an in-browser renderer's runtime asks for. */
+  oncredit?: ((credit: NativeCredit) => void) | null;
   send(text: string): void;
   onopen: (() => void) | null;
   onerror: (() => void) | null;
@@ -229,6 +238,7 @@ class FrameSocket implements NrpSocket {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onprogress: ((step: string) => void) | null = null;
   onbytes: ((bytes: number) => void) | null = null;
+  oncredit: ((credit: NativeCredit) => void) | null = null;
   failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
@@ -245,8 +255,15 @@ class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown } };
-      if (d?.motuNrpProgress) {
+      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown };
+        motuNrpCredit?: { text?: unknown; href?: unknown } };
+      if (d?.motuNrpCredit) {
+        const { text, href } = d.motuNrpCredit;
+        // Shown as text and, when it is a web address, as a link: nothing else from the frame reaches the page.
+        if (typeof text === 'string' && text) {
+          this.oncredit?.({ text: text.slice(0, 80), ...(typeof href === 'string' && /^https:\/\//.test(href) ? { href } : {}) });
+        }
+      } else if (d?.motuNrpProgress) {
         if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step);
         if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
       } else if (d?.motuNrpReady) {
@@ -281,8 +298,10 @@ function openSocket(url: string): NrpSocket {
 
 /**
  * A live frame a renderer PUSHED (NRP `stream`): the rectangle `x y w h` of the `width`×`height` surface
- * that changed since the frame before, as a PNG. Wire: `MOTF`, a u32 (big-endian) JSON length, the JSON,
- * the PNG.
+ * that changed since the frame before, as a PNG — or, when the page asked for it (`codecs: ['vp9']`) and
+ * the renderer can encode it, the whole frame as VP9 (`codec: 'vp9'`, `key`, and the `codedWidth`×
+ * `codedHeight` the encoder padded to). Wire: `MOTF`, a u32 (big-endian) JSON length, the JSON, the
+ * picture (`png` holds it either way).
  */
 export interface StreamFrame {
   frame: number;
@@ -291,7 +310,35 @@ export interface StreamFrame {
   full: boolean;
   animating?: boolean;
   keyboard?: boolean;
+  codec?: 'vp9';
+  key?: boolean;
+  codedWidth?: number;
+  codedHeight?: number;
   png: Uint8Array;
+}
+
+/** VP9 profile 0, level 3.1 (up to 720×1280 at 30 fps and beyond), 8-bit. */
+const VP9 = 'vp09.00.31.08';
+let codecsAsked: Promise<string[]> | undefined;
+/** Why this page does or does not ask for VP9 (said to the renderer, which logs it). */
+let vp9Why = '';
+/**
+ * The codecs this page can decode live frames in (WebCodecs): VP9 is 10–35x fewer bytes than the PNG
+ * rectangles on a phone's link. `localStorage['motu.native.stream'] = 'png'` asks for PNG only (exact pixels).
+ */
+function streamCodecs(): Promise<string[]> {
+  return (codecsAsked ??= (async () => {
+    try { if (localStorage.getItem('motu.native.stream') === 'png') { vp9Why = 'off'; return []; } } catch { /* no storage */ }
+    if (typeof VideoDecoder === 'undefined') { vp9Why = 'no-webcodecs'; return []; }
+    try {
+      const s = await VideoDecoder.isConfigSupported({ codec: VP9, codedWidth: 720, codedHeight: 1280, optimizeForLatency: true });
+      vp9Why = s.supported ? 'yes' : 'unsupported';
+      return s.supported ? ['vp9'] : [];
+    } catch (e) {
+      vp9Why = `error: ${String(e).slice(0, 80)}`;
+      return [];
+    }
+  })());
 }
 
 /** What a renderer says about the stream: it went `still`, or it `ended` (another page took the phone). */
@@ -453,6 +500,10 @@ class NrpClient {
       const ws = openSocket(this.url);
       ws.onprogress = (step) => this.#bootStep(step);
       ws.onbytes = (bytes) => this.#bootBytes(bytes);
+      ws.oncredit = (credit) => {
+        this.boot.credit = credit;
+        this.#emitBoot();
+      };
       ws.onopen = () => {
         this.#ws = ws;
         this.#bootStep('screen');
@@ -608,13 +659,39 @@ export function nativeRoot(spec: NativeRootSpec): ElementRoot {
   return elementRoot(SCREEN_TAG, { platform: spec.platform, target: spec.target });
 }
 
+export interface NativeAppSpec {
+  platform: 'android';
+  /** An Activity of the app (`.SettingsActivity`, or its full class name); the manifest's LAUNCHER by default. */
+  activity?: string;
+}
+
+/**
+ * The APP as a screen: its real Activities run in the renderer, started as on a fresh install, its own
+ * navigation (`startActivity`, results, Back) followed as a device follows it. Nothing about the app's
+ * screens, routes or results is declared here: the renderer reads them from the app (its manifest, the
+ * Intents it builds). Use it as a screen's layout (`screen({ layout: nativeApp(…), slots: {} })`): the
+ * lagoon then shows the app the way a person meets it, around the regions it is made of.
+ */
+export function nativeApp(spec: NativeAppSpec): ElementRoot {
+  defineScreen();
+  return elementRoot(SCREEN_TAG, { platform: spec.platform, app: spec.activity ?? '', target: `app:${spec.activity ?? 'launcher'}` });
+}
+
+/** What the app did since the last reply (`AppMode`): an Activity finished, a Toast, an Intent that left it. */
+type AppHappened =
+  | { kind: 'toast'; text: string }
+  | { kind: 'intent'; action?: string; type?: string; chooser?: boolean; title?: string | null; extras?: Record<string, unknown> }
+  | { kind: 'finished'; activity: string; result?: string }
+  | { kind: string };
+type AppReply = Settled & { activity?: string | null; title?: string | null; stack?: string[]; happened?: AppHappened[] };
+
 interface NativeScreenElement extends HTMLElement {
   paintFrame(png: string, width: number, height: number, density: number): void;
   /**
    * Which element holds the island mounted as renderer slot [slot], so a reply can move it; and how to
    * read that island again (a settled reply: its frame and readable nodes) once live frames go still.
    */
-  register(slot: string, holder: HTMLElement | null, refresh?: () => void): void;
+  register(slot: string, holder: HTMLElement | null, refresh?: (pictured?: boolean) => void): void;
   place(places: Record<string, [number, number, number, number]>, density: number): void;
   /** LIVE: a person's pointer is the app's finger and frames are drawn as they happen (see below). */
   readonly live: boolean;
@@ -627,6 +704,15 @@ interface NativeScreenElement extends HTMLElement {
   /** Swap the display's width and height. */
   rotate(): Promise<NativeDisplay | undefined>;
 }
+
+/**
+ * The last settled frame each screen drew, by its target. A lagoon REMOUNTS a region to show another
+ * flow (a new element, its renderer mount made again), and the frame for the new state takes a moment
+ * — seconds, with the renderer in a phone's browser. Meanwhile the new element shows the last one,
+ * dimmed, instead of a black screen. It is never read as evidence: the slot stays pending until its
+ * own frame is back.
+ */
+const lastFrames = new Map<string, { png: string; width: number; height: number; density: number }>();
 
 /** The sizes the bezel offers (portrait, dp); rotating swaps them. */
 const DISPLAY_PRESETS: ReadonlyArray<readonly [string, number, number]> = [
@@ -653,7 +739,7 @@ function defineScreen(): void {
       #img?: HTMLImageElement;
       #screen?: HTMLDivElement;
       #holders = new Map<string, HTMLElement>();
-      #refresh = new Map<string, () => void>();
+      #refresh = new Map<string, (pictured?: boolean) => void>();
       #density = 1;
       #live = false;
       #liveButton?: HTMLButtonElement;
@@ -670,9 +756,12 @@ function defineScreen(): void {
         const now = performance.now();
         const secs = (ms: number) => (ms < 950 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`);
         const title = box.querySelector('.boot-title')!;
+        // Android already running (this screen was mounted again, for another state): only the drawing
+        // is left, and the boot's steps and clock — long over — would say it is starting again.
+        const drawing = b.ready && !b.failed;
         title.textContent = b.failed
           ? 'The renderer could not start'
-          : b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer';
+          : drawing ? 'Drawing the screen' : b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer';
         const list = box.querySelector('.boot-steps')!;
         list.replaceChildren(
           ...b.steps.map((step, i) => {
@@ -709,7 +798,7 @@ function defineScreen(): void {
         const now$ = box.querySelector('.boot-now')!;
         const said = b.failed ? `The renderer could not start: ${b.failed}` : b.steps[b.current].label;
         if (now$.textContent !== said) now$.textContent = said;
-        box.dataset.state = b.failed ? 'failed' : 'booting';
+        box.dataset.state = b.failed ? 'failed' : drawing ? 'drawing' : 'booting';
       }
 
       disconnectedCallback() {
@@ -724,7 +813,13 @@ function defineScreen(): void {
         this.#bootOff = undefined;
         this.#boot?.remove();
         this.#boot = undefined;
+        // In this browser, live is the default: the phone is this page's own, and live is what draws the
+        // app's animations as they run. On a renderer process it stays a choice: one live phone per
+        // process, and turning it on takes it from whoever else is looking.
+        if (!this.#liveChosen && !clientFor(rendererUrl()).canStream) this.#setLive(true);
       }
+      /** The person turned live on or off themselves: nothing turns it on for them after that. */
+      #liveChosen = false;
 
       get live() {
         return this.#live;
@@ -855,15 +950,30 @@ function defineScreen(): void {
        */
       #send(msg: Record<string, unknown> | (() => Record<string, unknown> | null)): Promise<Terminal | null> {
         this.#client ??= clientFor(rendererUrl());
-        const next = this.#chain.then(() => {
-          const m = typeof msg === 'function' ? msg() : msg;
-          if (!m) return null;
-          const slot = this.#anySlot();
-          if (!slot) return { type: 'error', seq: -1, code: 2, message: 'no island is mounted on this screen' } as NrpError;
-          return this.#client!.request({ ...m, slot });
+        const client = this.#client;
+        let answer: Promise<Terminal | null> = Promise.resolve(null);
+        const turn = this.#chain.then(() => {
+          let m = typeof msg === 'function' ? msg() : msg;
+          if (!m) return;
+          // The APP as the screen (nativeApp): a finger, a key, typing go to the app's top window, and a
+          // display change answers with the app's state. No island is mounted: the requests name `app`.
+          if (this.#isApp()) {
+            if (m.type === 'input') m = { ...m, type: 'app' };
+            else if (m.type === 'display') m = { ...m, app: true };
+          }
+          const slot = this.#isApp() ? 'app' : this.#anySlot();
+          if (!slot) {
+            answer = Promise.resolve({ type: 'error', seq: -1, code: 2, message: 'no island is mounted on this screen' } as NrpError);
+            return;
+          }
+          answer = client.request({ ...m, slot });
+          // A renderer PROCESS takes one connection's requests in order: the next goes as soon as this one
+          // is SENT, not answered — a tap's release must not wait a round trip for its press's answer. The
+          // in-browser renderer is ticked from this page, one request at a time, as before.
+          if (!client.canStream) return answer;
         });
-        this.#chain = next.catch(() => null);
-        return next;
+        this.#chain = turn.catch(() => null);
+        return turn.then(() => answer);
       }
 
       #toWindow(e: PointerEvent | WheelEvent) {
@@ -875,6 +985,8 @@ function defineScreen(): void {
       #finger(phase: string, at: Record<string, unknown>) {
         return this.#send({ type: 'input', action: 'pointer', phase, ...at }).then((r) => {
           if (r?.type === 'error') console.error(`motu: live pointer ${phase}: ${r.message}`);
+          // A finger lifted on the app answers with the app's state: what it opened, a Toast it showed.
+          else if (r && this.#isApp() && (r as AppReply).stack) this.#showApp(r as AppReply);
           return r;
         });
       }
@@ -910,12 +1022,17 @@ function defineScreen(): void {
               return;
             }
             if (m.keyboard != null && m.keyboard !== this.#keyboardWanted) this.#showKeyboard(m.keyboard);
-            // The frames went still: every island reads its readable nodes again.
-            if (!this.#fingers.size) for (const refresh of this.#refresh.values()) refresh();
+            // The frames went still: every island reads its readable nodes again — WITHOUT a picture, since
+            // the stream's canvas already shows these pixels; on a slow link a picture per island is seconds
+            // of bytes queued ahead of the next tap's answer. Turning live off reads them with pictures.
+            if (!this.#fingers.size) for (const refresh of this.#refresh.values()) refresh(false);
           },
           () => { this.#streaming = false; },
         );
-        void this.#send({ type: 'stream', on: true, window: 4 }).then((r) => {
+        void streamCodecs().then((codecs) => {
+          const asked = this.#vp9Broken ? [] : codecs;
+          return this.#send({ type: 'stream', on: true, window: 4, vp9: this.#vp9Broken ? 'failed' : vp9Why, ...(asked.length ? { codecs: asked } : {}) });
+        }).then((r) => {
           if (r?.type === 'settled' && (r as Settled & { stream?: boolean }).stream) return;
           if (r?.type === 'error' && /\bbusy\b/i.test(r.message)) {
             // One live phone per renderer process: someone else holds it.
@@ -941,12 +1058,59 @@ function defineScreen(): void {
         this.#streaming = false;
         this.#client?.onStream(null);
         void this.#send({ type: 'stream', on: false });
+        this.#closeDecoder();
         if (this.#canvas) this.#canvas.hidden = true;
+      }
+
+      // ---- VP9 live frames: decoded in arrival order (each depends on the one before), drawn in order.
+      #decoder?: VideoDecoder;
+      #decoding = new Map<number, { ok: (v: VideoFrame) => void; fail: (e: unknown) => void }>();
+      /** This page could not decode VP9 after all: its next stream asks for PNG rectangles. */
+      #vp9Broken = false;
+
+      #decode(f: StreamFrame): Promise<VideoFrame> {
+        if (f.key) {
+          this.#closeDecoder();
+          const d = new VideoDecoder({
+            output: (v) => {
+              const w = this.#decoding.get(v.timestamp);
+              this.#decoding.delete(v.timestamp);
+              if (w) w.ok(v);
+              else v.close();
+            },
+            error: (e) => this.#vp9Failed(e),
+          });
+          d.configure({ codec: VP9, codedWidth: f.codedWidth ?? f.width, codedHeight: f.codedHeight ?? f.height, optimizeForLatency: true });
+          this.#decoder = d;
+        }
+        const d = this.#decoder;
+        if (!d || d.state !== 'configured') return Promise.reject(new Error('a VP9 frame with no key frame before it'));
+        return new Promise((ok, fail) => {
+          this.#decoding.set(f.frame, { ok, fail });
+          d.decode(new EncodedVideoChunk({ type: f.key ? 'key' : 'delta', timestamp: f.frame, data: f.png }));
+        });
+      }
+
+      #closeDecoder() {
+        for (const w of this.#decoding.values()) w.fail(new Error('the VP9 decoder was closed'));
+        this.#decoding.clear();
+        if (this.#decoder && this.#decoder.state !== 'closed') this.#decoder.close();
+        this.#decoder = undefined;
+      }
+
+      #vp9Failed(e: unknown) {
+        console.error('motu: live VP9 frames could not be decoded; going on with PNG rectangles', e);
+        this.#vp9Broken = true;
+        this.#closeDecoder();
+        // Asked again without VP9: the renderer starts over with a whole PNG frame.
+        if (this.#live && this.#streaming) this.#startStream();
       }
 
       #drawStream(f: StreamFrame) {
         const client = this.#client!;
-        const bitmap = createImageBitmap(new Blob([f.png as BlobPart], { type: 'image/png' }));
+        const bitmap: Promise<ImageBitmap | VideoFrame> = f.codec === 'vp9'
+          ? this.#decode(f)
+          : createImageBitmap(new Blob([f.png as BlobPart], { type: 'image/png' }));
         // Decoded in parallel, drawn in order: each rectangle is relative to the one before.
         this.#drawn = this.#drawn.then(async () => {
           const bmp = await bitmap;
@@ -955,7 +1119,9 @@ function defineScreen(): void {
             canvas.width = f.width;
             canvas.height = f.height;
           }
-          canvas.getContext('2d')!.drawImage(bmp, f.x, f.y);
+          // A VP9 frame is the whole surface, padded to even sizes: the padding is cropped off.
+          if (f.codec === 'vp9') canvas.getContext('2d')!.drawImage(bmp, 0, 0, f.width, f.height, 0, 0, f.width, f.height);
+          else canvas.getContext('2d')!.drawImage(bmp, f.x, f.y);
           bmp.close();
           if (this.#boot) this.#endBoot();
           this.#screen!.style.width = `${f.width / this.#density}px`;
@@ -1159,6 +1325,7 @@ function defineScreen(): void {
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 :host([data-motu-pending]) .frame { opacity: .9; }
+:host([data-motu-redrawing]) img.frame { opacity: .45; filter: grayscale(.4); transition: opacity .2s; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
 .live, .rotate, .size, .where { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
   border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
@@ -1166,12 +1333,16 @@ function defineScreen(): void {
 .size option, .where option { color: #111; }
 .said { margin-top: 8px; color: #e6e8eb; font: 12px/1.45 system-ui, sans-serif; text-align: center; }
 .said:empty { display: none; }
+.credit { margin-top: 6px; font: 11px/1.4 system-ui, sans-serif; text-align: center; color: #9aa4b2; }
+.credit:empty { display: none; }
+.credit a { color: inherit; }
 .live[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
 :host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
 .kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
 .boot { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center;
   gap: 14px; padding: 28px 26px; background: #0d1117; color: #e6e8eb; font: 13px/1.45 system-ui, sans-serif; }
 .boot-title { font-size: 15px; font-weight: 600; }
+.boot[data-state="drawing"] :is(.boot-steps, .boot-bar, .boot-net, .boot-foot) { display: none; }
 .boot-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .boot-steps li { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: baseline; color: #57606a; }
 .boot-steps li.done { color: #8b949e; }
@@ -1209,11 +1380,21 @@ function defineScreen(): void {
           + '<div class="boot-foot"><span class="boot-note"></span><span class="boot-total"></span></div><div class="boot-now" role="status" aria-live="polite"></div>';
         screen.append(boot);
         this.#boot = boot;
+        // Shown again (a remount for another state): the last frame until this state's own is drawn.
+        const before = lastFrames.get(this.getAttribute('target') ?? '');
+        if (before) queueMicrotask(() => {
+          if (!this.#boot) return; // its own frame came first
+          this.#paint(before);
+          this.toggleAttribute('data-motu-redrawing', true);
+        });
         const live = document.createElement('button');
         live.type = 'button';
         live.className = 'live';
         live.setAttribute('part', 'live');
-        live.addEventListener('click', () => this.#setLive(!this.#live));
+        live.addEventListener('click', () => {
+          this.#liveChosen = true;
+          this.#setLive(!this.#live);
+        });
         this.#liveButton = live;
         const rotate = document.createElement('button');
         rotate.type = 'button';
@@ -1237,6 +1418,23 @@ function defineScreen(): void {
         this.#sizeSelect = size;
         const bar = document.createElement('div');
         bar.className = 'bar';
+        if (this.#isApp()) {
+          // The app's own Back (the system's: the top Activity finishes, its result goes back), and a fresh
+          // start in the running renderer — the app's data cleared, no new boot.
+          const back = document.createElement('button');
+          back.type = 'button';
+          back.className = 'live';
+          back.textContent = '◁ Back';
+          back.title = 'The system Back: the app decides what it does';
+          back.addEventListener('click', () => void this.#appRequest({ action: 'back' }).then(() => this.frames()));
+          const again = document.createElement('button');
+          again.type = 'button';
+          again.className = 'live';
+          again.textContent = '↺ Relaunch';
+          again.title = 'Start the app again as on a fresh install: its stored data cleared';
+          again.addEventListener('click', () => void this.#launchApp());
+          bar.append(back, again);
+        }
         bar.append(live, rotate, size);
         // Where Android runs, when the lagoon offers both: a renderer process (fast, one person at a time)
         // or this browser (anyone, a long first start). Kept per browser; taking it reloads the page.
@@ -1260,6 +1458,23 @@ function defineScreen(): void {
         clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
         const client = clientFor(rendererUrl());
         this.#bootOff = client.onBoot((b) => this.#showBoot(b));
+        // The runtime's credit, for as long as the device is shown (the boot's listener ends with the boot).
+        const credit = document.createElement('div');
+        credit.className = 'credit';
+        credit.setAttribute('part', 'credit');
+        device.append(credit);
+        client.onBoot((b) => {
+          if (!b.credit || credit.dataset.text === b.credit.text) return;
+          credit.dataset.text = b.credit.text;
+          if (b.credit.href) {
+            const a = document.createElement('a');
+            a.href = b.credit.href;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = b.credit.text;
+            credit.replaceChildren(a);
+          } else credit.replaceChildren(b.credit.text);
+        });
         this.#bootTimer = setInterval(() => this.#showBoot(client.boot), 500);
         root.append(style, device);
         this.#img = img;
@@ -1267,10 +1482,111 @@ function defineScreen(): void {
         this.dataset.motuNativeScreen = this.getAttribute('target') ?? '';
         this.#wire(screen);
         this.#setLive(false);
+        if (this.#isApp()) {
+          ensureStyle();
+          // Read again once live frames go still (its nodes), and after a display change (its picture too).
+          this.#refresh.set('app', (pictured = true) => void this.#appRequest({ action: 'state' }, pictured));
+          void this.#launchApp();
+        }
+      }
+
+      // ---- THE APP (nativeApp). The screen is the app's top window: its picture, and its readable nodes
+      // over it in this element's own light DOM, where a flow's `click`, `expectRender` and a screen reader
+      // find them, as an island's. A node answers a click when the screen is not live (a settled tap on
+      // the node, as a flow's) and the keyboard always; live, the pointer is the finger.
+      #isApp() {
+        return this.hasAttribute('app');
+      }
+      #appLayer?: HTMLDivElement;
+
+      #launchApp() {
+        this.#say('');
+        const activity = this.getAttribute('app') || undefined;
+        return this.#appRequest({ action: 'launch', fresh: true, ...(activity ? { activity } : {}) }).then(() => this.frames());
+      }
+
+      async #appRequest(msg: Record<string, unknown>, pictured = true): Promise<AppReply | null> {
+        this.setAttribute('data-motu-pending', '');
+        try {
+          const r = (await this.#send({ type: 'app', ...msg, ...(pictured ? { picture: true } : {}) })) as AppReply | NrpError | null;
+          if (r) this.#showApp(r);
+          return r?.type === 'settled' ? r : null;
+        } finally {
+          this.removeAttribute('data-motu-pending');
+        }
+      }
+
+      #showApp(r: AppReply | NrpError) {
+        if (r.type === 'error') {
+          console.error(`motu: the app: ${r.message}`);
+          this.#say(`The app: ${r.message}`);
+          return;
+        }
+        const density = r.density ?? this.#density;
+        if (r.png) this.paintFrame(r.png, r.width ?? 0, r.height ?? 0, density);
+        this.#density = density;
+        this.#screen?.setAttribute('aria-label', r.title || r.activity || 'the app');
+        if (r.semantics) {
+          let layer = this.#appLayer;
+          if (!layer) {
+            const holder = document.createElement('div');
+            holder.className = 'motu-native';
+            holder.dataset.motuNative = this.getAttribute('platform') ?? 'android';
+            holder.dataset.motuNativeState = 'settled';
+            holder.style.cssText = 'position:absolute;left:0;top:0';
+            layer = this.#appLayer = document.createElement('div');
+            layer.className = 'motu-native__nodes';
+            holder.append(layer);
+            this.append(holder);
+          }
+          const [w, h] = r.semantics.size ?? [0, 0];
+          Object.assign(layer.parentElement!.style, { width: `${w / density}px`, height: `${h / density}px` });
+          layer.replaceChildren(...r.semantics.nodes.map((n) => this.#appNode(n, density)));
+        }
+        for (const e of r.happened ?? []) {
+          if (e.kind === 'toast' && 'text' in e) this.#say(e.text);
+          else if (e.kind === 'intent' && 'action' in e) {
+            // What a person would see: the app's own title for a chooser (its share sheet), then what it
+            // hands over. An Intent with no title is named by its action, which is all the app gave it.
+            const what = 'extras' in e && e.extras ? Object.values(e.extras).join(' ') : '';
+            const title = 'title' in e && typeof e.title === 'string' && e.title ? e.title : null;
+            this.#say(title
+              ? `${title}${what ? `: “${what}”` : ''} — the system's share sheet, outside the app`
+              : `Left the app: ${e.action ?? 'an Intent'}${what ? ` — ${what}` : ''}`);
+          }
+        }
+      }
+
+      #appNode(n: SemanticsNode, density: number) {
+        const el = document.createElement(n.clickable ? 'button' : 'span');
+        el.className = 'motu-native__node';
+        el.textContent = n.text;
+        el.dataset.motuNode = String(n.id);
+        if (n.role) el.dataset.motuRole = n.role;
+        if (n.selected != null) el.setAttribute('aria-selected', String(n.selected));
+        if (n.checked != null) el.setAttribute('aria-checked', n.checked === 'indeterminate' ? 'mixed' : String(n.checked === 'on'));
+        const [l, t, w, h] = n.bounds.map((v) => v / density);
+        Object.assign(el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
+        if (n.clickable) {
+          (el as HTMLButtonElement).type = 'button';
+          if (n.disabled) (el as HTMLButtonElement).disabled = true;
+          el.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            if (this.#live && (ev as MouseEvent).detail > 0) return; // live: the finger already pressed it
+            void this.#appRequest({ action: 'tap', node: n.id }).then(() => this.frames());
+          });
+        }
+        return el;
       }
 
       paintFrame(png: string, width: number, height: number, density: number) {
         if (!this.#img || !this.#screen) this.connectedCallback();
+        lastFrames.set(this.getAttribute('target') ?? '', { png, width, height, density });
+        this.removeAttribute('data-motu-redrawing');
+        this.#paint({ png, width, height, density });
+      }
+
+      #paint({ png, width, height, density }: { png: string; width: number; height: number; density: number }) {
         this.#density = density;
         if (this.#boot) this.#endBoot();
         this.#screen!.style.width = `${width / density}px`;
@@ -1302,6 +1618,21 @@ function seedOf(spec: NativeElementSpec<NativeContract>, props: Record<string, u
   return out;
 }
 
+/**
+ * A renderer slot whose island went away, HELD for a moment for the island that replaces it. A lagoon
+ * remounts a region to show another state (another flow, a what-if, "As seeded"): every island goes and
+ * the same ones come straight back, in the same places. Unmounting each slot and mounting it again
+ * tore the screen's root composable down and composed it again, a settle per request — seconds per
+ * switch, and on a phone running the renderer in its browser, fifteen. Held, the island that comes
+ * back MOUNTS AGAIN UNDER THE SAME SLOT: the renderer gives it a new generation (its remembered state
+ * starts again from the seed, as a new mount's does) inside the arrangement that is still composed.
+ * Nobody coming back: the unmount goes after [PARK_MS].
+ */
+const PARK_MS = 2000;
+const parked = new Map<string, { slot: string; timer: ReturnType<typeof setTimeout> }>();
+/** How many islands on this page hold each place (a key of [parked]) right now. */
+const holding = new Map<string, number>();
+
 function mountNative(
   spec: NativeElementSpec<NativeContract>,
   container: HTMLElement,
@@ -1309,7 +1640,6 @@ function mountNative(
 ): IslandInstance {
   ensureStyle();
   const client = clientFor(rendererUrl());
-  const slot = `${spec.tag}#${PAGE}.${++pageSlots}`;
   let props = initial;
 
   // Inside a SCREEN (an element root, `nativeRoot`): this island fills one place of the app's own root
@@ -1319,10 +1649,27 @@ function mountNative(
   const screenEl = holder?.parentElement?.closest(SCREEN_TAG) as NativeScreenElement | null;
   const place = screenEl && holder ? { root: screenEl.getAttribute('target') ?? '', param: holder.getAttribute(ROOT_SLOT_ATTRIBUTE) ?? '' } : null;
 
+  // The slot: the one held for this island's place when it was just here (see [parked]), else a new one.
+  const placeKey = `${client.url}|${spec.tag}|${spec.target}|${place ? `${place.root}/${place.param}` : ''}`;
+  const held = parked.get(placeKey);
+  if (held) {
+    clearTimeout(held.timer);
+    parked.delete(placeKey);
+  }
+  const slot = held?.slot ?? `${spec.tag}#${PAGE}.${++pageSlots}`;
+  holding.set(placeKey, (holding.get(placeKey) ?? 0) + 1);
+
   // Live (the screen's toggle): once its frames go still, read this island again — a settled reply,
   // its frame and its readable nodes — so what a reader finds is what is on screen.
-  screenEl?.register(slot, holder, () => {
-    work.push(() => client.request({ type: 'keys', slot, values: {} }));
+  screenEl?.register(slot, holder, (pictured = true) => {
+    const ask = () => client.request({ type: 'keys', slot, values: {}, ...(pictured ? {} : { frame: 'none' }) });
+    // A stream's re-read takes no turn: one socket answers in order, and the key change a tap causes must
+    // not wait a whole round trip behind it (on a phone's link, most of a second).
+    if (!pictured && sent && client.canStream) {
+      void ask().then((r) => { if (!disposed) paint(r); });
+      return;
+    }
+    work.push(ask);
     void pump();
   });
 
@@ -1440,12 +1787,15 @@ function mountNative(
       console.error(`motu: <${spec.tag}> ${m.code === 2 ? 'could not run' : 'contradicted'}: ${m.message}`);
       return;
     }
-    if (m.type !== 'settled' || !m.png || !m.semantics) return;
+    if (m.type !== 'settled' || !m.semantics) return;
+    const onScreen = !!(m.screen && m.at && screenEl && holder);
+    // No picture is an answer only on a screen whose stream already shows the pixels (`frame: 'none'`).
+    if (!m.png && !onScreen) return;
     frame.dataset.motuNativeState = 'settled';
     const density = m.density ?? 1;
-    if (m.screen && m.at && screenEl && holder) {
+    if (onScreen && m.at && screenEl) {
       // The frame is the screen's; this island is its slot's rectangle in it, holding the readable nodes.
-      screenEl.paintFrame(m.png, m.width ?? 0, m.height ?? 0, density);
+      if (m.png) screenEl.paintFrame(m.png, m.width ?? 0, m.height ?? 0, density);
       screenEl.place(m.places ?? { [slot]: m.at }, density);
       const [, , w, h] = m.at.map((v) => v / density);
       frame.style.width = `${w}px`;
@@ -1458,7 +1808,7 @@ function mountNative(
     }
     const img = document.createElement('img');
     img.className = 'motu-native__frame';
-    img.src = `data:image/png;base64,${m.png}`;
+    img.src = `data:image/png;base64,${m.png!}`;
     img.alt = '';
     img.draggable = false;
     img.style.width = `${(m.width ?? 0) / density}px`;
@@ -1518,10 +1868,27 @@ function mountNative(
       offReopen();
       client.onEvents(slot, null);
       screenEl?.register(slot, null);
+      const still = (holding.get(placeKey) ?? 1) - 1;
+      if (still > 0) holding.set(placeKey, still);
+      else holding.delete(placeKey);
       // Also while the mount is in flight (a view that remounts its islands at once): the renderer takes
       // one connection's requests in order, so this lands after the mount — else the slot would stay, and
       // the island replacing this one would find its place already filled.
-      if (sent || mounting) void client.request({ type: 'unmount', slot });
+      if (sent || mounting) {
+        // HELD for the island that comes back to this place (see [parked]) — unless one already has (it
+        // mounted before this one went) or one is held already: then this slot goes now, as before.
+        if (still > 0 || parked.has(placeKey)) void client.request({ type: 'unmount', slot });
+        else {
+          parked.set(placeKey, {
+            slot,
+            timer: setTimeout(() => {
+              if (parked.get(placeKey)?.slot !== slot) return;
+              parked.delete(placeKey);
+              void client.request({ type: 'unmount', slot });
+            }, PARK_MS),
+          });
+        }
+      }
       container.replaceChildren();
     },
   };

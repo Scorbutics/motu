@@ -22,7 +22,7 @@ import type { ReactNode } from 'react';
 import type { ArchipelagoConfig, Channel, HostBridge, IslandIsolation, MotuChromeTheme, MotuTheme } from '@motujs/core';
 import { defineLagoon, defineMotuApp, lagoonArchipelagoConfig, type ElementSpec, type LagoonTarget } from './bootstrap';
 import { lagoonHarness } from './lagoon-harness';
-import { activeStates, clearState, formatStateParam, parseStateParam, playState, registerLagoonRegion, regionsInView, resolveStateRef, statesFor, subscribeRegionRemount, subscribeStates, type StateRef, type DockStateRef, chartRegion, exposeChart, regionChart, resolveDockState, dockComposition, awaitDockPlacement, awaitRegionView } from './lagoon-player';
+import { activeStates, clearState, supersedePlays, formatStateParam, parseStateParam, playState, registerLagoonRegion, regionsInView, resolveStateRef, statesFor, subscribeRegionRemount, subscribeStates, type StateRef, type DockStateRef, chartRegion, exposeChart, regionChart, resolveDockState, dockComposition, awaitDockPlacement, awaitRegionView } from './lagoon-player';
 import { resolveTransportMode, type TransportMode } from './transport-mode';
 import { mountFitToggle } from './fit-toggle';
 import type { TideFlow, TideLens, TideView } from './tideline';
@@ -970,6 +970,7 @@ markSandbox();
     // Through the state player, so the region's state is RECORDED (the dock lights it) — `fresh`,
     // because `mount` has just built the region from its seed and a reset would only restart sources.
     void playState({ region: id, kind: 'flow', name: flow.name ?? currentFlowName, step: currentFlowStep }, opts.evidence, { fresh: true }).then((outcome) => {
+      if (outcome.superseded) return; // another state was asked for: it reports
       reportState({ ...outcome, target: `archipelago:${id}` });
       tide.setFlowOutcome(
         outcome.ok ? `applied ${outcome.applied}/${outcome.of} step(s)` : (outcome.error ?? 'could not run'),
@@ -1588,14 +1589,20 @@ markSandbox();
       url.searchParams.delete('step');
       history.replaceState(null, '', url);
 
-      // A RELOAD, and it has to be. Forgetting the region's keys is not the same as starting again: a
-      // source is installed once, with the store, and re-mounting reuses both — so a region whose
-      // source FETCHES came back holding nothing and sat at its pre-answer state ("Vérification du
-      // lien…") for good, which is not a state the page establishes, it is one it passes through. The
-      // address is already in the URL, so a reload loses nothing and restores everything.
+      // START AGAIN, IN PLACE. Forgetting the region's keys is not the same as starting again: a source
+      // is installed once, with the store, and re-mounting reuses both — so a region whose source
+      // FETCHES came back holding nothing and sat at its pre-answer state ("Vérification du lien…")
+      // for good. This used to be a page reload; it is now what a world change does, which rebuilds
+      // exactly that: every region's store disposed and made again (its sources installed afresh),
+      // then a mount from the seed. A reload also threw away everything the PAGE holds that no
+      // region declares — a native island's renderer, a JVM booted in this browser in a minute.
       if (!name) {
-        tide.setFlowOutcome('reloading…');
-        location.reload();
+        supersedePlays(current);
+        currentFlowName = null;
+        currentFlowStep = null;
+        rebuildRegionsForWorld();
+        mount(current);
+        controlChanged();
         return;
       }
       const flow = pickState(opts.evidence?.flows?.[current], name);

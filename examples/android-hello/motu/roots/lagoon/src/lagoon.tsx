@@ -12,3 +12,6 @@ export const regions: LagoonOverrides['regions'] = {
   [settingsArchipelago.id]: { seed: { step: 1 } },
   [historyArchipelago.id]: { seed: { totals: [] } },
 };
+
+// The app's screens (src/screens/screens.ts): the gallery reads them from this module.
+export { SCREENS as screens } from '../../../src/screens/screens';

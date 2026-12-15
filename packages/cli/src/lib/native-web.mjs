@@ -2,7 +2,7 @@
 // app in the viewer's browser (a JVM on WebAssembly) instead of asking a renderer process somebody keeps
 // running. The build is a staged directory (the Android renderer's `motu/android/web/stage.mjs`):
 //
-//   index.html  classpath.json  cheerpj-preload.json  res/…      the page, and what it reads beside it
+//   index.html  classpath.json  jvm/…  res/…                     the page, and what it reads beside it
 //   h/<hash>/<path>                                              content-addressed links to the rest
 //   android-all/<jar>                                            the Android framework (215 MB)
 //
@@ -96,10 +96,11 @@ export function nativeWebTrees(dir) {
   // The page's own tree: the page, what it fetches beside itself, and the app's resources (the JVM
   // reads them under -Dmotu.root, which the page sets from its own location).
   const classpathJson = Buffer.from(JSON.stringify({ ...cp, classpath, androidAll, dirs, bootClasses }, null, 2));
-  const pageEntries = ['index.html', 'cheerpj-preload.json', 'boot-ranges.json']
+  const pageEntries = ['index.html', 'boot-ranges.json']
     .filter((f) => existsSync(join(dir, f)))
     .map((f) => [f, join(dir, f)]);
-  for (const f of filesUnder(join(dir, 'res'))) pageEntries.push([`res/${f}`, join(dir, 'res', f)]);
+  // jvm/: the browser JVM's module and what it reads beside it; res/: the app's resources.
+  for (const sub of ['jvm', 'res']) for (const f of existsSync(join(dir, sub)) ? filesUnder(join(dir, sub)) : []) pageEntries.push([`${sub}/${f}`, join(dir, sub, f)]);
   const pageFiles = {};
   for (const [name, file] of pageEntries.sort(([a], [b]) => (a < b ? -1 : 1))) {
     const { size, parts } = partsOf(file);

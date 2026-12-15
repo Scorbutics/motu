@@ -16,10 +16,10 @@
 import { createElement, Fragment, type ComponentType, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
-import { disposeArchipelago, provideToArchipelago, type HostBridge } from '@motujs/core';
+import { disposeArchipelago, isElementRoot, provideToArchipelago, type ElementRoot, type HostBridge } from '@motujs/core';
 import type { ElementSpec } from './bootstrap';
 import { regionOverrides, type RegionOverrideMaps } from './lagoon-overrides';
-import { regionTree, unmountReactLagoon, type RegionRefOptions } from './lagoon-react-mount';
+import { elementRootNode, regionTree, unmountReactLagoon, type RegionRefOptions } from './lagoon-react-mount';
 import { isRegionSlot, matchScreen, type ScreenConfig, type ScreenSlot } from './screens';
 
 export interface ScreenMountOptions {
@@ -69,7 +69,7 @@ const navListeners = new Map<HTMLElement, (e: Event) => void>();
 const screenRegions = new Map<HTMLElement, string[]>();
 
 /** What is mounted in a container right now — compared with the next screen to decide soft vs hard. */
-const mountedScreens = new Map<HTMLElement, { layout: ComponentType<Record<string, unknown>>; providers: readonly unknown[] }>();
+const mountedScreens = new Map<HTMLElement, { layout: ComponentType<Record<string, unknown>> | ElementRoot; providers: readonly unknown[] }>();
 
 const sameProviders = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((p, i) => p === b[i]);
 
@@ -248,7 +248,7 @@ export function mountScreen(root: HTMLElement, path: string, opts: ScreenMountOp
   screenRegions.set(root, regionIds);
   mountedScreens.set(root, { layout: hit.screen.layout, providers: hit.screen.providers ?? [] });
   // What the app renders AROUND the layout, outermost first.
-  let tree: ReactNode = createElement(hit.screen.layout, props);
+  let tree: ReactNode = isElementRoot(hit.screen.layout) ? elementRootNode(hit.screen.layout, props) : createElement(hit.screen.layout, props);
   for (const P of [...(hit.screen.providers ?? [])].reverse()) tree = createElement(P, null, tree);
   // Committed synchronously, so the regions that LEFT are unmounted before their stores are forgotten.
   flushSync(() => reactRoot.render(tree));

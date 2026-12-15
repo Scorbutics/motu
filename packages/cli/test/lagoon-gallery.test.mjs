@@ -363,12 +363,14 @@ test('a flow name that resolves to nothing refuses instead of showing the seeded
   assert.match(outcome.banner, /no flow/, 'nothing on screen said the flow could not be found');
 });
 
-test('going back to "As seeded" reloads the document rather than re-mounting it', async (t) => {
+test('going back to "As seeded" starts the region again in place, as a fresh load would', async (t) => {
   if (guard(t)) return;
-  // Deliberate, and load-bearing: a source is installed ONCE, with the store, so re-mounting reuses
-  // both. A region whose source fetches came back holding nothing and sat forever at its pre-answer
-  // state — which is not a state the page establishes, it is one it passes through. The address is
-  // already in the URL, so a reload loses nothing.
+  // It used to RELOAD, for a real reason: a source is installed ONCE, with the store, so re-mounting
+  // reused both, and a region whose source fetches sat forever at its pre-answer state. A reload also
+  // threw away everything the page holds that no region declares — a native island's renderer, a JVM
+  // booted in this browser over a minute. It now rebuilds the stores (what a world change does) and
+  // mounts from the seed. The bar it has to meet is the reload's: the same screen a fresh load shows.
+  const shown = () => page.evaluate(() => (document.getElementById('lagoon-root')?.innerText ?? '').replace(/\s+/g, ' ').trim());
   await openFresh(`${BASE}?region=${REGION}`);
   const flows = await page.evaluate(
     (region) => (window.__motuLagoonStates?.flows?.[region] ?? []).map((f) => f.name ?? f),
@@ -378,24 +380,34 @@ test('going back to "As seeded" reloads the document rather than re-mounting it'
     t.skip(`${REGION} declares no flows to come back from`);
     return;
   }
+  await page.waitForTimeout(1500); // the sources answer
+  const fresh = await shown();
+  // The region's sources, as installed: a source that was NOT installed again keeps its channel and
+  // its count of writes, and the screen alone cannot always tell (here it answers the same either way).
+  const sources = () => page.evaluate(() => JSON.stringify(window.__motuLagoon?.channels?.() ?? null));
+  const freshSources = await sources();
 
   await page.evaluate(async (n) => {
     window.__motuLagoonControl.runFlow(n);
     await new Promise((r) => setTimeout(r, 1200));
-  }, flows[0]);
+  }, flows[flows.length - 1]);
+  const inFlow = await shown();
 
   // A sentinel on the window survives a re-mount and cannot survive a navigation.
   await page.evaluate(() => {
     window.__reloadSentinel = 'still here';
   });
   await page.evaluate(() => window.__motuLagoonControl.runFlow(null));
-  await page.waitForFunction(() => !window.__reloadSentinel, null, { timeout: 20000 });
-  await waitForGallery(page);
+  await page.waitForTimeout(1500);
 
   const after = await page.evaluate(() => ({
+    sentinel: window.__reloadSentinel,
     search: location.search,
     flow: window.__motuLagoonControl.current().flow,
   }));
+  assert.equal(after.sentinel, 'still here', 'going back to "As seeded" reloaded the page');
   assert.equal(after.flow, null, 'the control surface still names a flow after returning to seeded');
   assert.ok(!after.search.includes('flow='), `the flow survived in the address: ${after.search}`);
+  assert.equal(await sources(), freshSources, '"As seeded" kept the sources the flow ran with instead of installing them again');
+  assert.equal(await shown(), fresh, `"As seeded" shows something other than a fresh load does (the flow showed: ${inFlow.slice(0, 200)})`);
 });

@@ -85,6 +85,15 @@ export function regionHarness(id: string): LagoonHarness | null {
   return lagoonHarness(entry.config, { seed: entry.seed, host: entry.host });
 }
 
+/** Each region's latest play: a play started before it stops at its next step (see `replayFlow`'s `current`). */
+const plays = new Map<string, number>();
+/** Another state is coming for [region] (or none, "as seeded"): whatever is playing on it stops. */
+export function supersedePlays(region: string): number {
+  const n = (plays.get(region) ?? 0) + 1;
+  plays.set(region, n);
+  return n;
+}
+
 /** The state each region is in, valid only for the STORE it was played on — a region rebuilt since starts over. */
 const active = new Map<string, { ref: StateRef; store: Store; outcome: PlayOutcome }>();
 
@@ -222,6 +231,8 @@ export async function playState(
     };
   }
   const target = ref.kind === 'flow' ? `archipelago:${ref.region}` : `island:${ref.island}`;
+  const play = supersedePlays(ref.region);
+  const current = () => plays.get(ref.region) === play;
   // A FLOW RUNS IN ITS OWN WORLD. Switching rebuilds what is on screen (the entries listen), so the
   // region is mounted fresh with that world's answers — wait for the NEW store, then play from it.
   if (ref.kind === 'flow') {
@@ -263,7 +274,8 @@ export async function playState(
     // The DECLARED name from here on, not the slug an address carried: it is what the dock lights.
     ref = { ...ref, name: flow.name ?? ref.name };
     if (!opts.fresh) h.reset();
-    outcome = { ...(await replayFlow(flow, ref.step ?? null, h)), target, claim: 'reachable' };
+    outcome = { ...(await replayFlow(flow, ref.step ?? null, h, undefined, current)), target, claim: 'reachable' };
+    if (outcome.superseded) return outcome; // the region is the next state's now: record nothing
   } else {
     outcome = await playScenarioInRegion(ref, h, evidence);
     if (outcome.name) ref = { ...ref, name: outcome.name };
@@ -278,6 +290,7 @@ export async function playState(
 
 /** Back to the region as its view seeds it — no declared state applied. */
 export function clearState(region: string): boolean {
+  supersedePlays(region);
   const h = regionHarness(region);
   if (!h) return false;
   h.reset();

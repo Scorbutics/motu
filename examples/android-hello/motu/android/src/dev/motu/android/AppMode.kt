@@ -208,7 +208,9 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         val shown = inner ?: intent
         val extras = JSONObject()
         shown.extras?.keySet()?.forEach { k -> shown.extras?.get(k)?.let { if (it is String || it is Number || it is Boolean) extras.put(k, it) } }
-        events.put(JSONObject().put("kind", "intent").put("chooser", inner != null)
+        // A chooser's title is the app's own words for the sheet ("Share your count"): what a person reads.
+        val title = if (inner != null) intent.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString() else null
+        events.put(JSONObject().put("kind", "intent").put("chooser", inner != null).put("title", title ?: JSONObject.NULL)
             .put("action", shown.action ?: JSONObject.NULL).put("type", shown.type ?: JSONObject.NULL).put("extras", extras))
     }
 

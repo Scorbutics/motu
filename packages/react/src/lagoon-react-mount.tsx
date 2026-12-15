@@ -377,7 +377,7 @@ function renderRegionRoot(
  * browser's reach (a native screen). It gets each filled prop as a marked child holding the island,
  * and nothing else: a plain prop has no way into an arrangement React does not render.
  */
-function elementRootNode(root: ElementRoot, props: Record<string, unknown>): ReactNode {
+export function elementRootNode(root: ElementRoot, props: Record<string, unknown>): ReactNode {
   const children = Object.entries(props)
     .filter(([, node]) => node !== null && node !== undefined && isValidElement(node))
     .map(([prop, node]) => createElement('div', { key: prop, [ROOT_SLOT_ATTRIBUTE]: prop }, node as ReactNode));

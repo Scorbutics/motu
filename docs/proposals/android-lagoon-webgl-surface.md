@@ -424,7 +424,7 @@ fix, 0 with it.
     of 1,243, 101.6 s → 61.3 s (DevTools throttling also delays cache hits, so the real gain on a
     phone is larger). On localhost, where the network costs nothing, 38.6 s → 37.2 s.
   - **CheerpJ's runtime** (its JDK, from its CDN) is preloaded in the ranges a boot reads
-    (`preloadResources`, recorded with `cjGetRuntimeResources()` in `web/cheerpj-preload.json`).
+    (`preloadResources`, recorded with `cjGetRuntimeResources()` in `web/jvm/cheerpj-preload.json`).
     Not measured separately.
 - Restarts avoided:
   - `↻ Relaunch` starts the app fresh in the running sandbox: 724 ms instead of a reload.
@@ -612,6 +612,60 @@ renderer process on a server, and the person picks.
   mounted"). The client now reconnects by itself (1 s, doubling to 15 s), every island mounts again
   with what it shows, a live screen asks for its stream again, and a tap that raced the remount is
   sent again after it.
+- **A tap's cost is round trips.** Live input to a renderer process is sent as it happens (in order,
+  not waiting for the previous answer): a release no longer waits a round trip for its press. What
+  is left is inherent to motu's model — the count the app shows is region state, so it goes app →
+  page (event) → app (keys) before a frame shows it: about two round trips. Through the host and
+  the tunnel from a desktop that is ~180 ms; from a phone, each round trip crosses the host twice
+  (phone → host → tunnel → renderer). A page's own island re-read that races a held finger now
+  waits for the release instead of cancelling the press (a lost tap on the phone).
+- **A slow link is bytes, not round trips.** On a real phone a tap took 4–10 s, and the renderer's
+  log showed why: every answer was ready in milliseconds and then queued behind pictures. Two
+  causes. The stream's window was widened from a round trip measured on a 41 KB frame, which on a
+  slow link is download time, so up to 32 frames went out unacknowledged. And every time the frames
+  went still, each island was re-read WITH its picture: three 18–44 KB images the stream's canvas
+  already showed. Now the stream keeps the bytes in flight under what the link delivered in about
+  0.2 s (BBR-style delivery-rate samples; always one frame), the round trip is measured only on
+  small frames, and a re-read while streaming asks for `frame: "none"`: readable nodes and places,
+  no picture (turning live off re-reads with pictures). On a link throttled to 15 KB/s a tap's event
+  went from over 4 s (or never) to 0.34–0.56 s, the count on screen at 1.5–1.8 s, which is the changed
+  pixels' own transfer time; only the first tap still waits behind the stream's first full frame.
+- **VP9 frames, when the page can decode them.** Measured on a tapping session (six taps, 8.3 s): the
+  PNG rectangles were 1,239 KB with a 41.6 KB first frame; VP9 in screen-content mode was 42–63 KB with
+  an 11–17 KB key frame, its text indistinguishable by eye (H.264 120 KB; AV1 smaller but 4x slower
+  to encode and decoded only on recent phones). The renderer runs one `ffmpeg` per stream (`Vp9Encoder`:
+  whole frames in on stdin, IVF out, real-time settings — each frame back as its own packet in a few
+  ms), and the page decodes with WebCodecs and draws on the same canvas. The page ASKS for it
+  (`stream {codecs: ['vp9']}`) only when `VideoDecoder.isConfigSupported` says yes; the renderer
+  answers with VP9 only when ffmpeg has libvpx-vp9. A decoder that fails anyway makes the page ask
+  again without it (PNG from a whole frame on), and `localStorage['motu.native.stream'] = 'png'` asks
+  for PNG only. Live VP9 is lossy (47 dB PSNR against the settled frame, no pixel visibly off); the
+  settled frames, which the checks read, stay exact PNGs. On a link throttled to 15 KB/s a tap's count
+  reached the screen in 0.25–0.37 s, against 0.56–2.4 s with PNG rectangles (bandwidth only: the
+  emulation does not delay a WebSocket, so a real link's round trips come on top).
+- **Flow control for small frames on a long link.** VP9's few-hundred-byte frames exposed two faults in
+  the byte cap. An idle stream's delivery-rate samples measure how little it SENT (a 16 KB/s phone link
+  read as 1 KB/s, one frame per round trip): as in BBR, a sample from an app-limited stream may only
+  raise the estimate, and only a frame that was held back by the cap can lower it. And bytes in flight
+  include the ones merely travelling: the cap is rate x (round trip + 0.2 s), not rate x 0.2 s. Through
+  a proxy reproducing the phone's link (370 ms each way, 15 KB/s down), a tap's event reached the page
+  in 0.86–0.90 s (about one round trip), with 31–37 frames per tap and the animation over in about
+  2 s; PNG rectangles on the same link: 0.99–2.7 s, 6–17 frames, about 4 s.
+- **The in-browser first visit is round trips, then nothing.** On a phone the in-browser renderer
+  stalled after ~50 MB at ~100 KB/s. Traced: after the big files, the boot made ~700–960 jar reads,
+  96% of them starting within 20 ms of the one before ending — CheerpJ reads a jar 128 KB at a time,
+  each read waiting for the last, and its `preloadResources` are fetched the same way. ~100 KB/s is
+  one 128 KB read per 0.7 s round trip, whatever the bandwidth. And the browser's HTTP cache keeps
+  whole files but not range answers (a 206 was fetched again on every visit), so this happened on
+  EVERY load. Now the page (web/index.html) fetches the recorded boot ranges itself, 16 at a time,
+  answers CheerpJ's reads from them, and keeps every range and whole file from a content-addressed
+  path in Cache Storage — never stale (the hash is in the path); a file of the same name under a new
+  hash replaces the old one's entries. Measured at 700 ms of added latency: the published build took
+  501 s to boot; locally (HTTP/1.1) 244 s before, 101 s after, and 31 s on a later visit with 0 MB
+  from the network (the boot's own CPU: 25 s here). Re-record the ranges (`web/record-boot.mjs`)
+  after the renderer changes: a rebuilt jar's ranges are dropped, and its reads go back to one at a
+  time. CheerpJ's own JDK (from its CDN, in its own frame) is still read one range at a time: its
+  free licence covers loading it from the CDN only, self-hosting is a paid tier.
 - **Public mode.** `-Pmotu.renderer.public=true` refuses what only its operator may send
   (`shutdown`, `bench`, `frames`).
 - **The server.** The lagoon host is too small to run one, so a machine that can lends it through an
@@ -625,6 +679,33 @@ after opening (in-browser: 60–170 s); live on to the first frame 0.36 s; a pre
 frame 140 ms; the ripple at 46 fps (frames 16 ms apart, a few 50–70 ms stalls); the shortest round
 trip ~95 ms. A release reaches another island in ~1.4 s: the rest count, then each island re-read
 over the link.
+
+## Switching states, and the app as a screen
+
+- **A state switch keeps the renderer.** Flows, what-ifs and region switches already re-rendered the
+  lagoon in place. "As seeded" reloaded the page, and with it the JVM. It now does what a world change
+  does: it rebuilds the region's stores, so its sources start again, and mounts from the seed. The gallery
+  test checks that the page survives and that the sources were installed again, which fails on a plain
+  remount.
+- **A remounted island keeps its renderer slot.** An island that goes is held for 2 s. The island coming
+  back to the same place mounts again under the same slot. The renderer gives the island a new
+  generation (`key(name, generation)`), so its remembered state starts from the seed, inside a screen
+  that stays composed. There are no unmounts, and the root composable is not composed again. On the
+  desktop browser renderer the new state's frames arrive in 0.6–1.0 s, down from 0.8–1.3 s. Nobody
+  coming back: the unmount goes after the hold.
+- **A flow left mid-way stops.** A play is numbered per region, and another state, or "As seeded",
+  supersedes it before its next step. Before this, its remaining clicks landed on the next state's
+  islands.
+- **The phone redraws without the boot panel.** A remounted phone shows its screen's last frame, dimmed,
+  until the new one comes. The in-page flow player waits for islands still `data-motu-pending`, up to
+  3 minutes, before it calls a control missing.
+- **The app as a screen (`nativeApp`).** A screen's layout may be an element root. `nativeApp({ platform })`
+  is the phone running the app's real Activities (NRP `app`), started as on a fresh install. Settings,
+  History, Save's result and Back are the app's own. The bezel adds Back and Relaunch. The app's nodes
+  are in the light DOM, for a flow, a reader and the keyboard. `app` requests take `picture`, the window
+  as a live tick draws it. Nothing about Activities or navigation is declared in motu. Held: the app on
+  the server and in the browser, live taps, rotation. Not yet: a world for an app, since this one has
+  no backend.
 
 ## How we know it worked
 

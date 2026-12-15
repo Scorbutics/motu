@@ -8,6 +8,8 @@ import java.util.Map;
  */
 public final class BrowserMain {
   public static void main(String[] args) {
+    // JUnit, Robolectric and the Android sandbox's classes: the first stretch of the boot.
+    MotuProgress.step("framework");
     long period = Long.getLong("motu.watchdog", 0L);
     if (period > 0) {
       org.robolectric.util.PerfStatsCollector.getInstance().setEnabled(true);

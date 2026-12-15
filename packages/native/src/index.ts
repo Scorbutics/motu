@@ -78,6 +78,46 @@ export interface NativeDisplay {
 export type NativeDisplayRequest = { width: number; height: number } | { reset: true };
 
 /**
+ * How far the renderer has come before it can answer: what a screen shows instead of black while it
+ * waits. An in-browser renderer (a FrameSocket) reports each step of its boot (the Android web build's
+ * `progress`); a renderer process is only connected to.
+ */
+export interface NativeBoot {
+  readonly inBrowser: boolean;
+  /** In order. `ms` is set once a step is over; a step the boot went past without reporting is `skipped`. */
+  readonly steps: ReadonlyArray<{ readonly id: string; readonly label: string; readonly weight: number; ms?: number; skipped?: boolean }>;
+  /** The index of the step under way. */
+  current: number;
+  /** `performance.now()` when the boot, and the current step, began. */
+  readonly started: number;
+  since: number;
+  /** The connection is open: requests are being answered. */
+  ready: boolean;
+  failed?: string;
+}
+
+/**
+ * The in-browser renderer's boot (ids from the Android web build's `progress`), with the seconds each
+ * took in a warm boot of the example app (31 s in all) — the bar's shares only. A first visit is slower
+ * where it downloads: the runtime, then the framework's and the app's classes as they load.
+ */
+const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
+  ['opening', 'Opening the renderer', 0.5],
+  ['runtime', 'Downloading the Java runtime', 1],
+  ['jvm', 'Starting Java', 4],
+  ['framework', 'Loading the Android framework', 5],
+  ['setup', 'Setting up Android', 1],
+  ['graphics', 'Loading the graphics runtime', 0.5],
+  ['application', 'Creating the application', 8],
+  ['activity', 'Launching the activity', 9],
+  ['screen', 'Drawing the first screen', 2.5],
+];
+const PROCESS_BOOT: ReadonlyArray<readonly [string, string, number]> = [
+  ['connecting', 'Connecting to the renderer', 1],
+  ['screen', 'Drawing the first screen', 1],
+];
+
+/**
  * The display this PAGE asks for: `display=<w>x<h>` (dp) in its address — so a landscape or tablet
  * state is a URL like any other — else the renderer's own. Asked first on every connection, so a page
  * (a check, a fresh tab) never inherits the rotation another page left on the shared device.
@@ -105,6 +145,10 @@ export function rendererUrl(): string {
 /** The little of a WebSocket NrpClient uses: a renderer process, or a renderer running in a frame. */
 interface NrpSocket {
   readonly readyState: number;
+  /** Why it closed before it opened, when it can say. */
+  readonly failure?: string;
+  /** A boot step reported by an in-browser renderer. */
+  onprogress?: ((step: string) => void) | null;
   send(text: string): void;
   onopen: (() => void) | null;
   onerror: (() => void) | null;
@@ -124,6 +168,8 @@ class FrameSocket implements NrpSocket {
   onerror: (() => void) | null = null;
   onclose: (() => void) | null = null;
   onmessage: ((e: { data: unknown }) => void) | null = null;
+  onprogress: ((step: string) => void) | null = null;
+  failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
 
@@ -139,12 +185,15 @@ class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string };
-      if (d?.motuNrpReady) {
+      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown } };
+      if (typeof d?.motuNrpProgress?.step === 'string') {
+        this.onprogress?.(d.motuNrpProgress.step);
+      } else if (d?.motuNrpReady) {
         this.readyState = OPEN;
         this.onopen?.();
       } else if (d?.motuNrpFailed) {
         console.error(`motu: the in-browser renderer did not start: ${d.motuNrpFailed}`);
+        this.failure = `the in-browser renderer stopped: ${d.motuNrpFailed}`;
         this.readyState = 3;
         removeEventListener('message', onMessage);
         this.onerror?.();
@@ -176,8 +225,45 @@ class NrpClient {
   #displayListeners = new Set<(d: NativeDisplay) => void>();
   /** The device's display as last reported on this connection. */
   display?: NativeDisplay;
+  readonly boot: NativeBoot;
+  #bootListeners = new Set<(b: NativeBoot) => void>();
 
-  constructor(readonly url: string) {}
+  constructor(readonly url: string) {
+    const inBrowser = !/^wss?:/i.test(url);
+    const now = typeof performance === 'undefined' ? 0 : performance.now();
+    this.boot = {
+      inBrowser,
+      steps: (inBrowser ? BROWSER_BOOT : PROCESS_BOOT).map(([id, label, weight]) => ({ id, label, weight })),
+      current: 0,
+      started: now,
+      since: now,
+      ready: false,
+    };
+  }
+
+  /** The boot as it goes (called at once with where it is). Returns the unsubscribe. */
+  onBoot(fn: (b: NativeBoot) => void): () => void {
+    this.#bootListeners.add(fn);
+    fn(this.boot);
+    return () => this.#bootListeners.delete(fn);
+  }
+
+  #emitBoot() {
+    for (const fn of this.#bootListeners) fn(this.boot);
+  }
+
+  /** A step began: the one under way is over, any between were passed without a word (a build without them). */
+  #bootStep(id: string) {
+    const b = this.boot;
+    const at = b.steps.findIndex((s) => s.id === id);
+    if (at <= b.current) return;
+    const now = performance.now();
+    b.steps[b.current].ms = now - b.since;
+    for (let i = b.current + 1; i < at; i++) b.steps[i].skipped = true;
+    b.current = at;
+    b.since = now;
+    this.#emitBoot();
+  }
 
   onDisplay(fn: (d: NativeDisplay) => void): () => void {
     this.#displayListeners.add(fn);
@@ -214,8 +300,15 @@ class NrpClient {
     if (this.#open) return this.#open;
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
       const ws = openSocket(this.url);
+      ws.onprogress = (step) => this.#bootStep(step);
       ws.onopen = () => {
         this.#ws = ws;
+        this.#bootStep('screen');
+        if (!this.boot.ready) {
+          this.boot.ready = true;
+          this.boot.failed = undefined;
+          this.#emitBoot();
+        }
         // This page's display, before anything it mounts (one connection's requests are taken in order).
         const seq = ++this.#seq;
         this.#waiting.set(seq, (m) => {
@@ -224,7 +317,14 @@ class NrpClient {
         ws.send(JSON.stringify({ type: 'display', ...pageDisplay(), seq }));
         resolve(ws);
       };
-      ws.onerror = () => reject(new Error(`the native renderer is not reachable at ${this.url}`));
+      ws.onerror = () => {
+        const message = ws.failure ?? `the native renderer is not reachable at ${this.url}`;
+        if (!this.boot.ready) {
+          this.boot.failed = message;
+          this.#emitBoot();
+        }
+        reject(new Error(message));
+      };
       ws.onclose = () => {
         this.#open = undefined;
         this.#ws = undefined;
@@ -379,6 +479,70 @@ function defineScreen(): void {
       #density = 1;
       #live = false;
       #liveButton?: HTMLButtonElement;
+
+      // ---- THE BOOT. Until the first frame, the screen shows how far the renderer has come instead of
+      // black: an in-browser one boots a JVM and Android, which takes a while and longer on a first visit.
+      #boot?: HTMLDivElement;
+      #bootTimer?: ReturnType<typeof setInterval>;
+      #bootOff?: () => void;
+
+      #showBoot(b: NativeBoot) {
+        const box = this.#boot;
+        if (!box) return;
+        const now = performance.now();
+        const secs = (ms: number) => (ms < 950 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`);
+        const title = box.querySelector('.boot-title')!;
+        title.textContent = b.failed
+          ? 'The renderer could not start'
+          : b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer';
+        const list = box.querySelector('.boot-steps')!;
+        list.replaceChildren(
+          ...b.steps.map((step, i) => {
+            const li = document.createElement('li');
+            const state = step.skipped ? 'skipped' : i < b.current ? 'done' : i === b.current ? (b.failed ? 'failed' : 'now') : 'todo';
+            li.className = state;
+            const mark = document.createElement('span');
+            mark.className = 'mark';
+            mark.textContent = state === 'done' ? '✓' : state === 'failed' ? '✕' : state === 'skipped' ? '–' : '';
+            const label = document.createElement('span');
+            label.className = 'label';
+            label.textContent = step.label;
+            const time = document.createElement('span');
+            time.className = 'time';
+            time.textContent = state === 'done' && step.ms != null ? secs(step.ms) : state === 'now' ? secs(now - b.since) : '';
+            li.append(mark, label, time);
+            return li;
+          }),
+        );
+        // The bar: the steps done, and the one under way creeping toward its share (it never claims it).
+        const total = b.steps.reduce((n, st) => n + st.weight, 0);
+        const done = b.steps.slice(0, b.current).reduce((n, st) => n + st.weight, 0);
+        const w = b.steps[b.current].weight;
+        const part = b.failed ? 0 : w * (1 - Math.exp(-(now - b.since) / (w * 1000)));
+        (box.querySelector('.boot-fill') as HTMLElement).style.width = `${Math.min(100, ((done + part) / total) * 100).toFixed(1)}%`;
+        box.querySelector('.boot-total')!.textContent = `${secs(now - b.started)}`;
+        const note = box.querySelector('.boot-note')!;
+        note.textContent = b.failed ?? (b.inBrowser ? 'A first visit downloads the runtime; later ones start from this browser\'s cache.' : '');
+        // Said once per step, not once a second: the live region holds the step's name only.
+        const now$ = box.querySelector('.boot-now')!;
+        const said = b.failed ? `The renderer could not start: ${b.failed}` : b.steps[b.current].label;
+        if (now$.textContent !== said) now$.textContent = said;
+        box.dataset.state = b.failed ? 'failed' : 'booting';
+      }
+
+      disconnectedCallback() {
+        if (this.#bootTimer) clearInterval(this.#bootTimer);
+        this.#bootTimer = undefined;
+      }
+
+      #endBoot() {
+        if (this.#bootTimer) clearInterval(this.#bootTimer);
+        this.#bootTimer = undefined;
+        this.#bootOff?.();
+        this.#bootOff = undefined;
+        this.#boot?.remove();
+        this.#boot = undefined;
+      }
 
       get live() {
         return this.#live;
@@ -696,7 +860,10 @@ function defineScreen(): void {
       }
 
       connectedCallback() {
-        if (this.shadowRoot) return;
+        if (this.shadowRoot) {
+          if (this.#boot && !this.#bootTimer) this.#bootTimer = setInterval(() => this.#showBoot(clientFor(rendererUrl()).boot), 500);
+          return;
+        }
         const root = this.attachShadow({ mode: 'open' });
         const style = document.createElement('style');
         style.textContent = `
@@ -714,7 +881,28 @@ function defineScreen(): void {
 .size option { color: #111; }
 .live[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
 :host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
-.kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }`;
+.kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
+.boot { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center;
+  gap: 14px; padding: 28px 26px; background: #0d1117; color: #e6e8eb; font: 13px/1.45 system-ui, sans-serif; }
+.boot-title { font-size: 15px; font-weight: 600; }
+.boot-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.boot-steps li { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: baseline; color: #57606a; }
+.boot-steps li.done { color: #8b949e; }
+.boot-steps li.done .mark { color: #22c55e; }
+.boot-steps li.skipped { display: none; }
+.boot-steps li.now { color: #fff; }
+.boot-steps li.now .mark::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #22c55e; animation: boot-pulse 1.2s ease-in-out infinite; }
+.boot-steps li.failed { color: #f87171; }
+.boot-steps .time { font-variant-numeric: tabular-nums; font-size: 12px; }
+.boot-bar { height: 3px; border-radius: 2px; background: #21262d; overflow: hidden; }
+.boot-fill { height: 100%; width: 0; background: #22c55e; transition: width .4s linear; }
+.boot[data-state="failed"] .boot-fill { background: #f87171; }
+.boot-foot { display: flex; justify-content: space-between; gap: 12px; color: #8b949e; font-size: 12px; }
+.boot-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.boot-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes boot-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }`;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -726,6 +914,13 @@ function defineScreen(): void {
         img.alt = '';
         img.draggable = false;
         screen.append(img, document.createElement('slot'));
+        const boot = document.createElement('div');
+        boot.className = 'boot';
+        boot.setAttribute('part', 'boot');
+        boot.innerHTML = '<div class="boot-title"></div><ol class="boot-steps"></ol><div class="boot-bar"><div class="boot-fill"></div></div>'
+          + '<div class="boot-foot"><span class="boot-note"></span><span class="boot-total"></span></div><div class="boot-now" role="status" aria-live="polite"></div>';
+        screen.append(boot);
+        this.#boot = boot;
         const live = document.createElement('button');
         live.type = 'button';
         live.className = 'live';
@@ -757,6 +952,9 @@ function defineScreen(): void {
         bar.append(live, rotate, size);
         device.append(screen, bar);
         clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
+        const client = clientFor(rendererUrl());
+        this.#bootOff = client.onBoot((b) => this.#showBoot(b));
+        this.#bootTimer = setInterval(() => this.#showBoot(client.boot), 500);
         root.append(style, device);
         this.#img = img;
         this.#screen = screen;
@@ -768,6 +966,7 @@ function defineScreen(): void {
       paintFrame(png: string, width: number, height: number, density: number) {
         if (!this.#img || !this.#screen) this.connectedCallback();
         this.#density = density;
+        if (this.#boot) this.#endBoot();
         this.#screen!.style.width = `${width / density}px`;
         this.#screen!.style.height = `${height / density}px`;
         this.#img!.src = `data:image/png;base64,${png}`;
@@ -824,6 +1023,26 @@ function mountNative(
   frame.dataset.motuNative = spec.platform;
   frame.dataset.motuNativeTarget = spec.target;
   container.replaceChildren(frame);
+
+  // Not on a screen: until this island's first answer, its frame says how far the renderer has come — on
+  // a screen, the screen shows it. Once the renderer answers, there is nothing to say.
+  let bootOff: (() => void) | undefined;
+  if (!screenEl) {
+    const line = document.createElement('div');
+    line.className = 'motu-native__boot';
+    line.setAttribute('role', 'status');
+    const show = (b: NativeBoot) => {
+      if (frame.dataset.motuNativeState) return;
+      const step = b.steps[b.current];
+      const n = b.steps.filter((st) => !st.skipped);
+      line.textContent = b.failed
+        ? `The renderer could not start: ${b.failed}`
+        : `${b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer'} — ${step.label} (${n.indexOf(step) + 1} of ${n.length})`;
+      if (!line.isConnected) frame.replaceChildren(line);
+    };
+    bootOff = client.onBoot((b) => (b.ready ? (bootOff?.(), (bootOff = undefined), line.remove()) : show(b)));
+    if (client.boot.ready) bootOff();
+  }
 
   // Outputs: the island's own lambda ran in the renderer; report it as the declared CustomEvent by
   // calling the handler defineIsland built for that output (it dispatches the event).
@@ -896,6 +1115,8 @@ function mountNative(
   };
 
   const paint = (m: Terminal) => {
+    bootOff?.();
+    bootOff = undefined;
     if (m.type === 'error') {
       frame.dataset.motuNativeState = 'error';
       frame.replaceChildren(errorBox(spec, m));
@@ -970,6 +1191,7 @@ function mountNative(
     },
     unmount() {
       disposed = true;
+      bootOff?.();
       client.onEvents(slot, null);
       screenEl?.register(slot, null);
       // Also while the mount is in flight (a view that remounts its islands at once): the renderer takes
@@ -999,7 +1221,7 @@ function errorBox(spec: NativeElementSpec<NativeContract>, m: NrpError): HTMLEle
   const body = document.createElement('div');
   body.textContent = m.message;
   box.append(head, body);
-  if (m.code === 2) {
+  if (m.code === 2 && /^wss?:/i.test(rendererUrl())) {
     const hint = document.createElement('div');
     hint.className = 'motu-native__hint';
     hint.textContent = 'Start it with motu/android/run-renderer.sh, then reload.';
@@ -1031,6 +1253,7 @@ button.motu-native__node:focus-visible { outline: 2px solid rgb(90,103,242); }
   border: 1px dashed #b45309; border-radius: 6px; max-width: 480px; white-space: pre-wrap;
 }
 .motu-native__hint { opacity: .8; margin-top: 6px; }
+.motu-native__boot { line-height: 1.5; font: 12px/1.5 system-ui, sans-serif; color: #57606a; padding: 12px; }
 `;
   document.head.appendChild(style);
 }

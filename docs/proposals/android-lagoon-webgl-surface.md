@@ -544,6 +544,15 @@ renderer can be the in-browser one, published with the lagoon.
   changed parts, 163 MB gzipped). Checked: the pixel gate is identical (`3edbaf57…`, 0 of 30,976
   pixels differ, 242,027 delegators), the app page drives every screen with no hwui warning, the
   bridge suite holds, and the republished lagoon renders and counts a tap.
+- *The boot, shown on the phone.* Until its first frame the phone's screen lists the boot's steps
+  instead of black, each with its time, and a bar: the renderer opening, the Java runtime
+  downloading, Java starting, the Android framework loading, Android set up, the graphics runtime,
+  the application created, the activity launched, the first screen drawn. The page reports its own
+  steps; the JVM reports its own through a browser-only native (`MotuProgress`, from `BrowserMain`
+  and around the runner's `beforeTest`) — reporting only, nothing Android does moves. The bridge
+  posts `motuNrpProgress`, `NrpClient.boot` holds it, and an island outside a phone shows it as one
+  line. A renderer process shows "Connecting", and one that cannot be reached says so there. Warm,
+  the steps take 0.3 / 0.7 / 4 / 5 / 0.8 / 0.4 / 8 / 9 / 2.5 s (31 s); the bar's shares are those.
 - Limits: the viewer waits for the boot (~30 s warm, more cold); a held press shows ~3 frames in
   0.8 s where the desktop renderer shows 5; CheerpJ's runtime comes from its CDN, under its licence.
 

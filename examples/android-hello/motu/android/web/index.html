@@ -117,6 +117,15 @@
     // ?bridge: no page of its own — the renderer for the lagoon page that framed this one (packages/native:
     // FrameSocket), answering the NRP messages it posts. See the BRIDGE section below.
     const BRIDGE = new URLSearchParams(location.search).has('bridge') && window.parent !== window;
+    // How far the boot has come, for the lagoon to show on the phone until the first frame: this page's
+    // own steps (the Java runtime downloading, the JVM starting, the graphics runtime) and the JVM's
+    // (MotuProgress: the framework loading, Android set up, the activity launched). Ids only; the
+    // lagoon (packages/native) owns the words.
+    const progress = (step) => {
+      log(`boot step: ${step}`);
+      if (BRIDGE) window.parent.postMessage({ motuNrpProgress: { step, at: since() } }, '*');
+    };
+    progress('runtime');
     // A bridge's live frames come from the GL pipeline, snapshotted off its canvas after each one.
     let bridgeGLFrame = null;
     // The native runtimes at their content-addressed paths (stage.mjs): cached for good, asked for once.
@@ -163,6 +172,7 @@
       };
       natives.Java_dev_motu_android_web_MotuNativeWasm_load = async (lib, loader) => {
         const t = performance.now();
+        progress('graphics');
         const NAME = await nativeDir();
         const DIR = at(NAME);
         log(`native runtime: ${NAME === '/native-gl' ? 'live view on WebGL2' : 'CPU raster'} (${NAME})`);
@@ -182,6 +192,7 @@
         log(`native module ready in ${Math.round(performance.now() - t)} ms; JNI_OnLoad…`);
         const r = await jni.load(lib, loader, M, sync.sync);
         log(`JNI_OnLoad → ${r} in ${Math.round(performance.now() - t)} ms (${jni.stats.upcalls} upcalls)`);
+        progress('application');
         return r;
       };
     }
@@ -301,6 +312,9 @@
       ],
       // CheerpJ looks a native up in this object at its first call: the JNI bridge adds to it later.
       natives: Object.assign(natives, {
+        Java_dev_motu_android_web_MotuProgress_report(lib, step) {
+          progress(step);
+        },
         async Java_dev_motu_android_PageBridge_poll(lib) {
           while (!inbox.length) await new Promise((r) => (wake = r));
           return inbox.shift();
@@ -374,6 +388,7 @@
       }),
     });
     timings.cheerpjInitMs = since();
+    progress('jvm');
     log(`CheerpJ ready (Java 17). Starting the renderer: ${classpath.length} jars + ${androidAll.split('/').pop()}`);
 
     cheerpjRunMain('dev.motu.android.web.BrowserMain', classpath.join(':'))
@@ -415,6 +430,7 @@
         }).catch((err) => post({ type: 'error', seq, code: 2, message: `the in-browser renderer: ${err?.message ?? err}` }));
       });
       // Nothing of the app's goes with this one: the frame's origin is not known yet.
+      progress('screen');
       window.parent.postMessage({ motuNrpReady: true }, '*');
       log('bridge: answering the page that framed this one');
       await new Promise(() => {}); // the rest of this page is its own UI, which a bridge does not have

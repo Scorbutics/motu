@@ -8,6 +8,7 @@ import MotuRenderer
 import SwiftUI
 @testable import Game2048
 @testable import HelloWorld
+@testable import LabProbes
 @testable import TimingCurves
 
 let motuRegistry: [String: MotuIsland] = [
@@ -27,6 +28,9 @@ let motuRegistry: [String: MotuIsland] = [
         AnyView(ContentView())
     },
     "HelloWorld.HelloWorld": MotuIsland(app: { HelloWorld() }),
+    "LabProbes.SymbolProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(SymbolProbe())
+    },
     "TimingCurves.CurvePlot": MotuIsland(inputs: ["preset", "time", "position"], outputs: []) { seed, emit in
         AnyView(CurvePlot(
             preset: try seed.value("preset") as TimingPreset,

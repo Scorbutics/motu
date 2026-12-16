@@ -87,7 +87,10 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
      */
     fun draw(force: Boolean, phase: (String, () -> Unit) -> Unit = { _, b -> b() }): Int {
         val windows = Windows.above(root)
-        val dirty = root.isDirty || windows.any { it.root.isDirty } || windows.size != lastWindows
+        // A SurfaceView's queue that received a buffer changes the screen with no view dirty.
+        val layered = SurfaceLayers.any(root)
+        val fresh = layered && SurfaceLayers.latch(root)
+        val dirty = fresh || root.isDirty || windows.any { it.root.isDirty } || windows.size != lastWindows
         if (!force && !dirty && !animating && drawn > 0) { skipped++; return -1 }
         lastWindows = windows.size
         root.invalidate()
@@ -95,14 +98,24 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
         var sync = 0
         phase("record") {
             val base = updateDisplayList.invoke(root) as RenderNode
-            if (windows.isEmpty()) { renderer.setContentRoot(base); return@phase }
+            if (windows.isEmpty() && !layered) { renderer.setContentRoot(base); return@phase }
             // The device's screen is every window, composited as the window manager stacks them: the
             // Activity, then each dialog or popup at its place — a dialog dims what is under it.
             // Its bounds set at each recording: set once, at construction, the node drew nothing.
             composite.setPosition(0, 0, width, height)
             val c = composite.beginRecording(width, height)
             try {
-                c.drawRenderNode(base)
+                if (layered) {
+                    // The compositor's stack: SurfaceView layers, the window in a layer of its own (a
+                    // SurfaceView's draw() punches its hole there), then layers ordered on top.
+                    SurfaceLayers.drawUnder(root, c)
+                    c.saveLayer(null, null)
+                    c.drawRenderNode(base)
+                    c.restore()
+                    SurfaceLayers.drawOver(root, c)
+                } else {
+                    c.drawRenderNode(base)
+                }
                 c.enableZ() // a popup's elevation casts its shadow, as the compositor draws it
                 for (w in windows) {
                     if (w.dim > 0f) c.drawColor(android.graphics.Color.argb(Math.round(w.dim * 255), 0, 0, 0))

@@ -43,6 +43,93 @@ android {
     }
 }
 
+// The app's native libraries — its own and its dependencies' — loaded by the renderer as a device loads them.
+// The app's System.loadLibrary is the JVM's own (Robolectric instruments only the framework's classes): it
+// finds a stand-in for each library on java.library.path (native/standin.c), whose JNI_OnLoad has motu load
+// the real one through bionic_translation's linker, the Android libraries it links (liblog, libandroid)
+// answered by motu's NDK layer (native/) from the renderer's own Android. Needs a build of
+// bionic_translation: -Pmotu.bionic=<its build folder> (or MOTU_BIONIC); without one, nothing changes and
+// the app's loadLibrary fails as it did. On while rendering; -Pmotu.native=true for the unit tests too, which
+// also builds native/probe (with the Android NDK) for NdkProbeTest.
+def motuBionic = project.findProperty('motu.bionic') ?: System.getenv('MOTU_BIONIC') ?: ''
+def motuNativeTests = project.findProperty('motu.native') == 'true'
+// The app's libraries for THIS machine: the ABI an emulator of it would run.
+def motuAbi = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'arm64-v8a' : 'x86_64'
+afterEvaluate {
+    if (!(rendererPort || motuNativeTests)) return
+    def sources = new File(motuDir, 'native')
+    def out = layout.buildDirectory.dir('motu/native').get().asFile
+    // JNI headers: the daemon's JDK when it is a full one, else the JDK the tests run on (a
+    // distribution's runtime-only JDK has no include/).
+    def jdks = [new File(System.getProperty('java.home'))]
+    def testJdk = tasks.findByName('testDebugUnitTest')?.javaLauncher?.getOrNull()?.metadata?.installationPath?.asFile
+    if (testJdk != null) jdks << testJdk
+    def jni = jdks.collect { new File(it, 'include') }.find { new File(it, 'jni.h').isFile() }
+    if (jni == null) throw new GradleException("motu native: no JDK with JNI headers among ${jdks}")
+    def cc = { String lib, List<String> files, List<String> libs -> ['cc', '-shared', '-fPIC', '-O2', '-Wall',
+        '-o', new File(out, lib).absolutePath, *files.collect { new File(sources, it).absolutePath },
+        "-I${jni}", "-I${new File(jni, 'linux')}", *libs] }
+    def builds = [
+        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c'], ['-lpthread', '-ldl']],
+        libmotu_native : [['bridge.c'], ['-ldl']],
+        libmotu_standin: [['standin.c'], ['-ldl']],
+        libmotu_egl    : [['egl.c'], ['-lpthread', '-ldl']],
+    ].collect { lib, how ->
+        tasks.register("motuNative_${lib}", Exec) {
+            inputs.files(how[0].collect { new File(sources, it) } + new File(sources, 'ndk.h'))
+            outputs.file(new File(out, "${lib}.so"))
+            doFirst { out.mkdirs() }
+            commandLine cc("${lib}.so", how[0], how[1])
+        }
+    }
+    // The probe: an Android library built with the NDK (the newest complete one), as an app's would be.
+    def probeDir = new File(out, "probe/${motuAbi}")
+    // Only when asked for (-Pmotu.native): the SDK's place is spelled differently across AGP versions.
+    def sdkDir = { ->
+        if (android.hasProperty('sdkDirectory')) return android.sdkDirectory
+        try { return androidComponents.sdkComponents.sdkDirectory.get().asFile } catch (Exception ignored) {}
+        def home = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+        return home ? new File(home) : null
+    }
+    def sdk = motuNativeTests ? sdkDir() : null
+    def ndk = sdk ? new File(sdk, 'ndk').listFiles()?.findAll { new File(it, 'toolchains/llvm').isDirectory() }?.max { it.name } : null
+    def clang = ndk ? new File(ndk, "toolchains/llvm/prebuilt/linux-x86_64/bin/${motuAbi == 'x86_64' ? 'x86_64' : 'aarch64'}-linux-android35-clang") : null
+    if (motuNativeTests && clang?.canExecute()) {
+        builds << tasks.register('motuNativeProbe', Exec) {
+            inputs.file(new File(sources, 'probe/ndk_probe.c')); outputs.dir(probeDir)
+            doFirst { probeDir.mkdirs() }
+            commandLine clang.absolutePath, '-shared', '-fPIC', '-O1', '-o', new File(probeDir, 'libmotu_ndk_probe.so').absolutePath,
+                new File(sources, 'probe/ndk_probe.c').absolutePath, '-landroid', '-llog', '-lEGL', '-lGLESv3'
+        }
+    }
+    // A file collection, not the task: what the configuration cache can keep.
+    def merged = files(tasks.named('mergeDebugNativeLibs'))
+    tasks.named('testDebugUnitTest').configure { t ->
+        t.dependsOn builds, merged
+        t.doFirst { task ->
+            def mergedDir = merged.files.find { new File(it, "lib").isDirectory() }
+            def dirs = [mergedDir ? new File(mergedDir, "lib/${motuAbi}") : null, probeDir].findAll { it?.isDirectory() }
+            def libs = dirs.collectMany { d -> d.listFiles().findAll { it.name ==~ /lib.+\.so/ } }
+            if (!libs) return
+            if (!motuBionic) {
+                task.logger.lifecycle("motu: the app ships native libraries (${libs*.name.join(', ')}); the renderer loads them with -Pmotu.bionic=<a bionic_translation build>")
+                return
+            }
+            // One stand-in per library, under its name, where the JVM's loadLibrary looks.
+            def standins = new File(out, 'standins')
+            standins.deleteDir(); standins.mkdirs()
+            libs.each { java.nio.file.Files.copy(new File(out, 'libmotu_standin.so').toPath(), new File(standins, it.name).toPath()) }
+            task.systemProperty 'java.library.path', ([standins.absolutePath] + (System.getProperty('java.library.path') ?: '').tokenize(File.pathSeparator)).join(File.pathSeparator)
+            task.systemProperty 'motu.nativeLibs', dirs*.absolutePath.join(File.pathSeparator)
+            task.systemProperty 'motu.bionic', motuBionic
+            task.systemProperty 'motu.nativeBridge', out.absolutePath
+            // An app's native code may install its own signal handlers (a VM's, a crash reporter's), as on
+            // Android, where sigchain keeps the runtime's first in line: the JDK's libjsig is that here.
+            task.environment 'LD_PRELOAD', new File(task.javaLauncher.get().metadata.installationPath.asFile, 'lib/libjsig.so').absolutePath
+        }
+    }
+}
+
 // The SAME renderer as an instrumented test on a device or emulator, for comparing platforms:
 //   ./gradlew :app:installDebug :app:installDebugAndroidTest
 //   adb shell am instrument -w -e class dev.motu.android.MotuRenderer -e motu.renderer 8787 \

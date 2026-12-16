@@ -1,0 +1,210 @@
+package dev.motu.android
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.content.res.AssetManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.InputEvent
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.Surface
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import androidx.test.core.app.ApplicationProvider
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.util.WeakHashMap
+
+/**
+ * The Java half of motu's NDK layer (the C files in native/, loaded as libandroid and liblog for the app's native code).
+ * Each NDK family answers from the renderer's own Android: assets from the app's AssetManager, the
+ * configuration from its Resources, sensors from its SensorManager, a native window from the Surface it
+ * wraps. Called from native code — any thread — through JNI; nothing here keeps a model of its own.
+ */
+object Ndk {
+    private val app: Application get() = ApplicationProvider.getApplicationContext()
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+
+    // ---- AAssetManager
+
+    @JvmStatic fun assetBytes(am: AssetManager, name: String): ByteArray? =
+        try { am.open(name).use { it.readBytes() } } catch (e: IOException) { null }
+
+    /** AAssetDir lists FILES only, as on Android: a name that opens is a file, one that lists is a folder. */
+    @JvmStatic fun assetFiles(am: AssetManager, dir: String): Array<String> =
+        (am.list(dir) ?: emptyArray()).filter { name ->
+            try { am.open(if (dir.isEmpty()) name else "$dir/$name").close(); true } catch (e: IOException) { false }
+        }.toTypedArray()
+
+    // ---- AConfiguration: the order of native/asset.c's AConfiguration ints, then language and country.
+
+    @JvmStatic fun configuration(am: AssetManager?): IntArray {
+        val c: Configuration = app.resources.configuration
+        val locale = c.locales[0]
+        fun two(s: String) = intArrayOf(s.getOrElse(0) { '\u0000' }.code, s.getOrElse(1) { '\u0000' }.code)
+        return intArrayOf(
+            c.mcc, c.mnc, c.orientation, c.touchscreen, c.densityDpi, c.keyboard, c.navigation,
+            c.keyboardHidden, c.navigationHidden, Build.VERSION.SDK_INT,
+            c.screenLayout and Configuration.SCREENLAYOUT_SIZE_MASK,
+            (c.screenLayout and Configuration.SCREENLAYOUT_LONG_MASK) shr 4,
+            c.uiMode and Configuration.UI_MODE_TYPE_MASK,
+            (c.uiMode and Configuration.UI_MODE_NIGHT_MASK) shr 4,
+            c.screenWidthDp, c.screenHeightDp, c.smallestScreenWidthDp,
+            (c.screenLayout and Configuration.SCREENLAYOUT_LAYOUTDIR_MASK) shr 6,
+            (c.screenLayout and Configuration.SCREENLAYOUT_ROUND_MASK) shr 8,
+            c.colorMode and Configuration.COLOR_MODE_WIDE_COLOR_GAMUT_MASK,
+            (c.colorMode and Configuration.COLOR_MODE_HDR_MASK) shr 2,
+        ) + two(locale.language) + two(locale.country)
+    }
+
+    // ---- AInputEvent: native/input.c's field order.
+
+    @JvmStatic fun motionEvent(e: MotionEvent): IntArray = intArrayOf(
+        2 /* AINPUT_EVENT_TYPE_MOTION */, e.deviceId, e.source, 0 /* the display: one, the default */, e.action, e.flags, e.metaState,
+        e.buttonState, e.edgeFlags, e.actionButton, 0, 0, 0, e.classification, e.pointerCount)
+
+    @JvmStatic fun keyEvent(e: KeyEvent): IntArray = intArrayOf(
+        1 /* AINPUT_EVENT_TYPE_KEY */, e.deviceId, e.source, 0, e.action, e.flags, e.metaState,
+        0, 0, 0, e.keyCode, e.scanCode, e.repeatCount, 0, 0)
+
+    /** Down and event time, in nanoseconds as the NDK reports them. */
+    @JvmStatic fun eventTimes(e: InputEvent): LongArray = when (e) {
+        is MotionEvent -> longArrayOf(e.downTime * 1_000_000, e.eventTime * 1_000_000)
+        is KeyEvent -> longArrayOf(e.downTime * 1_000_000, e.eventTime * 1_000_000)
+        else -> longArrayOf(0, 0)
+    }
+
+    /** x/y offset (raw − window), x/y precision, then per pointer: id, tool type, its 48 axes. */
+    @JvmStatic fun motionAxes(e: InputEvent): FloatArray {
+        if (e !is MotionEvent) return FloatArray(4)
+        val out = FloatArray(4 + e.pointerCount * 50)
+        out[0] = e.rawX - e.x; out[1] = e.rawY - e.y; out[2] = e.xPrecision; out[3] = e.yPrecision
+        for (p in 0 until e.pointerCount) {
+            val at = 4 + p * 50
+            out[at] = e.getPointerId(p).toFloat(); out[at + 1] = e.getToolType(p).toFloat()
+            for (axis in 0 until 48) out[at + 2 + axis] = e.getAxisValue(axis, p)
+        }
+        return out
+    }
+
+    // ---- ANativeWindow
+
+    private val sizes = WeakHashMap<Surface, IntArray>()
+
+    /** What made a Surface says how big it is (a SurfaceView's lifecycle, when the renderer runs one). */
+    @JvmStatic fun declareSize(surface: Surface, width: Int, height: Int) { synchronized(sizes) { sizes[surface] = intArrayOf(width, height) } }
+
+    /** A Surface's size: declared, or its SurfaceView's (a SurfaceView's buffers are its own size); {-1, -1}: nobody's. */
+    @JvmStatic fun surfaceSize(surface: Surface): IntArray {
+        synchronized(sizes) { sizes[surface] }?.let { return it }
+        SurfaceLayers.size(surface)?.let { return it }
+        val field = SurfaceView::class.java.getDeclaredField("mSurface").apply { isAccessible = true }
+        fun find(v: View): SurfaceView? = when {
+            v is SurfaceView && field.get(v) === surface -> v
+            v is ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { find(v.getChildAt(it)) }
+            else -> null
+        }
+        return rootViews().firstNotNullOfOrNull { find(it) }?.let { intArrayOf(it.width, it.height) } ?: intArrayOf(-1, -1)
+    }
+
+    private fun rootViews(): List<View> = try {
+        val global = Class.forName("android.view.WindowManagerGlobal")
+        val instance = global.getMethod("getInstance").invoke(null)
+        @Suppress("UNCHECKED_CAST")
+        (global.getDeclaredField("mViews").apply { isAccessible = true }.get(instance) as List<View>).toList()
+    } catch (e: ReflectiveOperationException) { emptyList() }
+
+    /** Whether a Bitmap's ARGB_8888 memory is B first (Skia's native order on the host), where Android's RGBA_8888 buffers are R first. */
+    @JvmStatic fun bitmapSwapsRB(): Boolean {
+        val probe = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        probe.setPixel(0, 0, android.graphics.Color.RED)
+        val bytes = ByteBuffer.allocate(4)
+        probe.copyPixelsToBuffer(bytes)
+        probe.recycle()
+        return bytes.get(0).toInt() == 0 && bytes.get(2).toInt() != 0
+    }
+
+    /** ANativeWindow_unlockAndPost: the CPU buffer, drawn into the Surface by the framework's own lockCanvas. */
+    @JvmStatic fun post(surface: Surface, pixels: ByteBuffer, width: Int, height: Int, format: Int): Boolean = try {
+        val bitmap = Bitmap.createBitmap(width, height, if (format == 4) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888)
+        bitmap.copyPixelsFromBuffer(pixels)
+        val canvas = surface.lockCanvas(null)
+        try { canvas.drawBitmap(bitmap, 0f, 0f, null) } finally { surface.unlockCanvasAndPost(canvas) }
+        bitmap.recycle()
+        true
+    } catch (e: Exception) { android.util.Log.w("motu-native", "ANativeWindow_unlockAndPost: $e"); false }
+
+    // ---- ANativeActivity: the Activity's own calls, on the main thread as NativeActivity makes them.
+
+    @JvmStatic fun activity(activity: Activity, what: String, x: Int, y: Int) {
+        main.post {
+            when (what) {
+                "finish" -> activity.finish()
+                "windowFlags" -> activity.window.setFlags(x, x or y)
+                "windowFormat" -> activity.window.setFormat(x)
+                "showSoftInput" -> (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                    .showSoftInput(activity.window.decorView, x)
+                "hideSoftInput" -> (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                    .hideSoftInputFromWindow(activity.window.decorView.windowToken, x)
+            }
+        }
+    }
+
+    // ---- ASensorManager: a native event queue is a listener on the app's SensorManager.
+
+    private val sensors: SensorManager get() = app.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+
+    @JvmStatic fun sensorTypes(): IntArray = sensors.getSensorList(Sensor.TYPE_ALL).map { it.type }.distinct().toIntArray()
+
+    @JvmStatic fun sensorInfo(type: Int): Array<String>? = sensors.getDefaultSensor(type)?.let { s ->
+        arrayOf(s.name ?: "", s.vendor ?: "", s.stringType ?: "", s.resolution.toString(), s.minDelay.toString(),
+            s.maximumRange.toString(), s.reportingMode.toString(), s.fifoMaxEventCount.toString(),
+            s.fifoReservedEventCount.toString(), if (s.isWakeUpSensor) "1" else "0")
+    }
+
+    @JvmStatic fun sensorQueue(queue: Long): Any = SensorQueue(queue)
+    @JvmStatic fun sensorEnable(q: Any, type: Int, periodUs: Int) = (q as SensorQueue).enable(type, periodUs)
+    @JvmStatic fun sensorDisable(q: Any, type: Int, unused: Int) = (q as SensorQueue).disable(type)
+    @JvmStatic fun sensorRate(q: Any, type: Int, periodUs: Int) = (q as SensorQueue).rate(type, periodUs)
+    @JvmStatic fun sensorClose(q: Any, unused: Int, unused2: Int) = (q as SensorQueue).close()
+
+    /** Into the native queue's ring (native/sensor.c). */
+    @JvmStatic external fun sensorEvent(queue: Long, type: Int, accuracy: Int, timestamp: Long, values: FloatArray)
+
+    private class SensorQueue(val queue: Long) : SensorEventListener {
+        private val enabled = HashMap<Int, Int>() // type → period (µs)
+
+        @Synchronized fun enable(type: Int, periodUs: Int): Boolean {
+            val sensor = sensors.getDefaultSensor(type) ?: return false
+            if (type in enabled) sensors.unregisterListener(this, sensor)
+            enabled[type] = periodUs
+            return sensors.registerListener(this, sensor, periodUs)
+        }
+
+        @Synchronized fun disable(type: Int): Boolean {
+            val sensor = sensors.getDefaultSensor(type) ?: return false
+            enabled.remove(type)
+            sensors.unregisterListener(this, sensor)
+            return true
+        }
+
+        /** ASensorEventQueue_setEventRate: a new period for a sensor already enabled; nothing else changes. */
+        @Synchronized fun rate(type: Int, periodUs: Int): Boolean = if (type in enabled) enable(type, periodUs) else sensors.getDefaultSensor(type) != null
+
+        @Synchronized fun close(): Boolean { enabled.clear(); sensors.unregisterListener(this); return true }
+
+        override fun onSensorChanged(event: SensorEvent) = sensorEvent(queue, event.sensor.type, event.accuracy, event.timestamp, event.values)
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    }
+}

@@ -429,7 +429,7 @@ class Device(private val note: (JSONObject) -> Unit) {
             witness("intent", "Nothing on this phone answers ${describe(intent)}: on a phone the app gets ActivityNotFoundException", "error")
             return null
         }
-        if (action == Intent.ACTION_GET_CONTENT || action == Intent.ACTION_OPEN_DOCUMENT || action == Intent.ACTION_PICK || action == MediaStore.ACTION_PICK_IMAGES) {
+        if (action in pickActions) {
             return pick(intent, requestCode)
         }
         if (action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE) {
@@ -638,6 +638,12 @@ class Device(private val note: (JSONObject) -> Unit) {
                     tellChooser(null, copy = true)
                     Answer(deliver = returnResult(requestCode, intent, Activity.RESULT_CANCELED, null))
                 }
+                app != null && inner.action in pickActions -> {
+                    // A chooser over a pick (`createChooser(GET_CONTENT)`): the app chosen is the picker,
+                    // and what it picks is the result of the chooser the app started.
+                    tellChooser(app.component, copy = false)
+                    Answer(next = pick(inner, requestCode, started = intent))
+                }
                 app != null -> {
                     tellChooser(app.component, copy = false)
                     opened(app, inner, requestCode, started = intent)
@@ -706,7 +712,9 @@ class Device(private val note: (JSONObject) -> Unit) {
 
     private var picked = 0
 
-    private fun pick(intent: Intent, requestCode: Int?): Pending {
+    private val pickActions = setOf(Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_PICK, MediaStore.ACTION_PICK_IMAGES)
+
+    private fun pick(intent: Intent, requestCode: Int?, started: Intent = intent): Pending {
         val multiple = intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) ||
             (intent.action == MediaStore.ACTION_PICK_IMAGES && intent.getIntExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1) > 1)
         val types = intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)?.toList() ?: listOfNotNull(intent.type)
@@ -718,7 +726,7 @@ class Device(private val note: (JSONObject) -> Unit) {
             val files = m.optJSONArray("files")
             if (m.optString("choice") != "pick" || files == null || files.length() == 0) {
                 witness("pick", "Nothing picked")
-                return@Pending Answer(deliver = returnResult(requestCode, intent, Activity.RESULT_CANCELED, null))
+                return@Pending Answer(deliver = returnResult(requestCode, started, Activity.RESULT_CANCELED, null))
             }
             val uris = (0 until files.length()).map { i ->
                 val f = files.getJSONObject(i)
@@ -730,7 +738,7 @@ class Device(private val note: (JSONObject) -> Unit) {
             val data = Intent().setData(uris.first()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (uris.size > 1) data.clipData = ClipData.newRawUri(null, uris.first()).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } }
             witness("pick", "Picked ${uris.size} file(s): ${uris.joinToString { it.lastPathSegment ?: "" }}")
-            Answer(deliver = returnResult(requestCode, intent, Activity.RESULT_OK, data))
+            Answer(deliver = returnResult(requestCode, started, Activity.RESULT_OK, data))
         }
     }
 

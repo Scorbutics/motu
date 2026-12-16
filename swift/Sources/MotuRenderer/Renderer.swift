@@ -296,7 +296,10 @@ final class Slot {
     }
 
     /// The view the captured picture is of.
-    var container: UIView { screen?.host.view ?? host.view }
+    var container: UIView {
+        if let screen { return screen.host.view }
+        return host.view
+    }
 
     func attach(to stage: UIViewController) {
         host = UIHostingController(rootView: view)

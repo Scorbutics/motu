@@ -5,11 +5,11 @@ import XCTest
 final class LedgerTests: XCTestCase {
     let members = [Member(id: "ana", name: "Ana"), Member(id: "ben", name: "Ben"), Member(id: "chloe", name: "Chloé"), Member(id: "dev", name: "Dev")]
 
-    func sample() throws -> Group {
+    func sample() throws -> ExpenseGroup {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/SettleKit/Resources/sample_group.json")
-        return try JSONDecoder().decode(Group.self, from: Data(contentsOf: url))
+        return try JSONDecoder().decode(ExpenseGroup.self, from: Data(contentsOf: url))
     }
 
     func testSplitGivesTheOddCentsToTheFirst() {

@@ -32,11 +32,11 @@ public struct BalancesScreen<Picker: View, Balances: View, Plan: View>: View {
 
 /// The screen as the app runs it: holds the group and who "you" are, and records a payment marked paid.
 public struct BalancesHost: View {
-    @State private var group: Group
+    @State private var group: ExpenseGroup
     @State private var me: String? = nil
     @State private var sharing: String? = nil
 
-    public init(group: Group = Sample.group) {
+    public init(group: ExpenseGroup = Sample.group) {
         _group = State(initialValue: group)
     }
 
@@ -48,7 +48,7 @@ public struct BalancesHost: View {
         } plan: {
             SettlePlan(members: group.members, expenses: group.expenses, onSettle: { t in
                 let repayment = t.asRepayment(id: "r\(group.expenses.count + 1)", day: Sample.today())
-                group = Group(name: group.name, members: group.members, expenses: group.expenses + [repayment])
+                group = ExpenseGroup(name: group.name, members: group.members, expenses: group.expenses + [repayment])
             }, onShare: {
                 let lines = settleUp(balances(group.members, group.expenses))
                     .map { "\(group.members.nameOf($0.from)) pays \(group.members.nameOf($0.to)) \(money($0.cents))" }

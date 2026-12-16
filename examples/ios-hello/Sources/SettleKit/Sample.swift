@@ -4,11 +4,11 @@ import SwiftUI
 
 /// The group a first launch starts from: Resources/sample_group.json, the same file as the Android app's.
 public enum Sample {
-    public static let group: Group = {
+    public static let group: ExpenseGroup = {
         guard let url = Bundle.module.url(forResource: "sample_group", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let group = try? JSONDecoder().decode(Group.self, from: data)
-        else { return Group(name: "New group", members: [], expenses: []) }
+              let group = try? JSONDecoder().decode(ExpenseGroup.self, from: data)
+        else { return ExpenseGroup(name: "New group", members: [], expenses: []) }
         return group
     }()
 

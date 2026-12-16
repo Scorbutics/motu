@@ -55,7 +55,7 @@ public struct Expense: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-public struct Group: Codable, Hashable, Sendable {
+public struct ExpenseGroup: Codable, Hashable, Sendable {
     public let name: String
     public let members: [Member]
     public let expenses: [Expense]

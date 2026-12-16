@@ -91,13 +91,13 @@ afterEvaluate {
         '-o', new File(out, lib).absolutePath, *files.collect { new File(sources, it).absolutePath },
         "-I${jni}", "-I${new File(jni, 'linux')}", *libs] }
     def builds = [
-        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c', 'choreographer.c', 'bitmap.c'], ['-lpthread', '-ldl']],
+        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c', 'choreographer.c', 'bitmap.c', 'audio.c', 'aaudio.c', 'opensles.c'], ['-lpthread', '-ldl', '-lm']],
         libmotu_native : [['bridge.c'], ['-ldl']],
         libmotu_standin: [['standin.c'], ['-ldl']],
         libmotu_egl    : [['egl.c'], ['-lpthread', '-ldl']],
     ].collect { lib, how ->
         tasks.register("motuNative_${lib}", Exec) {
-            inputs.files(how[0].collect { new File(sources, it) } + new File(sources, 'ndk.h'))
+            inputs.files(how[0].collect { new File(sources, it) } + new File(sources, 'ndk.h') + new File(sources, 'audio.h'))
             outputs.file(new File(out, "${lib}.so"))
             doFirst { out.mkdirs() }
             commandLine cc("${lib}.so", how[0], how[1])
@@ -120,7 +120,7 @@ afterEvaluate {
             inputs.file(new File(sources, 'probe/ndk_probe.c')); outputs.dir(probeDir)
             doFirst { probeDir.mkdirs() }
             commandLine clang.absolutePath, '-shared', '-fPIC', '-O1', '-o', new File(probeDir, 'libmotu_ndk_probe.so').absolutePath,
-                new File(sources, 'probe/ndk_probe.c').absolutePath, '-landroid', '-llog', '-ljnigraphics', '-lEGL', '-lGLESv3'
+                new File(sources, 'probe/ndk_probe.c').absolutePath, '-landroid', '-llog', '-ljnigraphics', '-laaudio', '-lOpenSLES', '-lEGL', '-lGLESv3', '-lm'
         }
     }
     // A file collection, not the task: what the configuration cache can keep.
@@ -148,6 +148,8 @@ afterEvaluate {
     }
     tasks.named('testDebugUnitTest').configure { t ->
         t.dependsOn builds, merged
+        // What the tests load natively is an input of theirs: a changed library re-runs them.
+        t.inputs.files(builds).withPropertyName('motuNativeLibraries').optional()
         t.doFirst { task ->
             def mergedDir = merged.files.find { new File(it, "lib").isDirectory() }
             def dirs = [mergedDir ? new File(mergedDir, "lib/${motuAbi}") : null, probeDir].findAll { it?.isDirectory() }

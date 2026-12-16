@@ -20,6 +20,8 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationManager
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
@@ -39,9 +41,11 @@ import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowNetwork
 import org.robolectric.shadows.ShadowNetworkCapabilities
 import org.robolectric.shadows.ShadowNetworkInfo
+import org.robolectric.shadows.ShadowAudioTrack
 import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowVibrator
 import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
 
 /**
  * The PHONE around the app: what a device has and does, which the sandbox has none of by itself. The
@@ -244,6 +248,7 @@ class Device(private val note: (JSONObject) -> Unit) {
                 extra = JSONObject().put("text", if (sensitive) JSONObject.NULL else text).put("sensitive", sensitive))
         }
         resetVibrator()
+        ShadowAudioTrack.addAudioDataListener(audioListener)
     }
 
     /** A fresh install: the permissions the person gave are gone; the phone itself stays as it is. */
@@ -752,7 +757,87 @@ class Device(private val note: (JSONObject) -> Unit) {
         observeLocation()
         observeVibration()
         observeNotifications()
+        observeAudio()
         return asked
+    }
+
+    // ---- audio: what the app plays, through any AudioTrack — its own, or OpenSL ES's and AAudio's (Ndk)
+
+    /** One track's sound since the witness last spoke of it. */
+    private class Heard(val api: String, val format: AudioFormat) {
+        var bytes = 0L
+        var peak = 0.0
+        var lastNs = 0L
+        var playing = false   // announced as playing, and not yet as stopped
+    }
+    private val heard = java.util.WeakHashMap<AudioTrack, Heard>()
+
+    /** Called on whichever thread writes the track (a native stream's own): only counts. */
+    private val audioListener = ShadowAudioTrack.OnAudioDataWrittenListener { track, data, format ->
+        synchronized(heard) {
+            val h = heard.getOrPut(track) { Heard(Ndk.audioApiOf(track) ?: "AudioTrack", format) }
+            h.bytes += data.size
+            h.peak = maxOf(h.peak, peakOf(data, format.encoding))
+            h.lastNs = System.nanoTime()
+        }
+    }
+
+    /** The loudest sample in [data], 0..1 of full scale. */
+    private fun peakOf(data: ByteArray, encoding: Int): Double {
+        val b = ByteBuffer.wrap(data).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        var peak = 0.0
+        when (encoding) {
+            AudioFormat.ENCODING_PCM_8BIT -> for (x in data) peak = maxOf(peak, Math.abs((x.toInt() and 0xff) - 128) / 128.0)
+            AudioFormat.ENCODING_PCM_16BIT -> while (b.remaining() >= 2) peak = maxOf(peak, Math.abs(b.short.toInt()) / 32768.0)
+            AudioFormat.ENCODING_PCM_FLOAT -> while (b.remaining() >= 4) peak = maxOf(peak, Math.abs(b.float.toDouble()))
+            AudioFormat.ENCODING_PCM_32BIT -> while (b.remaining() >= 4) peak = maxOf(peak, Math.abs(b.int.toDouble()) / 2147483648.0)
+            AudioFormat.ENCODING_PCM_24BIT_PACKED -> while (b.remaining() >= 3) {
+                val v = (b.get().toInt() and 0xff) or ((b.get().toInt() and 0xff) shl 8) or (b.get().toInt() shl 16)
+                peak = maxOf(peak, Math.abs(v) / 8388608.0)
+            }
+        }
+        return minOf(peak, 1.0)
+    }
+
+    private fun describe(f: AudioFormat): String {
+        val channels = when (f.channelCount) { 1 -> "mono"; 2 -> "stereo"; else -> "${f.channelCount} channels" }
+        val sample = when (f.encoding) {
+            AudioFormat.ENCODING_PCM_8BIT -> "8-bit"; AudioFormat.ENCODING_PCM_16BIT -> "16-bit"; AudioFormat.ENCODING_PCM_FLOAT -> "float"
+            AudioFormat.ENCODING_PCM_24BIT_PACKED -> "24-bit"; AudioFormat.ENCODING_PCM_32BIT -> "32-bit"; else -> "encoding ${f.encoding}"
+        }
+        return "${f.sampleRate} Hz, $channels, $sample"
+    }
+
+    private fun dbfs(peak: Double) = if (peak <= 0.0) "silence" else "peak %.0f dBFS".format(20 * Math.log10(peak))
+
+    /** A track that has written nothing for this long has stopped playing. */
+    private val quietNs = 500_000_000L
+
+    private fun observeAudio() {
+        while (true) {
+            val (api, what) = Ndk.audioRefusals.poll() ?: break
+            witness("audio", "$api: $what", "warn", JSONObject().put("api", api))
+        }
+        val now = System.nanoTime()
+        val said = mutableListOf<Triple<String, String, JSONObject>>()
+        synchronized(heard) {
+            for (h in heard.values) {
+                val frameBytes = maxOf(1, h.format.frameSizeInBytes)
+                val seconds = h.bytes.toDouble() / frameBytes / maxOf(1, h.format.sampleRate)
+                val extra = JSONObject().put("api", h.api).put("rate", h.format.sampleRate).put("channels", h.format.channelCount)
+                    .put("encoding", h.format.encoding)
+                if (!h.playing && h.bytes > 0 && now - h.lastNs < quietNs) {
+                    h.playing = true
+                    said += Triple("The app plays audio through ${h.api}: ${describe(h.format)}", "info", extra)
+                } else if (h.playing && now - h.lastNs >= quietNs) {
+                    h.playing = false
+                    said += Triple("The app stopped playing (${h.api}): %.1f s, ${dbfs(h.peak)}".format(seconds), "info",
+                        extra.put("seconds", seconds).put("peak", h.peak))
+                    h.bytes = 0; h.peak = 0.0
+                }
+            }
+        }
+        for ((text, level, extra) in said) witness("audio", text, level, extra)
     }
 
     private val seenListeners = HashSet<Int>()

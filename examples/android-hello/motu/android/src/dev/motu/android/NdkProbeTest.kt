@@ -33,6 +33,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.SensorEventBuilder
+import org.robolectric.shadows.ShadowAudioTrack
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowSensor
 
@@ -55,6 +56,10 @@ object NdkProbe {
     @JvmStatic external fun choreographerMainFrame(): Long
     @JvmStatic external fun bitmap(bitmap: android.graphics.Bitmap): String
     @JvmStatic external fun compress(): ByteArray?
+    @JvmStatic external fun aaudioCallback(ms: Int): String
+    @JvmStatic external fun aaudioWrite(frames: Int): String
+    @JvmStatic external fun opensles(buffers: Int): String
+    @JvmStatic external fun strerror(): String
 }
 
 /**
@@ -219,6 +224,11 @@ class NdkProbeTest {
         return (1_000_000_000.0 / hz).toLong()
     }
 
+    @Test fun `strerror_r is bionic's, an int with the message in the buffer`() {
+        // ERANGE (34) when the buffer is short, as bionic says it, with as much as fits.
+        assertEquals("0 Operation not permitted | 34 Ope", NdkProbe.strerror())
+    }
+
     @Test fun `a native frame callback is a frame of the app's Choreographer, on the thread that asked`() {
         // A native callback is handed a frame the app's Java code draws too: the same clock, the same frames.
         val java = javaFrames()
@@ -272,5 +282,92 @@ class NdkProbeTest {
         // Half-transparent blue, premultiplied as given: 0x80 alpha, blue at full.
         assertEquals(0x80, android.graphics.Color.alpha(decoded.getPixel(1, 0)))
         assertEquals(0xff, android.graphics.Color.blue(decoded.getPixel(1, 0)))
+    }
+
+    /** What reached the app's AudioTracks while [block] ran: per track, its API, format, bytes and peak. */
+    private class Track(val api: String, val format: android.media.AudioFormat) { var bytes = 0L; var peak = 0.0 }
+
+    private fun <T> listening(block: () -> T): Pair<T, Map<android.media.AudioTrack, Track>> {
+        val tracks = LinkedHashMap<android.media.AudioTrack, Track>()
+        val listener = ShadowAudioTrack.OnAudioDataWrittenListener { track, data, format ->
+            synchronized(tracks) {
+                val t = tracks.getOrPut(track) { Track(Ndk.audioApiOf(track) ?: "AudioTrack", format) }
+                t.bytes += data.size
+                val b = java.nio.ByteBuffer.wrap(data).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                when (format.encoding) {
+                    android.media.AudioFormat.ENCODING_PCM_FLOAT -> while (b.remaining() >= 4) t.peak = maxOf(t.peak, Math.abs(b.float.toDouble()))
+                    android.media.AudioFormat.ENCODING_PCM_16BIT -> while (b.remaining() >= 2) t.peak = maxOf(t.peak, Math.abs(b.short.toInt()) / 32768.0)
+                }
+            }
+        }
+        ShadowAudioTrack.addAudioDataListener(listener)
+        try { return block() to synchronized(tracks) { LinkedHashMap(tracks) } } finally { ShadowAudioTrack.removeAudioDataListener(listener) }
+    }
+
+    private fun field(r: String, name: String): String = Regex("(?:^| )$name=(\\S+)").find(r)?.groupValues?.get(1) ?: error("no $name in $r")
+
+    @Test fun `an AAudio callback stream plays on an AudioTrack of the app, at the hardware's pace`() {
+        val (r, tracks) = listening { NdkProbe.aaudioCallback(300) }
+        println("motu ndk probe: aaudio $r")
+        assertTrue(r, r.startsWith("opened=0 rate=48000 format=2 burst=192 started=0 state=AAUDIO_STREAM_STATE_STARTED "))
+        assertTrue(r, r.endsWith(" stopped=0 stoppedState=AAUDIO_STREAM_STATE_STOPPED write=AAUDIO_ERROR_INVALID_STATE"))
+        // Asked for as the hardware plays: the elapsed time's worth of frames, plus the buffer's room at most.
+        val frames = field(r, "callbackFrames").toLong()
+        val expected = field(r, "elapsedMs").toLong() * 48
+        assertTrue(r, frames in (expected * 7 / 10)..(expected * 13 / 10 + 2 * 192))
+        assertTrue(r, field(r, "stamped") == "0" && field(r, "position").toLong() > 0)
+        val track = tracks.values.single()
+        assertEquals("AAudio", track.api)
+        assertEquals(48000, track.format.sampleRate)
+        assertEquals(2, track.format.channelCount)
+        assertEquals(android.media.AudioFormat.ENCODING_PCM_FLOAT, track.format.encoding)
+        assertEquals(frames * 8, track.bytes)
+        assertTrue("peak ${track.peak}", track.peak in 0.45..0.5)
+    }
+
+    @Test fun `an AAudio write blocks for room as a device's does, and input is refused`() {
+        Ndk.audioRefusals.clear()
+        val (r, tracks) = listening { NdkProbe.aaudioWrite(9600) }
+        println("motu ndk probe: aaudio write $r")
+        assertTrue(r, r.startsWith("capacity=960 primed=960 rest=8640 "))
+        assertTrue(r, r.endsWith(" written=9600 input=AAUDIO_ERROR_UNAVAILABLE"))
+        // 200 ms of sound, 20 ms of it taken at once: the rest waits for the hardware to play.
+        assertTrue(r, field(r, "tookMs").toLong() in 150L..450L)
+        val track = tracks.values.single()
+        assertEquals(9600L * 2, track.bytes)
+        assertTrue("peak ${track.peak}", track.peak in 0.24..0.26)
+        assertTrue(Ndk.audioRefusals.toString(), Ndk.audioRefusals.any { it.first == "AAudio" && "microphone" in it.second })
+    }
+
+    @Test fun `an OpenSL ES buffer queue plays on an AudioTrack of the app, under Android's rules`() {
+        val (r, tracks) = listening { NdkProbe.opensles(25) }
+        println("motu ndk probe: opensles $r")
+        // One engine; nothing before Realize but the configuration, set then and only then; an interface not
+        // requested is not handed out; decoding is refused.
+        assertTrue(r, r.startsWith("made=0 twice=4 early=1 created=0 configured=0 reconfigured=1 unrequested=12 callbacks=25 index=25 "))
+        assertTrue(r, r.endsWith(" decode=9"))
+        // 25 buffers of 20 ms, handed back as the track takes them.
+        assertTrue(r, field(r, "tookMs").toLong() in 350L..900L)
+        val track = tracks.values.single()
+        assertEquals("OpenSL ES", track.api)
+        assertEquals(44100, track.format.sampleRate)
+        assertEquals(android.media.AudioFormat.ENCODING_PCM_16BIT, track.format.encoding)
+        assertEquals(25L * 882 * 4, track.bytes)
+        assertTrue("peak ${track.peak}", track.peak in 0.49..0.51)
+    }
+
+    @Test fun `the audio witness says what the app plays, and when it stops`() {
+        val events = mutableListOf<org.json.JSONObject>()
+        val device = Device { events += it }
+        device.install()
+        Ndk.audioRefusals.clear()
+        NdkProbe.aaudioCallback(200)
+        device.observe(null)
+        Thread.sleep(700)
+        device.observe(null)
+        val said = events.filter { it.optString("service") == "audio" }.map { it.getString("text") }
+        assertEquals(2, said.size)
+        assertEquals("The app plays audio through AAudio: 48000 Hz, stereo, float", said[0])
+        assertTrue(said[1], Regex("The app stopped playing \\(AAudio\\): 0\\.\\d s, peak -6 dBFS").matches(said[1]))
     }
 }

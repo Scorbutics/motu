@@ -1,6 +1,7 @@
 // An Android library, built with the real NDK, that calls motu's NDK layer the way an app's native code does:
 // System.loadLibrary("motu_ndk_probe") → bionic_translation's linker → libandroid/liblog → motu. Each probe
 // reports what the NDK answered; NdkProbeTest holds it against what the renderer's Android says.
+#include <aaudio/AAudio.h>
 #include <android/asset_manager_jni.h>
 #include <android/bitmap.h>
 #include <android/choreographer.h>
@@ -12,9 +13,14 @@
 #include <android/native_window_jni.h>
 #include <android/sensor.h>
 #include <EGL/egl.h>
+#include <SLES/OpenSLES.h>
+#include <SLES/OpenSLES_Android.h>
 #include <GLES3/gl3.h>
 #include <jni.h>
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -307,4 +313,164 @@ JNIEXPORT jbyteArray JNICALL Java_dev_motu_android_NdkProbe_compress(JNIEnv *env
     (*env)->SetByteArrayRegion(env, a, 0, (jsize)s.size, (const jbyte *)s.bytes);
     free(s.bytes);
     return a;
+}
+
+// ---- audio: a tone through AAudio and OpenSL ES, as a game's mixer plays one.
+
+static int64_t probeNowMs(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000 + t.tv_nsec / 1000000; }
+
+static int64_t callbackFrames;
+static int toneCallbacks;
+static aaudio_data_callback_result_t tone(AAudioStream *s, void *user, void *data, int32_t frames) {
+    float *out = data;
+    for (int32_t i = 0; i < frames; i++) {
+        float v = 0.5f * sinf((float)(callbackFrames + i) * 440.f * 2.f * 3.14159265f / 48000.f);
+        out[2 * i] = v; out[2 * i + 1] = v;
+    }
+    callbackFrames += frames;
+    toneCallbacks++;
+    return AAUDIO_CALLBACK_RESULT_CONTINUE;
+}
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_aaudioCallback(JNIEnv *env, jclass c, jint ms) {
+    AAudioStreamBuilder *b;
+    AAudio_createStreamBuilder(&b);
+    AAudioStreamBuilder_setPerformanceMode(b, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+    AAudioStreamBuilder_setChannelCount(b, 2);
+    AAudioStreamBuilder_setDataCallback(b, tone, NULL);
+    AAudioStream *s = NULL;
+    int opened = AAudioStreamBuilder_openStream(b, &s);
+    AAudioStreamBuilder_delete(b);
+    char r[400];
+    if (opened != AAUDIO_OK) { snprintf(r, sizeof r, "opened=%s", AAudio_convertResultToText(opened)); return out(env, r); }
+    int32_t rate = AAudioStream_getSampleRate(s), format = AAudioStream_getFormat(s), burst = AAudioStream_getFramesPerBurst(s);
+    callbackFrames = 0; toneCallbacks = 0;
+    int started = AAudioStream_requestStart(s);
+    aaudio_stream_state_t next;
+    AAudioStream_waitForStateChange(s, AAUDIO_STREAM_STATE_STARTING, &next, 100000000);
+    int64_t t0 = probeNowMs();
+    usleep(ms * 1000);
+    int64_t position = 0, when = 0;
+    int stamped = AAudioStream_getTimestamp(s, CLOCK_MONOTONIC, &position, &when);
+    int64_t elapsed = probeNowMs() - t0;
+    int stopped = AAudioStream_requestStop(s);
+    int32_t state = AAudioStream_getState(s);
+    int write = AAudioStream_write(s, r, 1, 0); // a callback stream is fed by its callback only
+    snprintf(r, sizeof r, "opened=0 rate=%d format=%d burst=%d started=%d state=%s elapsedMs=%lld callbackFrames=%lld callbacks=%d "
+             "stamped=%d position=%lld stopped=%d stoppedState=%s write=%s",
+             rate, format, burst, started, AAudio_convertStreamStateToText(next), (long long)elapsed, (long long)callbackFrames, toneCallbacks,
+             stamped, (long long)position, stopped, AAudio_convertStreamStateToText(state), AAudio_convertResultToText(write));
+    AAudioStream_close(s);
+    return out(env, r);
+}
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_aaudioWrite(JNIEnv *env, jclass c, jint frames) {
+    AAudioStreamBuilder *b;
+    AAudio_createStreamBuilder(&b);
+    AAudioStreamBuilder_setSampleRate(b, 48000);
+    AAudioStreamBuilder_setChannelCount(b, 1);
+    AAudioStreamBuilder_setFormat(b, AAUDIO_FORMAT_PCM_I16);
+    AAudioStream *s = NULL;
+    AAudioStreamBuilder_openStream(b, &s);
+    AAudioStreamBuilder_setDirection(b, AAUDIO_DIRECTION_INPUT);
+    AAudioStream *mic = NULL;
+    int input = AAudioStreamBuilder_openStream(b, &mic);
+    AAudioStreamBuilder_delete(b);
+    int16_t *pcm = calloc(frames, sizeof *pcm);
+    for (int i = 0; i < frames; i++) pcm[i] = (int16_t)(8192 * sinf(i * 440.f * 2.f * 3.14159265f / 48000.f));
+    int32_t capacity = AAudioStream_getBufferSizeInFrames(s);
+    int primed = AAudioStream_write(s, pcm, frames, 0); // not started: only the buffer's room is taken, without waiting
+    AAudioStream_requestStart(s);
+    int64_t t0 = probeNowMs();
+    int rest = AAudioStream_write(s, pcm + primed, frames - primed, 2000000000LL);
+    int64_t took = probeNowMs() - t0;
+    char r[300];
+    snprintf(r, sizeof r, "capacity=%d primed=%d rest=%d tookMs=%lld written=%lld input=%s", capacity, primed, rest, (long long)took,
+             (long long)AAudioStream_getFramesWritten(s), AAudio_convertResultToText(input));
+    AAudioStream_requestStop(s);
+    AAudioStream_close(s);
+    free(pcm);
+    return out(env, r);
+}
+
+static int16_t slBuffers[2][882 * 2]; // 20 ms of 44.1 kHz stereo each
+static int slCallbacks, slTarget;
+static int64_t slPhase;
+static void slFill(int16_t *b) {
+    for (int i = 0; i < 882; i++, slPhase++) { int16_t v = (int16_t)(16384 * sinf(slPhase * 440.f * 2.f * 3.14159265f / 44100.f)); b[2 * i] = v; b[2 * i + 1] = v; }
+}
+static void slDone(SLAndroidSimpleBufferQueueItf q, void *ctx) {
+    slCallbacks++;
+    if (slCallbacks + 1 < slTarget) { int16_t *b = slBuffers[slCallbacks % 2]; slFill(b); (*q)->Enqueue(q, b, sizeof slBuffers[0]); }
+}
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_opensles(JNIEnv *env, jclass c, jint buffers) {
+    char r[500];
+    SLObjectItf engine, second, mix, player, decoder;
+    SLresult made = slCreateEngine(&engine, 0, NULL, 0, NULL, NULL);
+    SLresult twice = slCreateEngine(&second, 0, NULL, 0, NULL, NULL); // one engine per process
+    SLEngineItf e;
+    SLresult early = (*engine)->GetInterface(engine, SL_IID_ENGINE, &e); // before Realize
+    (*engine)->Realize(engine, SL_BOOLEAN_FALSE);
+    (*engine)->GetInterface(engine, SL_IID_ENGINE, &e);
+    (*e)->CreateOutputMix(e, &mix, 0, NULL, NULL);
+    (*mix)->Realize(mix, SL_BOOLEAN_FALSE);
+
+    SLDataLocator_AndroidSimpleBufferQueue queue = { SL_DATALOCATOR_ANDROIDSIMPLEBUFFERQUEUE, 2 };
+    SLDataFormat_PCM pcm = { SL_DATAFORMAT_PCM, 2, SL_SAMPLINGRATE_44_1, SL_PCMSAMPLEFORMAT_FIXED_16, SL_PCMSAMPLEFORMAT_FIXED_16,
+                             SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT, SL_BYTEORDER_LITTLEENDIAN };
+    SLDataSource src = { &queue, &pcm };
+    SLDataLocator_OutputMix toMix = { SL_DATALOCATOR_OUTPUTMIX, mix };
+    SLDataSink sink = { &toMix, NULL };
+    const SLInterfaceID ids[] = { SL_IID_ANDROIDSIMPLEBUFFERQUEUE, SL_IID_ANDROIDCONFIGURATION };
+    const SLboolean req[] = { SL_BOOLEAN_TRUE, SL_BOOLEAN_FALSE };
+    SLresult created = (*e)->CreateAudioPlayer(e, &player, &src, &sink, 2, ids, req);
+    SLAndroidConfigurationItf config;
+    SLresult configured = (*player)->GetInterface(player, SL_IID_ANDROIDCONFIGURATION, &config); // before Realize, as Android allows
+    if (configured == SL_RESULT_SUCCESS) {
+        SLuint32 mode = SL_ANDROID_PERFORMANCE_LATENCY;
+        configured = (*config)->SetConfiguration(config, SL_ANDROID_KEY_PERFORMANCE_MODE, &mode, sizeof mode);
+    }
+    (*player)->Realize(player, SL_BOOLEAN_FALSE);
+    SLuint32 late = SL_ANDROID_PERFORMANCE_NONE;
+    SLresult reconfigured = (*config)->SetConfiguration(config, SL_ANDROID_KEY_PERFORMANCE_MODE, &late, sizeof late); // after: refused
+    SLPlayItf play; SLAndroidSimpleBufferQueueItf q; SLVolumeItf volume;
+    (*player)->GetInterface(player, SL_IID_PLAY, &play);
+    (*player)->GetInterface(player, SL_IID_ANDROIDSIMPLEBUFFERQUEUE, &q);
+    SLresult unrequested = (*player)->GetInterface(player, SL_IID_VOLUME, &volume);
+    (*q)->RegisterCallback(q, slDone, NULL);
+    slCallbacks = 0; slTarget = buffers; slPhase = 0;
+    slFill(slBuffers[0]); (*q)->Enqueue(q, slBuffers[0], sizeof slBuffers[0]);
+    slFill(slBuffers[1]); (*q)->Enqueue(q, slBuffers[1], sizeof slBuffers[1]);
+    int64_t t0 = probeNowMs();
+    (*play)->SetPlayState(play, SL_PLAYSTATE_PLAYING);
+    while (slCallbacks < buffers && probeNowMs() - t0 < 5000) usleep(2000);
+    int64_t took = probeNowMs() - t0;
+    SLmillisecond position;
+    (*play)->GetPosition(play, &position);
+    SLAndroidSimpleBufferQueueState state;
+    (*q)->GetState(q, &state);
+    (*play)->SetPlayState(play, SL_PLAYSTATE_STOPPED);
+
+    SLDataLocator_URI uri = { SL_DATALOCATOR_URI, (SLchar *)"file:///sdcard/music.mp3" };
+    SLDataFormat_MIME mime = { SL_DATAFORMAT_MIME, NULL, SL_CONTAINERTYPE_UNSPECIFIED };
+    SLDataSource fromUri = { &uri, &mime };
+    SLresult decode = (*e)->CreateAudioPlayer(e, &decoder, &fromUri, &sink, 0, NULL, NULL);
+
+    snprintf(r, sizeof r, "made=%u twice=%u early=%u created=%u configured=%u reconfigured=%u unrequested=%u callbacks=%d index=%u tookMs=%lld positionMs=%u decode=%u",
+             made, twice, early, created, configured, reconfigured, unrequested, slCallbacks, state.index, (long long)took, position, decode);
+    (*player)->Destroy(player);
+    (*mix)->Destroy(mix);
+    (*engine)->Destroy(engine);
+    return out(env, r);
+}
+
+// strerror_r as bionic declares it (POSIX: an int, the message written to buf), whole and truncated.
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_strerror(JNIEnv *env, jclass c) {
+    char whole[64] = "", cut[4] = "";
+    int full = strerror_r(EPERM, whole, sizeof whole);
+    int small = strerror_r(EPERM, cut, sizeof cut);
+    char r[160];
+    snprintf(r, sizeof r, "%d %s | %d %s", full, whole, small, cut);
+    return (*env)->NewStringUTF(env, r);
 }

@@ -8,6 +8,9 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.ColorSpace
 import android.hardware.display.DisplayManager
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -33,7 +36,7 @@ import java.util.WeakHashMap
  * The Java half of motu's NDK layer (the C files in native/, loaded as libandroid and liblog for the app's native code).
  * Each NDK family answers from the renderer's own Android: assets from the app's AssetManager, the
  * configuration from its Resources, sensors from its SensorManager, a native window from the Surface it
- * wraps, frames from its Choreographer, bitmaps from the Bitmap itself. Called from native code — any thread — through JNI; nothing here keeps a model of its own.
+ * wraps, frames from its Choreographer, bitmaps from the Bitmap itself, sound through its AudioTracks. Called from native code — any thread — through JNI; nothing here keeps a model of its own.
  */
 object Ndk {
     private val app: Application get() = ApplicationProvider.getApplicationContext()
@@ -235,6 +238,51 @@ object Ndk {
 
     /** native/choreographer.c: a frame (or a period) reaching the native callback it was posted for. */
     @JvmStatic external fun choreographerFrame(entry: Long, frameTimeNanos: Long, intervalNanos: Long)
+
+    // ---- audio (native/audio.c, under OpenSL ES and AAudio): an AudioTrack of the app's own Android per stream.
+
+    private val trackApis = java.util.Collections.synchronizedMap(WeakHashMap<AudioTrack, String>())
+
+    /** Which native API a track plays for ("OpenSL ES", "AAudio"); null for a track the app's Java code made. */
+    @JvmStatic fun audioApiOf(track: AudioTrack): String? = trackApis[track]
+
+    /** What a native audio API asked for and was refused, for the audio witness (any thread → Device.observe). */
+    val audioRefusals = java.util.concurrent.ConcurrentLinkedQueue<Pair<String, String>>()
+
+    @JvmStatic fun audioRefused(api: String, what: String) { audioRefusals.add(api to what) }
+
+    private fun channelMask(channels: Int): Int = when (channels) {
+        1 -> AudioFormat.CHANNEL_OUT_MONO; 2 -> AudioFormat.CHANNEL_OUT_STEREO; 4 -> AudioFormat.CHANNEL_OUT_QUAD
+        6 -> AudioFormat.CHANNEL_OUT_5POINT1; 8 -> AudioFormat.CHANNEL_OUT_7POINT1_SURROUND; else -> 0
+    }
+
+    /** A stream's track, as Android's native audio makes one: PCM, streaming, media. Null when Android refuses it. */
+    @JvmStatic fun audioOpen(api: String, rate: Int, channels: Int, encoding: Int, lowLatency: Boolean): Any? = try {
+        val format = AudioFormat.Builder().setSampleRate(rate).setEncoding(encoding).apply {
+            channelMask(channels).let { if (it != 0) setChannelMask(it) else setChannelIndexMask((1 shl channels) - 1) }
+        }.build()
+        AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setAudioFormat(format)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(if (lowLatency) AudioTrack.PERFORMANCE_MODE_LOW_LATENCY else AudioTrack.PERFORMANCE_MODE_NONE)
+            .build().also { trackApis[it] = api }
+    } catch (e: Exception) {
+        audioRefused(api, "the app's Android refused a $rate Hz, $channels-channel stream (encoding $encoding): ${e.message}")
+        null
+    }
+
+    @JvmStatic fun audioWrite(track: Any, pcm: ByteBuffer) {
+        (track as AudioTrack).write(pcm, pcm.remaining(), AudioTrack.WRITE_NON_BLOCKING)
+    }
+    @JvmStatic fun audioPlay(track: Any) = (track as AudioTrack).play()
+    @JvmStatic fun audioPause(track: Any) = (track as AudioTrack).pause()
+    @JvmStatic fun audioFlush(track: Any) = (track as AudioTrack).flush()
+    @JvmStatic fun audioStop(track: Any) = (track as AudioTrack).stop()
+    @JvmStatic fun audioRelease(track: Any) { trackApis.remove(track); (track as AudioTrack).release() }
+    @Suppress("DEPRECATION")
+    @JvmStatic fun audioVolume(track: Any, left: Float, right: Float) { (track as AudioTrack).setStereoVolume(left, right) }
 
     // ---- ANativeActivity: the Activity's own calls, on the main thread as NativeActivity makes them.
 

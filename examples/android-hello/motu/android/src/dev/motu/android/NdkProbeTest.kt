@@ -370,4 +370,42 @@ class NdkProbeTest {
         assertEquals("The app plays audio through AAudio: 48000 Hz, stereo, float", said[0])
         assertTrue(said[1], Regex("The app stopped playing \\(AAudio\\): 0\\.\\d s, peak -6 dBFS").matches(said[1]))
     }
+
+    @Test fun `a page that asked hears the app's tracks, 16-bit, in 20 ms messages`() {
+        val got = java.util.Collections.synchronizedList(mutableListOf<ByteArray>())
+        val page = object : Client {
+            override val isOpen = true
+            override fun send(text: String) {}
+            override fun sendBinary(bytes: ByteArray) { got += bytes }
+        }
+        val device = Device { }
+        device.install()
+        LiveAudio.listen(page)
+        val r = try { NdkProbe.aaudioCallback(300) } finally { LiveAudio.listen(null) }
+        val frames = field(r, "callbackFrames").toLong()
+        var heard = 0L
+        var peak = 0
+        got.forEachIndexed { i, m ->
+            val b = java.nio.ByteBuffer.wrap(m)
+            assertEquals("MOTA", String(m, 0, 4))
+            val n = b.getInt(4)
+            val meta = org.json.JSONObject(String(m, 8, n))
+            assertEquals(48000, meta.getInt("rate"))
+            assertEquals(2, meta.getInt("channels"))
+            assertEquals(i, meta.getInt("seq"))
+            val pcm = java.nio.ByteBuffer.wrap(m, 8 + n, m.size - 8 - n).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            val chunk = (m.size - 8 - n) / 4
+            assertTrue("a message of $chunk frames", chunk >= 960) // 20 ms of 48 kHz, no smaller
+            heard += chunk
+            while (pcm.remaining() >= 2) peak = maxOf(peak, Math.abs(pcm.short.toInt()))
+        }
+        // Everything the app played, but what was still gathering into a message when the page stopped listening.
+        assertTrue("heard $heard of $frames", heard in (frames - 960)..frames)
+        // The probe's float tone, 0.5 of full scale, as 16-bit.
+        assertTrue("peak $peak", peak in 16000..16400)
+        // Not listening: nothing more is sent.
+        val before = got.size
+        NdkProbe.aaudioCallback(100)
+        assertEquals(before, got.size)
+    }
 }

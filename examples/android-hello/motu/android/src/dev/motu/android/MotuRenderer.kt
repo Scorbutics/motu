@@ -346,6 +346,7 @@ class MotuRenderer {
                 if (finger.held && fingerOwner === req.conn) { finger.drop(); liveStale = true }
                 owners.filterValues { it === req.conn }.keys.toList().forEach { owners.remove(it); removeSlot(it) }
                 if (stream?.conn === req.conn) stream = null
+                LiveAudio.closed(req.conn)
                 // Settling for the pages that stay must never end the renderer: what cannot settle now (an
                 // animation that outlives the wait) is said, and the next request settles again.
                 if (!finger.held) try { settle() } catch (e: Contradicted) { println("motu renderer: after a page left: ${e.message}") }
@@ -513,6 +514,12 @@ class MotuRenderer {
                 } else if (stream?.conn === req.conn) stream = null
                 JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("stream", stream?.conn === req.conn)
                     .put("codec", stream?.takeIf { it.conn === req.conn }?.codec ?: "png")
+            }
+            "audio" -> {
+                // The app's sound sent to this page, or no longer (see LiveAudio). Binary: a socket client only.
+                if (pageTransport) throw Contradicted("audio needs a socket client")
+                if (m.optBoolean("on", true)) LiveAudio.listen(req.conn) else if (LiveAudio.listening(req.conn)) LiveAudio.listen(null)
+                JSONObject().put("type", "settled").put("seq", seq).put("slot", "live").put("audio", LiveAudio.listening(req.conn))
             }
             "display" -> {
                 // Rotate or resize the device (see Display): a configuration change, settled.

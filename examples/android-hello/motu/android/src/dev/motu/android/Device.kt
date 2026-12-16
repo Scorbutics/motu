@@ -780,6 +780,7 @@ class Device(private val note: (JSONObject) -> Unit) {
             h.peak = maxOf(h.peak, peakOf(data, format.encoding))
             h.lastNs = System.nanoTime()
         }
+        LiveAudio.heard(track, data, format)
     }
 
     /** The loudest sample in [data], 0..1 of full scale. */

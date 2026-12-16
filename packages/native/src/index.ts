@@ -431,6 +431,61 @@ function parseStreamFrame(data: ArrayBuffer): StreamFrame | null {
   return { ...meta, png: b.subarray(8 + n) };
 }
 
+/**
+ * The app's sound (NRP `audio`): ~20 ms of one AudioTrack of the app, 16-bit little-endian interleaved.
+ * Wire: `MOTA`, a u32 (big-endian) JSON length, the JSON (`track`, `rate`, `channels`, `seq`), the samples.
+ */
+export interface AudioChunk {
+  track: number;
+  rate: number;
+  channels: number;
+  seq: number;
+  pcm: Int16Array;
+}
+
+function parseAudioChunk(data: ArrayBuffer): AudioChunk | null {
+  const b = new Uint8Array(data);
+  if (b.length < 8 || b[0] !== 0x4d || b[1] !== 0x4f || b[2] !== 0x54 || b[3] !== 0x41) return null; // MOTA
+  const n = new DataView(data).getUint32(4);
+  const meta = JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + n)));
+  const bytes = b.slice(8 + n); // copied: aligned for 16-bit reads
+  return { ...meta, pcm: new Int16Array(bytes.buffer, 0, bytes.length >> 1) };
+}
+
+/**
+ * Plays what the renderer sends of the app's sound: each track's chunks one after the other, a little
+ * ahead of now (the link's jitter), as the device's mixer plays its tracks together.
+ */
+class SoundOut {
+  readonly ctx = new AudioContext({ latencyHint: 'interactive' });
+  #next = new Map<number, number>();
+  /** How far ahead of now a track (re)starts: what a late chunk may be late by without a gap. */
+  static readonly AHEAD = 0.08;
+
+  play(c: AudioChunk): void {
+    const channels = Math.max(1, c.channels);
+    const frames = Math.floor(c.pcm.length / channels);
+    if (!frames || this.ctx.state === 'closed') return;
+    const buffer = this.ctx.createBuffer(channels, frames, c.rate);
+    for (let ch = 0; ch < channels; ch++) {
+      const out = buffer.getChannelData(ch);
+      for (let i = 0; i < frames; i++) out[i] = c.pcm[i * channels + ch] / 32768;
+    }
+    const node = this.ctx.createBufferSource();
+    node.buffer = buffer;
+    node.connect(this.ctx.destination);
+    const now = this.ctx.currentTime;
+    // Starved (the app paused, the link stalled): start again a little ahead instead of in the past.
+    const at = Math.max(this.#next.get(c.track) ?? 0, now + SoundOut.AHEAD);
+    node.start(at);
+    this.#next.set(c.track, at + buffer.duration);
+  }
+
+  close(): void {
+    void this.ctx.close().catch(() => {});
+  }
+}
+
 /** One connection per page, shared by every native island on it. Requests resolve on their ONE terminal reply. */
 class NrpClient {
   #ws?: NrpSocket;
@@ -513,6 +568,11 @@ class NrpClient {
   #onStreamFrame: ((f: StreamFrame) => void) | null = null;
   #onStreamStill: ((m: StreamNotice) => void) | null = null;
   #onStreamEnd: (() => void) | null = null;
+  /** The app's sound, while this page hears it (see SoundOut). */
+  #onAudio: ((c: AudioChunk) => void) | null = null;
+  onAudio(play: ((c: AudioChunk) => void) | null): void {
+    this.#onAudio = play;
+  }
 
   #opened = false;
   /** Why this page will not use the renderer at this address: it runs another app. */
@@ -719,6 +779,8 @@ class NrpClient {
       ws.onmessage = (e) => {
         this.#heard = Date.now();
         if (e.data instanceof ArrayBuffer) {
+          const a = parseAudioChunk(e.data);
+          if (a) { this.#onAudio?.(a); return; }
           const f = parseStreamFrame(e.data);
           if (f) this.#onStreamFrame?.(f);
           return;
@@ -975,6 +1037,9 @@ function defineScreen(): void {
       #density = 1;
       #live = false;
       #liveButton?: HTMLButtonElement;
+      #soundButton?: HTMLButtonElement;
+      /** This page hears the app (see #setSound). */
+      #sound?: { out: SoundOut; reopenOff: () => void };
       /** The bezel's progress bar: the RENDERER at work on an input (a new Activity opening), never the app. */
       #working?: HTMLElement;
       #workingCount = 0;
@@ -1084,6 +1149,7 @@ function defineScreen(): void {
       }
 
       disconnectedCallback() {
+        if (this.#sound) void this.#setSound(false);
         this.#healthOff?.();
         this.#healthOff = undefined;
         if (this.#bootTimer) clearInterval(this.#bootTimer);
@@ -1497,6 +1563,42 @@ function defineScreen(): void {
           client.onStream(null);
           this.frames();
         });
+      }
+
+      /**
+       * Hear the app, or no longer. The AudioContext is made here, in the click: a browser plays sound only
+       * once the person asked for it. A renderer process only (an in-browser one sends no binary).
+       */
+      async #setSound(on: boolean): Promise<void> {
+        this.#client ??= clientFor(rendererUrl());
+        const client = this.#client;
+        if (!on) {
+          const was = this.#sound;
+          this.#sound = undefined;
+          client.onAudio(null);
+          was?.reopenOff();
+          was?.out.close();
+          if (this.#soundButton) this.#soundButton.textContent = '🔈 sound';
+          void this.#send({ type: 'audio', on: false });
+          return;
+        }
+        if (!client.canStream) {
+          this.#say('Sound needs a renderer process ("Server" or "This computer"): this browser\'s renderer sends none.', 'error');
+          return;
+        }
+        const out = new SoundOut();
+        void out.ctx.resume();
+        client.onAudio((c) => out.play(c));
+        // A renderer that came back holds nobody's sound: ask again.
+        const reopenOff = client.onReopen(() => { if (this.#sound?.out === out) void this.#send({ type: 'audio', on: true }); });
+        this.#sound = { out, reopenOff };
+        if (this.#soundButton) this.#soundButton.textContent = '🔊 sound';
+        const r = await this.#send({ type: 'audio', on: true });
+        if (r?.type === 'settled' && (r as Settled & { audio?: boolean }).audio) return;
+        if (this.#sound?.out === out) {
+          await this.#setSound(false);
+          this.#say(`This renderer cannot send the app's sound (${(r as NrpError | null)?.message ?? 'no answer'}).`, 'error');
+        }
       }
 
       #stopStream() {
@@ -1947,7 +2049,15 @@ function defineScreen(): void {
           again.addEventListener('click', () => void this.#launchApp());
           bar.append(back, again);
         }
-        bar.append(live, rotate, size);
+        const sound = document.createElement('button');
+        sound.type = 'button';
+        sound.className = 'live';
+        sound.setAttribute('part', 'sound');
+        sound.textContent = '🔈 sound';
+        sound.title = "Hear the app: what it plays, through any of its AudioTracks (OpenSL ES and AAudio's included)";
+        sound.addEventListener('click', () => void this.#setSound(!this.#sound));
+        this.#soundButton = sound;
+        bar.append(live, sound, rotate, size);
         // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
         // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
         // start). Kept per browser; taking it reloads the page.

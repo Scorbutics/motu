@@ -969,7 +969,13 @@ export async function runRegionFlows({ id, port = 5199, scenarios = [], chartWit
             // An island that renders OUT OF PROCESS (a native renderer) marks itself
             // `data-motu-pending` until its frame for the current state is back. Reading the slot
             // before that reads the previous state's frame: keys right, screen one step behind.
-            await settled(() => !document.querySelector('[data-motu-slot] [data-motu-pending]'));
+            // NOT on the step's budget: a mutant's 300ms is for an effect that will never come, but a
+            // renderer's answer always comes, and one island after another (~200ms each on the iOS
+            // Simulator) outlasts it. Cut short, the read mixed one slot's new frame with its
+            // neighbour's old one, and that mix held a mutant's assertion.
+            for (const until = Date.now() + 10000; Date.now() < until && document.querySelector('[data-motu-slot] [data-motu-pending]'); ) {
+              await new Promise((r) => setTimeout(r, 50));
+            }
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
             await settled(() =>
               Object.entries(st.expect ?? {}).every(([key, expected]) => same(expected, lagoon.read(key))),

@@ -11,5 +11,8 @@
   "appPackage": "motu-ios-hello",
   "tagPrefix": "x-",
   "isolation": "light",
-  "removable": false
+  "removable": false,
+  "publishAs": {
+    "slug": "ios-hello"
+  }
 }

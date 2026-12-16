@@ -2,7 +2,10 @@
 // Compares what the Linux engine answered with what the iOS oracle answered, frame by frame: the
 // score the engine is improved against (step 3 of "motu for iOS without a Mac").
 //
-//   node compare.mjs <oracle.jsonl> <linux.jsonl> [--json]
+//   node compare.mjs <oracle.jsonl> <linux.jsonl> [--json] [--diffs <dir>]
+//
+// --diffs writes, per matched frame, <dir>/<n>-<island>.png: the oracle, the Linux frame, and where
+// they differ (red over the oracle, faded), side by side.
 //
 // Both files are renderer recordings (MOTU_RECORD): `{conn, request, replies}` per line. A frame is
 // matched to the oracle's by WHAT it shows, not by when it was asked: the island (target), its place
@@ -11,11 +14,18 @@
 //
 // Per matched frame: the size (an island's own frame; in a screen, its place), where its place sits,
 // and its text nodes: matched by text, in order; their bounds compared. Device pixels throughout.
+// And its pixels: the share of the frame (over what both frames cover, each laid over white) whose
+// colour differs by more than 32/255 in some channel. Meaningful once both sides draw with one font
+// (the oracle's lab build).
 // Exits 0 when it could compare (a score, good or bad), 2 when it could not (nothing matched).
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
-const [oraclePath, linuxPath] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const asJson = process.argv.includes('--json');
+const argv = process.argv.slice(2);
+const diffsAt = argv.indexOf('--diffs');
+const diffsDir = diffsAt >= 0 ? argv[diffsAt + 1] : null;
+const [oraclePath, linuxPath] = argv.filter((a, i) => !a.startsWith('--') && (diffsAt < 0 || i !== diffsAt + 1));
+const asJson = argv.includes('--json');
 if (!oraclePath || !linuxPath) {
   console.error('usage: compare.mjs <oracle.jsonl> <linux.jsonl> [--json]');
   process.exit(2);
@@ -53,11 +63,117 @@ function frames(path) {
   return out;
 }
 
+/** A PNG (8 bits a channel, not interlaced) as RGB over white: {width, height, rgb}; null otherwise. */
+export function decodePng(buf) {
+  if (!buf || buf.length < 8 || buf.readUInt32BE(0) !== 0x89504e47) return null;
+  let at = 8;
+  let width = 0, height = 0, depth = 0, type = 0, interlace = 0;
+  const idat = [];
+  while (at + 8 <= buf.length) {
+    const len = buf.readUInt32BE(at);
+    const kind = buf.toString('latin1', at + 4, at + 8);
+    const data = buf.subarray(at + 8, at + 8 + len);
+    if (kind === 'IHDR') {
+      width = data.readUInt32BE(0); height = data.readUInt32BE(4);
+      depth = data[8]; type = data[9]; interlace = data[12];
+    } else if (kind === 'IDAT') idat.push(data);
+    else if (kind === 'IEND') break;
+    at += 12 + len;
+  }
+  const channels = { 0: 1, 2: 3, 4: 2, 6: 4 }[type];
+  if (depth !== 8 || !channels || interlace) return null;
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const px = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? px[y * stride + x - channels] : 0;
+      const b = y > 0 ? px[(y - 1) * stride + x] : 0;
+      const c = x >= channels && y > 0 ? px[(y - 1) * stride + x - channels] : 0;
+      let v = line[x];
+      if (filter === 1) v += a;
+      else if (filter === 2) v += b;
+      else if (filter === 3) v += (a + b) >> 1;
+      else if (filter === 4) {
+        const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      }
+      px[y * stride + x] = v & 0xff;
+    }
+  }
+  const rgb = Buffer.alloc(width * height * 3);
+  for (let i = 0; i < width * height; i++) {
+    const s = px.subarray(i * channels, (i + 1) * channels);
+    const [r, g, b, al] = channels >= 3 ? [s[0], s[1], s[2], channels === 4 ? s[3] : 255] : [s[0], s[0], s[0], channels === 2 ? s[1] : 255];
+    const over = (v) => Math.round((v * al + 255 * (255 - al)) / 255);
+    rgb[i * 3] = over(r); rgb[i * 3 + 1] = over(g); rgb[i * 3 + 2] = over(b);
+  }
+  return { width, height, rgb };
+}
+
+/** The share (%) of pixels, over what both images cover, differing by more than 32/255 in a channel. */
+export function pixelDiff(a, b) {
+  if (!a || !b) return null;
+  const w = Math.min(a.width, b.width), h = Math.min(a.height, b.height);
+  if (!w || !h) return null;
+  let differ = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * a.width + x) * 3, j = (y * b.width + x) * 3;
+      if (Math.abs(a.rgb[i] - b.rgb[j]) > 32 || Math.abs(a.rgb[i + 1] - b.rgb[j + 1]) > 32 || Math.abs(a.rgb[i + 2] - b.rgb[j + 2]) > 32) differ++;
+    }
+  }
+  return (differ / (w * h)) * 100;
+}
+
+/** RGB pixels as a PNG. */
+function encodePng(width, height, rgb) {
+  const chunk = (kind, data) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(kind, 4, 'latin1');
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])) >>> 0, 0);
+    return Buffer.concat([head, data, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; ihdr[9] = 2;
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) rgb.copy(raw, y * (width * 3 + 1) + 1, y * width * 3, (y + 1) * width * 3);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+/** Oracle | Linux | difference (red over the oracle, faded), side by side, 16 px apart. */
+function sideBySide(a, b) {
+  const gap = 16, w = a.width + b.width + Math.min(a.width, b.width) + 2 * gap, h = Math.max(a.height, b.height);
+  const rgb = Buffer.alloc(w * h * 3, 0xc8);
+  const put = (img, ox) => {
+    for (let y = 0; y < img.height; y++) img.rgb.copy(rgb, (y * w + ox) * 3, y * img.width * 3, (y + 1) * img.width * 3);
+  };
+  put(a, 0);
+  put(b, a.width + gap);
+  const ox = a.width + b.width + 2 * gap;
+  for (let y = 0; y < Math.min(a.height, b.height); y++) {
+    for (let x = 0; x < Math.min(a.width, b.width); x++) {
+      const i = (y * a.width + x) * 3, j = (y * b.width + x) * 3, k = (y * w + ox + x) * 3;
+      const differ = [0, 1, 2].some((c) => Math.abs(a.rgb[i + c] - b.rgb[j + c]) > 32);
+      if (differ) { rgb[k] = 230; rgb[k + 1] = 30; rgb[k + 2] = 30; }
+      else for (let c = 0; c < 3; c++) rgb[k + c] = 255 - ((255 - a.rgb[i + c]) >> 2);
+    }
+  }
+  return encodePng(w, h, rgb);
+}
+
+const png = (m) => (m.png ? decodePng(Buffer.from(m.png, 'base64')) : null);
+
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const round = (v) => Math.round(v * 10) / 10;
 
 /** One matched frame: how far the Linux answer is from the oracle's. */
-function compare(o, l) {
+function compare(o, l, diffName) {
   const box = (m) => (m.at ? m.at : [0, 0, m.width, m.height]);
   const [ob, lb] = [box(o), box(l)];
   const oNodes = (o.semantics?.nodes ?? []).filter((n) => n.text);
@@ -86,6 +202,11 @@ function compare(o, l) {
     extra,
     dBounds: mean(dBounds),
     dY: mean(dY),
+    pixels: (() => {
+      const [a, b] = [png(o), png(l)];
+      if (diffName && a && b) writeFileSync(diffName, sideBySide(a, b));
+      return pixelDiff(a, b);
+    })(),
     roles: pairs.filter(([a, b]) => (a.role ?? null) !== (b.role ?? null) || !!a.clickable !== !!b.clickable).length,
   };
 }
@@ -93,9 +214,14 @@ function compare(o, l) {
 const oracle = frames(oraclePath);
 const linux = frames(linuxPath);
 const rows = [];
+if (diffsDir) mkdirSync(diffsDir, { recursive: true });
 for (const [key, o] of oracle) {
   const l = linux.get(key);
-  if (l) rows.push({ key, target: o.target, screen: o.screen, ...compare(o.reply, l.reply) });
+  if (!l) continue;
+  const name = diffsDir
+    ? `${diffsDir}/${String(rows.length + 1).padStart(2, '0')}-${o.target.split('.').pop()}${o.screen ? `-in-${o.screen.split('#')[1]}` : ''}.png`
+    : null;
+  rows.push({ key, target: o.target, screen: o.screen, ...(name ? { diff: name } : {}), ...compare(o.reply, l.reply, name) });
 }
 const onlyOracle = [...oracle.keys()].filter((k) => !linux.has(k));
 const onlyLinux = [...linux.keys()].filter((k) => !oracle.has(k));
@@ -112,6 +238,7 @@ const summary = {
   meanHeightPx: round(mean(rows.map((r) => r.dHeight))),
   meanPlaceYPx: round(mean(rows.filter((r) => r.screen).map((r) => r.dPlaceY))),
   roleMismatches: rows.reduce((a, r) => a + r.roles, 0),
+  meanPixelsDifferingPct: round(mean(rows.filter((r) => r.pixels != null).map((r) => r.pixels))),
 };
 
 if (asJson) {
@@ -121,9 +248,9 @@ if (asJson) {
     const where = r.screen ? ` in ${r.screen.split('#')[1]}` : '';
     const text = r.missing.length || r.extra.length
       ? `  missing ${JSON.stringify(r.missing)} extra ${JSON.stringify(r.extra)}` : '';
-    console.log(`${r.target}${where}: Δh ${r.dHeight} · Δplace ${r.dPlaceY} · text ${r.matched}/${r.texts} · Δbounds ${round(r.dBounds)} · Δy ${round(r.dY)} · roles ${r.roles}${text}`);
+    console.log(`${r.target}${where}: Δh ${r.dHeight} · Δplace ${r.dPlaceY} · text ${r.matched}/${r.texts} · Δbounds ${round(r.dBounds)} · Δy ${round(r.dY)} · roles ${r.roles}${r.pixels != null ? ` · pixels ${round(r.pixels)}%` : ''}${text}`);
   }
   console.log(`\n${summary.frames} frame(s) compared (${summary.oracleOnly} only in the oracle, ${summary.linuxOnly} only on Linux)`);
-  console.log(`text agreement ${summary.textAgreement}% · mean |Δ| bounds ${summary.meanBoundsPx} px, text y ${summary.meanTextYPx} px, height ${summary.meanHeightPx} px, place y ${summary.meanPlaceYPx} px · role mismatches ${summary.roleMismatches}`);
+  console.log(`text agreement ${summary.textAgreement}% · mean |Δ| bounds ${summary.meanBoundsPx} px, text y ${summary.meanTextYPx} px, height ${summary.meanHeightPx} px, place y ${summary.meanPlaceYPx} px · role mismatches ${summary.roleMismatches} · pixels differing ${summary.meanPixelsDifferingPct}%`);
 }
 process.exit(rows.length ? 0 : 2);

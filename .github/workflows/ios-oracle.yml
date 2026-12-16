@@ -272,5 +272,6 @@ jobs:
             ${{ runner.temp }}/linux/lagoon
             ${{ runner.temp }}/linux/linux-recording.jsonl
             ${{ runner.temp }}/linux/compare.json
+            ${{ runner.temp }}/linux/diffs
             ${{ runner.temp }}/linux/renderer.log
           if-no-files-found: warn

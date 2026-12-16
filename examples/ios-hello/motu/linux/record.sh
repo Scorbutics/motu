@@ -6,7 +6,8 @@
 #   record.sh <out-dir> [oracle.jsonl]
 #
 # Writes <out-dir>/linux-recording.jsonl, renderer.log, live.html and, given an oracle recording,
-# compare.json. MOTU_RENDERER_PORT picks the port (default 8787). The rest is run-renderer.sh's.
+# compare.json and diffs/ (per frame: oracle | Linux | where they differ). MOTU_RENDERER_PORT picks
+# the port (default 8787). The rest is run-renderer.sh's.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../../.." && pwd)"
@@ -34,6 +35,6 @@ MOTU_RENDERER_URL="ws://127.0.0.1:$port" node "$here/../ios/crawl.mjs" "$out/liv
 
 if [ -n "$oracle" ]; then
   node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD"
-  node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" --json > "$out/compare.json"
+  node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" --json --diffs "$out/diffs" > "$out/compare.json"
 fi
 exit $status

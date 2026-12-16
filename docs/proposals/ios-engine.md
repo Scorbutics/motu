@@ -118,19 +118,33 @@ Score with it (24 frames matched):
 The 7 frames only in the oracle are `motu check`'s own session in the oracle job, which the Linux
 job does not run.
 
+## The lab build
+
+`MOTU_IOS_LAB_FONT=<ttf>` makes `ios/run-renderer.sh` insert `swift/ios-lab-font` into the lagoon
+host, and only there; the app is untouched. The library interposes CoreText's font constructors and
+draws every system UI font (`.SF…`) in the lab font at the same size. The weight goes on `wght` with
+the Linux engine's table, and `opsz` is set to 14, as the Linux engine leaves it. On iOS 18.5,
+SwiftUI's fonts come through `CTFontCreateWithFontDescriptor`.
+
+CI's oracle job records a second pass this way (`ios-lab-recording.jsonl`). The engine is scored
+against it, and against SF Pro beside it; the published `ios-hello` lagoon stays SF Pro. With the same
+font on both sides (CI run 49788834950):
+
+    24 frames · text agreement 100% · mean |Δ| bounds 0 px, text y 0 px, height 0 px, place y 0 px · role mismatches 0 · pixels differing 0.7%
+
+Every size, place and text node of `ios-hello` lands on the oracle's device pixel. The remaining
+0.7% of pixels are glyph edges: CoreText and FreeType anti-alias differently. The 2 to 7% width gap
+and the 6 px drift measured earlier were the font, not the engine.
+
+`compare.mjs --diffs <dir>` (and `record.sh`, and CI's `ios-engine` artifact) writes the oracle, the
+Linux frame and their difference side by side for every frame.
+
 ## Next, in order
 
-1. **The lab build on the oracle.** Inter for the system font in the Simulator too, so the two sides
-   compare like with like, pixel for pixel. `MOTU_IOS_LAB_FONT=<ttf>` makes `ios/run-renderer.sh`
-   insert `swift/ios-lab-font` into the lagoon host, and only there. It interposes CoreText's font
-   constructors and draws every system UI font (`.SF…`) in the lab font at the same size. The
-   weight goes on `wght` with the Linux engine's table, and `opsz` is set to 14. CI's oracle job
-   records a second pass this way (`ios-lab-recording.jsonl`), and the engine is scored against it;
-   the published `ios-hello` lagoon stays SF Pro. Whether SwiftUI's fonts all come through these
-   constructors is what the first CI runs say (the library logs its swaps).
-2. **A pixel score.** With the same font on both sides, compare the frames' pixels as well as their
-   nodes.
+1. **More apps.** `ios-hello` no longer separates the engines: the score needs screens that use
+   more of SwiftUI, such as [OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples).
+   Each new view the fork lacks shows up as a failed mount or a red diff.
+2. **Edge-tolerant pixels.** Count a pixel as differing only when its neighbourhood differs too, so
+   anti-aliasing stops reading as a gap.
 3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
    (`Subgraph.treeRoot()` is a stub): the plan's "complete OpenAttributeGraph" item.
-
-Test apps beyond `ios-hello`: [OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples).

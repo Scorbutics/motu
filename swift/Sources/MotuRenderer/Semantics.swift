@@ -160,6 +160,8 @@ enum Environment {
             "device": env["SIMULATOR_DEVICE_NAME"] ?? UIDevice.current.model,
             "model": env["SIMULATOR_MODEL_IDENTIFIER"] ?? "",
             "xcode": env["MOTU_XCODE"] ?? "",
+            // The lab build draws the system UI font in an open one (swift/ios-lab-font).
+            "font": env["MOTU_LAB_FONT"].map { ($0 as NSString).lastPathComponent } ?? "system",
             "contentSize": traits.preferredContentSizeCategory.rawValue,
             "style": traits.userInterfaceStyle == .dark ? "dark" : "light",
             "locale": Locale.current.identifier,

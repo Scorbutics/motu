@@ -6,6 +6,9 @@
 #   MOTU_IOS_DEVICE   the Simulator to use, by name (default: the first available iPhone)
 #   MOTU_RECORD       a file every answer is appended to (JSON lines), for a static lagoon
 #   MOTU_IOS_BUILD    where builds go (default: ./build)
+#   MOTU_IOS_LAB_FONT a font file (InterVariable.ttf): the LAB build, the system UI font drawn in it, as the
+#                     Linux engine draws with OPENSWIFTUI_FONT, so the two compare like with like. Loaded
+#                     into the lagoon host only (swift/ios-lab-font); the app is untouched.
 #
 # Generates the registry from the islands' targets (targets.mjs → motu-ios-registry), builds the lagoon
 # host, boots the Simulator and launches it attached: prints MOTU_RENDERER_READY port=<n> once it
@@ -47,6 +50,16 @@ say "booting $(xcrun simctl list devices | grep -m1 "$udid" | sed -E 's/^ +//')"
 xcrun simctl bootstatus "$udid" -b >&2
 xcrun simctl install "$udid" "$app"
 
+if [ -n "${MOTU_IOS_LAB_FONT:-}" ]; then
+  [ -f "$MOTU_IOS_LAB_FONT" ] || { say "no font at $MOTU_IOS_LAB_FONT"; exit 2; }
+  say "lab build: the system UI font drawn as $(basename "$MOTU_IOS_LAB_FONT")"
+  xcrun -sdk iphonesimulator clang -dynamiclib -O2 -target "$(uname -m)-apple-ios17.0-simulator" \
+    -framework CoreText -framework CoreFoundation \
+    -o "$build/libmotu-lab-font.dylib" "$repo/swift/ios-lab-font/lab_font.c" >&2
+  export SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$build/libmotu-lab-font.dylib"
+  export SIMCTL_CHILD_MOTU_LAB_FONT="$MOTU_IOS_LAB_FONT"
+  export SIMCTL_CHILD_MOTU_LAB_FONT_LOG=1
+fi
 export SIMCTL_CHILD_MOTU_RENDERER_PORT="$port"
 export SIMCTL_CHILD_MOTU_RECORD="${MOTU_RECORD:-}"
 export SIMCTL_CHILD_MOTU_XCODE="$(xcodebuild -version | head -1)"

@@ -121,7 +121,13 @@ job does not run.
 ## Next, in order
 
 1. **The lab build on the oracle.** Inter for the system font in the Simulator too, so the two sides
-   compare like with like, pixel for pixel. This needs a Mac, so every attempt costs a CI round.
+   compare like with like, pixel for pixel. `MOTU_IOS_LAB_FONT=<ttf>` makes `ios/run-renderer.sh`
+   insert `swift/ios-lab-font` into the lagoon host, and only there. It interposes CoreText's font
+   constructors and draws every system UI font (`.SF…`) in the lab font at the same size. The
+   weight goes on `wght` with the Linux engine's table, and `opsz` is set to 14. CI's oracle job
+   records a second pass this way (`ios-lab-recording.jsonl`), and the engine is scored against it;
+   the published `ios-hello` lagoon stays SF Pro. Whether SwiftUI's fonts all come through these
+   constructors is what the first CI runs say (the library logs its swaps).
 2. **A pixel score.** With the same font on both sides, compare the frames' pixels as well as their
    nodes.
 3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API

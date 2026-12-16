@@ -357,7 +357,7 @@ final class Slot {
     }
 
     /// In its own frame: the device's width and the height the view asks for, rounded up to a whole
-    /// point (as the iOS host sizes its hosting view), the view centred in it. No safe area around it.
+    /// point and laid out at it (as the iOS host sizes its hosting view). No safe area around it.
     /// A whole app is its window instead: the device's size, safe areas included.
     func render() -> Frame {
         if let renderer {
@@ -366,6 +366,7 @@ final class Slot {
             renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
         } else {
             renderer = makeRenderer(view, width: Device.width)
+            renderer?.roundsFittingHeightUp = true
         }
         if island.fillsScreen {
             let snapshot = settle(renderer!)

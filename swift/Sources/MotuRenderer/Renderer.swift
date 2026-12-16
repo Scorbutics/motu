@@ -163,6 +163,12 @@ final class Renderer {
 
     // ------------------------------------------------------------------------------- settling
 
+    /// Whether `layer` or any layer under it has an animation running.
+    private static func animating(_ layer: CALayer) -> Bool {
+        if let keys = layer.animationKeys(), !keys.isEmpty { return true }
+        return layer.sublayers?.contains { animating($0) } ?? false
+    }
+
     /// Waits until the slot's arrangement is still, then answers with its frame, its tree and what lies under them.
     private func settled(_ slot: Slot, seq: Int) async throws -> Nrp.Message {
         let started = Date()
@@ -173,14 +179,15 @@ final class Renderer {
         stage.view.bringSubviewToFront(shown)
         var last = ""
         var same = 0
-        // Still = the same size, the same places and the same tree on three looks 50 ms apart (two
-        // seconds at most: an endless animation settles on whatever it shows then).
+        // Still = the same size, the same places and the same tree on three looks 50 ms apart, and no
+        // layer animating (a transition's scale or fade moves none of the rest). Two seconds at most:
+        // an endless animation settles on whatever it shows then.
         for _ in 0..<40 {
             if let screen = slot.screen { screen.fit(stage.view.bounds) } else { slot.fit(stage.view.bounds) }
             try? await Task.sleep(nanoseconds: 50_000_000)
             let places = slot.screen.map { "\($0.model.frames)" } ?? ""
             let look = "\(shown.bounds.size)|\(places)|" + Semantics.read(slot).text
-            if look == last { same += 1 } else { same = 0; last = look }
+            if look == last, !Self.animating(shown.layer) { same += 1 } else { same = 0; last = look }
             if same >= 2 { break }
         }
         let scale = stage.view.window?.screen.scale ?? UIScreen.main.scale

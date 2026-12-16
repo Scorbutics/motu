@@ -180,6 +180,7 @@ enum Semantics {
         if t.contains("link") { return "link" }
         if t.contains("header") { return "heading" }
         if t.contains("image") { return "image" }
+        if t.contains("adjustable") { return "adjustable" }
         return nil
     }
 }

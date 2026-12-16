@@ -49,7 +49,7 @@ object NdkProbe {
 /**
  * The NDK layer, held against the renderer's own Android: every answer the probe prints was fetched by the
  * native side, and is compared with what the framework says directly. Runs with -Pmotu.native=true, a
- * bionic_translation build (-Pmotu.bionic) and an Android NDK; skipped otherwise.
+ * bionic_translation build (native/bionic.sh, or -Pmotu.bionic) and an Android NDK; skipped otherwise.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], shadows = [LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class])
@@ -57,7 +57,7 @@ class NdkProbeTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Before fun load() {
-        Assume.assumeTrue("needs -Pmotu.native=true, -Pmotu.bionic and an Android NDK",
+        Assume.assumeTrue("needs -Pmotu.native=true, a bionic_translation build and an Android NDK",
             System.getProperty("motu.nativeLibs")?.contains("probe") == true && System.getProperty("java.library.path")?.contains("standins") == true)
         System.loadLibrary("motu_ndk_probe") // the JVM's own call, as the app's would be
     }

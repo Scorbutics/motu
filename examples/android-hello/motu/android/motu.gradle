@@ -50,10 +50,26 @@ android {
 // finds a stand-in for each library on java.library.path (native/standin.c), whose JNI_OnLoad has motu load
 // the real one through bionic_translation's linker, the Android libraries it links (liblog, libandroid)
 // answered by motu's NDK layer (native/) from the renderer's own Android. Needs a build of
-// bionic_translation: -Pmotu.bionic=<its build folder> (or MOTU_BIONIC); without one, nothing changes and
-// the app's loadLibrary fails as it did. On while rendering; -Pmotu.native=true for the unit tests too, which
-// also builds native/probe (with the Android NDK) for NdkProbeTest.
-def motuBionic = project.findProperty('motu.bionic') ?: System.getenv('MOTU_BIONIC') ?: ''
+// bionic_translation, which motu never ships: when the app has native libraries, native/bionic.sh fetches it
+// at the commit motu is tested against and builds it into ~/.cache/motu, once. -Pmotu.bionic=<a build
+// folder> (or MOTU_BIONIC) uses another; -Pmotu.bionic=off none, and the app's loadLibrary fails as it did.
+// On while rendering; -Pmotu.native=true for the unit tests too, which also builds native/probe (with the
+// Android NDK) for NdkProbeTest.
+def motuBionicAsked = project.findProperty('motu.bionic') ?: System.getenv('MOTU_BIONIC') ?: ''
+def bionicScript = new File(motuDir, 'native/bionic.sh')
+// The build folder, building it first if needed; '' when off or when it cannot be built here (said why).
+def motuBionic = { logger ->
+    if (motuBionicAsked == 'off') return ''
+    if (motuBionicAsked) return motuBionicAsked
+    def proc = new ProcessBuilder('sh', bionicScript.absolutePath).redirectErrorStream(false).start()
+    def err = new StringBuilder()
+    def drain = Thread.start { proc.errorStream.eachLine { logger.lifecycle(it); err.append(it).append('\n') } }
+    def out = proc.inputStream.text.trim()
+    def code = proc.waitFor(); drain.join()
+    if (code == 0 && out) return out.readLines().last()
+    logger.lifecycle("motu: no bionic_translation build (${code == 2 ? 'could not fetch it: retry' : 'it cannot be built here'}); the app's native libraries stay unloaded")
+    return ''
+}
 def motuNativeTests = project.findProperty('motu.native') == 'true'
 // `motuNativeCoverage`: does every library the app ships find every library and symbol it links here?
 // The app's own libraries, or -Pmotu.apk=<an .apk/.aab/folder> (NativeCoverage.kt).
@@ -121,7 +137,8 @@ afterEvaluate {
         doFirst {
             def what = apk ? file(apk) : merged.files.find { new File(it, 'lib').isDirectory() }
             if (what == null) { logger.lifecycle('motu native coverage: the app ships no native libraries: nothing to examine'); throw new StopExecutionException() }
-            args = [what.absolutePath, '--bridge', out.absolutePath] + (motuBionic ? ['--bionic', motuBionic] : []) +
+            def bionic = motuBionic(logger)
+            args = [what.absolutePath, '--bridge', out.absolutePath] + (bionic ? ['--bionic', bionic] : []) +
                 (ndk ? ['--ndk', ndk.absolutePath] : []) + (project.findProperty('motu.json') == 'true' ? ['--json'] : [])
         }
         doLast { t ->
@@ -136,17 +153,15 @@ afterEvaluate {
             def dirs = [mergedDir ? new File(mergedDir, "lib/${motuAbi}") : null, probeDir].findAll { it?.isDirectory() }
             def libs = dirs.collectMany { d -> d.listFiles().findAll { it.name ==~ /lib.+\.so/ } }
             if (!libs) return
-            if (!motuBionic) {
-                task.logger.lifecycle("motu: the app ships native libraries (${libs*.name.join(', ')}); the renderer loads them with -Pmotu.bionic=<a bionic_translation build>")
-                return
-            }
+            def bionic = motuBionic(task.logger)
+            if (!bionic) return
             // One stand-in per library, under its name, where the JVM's loadLibrary looks.
             def standins = new File(out, 'standins')
             standins.deleteDir(); standins.mkdirs()
             libs.each { java.nio.file.Files.copy(new File(out, 'libmotu_standin.so').toPath(), new File(standins, it.name).toPath()) }
             task.systemProperty 'java.library.path', ([standins.absolutePath] + (System.getProperty('java.library.path') ?: '').tokenize(File.pathSeparator)).join(File.pathSeparator)
             task.systemProperty 'motu.nativeLibs', dirs*.absolutePath.join(File.pathSeparator)
-            task.systemProperty 'motu.bionic', motuBionic
+            task.systemProperty 'motu.bionic', bionic
             task.systemProperty 'motu.nativeBridge', out.absolutePath
             // An app's native code may install its own signal handlers (a VM's, a crash reporter's), as on
             // Android, where sigchain keeps the runtime's first in line: the JDK's libjsig is that here.

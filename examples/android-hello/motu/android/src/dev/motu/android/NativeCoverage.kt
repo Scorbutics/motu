@@ -368,7 +368,7 @@ object NativeCoverage {
         fun cannot(why: String): Nothing { System.err.println("motu native coverage: INCONCLUSIVE — $why"); exitProcess(2) }
         if (paths.isEmpty()) cannot("name an APK, an AAB, a folder of libraries or a .so")
         val b = bionic?.let(::File)?.takeIf { File(it, "libdl_bio.so.0").isFile }
-            ?: cannot("no bionic_translation build (--bionic <its build folder>, -Pmotu.bionic, MOTU_BIONIC): what answers bionic's C library is unknown")
+            ?: cannot("no bionic_translation build (--bionic <its build folder>, or build one: sh motu/android/native/bionic.sh): what answers bionic's C library is unknown")
         val n = bridge?.let(::File)?.takeIf { File(it, "libmotu_android.so").isFile }
             ?: cannot("motu's NDK layer is not built (--bridge <build/motu/native>, motu.gradle's motuNative_* tasks)")
         val reports = paths.map { p ->

@@ -199,7 +199,8 @@ public func generate(targets: [String], roots: [String] = [], sources: [String: 
 
     """
     out += imports.sorted { a, b in rank(a) == rank(b) ? a < b : rank(a) < rank(b) }.joined(separator: "\n") + "\n\n"
-    out += "let motuRegistry: [String: MotuIsland] = [\n"
+    // An empty dictionary is `[:]` in Swift: a project with no island (or no region) yet still builds.
+    out += "let motuRegistry: [String: MotuIsland] = [" + (decls.isEmpty ? ":" : "\n")
     for d in decls {
         let inputs = d.parameters.filter { $0.closureArity == nil }.map { "\"\($0.name)\"" }.joined(separator: ", ")
         let outputs = d.parameters.filter { $0.closureArity != nil }.map { "\"\($0.name)\"" }.joined(separator: ", ")
@@ -216,7 +217,7 @@ public func generate(targets: [String], roots: [String] = [], sources: [String: 
     out += "]\n"
     // Roots: each place filled with what the renderer placed there (an island, or nothing yet). A value
     // parameter keeps the app's own default: the root ARRANGES, the islands are what it shows.
-    out += "\nlet motuRoots: [String: MotuRoot] = [\n"
+    out += "\nlet motuRoots: [String: MotuRoot] = [" + (rootDecls.isEmpty ? ":" : "\n")
     for d in rootDecls {
         let places = d.places.map { "\"\($0.name)\"" }.joined(separator: ", ")
         out += "    \"\(d.target)\": MotuRoot(places: [\(places)]) { place in\n"

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Start the motu iOS renderer on LINUX (NRP v0) for OpenSwiftUI-Samples: the samples' SwiftUI views drawn by OpenSwiftUI, no
+# Simulator and no Apple hardware, on 127.0.0.1:${MOTU_RENDERER_PORT:-8787}. ios/run-renderer.sh comes
+# here on any machine that is not a Mac.
+#
+#   MOTU_OPENSWIFTUI   a checkout of the engine (the OpenSwiftUI fork) to build against; default: its
+#                      linux/text branch, fetched
+#   OPENSWIFTUI_FONT   the font text is measured and drawn with (default: Inter if installed, else
+#                      DejaVu Sans): the oracle draws SF Pro, which is not on Linux
+#   MOTU_RECORD        a file every answer is appended to (JSON lines), for a static lagoon
+#   MOTU_LINUX_BUILD   where builds go (default: ./.build)
+#
+# Needs Swift 6.3 and libharfbuzz-dev, libfreetype-dev, zlib1g-dev, pkg-config. Generates the registry
+# from the islands' targets (as the iOS host does), builds the host, and runs it attached: prints
+# MOTU_RENDERER_READY port=<n> once it accepts connections.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$here/../../../.." && pwd)"
+build="${MOTU_LINUX_BUILD:-$here/.build}"
+mkdir -p "$build"
+say() { echo "motu-linux: $*" >&2; }
+
+# The samples' sources (fetched at their pin), and their modules whose views can be islands.
+"$here/../../upstream.sh"
+samples="$here/../../upstream/Samples"
+modules=(--module "HelloWorld=$samples/HelloWorld/Sources" --module "Game2048=$samples/Game2048/Sources"
+  --module "TimingCurves=$samples/TimingCurves/Sources")
+
+say "registry: the islands' targets → ios/Generated/Registry.generated.swift"
+node "$here/../ios/targets.mjs" > "$build/targets.txt"
+swift run --quiet --package-path "$repo/swift" --scratch-path "$build/registry" motu-ios-registry \
+  "${modules[@]}" --targets-from "$build/targets.txt" --out "$here/../ios/Generated/Registry.generated.swift" >&2
+
+say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch}"
+# shellcheck source=../../../../swift/linux-renderer/engine-env.sh
+source "$repo/swift/linux-renderer/engine-env.sh"
+swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux >&2
+
+exec "$build/host/debug/motu-lagoon-linux"

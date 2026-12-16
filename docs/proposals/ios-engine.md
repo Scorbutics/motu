@@ -139,11 +139,48 @@ and the 6 px drift measured earlier were the font, not the engine.
 `compare.mjs --diffs <dir>` (and `record.sh`, and CI's `ios-engine` artifact) writes the oracle, the
 Linux frame and their difference side by side for every frame.
 
+## Test apps: OpenSwiftUI-Samples
+
+`examples/ios-samples` is a motu project over
+[OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples) (MIT).
+`upstream.sh` fetches it at a pinned commit (`53e73be`) into `upstream/`, which is not committed;
+nothing of the samples is copied. Its islands are the samples' stateless views, unchanged:
+
+| Island | View | States |
+| --- | --- | --- |
+| `x-hello-world` | `HelloWorld.ContentView` | the greeting |
+| `x-tile` | `Game2048.TileView(value:)` | 2, 128, 2048, 4096 (the app's "Tiles" preview) |
+| `x-board` | `Game2048.BoardView(board:insertionEdge:)` | the app's "Board" preview, empty |
+| `x-curve-plot` | `TimingCurves.CurvePlot(preset:time:position:)` | linear halfway, ease out at the end, ease in-out at the start |
+
+- **iOS:** `Package.swift` builds each sample's `Sources/` as a module with Apple's SwiftUI.
+- **Linux:** `motu/linux` builds the same sources as upstream builds them against OpenSwiftUI: with
+  `-D OpenSwiftUI`, importing OpenSwiftUI and OpenObservation.
+- **Seeds:** `Board`, `Edge` and `TimingPreset` aren't `Decodable` in the samples. The lagoon hosts
+  say how a seed becomes one (`motu/ios/Lagoon/Seeds.swift`, shared with Linux), through the types'
+  own API: `Board(rows:)`, the edge's name, the preset's raw value.
+- **CI:** the oracle and engine jobs run for both examples (a matrix). The samples publish as
+  `ios-samples` and `ios-samples-linux`.
+
+To build unchanged on Linux, the fork needed two things that SwiftUI gives an app on Apple platforms
+(fork commit `861d8c44`): the CoreGraphics types with the import, and `#Preview` (type-checked,
+nothing registered). Laying them out found a host bug: the headless host's first pass ran at an
+infinite height, and a `GeometryReader` keeping an aspect ratio laid out at NaN. All 10 states now
+render on Linux. What they show the engine does not do yet:
+
+- **Paths and gradients are not painted.** The grid of the board, the curve and its area, and the
+  tiles' gradients: the snapshot has them, `MotuRaster` leaves them out (`drawn: false`).
+- **The board's tiles never appear.** They are inserted with a transition and an animation, and
+  the headless renderer has no clock. A settled frame is taken at the animation's start, where
+  the oracle waits for its end.
+- **SF Symbols.** `Image(systemName: "globe")` draws nothing on Linux.
+- **`accessibilityElement(children: .ignore)`.** A tile reads as two nodes, its label and its
+  text, where iOS reads one.
+
 ## Next, in order
 
-1. **More apps.** `ios-hello` no longer separates the engines: the score needs screens that use
-   more of SwiftUI, such as [OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples).
-   Each new view the fork lacks shows up as a failed mount or a red diff.
+1. **What the samples show**, scored against their oracle: settle animations to their end, paint
+   paths and gradients, `children: .ignore`, then SF Symbols.
 2. **Edge-tolerant pixels.** Count a pixel as differing only when its neighbourhood differs too, so
    anti-aliasing stops reading as a gap.
 3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API

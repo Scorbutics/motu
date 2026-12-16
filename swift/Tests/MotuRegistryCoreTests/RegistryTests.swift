@@ -91,6 +91,12 @@ final class RegistryTests: XCTestCase {
         XCTAssertTrue(code.contains(#"AnyView(Memberwise(content: { place("content") }))"#), code)
     }
 
+    func testNoRootsAndNoIslandsAreEmptyDictionaries() throws {
+        let islandsOnly = try generate(targets: [], roots: [], sources: ["K": [root]])
+        XCTAssertTrue(islandsOnly.contains("let motuRoots: [String: MotuRoot] = [:]"), islandsOnly)
+        XCTAssertTrue(islandsOnly.contains("let motuRegistry: [String: MotuIsland] = [:]"), islandsOnly)
+    }
+
     func testARootNeedsDefaultsAndPlaces() {
         let src = """
         import SwiftUI

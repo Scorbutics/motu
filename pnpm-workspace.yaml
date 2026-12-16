@@ -20,3 +20,6 @@ packages:
   # The iOS example's motu project (docs/proposals/ios-oracle.md): native islands over a SwiftUI app,
   # rendered in the iOS Simulator on macOS CI and replayed in a published lagoon.
   - 'examples/ios-hello/motu'
+  # OpenSwiftUI-Samples as test apps for the iOS engine (docs/proposals/ios-engine.md): the same
+  # islands drawn by the iOS Simulator and by OpenSwiftUI on Linux, scored against each other.
+  - 'examples/ios-samples/motu'

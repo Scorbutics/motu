@@ -15,6 +15,7 @@ on:
     branches: [main, ios-oracle]
     paths:
       - 'examples/ios-hello/**'
+      - 'examples/ios-samples/**'
       - 'swift/**'
       - 'packages/native/**'
       - 'packages/cli/src/**'
@@ -22,6 +23,7 @@ on:
   pull_request:
     paths:
       - 'examples/ios-hello/**'
+      - 'examples/ios-samples/**'
       - 'swift/**'
       - 'packages/native/**'
       - '.github/workflows/ios-oracle.yml'
@@ -45,9 +47,15 @@ jobs:
       - name: The example app's ledger
         run: swift test --package-path examples/ios-hello
 
+  # Per example: ios-hello (Settle, the app motu was adopted in) and ios-samples (OpenSwiftUI-Samples,
+  # test apps for the engine, fetched at a pin by examples/ios-samples/upstream.sh).
   oracle:
     runs-on: macos-15
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [ios-hello, ios-samples]
     steps:
       - uses: actions/checkout@v4
 
@@ -67,6 +75,7 @@ jobs:
           xcrun simctl list devices available | grep -E '^    iPhone' | head -5
 
       - name: The app builds with no motu in it
+        if: matrix.example == 'ios-hello'
         working-directory: examples/ios-hello/App
         run: |
           xcodegen generate --quiet
@@ -74,13 +83,14 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/app-dd" -quiet build
 
       - name: motu check (static) and integrate check
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         run: |
           node ../../../packages/cli/src/cli.mjs check
-          node ../../../packages/cli/src/cli.mjs integrate check
+          # integrate check is about regions: ios-samples has islands only (it exits 2, nothing to check).
+          if [ "${{ matrix.example }}" = ios-hello ]; then node ../../../packages/cli/src/cli.mjs integrate check; fi
 
       - name: Start the iOS renderer (builds the lagoon host, boots the Simulator), recording
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         run: |
           export MOTU_RECORD="$RUNNER_TEMP/ios-recording.jsonl"
           : > "$MOTU_RECORD"
@@ -100,13 +110,13 @@ jobs:
         working-directory: packages/cli
 
       - name: The oracle — every island and region in the browser, against the Simulator
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         run: node ../../../packages/cli/src/cli.mjs check --runtime
 
       # The checks visit what they assert; a person can open every declared state. Each is opened once
       # against the live renderer, which records it, so the published lagoon can replay them all.
       - name: Every declared state, opened once against the Simulator (recorded)
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         run: |
           node ../../../packages/cli/src/cli.mjs lagoon publish --out "$RUNNER_TEMP/live.html"
           node ios/crawl.mjs "$RUNNER_TEMP/live.html"
@@ -116,7 +126,7 @@ jobs:
       # lagoon stays the real one, SF Pro.
       - name: The lab build — every declared state again, the system font drawn as Inter (recorded)
         continue-on-error: true
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         run: |
           pkill -f "cli.mjs renderer" || true
           curl -fsSL -o "$RUNNER_TEMP/inter.zip" https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
@@ -138,7 +148,7 @@ jobs:
 
       - name: Publish the recorded lagoon
         if: always()
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         env:
           MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
           MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
@@ -163,7 +173,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-oracle
+          name: ios-oracle-${{ matrix.example }}
           path: |
             ${{ runner.temp }}/ios-lagoon
             ${{ runner.temp }}/ios-recording.jsonl
@@ -179,6 +189,10 @@ jobs:
     if: always() && needs.oracle.result != 'cancelled'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [ios-hello, ios-samples]
     steps:
       - uses: actions/checkout@v4
 
@@ -208,9 +222,9 @@ jobs:
         run: echo "sha=$(git ls-remote https://github.com/Scorbutics/OpenSwiftUI.git refs/heads/linux/text | cut -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
-          path: examples/ios-hello/motu/linux/.build
-          key: ios-engine-${{ steps.engine.outputs.sha }}-${{ hashFiles('swift/linux-renderer/**', 'swift/Sources/**', 'examples/ios-hello/Sources/**') }}
-          restore-keys: ios-engine-${{ steps.engine.outputs.sha }}-
+          path: examples/${{ matrix.example }}/motu/linux/.build
+          key: ios-engine-${{ matrix.example }}-${{ steps.engine.outputs.sha }}-${{ hashFiles('swift/linux-renderer/**', 'swift/Sources/**', format('examples/{0}/**/*.swift', matrix.example)) }}
+          restore-keys: ios-engine-${{ matrix.example }}-${{ steps.engine.outputs.sha }}-
 
       - name: Install chromium
         run: npx playwright install --with-deps chromium
@@ -219,11 +233,11 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: ios-oracle
+          name: ios-oracle-${{ matrix.example }}
           path: ${{ runner.temp }}/oracle
 
       - name: Every declared state on Linux (recorded), scored against the oracle
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/linux/lagoon"
@@ -236,7 +250,7 @@ jobs:
           linux/record.sh "$RUNNER_TEMP/linux" $oracle | tee "$RUNNER_TEMP/linux/score.txt"
           if [ -n "$oracle" ]; then
             {
-              echo "### The Linux engine against the oracle ($([ -n "$lab" ] && echo 'lab build, Inter' || echo 'SF Pro'))"
+              echo "### ${{ matrix.example }}: the Linux engine against the oracle ($([ -n "$lab" ] && echo 'lab build, Inter' || echo 'SF Pro'))"
               echo '```'; tail -1 "$RUNNER_TEMP/linux/score.txt"; echo '```'
               if [ -n "$lab" ] && [ -n "$sf" ]; then
                 echo '### Against SF Pro (the real font)'
@@ -245,9 +259,9 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Publish the Linux lagoon (ios-hello-linux)
+      - name: Publish the Linux lagoon (<example>-linux)
         if: always()
-        working-directory: examples/ios-hello/motu
+        working-directory: examples/${{ matrix.example }}/motu
         env:
           MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
           MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
@@ -255,9 +269,9 @@ jobs:
           RECORD="$RUNNER_TEMP/linux/linux-recording.jsonl"
           test -s "$RECORD" || { echo "::error::the Linux renderer recorded nothing"; exit 1; }
           mkdir -p "$RUNNER_TEMP/linux/lagoon"
-          node ../../../packages/cli/src/cli.mjs lagoon publish --slug ios-hello-linux --native-recorded "$RECORD" --out "$RUNNER_TEMP/linux/lagoon/index.html"
+          node ../../../packages/cli/src/cli.mjs lagoon publish --slug ${{ matrix.example }}-linux --native-recorded "$RECORD" --out "$RUNNER_TEMP/linux/lagoon/index.html"
           if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ios-hello-linux --native-recorded "$RECORD"
+            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-linux --native-recorded "$RECORD"
           fi
 
       - name: The renderer's log
@@ -267,7 +281,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-engine
+          name: ios-engine-${{ matrix.example }}
           path: |
             ${{ runner.temp }}/linux/lagoon
             ${{ runner.temp }}/linux/linux-recording.jsonl

@@ -1,0 +1,19 @@
+{
+  "name": "motu-ios-samples",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Test apps for the iOS engine: native islands over OpenSwiftUI-Samples' own SwiftUI views (../upstream). Rendered in the iOS Simulator (./ios, macOS CI) and by OpenSwiftUI on Linux (./linux); a published lagoon replays what each recorded.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/native": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

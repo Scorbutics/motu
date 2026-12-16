@@ -16,6 +16,7 @@ public struct MotuLagoon: Scene {
     public init(registry: [String: MotuIsland], roots: [String: MotuRoot] = [:]) {
         self.registry = registry
         self.roots = roots
+        Accessibility.enable()
     }
 
     public var body: some Scene {
@@ -70,6 +71,23 @@ final class StageController: UIViewController {
         } catch {
             Log.say("MOTU_RENDERER_FAILED \(error)")
             exit(2)
+        }
+    }
+}
+
+/// SwiftUI builds its accessibility tree only for a client that asks (VoiceOver, XCTest). The renderer
+/// IS that client: it reads the tree as the lagoon's text. So, before the first view, it turns on what
+/// XCTest turns on for a UI test (libAccessibility's automation switch). A private call, made only by this
+/// lagoon host in the Simulator: the app itself never links it.
+enum Accessibility {
+    static func enable() {
+        guard let lib = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW) else {
+            Log.say("motu: libAccessibility not found: the accessibility tree may be empty")
+            return
+        }
+        typealias Switch = @convention(c) (Int32) -> Void
+        for name in ["_AXSSetAutomationEnabled", "_AXSApplicationAccessibilitySetEnabled"] {
+            if let sym = dlsym(lib, name) { unsafeBitCast(sym, to: Switch.self)(1) }
         }
     }
 }

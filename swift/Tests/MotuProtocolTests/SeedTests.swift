@@ -32,6 +32,11 @@ final class SeedTests: XCTestCase {
         XCTAssertEqual(you, "ben")
     }
 
+    func testNullForAValueThatCannotBeNilIsTheAppsDefault() throws {
+        let members: [Member] = try seed(#"{"members":null}"#).value("members", or: [Member(id: "x", name: "X")])
+        XCTAssertEqual(members.map(\.id), ["x"])
+    }
+
     func testAMissingInputWithoutDefaultIsContradicted() {
         XCTAssertThrowsError(try { let _: Int = try seed("{}").value("count") }()) { error in
             XCTAssertTrue(error is Contradicted)

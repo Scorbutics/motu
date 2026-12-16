@@ -43,5 +43,6 @@ public struct SettlePlan: View {
                     .padding(16)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

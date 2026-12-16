@@ -24,6 +24,8 @@ public struct Seed {
     /// The input `name`, decoded as `T`; the app's own default when the lagoon did not send it.
     public func value<T: Decodable>(_ name: String, or fallback: @autoclosure () -> T) throws -> T {
         guard values.keys.contains(name) else { return fallback() }
+        // null for a parameter that cannot be nil: nothing was given, so the app's own default.
+        if values[name] is NSNull, !(T.self is OptionalDecodable.Type) { return fallback() }
         return try decode(name, as: T.self)
     }
 

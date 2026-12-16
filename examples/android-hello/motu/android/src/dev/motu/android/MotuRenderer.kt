@@ -709,7 +709,9 @@ class MotuRenderer {
      * asked about, else the window the regions' screens are composed in. A page driving the app and a
      * page showing a region can share one renderer; the app running must not take the region's finger.
      */
+    /** The app is the screen (not islands alone): the phone's bars are on the display while it is. */
     private var appInFront = false
+        set(v) { field = v; SystemBars.show(v) }
     private fun windowRoot(): android.view.View? = (if (appInFront) app.window else null) ?: hostView?.rootView
 
     /**
@@ -926,6 +928,7 @@ class MotuRenderer {
 
     /** Drain the looper and Compose, one frame at a time, until nothing is pending. Time never runs on its own. */
     private fun settle() {
+        SystemBars.sync()
         finishAnimations()
         // A state write reaches Compose only once its snapshot is applied; THEN a frame can compose it.
         Snapshot.sendApplyNotifications()

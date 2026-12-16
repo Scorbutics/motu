@@ -558,9 +558,8 @@ things as a Compose app's. Nothing is written twice.
 
 ### Limits
 
-- A fresh launch deletes `shared_prefs` only. The old app's database survives through its static
-  `InspectionDbHelper` singleton in the long-lived sandbox process, so its list still shows
-  "Waiting to send" after a relaunch.
+- A fresh launch is not a new process. It clears the app's stored data (see the comparison below),
+  but an app's other statics survive it: a cache in a singleton keeps what it held.
 - A video capture is cancelled, not recorded.
 - `PhotosFragment`'s photos are handed to it by `addPhoto(Uri)`, not by a setter. They are not an
   input, and the region cannot be seeded with photos.
@@ -572,3 +571,64 @@ things as a Compose app's. Nothing is written twice.
   `TiltGaugeView`, which has no measure of its own, filled the frame where the app fixes it at
   96×64 dp. The fresh look caught this. The View is therefore shown only inside `TiltFragment`, which
   is where the app shows it.
+
+## Against a real phone — 2026-12-16
+
+Both apps were walked step by step in the lagoon and on an emulator, side by side: Android 16
+(API 36), the user's `psdk_api36` AVD run read-only, its screen set to the renderer's 360×640 dp at
+2× (`wm size 720x1280`, `wm density 320`). The emulator was driven over adb: `uiautomator dump`, `input`,
+`emu geo fix`, `emu sensor set`, the notification shade. The old app took 17 steps: the list, an
+inspection, the location dialog, waiting for a fix, check-in, a 30° tilt, the overflow menu, Map,
+submitting, the notification permission, the shade, the share sheet, the camera. Settle took 4: the
+group, adding an expense, balances, sharing the plan.
+
+### What matches
+
+- **The app's own screens, pixel for pixel**, in both apps: layouts, Fragments, Compose, text, colours,
+  a disabled button, the tilt gauge.
+- **What the app does**: checking in at the site's position, the toast, Map handing a `geo:` intent to
+  another app, the notification's title and text ("Report saved", "Riverside Primary School — waiting
+  to be sent"), "Waiting to send" in the list, the camera's output Uri coming back in `RESULT_OK`.
+
+### What differed, and what was done
+
+- **The share sheet drew a title no phone draws.** Since Android 10, a share (`ACTION_SEND`,
+  `SEND_MULTIPLE`) ignores the chooser's `EXTRA_TITLE`. The phone heads the sheet "Sharing text" (or
+  "Sharing image", "Sharing 3 files"), or uses the preview title set on the shared Intent. It shows the
+  text, a "Copy text" action, and no subject. The lagoon showed the app's title and the subject.
+  *Fixed:* the sheet is headed as Android heads it. The app's title and the subject stay listed under
+  "What the app handed over", each marked as not shown. The phone's targets (Quick Share, Drive, Gmail,
+  Messages, Bluetooth) are the installed apps; the lagoon's are stand-ins (Files, Mail, Messages).
+- **The second permission request got no dialog.** After one answered dialog, the next
+  `requestPermissions` (the notification permission at submit) was silently refused. The renderer had
+  called `onRequestPermissionsResult` itself, which left the Activity's `mHasCurrentPermissionsRequest`
+  set. *Fixed:* the answer goes through `dispatchRequestPermissionsResult`, as the system's does.
+- **A fresh launch kept the app's database.** After a walk that submitted a report, a "fresh install"
+  still listed it. Only `shared_prefs` were cleared, and the old app keeps its `SQLiteOpenHelper` open in
+  a static. *Fixed:* a fresh launch closes every open database, deletes the app's databases, files and
+  cache. The helper reopens and finds an empty database, as after an uninstall.
+- **No system bars, so no insets.** The phone has a status bar and a gesture bar. Settle handles them
+  (its content sits below the status bar). The old app does not: it targets SDK 35, so on Android 15+
+  it is drawn edge to edge, and its content slides under the action bar, covering the title and the
+  Offline banner. That is a real bug in the app, and the lagoon hid it because its phone had no bars.
+  *Fixed:* while the app is in front, the display has Robolectric's own status bar and gestural
+  navigation bar (`SystemUi`, 24 dp each, as on the emulator), and their insets reach every window
+  through the window session. Android lays the apps out: Settle now matches the phone to the pixel,
+  and the old app's content slides under its action bar as on the phone. Robolectric left out one part
+  of the window manager's job, the `FLAG_SUPPRESS_SCRIM` on a gesture bar, so every window drew a faint
+  band over its bottom 24 dp; the renderer marks it (`SystemBars.sync`). The page draws the bars over
+  the frame: the status icons are dark only if the app asked (`APPEARANCE_LIGHT_STATUS_BARS`), so
+  Settle's clock is white on white, as on the phone; network and battery come from the Phone panel.
+  Islands shown alone get no bars.
+- **The phone's starting state.** The emulator boots in airplane mode, so the old app shows its Offline
+  banner; the lagoon's phone starts online. The emulator always has a position (the default is
+  Mountain View), so the app shows a distance at once; the lagoon's phone has none until it is moved.
+  Accuracy differed by a metre. These are starting values, not behaviour; both are knobs.
+- **System UI is drawn, not run.** The permission dialogs are the real cards on the phone (with the
+  Precise / Approximate maps), and the camera is the real Camera2 app; the lagoon draws its own. What
+  they hand the app is the same.
+
+### Not covered
+
+- The phone's own apps after a hand-off: Maps, Gmail. The lagoon stops at the intent it hands over.
+- `uiautomator dump` is killed while Maps is in front, so the comparison force-stops Maps after that step.

@@ -149,6 +149,19 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             device.freshInstall()
             // A first launch: the app's stored data gone, as after a fresh install.
             java.io.File(context.dataDir, "shared_prefs").listFiles()?.forEach { context.deleteSharedPreferences(it.name.removeSuffix(".xml")) }
+            // Its databases too. An uninstall ends the process, and with it any open connection an app keeps
+            // in a static (an old app's `SQLiteOpenHelper` singleton); here the process lives on, so the open
+            // connections are closed first — the helper reopens on its next call and finds the file gone. Seen
+            // against a phone: a fresh launch still listed the report submitted in the previous walk.
+            runCatching {
+                @Suppress("UNCHECKED_CAST")
+                (android.database.sqlite.SQLiteDatabase::class.java.getDeclaredMethod("getActiveDatabases")
+                    .apply { isAccessible = true }.invoke(null) as List<android.database.sqlite.SQLiteDatabase>)
+                    .forEach { db -> runCatching { db.close() } }
+            }
+            context.databaseList().filter { !it.endsWith("-journal") && !it.endsWith("-wal") && !it.endsWith("-shm") }
+                .forEach { context.deleteDatabase(it) }
+            listOf(context.filesDir, context.cacheDir).forEach { dir -> dir.listFiles()?.forEach { it.deleteRecursively() } }
         }
         val intent = m.optString("activity").ifEmpty { null }
             ?.let { Intent().setClassName(context, it) }
@@ -471,6 +484,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             .put("happened", JSONArray(events.toString()))
         while (events.length() > 0) events.remove(0)
         out.put("device", device.state())
+        SystemBars.describe(entry?.activity)?.let { out.put("bars", it) }
         device.pending?.let { out.put("pending", JSONObject(it.json.toString()).put("id", it.id)) }
         device.outside?.let { out.put("outside", it) }
         told = device.pending?.id to device.outside

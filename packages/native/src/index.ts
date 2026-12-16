@@ -15,7 +15,7 @@
 // runs THERE; what it called comes back as an `event`, which is dispatched as the declared CustomEvent.
 // The store write that follows is the archipelago's, exactly as for a React island.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
-import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState } from './device-ui.js';
+import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 
 // ------------------------------------------------------------------------------------------ protocol
 
@@ -826,6 +826,8 @@ type AppReply = Settled & {
   pending?: DevicePending;
   /** Another app the person opened, in front of this one. */
   outside?: DeviceOutside;
+  /** The phone's status and gesture bars, as the app's window is told them (absent: no bars). */
+  bars?: SystemBarsState;
   activity?: string | null;
   title?: string | null;
   stack?: string[];
@@ -2103,6 +2105,7 @@ function defineScreen(): void {
           layer.replaceChildren(...r.semantics.nodes.map((n) => this.#appNode(n, density)));
         }
         if (r.device) this.#devicePanel?.update(r.device);
+        if (this.#screen) systemBars(this.#screen, r.bars ?? null, r.device ?? this.#devicePanel?.state ?? null, density);
         if (this.#system) {
           this.#system.show(r.pending ?? null, r.outside ?? null, r.device?.app ?? this.#devicePanel?.state.app ?? '');
           // Under the system's UI the app's own nodes are out of reach, as they are for a finger.

@@ -117,6 +117,15 @@ function intentDetails(i: IntentJson, extra: [string, string][] = []): HTMLEleme
  * Draws what the system shows over the app into [layer] (inside the screen, over the frames), or clears
  * it. Redrawn only when the request changes: a camera keeps its viewfinder while the app's frames move.
  */
+/** The header of Android's sharesheet for a share with no preview title: what kind of thing is shared. */
+function sharingLabel(streams: ShareStream[]): string {
+  if (!streams.length) return 'Sharing text';
+  const images = streams.every((x) => (x.type ?? '').startsWith('image/'));
+  const n = streams.length;
+  if (images) return n === 1 ? 'Sharing image' : `Sharing ${n} images`;
+  return n === 1 ? 'Sharing file' : `Sharing ${n} files`;
+}
+
 export class SystemUi {
   #shown = '';
   #stop: (() => void) | null = null;
@@ -208,11 +217,17 @@ export class SystemUi {
     const s = el('section', 'sys-sheet');
     s.setAttribute('role', 'dialog');
     s.setAttribute('aria-modal', 'true');
-    const title = typeof p.title === 'string' && p.title ? p.title : 'Share';
+    const streams = (p.streams as ShareStream[]) ?? [];
+    // What the sheet is headed with. For a SHARE (ACTION_SEND / SEND_MULTIPLE) Android 10+ shows no title
+    // of the app's — the chooser's EXTRA_TITLE and the subject are not drawn — but what is shared: the
+    // preview title the app set on the shared Intent, else "Sharing text" / "Sharing image" / "Sharing
+    // 3 files". Seen against a real phone: the lagoon showed the chooser's title, which no phone does.
+    const sharing = p.action === 'android.intent.action.SEND' || p.action === 'android.intent.action.SEND_MULTIPLE';
+    const appTitle = typeof p.title === 'string' && p.title ? p.title : null;
+    const title = sharing ? (typeof p.previewTitle === 'string' && p.previewTitle ? p.previewTitle : sharingLabel(streams)) : appTitle ?? 'Share';
     s.setAttribute('aria-label', title);
     s.append(el('div', 'sys-handle'), el('h2', 'sys-sheet-title', title));
     // The preview: what is shared, as Android's sharesheet shows it (pictures, else the text).
-    const streams = (p.streams as ShareStream[]) ?? [];
     const preview = el('div', 'sys-preview');
     const pics = streams.filter((x) => x.thumbnail);
     if (pics.length) {
@@ -229,13 +244,13 @@ export class SystemUi {
     for (const f of files) preview.append(el('p', 'sys-file', `${f.name}${f.size != null ? ` · ${bytes(f.size)}` : ''}`));
     const text = typeof p.text === 'string' ? p.text : null;
     const subject = typeof p.subject === 'string' ? p.subject : null;
-    if (subject) preview.append(el('p', 'sys-subject', subject));
+    if (subject && !sharing) preview.append(el('p', 'sys-subject', subject));
     if (text) {
       const t = el('p', 'sys-text', text);
       preview.append(t);
     }
     if (streams.length > 1) preview.append(el('p', 'sys-count', `${streams.length} items`));
-    if (text && p.copy) preview.append(button('sys-copy', 'Copy', () => answer({ choice: 'copy' })));
+    if (text && p.copy) preview.append(button('sys-copy', 'Copy text', () => answer({ choice: 'copy' })));
     s.append(preview);
     const issues = (p.issues as string[]) ?? [];
     for (const i of issues) s.append(el('p', 'sys-issue', i));
@@ -265,6 +280,8 @@ export class SystemUi {
     more.append(el('summary', '', 'What the app handed over'));
     const extra: [string, string][] = [];
     if (p.chooser) extra.push(['Chooser', `yes${p.callback ? ', with a callback (the app is told which app was picked)' : ''}`]);
+    if (sharing && appTitle) extra.push(['Chooser title', `${appTitle} — not shown: Android 10+ draws no title on a share`]);
+    if (sharing && subject) extra.push(['Subject', `${subject} — not shown in the sheet; the app that takes it may use it`]);
     else extra.push(['Chooser', 'no — Android’s “Share with” resolver']);
     for (const x of streams) extra.push(['Attachment', `${x.uri} — ${x.type ?? 'no type'}${x.size != null ? `, ${bytes(x.size)}` : ''}, ${x.readable ? 'readable by the target' : 'NOT readable by the target'}${x.error ? ` (${x.error})` : ''}`]);
     if (typeof p.bytes === 'number') extra.push(['Size', `${bytes(p.bytes)} through Binder (limit 1 MB)`]);
@@ -490,6 +507,73 @@ export function vibrate(device: HTMLElement, steps: [number, boolean][]) {
 }
 
 /** A heads-up notification over the top of the screen, for a few seconds; tapping it is the shade's tap. */
+/** The phone's bars as the renderer reports them (`SystemBars`): heights in base px, as the app's window is told. */
+export interface SystemBarsState {
+  status: { height: number; visible: boolean; light: boolean };
+  navigation: { height: number; visible: boolean; light: boolean; mode: string };
+}
+
+const ICON = {
+  wifi: '<path d="M12 18.5 2.2 8.7a14 14 0 0 1 19.6 0Z"/>',
+  mobile: '<path d="M3 21h18V3Z"/>',
+  none: '<path d="M21.6 15.6v-1.8L13.5 9V3.4a1.5 1.5 0 0 0-3 0V9l-8.1 4.8v1.8l8.1-2.4v5.1l-2 1.5V21l3.5-1 3.5 1v-1.2l-2-1.5v-5.1Z"/>',
+};
+
+/**
+ * The status bar and the gesture bar, drawn over the frame where the system draws them on a phone. The
+ * app's window was told they are there (its insets), so what is under them is the app's own doing:
+ * Settle keeps clear of them; an app drawn edge to edge has its content under them, as on the phone.
+ * Their look is what the phone decides:
+ *  - the status icons are dark only if the app asked (`APPEARANCE_LIGHT_STATUS_BARS`), else white, even
+ *    on a light app (seen on the emulator: Settle's clock is white on white);
+ *  - the gesture handle contrasts with what is under it (the phone samples it);
+ *  - the time is this computer's; network and battery are the Phone panel's.
+ * Absent (`bars` null): islands shown alone, or the app hid them.
+ */
+export function systemBars(screen: HTMLElement, bars: SystemBarsState | null | undefined, device: DeviceState | null | undefined, density: number) {
+  let top = screen.querySelector<HTMLElement>(':scope > .sys-statusbar');
+  let bottom = screen.querySelector<HTMLElement>(':scope > .sys-gesturebar');
+  const status = bars?.status.visible && bars.status.height > 0 ? bars.status : null;
+  const nav = bars?.navigation.visible && bars.navigation.height > 0 ? bars.navigation : null;
+  if (!status) top?.remove();
+  if (!nav) bottom?.remove();
+  if (status) {
+    if (!top) {
+      top = el('div', 'sys-statusbar');
+      top.setAttribute('aria-hidden', 'true');
+      top.append(el('span', 'sys-clock'), el('span', 'sys-status-icons'));
+      screen.append(top);
+      const bar = top;
+      const tick = () => {
+        if (!bar.isConnected) return clearInterval(timer);
+        bar.querySelector('.sys-clock')!.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+      };
+      const timer = setInterval(tick, 15000);
+      tick();
+    }
+    top.style.height = `${status.height / density}px`;
+    top.classList.toggle('sys-dark-icons', status.light);
+    const net = device?.network?.kind ?? 'wifi';
+    const battery = device?.battery;
+    const level = Math.max(0, Math.min(100, battery?.level ?? 100));
+    const charging = battery != null && battery.plugged !== 'none';
+    top.querySelector('.sys-status-icons')!.innerHTML =
+      `<svg viewBox="0 0 24 24" class="sys-ic" data-net="${net}">${ICON[net]}</svg>` +
+      `<svg viewBox="0 0 12 22" class="sys-ic sys-battery"><rect x="1" y="2.5" width="10" height="18.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>` +
+      `<rect x="4" y="0.5" width="4" height="2" rx="0.5"/><rect x="2.6" y="${4.1 + 15.3 * (1 - level / 100)}" width="6.8" height="${15.3 * level / 100}"/>` +
+      (charging ? '<path d="M7 6 3.5 12.5h2.6L5 17l3.5-6.5H5.9Z" class="sys-bolt"/>' : '') + '</svg>';
+  }
+  if (nav) {
+    if (!bottom) {
+      bottom = el('div', 'sys-gesturebar');
+      bottom.setAttribute('aria-hidden', 'true');
+      bottom.append(el('span', 'sys-handle-pill'));
+      screen.append(bottom);
+    }
+    bottom.style.height = `${nav.height / density}px`;
+  }
+}
+
 export function headsUp(screen: HTMLElement, n: DeviceNotification, app: string, onTap: (key: string) => void) {
   screen.querySelector('.sys-headsup')?.remove();
   const h = el('div', 'sys-headsup');
@@ -841,7 +925,7 @@ export const DEVICE_CSS = `
 .sys-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; overflow-y: auto; padding: 8px 16px 18px;
   border-radius: 28px 28px 0 0; background: #f3f1f8; display: grid; gap: 10px; box-shadow: 0 -6px 24px rgba(0,0,0,.25); }
 .sys-handle { justify-self: center; width: 32px; height: 4px; border-radius: 2px; background: #8d8f98; margin-bottom: 4px; }
-.sys-sheet-title { margin: 0; font: 500 16px system-ui, sans-serif; text-align: center; }
+.sys-sheet-title { margin: 0; font: 400 18px system-ui, sans-serif; text-align: left; padding: 4px 4px 0; }
 .sys-preview { display: grid; gap: 6px; padding: 10px 12px; border-radius: 16px; background: #fff; }
 .sys-thumbs { display: flex; gap: 6px; }
 .sys-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #ddd; }
@@ -892,6 +976,15 @@ export const DEVICE_CSS = `
 .sys-field-v { font-size: 14px; overflow-wrap: anywhere; margin: 0; font-family: inherit; white-space: pre-wrap; }
 .sys-other-note { margin: 0 16px; font-size: 12px; color: #5f6368; }
 .sys-back { margin: 10px 16px 16px; width: auto; }
+.sys-statusbar { position: absolute; left: 0; right: 0; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 0 18px; box-sizing: border-box; pointer-events: none; color: #fff; font: 500 13px/1 system-ui, sans-serif; letter-spacing: .2px; }
+.sys-statusbar.sys-dark-icons { color: #1f1f1f; }
+.sys-status-icons { display: flex; align-items: center; gap: 6px; }
+.sys-ic { height: 13px; fill: currentColor; }
+.sys-ic.sys-battery { height: 14px; }
+.sys-statusbar .sys-bolt { fill: #888; }
+.sys-gesturebar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.sys-handle-pill { width: 108px; height: 4px; border-radius: 2px; background: #b4b4b4; mix-blend-mode: difference; }
 .sys-headsup { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 5; padding: 10px 14px; border-radius: 20px; background: #f3f1f8;
   color: #1f1f1f; font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: headsup-in .25s ease-out; cursor: default; }
 .sys-headsup[tabindex] { cursor: pointer; }

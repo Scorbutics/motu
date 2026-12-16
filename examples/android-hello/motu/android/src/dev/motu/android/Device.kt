@@ -356,7 +356,17 @@ class Device(private val note: (JSONObject) -> Unit) {
             witness("permission", "The app is told: " + names.indices.joinToString(", ") {
                 "${names[it].substringAfterLast('.')} ${if (codes[it] == PackageManager.PERMISSION_GRANTED) "granted" else "denied"}"
             })
-            activity.onRequestPermissionsResult(code, names, codes)
+            // As the system answers: through the Activity's own dispatch, which also ends the request it
+            // holds open (mHasCurrentPermissionsRequest). Calling onRequestPermissionsResult directly left
+            // it open, and the app's next request was answered at once with nothing ("Can request only one
+            // set of permissions at a time") — no dialog, where a phone shows one.
+            val data = Intent().putExtra("android.content.pm.extra.REQUEST_PERMISSIONS_NAMES", names)
+                .putExtra("android.content.pm.extra.REQUEST_PERMISSIONS_RESULTS", codes)
+            val dispatch = runCatching {
+                Activity::class.java.getDeclaredMethod("dispatchRequestPermissionsResult", Int::class.javaPrimitiveType, Intent::class.java)
+                    .apply { isAccessible = true }
+            }.getOrNull()
+            if (dispatch != null) dispatch.invoke(activity, code, data) else activity.onRequestPermissionsResult(code, names, codes)
         }
         val byGroup = toAsk.groupBy { groupOf(it)!! }.entries.toList()
         if (byGroup.isEmpty()) {

@@ -79,8 +79,8 @@ Not yet:
 
 - Taps and semantics were on this list. They now come from the engine's accessibility tree (see
   below).
-- **Images and arbitrary paths.** They are left out of the pixels and marked `drawn: false` in
-  `inspect`.
+- **Images.** They are left out of the pixels and marked `drawn: false` in `inspect`. Paths,
+  strokes, gradients and clips are painted (see the samples, below).
 
 ## The score
 
@@ -168,21 +168,39 @@ nothing registered). Laying them out found a host bug: the headless host's first
 infinite height, and a `GeometryReader` keeping an aspect ratio laid out at NaN. All 10 states now
 render on Linux. What they show the engine does not do yet:
 
-- **Paths and gradients are not painted.** The grid of the board, the curve and its area, and the
-  tiles' gradients: the snapshot has them, `MotuRaster` leaves them out (`drawn: false`).
+- **Paths and gradients were not painted.** These are the board's grid, the curve and its area,
+  and the tiles' gradients. Now they are painted, in two parts:
+  - **The fork (`102c7e1b`).** Reading a stroke's outline on Linux crashed. OpenRenderBox records a
+    stroke and needs CoreGraphics to turn it into an outline, so the fork computes the outline in
+    Swift instead (`PathStroker`): segments, joins, caps and dashes become polygons, all wound the
+    same way. The snapshot now carries:
+    - a path fill's geometry, as SVG path data;
+    - its even-odd rule;
+    - a gradient's kind, stops and geometry;
+    - the clips around an item.
+
+    All of these are in root coordinates. A clip around a single fill needs nothing extra: the
+    display list already folds it into the fill's shape, so a tile is a rounded rect filled with
+    its gradient.
+  - **`MotuRaster`.** It now fills any path with anti-aliasing: the exact coverage across a row,
+    16 sub-rows down it, nonzero or even-odd. It shades with linear, radial and angular gradients,
+    and draws through clip masks.
 - **The board's tiles did not appear.** They are inserted with a transition and an animation,
   and the headless renderer had no clock: a frame was taken at the animation's start, where the
   oracle waits for its end. Fixed in the fork (`5b52348a`): a render runs what it set in motion
   to its end. While the graph asks for another frame, the host's clock moves on and the view
   renders again, as a display link would, without waiting. `repeatForever` stops at 10 s.
 - **SF Symbols.** `Image(systemName: "globe")` draws nothing on Linux.
+- **A tile has no size of its own.** `TileView` is a gradient with an overlay, and a native
+  island's scenario cannot give a frame. So at the lagoon's width and fitting height it is 10 pt
+  tall, the gradient's default ideal height; the app's preview frames it at 76 × 76. The oracle
+  should show the same strip. Until the samples' oracle has recorded, that is unverified.
 - **`accessibilityElement(children: .ignore)`.** A tile reads as two nodes, its label and its
   text, where iOS reads one.
 
 ## Next, in order
 
-1. **What the samples show**, scored against their oracle: paint paths and gradients,
-   `children: .ignore`, then SF Symbols.
+1. **What the samples show**, scored against their oracle: `children: .ignore`, then SF Symbols.
 2. **Edge-tolerant pixels.** Count a pixel as differing only when its neighbourhood differs too, so
    anti-aliasing stops reading as a gap.
 3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API

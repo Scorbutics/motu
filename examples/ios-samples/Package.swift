@@ -1,4 +1,4 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.0
 // The test apps for the iOS engine: OpenSwiftUI-Samples' three samples (./upstream, fetched at a pin by
 // upstream.sh), each sample's Sources/ a module, as its own Tuist project builds them. Here with Apple's
 // SwiftUI (no `OpenSwiftUI` define), for the iOS Simulator oracle; motu/linux builds the same sources

@@ -69,4 +69,69 @@ final class RasterTests: XCTestCase {
         XCTAssertEqual(FontSource.cssWeight(0.3), 600)
         XCTAssertEqual(FontSource.cssWeight(-1), 100)
     }
+
+    func testPathDataIsReadIntoPolygons() {
+        let path = VectorPath(svg: "M0 0 L10 0 L10 -5.5 Z M1 1 L2 1 L2 2 Z")
+        XCTAssertEqual(path.polygons.count, 2)
+        XCTAssertEqual(path.polygons[0][2], VectorPath.Point(x: 10, y: -5.5))
+        let curve = VectorPath(svg: "M0 0 Q10 20 20 0 Z")
+        XCTAssertGreaterThan(curve.polygons[0].count, 4)
+    }
+
+    func testAPathCoversWhatItEncloses() {
+        let canvas = Canvas(width: 20, height: 20, scale: 1)
+        // A triangle: its right-angle corner filled, the far corner untouched, the hypotenuse half.
+        canvas.fill(VectorPath(svg: "M0 0 L20 0 L0 20 Z"), shading: .solid(.black))
+        XCTAssertTrue(canvas.pixel(1, 1) == (0, 0, 0))
+        XCTAssertTrue(canvas.pixel(18, 18) == (255, 255, 255))
+        let edge = canvas.pixel(10, 9).0
+        XCTAssertTrue(edge > 100 && edge < 160, "\(edge)")
+    }
+
+    func testWindingDecidesTheHole() {
+        let ring = "M0 0 L20 0 L20 20 L0 20 Z M5 5 L15 5 L15 15 L5 15 Z"
+        let nonzero = Canvas(width: 20, height: 20, scale: 1)
+        nonzero.fill(VectorPath(svg: ring), shading: .solid(.black))
+        XCTAssertTrue(nonzero.pixel(10, 10) == (0, 0, 0))
+        let evenOdd = Canvas(width: 20, height: 20, scale: 1)
+        evenOdd.fill(VectorPath(svg: ring), evenOdd: true, shading: .solid(.black))
+        XCTAssertTrue(evenOdd.pixel(10, 10) == (255, 255, 255))
+        XCTAssertTrue(evenOdd.pixel(2, 2) == (0, 0, 0))
+    }
+
+    func testOverlappingPiecesOfAStrokeDoNotDarkenTwice() {
+        let canvas = Canvas(width: 20, height: 20, scale: 1)
+        // Two overlapping squares wound the same way, at half opacity: one coat.
+        canvas.fill(VectorPath(svg: "M0 0 L12 0 L12 12 L0 12 Z M6 6 L18 6 L18 18 L6 18 Z"), shading: .solid(.black), opacity: 0.5)
+        XCTAssertTrue(canvas.pixel(8, 8) == canvas.pixel(2, 2))
+    }
+
+    func testAClipKeepsADrawingInside() {
+        let canvas = Canvas(width: 20, height: 20, scale: 1)
+        canvas.clipped(to: [(VectorPath(svg: "M0 0 L10 0 L10 20 L0 20 Z"), false)]) {
+            canvas.fill(.rect, x: 0, y: 0, width: 20, height: 20, color: .black)
+        }
+        XCTAssertTrue(canvas.pixel(5, 5) == (0, 0, 0))
+        XCTAssertTrue(canvas.pixel(15, 5) == (255, 255, 255))
+        // Drawing after the clip is not clipped.
+        canvas.fill(.rect, x: 15, y: 0, width: 5, height: 5, color: .black)
+        XCTAssertTrue(canvas.pixel(17, 2) == (0, 0, 0))
+    }
+
+    func testGradientsRunAlongTheirGeometry() {
+        let stops = [Shading.Stop(location: 0, color: .black), Shading.Stop(location: 1, color: .white)]
+        let linear = Shading.linear(start: .init(x: 0, y: 0), end: .init(x: 0, y: 10), stops: stops)
+        XCTAssertEqual(linear.color(x: 3, y: 5).red, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(linear.color(x: 3, y: -4).red, 0)
+        XCTAssertEqual(linear.color(x: 3, y: 40).red, 1)
+        let radial = Shading.radial(center: .init(x: 0, y: 0), startRadius: 0, endRadius: 10, aspect: 2, stops: stops)
+        XCTAssertEqual(radial.color(x: 5, y: 0).red, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(radial.color(x: 0, y: 10).red, 0.5, accuracy: 1e-9)
+        let angular = Shading.angular(center: .init(x: 0, y: 0), startAngle: 0, endAngle: 2 * .pi, stops: stops)
+        // A quarter turn clockwise on screen is straight down.
+        XCTAssertEqual(angular.color(x: 0, y: 1).red, 0.25, accuracy: 1e-9)
+        let canvas = Canvas(width: 10, height: 10, scale: 1)
+        canvas.fill(.rect, x: 0, y: 0, width: 10, height: 10, shading: linear)
+        XCTAssertLessThan(canvas.pixel(5, 0).0, canvas.pixel(5, 9).0)
+    }
 }

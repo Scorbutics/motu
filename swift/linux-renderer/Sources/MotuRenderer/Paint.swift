@@ -3,39 +3,50 @@ import MotuRaster
 @_spi(Headless) import OpenSwiftUI
 
 /// A drawing's items on a canvas, in the order they were drawn. What the engine drew but the canvas
-/// cannot yet (images, arbitrary paths) is left out of the pixels and listed in `inspect`.
+/// cannot yet (images) is left out of the pixels and listed in `inspect`.
 enum Paint {
     static func draw(_ items: [_HeadlessSnapshot.Item], on canvas: MotuRaster.Canvas, fonts: FontSource) {
         for item in items {
-            let r = item.rect
-            switch item.kind {
-            case .fill:
-                guard let c = item.color else { continue }
-                let shape: FillShape? = switch item.outline {
-                case nil, .rect?: .rect
-                case .roundedRect?: .roundedRect(radius: Double(item.cornerRadius ?? 0))
-                case .ellipse?: .ellipse
-                case .path?: nil
-                }
-                guard let shape else { continue }
+            let clips = (item.clips ?? []).map { (path: VectorPath(svg: $0.path, scale: canvas.scale), evenOdd: $0.evenOdd ?? false) }
+            canvas.clipped(to: clips) { draw(item, on: canvas, fonts: fonts) }
+        }
+    }
+
+    private static func draw(_ item: _HeadlessSnapshot.Item, on canvas: MotuRaster.Canvas, fonts: FontSource) {
+        let r = item.rect
+        switch item.kind {
+        case .fill:
+            guard let shading = shading(item) else { return }
+            let shape: FillShape? = switch item.outline {
+            case nil, .rect?: .rect
+            case .roundedRect?: .roundedRect(radius: Double(item.cornerRadius ?? 0))
+            case .ellipse?: .ellipse
+            case .path?: nil
+            }
+            if let shape {
                 canvas.fill(
                     shape, x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
-                    color: rgba(c), opacity: Double(item.opacity)
+                    shading: shading, opacity: Double(item.opacity)
                 )
-            case .text:
-                for g in item.glyphs ?? [] {
-                    canvas.text(
-                        TextRun(
-                            x: Double(r.minX + g.x), baseline: Double(r.minY + g.baseline), text: g.text,
-                            pointSize: Double(g.pointSize), weight: Double(g.weight), italic: g.italic,
-                            color: g.color.map(rgba) ?? .black
-                        ),
-                        font: fonts, opacity: Double(item.opacity)
-                    )
-                }
-            case .image, .other:
-                continue
+            } else if let data = item.path {
+                canvas.fill(
+                    VectorPath(svg: data, scale: canvas.scale), evenOdd: item.evenOdd ?? false,
+                    shading: shading, opacity: Double(item.opacity)
+                )
             }
+        case .text:
+            for g in item.glyphs ?? [] {
+                canvas.text(
+                    TextRun(
+                        x: Double(r.minX + g.x), baseline: Double(r.minY + g.baseline), text: g.text,
+                        pointSize: Double(g.pointSize), weight: Double(g.weight), italic: g.italic,
+                        color: g.color.map(rgba) ?? .black
+                    ),
+                    font: fonts, opacity: Double(item.opacity)
+                )
+            }
+        case .image, .other:
+            return
         }
     }
 
@@ -46,10 +57,11 @@ enum Paint {
             var j: [String: Any] = ["class": item.kind.rawValue, "frame": item.frame.map { Double($0) }]
             if item.opacity != 1 { j["opacity"] = Double(item.opacity) }
             if let c = item.color { j["background"] = hex(c) }
+            if let g = item.gradient { j["gradient"] = g.kind.rawValue }
             if let o = item.outline { j["outline"] = o.rawValue }
             if let r = item.cornerRadius, r != 0 { j["cornerRadius"] = Double(r) }
             if let t = item.text { j["text"] = t }
-            if item.kind == .image || item.outline == .path { j["drawn"] = false }
+            if item.kind == .image || (item.outline == .path && item.path == nil) { j["drawn"] = false }
             return j
         }
         return [
@@ -57,6 +69,31 @@ enum Paint {
             "frame": [0, 0, Double(frame.size.width), Double(frame.size.height)],
             "children": children,
         ]
+    }
+
+    /// What colours a fill: its gradient, else its colour.
+    private static func shading(_ item: _HeadlessSnapshot.Item) -> Shading? {
+        if let g = item.gradient {
+            let stops = g.stops.map { Shading.Stop(location: Double($0.location), color: rgba($0.color)) }
+            func point(_ p: [CGFloat]?) -> VectorPath.Point {
+                VectorPath.Point(x: Double(p?.first ?? 0), y: Double(p?.dropFirst().first ?? 0))
+            }
+            switch g.kind {
+            case .linear:
+                return .linear(start: point(g.start), end: point(g.end), stops: stops)
+            case .radial:
+                return .radial(
+                    center: point(g.center), startRadius: Double(g.startRadius ?? 0), endRadius: Double(g.endRadius ?? 0),
+                    aspect: Double(g.aspect ?? 1), stops: stops
+                )
+            case .angular:
+                return .angular(
+                    center: point(g.center), startAngle: Double(g.startAngle ?? 0), endAngle: Double(g.endAngle ?? 0),
+                    stops: stops
+                )
+            }
+        }
+        return item.color.map { .solid(rgba($0)) }
     }
 
     private static func rgba(_ c: _HeadlessSnapshot.RGBA) -> RGBA {

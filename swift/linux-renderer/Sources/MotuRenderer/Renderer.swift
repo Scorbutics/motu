@@ -1,0 +1,327 @@
+import Foundation
+import MotuProtocol
+import MotuRaster
+@_spi(Headless) import OpenSwiftUI
+
+/// The device the Linux frames are drawn for: the iOS oracle's (an iPhone 16 Pro in the Simulator, as
+/// its `display` answer records), so a frame from either can be laid over the other.
+enum Device {
+    static let width: CGFloat = 402
+    static let height: CGFloat = 874
+    static let scale: CGFloat = 3
+    /// What the status bar and the home indicator keep clear on that phone.
+    static let safeArea = EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)
+}
+
+/// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
+/// same answers as the iOS renderer (../../Sources/MotuRenderer/Renderer.swift), drawn differently:
+/// each arrangement is an OpenSwiftUI view graph with no window (`_HeadlessRenderer`); what it draws
+/// comes back as data, which MotuRaster turns into the frame's pixels and which gives the text of its
+/// semantics.
+///
+/// A slot is one island, the app's own view built from its seed, in its own frame (the device's
+/// width, its own height) or in a PLACE of a region's root (`mount {screen: {root, param}}`): the
+/// app's arrangement at the device's size, safe areas included. What the Linux engine does not do
+/// yet is answered as contradicted (error 1) and says so: taps (no accessibility actions yet), so a
+/// flow's click is the oracle's to answer.
+final class Renderer {
+    private let registry: [String: MotuIsland]
+    private let roots: [String: MotuRoot]
+    private let recorder: Recorder
+    private let fonts = FontSource()
+    private var slots: [String: Slot] = [:]
+    private var screens: [String: Screen] = [:]
+    /// The request being answered: an island's closure called now reports against it.
+    private var current: (seq: Int, send: (Nrp.Message) -> Void)?
+
+    init(registry: [String: MotuIsland], roots: [String: MotuRoot], recorder: Recorder) {
+        self.registry = registry
+        self.roots = roots
+        self.recorder = recorder
+    }
+
+    func answer(conn: Int, _ msg: Nrp.Message, send: @escaping (Nrp.Message) -> Void) {
+        var replies: [Nrp.Message] = []
+        let reply: (Nrp.Message) -> Void = { m in
+            replies.append(m)
+            send(m)
+        }
+        let seq = msg["seq"] as? Int ?? -1
+        current = (seq, reply)
+        do {
+            reply(try answer(conn: conn, msg, seq: seq))
+        } catch {
+            reply(Nrp.errorFor(seq: seq, error))
+        }
+        current = nil
+        recorder.record(conn: conn, request: msg, replies: replies)
+    }
+
+    // ------------------------------------------------------------------------------- requests
+
+    private func answer(conn: Int, _ msg: Nrp.Message, seq: Int) throws -> Nrp.Message {
+        let type = msg["type"] as? String ?? ""
+        let name = msg["slot"] as? String ?? ""
+        let key = "\(conn)/\(name)"
+        switch type {
+        case "display":
+            // The device is the oracle's: a page asking for another size is told the one it has.
+            return ["type": "settled", "seq": seq, "slot": "", "display": Self.display, "environment": environment()]
+        case "mount":
+            guard let target = msg["target"] as? String else { throw Contradicted("mount without a target") }
+            guard let island = registry[target] else {
+                throw Contradicted("no island '\(target)' in the lagoon host's registry: the target is misspelt, or the registry is stale (run-renderer.sh generates it from the islands' targets)")
+            }
+            if let old = slots.removeValue(forKey: key) { remove(old) }
+            let seed = msg["seed"] as? [String: Any] ?? [:]
+            let slot = Slot(name: name, target: target, island: island, seed: seed)
+            slot.view = try island.make(Seed(seed), emitter(for: name))
+            if let spec = msg["screen"] as? [String: Any] {
+                let screen = try screenFor(spec, conn: conn, placing: key)
+                slot.screen = screen
+                slot.place = spec["param"] as? String
+                screen.views[slot.place!] = slot.view
+            }
+            slots[key] = slot
+            return settled(slot, seq: seq)
+        case "keys":
+            guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
+            for (k, v) in msg["values"] as? [String: Any] ?? [:] { slot.seed[k] = v }
+            slot.view = try slot.island.make(Seed(slot.seed), emitter(for: name))
+            if let screen = slot.screen, let place = slot.place { screen.views[place] = slot.view }
+            return settled(slot, seq: seq)
+        case "input":
+            guard slots[key] != nil else { throw Contradicted("input for '\(name)', which is not mounted") }
+            throw Contradicted("the Linux engine does not act on input yet (no accessibility actions): a flow's '\(msg["action"] as? String ?? "")' is answered by the iOS oracle")
+        case "unmount":
+            if let slot = slots.removeValue(forKey: key) { remove(slot) }
+            return ["type": "settled", "seq": seq, "slot": name, "unmounted": true]
+        case "shutdown":
+            exit(0)
+        default:
+            throw Contradicted("the Linux renderer does not answer '\(type)': it renders settled frames of islands and screens (display, mount, keys, unmount)")
+        }
+    }
+
+    /// The page's screen for `spec.root`, composed on first use; `spec.param` must be one of its places,
+    /// and not one another slot already fills.
+    private func screenFor(_ spec: [String: Any], conn: Int, placing key: String) throws -> Screen {
+        guard let root = spec["root"] as? String, let param = spec["param"] as? String else {
+            throw Contradicted("a screen names its root and the place (param) this island fills")
+        }
+        guard let made = roots[root] else {
+            throw Contradicted("no root '\(root)' in the lagoon host's registry: the target is misspelt, or the registry is stale (run-renderer.sh generates it from the archipelagos' nativeRoot)")
+        }
+        guard made.places.contains(param) else {
+            throw Contradicted("\(root) has no place '\(param)' (its places: \(made.places.joined(separator: ", ")))")
+        }
+        let id = "\(root)@\(conn)"
+        if let taken = slots.first(where: { $0.key != key && $0.value.screen?.id == id && $0.value.place == param })?.value {
+            throw Contradicted("the place '\(param)' of \(root) is already filled by \(taken.target)")
+        }
+        if let screen = screens[id] { return screen }
+        let screen = Screen(id: id, root: root, make: made)
+        screens[id] = screen
+        return screen
+    }
+
+    private func remove(_ slot: Slot) {
+        guard let screen = slot.screen, let place = slot.place else { return }
+        screen.views[place] = nil
+        if !slots.values.contains(where: { $0.screen === screen }) { screens[screen.id] = nil }
+    }
+
+    private func emitter(for slot: String) -> MotuEmit {
+        { [weak self] name, args in
+            guard let self, let current = self.current else { return } // called outside a request: nobody to tell
+            current.send(Nrp.event(seq: current.seq, slot: slot, name: name, detail: args))
+        }
+    }
+
+    // ------------------------------------------------------------------------------- settling
+
+    /// The slot's arrangement once still, drawn: its frame, its text and what lies under them.
+    private func settled(_ slot: Slot, seq: Int) -> Nrp.Message {
+        let started = Date()
+        let frame: Frame
+        var at: CGRect?
+        var places: [String: CGRect] = [:]
+        if let screen = slot.screen {
+            frame = screen.render()
+            for (key, other) in slots where other.screen === screen {
+                places[String(key.split(separator: "/", maxSplits: 1).last ?? "")] = frame.places[other.place ?? ""] ?? .zero
+            }
+            at = frame.places[slot.place ?? ""] ?? .zero
+        } else {
+            frame = slot.render()
+        }
+        let canvas = MotuRaster.Canvas(
+            width: px(frame.size.width), height: px(frame.size.height), scale: Double(Device.scale)
+        )
+        Paint.draw(frame.items, on: canvas, fonts: fonts)
+        let png = canvas.png()
+        let tree = Semantics.read(frame.items, in: at ?? CGRect(origin: .zero, size: frame.size))
+        var out: Nrp.Message = [
+            "type": "settled", "seq": seq, "slot": slot.name,
+            "png": png.base64EncodedString(),
+            "pngSha256": Hash.hex(Hash.sha256([UInt8](png))),
+            "width": canvas.width, "height": canvas.height, "density": Double(Device.scale),
+            "semantics": ["text": tree.text, "size": tree.size, "nodes": tree.nodes],
+            "ms": Int(Date().timeIntervalSince(started) * 1000),
+            "inspect": ["v": 1, "views": Paint.inspect(frame)],
+        ]
+        if let screen = slot.screen, let at {
+            out["screen"] = screen.root
+            out["at"] = rect(at)
+            out["places"] = places.mapValues(rect)
+        }
+        return out
+    }
+
+    private func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
+
+    private func rect(_ r: CGRect) -> [Int] { [px(r.minX), px(r.minY), px(r.width), px(r.height)] }
+
+    static let display: [String: Any] = [
+        "width": Double(Device.width), "height": Double(Device.height), "orientation": "portrait",
+        "density": Double(Device.scale),
+    ]
+
+    /// What produced the frames, recorded with every answer.
+    private func environment() -> [String: Any] {
+        var uts = utsname()
+        uname(&uts)
+        let machine = withUnsafeBytes(of: &uts.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        return [
+            "platform": "ios",
+            "engine": "openswiftui",
+            "system": "OpenSwiftUI on Linux (\(machine))",
+            "device": "iPhone 16 Pro (headless)",
+            "font": fonts.path(italic: false).map { ($0 as NSString).lastPathComponent } ?? "none",
+            "contentSize": "UICTContentSizeCategoryL",
+            "style": "light",
+            "locale": Locale.current.identifier,
+            "sizeClass": ["compact", "regular"],
+            "simulator": false,
+        ]
+    }
+}
+
+/// An arrangement once drawn: its size (points), what it drew, and where its places landed.
+struct Frame {
+    var size: CGSize
+    var items: [_HeadlessSnapshot.Item]
+    var places: [String: CGRect] = [:]
+}
+
+/// Renders until two passes draw the same thing (a state set while drawing, as a navigation title,
+/// takes a pass to show): five at most.
+private func settle(_ renderer: _HeadlessRenderer) -> _HeadlessSnapshot {
+    let encoder = JSONEncoder()
+    var last = renderer.render()
+    var lastData = try? encoder.encode(last)
+    for _ in 0..<4 {
+        let next = renderer.render()
+        let data = try? encoder.encode(next)
+        if data == lastData { return next }
+        (last, lastData) = (next, data)
+    }
+    return last
+}
+
+/// A region's root, composed for one page: the app's arrangement at the device's size, every placed
+/// island in its place.
+final class Screen {
+    let id: String
+    let root: String
+    let make: MotuRoot
+    var views: [String: AnyView] = [:]
+    private var renderer: _HeadlessRenderer?
+
+    init(id: String, root: String, make: MotuRoot) {
+        self.id = id
+        self.root = root
+        self.make = make
+    }
+
+    /// Each place carries a marker under it, a fill nobody can see whose alpha names the place: it is
+    /// where the place landed in the drawing, and is taken out before the frame is painted.
+    func render() -> Frame {
+        let views = self.views
+        let places = make.places
+        let view = make.make { name in
+            let index = places.firstIndex(of: name) ?? 0
+            return AnyView((views[name] ?? AnyView(EmptyView())).background(Marker.color(index)))
+        }
+        if let renderer {
+            renderer.update(rootView: view)
+        } else {
+            renderer = _HeadlessRenderer(
+                rootView: view, width: Device.width, height: Device.height, scale: Device.scale, safeArea: Device.safeArea
+            )
+        }
+        let snapshot = settle(renderer!)
+        var frame = Frame(size: CGSize(width: snapshot.width, height: snapshot.height), items: [])
+        for item in snapshot.items {
+            if let index = Marker.index(item) {
+                if index < places.count { frame.places[places[index]] = item.rect }
+            } else {
+                frame.items.append(item)
+            }
+        }
+        return frame
+    }
+}
+
+enum Marker {
+    static func color(_ index: Int) -> Color {
+        Color(.sRGB, red: 0, green: 0, blue: 0, opacity: Double(index + 1) / 1024)
+    }
+
+    static func index(_ item: _HeadlessSnapshot.Item) -> Int? {
+        guard item.kind == .fill, let c = item.color, c.red == 0, c.green == 0, c.blue == 0, c.alpha < 0.02 else { return nil }
+        return Int((Double(c.alpha) * 1024).rounded()) - 1
+    }
+}
+
+/// One mounted island.
+final class Slot {
+    let name: String
+    let target: String
+    let island: MotuIsland
+    var seed: [String: Any]
+    var view = AnyView(EmptyView())
+    var screen: Screen?
+    var place: String?
+    private var renderer: _HeadlessRenderer?
+
+    init(name: String, target: String, island: MotuIsland, seed: [String: Any]) {
+        self.name = name
+        self.target = target
+        self.island = island
+        self.seed = seed
+    }
+
+    /// In its own frame: the device's width and the height the view asks for, rounded up to a whole
+    /// point (as the iOS host sizes its hosting view), the view centred in it. No safe area around it.
+    func render() -> Frame {
+        if let renderer {
+            renderer.update(rootView: view)
+        } else {
+            renderer = _HeadlessRenderer(rootView: view, width: Device.width, scale: Device.scale)
+        }
+        let snapshot = settle(renderer!)
+        let height = max(1, min(ceil(snapshot.height - 0.001), 20_000))
+        let dy = (height - snapshot.height) / 2
+        let items = snapshot.items.map { item in
+            var item = item
+            item.frame[1] += dy
+            return item
+        }
+        return Frame(size: CGSize(width: Device.width, height: height), items: items)
+    }
+}
+
+extension _HeadlessSnapshot.Item {
+    var rect: CGRect { CGRect(x: frame[0], y: frame[1], width: frame[2], height: frame[3]) }
+}

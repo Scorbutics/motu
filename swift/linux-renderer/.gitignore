@@ -1,0 +1,3 @@
+.build/
+# Resolved against whichever engine checkout built it (MOTU_OPENSWIFTUI): not shared.
+Package.resolved

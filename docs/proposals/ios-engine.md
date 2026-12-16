@@ -43,22 +43,56 @@ The structure is the same and so are the layout rules (padding, divider, stackin
 - **Font.** Inter is 2 to 7% wider than SF Pro on these strings. The plan's answer is the lab build:
   the oracle renders with the same open font, so widths become comparable.
 
+## The motu host on Linux
+
+The islands now render in the lagoon on Linux, from the app's own sources, with no Simulator.
+
+- **In the fork** (`Docs/LinuxHeadless.md`): `_HeadlessRenderer`, a view graph with no window at a
+  width, scale and safe area, which returns its display list as data (`_HeadlessSnapshot`: fills
+  and their outlines, text runs where the layout set them, opacity, in root coordinates). Also the
+  views the screen needed, in their iPhone look at rest: `ScrollView`, `NavigationStack` with
+  `navigationTitle` (large title), `sheet` and `presentationDetents` (not presented: unchanged),
+  `ShareLink`, and the default, borderless and bordered button styles.
+- **In motu, `swift/linux-renderer`**: the lagoon host API of `swift/` (`MotuIsland`, `MotuRoot`,
+  `MotuLagoon(...).run()`), a module named `SwiftUI` that re-exports OpenSwiftUI, NRP v0 on a POSIX
+  WebSocket (origins checked as the Android renderer checks them), and MotuRaster: the snapshot
+  painted (HarfBuzz and FreeType with the font the engine measured with, PNG through zlib).
+- **The host, `examples/ios-hello/motu/linux`**: the same generated registry as `motu/ios`, and the
+  app's `SettleKit` linked, not copied. `ios/run-renderer.sh` hands over to it on any machine that is
+  not a Mac (or with `MOTU_IOS_ENGINE=openswiftui`).
+
+Recorded lagoon: https://motu.bulgarelli.dev/Scorbutics/motu/latest/ios-hello-linux. All 17 states
+replay, next to the oracle's at `…/latest/ios-hello`.
+
+Where the screen's places land, against the oracle (device pixels, @3x):
+
+| Place | Oracle y, height | Linux y, height |
+| --- | --- | --- |
+| picker | 457, 229 | 457, 231 |
+| balances | 734, 536 | 736, 540 |
+| plan | 1318, 266 (empty) | 1324, 676 (sample) |
+
+The large title's baseline sits 0.06 pt from the oracle's. Each island is 0.7 to 1.3 pt taller,
+because Inter's line height is not SF Pro's, and that adds up down the screen.
+
+Not yet:
+
+- **Taps.** `input` gets error 1. The fork has no accessibility actions, so a flow's click stays
+  the oracle's to answer. The `ios-hello` flows drive by keys, so all of them replay.
+- **Semantics.** Nodes are the text runs. A button is its label's text, with no role and not
+  clickable. The oracle reads an accessibility tree.
+- **Images and arbitrary paths.** They are left out of the pixels and marked `drawn: false` in
+  `inspect`.
+
 ## Next, in order
 
-1. **Gaps the islands hit.** `ScrollView` is not available on Linux (`YouPicker`).
-   `BorderedButtonStyle` has no body (`SettlePlan`: the graph stops). The root screen uses
-   `NavigationStack`, `navigationTitle`, `sheet`, `presentationDetents` and `ShareLink`, none of
-   which exist yet.
-2. **A motu host in the fork.** A headless host like `StdoutRendererHost`, at the device's size and
-   scale, that returns the display list as data (items, frames, text, colours) for one mounted view.
-   motu's Linux renderer speaks NRP with it, using the registry generator step 1 already has: the
-   app's sources compile against a module named `SwiftUI` that re-exports OpenSwiftUI.
-3. **The lab build on the oracle.** Inter for the system font in the Simulator too, so the two sides
-   compare like with like.
-4. **Structure.** The accessibility tree, which the oracle already records, from the fork's
-   accessibility nodes.
-5. **Pixels.** A Skia (or FreeType and a rasterizer) renderer for the display list.
-6. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
+1. **The lab build on the oracle.** Inter for the system font in the Simulator too, so the two sides
+   compare like with like, pixel for pixel.
+2. **A Linux job in CI.** Build `motu/linux` and record its lagoon beside the oracle's. Diff the two
+   recordings (places, node bounds, pixels): that diff is step 3's score.
+3. **Structure and taps.** The accessibility tree and its actions from the fork's accessibility
+   nodes. Then semantics match the oracle's, and flows can click.
+4. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
    (`Subgraph.treeRoot()` is a stub): the plan's "complete OpenAttributeGraph" item.
 
 Test apps beyond `ios-hello`: [OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples).

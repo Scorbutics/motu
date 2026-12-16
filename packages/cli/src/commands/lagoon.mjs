@@ -194,7 +194,8 @@ export async function lagoonPublishCommand(argv) {
   const { entry, target } = resolved;
   // Same override as `serve`, and it has to be BOTH: publishing under one slug while the dev server
   // registers itself under another is a live member the gallery can never match to a published one.
-  const slug = paths.publishAs?.slug ?? resolved.slug;
+  // --slug: the same lagoon under another name (the iOS example's Linux engine beside its oracle).
+  const slug = (typeof argv.slug === 'string' && argv.slug) || (paths.publishAs?.slug ?? resolved.slug);
   // The derived title says WHAT was built ('Motu Lagoon'); in a composed view listing several repos'
   // switcher entries it says nothing, so a project can name its own.
   //

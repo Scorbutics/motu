@@ -1,0 +1,151 @@
+import Foundation
+
+/// A colour, components 0…1, not premultiplied.
+public struct RGBA: Equatable, Sendable {
+    public var red: Double
+    public var green: Double
+    public var blue: Double
+    public var alpha: Double
+
+    public init(red: Double, green: Double, blue: Double, alpha: Double = 1) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+        self.alpha = alpha
+    }
+
+    public static let white = RGBA(red: 1, green: 1, blue: 1)
+    public static let black = RGBA(red: 0, green: 0, blue: 0)
+}
+
+/// What a fill covers.
+public enum FillShape: Equatable, Sendable {
+    case rect
+    case roundedRect(radius: Double)
+    case ellipse
+}
+
+/// A run of text where the engine set it: its origin is the left end of its baseline, in points.
+public struct TextRun: Sendable {
+    public var x: Double
+    public var baseline: Double
+    public var text: String
+    public var pointSize: Double
+    /// A `Font.Weight` value (0 regular, 0.3 semibold, 0.4 bold…), as the engine resolved it.
+    public var weight: Double
+    public var italic: Bool
+    public var color: RGBA
+
+    public init(x: Double, baseline: Double, text: String, pointSize: Double, weight: Double, italic: Bool, color: RGBA) {
+        self.x = x
+        self.baseline = baseline
+        self.text = text
+        self.pointSize = pointSize
+        self.weight = weight
+        self.italic = italic
+        self.color = color
+    }
+}
+
+/// An opaque RGB picture of a frame, drawn in points at a display scale. Shapes are antialiased by
+/// their coverage of each pixel; text by FreeType.
+public final class Canvas {
+    public let width: Int
+    public let height: Int
+    public let scale: Double
+    /// RGB, row after row.
+    public private(set) var pixels: [UInt8]
+
+    public init(width: Int, height: Int, scale: Double, background: RGBA = .white) {
+        self.width = max(1, width)
+        self.height = max(1, height)
+        self.scale = scale
+        let r = Self.byte(background.red), g = Self.byte(background.green), b = Self.byte(background.blue)
+        pixels = [UInt8](repeating: 0, count: self.width * self.height * 3)
+        for i in stride(from: 0, to: pixels.count, by: 3) {
+            pixels[i] = r
+            pixels[i + 1] = g
+            pixels[i + 2] = b
+        }
+    }
+
+    /// The pixel at (x, y), as RGB.
+    public func pixel(_ x: Int, _ y: Int) -> (UInt8, UInt8, UInt8) {
+        let i = (y * width + x) * 3
+        return (pixels[i], pixels[i + 1], pixels[i + 2])
+    }
+
+    /// Fills `shape` in the rect (points) with `color`, `opacity` applied on top of its alpha.
+    public func fill(_ shape: FillShape, x: Double, y: Double, width w: Double, height h: Double, color: RGBA, opacity: Double = 1) {
+        let alpha = color.alpha * opacity
+        guard alpha > 0, w > 0, h > 0 else { return }
+        let x0 = x * scale, y0 = y * scale, x1 = (x + w) * scale, y1 = (y + h) * scale
+        let px0 = max(0, Int(floor(x0))), py0 = max(0, Int(floor(y0)))
+        let px1 = min(width, Int(ceil(x1))), py1 = min(height, Int(ceil(y1)))
+        guard px0 < px1, py0 < py1 else { return }
+        switch shape {
+        case .rect, .roundedRect(radius: 0):
+            for py in py0..<py1 {
+                let cy = overlap(Double(py), y0, y1)
+                for px in px0..<px1 {
+                    blend(px, py, color, alpha * cy * overlap(Double(px), x0, x1))
+                }
+            }
+        case let .roundedRect(radius):
+            let r = min(radius * scale, (x1 - x0) / 2, (y1 - y0) / 2)
+            let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, bx = (x1 - x0) / 2, by = (y1 - y0) / 2
+            for py in py0..<py1 {
+                for px in px0..<px1 {
+                    // Signed distance from the pixel's centre to the rounded rect's edge.
+                    let qx = abs(Double(px) + 0.5 - cx) - bx + r
+                    let qy = abs(Double(py) + 0.5 - cy) - by + r
+                    let outside = (max(qx, 0) * max(qx, 0) + max(qy, 0) * max(qy, 0)).squareRoot()
+                    let d = outside + min(max(qx, qy), 0) - r
+                    blend(px, py, color, alpha * clamp(0.5 - d))
+                }
+            }
+        case .ellipse:
+            let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2
+            for py in py0..<py1 {
+                for px in px0..<px1 {
+                    let nx = (Double(px) + 0.5 - cx) / rx, ny = (Double(py) + 0.5 - cy) / ry
+                    let d = ((nx * nx + ny * ny).squareRoot() - 1) * min(rx, ry)
+                    blend(px, py, color, alpha * clamp(0.5 - d))
+                }
+            }
+        }
+    }
+
+    /// Draws a run of text (points), shaped and rasterized from `font`.
+    public func text(_ run: TextRun, font: FontSource, opacity: Double = 1) {
+        let alpha = run.color.alpha * opacity
+        guard alpha > 0, !run.text.isEmpty, let face = font.face(weight: run.weight, italic: run.italic) else { return }
+        face.draw(run.text, size: run.pointSize * scale, x: run.x * scale, baseline: run.baseline * scale) { px, py, coverage in
+            guard px >= 0, py >= 0, px < width, py < height else { return }
+            blend(px, py, run.color, alpha * coverage)
+        }
+    }
+
+    /// The picture as a PNG file.
+    public func png() -> Data {
+        PNG.encode(rgb: pixels, width: width, height: height)
+    }
+
+    private func blend(_ x: Int, _ y: Int, _ c: RGBA, _ a: Double) {
+        guard a > 0 else { return }
+        let a = min(1, a)
+        let i = (y * width + x) * 3
+        pixels[i] = Self.byte(Double(pixels[i]) / 255 * (1 - a) + c.red * a)
+        pixels[i + 1] = Self.byte(Double(pixels[i + 1]) / 255 * (1 - a) + c.green * a)
+        pixels[i + 2] = Self.byte(Double(pixels[i + 2]) / 255 * (1 - a) + c.blue * a)
+    }
+
+    /// How much of the pixel [p, p+1] lies in [a, b].
+    private func overlap(_ p: Double, _ a: Double, _ b: Double) -> Double {
+        max(0, min(p + 1, b) - max(p, a))
+    }
+
+    private func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
+
+    static func byte(_ v: Double) -> UInt8 { UInt8(max(0, min(255, (v * 255).rounded()))) }
+}

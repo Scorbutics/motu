@@ -1,0 +1,7 @@
+module CMotuText [system] {
+  header "shim.h"
+  link "harfbuzz"
+  link "freetype"
+  link "z"
+  export *
+}

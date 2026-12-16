@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Start the motu iOS renderer (NRP v0) in the iOS Simulator, on 127.0.0.1:${MOTU_RENDERER_PORT:-8787}.
-# macOS with Xcode only (CI: .github/workflows/ios-oracle.yml); XcodeGen on the PATH (brew install xcodegen).
+# macOS with Xcode (CI: .github/workflows/ios-oracle.yml); XcodeGen on the PATH (brew install xcodegen).
+# Elsewhere (or MOTU_IOS_ENGINE=openswiftui) it hands over to ../linux/run-renderer.sh: OpenSwiftUI on Linux.
 #
 #   MOTU_IOS_DEVICE   the Simulator to use, by name (default: the first available iPhone)
 #   MOTU_RECORD       a file every answer is appended to (JSON lines), for a static lagoon
@@ -11,6 +12,10 @@
 # accepts connections, and runs until the app exits ({"type":"shutdown"} or Ctrl-C).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
+# Not a Mac, or asked for: the same islands drawn by OpenSwiftUI on Linux (motu/linux).
+if [ "$(uname -s)" != Darwin ] || [ "${MOTU_IOS_ENGINE:-}" = openswiftui ]; then
+  exec "$here/../linux/run-renderer.sh"
+fi
 repo="$(cd "$here/../../../.." && pwd)"
 build="${MOTU_IOS_BUILD:-$here/build}"
 port="${MOTU_RENDERER_PORT:-8787}"

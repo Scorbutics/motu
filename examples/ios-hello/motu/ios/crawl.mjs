@@ -4,6 +4,8 @@
 //
 //   node crawl.mjs <lagoon.html>     the lagoon built WITHOUT a recording, so it asks the live renderer
 //
+// MOTU_RENDERER_URL=ws://127.0.0.1:<port> points the pages at a renderer on another port than 8787.
+//
 // Exits 1 when a state shows an error or never settles: what a person would see there is broken.
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -34,6 +36,7 @@ const browser = await chromium.launch();
 let failed = 0;
 for (const url of [...new Set(urls)]) {
   const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  if (process.env.MOTU_RENDERER_URL) await tab.addInitScript((u) => { window.__MOTU_NATIVE_SERVER__ = u; }, process.env.MOTU_RENDERER_URL);
   await tab.goto(`http://127.0.0.1:${port}${url}`);
   // Settled = every native island answered and none is pending, for a full second (a flow plays its steps).
   const verdict = await tab.waitForFunction(() => {

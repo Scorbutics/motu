@@ -3,3 +3,6 @@
 .build/
 .swiftpm/
 motu/ios/build/
+
+# Resolved against whichever engine checkout built them (MOTU_OPENSWIFTUI): not shared.
+motu/linux/Package.resolved

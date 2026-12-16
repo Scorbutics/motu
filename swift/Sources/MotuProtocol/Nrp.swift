@@ -71,6 +71,8 @@ public final class Recorder {
         let line = Nrp.text(["conn": conn, "request": request, "replies": replies]) + "\n"
         lock.lock()
         defer { lock.unlock() }
+        // At the end as it is NOW: the file may have been emptied since (a recorder restarted by hand).
+        handle.seekToEndOfFile()
         handle.write(Data(line.utf8))
     }
 }

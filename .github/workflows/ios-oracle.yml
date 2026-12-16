@@ -82,6 +82,11 @@ jobs:
           xcodebuild -project Settle.xcodeproj -scheme Settle -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/app-dd" -quiet build
 
+      # ios-samples' sources are fetched at their pin (upstream.sh): the checks read the views they name.
+      - name: The app's sources
+        working-directory: examples/${{ matrix.example }}
+        run: if [ -x upstream.sh ]; then ./upstream.sh; fi
+
       - name: motu check (static) and integrate check
         working-directory: examples/${{ matrix.example }}/motu
         run: |

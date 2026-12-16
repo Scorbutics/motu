@@ -170,17 +170,19 @@ render on Linux. What they show the engine does not do yet:
 
 - **Paths and gradients are not painted.** The grid of the board, the curve and its area, and the
   tiles' gradients: the snapshot has them, `MotuRaster` leaves them out (`drawn: false`).
-- **The board's tiles never appear.** They are inserted with a transition and an animation, and
-  the headless renderer has no clock. A settled frame is taken at the animation's start, where
-  the oracle waits for its end.
+- **The board's tiles did not appear.** They are inserted with a transition and an animation,
+  and the headless renderer had no clock: a frame was taken at the animation's start, where the
+  oracle waits for its end. Fixed in the fork (`5b52348a`): a render runs what it set in motion
+  to its end. While the graph asks for another frame, the host's clock moves on and the view
+  renders again, as a display link would, without waiting. `repeatForever` stops at 10 s.
 - **SF Symbols.** `Image(systemName: "globe")` draws nothing on Linux.
 - **`accessibilityElement(children: .ignore)`.** A tile reads as two nodes, its label and its
   text, where iOS reads one.
 
 ## Next, in order
 
-1. **What the samples show**, scored against their oracle: settle animations to their end, paint
-   paths and gradients, `children: .ignore`, then SF Symbols.
+1. **What the samples show**, scored against their oracle: paint paths and gradients,
+   `children: .ignore`, then SF Symbols.
 2. **Edge-tolerant pixels.** Count a pixel as differing only when its neighbourhood differs too, so
    anti-aliasing stops reading as a gap.
 3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API

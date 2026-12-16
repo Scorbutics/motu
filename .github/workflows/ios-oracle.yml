@@ -164,13 +164,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev pkg-config \
-            libssl-dev uuid-dev fonts-inter
+            libssl-dev uuid-dev
           curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
             | tar xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_PATH"
-          font="$(fc-list : file | grep -m1 -i 'InterVariable.ttf' | cut -d: -f1)"
-          test -n "$font" || { echo "::error::Inter (InterVariable.ttf) not installed"; exit 2; }
-          echo "OPENSWIFTUI_FONT=$font" >> "$GITHUB_ENV"
+          # Inter 4.1 (SIL OFL), its variable font: the engine sets the weight on its wght axis.
+          curl -fsSL -o "$RUNNER_TEMP/inter.zip" https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+          unzip -j -o "$RUNNER_TEMP/inter.zip" InterVariable.ttf -d "$RUNNER_TEMP/fonts"
+          echo "OPENSWIFTUI_FONT=$RUNNER_TEMP/fonts/InterVariable.ttf" >> "$GITHUB_ENV"
 
       - name: The engine's revision (the cache key)
         id: engine

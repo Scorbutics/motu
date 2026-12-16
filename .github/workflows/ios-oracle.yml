@@ -94,7 +94,10 @@ jobs:
           tail -80 "$RUNNER_TEMP/renderer.log"
           exit 2
 
-      - run: npx playwright install chromium
+      # playwright is a dependency of `@motujs/cli` and pnpm does not hoist it: installed from there (as verify.yml does).
+      - name: Install chromium
+        run: npx playwright install chromium
+        working-directory: packages/cli
 
       - name: The oracle — every island and region in the browser, against the Simulator
         working-directory: examples/ios-hello/motu

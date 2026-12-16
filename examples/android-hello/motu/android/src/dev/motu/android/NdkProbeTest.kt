@@ -5,8 +5,10 @@ import android.content.Context
 import android.content.res.AssetManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import android.hardware.display.DisplayManager
 import android.os.Looper
 import android.util.Log
+import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
@@ -18,6 +20,9 @@ import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.IOException
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
@@ -44,6 +49,12 @@ object NdkProbe {
     @JvmStatic external fun gl(surface: Surface): String
     @JvmStatic external fun env(name: String): String?
     @JvmStatic external fun finish(activity: Activity): String
+    @JvmStatic external fun choreographerPost(): String
+    @JvmStatic external fun choreographerPoll(): String
+    @JvmStatic external fun choreographerMain(): String
+    @JvmStatic external fun choreographerMainFrame(): Long
+    @JvmStatic external fun bitmap(bitmap: android.graphics.Bitmap): String
+    @JvmStatic external fun compress(): ByteArray?
 }
 
 /**
@@ -180,5 +191,86 @@ class NdkProbeTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(activity.isFinishing)
         assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
+    }
+
+    /** The frame the app's Java code draws next: what a native callback must be handed too. */
+    private fun nextJavaFrame(): () -> Long {
+        var t = 0L
+        Choreographer.getInstance().postFrameCallback { t = it }
+        return { t }
+    }
+
+    /** The frames the app's Java Choreographer draws from now on (each distinct frame time, the first 20). */
+    private fun javaFrames(): Set<Long> {
+        val frames = linkedSetOf<Long>()
+        val each = object : Choreographer.FrameCallback {
+            // Re-posted for the NEXT frame: Robolectric may draw it without the clock moving, so wait for one that does.
+            override fun doFrame(t: Long) {
+                frames += t
+                if (frames.size < 20) Choreographer.getInstance().postFrameCallbackDelayed(this, 1)
+            }
+        }
+        Choreographer.getInstance().postFrameCallback(each)
+        return frames
+    }
+
+    private val period: Long get() {
+        val hz = (context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager).getDisplay(android.view.Display.DEFAULT_DISPLAY).refreshRate
+        return (1_000_000_000.0 / hz).toLong()
+    }
+
+    @Test fun `a native frame callback is a frame of the app's Choreographer, on the thread that asked`() {
+        // A native callback is handed a frame the app's Java code draws too: the same clock, the same frames.
+        val java = javaFrames()
+        val posted = CountDownLatch(1)
+        val drawn = CountDownLatch(1)
+        var started = ""
+        var result = ""
+        val thread = Thread {
+            started = NdkProbe.choreographerPost()
+            posted.countDown()
+            drawn.await(10, TimeUnit.SECONDS)
+            result = NdkProbe.choreographerPoll()
+        }.apply { start() }
+        assertTrue(posted.await(10, TimeUnit.SECONDS))
+        assertEquals("none=1 instance=1 same=1", started)
+        // The main thread draws its next frame; the native callbacks were posted on the same Choreographer.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        drawn.countDown()
+        thread.join(10_000)
+        val frame = Regex("frame=(\\d+)").find(result)?.groupValues?.get(1)?.toLong()
+        assertTrue("$result not among the Java frames $java", frame in java)
+        assertEquals("frames=1 vsyncs=1 rates=1 frame=$frame sameFrame=1 timelines=1 vsyncId=1 presentAfter=$period period=$period", result)
+    }
+
+    @Test fun `the main thread's native frame callbacks run in its own frames`() {
+        assertEquals("instance=1", NdkProbe.choreographerMain())
+        val java = nextJavaFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        assertTrue(java() > 0)
+        assertEquals(java(), NdkProbe.choreographerMainFrame())
+    }
+
+    @Test fun `a locked bitmap's pixels are the app's Bitmap's, in Android's byte order`() {
+        val bitmap = android.graphics.Bitmap.createBitmap(2, 1, android.graphics.Bitmap.Config.ARGB_8888)
+        bitmap.setPixel(0, 0, android.graphics.Color.rgb(0xaa, 0xbb, 0xcc))
+        val generation = bitmap.generationId
+        assertEquals("got=0 width=2 height=1 stride=${bitmap.rowBytes} format=1 flags=0 dataspace=${bitmap.colorSpace!!.dataSpace} " +
+            "locked=0 same=1 px0=aabbccff unlocked=0 notLocked=-1", NdkProbe.bitmap(bitmap))
+        assertEquals(android.graphics.Color.rgb(0x11, 0x22, 0x33), bitmap.getPixel(1, 0))
+        assertTrue(bitmap.generationId != generation)
+        // An opaque RGB_565 bitmap says so.
+        val opaque = android.graphics.Bitmap.createBitmap(2, 1, android.graphics.Bitmap.Config.RGB_565)
+        assertTrue(NdkProbe.bitmap(opaque).startsWith("got=0 width=2 height=1 stride=${opaque.rowBytes} format=4 flags=1 "))
+    }
+
+    @Test fun `a native compress is the Bitmap's own encoder`() {
+        val png = NdkProbe.compress()!!
+        val decoded = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.size)!!
+        assertEquals(2, decoded.width)
+        assertEquals(android.graphics.Color.RED, decoded.getPixel(0, 0))
+        // Half-transparent blue, premultiplied as given: 0x80 alpha, blue at full.
+        assertEquals(0x80, android.graphics.Color.alpha(decoded.getPixel(1, 0)))
+        assertEquals(0xff, android.graphics.Color.blue(decoded.getPixel(1, 0)))
     }
 }

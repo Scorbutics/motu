@@ -1,4 +1,4 @@
-// motu's answer to the Android libraries an app's native code links (liblog, libandroid): the NDK, on the
+// motu's answer to the Android libraries an app's native code links (liblog, libandroid, libjnigraphics): the NDK, on the
 // renderer's JVM. Each family drives the renderer's own Android — the app's AssetManager, its SensorManager,
 // android.util.Log, the Surface it was handed — through dev.motu.android.Ndk, never a second model of it.
 // The looper and the input queue are native on Android too (libutils), and are native here.
@@ -30,10 +30,12 @@ int motu_log(int prio, const char *tag, const char *text);
 
 // Families that register natives on Ndk when the bridge attaches.
 void motu_sensor_attach(JNIEnv *env, jclass ndk);
+void motu_choreographer_attach(JNIEnv *env, jclass ndk);
 
 // ALooper internals the sensor and input queues use.
 typedef struct ALooper ALooper;
 typedef int (*ALooper_callbackFunc)(int fd, int events, void *data);
+ALooper *ALooper_forThread(void);
 int ALooper_addFd(ALooper *looper, int fd, int ident, int events, ALooper_callbackFunc callback, void *data);
 int ALooper_removeFd(ALooper *looper, int fd);
 void ALooper_acquire(ALooper *looper);

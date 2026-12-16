@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.ColorSpace
+import android.hardware.display.DisplayManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -13,6 +15,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.Choreographer
 import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -30,7 +33,7 @@ import java.util.WeakHashMap
  * The Java half of motu's NDK layer (the C files in native/, loaded as libandroid and liblog for the app's native code).
  * Each NDK family answers from the renderer's own Android: assets from the app's AssetManager, the
  * configuration from its Resources, sensors from its SensorManager, a native window from the Surface it
- * wraps. Called from native code — any thread — through JNI; nothing here keeps a model of its own.
+ * wraps, frames from its Choreographer, bitmaps from the Bitmap itself. Called from native code — any thread — through JNI; nothing here keeps a model of its own.
  */
 object Ndk {
     private val app: Application get() = ApplicationProvider.getApplicationContext()
@@ -126,13 +129,15 @@ object Ndk {
     } catch (e: ReflectiveOperationException) { emptyList() }
 
     /** Whether a Bitmap's ARGB_8888 memory is B first (Skia's native order on the host), where Android's RGBA_8888 buffers are R first. */
-    @JvmStatic fun bitmapSwapsRB(): Boolean {
+    @JvmStatic fun bitmapSwapsRB(): Boolean = swapsRB
+
+    private val swapsRB: Boolean by lazy {
         val probe = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
         probe.setPixel(0, 0, android.graphics.Color.RED)
         val bytes = ByteBuffer.allocate(4)
         probe.copyPixelsToBuffer(bytes)
         probe.recycle()
-        return bytes.get(0).toInt() == 0 && bytes.get(2).toInt() != 0
+        bytes.get(0).toInt() == 0 && bytes.get(2).toInt() != 0
     }
 
     /** ANativeWindow_unlockAndPost: the CPU buffer, drawn into the Surface by the framework's own lockCanvas. */
@@ -144,6 +149,92 @@ object Ndk {
         bitmap.recycle()
         true
     } catch (e: Exception) { android.util.Log.w("motu-native", "ANativeWindow_unlockAndPost: $e"); false }
+
+    // ---- AndroidBitmap (libjnigraphics): the app's Bitmap — its config, its color space, its compress.
+
+    private val bitmapFormats = mapOf("ARGB_8888" to 1, "RGB_565" to 4, "ARGB_4444" to 7, "ALPHA_8" to 8,
+        "RGBA_F16" to 9, "RGBA_1010102" to 10, "HARDWARE" to 1)
+
+    /** width, height, row bytes, ANDROID_BITMAP_FORMAT_*, flags (alpha, IS_HARDWARE); null when it is no live Bitmap. */
+    @JvmStatic fun bitmapInfo(o: Any?): IntArray? {
+        val b = o as? Bitmap ?: return null
+        if (b.isRecycled) return null
+        val alpha = when { !b.hasAlpha() -> 1; b.isPremultiplied -> 0; else -> 2 }
+        val hardware = if (b.config?.name == "HARDWARE") Int.MIN_VALUE else 0
+        return intArrayOf(b.width, b.height, b.rowBytes, bitmapFormats[b.config?.name] ?: 0, alpha or hardware)
+    }
+
+    /** The Bitmap's ColorSpace as Android names it to native code (ColorSpace.getDataSpace, API 33); 0: unknown. */
+    @JvmStatic fun bitmapDataSpace(o: Any?): Int {
+        val cs = (o as? Bitmap)?.colorSpace ?: return 0
+        return try { ColorSpace::class.java.getMethod("getDataSpace").invoke(cs) as Int } catch (e: ReflectiveOperationException) { 0 }
+    }
+
+    /** lockPixels / unlockPixels: the Bitmap's memory to [buffer], or back (an immutable Bitmap keeps its own). */
+    @JvmStatic fun bitmapPixels(o: Any?, buffer: ByteBuffer, toBitmap: Boolean): Boolean {
+        val b = o as? Bitmap ?: return false
+        if (b.isRecycled) return false
+        buffer.rewind()
+        if (!toBitmap) b.copyPixelsToBuffer(buffer) else if (b.isMutable) b.copyPixelsFromBuffer(buffer)
+        return true
+    }
+
+    /** AndroidBitmap_compress: [pixels] (Android's layout, R first) as a Bitmap, through Bitmap.compress. */
+    @JvmStatic fun bitmapCompress(info: IntArray, dataSpace: Int, pixels: ByteBuffer, format: Int, quality: Int): ByteArray? {
+        val (width, height, stride, pixelFormat, flags) = info.toList()
+        val config = when (pixelFormat) {
+            1 -> Bitmap.Config.ARGB_8888; 4 -> Bitmap.Config.RGB_565; 8 -> Bitmap.Config.ALPHA_8; 9 -> Bitmap.Config.RGBA_F16
+            else -> return null
+        }
+        val compress = when (format) { 0 -> "JPEG"; 1 -> "PNG"; 3 -> "WEBP_LOSSY"; 4 -> "WEBP_LOSSLESS"; else -> return null }
+        val colorSpace = (if (dataSpace == 0) null else try {
+            ColorSpace::class.java.getMethod("getFromDataSpace", Int::class.javaPrimitiveType).invoke(null, dataSpace) as ColorSpace?
+        } catch (e: ReflectiveOperationException) { null }) ?: ColorSpace.get(ColorSpace.Named.SRGB)
+        val alpha = flags and 3
+        val bitmap = Bitmap.createBitmap(width, height, config, alpha != 1, colorSpace)
+        if (alpha == 2) bitmap.isPremultiplied = false
+        // The caller's rows are [stride] apart; the Bitmap's are its own row bytes.
+        val rows = ByteBuffer.allocate(bitmap.rowBytes * height)
+        val row = ByteArray(minOf(stride, bitmap.rowBytes))
+        for (y in 0 until height) { pixels.position(y * stride); pixels.get(row); rows.position(y * bitmap.rowBytes); rows.put(row) }
+        if (config == Bitmap.Config.ARGB_8888 && bitmapSwapsRB()) {
+            val a = rows.array()
+            for (i in 0 until a.size - 3 step 4) { val t = a[i]; a[i] = a[i + 2]; a[i + 2] = t }
+        }
+        rows.rewind()
+        bitmap.copyPixelsFromBuffer(rows)
+        val out = java.io.ByteArrayOutputStream()
+        val ok = bitmap.compress(Bitmap.CompressFormat.valueOf(compress), quality, out)
+        bitmap.recycle()
+        return if (ok) out.toByteArray() else null
+    }
+
+    // ---- AChoreographer: a native frame callback is a FrameCallback on the renderer's own Choreographer.
+
+    @JvmStatic fun onMainThread(): Boolean = Looper.myLooper() == Looper.getMainLooper()
+
+    /** The display's frame period: the renderer's display, as the app's own Display reports it. */
+    private fun frameIntervalNanos(): Long {
+        val dm = app.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        val hz = dm.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate?.takeIf { it > 0f } ?: 60f
+        return (1_000_000_000.0 / hz).toLong()
+    }
+
+    /** Posted on the main thread's Choreographer, whichever thread asks (Choreographer.getInstance is per looper). */
+    @JvmStatic fun choreographerPost(entry: Long, delayMillis: Long) {
+        val post = Runnable {
+            Choreographer.getInstance().postFrameCallbackDelayed({ frameTimeNanos ->
+                choreographerFrame(entry, frameTimeNanos, frameIntervalNanos())
+            }, delayMillis)
+        }
+        if (onMainThread()) post.run() else main.post(post)
+    }
+
+    /** A refresh-rate callback just registered hears the current period, as Android's does. */
+    @JvmStatic fun choreographerRate(entry: Long) { main.post { choreographerFrame(entry, 0, frameIntervalNanos()) } }
+
+    /** native/choreographer.c: a frame (or a period) reaching the native callback it was posted for. */
+    @JvmStatic external fun choreographerFrame(entry: Long, frameTimeNanos: Long, intervalNanos: Long)
 
     // ---- ANativeActivity: the Activity's own calls, on the main thread as NativeActivity makes them.
 

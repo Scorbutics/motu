@@ -2,6 +2,8 @@
 // System.loadLibrary("motu_ndk_probe") → bionic_translation's linker → libandroid/liblog → motu. Each probe
 // reports what the NDK answered; NdkProbeTest holds it against what the renderer's Android says.
 #include <android/asset_manager_jni.h>
+#include <android/bitmap.h>
+#include <android/choreographer.h>
 #include <android/configuration.h>
 #include <android/input.h>
 #include <android/log.h>
@@ -212,4 +214,97 @@ JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_finish(JNIEnv *env, jcl
     ANativeActivity_setWindowFlags(&a, 0x80 /* KEEP_SCREEN_ON */, 0);
     ANativeActivity_finish(&a);
     return out(env, "asked");
+}
+
+// ---- AChoreographer: posted from a thread with a looper, polled there once the main thread has drawn a frame.
+
+static int64_t frame64, vsyncFrame, vsyncId, vsyncExpected, ratePeriod, mainFrame;
+static int frames, vsyncs, rates, timelines;
+static void onFrame64(int64_t t, void *data) { frame64 = t; frames++; }
+static void onVsync(const AChoreographerFrameCallbackData *d, void *data) {
+    vsyncFrame = AChoreographerFrameCallbackData_getFrameTimeNanos(d);
+    timelines = (int)AChoreographerFrameCallbackData_getFrameTimelinesLength(d);
+    size_t i = AChoreographerFrameCallbackData_getPreferredFrameTimelineIndex(d);
+    vsyncId = AChoreographerFrameCallbackData_getFrameTimelineVsyncId(d, i);
+    vsyncExpected = AChoreographerFrameCallbackData_getFrameTimelineExpectedPresentationTimeNanos(d, i);
+    vsyncs++;
+}
+static void onRate(int64_t period, void *data) { ratePeriod = period; rates++; }
+static void onMainFrame(int64_t t, void *data) { mainFrame = t; }
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_choreographerPost(JNIEnv *env, jclass c) {
+    AChoreographer *none = AChoreographer_getInstance(); // no looper on this thread yet: none, as on Android
+    ALooper_prepare(0);
+    AChoreographer *ch = AChoreographer_getInstance();
+    AChoreographer_postFrameCallback64(ch, onFrame64, NULL);
+    AChoreographer_postVsyncCallback(ch, onVsync, NULL);
+    AChoreographer_registerRefreshRateCallback(ch, onRate, NULL);
+    AChoreographer_registerRefreshRateCallback(ch, onRate, NULL); // twice: registered once
+    char r[128];
+    snprintf(r, sizeof r, "none=%d instance=%d same=%d", none == NULL, ch != NULL, ch == AChoreographer_getInstance());
+    return out(env, r);
+}
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_choreographerPoll(JNIEnv *env, jclass c) {
+    for (int i = 0; i < 100 && (frames == 0 || vsyncs == 0 || rates == 0); i++) ALooper_pollOnce(50, NULL, NULL, NULL);
+    AChoreographer_unregisterRefreshRateCallback(AChoreographer_getInstance(), onRate, NULL);
+    char r[256];
+    snprintf(r, sizeof r, "frames=%d vsyncs=%d rates=%d frame=%lld sameFrame=%d timelines=%d vsyncId=%d presentAfter=%lld period=%lld",
+             frames, vsyncs, rates, (long long)frame64, frame64 == vsyncFrame, timelines, vsyncId != 0,
+             (long long)(vsyncExpected - vsyncFrame), (long long)ratePeriod);
+    return out(env, r);
+}
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_choreographerMain(JNIEnv *env, jclass c) {
+    AChoreographer *ch = AChoreographer_getInstance();
+    if (ch) AChoreographer_postFrameCallback64(ch, onMainFrame, NULL);
+    return out(env, ch ? "instance=1" : "instance=0");
+}
+
+JNIEXPORT jlong JNICALL Java_dev_motu_android_NdkProbe_choreographerMainFrame(JNIEnv *env, jclass c) { return mainFrame; }
+
+// ---- AndroidBitmap: read the first pixel, write the second, as an image library does.
+
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NdkProbe_bitmap(JNIEnv *env, jclass c, jobject bitmap) {
+    AndroidBitmapInfo info;
+    int got = AndroidBitmap_getInfo(env, bitmap, &info);
+    int32_t space = AndroidBitmap_getDataSpace(env, bitmap);
+    uint8_t *p = NULL;
+    int locked = AndroidBitmap_lockPixels(env, bitmap, (void **)&p);
+    char r[256];
+    if (locked != ANDROID_BITMAP_RESULT_SUCCESS) { snprintf(r, sizeof r, "got=%d locked=%d", got, locked); return out(env, r); }
+    uint8_t *again = NULL;
+    AndroidBitmap_lockPixels(env, bitmap, (void **)&again); // nested: the same pixels
+    AndroidBitmap_unlockPixels(env, bitmap);
+    int first[4] = { p[0], p[1], p[2], p[3] };
+    p[4] = 0x11; p[5] = 0x22; p[6] = 0x33; p[7] = 0xff;
+    int unlocked = AndroidBitmap_unlockPixels(env, bitmap);
+    int notLocked = AndroidBitmap_unlockPixels(env, bitmap);
+    snprintf(r, sizeof r, "got=%d width=%u height=%u stride=%u format=%d flags=%u dataspace=%d locked=%d same=%d px0=%02x%02x%02x%02x unlocked=%d notLocked=%d",
+             got, info.width, info.height, info.stride, info.format, info.flags, space, locked, again == p,
+             first[0], first[1], first[2], first[3], unlocked, notLocked);
+    return out(env, r);
+}
+
+typedef struct { uint8_t *bytes; size_t size; } Sink;
+static bool sink(void *context, const void *data, size_t size) {
+    Sink *s = context;
+    s->bytes = realloc(s->bytes, s->size + size);
+    memcpy(s->bytes + s->size, data, size);
+    s->size += size;
+    return true;
+}
+
+/** A 2x1 RGBA image (red, then half-transparent blue), as PNG. */
+JNIEXPORT jbyteArray JNICALL Java_dev_motu_android_NdkProbe_compress(JNIEnv *env, jclass c) {
+    uint8_t pixels[8] = { 0xff, 0, 0, 0xff, 0, 0, 0x80, 0x80 };
+    AndroidBitmapInfo info = { .width = 2, .height = 1, .stride = 8, .format = ANDROID_BITMAP_FORMAT_RGBA_8888,
+                               .flags = ANDROID_BITMAP_FLAGS_ALPHA_PREMUL };
+    Sink s = { NULL, 0 };
+    int r = AndroidBitmap_compress(&info, ADATASPACE_SRGB, pixels, ANDROID_BITMAP_COMPRESS_FORMAT_PNG, 100, &s, sink);
+    if (r != ANDROID_BITMAP_RESULT_SUCCESS) { free(s.bytes); return NULL; }
+    jbyteArray a = (*env)->NewByteArray(env, (jsize)s.size);
+    (*env)->SetByteArrayRegion(env, a, 0, (jsize)s.size, (const jbyte *)s.bytes);
+    free(s.bytes);
+    return a;
 }

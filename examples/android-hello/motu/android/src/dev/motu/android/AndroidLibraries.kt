@@ -21,6 +21,7 @@ object AndroidLibraries {
             "libz.so" to "libz.so.1",
             "liblog.so" to ndk,
             "libandroid.so" to ndk,
+            "libjnigraphics.so" to ndk,
             "libOpenSLES.so" to ndk,
             "libEGL.so" to File(bridge, "libmotu_egl.so").absolutePath, // the host's EGL, with Android's window surfaces
             "libGLESv1_CM.so" to "libGLESv1_CM.so.1",

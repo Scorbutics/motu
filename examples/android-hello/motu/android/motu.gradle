@@ -91,7 +91,7 @@ afterEvaluate {
         '-o', new File(out, lib).absolutePath, *files.collect { new File(sources, it).absolutePath },
         "-I${jni}", "-I${new File(jni, 'linux')}", *libs] }
     def builds = [
-        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c', 'choreographer.c', 'bitmap.c', 'audio.c', 'aaudio.c', 'opensles.c'], ['-lpthread', '-ldl', '-lm']],
+        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c', 'choreographer.c', 'bitmap.c', 'audio.c', 'aaudio.c', 'opensles.c', 'tombstone.c'], ['-lpthread', '-ldl', '-lm']],
         libmotu_native : [['bridge.c'], ['-ldl']],
         libmotu_standin: [['standin.c'], ['-ldl']],
         libmotu_egl    : [['egl.c'], ['-lpthread', '-ldl']],
@@ -112,7 +112,7 @@ afterEvaluate {
         def home = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
         return home ? new File(home) : null
     }
-    def sdk = (motuNativeTests || motuCoverage) ? sdkDir() : null
+    def sdk = (motuNativeTests || motuCoverage || rendererPort) ? sdkDir() : null
     def ndk = sdk ? new File(sdk, 'ndk').listFiles()?.findAll { new File(it, 'toolchains/llvm').isDirectory() }?.max { it.name } : null
     def clang = ndk ? new File(ndk, "toolchains/llvm/prebuilt/linux-x86_64/bin/${motuAbi == 'x86_64' ? 'x86_64' : 'aarch64'}-linux-android35-clang") : null
     if (motuNativeTests && clang?.canExecute()) {
@@ -146,8 +146,40 @@ afterEvaluate {
             if (code != 0) throw new GradleException("motu native coverage: ${code == 2 ? 'could not run (exit 2): retry, do not repair' : 'not every symbol is answered (exit 1)'}")
         }
     }
+    // A process that aborts leaves a tombstone (native/tombstone.c), printed here once it is gone, each frame
+    // named by the NDK's llvm-symbolizer when there is one — as `adb logcat` shows debuggerd's.
+    def tombstones = new File(out, 'tombstones')
+    def symbolizer = ndk ? new File(ndk, 'toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-symbolizer') : null
+    def motuTombstones = tasks.register('motuTombstones') {
+        doLast {
+            def found = (tombstones.listFiles() ?: []).findAll { it.name.startsWith('tombstone_') }.sort { it.lastModified() }
+            found.each { f ->
+                def lines = f.readLines()
+                def frames = lines.collect { (it =~ /^\s+#(\d+) pc ([0-9a-f]+)  (\/.+)$/) }.findAll { it.find() }
+                // A caller's frame holds a RETURN address, just past its call: the call itself is the byte before.
+                def callAt = { m -> String.format('0x%x', Long.parseLong(m.group(2), 16) - (m.group(1) == '00' ? 0 : 1)) }
+                def names = [:]
+                if (symbolizer?.canExecute()) frames.groupBy { it.group(3) }.each { lib, at ->
+                    def offsets = at.collect { callAt(it) }.unique()
+                    def proc = new ProcessBuilder(([symbolizer.absolutePath, "--obj=${lib}", '-f', '-C', '--no-inlines'] + offsets).collect { it.toString() }).redirectErrorStream(true).start()
+                    def blocks = proc.inputStream.text.trim().split(/\n\s*\n/)
+                    proc.waitFor()
+                    offsets.eachWithIndex { o, i ->
+                        def b = i < blocks.length ? blocks[i].readLines() : []
+                        if (b && b[0] != '??') names["${lib}@${o}"] = b[0] + (b.size() > 1 && !b[1].startsWith('??') ? "  ${b[1].tokenize('/').last()}" : '')
+                    }
+                }
+                logger.error("\nmotu: the process aborted — its tombstone (${f}):\n" + lines.collect { l ->
+                    def m = l =~ /^\s+#(\d+) pc ([0-9a-f]+)  (\/.+)$/
+                    def name = m.find() ? names["${m.group(3)}@${callAt(m)}"] : null
+                    name ? "${l} (${name})" : l
+                }.join('\n'))
+            }
+        }
+    }
     tasks.named('testDebugUnitTest').configure { t ->
         t.dependsOn builds, merged
+        t.finalizedBy motuTombstones
         // What the tests load natively is an input of theirs: a changed library re-runs them.
         t.inputs.files(builds).withPropertyName('motuNativeLibraries').optional()
         t.doFirst { task ->
@@ -165,6 +197,8 @@ afterEvaluate {
             task.systemProperty 'motu.nativeLibs', dirs*.absolutePath.join(File.pathSeparator)
             task.systemProperty 'motu.bionic', bionic
             task.systemProperty 'motu.nativeBridge', out.absolutePath
+            tombstones.deleteDir(); tombstones.mkdirs()
+            task.environment 'MOTU_TOMBSTONES', tombstones.absolutePath
             // An app's native code may install its own signal handlers (a VM's, a crash reporter's), as on
             // Android, where sigchain keeps the runtime's first in line: the JDK's libjsig is that here.
             task.environment 'LD_PRELOAD', new File(task.javaLauncher.get().metadata.installationPath.asFile, 'lib/libjsig.so').absolutePath

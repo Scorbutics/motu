@@ -31,6 +31,8 @@ int motu_log(int prio, const char *tag, const char *text);
 // Families that register natives on Ndk when the bridge attaches.
 void motu_sensor_attach(JNIEnv *env, jclass ndk);
 void motu_choreographer_attach(JNIEnv *env, jclass ndk);
+/** A tombstone when the process aborts, as debuggerd writes (tombstone.c). */
+void motu_tombstone_attach(void);
 
 // ALooper internals the sensor and input queues use.
 typedef struct ALooper ALooper;

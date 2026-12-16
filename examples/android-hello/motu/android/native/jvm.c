@@ -21,6 +21,7 @@ __attribute__((visibility("default"))) void motu_ndk_attach(JNIEnv *env, jclass 
     logPrintln = (*env)->GetStaticMethodID(env, logClass, "println", "(ILjava/lang/String;Ljava/lang/String;)I");
     motu_sensor_attach(env, ndk);
     motu_choreographer_attach(env, ndk);
+    motu_tombstone_attach();
     (*env)->GetJavaVM(env, &vm); // last: motu_env() answers only once everything above is in place
 }
 

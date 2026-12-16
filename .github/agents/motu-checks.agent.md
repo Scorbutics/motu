@@ -130,7 +130,8 @@ the verdict is the same as on one lane. A lane that dies leaves its target INCON
 
 A REPLAYED VERDICT IS A VERDICT. Every runtime result is stored against a fingerprint of what it
 depends on — the target's import graph (the app's own files it reaches, its islands, the regions it
-docks with), the framework, the browser, the configs and the flags. When none of those moved since a
+docks with), a native renderer's app (its sources, layouts, resources, build and the renderer it
+applies), the framework, the browser, the configs and the flags. When none of those moved since a
 run that held, the verdict is replayed and SAID: `· runtime replayed — inputs unchanged since proved 3h
 ago`. Only clean verdicts are kept: an error or an INCONCLUSIVE always re-runs. Something that reads the
 clock is re-proved daily. `--no-cache` re-proves everything; `--max-age 7d` re-proves what is older.

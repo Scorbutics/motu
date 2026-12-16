@@ -1,0 +1,104 @@
+// WHAT A NATIVE RENDER DEPENDS ON that no JavaScript import graph can see.
+//
+// A native island is drawn by a renderer process (lagoon.config.json `native.renderer`) from the app's
+// own sources: an Android island is the app's Kotlin or Java, its XML layouts and resources, its Gradle
+// build, and the renderer that runs them. The runtime fingerprint followed only the lagoon's imports, so
+// a changed layout — or a changed renderer — replayed a verdict proved against the old one ("inputs
+// unchanged"). Seen on the old Android example: a Toolbar added to the layout a region's root draws,
+// and `check --region` replayed the previous pass.
+//
+// So the app's native sources are part of every key, found from the declared renderer script:
+//  - the BUILD ROOT is the nearest folder above the script with a `settings.gradle(.kts)`;
+//  - in it, the files that make the build: sources, XML, Gradle and properties files, and everything
+//    under `res/` and `assets/` (a raw JSON, a drawable);
+//  - and the scripts a build file applies from OUTSIDE that root (`apply from: '…/motu.gradle'`), with
+//    the folder each one sits in: that is how an app takes a shared renderer from another tree.
+// Build outputs, caches and machine-local files are left out: they change without the app changing.
+//
+// THE DIRECTION TO BE WRONG IN is "re-run", as for the rest of the fingerprint: a file here that does
+// not reach a render only costs a re-proof.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, extname, resolve, sep } from 'node:path';
+
+const SKIP_DIRS = new Set(['build', '.gradle', '.git', 'node_modules', '.motu', '.idea', '.cxx', '.kotlin', '.externalNativeBuild']);
+const SOURCE_EXT = new Set(['.kt', '.kts', '.java', '.xml', '.gradle', '.properties', '.pro', '.toml', '.sh', '.aidl']);
+const MACHINE_LOCAL = new Set(['local.properties']);
+
+/** The native renderer script a lagoon config declares, resolved from the lagoon folder; null when none. */
+export function declaredRendererScript(lagoonDir) {
+  const file = resolve(lagoonDir, 'lagoon.config.json');
+  if (!existsSync(file)) return null;
+  try {
+    const script = JSON.parse(readFileSync(file, 'utf8'))?.native?.renderer;
+    return typeof script === 'string' && script ? resolve(lagoonDir, script) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The nearest folder at or above `dir` holding a Gradle settings file; null when there is none. */
+export function gradleRoot(dir) {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(resolve(d, 'settings.gradle')) || existsSync(resolve(d, 'settings.gradle.kts'))) return d;
+    if (dirname(d) === d) return null;
+  }
+}
+
+function sourcesUnder(root, out) {
+  const walk = (dir, inResources) => {
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const p = resolve(dir, e.name);
+      if (e.isDirectory()) {
+        if (!SKIP_DIRS.has(e.name)) walk(p, inResources || e.name === 'res' || e.name === 'assets');
+      } else if (e.isFile() && !MACHINE_LOCAL.has(e.name) && (inResources || SOURCE_EXT.has(extname(e.name)))) {
+        out.add(p);
+      }
+    }
+  };
+  walk(root, false);
+}
+
+/** `apply from: '…'` / `apply(from = "…")` in a Gradle file, resolved from that file's folder. */
+function appliedScripts(file) {
+  const text = readFileSync(file, 'utf8');
+  return [...text.matchAll(/apply\s*\(?\s*from\s*[:=]\s*["']([^"']+)["']/g)]
+    .map((m) => m[1])
+    .filter((p) => !/^[a-z]+:\/\//i.test(p))
+    .map((p) => resolve(dirname(file), p));
+}
+
+/**
+ * Every file a native render of this project depends on, sorted; empty when the project declares no
+ * renderer or its build root cannot be found (the script alone is then still listed, when it exists).
+ */
+export function nativeSourceFiles(lagoonDir) {
+  const script = declaredRendererScript(lagoonDir);
+  if (!script) return [];
+  const files = new Set();
+  if (existsSync(script)) files.add(script);
+  const root = gradleRoot(dirname(script));
+  if (!root) return [...files].sort();
+  sourcesUnder(root, files);
+  // Shared build logic applied from outside the root, and the folder it lives in (its sources).
+  const seen = new Set([root]);
+  for (const f of [...files]) {
+    if (!/\.gradle(\.kts)?$/.test(f)) continue;
+    for (const applied of appliedScripts(f)) {
+      const dir = dirname(applied);
+      if (!existsSync(applied) || seen.has(dir) || dir === root || dir.startsWith(root + sep)) continue;
+      seen.add(dir);
+      try {
+        if (statSync(dir).isDirectory()) sourcesUnder(dir, files);
+      } catch {
+        /* gone: nothing of it can reach a render */
+      }
+    }
+  }
+  return [...files].sort();
+}

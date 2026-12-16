@@ -27,6 +27,7 @@ import { dockGraphOnDisk } from './docks.mjs';
 import { BUILD_DEPS_ROOT, FRAMEWORK_MODE } from './framework.mjs';
 import { listIslands } from './islands.mjs';
 import { loadMotuConfig } from './config.mjs';
+import { nativeSourceFiles } from './native-inputs.mjs';
 import { HOST_ROOT, REPO_ROOT, blankComments, hostAliasEntries, islandComponentPath, names, paths } from './util.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -134,6 +135,15 @@ function configInputs(h) {
     if (!k.startsWith('MOTU_') || k === 'MOTU_ROOT' || k.startsWith('MOTU_BENCH_') || k === 'MOTU_PROJECT_ROOT') continue;
     h.update(`env:${k}=${process.env[k]}\n`);
   }
+}
+
+/**
+ * The native app a native renderer draws from (lib/native-inputs.mjs): its sources, layouts, resources,
+ * build files, and the renderer it applies. No import graph reaches them, and every native island and
+ * every region with one renders through them, so they are part of every key.
+ */
+function nativeInputs(h) {
+  for (const f of nativeSourceFiles(paths.lagoonDir)) h.update(`native:${paths.rel(f)}:${hashFile(f)}\n`);
 }
 
 /** The lagoon entry (`src/lagoon.tsx`), when the project has its own. */
@@ -358,6 +368,7 @@ export async function projectFingerprints({ mode }) {
   frameworkInputs(g);
   browserInputs(g);
   configInputs(g);
+  nativeInputs(g);
 
   const islands = listIslands(paths.islandsDir).map((i) => i.kebab);
   const regions = readRegions(paths.archipelagosDir);

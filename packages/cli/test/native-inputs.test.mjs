@@ -1,0 +1,82 @@
+// A native render's inputs: what a runtime verdict on a native island depends on beyond the lagoon's
+// own imports. The bug these pin: a layout and a renderer both changed, and `check --region` replayed a
+// pass proved against the old ones as "inputs unchanged".
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, relative, resolve } from 'node:path';
+import { gradleRoot, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
+
+/** Two Android projects side by side: an app, and a shared renderer it applies from the other's tree. */
+function fixture() {
+  const base = mkdtempSync(resolve(tmpdir(), 'motu-native-'));
+  const files = {
+    'shared/settings.gradle.kts': '',
+    'shared/motu/android/motu.gradle': 'dependencies {}',
+    'shared/motu/android/src/dev/motu/Renderer.kt': 'class Renderer',
+    'shared/motu/android/build/tmp/Renderer.class': 'x',
+    'shared/app/src/main/Other.kt': 'not applied by the app',
+    'app/settings.gradle': "include ':app'",
+    'app/local.properties': 'sdk.dir=/home/someone/Android/Sdk',
+    'app/gradle.properties': 'android.useAndroidX=true',
+    'app/app/build.gradle': "android {}\napply from: '../../shared/motu/android/motu.gradle'",
+    'app/app/src/main/AndroidManifest.xml': '<manifest/>',
+    'app/app/src/main/java/com/example/Main.java': 'class Main {}',
+    'app/app/src/main/res/layout/main.xml': '<LinearLayout/>',
+    'app/app/src/main/res/raw/round.json': '{}',
+    'app/app/src/main/res/drawable/logo.png': 'png',
+    'app/app/build/intermediates/R.txt': 'generated',
+    'app/.gradle/cache.bin': 'cache',
+    'app/motu/src/islands/site.island.ts': "island('x-site')",
+    'app/motu/node_modules/pkg/index.js': '',
+    'app/motu/android/run-renderer.sh': 'exec ../../../shared/motu/android/run-renderer.sh',
+    'app/motu/roots/lagoon/lagoon.config.json': JSON.stringify({ native: { renderer: '../../android/run-renderer.sh' } }),
+  };
+  for (const [f, text] of Object.entries(files)) {
+    mkdirSync(dirname(resolve(base, f)), { recursive: true });
+    writeFileSync(resolve(base, f), text);
+  }
+  return { base, lagoonDir: resolve(base, 'app/motu/roots/lagoon') };
+}
+
+test("a native render's inputs: the app's build, its resources, and the renderer it applies from elsewhere", () => {
+  const { base, lagoonDir } = fixture();
+  const got = nativeSourceFiles(lagoonDir).map((f) => relative(base, f));
+  assert.deepEqual(got, [
+    'app/app/build.gradle',
+    'app/app/src/main/AndroidManifest.xml',
+    'app/app/src/main/java/com/example/Main.java',
+    'app/app/src/main/res/drawable/logo.png',
+    'app/app/src/main/res/layout/main.xml',
+    'app/app/src/main/res/raw/round.json',
+    'app/gradle.properties',
+    'app/motu/android/run-renderer.sh',
+    'app/settings.gradle',
+    'shared/motu/android/motu.gradle',
+    'shared/motu/android/src/dev/motu/Renderer.kt',
+  ]);
+});
+
+test('build outputs, caches, machine-local files and the lagoon\'s own sources are not native inputs', () => {
+  const { base, lagoonDir } = fixture();
+  const got = nativeSourceFiles(lagoonDir).map((f) => relative(base, f));
+  for (const out of ['app/local.properties', 'app/app/build/intermediates/R.txt', 'app/.gradle/cache.bin',
+    'shared/motu/android/build/tmp/Renderer.class', 'app/motu/src/islands/site.island.ts', 'app/motu/node_modules/pkg/index.js',
+    'shared/app/src/main/Other.kt']) {
+    assert.ok(!got.includes(out), `${out} is not an input of the render`);
+  }
+});
+
+test('a project with no native renderer has no native inputs', () => {
+  const base = mkdtempSync(resolve(tmpdir(), 'motu-native-'));
+  writeFileSync(resolve(base, 'lagoon.config.json'), JSON.stringify({ transport: 'mock' }));
+  assert.deepEqual(nativeSourceFiles(base), []);
+  assert.deepEqual(nativeSourceFiles(resolve(base, 'missing')), []);
+});
+
+test('the build root is the nearest folder with a Gradle settings file', () => {
+  const { base } = fixture();
+  assert.equal(gradleRoot(resolve(base, 'app/motu/android')), resolve(base, 'app'));
+  assert.equal(gradleRoot(resolve(base, 'shared/motu/android/src')), resolve(base, 'shared'));
+});

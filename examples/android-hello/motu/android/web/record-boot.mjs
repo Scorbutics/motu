@@ -20,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ANDROID = resolve(HERE, '..');
+// The app recorded, as stage.mjs takes it: MOTU_APP_ROOT names another app using this renderer, whose
+// own motu/android holds its build/web and its recordings. Unset, this folder's app.
+const APP_MOTU = process.env.MOTU_APP_ROOT ? resolve(process.env.MOTU_APP_ROOT, 'motu/android') : ANDROID;
 const REPO = resolve(HERE, '../../../../..');
 const PORT = 8795;
 // The pages a person opens: the app, the live view, and the islands mounted one by one.
@@ -27,7 +30,7 @@ const MODES = ['native&app', 'native&live', 'native'];
 
 const stage = () => execFileSync('node', [join(HERE, 'stage.mjs')], { stdio: 'inherit' });
 stage();
-const server = spawn('node', [join(HERE, 'serve.mjs'), join(ANDROID, 'build/web'), String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn('node', [join(HERE, 'serve.mjs'), join(APP_MOTU, 'build/web'), String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ok) => server.stdout.once('data', ok));
 const names = new Set();
 let browser;
@@ -55,12 +58,12 @@ try {
   server.kill();
 }
 if (!names.size) { console.error('no MOTU_BOOTCLASSES lines: did the page pass motu.recordBoot?'); process.exit(1); }
-writeFileSync(join(ANDROID, 'build/boot-classes.txt'), [...names].join('\n') + '\n');
+writeFileSync(join(APP_MOTU, 'build/boot-classes.txt'), [...names].join('\n') + '\n');
 console.log(`wrote build/boot-classes.txt (${names.size} classes); staging with the archive`);
 stage();
 
 // ---- The ranges. The served path of each jar → its name and content hash (the hash is in the path).
-const WEB = join(ANDROID, 'build/web');
+const WEB = join(APP_MOTU, 'build/web');
 const cp = JSON.parse(readFileSync(join(WEB, 'classpath.json'), 'utf8'));
 const jars = new Map();
 for (const p of cp.classpath) jars.set(p.replace(/^\/app/, ''), { name: p.split('/').pop(), sha: p.match(/\/h\/([0-9a-f]+)\//)[1] });
@@ -105,7 +108,7 @@ for (const [name, { sha, spans }] of read) {
   }
   ranges[name] = { sha, ranges: merged.flat() };
 }
-writeFileSync(join(ANDROID, 'build/boot-ranges.json'), JSON.stringify(ranges, null, 1));
+writeFileSync(join(APP_MOTU, 'build/boot-ranges.json'), JSON.stringify(ranges, null, 1));
 const total = Object.values(ranges).reduce((n, { ranges: r }) => n + r.reduce((m, v, i) => m + (i % 2 ? v - r[i - 1] : 0), 0), 0);
 console.log(`wrote build/boot-ranges.json (${read.size} jars, ${(total / 1e6).toFixed(1)} MB); staging with them`);
 stage();

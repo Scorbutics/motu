@@ -201,6 +201,21 @@ falls back to the browser by itself. One person can hold the live phone at a tim
 is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
 `bench` and `frames`: stop it on its own machine.
 
+### Several apps' renderers behind the one tunnel
+
+A renderer process runs one app, and the host has one tunnel. `renderer-router.mjs` sits at the
+tunnel's end and sends each connection to its app's renderer by the `app` in its query (the host keeps
+the query); a connection with none goes to the default, so lagoons published before keep working:
+
+    node deploy/oracle/renderer-router.mjs 8786 8787 rooftop-inspect=8797   # default :8787, one more app
+    deploy/oracle/renderer-tunnel.sh ubuntu@<host> 8786                     # the tunnel ends at the router
+    motu lagoon publish --remote --native-server '/__motu_renderer?app=rooftop-inspect'   # in that app
+
+Each renderer is started with `-Pmotu.renderer.public=true` on its own port (`MOTU_RENDERER_PORT`). An
+app the router does not know is answered 404. The old Android example is published this way, and
+without `--native-web`: its database (SQLite) does not run in the browser JVM, whose native runtime
+leaves the database natives out.
+
 With `ffmpeg` (libvpx-vp9) on the renderer's machine, live frames go to a page that can decode them
 (WebCodecs) as VP9: 10–35x fewer bytes than the PNG rectangles, which is what a phone's link waits for.
 Without it, or in a browser without a VP9 decoder, they stay PNG rectangles (exact pixels).

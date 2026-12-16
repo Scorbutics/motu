@@ -18,10 +18,17 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// The renderer's own folder (this motu/android): the browser patches, the tools, the WebAssembly runtime
+// and the caches keyed by content, which every app using this renderer shares.
 const ANDROID = resolve(HERE, '..');
-const APP = resolve(ANDROID, '../../app');
-const OUT = join(ANDROID, 'build/web');
-const cpFile = join(ANDROID, 'build/classpath.txt');
+// THE APP being staged, as `run-renderer.sh` takes it: MOTU_APP_ROOT names another app that applies this
+// renderer (examples/android-legacy), whose own motu/android receives its classpath list (`motuHome` in
+// motu.gradle), its recordings and its build/web. Unset, it is the app this folder belongs to.
+const APP_ROOT = process.env.MOTU_APP_ROOT ? resolve(process.env.MOTU_APP_ROOT) : resolve(ANDROID, '../..');
+const APP = join(APP_ROOT, 'app');
+const APP_MOTU = join(APP_ROOT, 'motu/android');
+const OUT = join(APP_MOTU, 'build/web');
+const cpFile = join(APP_MOTU, 'build/classpath.txt');
 if (!existsSync(cpFile)) { console.error('no build/classpath.txt — run ./gradlew :app:motuClasspath'); process.exit(2); }
 
 rmSync(OUT, { recursive: true, force: true });
@@ -134,7 +141,7 @@ if (process.env.MOTU_NO_PREFIX) {
 // The boot class archive (patches/…/MotuBootClasses): the bytes the sandbox loader would define for every
 // class a recorded boot loaded (build/boot-classes.txt, written by web/record-boot.mjs), packed from the
 // jars just staged — so they are always this build's, whatever the list's age. No list, no archive.
-const bootList = join(ANDROID, 'build/boot-classes.txt');
+const bootList = join(APP_MOTU, 'build/boot-classes.txt');
 let bootClasses = null;
 if (existsSync(bootList) && !process.env.MOTU_NO_BOOT_ARCHIVE) {
   const toolOut = join(OUT, 'boot-tool');
@@ -229,7 +236,7 @@ if (boot) link(hashOf(join(OUT, bootClasses)), bootClasses + '.gz');
 // CheerpJ's preload: it fetches a file's listed ranges in one go when it first opens the file, instead
 // of 128 KB at a time as classes are looked up. Keyed by the jar's name, kept only where the jar is
 // still the one recorded (its content hash), so a rebuilt jar simply goes without.
-const rangesFile = join(ANDROID, 'build/boot-ranges.json');
+const rangesFile = join(APP_MOTU, 'build/boot-ranges.json');
 if (existsSync(rangesFile)) {
   const recorded = JSON.parse(readFileSync(rangesFile, 'utf8'));
   const current = new Map([...classpath.map((p) => join(OUT, p.replace(/^\/app\//, ''))), join(OUT, 'android-all', allJar)].map((f) => [basename(f), f]));
@@ -244,11 +251,12 @@ if (existsSync(rangesFile)) {
 writeFileSync(join(OUT, 'classpath.json'), JSON.stringify({ classpath: versioned, androidAll: `/app/android-all/${allJar}`, native, dirs, bootClasses: boot }, null, 2));
 cpSync(join(HERE, 'index.html'), join(OUT, 'index.html'));
 // The demo page's group (its own screen without ?app): the app's sample, the file a first launch reads.
-cpSync(join(ANDROID, '../../app/src/main/res/raw/sample_group.json'), join(OUT, 'sample_group.json'));
+const sample = join(APP, 'src/main/res/raw/sample_group.json');
+if (existsSync(sample)) cpSync(sample, join(OUT, 'sample_group.json'));
 // The browser JVM's module and what it reads beside it (jvm/README.md).
 cpSync(join(HERE, 'jvm'), join(OUT, 'jvm'), { recursive: true, filter: (f) => !f.endsWith('.md') });
 // Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.
-if (existsSync(join(ANDROID, 'build/bench'))) symlinkSync('../bench', join(OUT, 'bench'));
+if (existsSync(join(APP_MOTU, 'build/bench'))) symlinkSync('../bench', join(OUT, 'bench'));
 console.log(`staged ${classpath.length} classpath jars + ${allJar} -> ${OUT}`);
 
 /** Which fallback scripts the app's own string resources use (every values* directory). */

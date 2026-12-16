@@ -1,0 +1,18 @@
+{
+  "name": "Lisbon weekend",
+  "members": [
+    { "id": "ana", "name": "Ana" },
+    { "id": "ben", "name": "Ben" },
+    { "id": "chloe", "name": "Chloé" },
+    { "id": "dev", "name": "Dev" }
+  ],
+  "expenses": [
+    { "id": "e1", "title": "Apartment, 2 nights", "cents": 36000, "paidBy": "ana", "shares": ["ana", "ben", "chloe", "dev"], "day": "2026-05-01" },
+    { "id": "e2", "title": "Groceries", "cents": 5435, "paidBy": "ana", "shares": ["ana", "ben", "chloe", "dev"], "day": "2026-05-01" },
+    { "id": "e3", "title": "Train to Sintra", "cents": 4720, "paidBy": "ben", "shares": ["ana", "ben", "chloe", "dev"], "day": "2026-05-02" },
+    { "id": "e4", "title": "Pastéis de nata", "cents": 960, "paidBy": "dev", "shares": ["ana", "dev"], "day": "2026-05-02" },
+    { "id": "e5", "title": "Dinner in Alfama", "cents": 12840, "paidBy": "chloe", "shares": ["ana", "ben", "chloe", "dev"], "day": "2026-05-02" },
+    { "id": "e6", "title": "Tram 28 tickets", "cents": 1200, "paidBy": "ben", "shares": ["ben", "chloe", "dev"], "day": "2026-05-03" },
+    { "id": "e7", "title": "Repayment", "cents": 5000, "paidBy": "dev", "shares": ["ana"], "day": "2026-05-03", "kind": "REPAYMENT" }
+  ]
+}

@@ -17,3 +17,6 @@ packages:
   # is a Gradle project; this package holds its native islands, region and lagoon root.
   - 'examples/android-hello/motu'
   - 'examples/android-legacy/motu'
+  # The iOS example's motu project (docs/proposals/ios-oracle.md): native islands over a SwiftUI app,
+  # rendered in the iOS Simulator on macOS CI and replayed in a published lagoon.
+  - 'examples/ios-hello/motu'

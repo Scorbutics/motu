@@ -1,0 +1,26 @@
+# The Settle app (XcodeGen: `xcodegen generate` here writes Settle.xcodeproj, which is not committed).
+# Its code is the SettleKit package one folder up; this target only ships it.
+name: Settle
+options:
+  bundleIdPrefix: dev.example
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  Settle:
+    path: ..
+targets:
+  Settle:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: Settle
+        product: SettleKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.example.settle
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Settle
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_VERSION: "5.0"

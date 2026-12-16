@@ -1,0 +1,132 @@
+# The iOS ORACLE: every declared state of the iOS example rendered by the app's own SwiftUI views in the
+# iOS Simulator, its flows run against them, and the result published as a static lagoon that replays
+# what the Simulator answered. No Apple hardware: GitHub's macOS runners are free for public
+# repositories. Plan: docs/proposals/ios-oracle.md.
+#
+#   swift   (Linux)  the parts that need no Apple framework: the protocol, the registry generator, the
+#                    app's ledger. Quick, and what a contributor without a Mac can run in Docker.
+#   oracle  (macOS)  the app builds without motu; the renderer starts; `motu check`, `integrate check`
+#                    and the runtime check drive it while it records every answer; the recording
+#                    becomes the published lagoon (an artifact, and the lagoon host when configured).
+name: ios-oracle
+
+on:
+  push:
+    branches: [main, ios-oracle]
+    paths:
+      - 'examples/ios-hello/**'
+      - 'swift/**'
+      - 'packages/native/**'
+      - 'packages/cli/src/**'
+      - '.github/workflows/ios-oracle.yml'
+  pull_request:
+    paths:
+      - 'examples/ios-hello/**'
+      - 'swift/**'
+      - 'packages/native/**'
+      - '.github/workflows/ios-oracle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-oracle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    runs-on: ubuntu-latest
+    container: swift:6.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - name: motu's Swift side (protocol, registry generator)
+        run: swift test --package-path swift
+      - name: The example app's ledger
+        run: swift test --package-path examples/ios-hello
+
+  oracle:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build-packages.mjs
+      - run: brew install xcodegen
+
+      - name: The toolchain the frames come from
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes available
+          xcrun simctl list devices available | grep -E '^    iPhone' | head -5
+
+      - name: The app builds with no motu in it
+        working-directory: examples/ios-hello/App
+        run: |
+          xcodegen generate --quiet
+          xcodebuild -project Settle.xcodeproj -scheme Settle -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/app-dd" -quiet build
+
+      - name: motu check (static) and integrate check
+        working-directory: examples/ios-hello/motu
+        run: |
+          node ../../../packages/cli/src/cli.mjs check
+          node ../../../packages/cli/src/cli.mjs integrate check
+
+      - name: Start the iOS renderer (builds the lagoon host, boots the Simulator), recording
+        working-directory: examples/ios-hello/motu
+        run: |
+          export MOTU_RECORD="$RUNNER_TEMP/ios-recording.jsonl"
+          : > "$MOTU_RECORD"
+          nohup node ../../../packages/cli/src/cli.mjs renderer --verbose > "$RUNNER_TEMP/renderer.log" 2>&1 &
+          for i in $(seq 1 240); do
+            if grep -q MOTU_RENDERER_READY "$RUNNER_TEMP/renderer.log"; then grep MOTU_RENDERER_READY "$RUNNER_TEMP/renderer.log"; exit 0; fi
+            if grep -qE 'exited|✗' "$RUNNER_TEMP/renderer.log"; then break; fi
+            sleep 5
+          done
+          echo "::error::the iOS renderer did not become ready"
+          tail -80 "$RUNNER_TEMP/renderer.log"
+          exit 2
+
+      - run: npx playwright install chromium
+
+      - name: The oracle — every island and region in the browser, against the Simulator
+        working-directory: examples/ios-hello/motu
+        run: node ../../../packages/cli/src/cli.mjs check --runtime
+
+      - name: Publish the recorded lagoon
+        if: always()
+        working-directory: examples/ios-hello/motu
+        env:
+          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
+          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+        run: |
+          RECORD="$RUNNER_TEMP/ios-recording.jsonl"
+          OUT="$RUNNER_TEMP/ios-lagoon"
+          test -s "$RECORD" || { echo "::error::the renderer recorded nothing"; exit 1; }
+          echo "$(wc -l < "$RECORD") answer(s) recorded"
+          mkdir -p "$OUT"
+          node ../../../packages/cli/src/cli.mjs lagoon publish --native-recorded "$RECORD" --out "$OUT/index.html"
+          if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --native-recorded "$RECORD"
+          fi
+
+      - name: The renderer's log
+        if: always()
+        run: tail -200 "$RUNNER_TEMP/renderer.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-oracle
+          path: |
+            ${{ runner.temp }}/ios-lagoon
+            ${{ runner.temp }}/ios-recording.jsonl
+            ${{ runner.temp }}/renderer.log
+          if-no-files-found: warn

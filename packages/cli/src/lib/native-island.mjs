@@ -6,6 +6,7 @@
 // copy of its signature kept here.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { swiftIslandChecks, swiftRegionIntegration } from './native-swift.mjs';
 
 const SKIP = new Set(['node_modules', 'build', '.git', '.gradle', '.motu', 'dist', '.idea']);
 
@@ -248,8 +249,12 @@ export function nativeIslandChecks(report, native, elementPath, appBase) {
     report.error('component', `${relative(process.cwd(), elementPath)}: a nativeElement with no \`target\``);
     return;
   }
+  if (native.platform === 'ios') {
+    swiftIslandChecks(report, native, appBase);
+    return;
+  }
   if (native.platform !== 'android') {
-    report.skip('component', `native platform '${native.platform}': only android sources are read so far`);
+    report.skip('component', `native platform '${native.platform}': only android and ios sources are read so far`);
     return;
   }
   if (isClassTarget(native.target)) {
@@ -344,6 +349,9 @@ const fnOf = (target) => target?.split('.').pop() ?? null;
 export function nativeRegionIntegration(archipelagoText, islands, islandTargets, appBase) {
   const root = archipelagoText.match(/nativeRoot\(\s*\{[^}]*\btarget\s*:\s*['"]([^'"]+)['"]/)?.[1];
   if (!root) return null;
+  if (/nativeRoot\(\s*\{[^}]*\bplatform\s*:\s*['"]ios['"]/.test(archipelagoText)) {
+    return swiftRegionIntegration(root, archipelagoText, islands, islandTargets, appBase);
+  }
   if (root.includes(':layout/')) return layoutRegionIntegration(root, archipelagoText, islands, islandTargets, appBase);
   const findings = [];
   const add = (level, check, msg) => findings.push({ level, check, msg });

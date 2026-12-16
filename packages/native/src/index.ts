@@ -15,6 +15,7 @@
 // runs THERE; what it called comes back as an `event`, which is dispatched as the declared CustomEvent.
 // The store write that follows is the archipelago's, exactly as for a React island.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { RecordedSocket } from './recorded.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 
 // ------------------------------------------------------------------------------------------ protocol
@@ -152,6 +153,10 @@ const DEFAULT_PORT = 8787;
  * renderer's web build, `?bridge`), opened in a hidden frame and spoken to with postMessage.
  */
 export function rendererUrl(): string {
+  // A RECORDING (`__MOTU_NATIVE_RECORDED__`, the URL of the file a publish carries): no renderer at all,
+  // the answers a CI renderer gave (recorded.ts). It is the only one such a lagoon has.
+  const recorded = (globalThis as { __MOTU_NATIVE_RECORDED__?: string }).__MOTU_NATIVE_RECORDED__;
+  if (recorded) return `recorded:${recorded}`;
   const r = renderers();
   const chosen = renderer();
   if (chosen === 'local' && r.local) return r.local;
@@ -339,6 +344,7 @@ class FrameSocket implements NrpSocket {
 }
 
 function openSocket(url: string): NrpSocket {
+  if (url.startsWith('recorded:')) return new RecordedSocket(url.slice('recorded:'.length));
   if (!/^wss?:/i.test(url)) return new FrameSocket(url);
   const ws = new WebSocket(url);
   ws.binaryType = 'arraybuffer'; // pushed live frames (see StreamFrame)
@@ -421,8 +427,12 @@ class NrpClient {
   readonly boot: NativeBoot;
   #bootListeners = new Set<(b: NativeBoot) => void>();
 
+  /** Answers from a recording (recorded.ts): settled frames only, nothing live, no display to change. */
+  readonly recorded: boolean;
+
   constructor(readonly url: string) {
-    const inBrowser = !/^wss?:/i.test(url);
+    this.recorded = url.startsWith('recorded:');
+    const inBrowser = !/^wss?:/i.test(url) && !this.recorded;
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     this.boot = {
       inBrowser,
@@ -515,7 +525,7 @@ class NrpClient {
 
   /** A renderer process can push live frames; an in-browser one is ticked by its page. */
   get canStream(): boolean {
-    return !this.boot.inBrowser;
+    return !this.boot.inBrowser && !this.recorded;
   }
 
   onStream(frame: ((f: StreamFrame) => void) | null, still?: (m: StreamNotice) => void, end?: () => void): void {
@@ -717,9 +727,15 @@ export interface NativeContract {
   output?: Readonly<Record<string, string>>;
 }
 
+/**
+ * The platform whose renderer draws a native island: Android (a Robolectric sandbox, or the app in the
+ * browser) or iOS (the iOS Simulator, in CI: swift/Sources/MotuRenderer). The protocol is the same.
+ */
+export type NativePlatform = 'android' | 'ios';
+
 export interface NativeElementSpec<C extends NativeContract> {
   tag: string;
-  platform: 'android';
+  platform: NativePlatform;
   /** Fully qualified function: `<package>.<FileKt>.<function>`, e.g. `dev.example.hello.GroupSummaryKt.GroupSummary`. */
   target: string;
   contract: C;
@@ -776,7 +792,7 @@ export const APP_COMPOSED_EVENT = 'motu-app-composed';
 const SCREEN_TAG = 'motu-native-screen';
 
 export interface NativeRootSpec {
-  platform: 'android';
+  platform: NativePlatform;
   /** The app's own arrangement: a composable whose `@Composable () -> Unit` parameters are the places islands fill. */
   target: string;
 }
@@ -1048,7 +1064,8 @@ function defineScreen(): void {
         // them. A check keeps the settled screen (deterministic: a flow's `click` is a settled tap). On a
         // renderer process the live phone is one person's: when someone else holds it, this page says so
         // and stays settled — it never takes it from them.
-        if (!this.#liveChosen && (!clientFor(rendererUrl()).canStream || !automated())) this.#setLive(true);
+        const client = clientFor(rendererUrl());
+        if (!this.#liveChosen && !client.recorded && (!client.canStream || !automated())) this.#setLive(true);
       }
       /** The person turned live on or off themselves: nothing turns it on for them after that. */
       #liveChosen = false;
@@ -1886,7 +1903,8 @@ function defineScreen(): void {
           again.addEventListener('click', () => void this.#launchApp());
           bar.append(back, again);
         }
-        bar.append(live, rotate, size);
+        // A recording has the frames CI asked for: nothing live, and no other display to turn to.
+        if (!clientFor(rendererUrl()).recorded) bar.append(live, rotate, size);
         // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
         // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
         // start). Kept per browser; taking it reloads the page.

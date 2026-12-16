@@ -86,6 +86,8 @@ ${color.bold('Usage:')}
   motu lagoon eject                                 write the framework's lagoon entries into the project
   motu lagoon publish [island]                      build the lagoon as one self-contained page to publish
   motu lagoon publish --remote <url>                ...or upload it to a lagoon host as chunks (see motu-host)
+  motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
+                                                    (lagoon.config.json native.recorded; the iOS oracle's MOTU_RECORD)
   motu lagoon serve [island]                        build that same page and serve it (preview it in a browser)
   motu lagoon serve --watch [--host]                ...and keep it current: rebuild on save, reload viewers (the loop)
   motu lagoon serve --watch --detach | --stop       ...left running after the shell exits, and stopped

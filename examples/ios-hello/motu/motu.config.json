@@ -1,0 +1,15 @@
+{
+  "app": ".",
+  "host": "none",
+  "hostRoot": ".",
+  "islands": "src/islands",
+  "ui": "src/ui",
+  "archipelagos": "src/archipelagos",
+  "shared": "src/shared",
+  "contract": "contract/src",
+  "lagoon": "roots/lagoon",
+  "appPackage": "motu-ios-hello",
+  "tagPrefix": "x-",
+  "isolation": "light",
+  "removable": false
+}

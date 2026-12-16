@@ -80,3 +80,32 @@ test('the build root is the nearest folder with a Gradle settings file', () => {
   assert.equal(gradleRoot(resolve(base, 'app/motu/android')), resolve(base, 'app'));
   assert.equal(gradleRoot(resolve(base, 'shared/motu/android/src')), resolve(base, 'shared'));
 });
+
+test('an iOS renderer: the app\'s Swift package and the local packages its lagoon host links', () => {
+  const base = mkdtempSync(resolve(tmpdir(), 'motu-native-ios-'));
+  const files = {
+    'renderer/Package.swift': '// motu\'s renderer',
+    'renderer/Sources/R/Renderer.swift': 'struct R {}',
+    'renderer/.build/debug/R.o': 'built',
+    'app/Package.swift': '// the app',
+    'app/Sources/Kit/List.swift': 'struct List {}',
+    'app/Sources/Kit/Resources/sample.json': '{}',
+    'app/App/Settle.xcodeproj/project.pbxproj': 'generated',
+    'app/motu/ios/run-renderer.sh': '#!/bin/sh',
+    'app/motu/ios/project.yml': 'packages:\n  App:\n    path: ../..\n  Motu:\n    path: ../../../renderer\n',
+    'app/motu/ios/build/dd/Lagoon.app/Info.plist': 'built',
+    'app/motu/roots/lagoon/lagoon.config.json': JSON.stringify({ native: { renderer: '../../ios/run-renderer.sh' } }),
+  };
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(resolve(base, rel)), { recursive: true });
+    writeFileSync(resolve(base, rel), text);
+  }
+  const got = nativeSourceFiles(resolve(base, 'app/motu/roots/lagoon')).map((f) => relative(base, f));
+  for (const want of ['app/Sources/Kit/List.swift', 'app/Sources/Kit/Resources/sample.json', 'app/motu/ios/project.yml',
+    'app/motu/ios/run-renderer.sh', 'renderer/Sources/R/Renderer.swift', 'renderer/Package.swift']) {
+    assert.ok(got.includes(want), `${want} missing from ${got.join(', ')}`);
+  }
+  for (const not of ['renderer/.build/debug/R.o', 'app/App/Settle.xcodeproj/project.pbxproj', 'app/motu/ios/build/dd/Lagoon.app/Info.plist']) {
+    assert.ok(!got.includes(not), `${not} is a build output`);
+  }
+});

@@ -1,0 +1,10 @@
+{
+  "about": "The iOS example app's islands, rendered by its own SwiftUI views in the iOS Simulator (motu/ios, macOS only). A published lagoon replays what the CI oracle recorded.",
+  "transport": "mock",
+  "defaultTheme": "motu",
+  "mount": "react",
+  "stations": {},
+  "native": {
+    "renderer": "../../ios/run-renderer.sh"
+  }
+}

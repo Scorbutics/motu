@@ -1,0 +1,19 @@
+{
+  "name": "motu-ios-hello",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The motu side of the iOS example: native islands over the Settle app's own SwiftUI views. The renderer is ./ios (the iOS Simulator, macOS CI only); a published lagoon replays what it recorded.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/native": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

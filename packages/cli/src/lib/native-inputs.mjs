@@ -83,7 +83,10 @@ export function nativeSourceFiles(lagoonDir) {
   const files = new Set();
   if (existsSync(script)) files.add(script);
   const root = gradleRoot(dirname(script));
-  if (!root) return [...files].sort();
+  if (!root) {
+    swiftSources(script, files);
+    return [...files].sort();
+  }
   sourcesUnder(root, files);
   // Shared build logic applied from outside the root, and the folder it lives in (its sources).
   const seen = new Set([root]);
@@ -101,4 +104,58 @@ export function nativeSourceFiles(lagoonDir) {
     }
   }
   return [...files].sort();
+}
+
+// ── iOS: a Swift package app, and what its lagoon host links ──────────────────────────────────────────
+//
+// The iOS renderer (examples/ios-hello/motu/ios/run-renderer.sh) builds a lagoon host from an XcodeGen
+// spec beside the script: the app's Swift package (the nearest Package.swift above the script) and every
+// local package the spec names (`packages: { X: { path: … } }`: motu's own renderer among them). A
+// change in any of their sources, resources or manifests is a different render.
+
+const SWIFT_SKIP = new Set(['.build', 'build', 'DerivedData', '.swiftpm', '.git', 'node_modules', '.motu']);
+const SWIFT_EXT = new Set(['.swift', '.yml', '.yaml', '.json', '.plist', '.strings', '.xcstrings', '.sh', '.resolved', '.png', '.ttf', '.otf']);
+
+/** The nearest folder at or above `dir` holding a Package.swift; null when there is none. */
+export function swiftPackageRoot(dir) {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(resolve(d, 'Package.swift'))) return d;
+    if (dirname(d) === d) return null;
+  }
+}
+
+function swiftUnder(root, out) {
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const p = resolve(dir, e.name);
+      if (e.isDirectory()) {
+        if (!SWIFT_SKIP.has(e.name) && !e.name.endsWith('.xcodeproj')) walk(p);
+      } else if (e.isFile() && SWIFT_EXT.has(extname(e.name))) {
+        out.add(p);
+      }
+    }
+  };
+  walk(root);
+}
+
+function swiftSources(script, files) {
+  const roots = new Set();
+  const app = swiftPackageRoot(dirname(script));
+  if (app) roots.add(app);
+  for (const spec of ['project.yml', 'project.yaml']) {
+    const file = resolve(dirname(script), spec);
+    if (!existsSync(file)) continue;
+    files.add(file);
+    for (const m of readFileSync(file, 'utf8').matchAll(/^\s+path:\s*['"]?([^'"\s#]+)/gm)) {
+      const dir = resolve(dirname(file), m[1]);
+      if (existsSync(resolve(dir, 'Package.swift'))) roots.add(dir);
+    }
+  }
+  for (const r of roots) swiftUnder(r, files);
 }

@@ -22,6 +22,7 @@
     "@motujs/core": "workspace:*",
     "@motujs/coverage": "workspace:*",
     "@motujs/debug-overlay": "workspace:*",
+    "@motujs/native": "workspace:*",
     "@motujs/react": "workspace:*",
     "@motujs/runtime": "workspace:*",
     "@motujs/types": "workspace:*",

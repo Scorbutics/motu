@@ -216,7 +216,13 @@ export async function lagoonPublishCommand(argv) {
 
   if (!json) console.log(color.dim(`building ${target || 'all archipelagos'} (mock fixtures, one chunk)…`));
   const built = buildSingleFile({ entry, target, fit });
-  const page = inlineToArtifact(built, title);
+  let page = inlineToArtifact(built, title);
+  try {
+    page = await withRecording(page, argv, json);
+  } catch (err) {
+    console.error(color.red(`✗ ${err.message}`));
+    process.exit(1);
+  }
 
   const out = argv.out ? resolve(REPO_ROOT, argv.out) : publishFile(slug);
   mkdirSync(resolve(out, '..'), { recursive: true });
@@ -262,6 +268,41 @@ export async function lagoonPublishCommand(argv) {
  * app and nowhere else — a host listing repositories would be handed a colour it cannot compute.
  * `brand` is the same decision written so it travels: any self-contained CSS colour.
  */
+/**
+ * A RECORDED renderer, carried by the page: `--native-recorded <file>`, or lagoon.config.json's
+ * `native.recorded` (relative to that file). The file is what a renderer recorded while the checks drove
+ * it (JSON lines, `.jsonl`: the iOS renderer's MOTU_RECORD) or a recording already built from them. The
+ * page's native islands then answer from it, with no renderer anywhere (@motujs/native/recorded): the
+ * frames CI saw, for the states and flow steps CI went through.
+ *
+ * A DECLARED recording that is not there yet (no CI run has produced it on this machine) is said and
+ * skipped: the page still publishes, its native islands waiting for a renderer. One passed by flag must exist.
+ */
+async function withRecording(html, argv, json) {
+  const declared = readLagoonConfig()?.native?.recorded;
+  const byFlag = typeof argv['native-recorded'] === 'string';
+  const file = byFlag ? resolve(process.cwd(), argv['native-recorded'])
+    : argv['native-recorded'] !== false && typeof declared === 'string' ? resolve(paths.lagoonDir, declared)
+    : null;
+  if (!file) return html;
+  if (!existsSync(file)) {
+    if (byFlag) throw new Error(`--native-recorded: no such file ${file}`);
+    if (!json) console.log(color.yellow(`! the declared recording ${paths.rel(file)} is not there: published without it (its native islands wait for a renderer)`));
+    return html;
+  }
+  const { buildRecording } = await import('@motujs/native/recorded');
+  const text = readFileSync(file, 'utf8');
+  const recording = /\.jsonl$/.test(file) ? buildRecording(text) : JSON.parse(text);
+  const answers = Object.keys(recording.answers ?? {}).length;
+  if (!answers) throw new Error(`the recording ${paths.rel(file)} holds no answers: the renderer recorded nothing (was MOTU_RECORD set while the checks ran?)`);
+  if (!json) console.log(color.dim(`recorded renderer ${paths.rel(file)}: ${answers} answer(s), ${Object.keys(recording.pngs ?? {}).length} frame(s)`));
+  // `<` escaped: the JSON cannot end its own script element.
+  const data = JSON.stringify(recording).replace(/</g, '\\u003c');
+  const snippet = `<script>window.__MOTU_NATIVE_RECORDED__="#motu-native-recording"</script>\n<script type="application/json" id="motu-native-recording">${data}</script>\n`;
+  const head = /<head[^>]*>/i.exec(html);
+  return head ? html.slice(0, head.index + head[0].length) + snippet + html.slice(head.index + head[0].length) : snippet + html;
+}
+
 /** What this project calls its lagoon, from `lagoon.config.json`'s `title`. */
 function declaredTitle() {
   return readLagoonConfig()?.title?.trim?.() || null;
@@ -356,6 +397,12 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
       process.exit(1);
     }
     bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_SERVER__=${JSON.stringify(nativeServer)}</script>\n${bundle.html}` };
+  }
+  try {
+    bundle = { ...bundle, html: await withRecording(bundle.html, argv, json) };
+  } catch (err) {
+    console.error(color.red(`✗ ${err.message}`));
+    process.exit(1);
   }
   const manifest = manifestOf(bundle.html, bundle.files, refs);
   const out = publishFile(slug).replace(/\.html$/, '.manifest.json');

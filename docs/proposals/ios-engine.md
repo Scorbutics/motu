@@ -77,22 +77,54 @@ because Inter's line height is not SF Pro's, and that adds up down the screen.
 
 Not yet:
 
-- **Taps.** `input` gets error 1. The fork has no accessibility actions, so a flow's click stays
-  the oracle's to answer. The `ios-hello` flows drive by keys, so all of them replay.
-- **Semantics.** Nodes are the text runs. A button is its label's text, with no role and not
-  clickable. The oracle reads an accessibility tree.
+- Taps and semantics were on this list. They now come from the engine's accessibility tree (see
+  below).
 - **Images and arbitrary paths.** They are left out of the pixels and marked `drawn: false` in
   `inspect`.
+
+## The score
+
+`swift/linux-renderer/compare.mjs <oracle.jsonl> <linux.jsonl>` matches each Linux frame to the
+oracle's by what it shows (the island, its place, its seed after `keys`) and compares sizes, place
+offsets and text nodes. `motu/linux/record.sh <dir> <oracle.jsonl>` records the Linux lagoon and
+scores it. CI's `engine` job does the same after the oracle, writes the score in the run's summary,
+and publishes `ios-hello-linux` from `main`.
+
+First score (22 frames matched):
+
+    text agreement 90.7% · mean |Δ| bounds 15.1 px, text y 6.2 px, height 2.5 px, place y 2.5 px · role mismatches 25
+
+Most of that gap was structure, not layout. iOS reads a button as one node: its accessibility label
+("Mark Dev paying Ana as done") and the button's bounds, with a role. Linux read the label's text
+("Mark paid"), with the text's bounds and no role.
+
+## Accessibility off UIKit
+
+The fork now builds the accessibility tree with no platform bridge (`HeadlessAccessibility.swift`,
+fork commit `a2c7b438`). `_HeadlessRenderer.enableAccessibility()` adds a view-graph feature. It
+requests `AccessibilityNodesKey` from every view and treats the root as a container, so elements
+carry their frames. It also labels `Text` with its own content. The button style's resolved body
+combines its label, and adds the button trait and its action. `accessibilityNodes()` returns the
+tree as data, and `performAccessibilityAction(on:)` is VoiceOver's double tap.
+
+The Linux renderer's semantics are now that tree, read as the iOS renderer reads UIKit's: role,
+clickable, selected, disabled, and bounds relative to the slot. `input tap` performs the node's
+action, so a flow's click is answered on Linux and emits the island's event.
+
+Score with it (24 frames matched):
+
+    text agreement 100% · mean |Δ| bounds 5.8 px, text y 1 px, height 2.6 px, place y 2.3 px · role mismatches 0
+
+The 7 frames only in the oracle are `motu check`'s own session in the oracle job, which the Linux
+job does not run.
 
 ## Next, in order
 
 1. **The lab build on the oracle.** Inter for the system font in the Simulator too, so the two sides
-   compare like with like, pixel for pixel.
-2. **A Linux job in CI.** Build `motu/linux` and record its lagoon beside the oracle's. Diff the two
-   recordings (places, node bounds, pixels): that diff is step 3's score.
-3. **Structure and taps.** The accessibility tree and its actions from the fork's accessibility
-   nodes. Then semantics match the oracle's, and flows can click.
-4. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
+   compare like with like, pixel for pixel. This needs a Mac, so every attempt costs a CI round.
+2. **A pixel score.** With the same font on both sides, compare the frames' pixels as well as their
+   nodes.
+3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
    (`Subgraph.treeRoot()` is a stub): the plan's "complete OpenAttributeGraph" item.
 
 Test apps beyond `ios-hello`: [OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples).

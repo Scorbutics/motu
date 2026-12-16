@@ -21,9 +21,8 @@ enum Device {
 ///
 /// A slot is one island, the app's own view built from its seed, in its own frame (the device's
 /// width, its own height) or in a PLACE of a region's root (`mount {screen: {root, param}}`): the
-/// app's arrangement at the device's size, safe areas included. What the Linux engine does not do
-/// yet is answered as contradicted (error 1) and says so: taps (no accessibility actions yet), so a
-/// flow's click is the oracle's to answer.
+/// app's arrangement at the device's size, safe areas included. Its semantics are the engine's
+/// accessibility tree, and a tap is a node's action, as VoiceOver's double tap is on iOS.
 final class Renderer {
     private let registry: [String: MotuIsland]
     private let roots: [String: MotuRoot]
@@ -91,8 +90,13 @@ final class Renderer {
             if let screen = slot.screen, let place = slot.place { screen.views[place] = slot.view }
             return settled(slot, seq: seq)
         case "input":
-            guard slots[key] != nil else { throw Contradicted("input for '\(name)', which is not mounted") }
-            throw Contradicted("the Linux engine does not act on input yet (no accessibility actions): a flow's '\(msg["action"] as? String ?? "")' is answered by the iOS oracle")
+            guard let slot = slots[key] else { throw Contradicted("input for '\(name)', which is not mounted") }
+            let action = msg["action"] as? String ?? ""
+            guard action == "tap" else {
+                throw Contradicted("the Linux renderer answers settled taps only, not '\(action)', as the iOS renderer does")
+            }
+            try tap(slot, node: msg["node"] as? Int, text: msg["text"] as? String)
+            return settled(slot, seq: seq)
         case "unmount":
             if let slot = slots.removeValue(forKey: key) { remove(slot) }
             return ["type": "settled", "seq": seq, "slot": name, "unmounted": true]
@@ -160,13 +164,14 @@ final class Renderer {
         )
         Paint.draw(frame.items, on: canvas, fonts: fonts)
         let png = canvas.png()
-        let tree = Semantics.read(frame.items, in: at ?? CGRect(origin: .zero, size: frame.size))
+        let tree = Semantics.read(frame.nodes, in: at ?? CGRect(origin: .zero, size: frame.size), screen: slot.screen != nil)
+        slot.nodes = tree.nodes
         var out: Nrp.Message = [
             "type": "settled", "seq": seq, "slot": slot.name,
             "png": png.base64EncodedString(),
             "pngSha256": Hash.hex(Hash.sha256([UInt8](png))),
             "width": canvas.width, "height": canvas.height, "density": Double(Device.scale),
-            "semantics": ["text": tree.text, "size": tree.size, "nodes": tree.nodes],
+            "semantics": ["text": tree.text, "size": tree.size, "nodes": tree.nodes.map(\.json)],
             "ms": Int(Date().timeIntervalSince(started) * 1000),
             "inspect": ["v": 1, "views": Paint.inspect(frame)],
         ]
@@ -176,6 +181,28 @@ final class Renderer {
             out["places"] = places.mapValues(rect)
         }
         return out
+    }
+
+    /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
+    /// answered, or by its text (exact first, then contained).
+    private func tap(_ slot: Slot, node: Int?, text: String?) throws {
+        let nodes = slot.nodes
+        let target: Semantics.Node?
+        if let node {
+            target = nodes.first { $0.id == node }
+        } else if let text {
+            target = nodes.first { $0.text == text } ?? nodes.first { $0.text.contains(text) }
+        } else {
+            throw Contradicted("a tap names a node or a text")
+        }
+        guard let target else {
+            throw Contradicted("nothing to tap at \(node.map { "node \($0)" } ?? "'\(text ?? "")'") in \(slot.target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
+        }
+        if target.disabled { throw Contradicted("'\(target.text)' is disabled") }
+        let renderer = slot.screen?.renderer ?? slot.renderer
+        guard let renderer, renderer.performAccessibilityAction(on: target.engineID) else {
+            throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
+        }
     }
 
     private func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
@@ -207,11 +234,20 @@ final class Renderer {
     }
 }
 
-/// An arrangement once drawn: its size (points), what it drew, and where its places landed.
+/// An arrangement once drawn: its size (points), what it drew, its accessibility tree (frames in its
+/// points) and where its places landed.
 struct Frame {
     var size: CGSize
     var items: [_HeadlessSnapshot.Item]
+    var nodes: [_HeadlessAccessibilityNode] = []
     var places: [String: CGRect] = [:]
+}
+
+/// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
+private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets()) -> _HeadlessRenderer {
+    let renderer = _HeadlessRenderer(rootView: view, width: width, height: height, scale: Device.scale, safeArea: safeArea)
+    renderer.enableAccessibility()
+    return renderer
 }
 
 /// Renders until two passes draw the same thing (a state set while drawing, as a navigation title,
@@ -236,7 +272,7 @@ final class Screen {
     let root: String
     let make: MotuRoot
     var views: [String: AnyView] = [:]
-    private var renderer: _HeadlessRenderer?
+    private(set) var renderer: _HeadlessRenderer?
 
     init(id: String, root: String, make: MotuRoot) {
         self.id = id
@@ -261,12 +297,12 @@ final class Screen {
         if let renderer {
             renderer.update(rootView: view)
         } else {
-            renderer = _HeadlessRenderer(
-                rootView: view, width: Device.width, height: Device.height, scale: Device.scale, safeArea: Device.safeArea
-            )
+            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
         }
         let snapshot = settle(renderer!)
-        var frame = Frame(size: CGSize(width: snapshot.width, height: snapshot.height), items: [])
+        var frame = Frame(
+            size: CGSize(width: snapshot.width, height: snapshot.height), items: [], nodes: renderer!.accessibilityNodes()
+        )
         var origins: [String: CGPoint] = [:]
         for item in snapshot.items {
             if let (index, origin) = Marker.index(item) {
@@ -306,7 +342,9 @@ final class Slot {
     var view = AnyView(EmptyView())
     var screen: Screen?
     var place: String?
-    private var renderer: _HeadlessRenderer?
+    /// The tree last answered: what a tap names.
+    var nodes: [Semantics.Node] = []
+    private(set) var renderer: _HeadlessRenderer?
 
     init(name: String, target: String, island: MotuIsland, seed: [String: Any]) {
         self.name = name
@@ -321,7 +359,7 @@ final class Slot {
         if let renderer {
             renderer.update(rootView: view)
         } else {
-            renderer = _HeadlessRenderer(rootView: view, width: Device.width, scale: Device.scale)
+            renderer = makeRenderer(view, width: Device.width)
         }
         let snapshot = settle(renderer!)
         let height = max(1, min(ceil(snapshot.height - 0.001), 20_000))
@@ -331,7 +369,12 @@ final class Slot {
             item.frame[1] += dy
             return item
         }
-        return Frame(size: CGSize(width: Device.width, height: height), items: items)
+        let nodes = renderer!.accessibilityNodes().map { node in
+            var node = node
+            node.frame?[1] += dy
+            return node
+        }
+        return Frame(size: CGSize(width: Device.width, height: height), items: items, nodes: nodes)
     }
 }
 

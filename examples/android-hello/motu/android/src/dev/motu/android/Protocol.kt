@@ -57,9 +57,10 @@ import org.json.JSONObject
 object Nrp {
     const val VERSION = 0
 
-    fun ready(renderer: String, sdk: Int) = JSONObject()
-        .put("type", "ready").put("v", VERSION).put("platform", "android")
-        .put("renderer", renderer).put("sdk", sdk)
+    /** `app` is the application this renderer runs (its package): a page that expects another refuses it. */
+    fun ready(seq: Int, renderer: String, sdk: Int, app: String) = JSONObject()
+        .put("type", "ready").put("seq", seq).put("v", VERSION).put("platform", "android")
+        .put("renderer", renderer).put("sdk", sdk).put("app", app)
 
     fun event(seq: Int, slot: String, name: String, detail: List<Any?>) = JSONObject()
         .put("type", "event").put("seq", seq).put("slot", slot).put("name", name)

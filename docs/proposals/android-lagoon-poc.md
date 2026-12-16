@@ -16,7 +16,7 @@ graphics ships its own native runtime. That belongs to the renderer, not the app
 | In the POC | Left for later milestones of the design |
 | --- | --- |
 | A stateless `@Composable` mounted by name from a JSON seed in a warm Robolectric sandbox | The `dev.motu.android` Gradle plugin (the POC uses a one-line `apply(from = …)` script) |
-| NRP v0: `hello`/`ready`, `mount`, `keys`, `input`, `settled`, `event`, `error` over one WebSocket | `device`, `intent`, `calls` messages |
+| NRP v0: `hello`/`ready` (`ready` names the app; `expect` refuses another), `mount`, `keys`, `input`, `settled`, `event`, `error` over one WebSocket | `device`, `intent`, `calls` messages |
 | A `@motujs/native` element: frame + semantics text + clickable semantics overlay | `motuManifest` and generated `contracts.native.generated.ts` (contracts are hand-written in TS) |
 | Two islands, one key, one writer: `writes` / `bind` checked by the unchanged `motu check` | `host: "android"` in config/init (the POC runs as `host: "none"`, element mount path) |
 | Island scenarios + one region flow that ends on the *other* island's render | Hilt wire, ViewModel channels, device fakes, device ledger |
@@ -635,6 +635,42 @@ group, adding an expense, balances, sharing the plan.
 - **System UI is drawn, not run.** The permission dialogs are the real cards on the phone (with the
   Precise / Approximate maps), and the camera is the real Camera2 app; the lagoon draws its own. What
   they hand the app is the same.
+
+### The old app's own lagoon
+
+Published as `rooftop-inspect` (`publishAs.slug` in its motu.config.json; `serve --watch` takes the same
+name, so a local preview no longer shadows the hello lagoon's `latest/all`). Its renderer is the server
+one, through the same tunnel as hello's: `deploy/oracle/renderer-router.mjs` at the tunnel's end sends
+`/__motu_renderer?app=rooftop-inspect` to the old app's renderer and everything else to hello's.
+
+It has no in-browser renderer. `web/stage.mjs` and `web/record-boot.mjs` now stage another app that uses
+the shared renderer (`MOTU_APP_ROOT`, as `run-renderer.sh` takes it), and the old app's build boots in
+the browser JVM in about 75 s — then stops at its database: the browser runs Robolectric's LEGACY SQLite,
+which needs a native library for the host CPU, and the WebAssembly runtime leaves Android's database
+natives out (they are Linux-only in the registration map). Settle has no database, so it never met this.
+Closing it means compiling SQLite and the `android_database_SQLite*` JNI into the WebAssembly runtime,
+over a file system the Java side shares.
+
+### Which app a renderer runs
+
+Every renderer answers on 8787 on a person's computer, and both apps' renderers answer at the same
+hosted path. Picking "This computer" in the old app's lagoon, with hello's renderer running, drew
+hello's screens inside the old app's lagoon. Nothing in the protocol said which app a renderer runs.
+
+- **The renderer says which app it runs.** `ready` carries `app`, the application's package (its
+  `applicationId`). It also carries the request's `seq`. A `hello` with `expect` naming another app is
+  answered with an error: "this renderer runs dev.example.hello, not com.example.inspect".
+- **The page holds the renderer to its own app.** The lagoon build bakes in `__MOTU_NATIVE_APP__`, read
+  from the application module of the Gradle build the declared renderer runs (`nativeAppId` in
+  `lib/native-inputs.mjs`). Nothing is restated in motu's config. A page asks before it sends anything
+  else, and mounts nothing until the answer is its own app. Another app's renderer is refused, and the
+  phone says which app runs and how to start the right one. "This computer" keeps looking, and starts
+  over when the renderer on 8787 is this app's: measured, the page drew Rooftop Inspect's sites by
+  itself once the renderers were swapped. A renderer from before `app` is used with a console warning.
+- **The CLI asks too.** `motu renderer` refuses with exit 1 when 8787 runs another app.
+  `motu lagoon serve` warns. A runtime `motu check` stops before it drives anything, with exit 2
+  (INCONCLUSIVE: the environment). Before, the old app's region check against hello's renderer failed
+  12 flows as if the region were broken.
 
 ### Not covered
 

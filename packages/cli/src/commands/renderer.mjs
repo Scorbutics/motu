@@ -38,6 +38,44 @@ export function listening(port = PORT) {
   });
 }
 
+/**
+ * Which app the renderer on [port] runs (its Android package), asked as a page asks: null when nothing
+ * answers, '' when it answers without saying (a renderer from before it said).
+ */
+export function rendererApp(port = PORT, timeoutMs = 5000) {
+  return new Promise((done) => {
+    let ws;
+    const end = (v) => { clearTimeout(timer); try { ws?.close(); } catch { /* gone */ } done(v); };
+    const timer = setTimeout(() => end(null), timeoutMs);
+    try {
+      ws = new WebSocket(`ws://127.0.0.1:${port}`);
+    } catch {
+      return end(null);
+    }
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'hello', seq: 1 }));
+    ws.onmessage = (e) => {
+      try {
+        const m = JSON.parse(String(e.data));
+        if (m.type === 'ready') end(m.app ?? '');
+      } catch { /* not the answer */ }
+    };
+    ws.onerror = () => end(null);
+  });
+}
+
+/**
+ * The renderer on this computer runs ANOTHER app than this project's: what to say, or null. Two
+ * projects' renderers both want 8787, and the page refuses the other's — say so where it is started.
+ */
+export async function otherAppOnPort(port = PORT) {
+  const { nativeAppId } = await import('../lib/native-inputs.mjs');
+  const mine = nativeAppId(paths.lagoonDir);
+  if (!mine) return null;
+  const runs = await rendererApp(port);
+  if (!runs || runs === mine) return null;
+  return `the renderer on this computer (port ${port}) runs ${runs}, not this project's ${mine} — stop it, then start this one (motu renderer)`;
+}
+
 /** The pages that may drive it: localhost, the lagoon host(s) this machine publishes to, and --origin. */
 export function rendererOrigins(extra = []) {
   const origins = new Set(['localhost']);
@@ -81,6 +119,11 @@ export async function rendererCommand(argv) {
   const extra = [].concat(argv.origin ?? []).filter((o) => typeof o === 'string');
   const origins = rendererOrigins(extra);
   if (await listening()) {
+    const other = await otherAppOnPort();
+    if (other) {
+      console.error(color.red(`✗ ${other}`));
+      process.exit(1);
+    }
     console.log(color.green('✓') + ` a renderer is already running on this computer (port ${PORT})`);
     return;
   }

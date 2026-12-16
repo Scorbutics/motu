@@ -413,7 +413,13 @@ class MotuRenderer {
         slots[name]?.first?.let { bringToFront(it.arrangement); if (it.arrangement == FRAMES) focusFrame(name) }
         if (type == "app" || (type == "display" && m.optBoolean("app", false))) appInFront = true
         return when (type) {
-            "hello" -> Nrp.ready(robolectricVersion(), Build.VERSION.SDK_INT)
+            "hello" -> {
+                // Which app this renderer runs, so a page never draws another app's screens as its own.
+                val app = org.robolectric.RuntimeEnvironment.getApplication().packageName
+                val expect = m.optString("expect")
+                if (expect.isNotEmpty() && expect != app) throw Contradicted("this renderer runs $app, not $expect")
+                Nrp.ready(seq, robolectricVersion(), Build.VERSION.SDK_INT, app)
+            }
             "mount" -> {
                 if (name.isEmpty()) throw Contradicted("mount needs a slot")
                 val target = m.getString("target")

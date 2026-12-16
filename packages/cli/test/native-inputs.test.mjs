@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, relative, resolve } from 'node:path';
-import { gradleRoot, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
+import { gradleRoot, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
 
 /** Two Android projects side by side: an app, and a shared renderer it applies from the other's tree. */
 function fixture() {
@@ -79,4 +79,21 @@ test('the build root is the nearest folder with a Gradle settings file', () => {
   const { base } = fixture();
   assert.equal(gradleRoot(resolve(base, 'app/motu/android')), resolve(base, 'app'));
   assert.equal(gradleRoot(resolve(base, 'shared/motu/android/src')), resolve(base, 'shared'));
+});
+
+// Two apps' renderers answer on one port and one hosted path: the lagoon is built holding to its own
+// app, read from the build the declared renderer runs — never restated in motu's config.
+test('the app a lagoon holds its renderer to is the application module of the renderer\'s build', () => {
+  const { base, lagoonDir } = fixture();
+  assert.equal(nativeAppId(lagoonDir), null, 'no application module: nothing to hold it to');
+  writeFileSync(resolve(base, 'app/app/build.gradle'), "plugins {\n  id 'com.android.application'\n}\nandroid {\n  namespace 'com.example.ns'\n  defaultConfig { applicationId 'com.example.inspect' }\n}");
+  assert.equal(nativeAppId(lagoonDir), 'com.example.inspect');
+  writeFileSync(resolve(base, 'app/app/build.gradle'), "plugins { id 'com.android.application' }\nandroid { namespace 'com.example.ns' }");
+  assert.equal(nativeAppId(lagoonDir), 'com.example.ns', 'no applicationId: the namespace is the package');
+  mkdirSync(resolve(base, 'app/lib'), { recursive: true });
+  writeFileSync(resolve(base, 'app/lib/build.gradle.kts'), 'plugins { id("com.android.library") }\nandroid { namespace = "com.example.lib" }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.ns', 'a library module is not the app');
+  mkdirSync(resolve(base, 'app/wear'), { recursive: true });
+  writeFileSync(resolve(base, 'app/wear/build.gradle.kts'), 'plugins { id("com.android.application") }\nandroid { defaultConfig { applicationId = "com.example.wear" } }');
+  assert.equal(nativeAppId(lagoonDir), null, 'two apps: which one the renderer runs is not knowable here');
 });

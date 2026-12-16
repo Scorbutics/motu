@@ -826,9 +826,13 @@ export async function lagoonServeCommand(argv) {
   // it — and stopping the lagoon stops it. `--no-renderer` leaves it to `motu renderer`, or to nobody.
   let renderer = null;
   if (argv.renderer !== false) {
-    const { declaredRenderer, startRenderer, listening } = await import('./renderer.mjs');
+    const { declaredRenderer, startRenderer, listening, otherAppOnPort } = await import('./renderer.mjs');
     if (declaredRenderer()) {
-      if (await listening()) console.log(color.dim('  native renderer: already running on this computer (port 8787)'));
+      if (await listening()) {
+        const other = await otherAppOnPort();
+        if (other) console.log(color.yellow(`  ⚠ native renderer: ${other}. The lagoon refuses it until then.`));
+        else console.log(color.dim('  native renderer: already running on this computer (port 8787)'));
+      }
       else {
         console.log(color.dim('  native renderer: starting this project\'s, on this computer (the first start builds it)'));
         startRenderer()

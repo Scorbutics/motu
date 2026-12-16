@@ -66,7 +66,7 @@ export interface NrpEvent {
   name: string;
   detail: unknown[];
 }
-type Terminal = Settled | NrpError | { type: 'ready'; seq: number; platform: string; renderer: string; sdk: number };
+type Terminal = Settled | NrpError | { type: 'ready'; seq: number; platform: string; renderer: string; sdk: number; app?: string };
 
 /** The device's display, as the renderer reports it (dp; density in px per dp). */
 export interface NativeDisplay {
@@ -164,6 +164,17 @@ export type RendererKind = 'server' | 'browser' | 'local';
 /** What starts a renderer on a person's own computer (`motu renderer`, in the project). */
 export const LOCAL_RENDERER_COMMAND = 'npx @motujs/cli renderer';
 
+declare const __MOTU_NATIVE_APP__: string | undefined;
+/**
+ * The app this page's native islands belong to (its Android `applicationId`): baked in by the lagoon
+ * build, or `window.__MOTU_NATIVE_APP__`. A renderer running another app is refused. Unset: no check.
+ */
+export function expectedApp(): string | undefined {
+  const g = globalThis as { __MOTU_NATIVE_APP__?: string };
+  const baked = typeof __MOTU_NATIVE_APP__ === 'string' ? __MOTU_NATIVE_APP__ : undefined;
+  return g.__MOTU_NATIVE_APP__ || baked || undefined;
+}
+
 /**
  * The renderers this page can use. A lagoon may carry BOTH: the in-browser renderer
  * (`__MOTU_NATIVE_URL__`, any non-`ws:` address) and a renderer process (`__MOTU_NATIVE_SERVER__`, a
@@ -226,12 +237,22 @@ const SMALL_SCREEN = '(max-width: 600px)';
 
 /** Looks for a renderer at [url] every 2 s and reloads the page once one answers (once per page). */
 let watchingLocal = false;
-function watchForLocal(url: string): void {
+function watchForLocal(url: string, app?: string): void {
   if (watchingLocal || typeof WebSocket === 'undefined') return;
   watchingLocal = true;
   const look = () => {
     const ws = new WebSocket(url);
-    ws.onopen = () => { ws.close(); (globalThis as { location?: Location }).location?.reload(); };
+    const again = () => { ws.onclose = null; ws.close(); setTimeout(look, 2000); };
+    const start = () => { ws.onclose = null; ws.close(); (globalThis as { location?: Location }).location?.reload(); };
+    // Holding to an app, only a renderer running it starts the page over (the one running is another's).
+    ws.onopen = () => (app ? ws.send(JSON.stringify({ type: 'hello', seq: 1 })) : start());
+    ws.onmessage = (e) => {
+      try {
+        const m = JSON.parse(String(e.data)) as { type?: string; app?: string };
+        if (m.type === 'ready') return m.app === app ? start() : again();
+      } catch { /* not the answer */ }
+    };
+    ws.onclose = () => setTimeout(look, 2000);
     ws.onerror = () => setTimeout(look, 2000);
   };
   setTimeout(look, 2000);
@@ -257,6 +278,8 @@ interface NrpSocket {
   /** The credit an in-browser renderer's runtime asks for. */
   oncredit?: ((credit: NativeCredit) => void) | null;
   send(text: string): void;
+  /** A renderer process's socket closes; a frame's renderer stays (it is this page's own). */
+  close?(): void;
   onopen: (() => void) | null;
   onerror: (() => void) | null;
   onclose: (() => void) | null;
@@ -492,6 +515,8 @@ class NrpClient {
   #onStreamEnd: (() => void) | null = null;
 
   #opened = false;
+  /** Why this page will not use the renderer at this address: it runs another app. */
+  #refused: string | undefined;
   #retryMs = 1000;
   #retryTimer: ReturnType<typeof setTimeout> | undefined;
   #reopenListeners = new Set<() => void>();
@@ -583,7 +608,32 @@ class NrpClient {
     );
   }
 
+  /** The renderer runs this page's app (or cannot say): the connection is this page's. */
+  #opening(ws: NrpSocket, resolve: (ws: NrpSocket) => void): void {
+    this.#bootStep('screen');
+    if (!this.boot.ready) {
+      this.boot.ready = true;
+      this.boot.failed = undefined;
+      this.#emitBoot();
+    }
+    // This page's display, before anything it mounts (one connection's requests are taken in order).
+    const seq = ++this.#seq;
+    this.#waiting.set(seq, (m) => {
+      if (m.type === 'error') console.error(`motu: the display this page asks for: ${m.message}`);
+    });
+    ws.send(JSON.stringify({ type: 'display', ...pageDisplay(), seq }));
+    // Open again after a connection that went away: the renderer may be a new one (restarted, a tunnel
+    // re-made) that knows none of this page's islands. They mount again, in order, before anything else.
+    if (this.#opened) for (const listener of [...this.#reopenListeners]) listener();
+    this.#opened = true;
+    this.#retryMs = 1000;
+    this.#setHealth({ state: 'ok' });
+    if (this.canStream) this.#watchSilence(ws, () => { ws.onclose?.(); ws.onclose = null; });
+    resolve(ws);
+  }
+
   #connect(): Promise<NrpSocket> {
+    if (this.#refused) return Promise.reject(new Error(this.#refused));
     if (this.#ws?.readyState === OPEN) return Promise.resolve(this.#ws);
     if (this.#open) return this.#open;
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
@@ -599,28 +649,38 @@ class NrpClient {
         this.boot.credit = credit;
         this.#emitBoot();
       };
+      const local = this.url === renderers().local && renderer() === 'local';
+      let helloSeq = -1;
       ws.onopen = () => {
         this.#ws = ws;
-        this.#bootStep('screen');
-        if (!this.boot.ready) {
-          this.boot.ready = true;
-          this.boot.failed = undefined;
-          this.#emitBoot();
-        }
-        // This page's display, before anything it mounts (one connection's requests are taken in order).
-        const seq = ++this.#seq;
+        // Which app this renderer runs, before anything else is sent: two apps' renderers answer on one
+        // port (this computer's) and one hosted path, and a page drawing another app's screens as its own
+        // is worse than no screen. Nothing mounts until the renderer has said it runs this page's app.
+        const app = expectedApp();
+        if (!app) return this.#opening(ws, resolve);
+        const seq = (helloSeq = ++this.#seq);
         this.#waiting.set(seq, (m) => {
-          if (m.type === 'error') console.error(`motu: the display this page asks for: ${m.message}`);
+          const runs = (m as { app?: string }).app;
+          if (m.type === 'ready' && (runs === app || runs === undefined)) {
+            // A renderer too old to say which app it runs cannot be held to one: said, not refused.
+            if (runs === undefined) console.warn(`motu: the renderer at ${this.url} does not say which app it runs (this page is ${app})`);
+            return this.#opening(ws, resolve);
+          }
+          if (m.type === 'error' && m.code === 2) return; // the connection went away first: onclose says so
+          const other = runs ?? /runs ([\w.]+)/.exec(m.type === 'error' ? m.message : '')?.[1] ?? 'another app';
+          this.#refused = `${local ? "This computer's renderer" : `The renderer at ${this.url}`} runs ${other}, not ${app} (this lagoon's app).`
+            + (local ? ` Stop it, and in this app's project run: ${LOCAL_RENDERER_COMMAND} — this page connects as soon as it starts.` : '');
+          console.error(`motu: ${this.#refused}`);
+          this.boot.ready = false;
+          this.boot.failed = this.#refused;
+          this.#emitBoot();
+          ws.onclose = null;
+          ws.close?.();
+          this.#ws = undefined;
+          if (local) watchForLocal(this.url, app);
+          reject(new Error(this.#refused));
         });
-        ws.send(JSON.stringify({ type: 'display', ...pageDisplay(), seq }));
-        // Open again after a connection that went away: the renderer may be a new one (restarted, a tunnel
-        // re-made) that knows none of this page's islands. They mount again, in order, before anything else.
-        if (this.#opened) for (const listener of [...this.#reopenListeners]) listener();
-        this.#opened = true;
-        this.#retryMs = 1000;
-        this.#setHealth({ state: 'ok' });
-        if (this.canStream) this.#watchSilence(ws, () => { ws.onclose?.(); ws.onclose = null; });
-        resolve(ws);
+        ws.send(JSON.stringify({ type: 'hello', expect: app, seq }));
       };
       ws.onerror = () => {
         const message = ws.failure ?? `the native renderer is not reachable at ${this.url}`;
@@ -633,15 +693,14 @@ class NrpClient {
             (globalThis as { location?: Location }).location?.reload();
           }
         }
-        const local = !this.#opened && this.url === renderers().local && renderer() === 'local';
         if (!this.boot.ready) {
-          this.boot.failed = local
+          this.boot.failed = local && !this.#opened
             ? `No renderer is running on this computer. In the project, run: ${LOCAL_RENDERER_COMMAND} — this page connects as soon as it starts.`
             : message;
           this.#emitBoot();
         }
         // The person chose this computer's renderer: watch for it, and start over the moment it answers.
-        if (local) watchForLocal(this.url);
+        if (local && !this.#opened) watchForLocal(this.url, expectedApp());
         reject(new Error(message));
       };
       ws.onclose = () => {
@@ -680,6 +739,8 @@ class NrpClient {
           return;
         }
         this.#noteDisplay(m);
+        // A renderer from before `ready` carried its request's number answers the app question with none.
+        if (m.type === 'ready' && m.seq === undefined) (m as { seq: number }).seq = helloSeq;
         const done = this.#waiting.get(m.seq);
         if (done) {
           this.#waiting.delete(m.seq);

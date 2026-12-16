@@ -16,6 +16,7 @@ import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { resolveLagoonRoot } from './lagoon-materialize.mjs';
 import { writeIfChanged } from './write-if-changed.mjs';
+import { nativeAppId } from './native-inputs.mjs';
 import { motuProvenance } from './provenance-plugin.mjs';
 import { unbundlableIslands } from './bundlability.mjs';
 import { hostAliasEntries } from './util.mjs';
@@ -611,6 +612,10 @@ export async function buildLagoonViteConfig(paths, env = process.env) {
       // it. A build that fetched would put both one env var away from the bundle; a build that reads
       // a sanitised file cannot leak what is not in the file.
       __MOTU_CORPUS__: JSON.stringify(savedCorpora(paths)),
+      // THE APP A NATIVE RENDERER MUST RUN, read from the Android build the declared renderer runs
+      // (its applicationId). Two apps' renderers answer on one port (8787 on this computer) and one
+      // hosted path, so the page asks the renderer which app it runs and refuses another's screens.
+      __MOTU_NATIVE_APP__: JSON.stringify(nativeAppId(paths.lagoonDir) ?? ''),
       ...(host.define ?? {}),
     },
     resolve: {

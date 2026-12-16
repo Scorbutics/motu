@@ -173,7 +173,7 @@ final class Renderer {
         // Still = the same size, the same places and the same tree on three looks 50 ms apart (two
         // seconds at most: an endless animation settles on whatever it shows then).
         for _ in 0..<40 {
-            if let screen = slot.screen { screen.fit(stage.view.bounds) } else { slot.fit(width: stage.view.bounds.width) }
+            if let screen = slot.screen { screen.fit(stage.view.bounds) } else { slot.fit(stage.view.bounds) }
             try? await Task.sleep(nanoseconds: 50_000_000)
             let places = slot.screen.map { "\($0.model.frames)" } ?? ""
             let look = "\(shown.bounds.size)|\(places)|" + Semantics.read(slot).text
@@ -303,13 +303,14 @@ final class Slot {
 
     func attach(to stage: UIViewController) {
         host = UIHostingController(rootView: view)
-        // An island in its own frame is drawn as itself, not under the status bar: no safe area around it.
-        host.safeAreaRegions = []
+        // An island in its own frame is drawn as itself, not under the status bar: no safe area around
+        // it. A whole app is its window: the screen's safe areas are its own.
+        if !island.fillsScreen { host.safeAreaRegions = [] }
         host.view.backgroundColor = .systemBackground
         stage.addChild(host)
         stage.view.addSubview(host.view)
         host.didMove(toParent: stage)
-        fit(width: stage.view.bounds.width)
+        fit(stage.view.bounds)
     }
 
     /// The new view where it is shown.
@@ -317,8 +318,15 @@ final class Slot {
         if let screen, let place { screen.model.views[place] = view } else { host.rootView = view }
     }
 
-    /// The device's width, and the height the view asks for at that width.
-    func fit(width: CGFloat) {
+    /// The device's width, and the height the view asks for at that width; a whole app, the screen.
+    func fit(_ bounds: CGRect) {
+        if island.fillsScreen {
+            if host.view.frame != bounds { host.view.frame = bounds }
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            return
+        }
+        let width = bounds.width
         let size = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
         let height = max(1, min(ceil(size.height), 20_000))
         if host.view.frame.size != CGSize(width: width, height: height) {

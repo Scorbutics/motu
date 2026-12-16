@@ -355,11 +355,18 @@ final class Slot {
 
     /// In its own frame: the device's width and the height the view asks for, rounded up to a whole
     /// point (as the iOS host sizes its hosting view), the view centred in it. No safe area around it.
+    /// A whole app is its window instead: the device's size, safe areas included.
     func render() -> Frame {
         if let renderer {
             renderer.update(rootView: view)
+        } else if island.fillsScreen {
+            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
         } else {
             renderer = makeRenderer(view, width: Device.width)
+        }
+        if island.fillsScreen {
+            let snapshot = settle(renderer!)
+            return Frame(size: CGSize(width: Device.width, height: Device.height), items: snapshot.items, nodes: renderer!.accessibilityNodes())
         }
         let snapshot = settle(renderer!)
         let height = max(1, min(ceil(snapshot.height - 0.001), 20_000))

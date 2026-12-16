@@ -70,7 +70,10 @@ function topLevel(text) {
   return parts.map((p) => p.trim()).filter(Boolean);
 }
 
-/** `struct Name<…>: View { … }` in [src] (already stripped): its body, and its generic parameters. */
+/**
+ * `struct Name<…>: View { … }` in [src] (already stripped): its body, and its generic parameters. An
+ * `App` too: an island can be the whole app, started with `init()` as the system starts it.
+ */
 function structBody(src, name) {
   const m = new RegExp(`\\bstruct\\s+${name}\\b`).exec(src);
   if (!m) return null;
@@ -83,7 +86,7 @@ function structBody(src, name) {
   }
   const open = src.indexOf('{', i);
   const header = src.slice(i, open);
-  if (!/:\s*[^{]*\bView\b/.test(header)) return null;
+  if (!/:\s*[^{]*\b(View|App)\b/.test(header)) return null;
   return { body: src.slice(open + 1, closing(src, open)), generics };
 }
 
@@ -152,7 +155,7 @@ export function swiftIslandChecks(report, native, appBase) {
   const name = native.target.split('.').pop();
   const { file, params } = findSwiftView(appBase, name);
   if (!file) {
-    report.error('component', `no Swift view for ${native.target} under ${relative(process.cwd(), appBase) || '.'} — the island names a view the app does not have (\`struct ${name}: View\`)`);
+    report.error('component', `no Swift view for ${native.target} under ${relative(process.cwd(), appBase) || '.'} — the island names a view the app does not have (\`struct ${name}: View\`, or \`: App\` for the whole app)`);
     return;
   }
   report.ok('component', `the app's own ${name} (${relative(process.cwd(), file)})`, 1);

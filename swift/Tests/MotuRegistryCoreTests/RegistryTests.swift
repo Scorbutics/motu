@@ -97,6 +97,20 @@ final class RegistryTests: XCTestCase {
         XCTAssertTrue(islandsOnly.contains("let motuRegistry: [String: MotuIsland] = [:]"), islandsOnly)
     }
 
+    func testAnAppIsMountedAsTheSystemStartsIt() throws {
+        let src = """
+        import SwiftUI
+        public struct Game: App {
+            @State private var game = GameState()
+            public init() {}
+            public var body: some Scene { WindowGroup { GameView().environment(game) } }
+        }
+        """
+        let out = try generate(targets: ["G.Game"], sources: ["G": [src]])
+        XCTAssertTrue(out.contains("\"G.Game\": MotuIsland(app: { Game() }),"), out)
+        XCTAssertTrue(out.contains("@testable import G"), out)
+    }
+
     func testARootNeedsDefaultsAndPlaces() {
         let src = """
         import SwiftUI

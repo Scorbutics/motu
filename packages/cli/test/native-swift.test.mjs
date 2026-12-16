@@ -49,6 +49,16 @@ test('a root: its closures returning its own generic parameters are places', () 
   assert.deepEqual(p.map((x) => [x.name, x.place]), [['title', false], ['picker', true], ['list', true]]);
 });
 
+test('an app: started with init(), no parameters', () => {
+  const p = swiftViewParams(`
+    public struct Game: App {
+      @State private var game = GameState()
+      public init() {}
+      public var body: some Scene { WindowGroup { GameView().environment(game) } }
+    }`, 'Game');
+  assert.deepEqual(p, []);
+});
+
 test('not a view, or absent: null', () => {
   assert.equal(swiftViewParams('struct Model { var x: Int }', 'Model'), null);
   assert.equal(swiftViewParams('struct A: View { var body: some View { EmptyView() } }', 'B'), null);

@@ -21,12 +21,27 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-game-app': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-hello-world': {
     input: [],
     output: {  },
     effects: [],
   },
+  'x-hello-world-app': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-tile': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-timing-curves-app': {
     input: [],
     output: {  },
     effects: [],

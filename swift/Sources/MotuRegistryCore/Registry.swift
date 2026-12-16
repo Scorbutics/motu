@@ -36,6 +36,9 @@ public struct ViewDecl: Equatable {
     public var imports: [String]
     /// Generic over the views it is given: it can only be a region's root.
     public var generic: Bool = false
+    /// An `App`: the island is the whole app, as its first window shows it (`init()`, as the system
+    /// starts it).
+    public var app: Bool = false
     public var target: String { "\(module).\(name)" }
     public var places: [Parameter] { parameters.filter(\.place) }
 }
@@ -45,7 +48,8 @@ public struct RegistryError: Error, CustomStringConvertible {
     public init(_ d: String) { description = d }
 }
 
-/// Every non-generic struct conforming to `View` in `source`, with the initializer a caller uses.
+/// Every non-generic struct conforming to `View` in `source`, with the initializer a caller uses; and
+/// every `App`, which the system starts with `init()`.
 public func views(in source: String, module: String) -> [String: Result<ViewDecl, RegistryError>] {
     let file = Parser.parse(source: source)
     let imports = file.statements.compactMap { $0.item.as(ImportDeclSyntax.self) }
@@ -54,8 +58,12 @@ public func views(in source: String, module: String) -> [String: Result<ViewDecl
     var out: [String: Result<ViewDecl, RegistryError>] = [:]
     for decl in structs(file) {
         let name = decl.name.text
-        let conforms = decl.inheritanceClause?.inheritedTypes.contains { $0.type.trimmedDescription == "View" } ?? false
-        guard conforms else { continue }
+        let inherited = decl.inheritanceClause?.inheritedTypes.map(\.type.trimmedDescription) ?? []
+        if inherited.contains("App") {
+            out[name] = .success(ViewDecl(module: module, name: name, parameters: [], imports: imports, app: true))
+            continue
+        }
+        guard inherited.contains("View") else { continue }
         let generics = decl.genericParameterClause?.parameters.map(\.name.text) ?? []
         out[name] = parameters(of: decl).map { params in
             var params = params
@@ -204,6 +212,10 @@ public func generate(targets: [String], roots: [String] = [], sources: [String: 
     for d in decls {
         let inputs = d.parameters.filter { $0.closureArity == nil }.map { "\"\($0.name)\"" }.joined(separator: ", ")
         let outputs = d.parameters.filter { $0.closureArity != nil }.map { "\"\($0.name)\"" }.joined(separator: ", ")
+        if d.app {
+            out += "    \"\(d.target)\": MotuIsland(app: { \(d.name)() }),\n"
+            continue
+        }
         out += "    \"\(d.target)\": MotuIsland(inputs: [\(inputs)], outputs: [\(outputs)]) { seed, emit in\n"
         if d.parameters.isEmpty {
             out += "        AnyView(\(d.name)())\n"

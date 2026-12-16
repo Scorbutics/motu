@@ -14,6 +14,26 @@ enum Paint {
 
     private static func draw(_ item: _HeadlessSnapshot.Item, on canvas: MotuRaster.Canvas, fonts: FontSource) {
         let r = item.rect
+        if let shadow = item.shadow {
+            // The caster's shape, as opaque as the caster is, its shadow in the shadow's colour.
+            var caster = item
+            caster.shadow = nil
+            caster.gradient = nil
+            let alpha = Double(item.color?.alpha ?? 1)
+            var black = shadow.color
+            (black.red, black.green, black.blue, black.alpha) = (0, 0, 0, 1)
+            caster.color = black
+            var color = rgba(shadow.color)
+            color.alpha *= alpha * Double(item.opacity)
+            caster.opacity = 1
+            let bounds = item.path.map { VectorPath(svg: $0, scale: 1).bounds } ?? (Double(r.minX), Double(r.minY), Double(r.width), Double(r.height))
+            canvas.shadow(
+                color: color, radius: Double(shadow.radius),
+                dx: Double(shadow.offset.first ?? 0), dy: Double(shadow.offset.dropFirst().first ?? 0),
+                bounds: bounds
+            ) { layer in draw(caster, on: layer, fonts: fonts) }
+            return
+        }
         switch item.kind {
         case .fill:
             guard let shading = shading(item) else { return }
@@ -61,6 +81,7 @@ enum Paint {
             if let o = item.outline { j["outline"] = o.rawValue }
             if let r = item.cornerRadius, r != 0 { j["cornerRadius"] = Double(r) }
             if let t = item.text { j["text"] = t }
+            if let s = item.shadow { j["shadow"] = ["radius": Double(s.radius), "offset": s.offset.map { Double($0) }] }
             if item.kind == .image || (item.outline == .path && item.path == nil) { j["drawn"] = false }
             return j
         }

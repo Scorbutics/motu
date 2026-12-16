@@ -134,4 +134,17 @@ final class RasterTests: XCTestCase {
         canvas.fill(.rect, x: 0, y: 0, width: 10, height: 10, shading: linear)
         XCTAssertLessThan(canvas.pixel(5, 0).0, canvas.pixel(5, 9).0)
     }
+
+    func testAShadowIsTheCastersShapeMovedAndBlurred() {
+        let canvas = Canvas(width: 40, height: 40, scale: 1)
+        canvas.shadow(color: .black, radius: 2, dx: 0, dy: 10, bounds: (10, 10, 10, 10)) { layer in
+            layer.fill(.rect, x: 10, y: 10, width: 10, height: 10, color: .black)
+        }
+        // Dark where the moved square lies, white where only the caster was, soft at its edge.
+        XCTAssertLessThan(canvas.pixel(15, 25).0, 10)
+        XCTAssertEqual(canvas.pixel(15, 12).0, 255)
+        let edge = canvas.pixel(15, 20).0
+        XCTAssertTrue(edge > 60 && edge < 200, "edge \(edge)")
+        XCTAssertEqual(canvas.pixel(14, 25).0, canvas.pixel(15, 25).0)
+    }
 }

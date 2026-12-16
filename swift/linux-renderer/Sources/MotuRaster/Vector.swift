@@ -2,8 +2,8 @@ import Foundation
 
 /// A path in points, its curves flattened into polygons: what a fill covers when it is not a
 /// rect, a rounded rect or an ellipse.
-public struct VectorPath: Equatable, Sendable {
-    public struct Point: Equatable, Sendable {
+public struct VectorPath: Hashable, Sendable {
+    public struct Point: Hashable, Sendable {
         public var x: Double
         public var y: Double
         public init(x: Double, y: Double) { self.x = x; self.y = y }
@@ -14,6 +14,17 @@ public struct VectorPath: Equatable, Sendable {
 
     public init(polygons: [[Point]]) {
         self.polygons = polygons
+    }
+
+    /// The smallest rect holding every point: `(x, y, width, height)`.
+    public var bounds: (x: Double, y: Double, width: Double, height: Double) {
+        let points = polygons.joined()
+        guard let first = points.first else { return (0, 0, 0, 0) }
+        var minX = first.x, minY = first.y, maxX = first.x, maxY = first.y
+        for p in points {
+            minX = min(minX, p.x); minY = min(minY, p.y); maxX = max(maxX, p.x); maxY = max(maxY, p.y)
+        }
+        return (minX, minY, maxX - minX, maxY - minY)
     }
 
     /// Reads SVG path data made of absolute `M`, `L`, `Q`, `C` and `Z` commands, as the engine's
@@ -200,34 +211,41 @@ extension Canvas {
         guard !clips.isEmpty else { return draw() }
         let saved = mask
         let key = clips.map { ClipKey(path: $0.path, evenOdd: $0.evenOdd) }
-        // Items one after the other often share their clips (a tile's fill and its text).
-        if saved == nil, let last = lastClip, last.key == key {
-            mask = last.mask
-            draw()
-            mask = saved
-            return
-        }
-        var next = [Float](repeating: 0, count: width * height)
-        var first = true
-        for clip in clips {
-            var layer = [Float](repeating: 0, count: width * height)
-            cover(clip.path, evenOdd: clip.evenOdd) { px, py, coverage in
-                layer[py * width + px] = Float(coverage)
+        var next: Mask
+        if let cached = masks[key] {
+            next = cached
+        } else {
+            // Only where every clip may cover: the intersection of their bounds, in pixels.
+            var x0 = 0, y0 = 0, x1 = width, y1 = height
+            for clip in clips {
+                let b = clip.path.bounds
+                x0 = max(x0, Int(floor(b.x * scale))); y0 = max(y0, Int(floor(b.y * scale)))
+                x1 = min(x1, Int(ceil((b.x + b.width) * scale))); y1 = min(y1, Int(ceil((b.y + b.height) * scale)))
             }
-            if first {
-                next = layer
-                first = false
-            } else {
-                for i in next.indices { next[i] *= layer[i] }
+            next = Mask(x0: x0, y0: y0, width: max(0, x1 - x0), height: max(0, y1 - y0))
+            var first = true
+            for clip in clips where !next.data.isEmpty {
+                var layer = Mask(x0: next.x0, y0: next.y0, width: next.width, height: next.height)
+                cover(clip.path, evenOdd: clip.evenOdd) { px, py, coverage in
+                    layer.set(px, py, Float(coverage))
+                }
+                if first {
+                    next = layer
+                    first = false
+                } else {
+                    for i in next.data.indices { next.data[i] *= layer.data[i] }
+                }
             }
+            // A page's items share a few clips (a scroll view's, a card's): keep them for the frame.
+            if masks.count > 64 { masks.removeAll() }
+            masks[key] = next
         }
-        if let saved { for i in next.indices { next[i] *= saved[i] } } else { lastClip = (key, next) }
+        if let saved { next.multiply(by: saved) }
         mask = next
         draw()
         mask = saved
     }
 
-    /// Calls `body` with every pixel `path` covers and how much of it, from 0 to 1.
     func cover(_ path: VectorPath, evenOdd: Bool, _ body: (Int, Int, Double) -> Void) {
         struct Edge {
             var x0, y0, x1, y1: Double
@@ -259,7 +277,6 @@ extension Canvas {
         var next = 0
         var crossings: [(x: Double, winding: Int)] = []
         for py in rowStart..<rowEnd {
-            for i in coverage.indices { coverage[i] = 0 }
             var lo = width, hi = -1
             for s in 0..<sub {
                 let y = Double(py) + (Double(s) + 0.5) / Double(sub)
@@ -298,10 +315,12 @@ extension Canvas {
             for px in lo...hi where coverage[px] > 0 {
                 body(px, py, min(1, coverage[px]))
             }
+            // Only what this row touched is cleared for the next.
+            for px in lo...min(hi + 1, width) { coverage[px] = 0 }
         }
     }
 
-    struct ClipKey: Equatable {
+    struct ClipKey: Hashable {
         var path: VectorPath
         var evenOdd: Bool
     }

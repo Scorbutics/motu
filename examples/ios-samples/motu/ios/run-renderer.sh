@@ -58,7 +58,7 @@ if [ -n "${MOTU_IOS_LAB_FONT:-}" ]; then
   say "lab build: the system UI font drawn as $(basename "$MOTU_IOS_LAB_FONT"), Swift's random stream fixed"
   xcrun -sdk iphonesimulator clang -dynamiclib -O2 -target "$(uname -m)-apple-ios17.0-simulator" \
     -framework CoreText -framework CoreFoundation \
-    -DMOTU_LAB_INTERPOSE -Wl,-undefined,dynamic_lookup \
+    -DMOTU_LAB_INTERPOSE \
     -o "$build/libmotu-lab-font.dylib" "$repo/swift/ios-lab-font/lab_font.c" \
     "$repo/swift/linux-renderer/Sources/MotuLab/lab_random.c" >&2
   export SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$build/libmotu-lab-font.dylib"

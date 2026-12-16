@@ -1,16 +1,20 @@
-// THE LAB'S RANDOMNESS: Swift's SystemRandomNumberGenerator, everywhere the app draws from it, as one
-// fixed stream. An app that places its first tiles at random (Game2048) shows the same board on the
-// iOS lab oracle and on Linux, so the two can be compared pixel for pixel. The stream restarts from
-// its seed at every island the renderer builds (motu_lab_random_reset), so a state does not depend on
-// the states before it.
+// THE LAB'S RANDOMNESS: what Swift's SystemRandomNumberGenerator draws, as one fixed stream. An app
+// that places its first tiles at random (Game2048) shows the same board on the iOS lab oracle and on
+// Linux, so the two can be compared pixel for pixel. The stream restarts from its seed at every
+// island the renderer builds (motu_lab_random_reset), so a state does not depend on the states
+// before it.
 //
-// Swift's generator reads swift_stdlib_random(buf, n) from the runtime; the call is inlined into the
-// app, so it can be replaced from outside the runtime:
+// The generator reads the runtime's swift_stdlib_random, inside libswiftCore, which asks the system
+// for bytes: arc4random_buf on Darwin, the getrandom system call on Linux. That call leaves the
+// library, so it can be answered from outside it, and only when libswiftCore asks (everything else
+// in the process keeps the system's randomness):
 //   - iOS (the lab build only): compiled into the lab dylib with -DMOTU_LAB_INTERPOSE, it interposes
-//     the runtime's symbol (DYLD_INSERT_LIBRARIES, as lab_font.c).
-//   - Linux: compiled into the renderer's executable, whose definition the dynamic linker binds
-//     before libswiftCore's.
-// Both draw the same bytes: splitmix64, each call filled from whole 64-bit outputs, little-endian.
+//     arc4random_buf (DYLD_INSERT_LIBRARIES, as lab_font.c).
+//   - Linux: compiled into the renderer's executable, its syscall is the one libswiftCore binds.
+// Both draw the same bytes: splitmix64, each request filled from whole 64-bit outputs, little-endian.
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -43,13 +47,41 @@ static void fill(void *buf, size_t n) {
     }
 }
 
+/// Whether the code at `address` is Swift's runtime.
+static int in_swift_runtime(const void *address) {
+    Dl_info info;
+    return dladdr(address, &info) && info.dli_fname && strstr(info.dli_fname, "libswiftCore");
+}
+
 #ifdef MOTU_LAB_INTERPOSE
-extern void swift_stdlib_random(void *buf, size_t n);
-static void lab_swift_stdlib_random(void *buf, size_t n) { fill(buf, n); }
-__attribute__((used)) static const struct { const void *r; const void *o; } interpose_swift_stdlib_random
+#include <stdlib.h>
+
+static void lab_arc4random_buf(void *buf, size_t n) {
+    if (in_swift_runtime(__builtin_return_address(0))) fill(buf, n);
+    else arc4random_buf(buf, n); // within this library the name is the system's own
+}
+
+__attribute__((used)) static const struct { const void *r; const void *o; } interpose_arc4random_buf
     __attribute__((section("__DATA,__interpose"))) = {
-        (const void *)&lab_swift_stdlib_random, (const void *)&swift_stdlib_random
+        (const void *)&lab_arc4random_buf, (const void *)&arc4random_buf
     };
 #else
-__attribute__((visibility("default"))) void swift_stdlib_random(void *buf, size_t n) { fill(buf, n); }
+#include <sys/syscall.h>
+
+typedef long (*syscall_fn)(long, ...);
+
+__attribute__((visibility("default"))) long syscall(long number, ...) {
+    va_list ap;
+    va_start(ap, number);
+    long a[6];
+    for (int i = 0; i < 6; i++) a[i] = va_arg(ap, long);
+    va_end(ap);
+    if (number == SYS_getrandom && in_swift_runtime(__builtin_return_address(0))) {
+        fill((void *)a[0], (size_t)a[1]);
+        return a[1];
+    }
+    static syscall_fn system_syscall;
+    if (!system_syscall) system_syscall = (syscall_fn)dlsym(RTLD_NEXT, "syscall");
+    return system_syscall(number, a[0], a[1], a[2], a[3], a[4], a[5]);
+}
 #endif

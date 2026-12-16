@@ -56,9 +56,9 @@ public final class Canvas {
     /// RGB, row after row.
     public private(set) var pixels: [UInt8]
     /// How much of each pixel a drawing may cover, while drawing clipped.
-    var mask: [Float]?
-    /// The last clips drawn in and their mask.
-    var lastClip: (key: [ClipKey], mask: [Float])?
+    var mask: Mask?
+    /// The masks of the clips drawn in so far.
+    var masks: [[ClipKey]: Mask] = [:]
 
     public init(width: Int, height: Int, scale: Double, background: RGBA = .white) {
         self.width = max(1, width)
@@ -149,7 +149,7 @@ public final class Canvas {
 
     func blendPixel(_ x: Int, _ y: Int, _ c: RGBA, _ a: Double) {
         var a = a
-        if let mask { a *= Double(mask[y * width + x]) }
+        if let mask { a *= Double(mask.value(x, y)) }
         guard a > 0 else { return }
         a = min(1, a)
         let i = (y * width + x) * 3
@@ -166,4 +166,40 @@ public final class Canvas {
     private func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
 
     static func byte(_ v: Double) -> UInt8 { UInt8(max(0, min(255, (v * 255).rounded()))) }
+}
+
+/// How much of each pixel in a rect a drawing may cover; nothing outside it.
+struct Mask {
+    let x0: Int
+    let y0: Int
+    let width: Int
+    let height: Int
+    var data: [Float]
+
+    init(x0: Int, y0: Int, width: Int, height: Int) {
+        self.x0 = x0
+        self.y0 = y0
+        self.width = width
+        self.height = height
+        data = [Float](repeating: 0, count: width * height)
+    }
+
+    func value(_ x: Int, _ y: Int) -> Float {
+        let dx = x - x0, dy = y - y0
+        guard dx >= 0, dy >= 0, dx < width, dy < height else { return 0 }
+        return data[dy * width + dx]
+    }
+
+    mutating func set(_ x: Int, _ y: Int, _ v: Float) {
+        let dx = x - x0, dy = y - y0
+        guard dx >= 0, dy >= 0, dx < width, dy < height else { return }
+        data[dy * width + dx] = v
+    }
+
+    /// Covered only where `other` covers too.
+    mutating func multiply(by other: Mask) {
+        for dy in 0..<height {
+            for dx in 0..<width { data[dy * width + dx] *= other.value(x0 + dx, y0 + dy) }
+        }
+    }
 }

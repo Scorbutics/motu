@@ -1,0 +1,23 @@
+{
+  "name": "motu-android-legacy",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/shared/styles.css"
+  },
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/native": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "description": "The motu side of the old-app example: Rooftop Inspect (Java, XML layouts, Fragments) shown as the app itself and as its View islands. The Android side is ./android (the shared renderer, applied by ../app/build.gradle)."
+}

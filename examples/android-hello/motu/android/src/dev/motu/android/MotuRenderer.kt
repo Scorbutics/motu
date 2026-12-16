@@ -80,7 +80,7 @@ class MotuRenderer {
      * one-frame-per-slot view; [place]: the root's parameter it fills; [screen]: the arrangement it is
      * in — the root as one PAGE shows it (see [screenOf]).
      */
-    private class Slot(val target: String, val binding: IslandBinding, var seed: JSONObject, val generation: Int,
+    private class Slot(val target: String, val binding: Binding, var seed: JSONObject, val generation: Int,
                        val root: String? = null, val place: String? = null, val screen: String? = null) {
         /** The arrangement this slot lives in: its screen, or the one-frame-per-slot view. */
         val arrangement: String get() = screen ?: FRAMES
@@ -117,10 +117,10 @@ class MotuRenderer {
 
     /** In the one-frame-per-slot view, the slot the last request named: the only one laid out and drawn. */
     private var frameFocus by mutableStateOf<String?>(null)
-    private val rootBindings = HashMap<String, IslandBinding>()
+    private val rootBindings = HashMap<String, Binding>()
 
     /** The front arrangement when it is a screen: its root and binding. */
-    private val screen: Pair<String, IslandBinding>?
+    private val screen: Pair<String, Binding>?
         get() = front?.takeIf { it != FRAMES }?.let { id ->
             slots.values.firstOrNull { it.first.screen == id }?.first?.root?.let { id to rootBindings.getValue(it) }
         }
@@ -417,7 +417,7 @@ class MotuRenderer {
             "mount" -> {
                 if (name.isEmpty()) throw Contradicted("mount needs a slot")
                 val target = m.getString("target")
-                val binding = IslandBinding.resolve(target)
+                val binding = Binding.resolve(target)
                 val (root, place) = placeFor(name, m.optJSONObject("screen"), req.conn)
                 val screenId = root?.let { screenOf(it, req.conn) }
                 put(name, Slot(target, binding, m.optJSONObject("seed") ?: JSONObject(), ++generation, root, place, screenId))
@@ -522,7 +522,7 @@ class MotuRenderer {
                 // app as a screen and is not live (a settled frame, as an island's), or wants one now.
                 if (!m.optBoolean("picture", false) || r.optString("type") != "settled" || app.window == null) r
                 else {
-                    val t = tick(seq, JSONObject().put("dtMs", 0))
+                    val t = tick(seq, JSONObject().put("dtMs", 0).put("news", false))
                     for (k in listOf("frame", "width", "height", "png", "pngSha256", "pixelsSha256", "live")) if (t.has(k)) r.put(k, t.get(k))
                     r
                 }
@@ -548,7 +548,7 @@ class MotuRenderer {
     }
 
     private fun put(name: String, slot: Slot) {
-        val args = slot.binding.arguments(slot.seed) { output, detail -> pendingEvents += name to (output to detail) }
+        val args = slot.binding.arguments(slot.seed, name) { output, detail -> pendingEvents += name to (output to detail) }
         slots = sortedMapOf<String, Pair<Slot, Array<Any?>>>().apply { putAll(slots); put(name, slot to args) }
     }
 
@@ -602,7 +602,7 @@ class MotuRenderer {
         if (spec == null) return null to null
         val root = spec.getString("root")
         val param = spec.getString("param")
-        val binding = rootBindings.getOrPut(root) { IslandBinding.resolve(root) }
+        val binding = rootBindings.getOrPut(root) { Binding.resolveRoot(root) }
         if (param !in binding.places) {
             throw Contradicted("$root has no place '$param' (its places: ${binding.places.joinToString().ifEmpty { "none" }})")
         }
@@ -628,14 +628,35 @@ class MotuRenderer {
     private fun softenRipples() {
         val root = windowRoot() ?: return
         fun soften(d: android.graphics.drawable.Drawable?) {
-            if (d is android.graphics.drawable.RippleDrawable && softened.add(d)) rippleForceSoftware.setBoolean(d, true)
+            if (d == null || !softened.add(d)) return
+            when (d) {
+                is android.graphics.drawable.RippleDrawable -> rippleForceSoftware.setBoolean(d, true)
+                // The same for an animated vector (a CheckBox's tick, an AnimatedStateListDrawable's
+                // transitions): on the render thread it stops part-way, and a checked box showed half a tick.
+                is android.graphics.drawable.AnimatedVectorDrawable -> runCatching { avdOnUi?.invoke(d) }
+                else -> {}
+            }
+            // What a drawable is made of: a state list's states and transitions, a layer's layers, a wrapper's.
+            when (d) {
+                is android.graphics.drawable.LayerDrawable -> for (i in 0 until d.numberOfLayers) soften(d.getDrawable(i))
+                is android.graphics.drawable.DrawableWrapper -> soften(d.drawable)
+                is android.graphics.drawable.DrawableContainer ->
+                    (d.constantState as? android.graphics.drawable.DrawableContainer.DrawableContainerState)?.children?.forEach(::soften)
+                else -> {}
+            }
         }
         fun walk(v: android.view.View) {
             soften(v.background)
             soften(v.foreground)
+            if (v is android.widget.CompoundButton) soften(v.buttonDrawable)
+            if (v is android.widget.ImageView) soften(v.drawable)
             if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         walk(root)
+    }
+
+    private val avdOnUi by lazy {
+        runCatching { android.graphics.drawable.AnimatedVectorDrawable::class.java.getDeclaredMethod("forceAnimationOnUI").apply { isAccessible = true } }.getOrNull()
     }
 
     private val softened = java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.graphics.drawable.Drawable, Boolean>())
@@ -656,7 +677,7 @@ class MotuRenderer {
         val view = windowRoot() ?: throw Contradicted("nothing is composed yet")
         if (down) {
             if (finger.held) throw Contradicted("down in '$name': a press is already held (send up first)")
-            val at = if (m.has("x") && m.has("y")) m.getDouble("x").toFloat() to m.getDouble("y").toFloat() else {
+            val at = if (m.has("x") && m.has("y")) m.getDouble("x").toFloat() to m.getDouble("y").toFloat() else viewAt(name, m, "down") ?: run {
                 val b = target(name, m, "down").fetchSemanticsNode().boundsInWindow
                 (b.left + b.right) / 2 to (b.top + b.bottom) / 2
             }
@@ -691,6 +712,20 @@ class MotuRenderer {
     private var appInFront = false
     private fun windowRoot(): android.view.View? = (if (appInFront) app.window else null) ?: hostView?.rootView
 
+    /**
+     * Where a node of a View island sits in the window (its centre, px), or null when [name] is not a View
+     * island: those nodes are Views, which Compose's semantics never see.
+     */
+    private fun viewAt(name: String, m: JSONObject, what: String): Pair<Float, Float>? {
+        val hosted = ViewIsland.hosted[name] ?: return null
+        val v = when {
+            m.has("node") -> ViewSemantics.viewOf(hosted, m.getInt("node"))
+            m.has("text") -> ViewSemantics.clickableByText(hosted, m.getString("text"))
+            else -> throw Contradicted("$what needs 'node' or 'text'")
+        } ?: throw Contradicted("$what in '$name': no clickable node ${if (m.has("node")) "#" + m.get("node") else "\"" + m.optString("text") + "\""} on screen")
+        return ViewSemantics.centreInWindow(v)
+    }
+
     private fun target(name: String, m: JSONObject, what: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val inSlot = hasAnyAncestor(hasTestTag(tagOf(name)))
         return when {
@@ -704,6 +739,15 @@ class MotuRenderer {
     }
 
     private fun tap(name: String, m: JSONObject) {
+        // A View island: its nodes are Views, found by ViewSemantics, and tapped by a finger like a person's.
+        viewAt(name, m, "tap")?.let { at ->
+            val view = hostView?.rootView ?: throw Contradicted("nothing is composed yet")
+            finger.drop()
+            finger.apply(view, JSONObject().put("phase", "down").put("x", at.first.toDouble()).put("y", at.second.toDouble()))
+            finger.apply(view, JSONObject().put("phase", "up").put("x", at.first.toDouble()).put("y", at.second.toDouble()))
+            softenRipples()
+            return
+        }
         val inSlot = hasAnyAncestor(hasTestTag(tagOf(name)))
         val node = when {
             m.has("node") -> {
@@ -899,7 +943,9 @@ class MotuRenderer {
         phase("settle") { settle() }
         softenRipples()
         val node = rule.onNodeWithTag(tagOf(name))
-        val semantics = phase("semantics") { Semantics.describe(node.fetchSemanticsNode()) }
+        val semantics = phase("semantics") {
+            ViewIsland.hosted[name]?.let { ViewSemantics.describe(it) } ?: Semantics.describe(node.fetchSemanticsNode())
+        }
         val out = JSONObject().put("type", "settled").put("seq", seq).put("slot", name)
             .put("semantics", semantics).put("density", rule.density.density.toDouble())
         // In a screen the frame is the WHOLE screen, and `at` says where this slot sits in it (device px).
@@ -907,14 +953,14 @@ class MotuRenderer {
         val root = placedIn?.root?.let { it to rootBindings.getValue(it) }
         val captured = if (root != null) rule.onNodeWithTag(screenTag(placedIn.arrangement)) else node
         if (root != null) {
-            val origin = captured.fetchSemanticsNode().boundsInRoot
-            val b = node.fetchSemanticsNode().boundsInRoot
+            val origin = captured.fetchSemanticsNode().boundsInWindow
+            val b = node.fetchSemanticsNode().boundsInWindow
             out.put("screen", root.first).put("at", JSONArray().put(b.left - origin.left).put(b.top - origin.top).put(b.width).put(b.height))
             // EVERY placed slot: a slot that mounts or changes size re-lays the root, and moves the others.
             val places = JSONObject()
             for ((other, entry) in slots) {
                 if (entry.first.screen != placedIn.screen) continue
-                val ob = rule.onNodeWithTag(tagOf(other)).fetchSemanticsNode().boundsInRoot
+                val ob = rule.onNodeWithTag(tagOf(other)).fetchSemanticsNode().boundsInWindow
                 places.put(other, JSONArray().put(ob.left - origin.left).put(ob.top - origin.top).put(ob.width).put(ob.height))
             }
             out.put("places", places)
@@ -1029,6 +1075,8 @@ class MotuRenderer {
         s.lastTickNs = now
         s.ticks++
         val (out, surface, sync) = try {
+            // The app's navigation in the last tick (a click its time delivered) is followed first.
+            if (appInFront) app.followIfPending()
             liveFrame(-1, JSONObject().put("dtMs", dt).put("wake", waking))
         } catch (e: Throwable) {
             println("motu: a streamed frame failed (${e.javaClass.simpleName}: ${e.message}); the stream stops")
@@ -1040,6 +1088,9 @@ class MotuRenderer {
         val tickMs = (System.nanoTime() - now) / 1e6
         for ((slot, ev) in pendingEvents) emit(slot, ev, s.conn, -1)
         pendingEvents.clear()
+        // What the app did with the phone in this frame (a dialog the system now shows, a vibration, a
+        // notification): told as it happens, the way the page is told after a tap.
+        if (appInFront) app.news()?.let { reply(s.conn, JSONObject().put("type", "stream").put("state", "app").put("app", it)) }
         val animating = out.optBoolean("animating")
         val wasMoving = s.still < STREAM_REST
         s.still = if (animating) 0 else s.still + 1
@@ -1066,7 +1117,9 @@ class MotuRenderer {
 
     private fun tick(seq: Int, m: JSONObject): JSONObject {
         val started = System.nanoTime()
+        if (appInFront) app.followIfPending()
         val (out, surface, sync) = liveFrame(seq, m)
+        if (appInFront && seq >= 0 && m.optBoolean("news", true)) app.news()?.let { out.put("app", it) }
         if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows
         if (surface.onCanvas) return out.put("frame", "gl").put("ms", (System.nanoTime() - started) / 1_000_000) // drawn on the page's canvas
         if (pageTransport) {

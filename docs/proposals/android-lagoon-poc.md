@@ -481,3 +481,94 @@ all along. They pass now.
 - **No flow can describe the app mode yet.** Flows describe regions. A journey across Activities
   is not yet something motu can assert on, only something the renderer can run.
 - **The ripple is still CPU-shaded on CheerpJ** (~100 ms a frame while it plays): the WebGL step.
+
+## The phone around the app, and an old app — 2026-12-16
+
+### The device
+
+What an app hands to the phone is drawn over the app screen in the phone's own words. The renderer
+works out what to show from the Intent the app actually built and the rules Android applies to it
+(`motu/android/src/dev/motu/android/Device.kt`). The page draws it (`packages/native/src/device-ui.ts`).
+
+- **The share sheet**: the chooser's title and the text, subject, recipients and HTML. It also shows
+  each attachment with its size, whether it can be read, and a thumbnail. The apps listed are the
+  installed stand-ins whose intent filters match. Exclusions, the initial targets and custom actions
+  are applied. Picking an app opens it with the fields it received. The chooser's callback
+  (`EXTRA_CHOSEN_COMPONENT`, and `ChooserResult` on 15) reaches the app. Back returns
+  `RESULT_CANCELED`, as a real chooser does.
+- **Permissions**: one dialog per group, using Android's question and options (Precise or
+  Approximate for location). A second refusal becomes "don't ask again". A permission missing from
+  the manifest is denied. On 12+, a request for FINE without COARSE is ignored.
+- **Camera and picker**: the camera shows a test card, this computer's camera or a picture file. Its
+  result is written to `EXTRA_OUTPUT` or returned as a `data` thumbnail. Picked files are served as
+  `content://` streams.
+- **Other apps** (Maps, a browser, the dialer, Settings…): the app is stopped and resumed around them,
+  and a result is delivered on Back.
+- **The Phone panel** has a knob for every service and a witness line saying what the app does with
+  it:
+  - permissions;
+  - location: position, accuracy, provider, and who listens and how often;
+  - motion: tilt, shake, light, proximity, and which sensors exist;
+  - network: kind and metered;
+  - battery;
+  - clipboard;
+  - notifications: channels, the shade, and why a notification was dropped;
+  - vibration.
+- **Errors Android would raise**, raised the same way:
+  - `FileUriExposedException` for a `file://` stream;
+  - `TransactionTooLargeException` over 1 MB;
+  - `SecurityException` for `IMAGE_CAPTURE` when CAMERA is declared but not granted.
+
+### An old app: Java, XML layouts, Fragments (`examples/android-legacy`)
+
+Rooftop Inspect is an AppCompat app with no Compose. Its regions are declared with the same three
+things as a Compose app's. Nothing is written twice.
+
+- **A View or Fragment island** names the class, for example `com.example.inspect.TiltFragment`.
+  Its API is read by reflection in the renderer (`ViewIslands.kt`) and from the Java source in the
+  CLI (`native-island.mjs`):
+  - **Inputs** are its public setters plus its static factory's parameters, by name. That needs
+    `javac -parameters`, which `motu.gradle` adds.
+  - **Outputs** are the methods of the listener interfaces its setters take. A proxy reports each
+    call.
+
+  A Fragment is added by a fragment manager owned by the renderer. It is inflated with AppCompat's
+  inflater and the manifest's theme.
+- **A layout root** is `com.example.inspect:layout/activity_inspection`. Its places are the
+  containers the layout leaves empty for the Activity to fill. The rest of the layout (the battery
+  banner, SUBMIT REPORT) is drawn from the same XML.
+- **`integrate check`** reads two things in the Activity:
+  - `setContentView(R.layout.…)`;
+  - the fragment transactions (`.add(R.id.place, Fragment…)`) and the listener setters.
+- **The app screen follows the region.** It recognises a layout when all of its places are on screen,
+  and an observed Fragment that the Activity's fragment manager holds. The keys come from each
+  Fragment's arguments Bundle, where its keys match the factory's parameter names.
+- **The evidence data is the app's own.** The first launch's sites (`res/raw/todays_round.json`) and
+  the office's checklist (`res/raw/checklist.json`) were Java literals. The app now reads them from
+  those files, and the evidence imports the same files.
+
+### Found along the way
+
+- **Animated vector drawables run on the render thread.** That includes a CheckBox's tick and an
+  AnimatedStateListDrawable's transitions. Under Robolectric they stop part-way, so a checked box
+  showed half a tick. They are now forced onto the UI thread with the ripples (`softenRipples`), so
+  the sandbox clock runs them to the end.
+- **Robolectric never gives a window focus.** Compose draws no text cursor without it. The renderer
+  now gives focus to the top window after every step (`syncFocus`).
+
+### Limits
+
+- A fresh launch deletes `shared_prefs` only. The old app's database survives through its static
+  `InspectionDbHelper` singleton in the long-lived sandbox process, so its list still shows
+  "Waiting to send" after a relaunch.
+- A video capture is cancelled, not recorded.
+- `PhotosFragment`'s photos are handed to it by `addPhoto(Uri)`, not by a setter. They are not an
+  input, and the region cannot be seeded with photos.
+- When following the app, a key fed by a setter after the Fragment is built (`angle`,
+  `checkInStatus`) is not reported. Only the Fragment's arguments are.
+- A lagoon served from the project looks for its renderer on port 8787. Two apps' renderers on one
+  computer therefore need `--native-server`, or one at a time.
+- A View island shown alone gets the size the slot gives it, not the size the app's layout gives it.
+  `TiltGaugeView`, which has no measure of its own, filled the frame where the app fixes it at
+  96×64 dp. The fresh look caught this. The View is therefore shown only inside `TiltFragment`, which
+  is where the app shows it.

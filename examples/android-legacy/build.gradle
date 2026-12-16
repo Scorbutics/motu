@@ -1,0 +1,5 @@
+plugins {
+    id 'com.android.application' version '9.4.1' apply false
+    // Only for motu's renderer (test-scoped Kotlin with @Composable functions): the app itself is Java.
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.5.0' apply false
+}

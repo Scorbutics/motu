@@ -61,6 +61,13 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
     private val events = JSONArray()
     private var toasts = 0
+    /** The phone around the app: its knobs, what it saw the app do, and what the system shows over it. */
+    private val device = Device { events.put(it) }
+    /** Where the top Activity is in its lifecycle while the system shows something over it. */
+    private enum class Life { RESUMED, PAUSED, STOPPED }
+    private var life = Life.RESUMED
+    /** The last [news] the page was told: a request or another app it has not seen yet is news. */
+    private var told: Pair<Int?, Any?> = null to null
     private val context get() = ApplicationProvider.getApplicationContext<android.app.Application>()
 
     /** The window the device shows: the top Activity's, or null when the app is not running. */
@@ -86,20 +93,60 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 // The page's keyboard on the top window (see Keyboard): live, the ticks show it.
                 val view = window ?: throw Contradicted("the app is not running: send app launch first")
                 keyboard.catchUp()
-                if (action == "key") keyboard.key(view, m) else keyboard.text(view, m)
+                // Keys go to the focused window: a dialog's field takes them over the Activity's.
+                val focused = Windows.focused(view)
+                if (action == "key") keyboard.key(focused, m) else keyboard.text(focused, m)
                 return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true)
             }
             "back" -> back()
             "state" -> {}
-            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, state (the display: NRP display)")
+            "answer" -> answer(m)
+            "device" -> {
+                device.install()
+                m.optJSONObject("set")?.let { device.set(it) }
+                m.optString("notification").ifEmpty { null }?.let { device.tapNotification(it) }
+            }
+            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, answer, device, state (the display: NRP display)")
         }
         follow()
         return reply(seq)
     }
 
+    /** Runs the main looper's tasks due within [budgetMs] of now, moving the clock to each in turn. */
+    private fun runSoon(budgetMs: Long = 500) {
+        val looper = shadowOf(Looper.getMainLooper())
+        var left = budgetMs
+        while (left > 0) {
+            val wait = looper.nextScheduledTaskTime.toMillis() - android.os.SystemClock.uptimeMillis()
+            if (looper.nextScheduledTaskTime.isZero || wait > left) return
+            looper.idleFor(java.time.Duration.ofMillis(maxOf(wait, 0)))
+            left -= maxOf(wait, 1)
+        }
+    }
+
+    /**
+     * LIVE: after a tick, follow a navigation the app made in it — a click the ticks' time delivered
+     * started an Activity, or one finished — so the next frame is the new screen, as on a device.
+     */
+    fun followIfPending(): Boolean {
+        val entry = stack.lastOrNull() ?: return false
+        syncFocus() // a dialog or popup the ticks' time opened takes the focus
+        if (covered() == null) device.observe(entry.activity)?.let { show(it, entry); return true }
+        val shadow = shadowOf(entry.activity)
+        if (!entry.activity.isFinishing && shadow.peekNextStartedActivity() == null) return false
+        follow(settleFirst = false, live = true)
+        return true
+    }
+
     private fun launch(m: JSONObject) {
+        device.install()
         while (stack.isNotEmpty()) stack.removeAt(stack.size - 1).controller.pause().stop().destroy()
+        device.pending = null
+        device.outside = null
+        device.returning = null
+        life = Life.RESUMED
         if (m.optBoolean("fresh", false)) {
+            device.freshInstall()
             // A first launch: the app's stored data gone, as after a fresh install.
             java.io.File(context.dataDir, "shared_prefs").listFiles()?.forEach { context.deleteSharedPreferences(it.name.removeSuffix(".xml")) }
         }
@@ -118,6 +165,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         val controller = Robolectric.buildActivity(cls, intent).setup()
         stack.lastOrNull()?.controller?.stop()
         stack += Entry(controller, intent, requestCode)
+        life = Life.RESUMED
     }
 
     /**
@@ -141,35 +189,134 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
 
     private fun top(): Entry = stack.lastOrNull() ?: throw Contradicted("the app is not running: send app launch first")
 
+    /**
+     * A settled tap on a node — a real touch at its centre, through the [finger], so it lands in whichever
+     * window is there as a person's would (a dialog over the Activity takes it). The node is looked for in
+     * the windows a person can reach, top first: Compose semantics where a window holds Compose, the
+     * accessibility tree where it holds Views.
+     */
     private fun tap(m: JSONObject) {
-        val root = semanticsRoot(top().activity) ?: throw Contradicted("${top().activity.localClassName} shows no Compose content")
-        val node = find(root) { n ->
-            n.config.contains(SemanticsActions.OnClick) && when {
-                m.has("node") -> n.id == m.getInt("node")
-                m.has("text") -> label(n) == m.getString("text")
-                else -> throw Contradicted("app tap needs 'node' or 'text'")
+        if (!m.has("node") && !m.has("text")) throw Contradicted("app tap needs 'node' or 'text'")
+        covered()?.let { throw Contradicted("$it is over the app: answer it (app answer) or go Back first") }
+        val decor = top().activity.window.decorView
+        var at: Pair<Float, Float>? = null
+        for ((w, x0, y0) in reachable(decor).asReversed()) {
+            val compose = composeRootIn(w)
+            if (compose != null) {
+                val node = find(compose) { n ->
+                    n.config.contains(SemanticsActions.OnClick) &&
+                        (if (m.has("node")) n.id == m.getInt("node") else label(n) == m.getString("text"))
+                } ?: continue
+                val b = node.boundsInWindow
+                at = (x0 + (b.left + b.right) / 2) to (y0 + (b.top + b.bottom) / 2)
+            } else {
+                val v = (if (m.has("node")) ViewSemantics.viewOf(w, m.getInt("node")) else ViewSemantics.clickableByText(w, m.getString("text"))) ?: continue
+                val (cx, cy) = ViewSemantics.centreInWindow(v)
+                at = (x0 + cx) to (y0 + cy)
             }
-        } ?: throw Contradicted("no clickable node ${if (m.has("node")) "#" + m.get("node") else "\"" + m.optString("text") + "\""} on ${top().activity.localClassName}")
-        val b = node.boundsInWindow
-        val x = (b.left + b.right) / 2
-        val y = (b.top + b.bottom) / 2
-        val view = window!!
-        val t = android.os.SystemClock.uptimeMillis()
-        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-            val ev = MotionEvent.obtain(t, t, action, x, y, 0)
-            ev.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
-            try { view.dispatchTouchEvent(ev) } finally { ev.recycle() }
+            break
         }
+        val (x, y) = at ?: throw Contradicted("no clickable node ${if (m.has("node")) "#" + m.get("node") else "\"" + m.optString("text") + "\""} on ${top().activity.localClassName}")
+        finger.drop()
+        finger.apply(decor, JSONObject().put("phase", "down").put("x", x.toDouble()).put("y", y.toDouble()))
+        finger.apply(decor, JSONObject().put("phase", "up").put("x", x.toDouble()).put("y", y.toDouble()))
         afterInput()
     }
 
+    /**
+     * The windows a person can reach, bottom to top, each with where it sits (base px): the Activity's and
+     * every dialog or popup over it — from the top-most touch-modal one up, since a dialog keeps every
+     * touch from what is under it.
+     */
+    private fun reachable(decor: View): List<Triple<View, Float, Float>> {
+        val above = Windows.above(decor)
+        val modal = above.indexOfLast { it.touchModal }
+        val shown = if (modal >= 0) above.drop(modal).map { Triple(it.root, it.x.toFloat(), it.y.toFloat()) }
+            else listOf(Triple(decor.rootView, 0f, 0f)) + above.map { Triple(it.root, it.x.toFloat(), it.y.toFloat()) }
+        return shown
+    }
+
+    /** The screen's semantics: each reachable window's, its nodes placed where the window sits. */
+    private fun screenSemantics(decor: View): JSONObject {
+        val text = StringBuilder()
+        val nodes = JSONArray()
+        for ((w, x0, y0) in reachable(decor)) {
+            val compose = composeRootIn(w)
+            val one = if (compose != null) Semantics.describe(compose) else ViewSemantics.describe(w)
+            if (text.isNotEmpty()) text.append('\n')
+            text.append(one.optString("text"))
+            val ns = one.getJSONArray("nodes")
+            for (i in 0 until ns.length()) {
+                val n = ns.getJSONObject(i)
+                val b = n.getJSONArray("bounds")
+                n.put("bounds", JSONArray().put(b.getDouble(0) + x0).put(b.getDouble(1) + y0).put(b.get(2)).put(b.get(3)))
+                nodes.put(n)
+            }
+        }
+        return JSONObject().put("text", text.toString().trim())
+            .put("size", JSONArray().put(decor.rootView.width).put(decor.rootView.height)).put("nodes", nodes)
+    }
+
+    private fun composeRootIn(root: View): SemanticsNode? {
+        fun find(v: View): ViewRootForTest? {
+            if (v is ViewRootForTest) return v
+            if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))?.let { return it }
+            return null
+        }
+        return find(root)?.semanticsOwner?.rootSemanticsNode
+    }
+
     private fun back() {
+        // Back under the system's sheet or dialog dismisses it; in another app, it returns to this one.
+        if (device.pending != null) { answer(JSONObject().put("choice", "dismiss")); return }
+        device.outside?.let { other ->
+            val deliver = device.returning
+            device.outside = null
+            device.returning = null
+            events.put(JSONObject().put("kind", "device").put("service", "intent").put("level", "info")
+                .put("text", "Back from ${other.optString("app")} to the app"))
+            backToApp(deliver)
+            return
+        }
+        // Back goes to the top window first: a dialog or a menu over the Activity closes, as on a device.
+        val over = Windows.above(top().activity.window.decorView).lastOrNull { it.focusable }
+        if (over != null) {
+            val t = android.os.SystemClock.uptimeMillis()
+            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) {
+                over.root.dispatchKeyEvent(android.view.KeyEvent(t, t, action, android.view.KeyEvent.KEYCODE_BACK, 0))
+            }
+            return
+        }
         val activity = top().activity
         if (activity is ComponentActivity) activity.onBackPressedDispatcher.onBackPressed() else activity.finish()
     }
 
-    /** Settle, then do what the app asked for, until it asks for nothing more. */
+    /** Settle, then do what the app asked for, until it asks for nothing more; then the top window has the focus. */
     private fun follow(settleFirst: Boolean = true, live: Boolean = false) {
+        try { followSteps(settleFirst, live) } finally { syncFocus() }
+    }
+
+    private var focused: java.lang.ref.WeakReference<View>? = null
+
+    /**
+     * WINDOW FOCUS, as the window manager gives it: to the top focusable window of the app in front (a
+     * dialog over the Activity takes it), and to none while the system's UI or another app covers it.
+     * The sandbox gives focus to nothing by itself, and a text field draws no cursor without it.
+     */
+    private fun syncFocus() {
+        val entry = stack.lastOrNull()
+        val want: View? = if (entry == null || covered() != null) null else {
+            val decor = entry.activity.window.decorView
+            Windows.above(decor).lastOrNull { it.focusable }?.root ?: decor.rootView
+        }
+        val had = focused?.get()
+        if (had === want && want?.hasWindowFocus() != false) return
+        if (had != null && had !== want) Windows.windowFocus(had, false)
+        if (want != null) Windows.windowFocus(want, true)
+        focused = want?.let { java.lang.ref.WeakReference(it) }
+    }
+
+    private fun followSteps(settleFirst: Boolean, live: Boolean) {
         repeat(20) { i ->
             // LIVE, an animation still running when the next Activity opens is the live frames' to show, not
             // a reason to refuse the finger: only a settled tap (a check's) must end on a state at rest.
@@ -177,11 +324,18 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 if (live) try { settle() } catch (e: Contradicted) { println("motu renderer: live tap, not at rest yet: ${e.message}") }
                 else settle()
             }
+            // Settled (not live): what the UI put off by a moment runs, as a device's next moment runs it —
+            // a ListView's click comes after its pressed-state delay, a GestureDetector's single tap after
+            // the double-tap window. Live, the ticks' own time does that (see [followIfPending]).
+            if (!live) runSoon()
             shadowOf(Looper.getMainLooper()).idle()
             noteToasts()
             val entry = stack.lastOrNull() ?: return
             val activity = entry.activity
+            // Under the system's sheet or another app, the app waits for the person: nothing to follow.
+            if (covered() != null) { device.observe(null); return }
             if (activity.isFinishing) { pop(entry); return@repeat }
+            device.observe(activity)?.let { show(it, entry); return }
             val shadow = shadowOf(activity)
             val forResult = shadow.nextStartedActivityForResult
             val started = forResult?.intent ?: shadow.nextStartedActivity ?: return
@@ -189,6 +343,8 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 // The same start is in the plain list too: take it, so it is not followed twice.
                 shadow.peekNextStartedActivity()?.takeIf { it.filterEquals(started) }?.let { shadow.nextStartedActivity }
             }
+            // The permission dialog's own start: the device answers the request itself (see [Device]).
+            if (started.action == Device.REQUEST_PERMISSIONS) return@repeat
             val resolved = started.component
                 ?: context.packageManager.resolveActivity(started, 0)?.activityInfo
                     ?.takeIf { it.packageName == context.packageName }
@@ -196,7 +352,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             if (resolved != null && resolved.packageName == context.packageName) {
                 push(Intent(started).setComponent(resolved), forResult?.requestCode)
             } else {
-                leaves(started)
+                leaves(started, forResult?.requestCode)?.let { show(it, entry); if (covered() != null) return }
             }
         }
         throw Contradicted("the app kept starting Activities (20 in a row): a navigation loop?")
@@ -223,8 +379,70 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         else -> code.toString()
     }
 
-    /** An Intent no Activity of the app answers: it leaves the app (a chooser, another app). Reported. */
-    private fun leaves(intent: Intent) {
+    /** What covers the app, in words: the system's sheet or dialog, or another app. Null: the app is in front. */
+    private fun covered(): String? = device.pending?.let { "the system's ${it.json.optString("kind")}" }
+        ?: device.outside?.let { "${it.optString("app")} (another app)" }
+
+    /**
+     * The system shows [p] over the app: the app pauses under a sheet or a dialog, and stops under a
+     * full-screen app (the camera, a picker), as on a phone. An Intent one app takes opens it at once.
+     */
+    private fun show(p: Device.Pending, entry: Entry) {
+        finger.drop()
+        if (p.json.optString("kind") == "open") { settleAnswer(p.answer(JSONObject(), entry.activity)); return }
+        device.pending = p
+        syncFocus() // the system's dialog takes the focus before the app pauses
+        lifeTo(if (p.stops) Life.STOPPED else Life.PAUSED)
+    }
+
+    private fun lifeTo(target: Life) {
+        val c = top().controller
+        if (life == Life.RESUMED && target != Life.RESUMED) { c.pause(); life = Life.PAUSED }
+        if (life == Life.PAUSED && target == Life.STOPPED) { c.stop(); life = Life.STOPPED }
+    }
+
+    /** The app comes back to the front: started again if it was stopped, told [deliver] (a result), then resumed. */
+    private fun backToApp(deliver: ((Activity) -> Unit)?) {
+        val e = top()
+        if (life == Life.STOPPED) { e.controller.restart(); life = Life.PAUSED }
+        deliver?.invoke(e.activity)
+        if (life != Life.RESUMED) { e.controller.resume(); life = Life.RESUMED }
+    }
+
+    /** The person answers what the system shows (`choice`, and what it carries: a photo, files, a precision). */
+    private fun answer(m: JSONObject) {
+        val p = device.pending ?: throw Contradicted("nothing is asking: no system sheet, dialog or app is open over the app")
+        if (m.has("id") && m.getInt("id") != p.id) throw Contradicted("request #${m.get("id")} is not the one on screen (#${p.id})")
+        settleAnswer(p.answer(m, top().activity))
+    }
+
+    private fun settleAnswer(a: Device.Answer) {
+        device.pending = a.next
+        if (a.next != null) return
+        if (a.opens != null) {
+            lifeTo(Life.STOPPED)
+            device.outside = a.opens
+            device.returning = a.deliver
+            return
+        }
+        backToApp(a.deliver)
+    }
+
+    /**
+     * LIVE: what the page has not been told — a witness, a toast, a request the system now shows, another
+     * app opened — as an app reply, or null when there is nothing new.
+     */
+    fun news(): JSONObject? {
+        if (stack.isEmpty()) return null
+        noteToasts()
+        if (events.length() == 0 && told.first == device.pending?.id && told.second === device.outside) return null
+        return reply(-1)
+    }
+
+    /** An Intent no Activity of the app answers: what the system shows for it ([Device]), or only reported. */
+    private fun leaves(intent: Intent, requestCode: Int?): Device.Pending? {
+        device.install()
+        device.leaving(intent, requestCode)?.let { return it }
         val inner = if (intent.action == Intent.ACTION_CHOOSER) {
             @Suppress("DEPRECATION") intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
         } else null
@@ -235,6 +453,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         val title = if (inner != null) intent.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString() else null
         events.put(JSONObject().put("kind", "intent").put("chooser", inner != null).put("title", title ?: JSONObject.NULL)
             .put("action", shown.action ?: JSONObject.NULL).put("type", shown.type ?: JSONObject.NULL).put("extras", extras))
+        return null
     }
 
     private fun noteToasts() {
@@ -251,10 +470,14 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             .put("stack", JSONArray().also { a -> stack.forEach { a.put(it.activity.localClassName) } })
             .put("happened", JSONArray(events.toString()))
         while (events.length() > 0) events.remove(0)
+        out.put("device", device.state())
+        device.pending?.let { out.put("pending", JSONObject(it.json.toString()).put("id", it.id)) }
+        device.outside?.let { out.put("outside", it) }
+        told = device.pending?.id to device.outside
         if (entry == null) return out.put("activity", JSONObject.NULL)
         out.put("activity", entry.activity.localClassName).put("title", entry.activity.title?.toString() ?: JSONObject.NULL)
             .put("density", entry.activity.resources.displayMetrics.density.toDouble())
-        semanticsRoot(entry.activity)?.let { out.put("semantics", Semantics.describe(it)) }
+        out.put("semantics", screenSemantics(entry.activity.window.decorView))
         if (observing.isNotEmpty()) out.put("composed", composed(entry.activity))
         return out
     }
@@ -263,6 +486,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     @OptIn(UiToolingDataApi::class)
     private fun composed(activity: Activity): JSONArray {
         val out = JSONArray()
+        viewsComposed(activity, out)
         fun find(v: View): View? {
             if (v is ViewRootForTest) return v
             if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))?.let { return it }
@@ -283,6 +507,35 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         }
         for (t in tables.toList()) walk(t.asTree())
         return out
+    }
+
+    /**
+     * The same for a VIEWS app: an observed layout (`pkg:layout/name`) is shown when every one of its places
+     * is in the Activity's window, and an observed Fragment when the Activity's fragment manager holds one
+     * of that class — with the arguments the app built it with: its arguments Bundle, where it names them
+     * as its factory's parameters (`newInstance(int expected)` keeping `expected`).
+     */
+    private fun viewsComposed(activity: Activity, out: JSONArray) {
+        for (target in observing) {
+            val layout = runCatching { LayoutRoot.resolveOrNull(target) }.getOrNull() ?: continue
+            val res = activity.resources
+            val pkg = target.substringBefore(':')
+            if (layout.places.all { activity.findViewById<View>(res.getIdentifier(it, "id", pkg)) != null }) {
+                out.put(JSONObject().put("target", target).put("args", JSONObject()))
+            }
+        }
+        val fm = (activity as? androidx.fragment.app.FragmentActivity)?.supportFragmentManager ?: return
+        fun walk(f: androidx.fragment.app.Fragment) {
+            val target = f.javaClass.name
+            if (target in observing && f.isAdded) {
+                val args = JSONObject()
+                val names = (ViewIsland.resolveOrNull(target)?.factoryParameters ?: emptyList())
+                f.arguments?.let { b -> for (n in names) if (b.containsKey(n)) { @Suppress("DEPRECATION") jsonable(b.get(n))?.let { args.put(n, it) } } }
+                out.put(JSONObject().put("target", target).put("args", args))
+            }
+            f.childFragmentManager.fragments.forEach(::walk)
+        }
+        fm.fragments.forEach(::walk)
     }
 
     /**

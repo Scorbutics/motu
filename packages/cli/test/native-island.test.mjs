@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { kotlinParams, nativeRegionIntegration, readNativeElement } from '../src/lib/native-island.mjs';
+import { isClassTarget, javaClassApi, kotlinParams, nativeRegionIntegration, readNativeElement } from '../src/lib/native-island.mjs';
 
 const ISLAND = `export const element = nativeElement({
   tag: 'x-counter-controls',
@@ -81,4 +81,83 @@ test('no Activity calling the root is "never composed"; a JS region is not answe
   const base = app('class MainActivity');
   assert.match(nativeRegionIntegration(ARCH, ISLANDS, TARGETS, base)[0].msg, /no Activity composes it/);
   assert.equal(nativeRegionIntegration("root: AuthLayout,", ISLANDS, TARGETS, base), null);
+});
+
+// ── A VIEWS app: Java Fragments in an XML layout ────────────────────────────────────────────────────────
+
+const CHECK_IN = `package com.example.inspect;
+public class CheckInFragment extends Fragment {
+    /** Told when the inspector taps Check in. */
+    public interface OnCheckInListener {
+        void onCheckIn();
+    }
+    public static CheckInFragment newInstance(String siteId, int radius) { return new CheckInFragment(); }
+    public static CheckInFragment newInstance() { return new CheckInFragment(); }
+    public void setOnCheckInListener(OnCheckInListener listener) {}
+    public void setStatus(CharSequence text, boolean warning) {}
+    public void setCheckedIn(boolean checkedIn) {}
+    // public void setCommented(boolean b) {}
+    private void setHidden(boolean b) {}
+}`;
+
+test('a class target is a View or a Fragment; a facade target is a function', () => {
+  assert.equal(isClassTarget('com.example.inspect.TiltFragment'), true);
+  assert.equal(isClassTarget('dev.example.hello.SettlePlanKt.SettlePlan'), false);
+});
+
+test("a Java Fragment's API: the factory's parameters and setters in, its listeners' methods out", () => {
+  const api = javaClassApi(CHECK_IN, 'CheckInFragment');
+  assert.deepEqual(api.inputs, ['siteId', 'radius', 'status', 'checkedIn']);
+  assert.deepEqual(api.outputs, ['onCheckIn']);
+  assert.deepEqual(api.listeners.map((l) => l.setter), ['setOnCheckInListener']);
+  // A listener declared in another file of the app is still a listener, not an input.
+  const elsewhere = javaClassApi('class Photos { public void setOnTakeListener(OnTake l) {} }', 'Photos', ['interface OnTake { void onTake(Uri at); }']);
+  assert.deepEqual([elsewhere.inputs, elsewhere.outputs], [[], ['onTake']]);
+  assert.equal(javaClassApi('class Other {}', 'CheckInFragment'), null);
+});
+
+function viewsApp(activity) {
+  const base = mkdtempSync(join(tmpdir(), 'motu-views-'));
+  const dir = join(base, 'app/src/main/java/com/example/inspect');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'InspectionActivity.java'), activity);
+  writeFileSync(join(dir, 'CheckInFragment.java'), CHECK_IN);
+  return base;
+}
+const LAYOUT_ARCH = `root: nativeRoot({ platform: 'android', target: 'com.example.inspect:layout/activity_inspection' }),
+    slots: { check_in: 'checkin', tilt: 'tilt' },`;
+const LAYOUT_ISLANDS = [
+  { slot: 'checkin', element: 'x-check-in', writes: { 'check-in': 'checkedIn' } },
+  { slot: 'tilt', element: 'x-tilt' },
+];
+const LAYOUT_TARGETS = new Map([
+  ['x-check-in', { target: 'com.example.inspect.CheckInFragment', outputs: [{ callback: 'onCheckIn', event: 'check-in' }] }],
+  ['x-tilt', { target: 'com.example.inspect.TiltFragment', outputs: [] }],
+]);
+
+test('an Activity that sets the layout and adds each Fragment to its place integrates', () => {
+  const base = viewsApp(`setContentView(R.layout.activity_inspection);
+    getSupportFragmentManager().beginTransaction()
+        .add(R.id.check_in, new CheckInFragment(), "check_in")
+        .replace(R.id.tilt, TiltFragment.newInstance(site.expectedTilt))
+        .commitNow();
+    ((CheckInFragment) fragment).setOnCheckInListener(this);`);
+  const f = nativeRegionIntegration(LAYOUT_ARCH, LAYOUT_ISLANDS, LAYOUT_TARGETS, base);
+  assert.deepEqual(f.filter((x) => x.level !== 'ok'), []);
+  assert.equal(f.filter((x) => x.check === 'placed').length, 2);
+});
+
+test('a place never filled, the wrong Fragment, a listener never set, or no layout each fail', () => {
+  const base = viewsApp(`setContentView(R.layout.activity_inspection);
+    // .add(R.id.tilt, TiltFragment.newInstance(30))
+    manager.beginTransaction().add(R.id.check_in, new PhotosFragment()).commit();`);
+  const errors = nativeRegionIntegration(LAYOUT_ARCH, LAYOUT_ISLANDS, LAYOUT_TARGETS, base).filter((x) => x.level === 'error');
+  assert.deepEqual(errors.map((e) => e.msg.replace(/ —.*/, '')).sort(), [
+    'R.id.check_in is filled with something other than CheckInFragment',
+    'R.id.tilt is never filled',
+  ]);
+  const unread = viewsApp('setContentView(R.layout.activity_inspection); t.add(R.id.check_in, new CheckInFragment()); t.add(R.id.tilt, new TiltFragment());');
+  assert.match(nativeRegionIntegration(LAYOUT_ARCH, LAYOUT_ISLANDS, LAYOUT_TARGETS, unread).find((x) => x.level === 'error').msg, /never handed a OnCheckInListener/);
+  const none = viewsApp('setContentView(R.layout.activity_sites);');
+  assert.match(nativeRegionIntegration(LAYOUT_ARCH, LAYOUT_ISLANDS, LAYOUT_TARGETS, none)[0].msg, /no setContentView\(R.layout.activity_inspection\)/);
 });

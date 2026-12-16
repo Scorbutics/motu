@@ -16,3 +16,4 @@ packages:
   # The Android lagoon POC's motu project (docs/proposals/android-lagoon-poc.md). The Android app beside it
   # is a Gradle project; this package holds its native islands, region and lagoon root.
   - 'examples/android-hello/motu'
+  - 'examples/android-legacy/motu'

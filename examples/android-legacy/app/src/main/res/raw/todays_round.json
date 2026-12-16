@@ -1,0 +1,7 @@
+[
+  { "_id": 1, "reference": "RT-1042", "name": "Riverside Primary School", "address": "14 Mill Lane", "latitude": 51.4545, "longitude": -2.5879, "expected_tilt": 30, "last_inspected": "2025-09-12" },
+  { "_id": 2, "reference": "RT-1087", "name": "Hollis & Daughters Bakery", "address": "3 Quay Street", "latitude": 51.4531, "longitude": -2.5935, "expected_tilt": 25, "last_inspected": null },
+  { "_id": 3, "reference": "RT-1101", "name": "Elm Court (block B)", "address": "Elm Court, Redland", "latitude": 51.4689, "longitude": -2.6020, "expected_tilt": 35, "last_inspected": "2025-03-02" },
+  { "_id": 4, "reference": "RT-1123", "name": "Bridgeworks Gym", "address": "Unit 6, Feeder Road", "latitude": 51.4479, "longitude": -2.5701, "expected_tilt": 15, "last_inspected": "2024-11-28" },
+  { "_id": 5, "reference": "RT-1150", "name": "St. Anne's Parish Hall", "address": "Church Road", "latitude": 51.4610, "longitude": -2.5530, "expected_tilt": 30, "last_inspected": null }
+]

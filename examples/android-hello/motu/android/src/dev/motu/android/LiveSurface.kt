@@ -41,6 +41,8 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
         setLightSourceAlpha(0.039f, 0.19f)
     }
     private val ints = IntArray(width * height)
+    private val composite = RenderNode("motu-windows")
+    private var lastWindows = 0
 
     init { live[root.rootView] = this }
 
@@ -84,11 +86,38 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
      * invalidated and the window rastered whole — ~2 ms of wasm on CheerpJ, the cheap part of a frame.
      */
     fun draw(force: Boolean, phase: (String, () -> Unit) -> Unit = { _, b -> b() }): Int {
-        val dirty = root.isDirty
+        val windows = Windows.above(root)
+        val dirty = root.isDirty || windows.any { it.root.isDirty } || windows.size != lastWindows
         if (!force && !dirty && !animating && drawn > 0) { skipped++; return -1 }
+        lastWindows = windows.size
         root.invalidate()
+        windows.forEach { it.root.invalidate() }
         var sync = 0
-        phase("record") { renderer.setContentRoot(updateDisplayList.invoke(root) as RenderNode) }
+        phase("record") {
+            val base = updateDisplayList.invoke(root) as RenderNode
+            if (windows.isEmpty()) { renderer.setContentRoot(base); return@phase }
+            // The device's screen is every window, composited as the window manager stacks them: the
+            // Activity, then each dialog or popup at its place — a dialog dims what is under it.
+            // Its bounds set at each recording: set once, at construction, the node drew nothing.
+            composite.setPosition(0, 0, width, height)
+            val c = composite.beginRecording(width, height)
+            try {
+                c.drawRenderNode(base)
+                c.enableZ() // a popup's elevation casts its shadow, as the compositor draws it
+                for (w in windows) {
+                    if (w.dim > 0f) c.drawColor(android.graphics.Color.argb(Math.round(w.dim * 255), 0, 0, 0))
+                    val node = updateDisplayList.invoke(w.root) as RenderNode
+                    c.save()
+                    c.translate(w.x.toFloat(), w.y.toFloat())
+                    c.drawRenderNode(node)
+                    c.restore()
+                }
+                c.disableZ()
+            } finally {
+                composite.endRecording()
+            }
+            renderer.setContentRoot(composite)
+        }
         phase("raster") {
             sync = renderer.createRenderRequest()
                 .setVsyncTime(SystemClock.uptimeMillis() * 1_000_000) // the sandbox's clock: animators follow it

@@ -20,7 +20,7 @@ import org.json.JSONObject
  * Parameter names, types and defaults come from the Kotlin metadata of the file facade; the call sets
  * the function's own default mask for a `null` argument, so its compiled defaults apply. Lambda parameters become proxies that report an output event.
  */
-class IslandBinding(val target: String, private val method: Method, val params: List<Param>) {
+class IslandBinding(override val target: String, private val method: Method, override val params: List<Param>) : Binding {
 
     class Param(val name: String, val type: KmType, val hasDefault: Boolean) {
         val classifier: String = (type.classifier as? KmClassifier.Class)?.name ?: type.classifier.toString()
@@ -32,14 +32,14 @@ class IslandBinding(val target: String, private val method: Method, val params: 
     }
 
     /** A root's places: its composable-lambda parameters, by name. */
-    val places: List<String> get() = params.filter { it.composable }.map { it.name }
+    override val places: List<String> get() = params.filter { it.composable }.map { it.name }
 
     /**
      * The arguments of a screen's ROOT: each place gets the content [place] returns for it (nothing when
      * no island fills it yet); every other parameter its own default. A root decides nothing, so a plain
      * lambda it declares (a back callback, say) is called into a no-op rather than reported.
      */
-    fun rootArguments(place: (String) -> (@Composable () -> Unit)): Array<Any?> =
+    override fun rootArguments(place: (String) -> (@Composable () -> Unit)): Array<Any?> =
         params.map { p ->
             when {
                 p.composable -> place(p.name)
@@ -53,7 +53,7 @@ class IslandBinding(val target: String, private val method: Method, val params: 
     val outputs: List<String> get() = params.filter { it.lambdaArity != null }.map { it.name }
 
     /** Build the argument array from a seed; [emit] receives (output name, arguments) when the island calls a lambda. */
-    fun arguments(seed: JSONObject, emit: (String, List<Any?>) -> Unit): Array<Any?> =
+    override fun arguments(seed: JSONObject, slot: String, emit: (String, List<Any?>) -> Unit): Array<Any?> =
         params.map { p ->
             val arity = p.lambdaArity
             when {
@@ -66,7 +66,7 @@ class IslandBinding(val target: String, private val method: Method, val params: 
         }.toTypedArray()
 
     @Composable
-    fun Render(args: Array<Any?>) {
+    override fun Render(args: Array<Any?>) {
         call(currentComposer, args)
     }
 

@@ -38,6 +38,9 @@ class Finger {
     private val down = LinkedHashMap<Int, Touch>()
     private var downTime = -1L
     private var target: View? = null
+    /** Where [target]'s window sits in the base window (a dialog, a popup): its events are in its own px. */
+    private var offX = 0f
+    private var offY = 0f
     private var pageT0 = Double.NaN // the page's time of the first DOWN
     private var lastTime = 0L       // the last event's time (sandbox ms): the stream never goes back
 
@@ -66,7 +69,13 @@ class Finger {
                     downTime = SystemClock.uptimeMillis()
                     lastTime = downTime
                     pageT0 = m.optDouble("t", Double.NaN)
-                    target = view
+                    // The window under the finger, as the window manager picks it (see Windows): a dialog or
+                    // a menu over the Activity takes the gesture; a menu the finger misses is told so.
+                    val (win, watchers) = Windows.touchTarget(view, x, y)
+                    for (w in watchers) outside(w, x, y)
+                    target = win?.root ?: view
+                    offX = (win?.x ?: 0).toFloat()
+                    offY = (win?.y ?: 0).toFloat()
                     down[id] = Touch(0, x, y)
                     send(MotionEvent.ACTION_DOWN, downTime)
                 } else {
@@ -108,7 +117,10 @@ class Finger {
             "cancel" -> { if (held) send(MotionEvent.ACTION_CANCEL, timeOf(m)); release() }
             "scroll" -> {
                 if (!m.has("x") || !m.has("y")) throw Contradicted("pointer scroll needs x and y (window px)")
-                wheel(view, m.getDouble("x").toFloat(), m.getDouble("y").toFloat(),
+                val wx = m.getDouble("x").toFloat()
+                val wy = m.getDouble("y").toFloat()
+                val win = Windows.touchTarget(view, wx, wy).first
+                wheel(win?.root ?: view, wx - (win?.x ?: 0), wy - (win?.y ?: 0),
                     m.optDouble("vscroll", 0.0).toFloat(), m.optDouble("hscroll", 0.0).toFloat())
             }
             else -> throw Contradicted("pointer phase '$phase': one of down, move, up, cancel, scroll")
@@ -130,6 +142,13 @@ class Finger {
         try { view.dispatchGenericMotionEvent(ev) } finally { ev.recycle() }
     }
 
+    /** ACTION_OUTSIDE to a window that asked to know of touches outside it (a popup menu closes). */
+    private fun outside(w: Windows.Win, x: Float, y: Float) {
+        val ev = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_OUTSIDE, x - w.x, y - w.y, 0)
+        ev.source = InputDevice.SOURCE_TOUCHSCREEN
+        try { w.root.dispatchTouchEvent(ev) } finally { ev.recycle() }
+    }
+
     /** Lifts every finger without a gesture (the window they were on went away). */
     fun drop() {
         if (held) runCatching { send(MotionEvent.ACTION_CANCEL, lastTime) }
@@ -149,6 +168,8 @@ class Finger {
         down.clear()
         downTime = -1L
         target = null
+        offX = 0f
+        offY = 0f
     }
 
     private fun indexOf(id: Int) = down.keys.indexOf(id)
@@ -169,7 +190,7 @@ class Finger {
             MotionEvent.PointerProperties().apply { id = touches[i].androidId; toolType = MotionEvent.TOOL_TYPE_FINGER }
         }
         val coords = Array(touches.size) { i ->
-            MotionEvent.PointerCoords().apply { x = touches[i].x; y = touches[i].y; pressure = 1f; size = 1f }
+            MotionEvent.PointerCoords().apply { x = touches[i].x - offX; y = touches[i].y - offY; pressure = 1f; size = 1f }
         }
         val ev = MotionEvent.obtain(downTime, time, action, touches.size, props, coords, 0, 0, 1f, 1f, 0, 0,
             InputDevice.SOURCE_TOUCHSCREEN, 0)

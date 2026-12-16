@@ -15,6 +15,7 @@
 // runs THERE; what it called comes back as an `event`, which is dispatched as the declared CustomEvent.
 // The store write that follows is the archipelago's, exactly as for a React island.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState } from './device-ui.js';
 
 // ------------------------------------------------------------------------------------------ protocol
 
@@ -392,7 +393,9 @@ function streamCodecs(): Promise<string[]> {
 /** What a renderer says about the stream: it went `still`, or it `ended` (another page took the phone). */
 export interface StreamNotice {
   type: 'stream';
-  state: 'still' | 'ended';
+  /** `app`: what the app did with the phone in a live frame (a dialog the system now shows, a vibration…). */
+  state: 'still' | 'ended' | 'app';
+  app?: unknown;
   keyboard?: boolean;
   reason?: string;
 }
@@ -814,8 +817,15 @@ type AppHappened =
   | { kind: 'toast'; text: string }
   | { kind: 'intent'; action?: string; type?: string; chooser?: boolean; title?: string | null; extras?: Record<string, unknown> }
   | { kind: 'finished'; activity: string; result?: string }
+  | { kind: 'device'; service: string; text: string; level: 'info' | 'warn' | 'error'; steps?: [number, boolean][]; posted?: boolean; key?: string; text2?: string }
   | { kind: string };
 type AppReply = Settled & {
+  /** The phone around the app: its knobs and what the app listens to. */
+  device?: DeviceState;
+  /** What the system shows over the app, waiting for the person (a share sheet, a permission dialog…). */
+  pending?: DevicePending;
+  /** Another app the person opened, in front of this one. */
+  outside?: DeviceOutside;
   activity?: string | null;
   title?: string | null;
   stack?: string[];
@@ -1064,7 +1074,7 @@ function defineScreen(): void {
       #eventsList?: HTMLOListElement;
       #eventsCount?: HTMLElement;
 
-      #say(text: string, kind: 'toast' | 'share' | 'error' | 'note' = 'note', action?: NativeNote['action']) {
+      #say(text: string, kind: 'toast' | 'share' | 'error' | 'warn' | 'device' | 'note' = 'note', action?: NativeNote['action']) {
         if (!text) return;
         this.#events.unshift({ at: new Date(), text, kind, ...(action ? { action } : {}) });
         this.#events.length = Math.min(this.#events.length, 100);
@@ -1389,6 +1399,11 @@ function defineScreen(): void {
               this.#say('Another page took the live phone after this one sat idle. Turn live on to take it back when it is free.', 'error');
               return;
             }
+            if (m.state === 'app') {
+              // What the app did with the phone in a live frame: shown as a tap's answer is.
+              if (m.app) this.#showApp(m.app as AppReply);
+              return;
+            }
             if (m.keyboard != null && m.keyboard !== this.#keyboardWanted) this.#showKeyboard(m.keyboard);
             // The frames went still: every island reads its readable nodes again — WITHOUT a picture, since
             // the stream's canvas already shows these pixels; on a slow link a picture per island is seconds
@@ -1540,7 +1555,8 @@ function defineScreen(): void {
           wake = false;
           last = this.#lastTick = now;
           if (!r || r.type !== 'settled') { console.error(`motu: live tick: ${(r as NrpError | null)?.message}`); break; }
-          const t = r as Settled & { animating?: boolean; wakeInMs?: number; keyboard?: boolean };
+          const t = r as Settled & { animating?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply };
+          if (t.app) this.#showApp(t.app);
           this.#wakeIn = t.wakeInMs ?? null;
           if (t.keyboard != null && t.keyboard !== this.#keyboardWanted) this.#showKeyboard(t.keyboard);
           if (t.png) this.paintFrame(t.png, t.width ?? 0, t.height ?? 0, this.#density);
@@ -1782,7 +1798,7 @@ function defineScreen(): void {
 .boot-why { color: #c9d1d9; margin-top: 2px; }
 .boot-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes boot-pulse { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }`;
+@media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }` + DEVICE_CSS;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -1801,6 +1817,18 @@ function defineScreen(): void {
           + '<div class="boot-foot"><span class="boot-note"></span><span class="boot-total"></span></div><div class="boot-now" role="status" aria-live="polite"></div>';
         screen.append(boot);
         this.#boot = boot;
+        this.#bezel = device;
+        if (this.#isApp()) {
+          // What the system shows over the app: drawn here, over the frames, never in them.
+          const system = document.createElement('div');
+          system.className = 'system';
+          system.setAttribute('part', 'system');
+          system.hidden = true;
+          screen.append(system);
+          this.#system = new SystemUi(system,
+            (m) => void this.#whileWorking(this.#appRequest({ action: 'answer', ...m })).then(() => this.frames()),
+            () => void this.#whileWorking(this.#appRequest({ action: 'back' })).then(() => this.frames()));
+        }
         // Shown again (a remount for another state): the last frame until this state's own is drawn.
         const before = lastFrames.get(this.getAttribute('target') ?? '');
         if (before) queueMicrotask(() => {
@@ -1919,9 +1947,45 @@ function defineScreen(): void {
         events.className = 'events';
         events.setAttribute('part', 'events');
         events.setAttribute('aria-label', 'What happened');
-        events.innerHTML = '<div class="events-head"><span>What happened</span><button type="button" class="events-clear">Clear</button></div>'
-          + '<p class="events-empty">Nothing yet. Toasts, shares the app hands to the system, and errors appear here.</p><ol class="events-list"></ol>';
+        events.innerHTML = '<div class="events-head"><span class="events-tabs"><button type="button" class="events-tab" role="tab" aria-selected="true">What happened</button></span><button type="button" class="events-clear">Clear</button></div>'
+          + '<div class="events-pane"><p class="events-empty">Nothing yet. Toasts, shares the app hands to the system, and errors appear here.</p><ol class="events-list"></ol></div>';
         events.querySelector('.events-clear')!.addEventListener('click', () => { this.#events = []; this.#renderEvents(); });
+        if (this.#isApp()) {
+          // The PHONE: the knobs a person turns (permissions, location, motion, network, battery, clipboard,
+          // other apps) and, beside each, what the app does with it.
+          const panel = new DevicePanel(
+            (knobs) => void this.#whileWorking(this.#appRequest({ action: 'device', set: knobs })).then(() => this.frames()),
+            (key) => void this.#whileWorking(this.#appRequest({ action: 'device', notification: key })).then(() => this.frames()),
+          );
+          this.#devicePanel = panel;
+          const tabs = events.querySelector('.events-tabs')!;
+          const happened = tabs.querySelector('.events-tab') as HTMLButtonElement;
+          const phone = document.createElement('button');
+          phone.type = 'button';
+          phone.className = 'events-tab';
+          phone.setAttribute('role', 'tab');
+          phone.setAttribute('aria-selected', 'false');
+          phone.textContent = 'Phone';
+          phone.title = 'The phone around the app: permissions, location, sensors, network, battery, clipboard, notifications, other apps';
+          tabs.append(phone);
+          const pane = document.createElement('div');
+          pane.className = 'events-pane';
+          pane.setAttribute('part', 'phone');
+          pane.hidden = true;
+          pane.append(panel.el);
+          events.append(pane);
+          const list = events.querySelector('.events-pane') as HTMLElement;
+          const clear = events.querySelector('.events-clear') as HTMLElement;
+          const pick = (onPhone: boolean) => {
+            happened.setAttribute('aria-selected', String(!onPhone));
+            phone.setAttribute('aria-selected', String(onPhone));
+            list.hidden = onPhone;
+            pane.hidden = !onPhone;
+            clear.hidden = onPhone;
+          };
+          happened.addEventListener('click', () => pick(false));
+          phone.addEventListener('click', () => pick(true));
+        }
         this.#eventsList = events.querySelector('.events-list') as HTMLOListElement;
         this.#renderEvents();
         clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
@@ -1981,6 +2045,9 @@ function defineScreen(): void {
         return this.hasAttribute('app');
       }
       #appLayer?: HTMLDivElement;
+      #bezel?: HTMLElement;
+      #system?: SystemUi;
+      #devicePanel?: DevicePanel;
 
       #launchApp() {
         this.#say('');
@@ -2035,7 +2102,24 @@ function defineScreen(): void {
           Object.assign(layer.parentElement!.style, { width: `${w / density}px`, height: `${h / density}px` });
           layer.replaceChildren(...r.semantics.nodes.map((n) => this.#appNode(n, density)));
         }
+        if (r.device) this.#devicePanel?.update(r.device);
+        if (this.#system) {
+          this.#system.show(r.pending ?? null, r.outside ?? null, r.device?.app ?? this.#devicePanel?.state.app ?? '');
+          // Under the system's UI the app's own nodes are out of reach, as they are for a finger.
+          if (this.#appLayer?.parentElement) (this.#appLayer.parentElement as HTMLElement).inert = this.#system.covering;
+        }
         for (const e of r.happened ?? []) {
+          if (e.kind === 'device' && 'service' in e) {
+            const d = e as Extract<AppHappened, { kind: 'device' }>;
+            this.#say(d.text, d.level === 'error' ? 'error' : d.level === 'warn' ? 'warn' : d.service === 'share' ? 'share' : 'device');
+            if (d.service === 'vibration' && d.steps && this.#bezel) vibrate(this.#bezel, d.steps);
+            if (d.service === 'notification' && d.posted && this.#screen) {
+              const n = d as unknown as DeviceNotification;
+              headsUp(this.#screen, n, r.device?.app ?? '', (key) => void this.#appRequest({ action: 'device', notification: key }).then(() => this.frames()));
+            }
+            if (d.service === 'clipboard' && 'sensitive' in d && this.#screen) copied(this.#screen, (d as { text?: string | null }).text ?? null);
+            continue;
+          }
           if (e.kind === 'toast' && 'text' in e) {
             this.#toast(e.text);
             this.#say(`Toast: ${e.text}`, 'toast');

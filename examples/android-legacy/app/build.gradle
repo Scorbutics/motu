@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose' // motu's renderer only (see motu/android); the app is Java
+}
+
+android {
+    namespace 'com.example.inspect'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'com.example.inspect'
+        minSdk 23
+        targetSdk 35
+        versionCode 47
+        versionName '3.2.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.5.1'
+}
+
+// motu's Android renderer, shared with the Settle example: one line, test-scoped (see the script).
+ext.motuHome = file('../motu/android')
+apply from: '../../android-hello/motu/android/motu.gradle'

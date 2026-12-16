@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rooftop Inspect</string>
+    <string name="sites_title">Today\'s sites</string>
+    <string name="sync">Sync</string>
+    <string name="offline_banner">Offline — reports are kept on this phone and sent when you are back online.</string>
+    <string name="synced">Synced: %1$d report(s) sent</string>
+    <string name="sync_nothing">Nothing to send</string>
+    <string name="sync_offline">Offline: %1$d report(s) waiting</string>
+    <string name="last_inspected">Last inspected %1$s</string>
+    <string name="never_inspected">Never inspected</string>
+    <string name="status_due">Due</string>
+    <string name="status_done">Done today</string>
+    <string name="status_pending">Waiting to send</string>
+    <string name="site_reference">Ref. %1$s</string>
+    <string name="reference_copied">Site reference copied</string>
+    <string name="check_in">Check in</string>
+    <string name="checking_in">Waiting for GPS…</string>
+    <string name="checked_in">Checked in at %1$s · %2$d m from the site (±%3$d m)</string>
+    <string name="location_denied">Check-in needs your location. Allow it in Settings to record where the inspection happened.</string>
+    <string name="location_off">GPS is off. Turn on Location to check in.</string>
+    <string name="open_map">Map</string>
+    <string name="checklist">Checklist</string>
+    <string name="notes_hint">Notes for the office</string>
+    <string name="checklist_progress">%1$d of %2$d checked</string>
+    <string name="photos">Photos</string>
+    <string name="take_photo">Take photo</string>
+    <string name="photo_count">%1$d photo(s)</string>
+    <string name="no_photos">No photos yet</string>
+    <string name="tilt">Panel tilt</string>
+    <string name="tilt_hint">Lay the phone flat on the panel</string>
+    <string name="tilt_value">%1$.1f°</string>
+    <string name="tilt_expected">Expected %1$d° ± 3°</string>
+    <string name="tilt_ok">Within tolerance</string>
+    <string name="tilt_off">Out of tolerance</string>
+    <string name="tilt_no_sensor">No accelerometer on this phone</string>
+    <string name="submit">Submit report</string>
+    <string name="share_report">Email report</string>
+    <string name="report_saved">Report saved</string>
+    <string name="report_saved_text">%1$s — waiting to be sent</string>
+    <string name="report_incomplete">Check every item before submitting</string>
+    <string name="share_chooser_title">Send the inspection report</string>
+    <string name="report_subject">Inspection report — %1$s</string>
+    <string name="battery_low">Battery %1$d%% — plug in before a long inspection</string>
+    <string name="channel_reports">Reports</string>
+</resources>

@@ -81,3 +81,29 @@ test('a recording carried by the page opens after the caller has set its handler
   assert.equal(opened, true);
   delete globalThis.document;
 });
+
+test('a screen asked in another order than CI asked it shows each place in the frame of the whole screen', () => {
+  const scr = (param) => ({ root: 'K.Screen', param });
+  const settled = (slot, sha, text, places) => ({ type: 'settled', slot, png: sha.repeat(4), pngSha256: sha, at: places[slot], places, semantics: { text, nodes: [{ id: 1, text, bounds: [1, 2, 3, 4] }] } });
+  // CI: list first, then plan; each keys after both are mounted. Its final frame was asked from the PLAN.
+  const ci = [
+    line(1, { type: 'mount', slot: 'l', target: 'K.List', seed: {}, screen: scr('list') }, [settled('l', 'a1', 'list empty', { l: [0, 0, 9, 1], p: [0, 1, 9, 1] })]),
+    line(1, { type: 'mount', slot: 'p', target: 'K.Plan', seed: {}, screen: scr('plan') }, [settled('p', 'a2', 'plan empty', { l: [0, 0, 9, 1], p: [0, 1, 9, 1] })]),
+    line(1, { type: 'keys', slot: 'l', values: { n: 1 } }, [settled('l', 'a3', 'list one', { l: [0, 0, 9, 2], p: [0, 2, 9, 1] })]),
+    line(1, { type: 'keys', slot: 'p', values: { n: 1 } }, [settled('p', 'a4', 'plan one', { l: [0, 0, 9, 2], p: [0, 2, 9, 3] })]),
+  ].join('\n');
+  const rec = buildRecording(ci);
+  const c = new Conversation();
+  replay(rec, c, { type: 'mount', slot: 'P', target: 'K.Plan', seed: {}, screen: scr('plan') });
+  replay(rec, c, { type: 'mount', slot: 'L', target: 'K.List', seed: {}, screen: scr('list') });
+  // The page keys the plan first: that in-between screen (plan one, list empty) was never rendered.
+  const [between] = replay(rec, c, { type: 'keys', slot: 'P', values: { n: 1 } }) ?? [];
+  assert.equal(between?.semantics.text, 'plan one', 'no frame of that screen: its own answer, as recorded');
+  // Then the list: the screen is now as CI's last frame shows it, asked from the other place.
+  const [list] = replay(rec, c, { type: 'keys', slot: 'L', values: { n: 1 } }) ?? [];
+  assert.equal(list?.semantics.text, 'list one', "the list's own nodes");
+  assert.equal(list?.pngSha256, 'a4', 'drawn in the frame of the whole screen as it stands');
+  assert.deepEqual(list?.at, [0, 0, 9, 2]);
+  assert.deepEqual(list?.places, { L: [0, 0, 9, 2], P: [0, 2, 9, 3] });
+  assert.equal(replay(rec, c, { type: 'keys', slot: 'P', values: { n: 2 } }), null, 'never rendered for this place at all');
+});

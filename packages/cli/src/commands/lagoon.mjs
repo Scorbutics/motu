@@ -301,8 +301,10 @@ async function withRecording(html, argv, json) {
   const snippet = `<script>window.__MOTU_NATIVE_RECORDED__="#motu-native-recording"</script>\n<script type="application/json" id="motu-native-recording">${data}</script>\n`;
   // At the very start (after a leading doctype / <html> / <head>, when the page has them): a `<head>`
   // further in may be text inside the bundle's own script, and a snippet there cuts the script in two.
-  const lead = /^\s*(?:<!doctype[^>]*>\s*)?(?:<html[^>]*>\s*)?(?:<head[^>]*>)?/i.exec(html)[0].length;
-  return html.slice(0, lead) + snippet + html.slice(lead);
+  // And after the page's `<meta charset>`: a browser looks for it in the first 1024 bytes only, so
+  // behind megabytes of recording it is not seen, and served without a charset the text is mojibake.
+  const lead = /^\s*(?:<!doctype[^>]*>\s*)?(?:<html[^>]*>\s*)?(?:<head[^>]*>\s*)?(?:<meta\s+charset[^>]*>)?/i.exec(html)[0];
+  return lead + (/charset/i.test(lead) ? '' : '<meta charset="utf-8">\n') + snippet + html.slice(lead.length);
 }
 
 /** What this project calls its lagoon, from `lagoon.config.json`'s `title`. */

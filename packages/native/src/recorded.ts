@@ -13,6 +13,14 @@
 // the state it leaves its slot in: the island (target), its seed as merged so far, the taps since it
 // mounted, and in a screen the root, its place, and what every OTHER place of that screen holds (one
 // island's answer is the whole screen). Seq numbers and slot names are the page's own and never keyed.
+//
+// A SCREEN IS NOT ASKED IN ONE ORDER. Its places get their keys one after another, in whatever order
+// the answers' pace gives, so the in-between states of a screen seldom recur, and its final state may
+// have been asked from another place than the one asking now. So a screen slot that misses falls back
+// on two things that were recorded: ITS OWN answer for its own state (beside any neighbours: its nodes
+// are its own), drawn in THE SCREEN'S frame for the whole screen's current state, whichever place asked
+// for it, at the place that frame gives it. With no such frame (an in-between screen), its own answer
+// stands as recorded, until the next place's answer repaints the screen. Only with no own answer is it a miss.
 
 /** One answered request, as the renderer records it. */
 export interface RecordedLine {
@@ -29,6 +37,18 @@ export interface Recording {
   answers: Record<string, Record<string, unknown>[]>;
   /** pngSha256 → the PNG, base64: a frame seen in many answers is stored once. */
   pngs: Record<string, string>;
+  /** A screen slot's own state (no neighbours) → the key of the last answer recorded for it. */
+  own?: Record<string, string>;
+  /** A whole screen's state → its frame and where each place (`@param`) is in it. */
+  screens?: Record<string, ScreenFrame>;
+}
+
+export interface ScreenFrame {
+  pngSha256: string;
+  width?: number;
+  height?: number;
+  density?: number;
+  places: Record<string, number[]>;
 }
 
 /** JSON with object keys sorted: the same value always gives the same text. */
@@ -60,6 +80,10 @@ interface Mirrored {
   screen: { root: string; param: string } | null;
 }
 
+const state = (x: Mirrored) => ({ target: x.target, seed: x.seed, taps: x.taps });
+const placed = (x: Mirrored) => ({ place: x.screen!.param, ...state(x) });
+const byPlace = (a: { place: string }, b: { place: string }) => (a.place < b.place ? -1 : 1);
+
 /** One connection as the renderer holds it: each request keyed by the state it leaves its slot in. */
 export class Conversation {
   #slots = new Map<string, Mirrored>();
@@ -79,14 +103,24 @@ export class Conversation {
 
   #key(slot: string): string {
     const m = this.#slots.get(slot)!;
-    const state = (x: Mirrored) => ({ target: x.target, seed: x.seed, taps: x.taps });
     const others = m.screen
-      ? [...this.#slots.entries()]
-        .filter(([n, x]) => n !== slot && x.screen?.root === m.screen!.root)
-        .map(([, x]) => ({ place: x.screen!.param, ...state(x) }))
-        .sort((a, b) => (a.place < b.place ? -1 : 1))
+      ? [...this.#slots.entries()].filter(([n, x]) => n !== slot && x.screen?.root === m.screen!.root).map(([, x]) => placed(x)).sort(byPlace)
       : null;
     return hash(canonical({ ...state(m), screen: m.screen, others }));
+  }
+
+  /** For a slot in a screen: its own state, keyed without its neighbours. */
+  ownKey(slot: string): string | null {
+    const m = this.#slots.get(slot);
+    return m?.screen ? `own:${hash(canonical({ ...state(m), screen: m.screen }))}` : null;
+  }
+
+  /** For a slot in a screen: the whole screen's state, whichever place asks. */
+  screenKey(slot: string): string | null {
+    const root = this.#slots.get(slot)?.screen?.root;
+    if (!root) return null;
+    const all = [...this.#slots.values()].filter((x) => x.screen?.root === root).map(placed).sort(byPlace);
+    return `screen:${hash(canonical({ root, all }))}`;
   }
 
   /** The key of [request], once the mirror has taken it in. */
@@ -133,6 +167,22 @@ export function buildRecording(text: string): Recording {
     let c = conversations.get(line.conn);
     if (!c) conversations.set(line.conn, (c = new Conversation()));
     const key = c.ask(line.request);
+    const slot = typeof line.request.slot === 'string' ? line.request.slot : '';
+    const settled = line.replies.find((r) => r.type === 'settled');
+    const own = c.ownKey(slot);
+    const screen = c.screenKey(slot);
+    if (settled && own && screen) {
+      (out.own ??= {})[own] = key;
+      if (typeof settled.pngSha256 === 'string' && settled.places && typeof settled.places === 'object') {
+        (out.screens ??= {})[screen] ??= {
+          pngSha256: settled.pngSha256,
+          width: settled.width as number | undefined,
+          height: settled.height as number | undefined,
+          density: settled.density as number | undefined,
+          places: Object.fromEntries(Object.entries(settled.places as Record<string, number[]>).map(([k, v]) => [c!.place(k) ?? k, v])),
+        };
+      }
+    }
     // The first answer that settled stands: an error for the same state is not kept over it.
     const kept = out.answers[key];
     if (kept && (kept.some((r) => r.type === 'settled') || !line.replies.some((r) => r.type === 'settled'))) continue;
@@ -164,10 +214,26 @@ export function replay(recording: Recording, conversation: Conversation, request
   const slot = typeof request.slot === 'string' ? request.slot : '';
   // Unmounting needs nothing recorded: the renderer's answer is always the same.
   if (key === 'unmount') return [{ type: 'settled', seq: request.seq, slot, unmounted: true }];
-  const answers = recording.answers[key];
-  if (!answers) return null;
+  let answers: Record<string, unknown>[] | undefined = recording.answers[key];
+  let frame: ScreenFrame | undefined;
+  if (!answers) {
+    // A screen slot: its own answer, in the frame of the screen as it stands now (see the top).
+    const own = conversation.ownKey(slot);
+    const screen = conversation.screenKey(slot);
+    answers = own ? recording.answers[recording.own?.[own] ?? ''] : undefined;
+    frame = screen ? recording.screens?.[screen] : undefined;
+    // No frame of this screen as it stands: an in-between state, which the next place's answer repaints.
+    // The slot's own answer, in the frame it was recorded in, holds until then; an error would not (the
+    // page does not ask an island again after one).
+    if (!answers) return null;
+  }
+  const place = conversation.place(slot);
   return answers.map((a) => {
     const r: Record<string, unknown> = { ...a, seq: request.seq, slot };
+    if (frame && r.type === 'settled' && place) {
+      // A node's bounds are its slot's own (from `at`), so only the slot moves.
+      Object.assign(r, { pngSha256: frame.pngSha256, width: frame.width, height: frame.height, density: frame.density, places: frame.places, at: frame.places[place] ?? r.at });
+    }
     if (r.places && typeof r.places === 'object') {
       r.places = Object.fromEntries(Object.entries(r.places as Record<string, unknown>).map(([k, v]) => [conversation.slotAt(slot, k) ?? k, v]));
     }

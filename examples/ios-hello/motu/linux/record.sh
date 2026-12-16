@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Record the Linux engine's lagoon and score it against the oracle's: the loop step 3 improves the
+# engine in. Starts the Linux renderer (run-renderer.sh) recording, opens every declared state once
+# (ios/crawl.mjs), stops it, then compares the recording with the oracle's (compare.mjs).
+#
+#   record.sh <out-dir> [oracle.jsonl]
+#
+# Writes <out-dir>/linux-recording.jsonl, renderer.log, live.html and, given an oracle recording,
+# compare.json. MOTU_RENDERER_PORT picks the port (default 8787). The rest is run-renderer.sh's.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$here/../../../.." && pwd)"
+out="$(mkdir -p "$1" && cd "$1" && pwd)"
+oracle="${2:-}"
+port="${MOTU_RENDERER_PORT:-8787}"
+cli="$repo/packages/cli/src/cli.mjs"
+cd "$here/.."
+
+export MOTU_RECORD="$out/linux-recording.jsonl" MOTU_RENDERER_PORT="$port"
+: > "$MOTU_RECORD"
+"$here/run-renderer.sh" > "$out/renderer.log" 2>&1 &
+renderer=$!
+trap 'kill $renderer 2>/dev/null || true; pkill -P $renderer 2>/dev/null || true' EXIT
+for _ in $(seq 1 360); do
+  grep -q MOTU_RENDERER_READY "$out/renderer.log" && break
+  kill -0 $renderer 2>/dev/null || { tail -40 "$out/renderer.log"; echo "the Linux renderer exited before it was ready" >&2; exit 2; }
+  sleep 5
+done
+grep MOTU_RENDERER_READY "$out/renderer.log" || { echo "the Linux renderer was not ready in 30 min" >&2; exit 2; }
+
+node "$cli" lagoon publish --out "$out/live.html" > /dev/null
+status=0
+MOTU_RENDERER_URL="ws://127.0.0.1:$port" node "$here/../ios/crawl.mjs" "$out/live.html" || status=$?
+
+if [ -n "$oracle" ]; then
+  node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD"
+  node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" --json > "$out/compare.json"
+fi
+exit $status

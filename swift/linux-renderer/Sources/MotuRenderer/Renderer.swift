@@ -244,14 +244,19 @@ final class Screen {
         self.make = make
     }
 
-    /// Each place carries a marker under it, a fill nobody can see whose alpha names the place: it is
-    /// where the place landed in the drawing, and is taken out before the frame is painted.
+    /// Each place carries two markers under it, fills nobody can see whose alpha names the place: one
+    /// over its whole extent, one point at its origin (which an empty place, drawing nothing, still
+    /// draws). They are where the place landed, and are taken out before the frame is painted.
     func render() -> Frame {
         let views = self.views
         let places = make.places
         let view = make.make { name in
             let index = places.firstIndex(of: name) ?? 0
-            return AnyView((views[name] ?? AnyView(EmptyView())).background(Marker.color(index)))
+            return AnyView(
+                (views[name] ?? AnyView(EmptyView()))
+                    .background(Marker.color(index))
+                    .background(Marker.color(index, origin: true).frame(width: 1, height: 1), alignment: .topLeading)
+            )
         }
         if let renderer {
             renderer.update(rootView: view)
@@ -262,25 +267,33 @@ final class Screen {
         }
         let snapshot = settle(renderer!)
         var frame = Frame(size: CGSize(width: snapshot.width, height: snapshot.height), items: [])
+        var origins: [String: CGPoint] = [:]
         for item in snapshot.items {
-            if let index = Marker.index(item) {
-                if index < places.count { frame.places[places[index]] = item.rect }
+            if let (index, origin) = Marker.index(item) {
+                guard index < places.count else { continue }
+                if origin { origins[places[index]] = item.rect.origin } else { frame.places[places[index]] = item.rect }
             } else {
                 frame.items.append(item)
             }
+        }
+        // An empty place draws no extent, but still sits somewhere: where its origin marker is.
+        for (place, origin) in origins where frame.places[place] == nil {
+            frame.places[place] = CGRect(origin: origin, size: .zero)
         }
         return frame
     }
 }
 
 enum Marker {
-    static func color(_ index: Int) -> Color {
-        Color(.sRGB, red: 0, green: 0, blue: 0, opacity: Double(index + 1) / 1024)
+    /// Place `index`'s extent marker is alpha (index + 1)/1024; its origin marker, (index + 9)/1024.
+    static func color(_ index: Int, origin: Bool = false) -> Color {
+        Color(.sRGB, red: 0, green: 0, blue: 0, opacity: Double(index + (origin ? 9 : 1)) / 1024)
     }
 
-    static func index(_ item: _HeadlessSnapshot.Item) -> Int? {
+    static func index(_ item: _HeadlessSnapshot.Item) -> (Int, origin: Bool)? {
         guard item.kind == .fill, let c = item.color, c.red == 0, c.green == 0, c.blue == 0, c.alpha < 0.02 else { return nil }
-        return Int((Double(c.alpha) * 1024).rounded()) - 1
+        let n = Int((Double(c.alpha) * 1024).rounded())
+        return n >= 9 ? (n - 9, true) : (n - 1, false)
     }
 }
 

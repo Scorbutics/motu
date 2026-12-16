@@ -141,3 +141,94 @@ jobs:
             ${{ runner.temp }}/ios-recording.jsonl
             ${{ runner.temp }}/renderer.log
           if-no-files-found: warn
+
+  # Step 2 of "motu for iOS without a Mac": the same islands drawn by OpenSwiftUI on Linux (the fork's
+  # linux/text branch), recorded like the oracle and scored against it (swift/linux-renderer/compare.mjs).
+  engine:
+    needs: oracle
+    if: always() && needs.oracle.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build-packages.mjs
+
+      - name: Swift 6.3.3, the engine's libraries, the lab font (Inter)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev pkg-config \
+            libssl-dev uuid-dev fonts-inter
+          curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
+            | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_PATH"
+          font="$(fc-list : file | grep -m1 -i 'InterVariable.ttf' | cut -d: -f1)"
+          test -n "$font" || { echo "::error::Inter (InterVariable.ttf) not installed"; exit 2; }
+          echo "OPENSWIFTUI_FONT=$font" >> "$GITHUB_ENV"
+
+      - name: The engine's revision (the cache key)
+        id: engine
+        run: echo "sha=$(git ls-remote https://github.com/Scorbutics/OpenSwiftUI.git refs/heads/linux/text | cut -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: examples/ios-hello/motu/linux/.build
+          key: ios-engine-${{ steps.engine.outputs.sha }}-${{ hashFiles('swift/linux-renderer/**', 'swift/Sources/**', 'examples/ios-hello/Sources/**') }}
+          restore-keys: ios-engine-${{ steps.engine.outputs.sha }}-
+
+      - name: Install chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/cli
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ios-oracle
+          path: ${{ runner.temp }}/oracle
+
+      - name: Every declared state on Linux (recorded), scored against the oracle
+        working-directory: examples/ios-hello/motu
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/linux/lagoon"
+          oracle="$RUNNER_TEMP/oracle/ios-recording.jsonl"
+          [ -s "$oracle" ] || oracle=""
+          linux/record.sh "$RUNNER_TEMP/linux" $oracle | tee "$RUNNER_TEMP/linux/score.txt"
+          if [ -n "$oracle" ]; then
+            { echo '### The Linux engine against the oracle'; echo '```'; tail -1 "$RUNNER_TEMP/linux/score.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish the Linux lagoon (ios-hello-linux)
+        if: always()
+        working-directory: examples/ios-hello/motu
+        env:
+          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
+          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+        run: |
+          RECORD="$RUNNER_TEMP/linux/linux-recording.jsonl"
+          test -s "$RECORD" || { echo "::error::the Linux renderer recorded nothing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/linux/lagoon"
+          node ../../../packages/cli/src/cli.mjs lagoon publish --slug ios-hello-linux --native-recorded "$RECORD" --out "$RUNNER_TEMP/linux/lagoon/index.html"
+          if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ios-hello-linux --native-recorded "$RECORD"
+          fi
+
+      - name: The renderer's log
+        if: always()
+        run: tail -200 "$RUNNER_TEMP/linux/renderer.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-engine
+          path: |
+            ${{ runner.temp }}/linux/lagoon
+            ${{ runner.temp }}/linux/linux-recording.jsonl
+            ${{ runner.temp }}/linux/compare.json
+            ${{ runner.temp }}/linux/renderer.log
+          if-no-files-found: warn

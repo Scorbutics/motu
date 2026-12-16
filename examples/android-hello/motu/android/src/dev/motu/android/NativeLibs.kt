@@ -70,7 +70,7 @@ object NativeLibs {
             else -> {
                 loadBridge(File(bridge, "libmotu_native.so"))
                 val ndk = File(bridge, "libmotu_android.so").absolutePath
-                init(File(bionic, "libdl_bio.so.0").absolutePath, dataDirs(ndk), dirs.joinToString(":") { it.absolutePath }, ndk,
+                init(File(bionic, "libdl_bio.so.0").absolutePath, dataDirs(), dirs.joinToString(":") { it.absolutePath }, ndk,
                     Ndk::class.java, android.util.Log::class.java)
             }
         }
@@ -83,23 +83,11 @@ object NativeLibs {
      * (a `.cfg` file in `<dir>/bionic_translation/cfg.d`, `<dir>` on XDG_DATA_DIRS): bionic's C libraries by bionic_translation's,
      * Android's own by motu's NDK layer, the rest by this machine's.
      */
-    private fun dataDirs(ndk: String): String {
+    private fun dataDirs(): String {
         val dir = java.nio.file.Files.createTempDirectory("motu-bionic").toFile().apply { deleteOnExit() }
         val cfg = File(dir, "bionic_translation/cfg.d").apply { mkdirs() }
-        File(cfg, "motu.cfg").apply { deleteOnExit() }.writeText(listOf(
-            "libc.so" to File(bionic, "libc_bio.so.0").absolutePath,
-            "libstdc++.so" to File(bionic, "libstdc++_bio.so.0").absolutePath,
-            "libm.so" to "libm.so.6",
-            "libz.so" to "libz.so.1",
-            "liblog.so" to ndk,
-            "libandroid.so" to ndk,
-            "libOpenSLES.so" to ndk,
-            "libEGL.so" to File(bridge, "libmotu_egl.so").absolutePath, // the host's EGL, with Android's window surfaces
-            "libGLESv1_CM.so" to "libGLESv1_CM.so.1",
-            "libGLESv2.so" to "libGLESv2.so.2",
-            "libGLESv3.so" to "libGLESv2.so.2",
-            "libvulkan.so" to "libvulkan.so.1",
-        ).joinToString("") { (android, here) -> "${android.padEnd(20)}$here\n" })
+        File(cfg, "motu.cfg").apply { deleteOnExit() }.writeText(AndroidLibraries.map(bionic!!, bridge!!)
+            .joinToString("") { (android, here) -> "${android.padEnd(20)}$here\n" })
         return listOf(dir.absolutePath, System.getenv("XDG_DATA_DIRS") ?: "/usr/local/share:/usr/share").joinToString(":")
     }
 

@@ -55,10 +55,13 @@ android {
 // also builds native/probe (with the Android NDK) for NdkProbeTest.
 def motuBionic = project.findProperty('motu.bionic') ?: System.getenv('MOTU_BIONIC') ?: ''
 def motuNativeTests = project.findProperty('motu.native') == 'true'
+// `motuNativeCoverage`: does every library the app ships find every library and symbol it links here?
+// The app's own libraries, or -Pmotu.apk=<an .apk/.aab/folder> (NativeCoverage.kt).
+def motuCoverage = gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'motuNativeCoverage' }
 // The app's libraries for THIS machine: the ABI an emulator of it would run.
 def motuAbi = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'arm64-v8a' : 'x86_64'
 afterEvaluate {
-    if (!(rendererPort || motuNativeTests)) return
+    if (!(rendererPort || motuNativeTests || motuCoverage)) return
     def sources = new File(motuDir, 'native')
     def out = layout.buildDirectory.dir('motu/native').get().asFile
     // JNI headers: the daemon's JDK when it is a full one, else the JDK the tests run on (a
@@ -93,7 +96,7 @@ afterEvaluate {
         def home = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
         return home ? new File(home) : null
     }
-    def sdk = motuNativeTests ? sdkDir() : null
+    def sdk = (motuNativeTests || motuCoverage) ? sdkDir() : null
     def ndk = sdk ? new File(sdk, 'ndk').listFiles()?.findAll { new File(it, 'toolchains/llvm').isDirectory() }?.max { it.name } : null
     def clang = ndk ? new File(ndk, "toolchains/llvm/prebuilt/linux-x86_64/bin/${motuAbi == 'x86_64' ? 'x86_64' : 'aarch64'}-linux-android35-clang") : null
     if (motuNativeTests && clang?.canExecute()) {
@@ -106,6 +109,26 @@ afterEvaluate {
     }
     // A file collection, not the task: what the configuration cache can keep.
     def merged = files(tasks.named('mergeDebugNativeLibs'))
+    if (motuCoverage) tasks.register('motuNativeCoverage', JavaExec) {
+        def test = tasks.named('testDebugUnitTest').get()
+        def apk = project.findProperty('motu.apk')
+        dependsOn test.classpath, builds.findAll { it.name != 'motuNativeProbe' }
+        if (!apk) dependsOn merged
+        classpath = test.classpath
+        mainClass = 'dev.motu.android.NativeCoverage'
+        javaLauncher = test.javaLauncher
+        ignoreExitValue = true
+        doFirst {
+            def what = apk ? file(apk) : merged.files.find { new File(it, 'lib').isDirectory() }
+            if (what == null) { logger.lifecycle('motu native coverage: the app ships no native libraries: nothing to examine'); throw new StopExecutionException() }
+            args = [what.absolutePath, '--bridge', out.absolutePath] + (motuBionic ? ['--bionic', motuBionic] : []) +
+                (ndk ? ['--ndk', ndk.absolutePath] : []) + (project.findProperty('motu.json') == 'true' ? ['--json'] : [])
+        }
+        doLast { t ->
+            def code = executionResult.get().exitValue
+            if (code != 0) throw new GradleException("motu native coverage: ${code == 2 ? 'could not run (exit 2): retry, do not repair' : 'not every symbol is answered (exit 1)'}")
+        }
+    }
     tasks.named('testDebugUnitTest').configure { t ->
         t.dependsOn builds, merged
         t.doFirst { task ->

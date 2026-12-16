@@ -29,7 +29,7 @@ say() { echo "motu-ios: $*" >&2; }
 "$here/../../upstream.sh"
 samples="$here/../../upstream/Samples"
 modules=(--module "HelloWorld=$samples/HelloWorld/Sources" --module "Game2048=$samples/Game2048/Sources"
-  --module "TimingCurves=$samples/TimingCurves/Sources")
+  --module "TimingCurves=$samples/TimingCurves/Sources" --module "LabProbes=$here/../../LabProbes/Sources")
 
 say "registry: the islands' targets → Generated/Registry.generated.swift"
 node "$here/targets.mjs" > "$build/targets.txt"

@@ -23,6 +23,8 @@ targets:
         product: Game2048
       - package: Samples
         product: TimingCurves
+      - package: Samples
+        product: LabProbes
       - package: MotuIOS
         product: MotuRenderer
     settings:

@@ -7,6 +7,9 @@
 //   HelloWorld    a globe image and a greeting
 //   Game2048      a 2048 game: tiles, the board, its header and footer
 //   TimingCurves  timing curves: a plot, a segmented picker, a slider
+//
+// And the lab's own probes (./LabProbes, not a sample): views that measure the oracle, such as the SF
+// Symbols the samples draw.
 import PackageDescription
 
 let samples = ["HelloWorld", "Game2048", "TimingCurves"]
@@ -14,6 +17,7 @@ let samples = ["HelloWorld", "Game2048", "TimingCurves"]
 let package = Package(
     name: "Samples",
     platforms: [.iOS(.v18), .macOS(.v15)],
-    products: samples.map { .library(name: $0, targets: [$0]) },
+    products: samples.map { .library(name: $0, targets: [$0]) } + [.library(name: "LabProbes", targets: ["LabProbes"])],
     targets: samples.map { .target(name: $0, path: "upstream/Samples/\($0)/Sources") }
+        + [.target(name: "LabProbes", path: "LabProbes/Sources")]
 )

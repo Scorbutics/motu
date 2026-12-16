@@ -9,6 +9,7 @@
 //   MotuRaster    a settled frame as pixels: fills, rounded rects, ellipses, text (HarfBuzz shapes,
 //                 FreeType draws, the same font file the engine measured with), a PNG (zlib). Knows
 //                 nothing of SwiftUI.
+//   MotuLab       the lab's determinism: Swift's random stream fixed, restarted at each island.
 //   MotuRenderer  NRP v0 on 127.0.0.1 (a WebSocket on POSIX sockets), each island rendered headless
 //                 (OpenSwiftUI's _HeadlessRenderer), every answer recorded for a static lagoon.
 //
@@ -37,9 +38,12 @@ let package = Package(
             providers: [.apt(["libharfbuzz-dev", "libfreetype-dev", "zlib1g-dev"])]
         ),
         .target(name: "MotuRaster", dependencies: ["CMotuText"]),
+        // The lab's determinism: Swift's random stream, fixed (shared with the iOS lab build).
+        .target(name: "MotuLab"),
         .target(name: "MotuRenderer", dependencies: [
             "MotuProtocol",
             "MotuRaster",
+            "MotuLab",
             "SwiftUI",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
         ]),

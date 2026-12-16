@@ -1,4 +1,5 @@
 import Foundation
+import MotuLab
 import MotuProtocol
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
@@ -74,6 +75,8 @@ final class Renderer {
             if let old = slots.removeValue(forKey: key) { remove(old) }
             let seed = msg["seed"] as? [String: Any] ?? [:]
             let slot = Slot(name: name, target: target, island: island, seed: seed)
+            // The lab's random stream from its seed: what the app draws at random is the oracle's.
+            motu_lab_random_reset()
             slot.view = try island.make(Seed(seed), emitter(for: name))
             if let spec = msg["screen"] as? [String: Any] {
                 let screen = try screenFor(spec, conn: conn, placing: key)

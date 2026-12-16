@@ -39,8 +39,8 @@ struct MotuAppError: Error, CustomStringConvertible {
 
 /// What an app shows, read from the app itself. SwiftUI hosts an app's scenes and gives no API for
 /// the view in a window, so its `body` is read as data: the scene (a `WindowGroup`, wrapped in the
-/// modifiers the app put on it), then its `content`, down to the first value that is a view. That
-/// view is the one the app's own `body` built, its state and environment included.
+/// modifiers the app put on it), then the window's content. That view is the one the app's own `body`
+/// built, its state and environment included.
 enum MotuApp {
     static func windowContent<A: App>(of app: A) -> AnyView? {
         find(app.body, depth: 0)
@@ -48,14 +48,35 @@ enum MotuApp {
 
     private static func find(_ value: Any, depth: Int) -> AnyView? {
         guard depth < 24 else { return nil }
-        if depth > 0, let view = value as? any View, !(value is any Scene) {
-            return AnyView(view)
-        }
-        // A window's content first: a scene also carries views that are not it (a title, commands).
-        let children = Array(Mirror(reflecting: value).children)
-        let ordered = children.filter { $0.label == "content" } + children.filter { $0.label != "content" }
-        for child in ordered {
+        if let window = value as? MotuWindow { return window.motuContent() }
+        for child in Mirror(reflecting: value).children {
             if let found = find(child.value, depth: depth + 1) { return found }
+        }
+        return nil
+    }
+
+    /// A window's content, of the type the window declares: kept as the view, or as the closure that
+    /// makes it (SwiftUI makes a window's content lazily), at any depth of the window's storage.
+    fileprivate static func content<Content: View>(in value: Any, as type: Content.Type, depth: Int = 0) -> AnyView? {
+        guard depth < 8 else { return nil }
+        if let view = value as? Content { return AnyView(view) }
+        if let make = value as? () -> Content { return AnyView(make()) }
+        for child in Mirror(reflecting: value).children {
+            if let found = content(in: child.value, as: type, depth: depth + 1) { return found }
+        }
+        return nil
+    }
+}
+
+/// A scene whose content `MotuApp` can read: inside the window's own type its content's type is known.
+private protocol MotuWindow {
+    func motuContent() -> AnyView?
+}
+
+extension WindowGroup: MotuWindow {
+    fileprivate func motuContent() -> AnyView? {
+        for child in Mirror(reflecting: self).children {
+            if let found = MotuApp.content(in: child.value, as: Content.self) { return found }
         }
         return nil
     }

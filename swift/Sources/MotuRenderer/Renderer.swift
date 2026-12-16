@@ -81,6 +81,9 @@ final class Renderer {
             if let old = slots.removeValue(forKey: key) { remove(old) }
             let seed = msg["seed"] as? [String: Any] ?? [:]
             let slot = Slot(name: name, target: target, island: island, seed: seed)
+            // In the lab build, the lab's random stream from its seed (lab_random.c): what the app
+            // draws at random is what the Linux engine draws.
+            LabRandom.reset()
             slot.view = try island.make(Seed(seed), emitter(for: name))
             if let spec = msg["screen"] as? [String: Any] {
                 let screen = try screenFor(spec, conn: conn, placing: key)
@@ -355,4 +358,15 @@ enum Capture {
         }
         return image.pngData() ?? Data()
     }
+}
+
+/// The lab build's random stream (../../linux-renderer/Sources/MotuLab/lab_random.c), present only when
+/// the lab dylib is inserted: restarted before each island is built.
+enum LabRandom {
+    private static let resetFunction: (@convention(c) () -> Void)? = {
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "motu_lab_random_reset") else { return nil }
+        return unsafeBitCast(symbol, to: (@convention(c) () -> Void).self)
+    }()
+
+    static func reset() { resetFunction?() }
 }

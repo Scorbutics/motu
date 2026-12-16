@@ -17,6 +17,7 @@ let motuRegistry: [String: MotuIsland] = [
             insertionEdge: try seed.value("insertionEdge") as Edge
         ))
     },
+    "Game2048.Game": MotuIsland(app: { Game() }),
     "Game2048.TileView": MotuIsland(inputs: ["value"], outputs: []) { seed, emit in
         AnyView(TileView(
             value: try seed.value("value") as Int
@@ -25,6 +26,7 @@ let motuRegistry: [String: MotuIsland] = [
     "HelloWorld.ContentView": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ContentView())
     },
+    "HelloWorld.HelloWorld": MotuIsland(app: { HelloWorld() }),
     "TimingCurves.CurvePlot": MotuIsland(inputs: ["preset", "time", "position"], outputs: []) { seed, emit in
         AnyView(CurvePlot(
             preset: try seed.value("preset") as TimingPreset,
@@ -32,6 +34,7 @@ let motuRegistry: [String: MotuIsland] = [
             position: try seed.value("position") as Double
         ))
     },
+    "TimingCurves.TimingCurves": MotuIsland(app: { TimingCurves() }),
 ]
 
 let motuRoots: [String: MotuRoot] = [:]

@@ -55,10 +55,12 @@ xcrun simctl install "$udid" "$app"
 
 if [ -n "${MOTU_IOS_LAB_FONT:-}" ]; then
   [ -f "$MOTU_IOS_LAB_FONT" ] || { say "no font at $MOTU_IOS_LAB_FONT"; exit 2; }
-  say "lab build: the system UI font drawn as $(basename "$MOTU_IOS_LAB_FONT")"
+  say "lab build: the system UI font drawn as $(basename "$MOTU_IOS_LAB_FONT"), Swift's random stream fixed"
   xcrun -sdk iphonesimulator clang -dynamiclib -O2 -target "$(uname -m)-apple-ios17.0-simulator" \
     -framework CoreText -framework CoreFoundation \
-    -o "$build/libmotu-lab-font.dylib" "$repo/swift/ios-lab-font/lab_font.c" >&2
+    -DMOTU_LAB_INTERPOSE -Wl,-undefined,dynamic_lookup \
+    -o "$build/libmotu-lab-font.dylib" "$repo/swift/ios-lab-font/lab_font.c" \
+    "$repo/swift/linux-renderer/Sources/MotuLab/lab_random.c" >&2
   export SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$build/libmotu-lab-font.dylib"
   export SIMCTL_CHILD_MOTU_LAB_FONT="$MOTU_IOS_LAB_FONT"
   export SIMCTL_CHILD_MOTU_LAB_FONT_LOG=1

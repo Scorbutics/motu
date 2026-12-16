@@ -194,9 +194,23 @@ render on Linux. What they show the engine does not do yet:
 - **A tile has no size of its own.** `TileView` is a gradient with an overlay, and a native
   island's scenario cannot give a frame. So at the lagoon's width and fitting height it is 10 pt
   tall, the gradient's default ideal height; the app's preview frames it at 76 × 76. The oracle
-  should show the same strip. Until the samples' oracle has recorded, that is unverified.
-- **`accessibilityElement(children: .ignore)`.** A tile reads as two nodes, its label and its
-  text, where iOS reads one.
+  draws the same strip (Δh 0).
+
+First score against the samples' oracle (CI run 49820429926, 11 frames):
+
+| | Result |
+|---|---|
+| Pixels differing | 2.8% |
+| Text agreement | 56% |
+| Mean bounds error | 63.9 px |
+| Role mismatches | 0 |
+
+By view:
+
+- **The curve:** 5.4% of pixels differ, and its text and heights agree.
+- **The board:** iOS reads it as one "2048 board" element and Linux reads its eleven tiles. That
+  is `children: .ignore`, and it accounts for most of the text and bounds error.
+- **HelloWorld:** 78 px shorter on Linux, without its "Globe": the missing SF Symbol.
 
 ## Next, in order
 

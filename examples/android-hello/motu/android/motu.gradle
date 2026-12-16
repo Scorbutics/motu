@@ -63,6 +63,14 @@ android {
     }
 }
 
+// The renderer reads composables' parameters with kotlin-metadata-jvm, which must be the APP's Kotlin: a
+// newer one brings a stdlib the app's compiler cannot read (PSDK-android compiles with 2.2).
+def motuKotlin = { ->
+    // `coreLibrariesVersion` is the app's own stdlib version (its Kotlin plugin's, unless it set another).
+    try { project.extensions.findByName('kotlin')?.coreLibrariesVersion ?: '2.5.0' }
+    catch (Throwable ignored) { '2.5.0' }
+}()
+
 dependencies {
     androidTestImplementation platform('androidx.compose:compose-bom:2026.08.00')
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
@@ -73,7 +81,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
     androidTestImplementation 'org.robolectric:annotations:4.18.1' // @Config & co: inert on a device
     androidTestImplementation 'org.java-websocket:Java-WebSocket:1.6.0'
-    androidTestImplementation 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0'
+    androidTestImplementation "org.jetbrains.kotlin:kotlin-metadata-jvm:${motuKotlin}"
     androidTestImplementation 'org.slf4j:slf4j-nop:2.0.17'
 
     testImplementation platform('androidx.compose:compose-bom:2026.08.00')
@@ -100,7 +108,7 @@ dependencies {
     testImplementation 'androidx.test.ext:junit:1.3.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.java-websocket:Java-WebSocket:1.6.0'
-    testImplementation 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0'
+    testImplementation "org.jetbrains.kotlin:kotlin-metadata-jvm:${motuKotlin}"
     testImplementation 'org.slf4j:slf4j-nop:2.0.17'
 }
 
@@ -123,3 +131,22 @@ afterEvaluate {
 // A Fragment island's inputs are its factory's parameters (`newInstance(siteId, expected)`), read by name:
 // javac keeps names only when asked. Debug-and-test classes only change, in name tables.
 tasks.withType(JavaCompile).configureEach { options.compilerArgs += '-parameters' }
+
+// The renderer's sources compile with the app's unit tests, at the app's JVM target — and Compose's inline
+// functions need 11. An app still on 1.8 (PSDK-android) gets 11 for its UNIT TESTS only; its own classes,
+// and everything it ships, keep the app's target.
+afterEvaluate {
+    // Read from what the app DECLARES (compileOptions), never from a task: a Kotlin task's own target is
+    // only filled in later, from the Java one, and reading it early lowered a Java 17 app's to 11.
+    if (android.compileOptions.targetCompatibility >= JavaVersion.VERSION_11) return
+    tasks.configureEach { t ->
+        if (!t.name.contains('UnitTest') || !t.hasProperty('compilerOptions') || !t.compilerOptions.hasProperty('jvmTarget')) return
+        def jvmTarget = t.class.classLoader.loadClass('org.jetbrains.kotlin.gradle.dsl.JvmTarget')
+        t.compilerOptions.jvmTarget.set(jvmTarget.valueOf('JVM_11'))
+        // The app's test JAVA stays at its own target: the two disagreeing is expected here, so it is said, not fatal.
+        if (t.hasProperty('jvmTargetValidationMode')) {
+            def modes = t.class.classLoader.loadClass('org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode')
+            t.jvmTargetValidationMode.set(modes.valueOf('WARNING'))
+        }
+    }
+}

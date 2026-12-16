@@ -347,28 +347,47 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             val activity = entry.activity
             // Under the system's sheet or another app, the app waits for the person: nothing to follow.
             if (covered() != null) { device.observe(null); return }
-            if (activity.isFinishing) { pop(entry); return@repeat }
-            device.observe(activity)?.let { show(it, entry); return }
             val shadow = shadowOf(activity)
-            val forResult = shadow.nextStartedActivityForResult
-            val started = forResult?.intent ?: shadow.nextStartedActivity ?: return
-            if (forResult != null) {
-                // The same start is in the plain list too: take it, so it is not followed twice.
-                shadow.peekNextStartedActivity()?.takeIf { it.filterEquals(started) }?.let { shadow.nextStartedActivity }
+            if (activity.isFinishing) {
+                // A ROUTER starts the next screen and finishes in one go (`startActivity(next); finish()`):
+                // what it started still comes up, as on a device, where the finishing one only leaves.
+                val next = startedBy(shadow)?.first
+                pop(entry)
+                if (next != null && next.action != Device.REQUEST_PERMISSIONS) bringUp(next, null, entry)
+                return@repeat
             }
+            device.observe(activity)?.let { show(it, entry); return }
+            val (started, requestCode) = startedBy(shadow) ?: return
             // The permission dialog's own start: the device answers the request itself (see [Device]).
             if (started.action == Device.REQUEST_PERMISSIONS) return@repeat
-            val resolved = started.component
-                ?: context.packageManager.resolveActivity(started, 0)?.activityInfo
-                    ?.takeIf { it.packageName == context.packageName }
-                    ?.let { android.content.ComponentName(it.packageName, it.name) }
-            if (resolved != null && resolved.packageName == context.packageName) {
-                push(Intent(started).setComponent(resolved), forResult?.requestCode)
-            } else {
-                leaves(started, forResult?.requestCode)?.let { show(it, entry); if (covered() != null) return }
-            }
+            if (!bringUp(started, requestCode, entry)) return
         }
         throw Contradicted("the app kept starting Activities (20 in a row): a navigation loop?")
+    }
+
+    /** The next Activity [shadow]'s Activity started, and its request code when it asked for a result. */
+    private fun startedBy(shadow: org.robolectric.shadows.ShadowActivity): Pair<Intent, Int?>? {
+        val forResult = shadow.nextStartedActivityForResult
+        val started = forResult?.intent ?: shadow.nextStartedActivity ?: return null
+        if (forResult != null) {
+            // The same start is in the plain list too: take it, so it is not followed twice.
+            shadow.peekNextStartedActivity()?.takeIf { it.filterEquals(started) }?.let { shadow.nextStartedActivity }
+        }
+        return started to forResult?.requestCode
+    }
+
+    /** An Activity [from] started [started]: the app's own comes up; another app's covers it. False: stop following. */
+    private fun bringUp(started: Intent, requestCode: Int?, from: Entry): Boolean {
+        val resolved = started.component
+            ?: context.packageManager.resolveActivity(started, 0)?.activityInfo
+                ?.takeIf { it.packageName == context.packageName }
+                ?.let { android.content.ComponentName(it.packageName, it.name) }
+        if (resolved != null && resolved.packageName == context.packageName) {
+            push(Intent(started).setComponent(resolved), requestCode)
+        } else {
+            leaves(started, requestCode)?.let { show(it, from); if (covered() != null) return false }
+        }
+        return true
     }
 
     /** The top Activity finished: it leaves, and its answer goes to the Activity below if it asked for one. */

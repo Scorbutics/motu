@@ -86,7 +86,7 @@ still to do (below).
    UIKit layer tree and the environment.
 6. An inspect panel in the lagoon for `inspect`, and the per-state bundle as its own file. The schema
    is to be agreed with the Android inspect format first (open question 3 of the plan).
-7. Steps 2 and 3 of the plan. Besides `ios-hello`, the apps of
+7. Steps 2 and 3 of the plan; step 2 is under way in [ios-engine.md](ios-engine.md). Besides `ios-hello`, the apps of
    [OpenSwiftUI-Samples](https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples) are the test corpus:
    they are written for OpenSwiftUI, so the same sources build against SwiftUI in the oracle and against
    the fork on Linux, and every state they declare is a comparison the engine must win.

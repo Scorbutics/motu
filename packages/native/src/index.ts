@@ -262,6 +262,13 @@ interface NrpSocket {
   onmessage: ((e: { data: unknown }) => void) | null;
 }
 const OPEN = 1;
+/** No heartbeat (every 3 s) for this long: the link is gone. */
+const SILENT_MS = 10_000;
+/** One request for this long, the renderer otherwise alive: it is stuck on it. */
+const STUCK_MS = 30_000;
+interface AliveNotice { type: 'alive'; busy?: string; ms?: number }
+/** A renderer process's connection: `lost` (closed or silent — reconnecting), or `stuck` on one request. */
+export interface NativeHealth { state: 'ok' | 'lost' | 'stuck'; busy?: string; ms?: number }
 
 /**
  * The renderer as a page in a hidden frame (the Android renderer's web build with `?bridge`): it boots a
@@ -435,6 +442,45 @@ class NrpClient {
     for (const fn of this.#bootListeners) fn(this.boot);
   }
 
+  // ---- HEALTH (a renderer process only). Its heartbeat (`alive`, every 3 s, from its socket thread) tells a
+  // link gone silent from a renderer alive but stuck on one request: an open socket alone tells neither.
+  health: NativeHealth = { state: 'ok' };
+  #healthListeners = new Set<(h: NativeHealth) => void>();
+  /** When this connection last heard anything; heartbeats are only expected once one has come. */
+  #heard = 0;
+  #beats = false;
+  #watch: ReturnType<typeof setInterval> | undefined;
+
+  /** The connection's health (called at once with where it is). Returns the unsubscribe. */
+  onHealth(fn: (h: NativeHealth) => void): () => void {
+    this.#healthListeners.add(fn);
+    fn(this.health);
+    return () => this.#healthListeners.delete(fn);
+  }
+
+  #setHealth(h: NativeHealth) {
+    const was = this.health;
+    if (was.state === h.state && was.busy === h.busy && Math.floor((was.ms ?? 0) / 5000) === Math.floor((h.ms ?? 0) / 5000)) return;
+    this.health = h;
+    for (const fn of this.#healthListeners) fn(h);
+  }
+
+  #watchSilence(ws: NrpSocket, lost: () => void) {
+    clearInterval(this.#watch);
+    this.#heard = Date.now();
+    this.#beats = false;
+    this.#watch = setInterval(() => {
+      if (this.#ws !== ws) return clearInterval(this.#watch);
+      if (!this.#beats || Date.now() - this.#heard < SILENT_MS) return;
+      // Nothing for three heartbeats: the link is gone (a tunnel, a mobile network) whatever the socket
+      // says — a browser can take minutes to notice. Give it up and look for the renderer again.
+      clearInterval(this.#watch);
+      console.warn(`motu: the native renderer at ${this.url} has said nothing for ${Math.round((Date.now() - this.#heard) / 1000)} s — reconnecting`);
+      (ws as unknown as { close?: () => void }).close?.();
+      lost();
+    }, 1000);
+  }
+
   #byteSamples: Array<[number, number]> = [];
 
   // ---- THE STREAM (a renderer process only): frames it pushes while a screen is live, acknowledged one by one.
@@ -569,6 +615,8 @@ class NrpClient {
         if (this.#opened) for (const listener of [...this.#reopenListeners]) listener();
         this.#opened = true;
         this.#retryMs = 1000;
+        this.#setHealth({ state: 'ok' });
+        if (this.canStream) this.#watchSilence(ws, () => { ws.onclose?.(); ws.onclose = null; });
         resolve(ws);
       };
       ws.onerror = () => {
@@ -594,6 +642,9 @@ class NrpClient {
         reject(new Error(message));
       };
       ws.onclose = () => {
+        if (this.#ws !== ws && this.#ws !== undefined) return; // a socket given up already (silent), closing late
+        if (this.#opened && this.canStream) this.#setHealth({ state: 'lost' });
+        clearInterval(this.#watch);
         this.#open = undefined;
         this.#ws = undefined;
         this.#onStreamEnd?.();
@@ -604,12 +655,19 @@ class NrpClient {
         this.#waiting.clear();
       };
       ws.onmessage = (e) => {
+        this.#heard = Date.now();
         if (e.data instanceof ArrayBuffer) {
           const f = parseStreamFrame(e.data);
           if (f) this.#onStreamFrame?.(f);
           return;
         }
-        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent | StreamNotice;
+        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent | StreamNotice | AliveNotice;
+        if (m.type === 'alive') {
+          this.#beats = true;
+          // Alive, and either free or on one request for longer than any request takes: stuck.
+          this.#setHealth(m.busy && (m.ms ?? 0) > STUCK_MS ? { state: 'stuck', busy: m.busy, ms: m.ms } : { state: 'ok' });
+          return;
+        }
         if (m.type === 'stream') {
           this.#onStreamStill?.(m as StreamNotice);
           return;
@@ -783,6 +841,27 @@ interface NativeScreenElement extends HTMLElement {
   display(size: NativeDisplayRequest): Promise<NativeDisplay | undefined>;
   /** Swap the display's width and height. */
   rotate(): Promise<NativeDisplay | undefined>;
+  /** A line in the device's "What happened" panel, from the page around it — with a button, if given. */
+  note(n: NativeNote): void;
+}
+
+/** A line for the device's panel: what the page around the device has to say, and what a person can do. */
+export interface NativeNote {
+  text: string;
+  action?: { label: string; run: () => void };
+}
+
+/**
+ * Fired (bubbling, composed) each time a native island's output runs: the island's tag, the Kotlin
+ * parameter, and the declared event. The lagoon decides whether its region answers it; [note] writes to
+ * the device's panel when the island sits on a device that has one.
+ */
+export const NATIVE_OUTPUT_EVENT = 'motu-native-output';
+export interface NativeOutputDetail {
+  tag: string;
+  output: string;
+  event: string;
+  note?: (n: NativeNote) => void;
 }
 
 /**
@@ -823,6 +902,12 @@ function defineScreen(): void {
       #density = 1;
       #live = false;
       #liveButton?: HTMLButtonElement;
+      /** The bezel's progress bar: the RENDERER at work on an input (a new Activity opening), never the app. */
+      #working?: HTMLElement;
+      #workingCount = 0;
+      #health?: HTMLElement;
+      #healthOff?: () => void;
+      #workingTimer?: ReturnType<typeof setTimeout>;
 
       // ---- THE BOOT. Until the first frame, the screen shows how far the renderer has come instead of
       // black: an in-browser one boots a JVM and Android, which takes a while and longer on a first visit.
@@ -926,6 +1011,8 @@ function defineScreen(): void {
       }
 
       disconnectedCallback() {
+        this.#healthOff?.();
+        this.#healthOff = undefined;
         if (this.#bootTimer) clearInterval(this.#bootTimer);
         this.#bootTimer = undefined;
         if (this.#immersive) {
@@ -969,13 +1056,17 @@ function defineScreen(): void {
       // an error, the live phone being busy — is kept, newest first, in a panel BESIDE the device (a bottom
       // sheet in immersive mode), never as a line that replaces the last one under the screen. A Toast is
       // also drawn on the screen for a moment, where Android draws it.
-      #events: Array<{ at: Date; text: string; kind: string }> = [];
+      #events: Array<{ at: Date; text: string; kind: string; action?: NativeNote['action'] }> = [];
+
+      note(n: NativeNote) {
+        this.#say(n.text, 'note', n.action);
+      }
       #eventsList?: HTMLOListElement;
       #eventsCount?: HTMLElement;
 
-      #say(text: string, kind: 'toast' | 'share' | 'error' | 'note' = 'note') {
+      #say(text: string, kind: 'toast' | 'share' | 'error' | 'note' = 'note', action?: NativeNote['action']) {
         if (!text) return;
-        this.#events.unshift({ at: new Date(), text, kind });
+        this.#events.unshift({ at: new Date(), text, kind, ...(action ? { action } : {}) });
         this.#events.length = Math.min(this.#events.length, 100);
         if (this.#said) this.#said.textContent = text; // announced (visually hidden)
         this.#renderEvents();
@@ -993,6 +1084,15 @@ function defineScreen(): void {
           const what = document.createElement('span');
           what.textContent = e.text;
           li.append(time, what);
+          if (e.action) {
+            const { label, run } = e.action;
+            const go = document.createElement('button');
+            go.type = 'button';
+            go.className = 'events-action';
+            go.textContent = label;
+            go.addEventListener('click', run);
+            li.append(go);
+          }
           return li;
         }));
         const empty = list.parentElement?.querySelector('.events-empty') as HTMLElement | null;
@@ -1211,8 +1311,47 @@ function defineScreen(): void {
         return { x: Math.round((e.clientX - b.left) * d), y: Math.round((e.clientY - b.top) * d), t: Math.round(e.timeStamp) };
       }
 
+      /**
+       * The bezel's bar while the renderer works on an input the page waits for: a lifted finger or an app
+       * action answers once what it started has settled — an Activity opened, laid out and at rest — which on a
+       * phone is the app's own transition, and here is the sandbox's time. Shown only past 150 ms, so a quick
+       * answer never flashes it, and never under automation, whose screenshots must not depend on timing.
+       */
+      #whileWorking<T>(p: Promise<T>): Promise<T> {
+        if (automated()) return p;
+        if (this.#workingCount++ === 0) {
+          this.#workingTimer = setTimeout(() => { if (this.#working) this.#working.hidden = false; }, 150);
+        }
+        const done = () => {
+          if (--this.#workingCount > 0) return;
+          clearTimeout(this.#workingTimer);
+          if (this.#working) this.#working.hidden = true;
+        };
+        p.then(done, done);
+        return p;
+      }
+
+      #showHealth(h: NativeHealth) {
+        const el = this.#health;
+        if (!el) return;
+        const was = el.dataset.state ?? 'ok';
+        el.dataset.state = h.state;
+        el.hidden = h.state === 'ok';
+        if (h.state === 'lost') {
+          el.textContent = 'Lost the connection to the renderer — reconnecting…';
+          if (was !== 'lost') this.#say('Lost the connection to the renderer; reconnecting', 'error');
+        } else if (h.state === 'stuck') {
+          el.textContent = `The renderer has been on “${h.busy}” for ${Math.round((h.ms ?? 0) / 1000)} s without answering: it is stuck. `
+            + (this.shadowRoot?.querySelector('.where') ? 'Restart it, or choose another renderer below.' : 'It needs restarting.');
+          if (was !== 'stuck') this.#say(`The renderer is stuck on “${h.busy}”`, 'error');
+        } else if (was !== 'ok') {
+          this.#say('The renderer answers again');
+        }
+      }
+
       #finger(phase: string, at: Record<string, unknown>) {
-        return this.#send({ type: 'input', action: 'pointer', phase, ...at }).then((r) => {
+        const sent = this.#send({ type: 'input', action: 'pointer', phase, ...at });
+        return (phase === 'up' ? this.#whileWorking(sent) : sent).then((r) => {
           if (r?.type === 'error') console.error(`motu: live pointer ${phase}: ${r.message}`);
           // A finger lifted on the app answers with the app's state: what it opened, a Toast it showed.
           else if (r && this.#isApp() && (r as AppReply).stack) this.#showApp(r as AppReply);
@@ -1574,6 +1713,8 @@ function defineScreen(): void {
 .events-list li[data-kind="toast"] { border-left-color: #22c55e; }
 .events-list li[data-kind="share"] { border-left-color: #60a5fa; }
 .events-list li[data-kind="error"] { border-left-color: #f87171; }
+.events-action { justify-self: start; margin-top: 2px; font: 12px/1.6 system-ui, sans-serif; color: #0d1117; background: #58a6ff;
+  border: 0; border-radius: 999px; padding: 0 10px; cursor: pointer; }
 .events-list time { color: #8b949e; font-size: 11px; font-variant-numeric: tabular-nums; }
 .toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 3; max-width: 80%;
   padding: 8px 14px; border-radius: 18px; background: rgba(50,50,50,.92); color: #fff; font: 14px/1.4 system-ui, sans-serif;
@@ -1595,6 +1736,20 @@ function defineScreen(): void {
 :host([data-motu-immersive]) .events { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647; width: auto; max-height: 55vh;
   margin: 0; border-radius: 16px 16px 0 0; transform: translateY(100%); transition: transform .2s ease-out; }
 :host([data-motu-immersive][data-motu-sheet]) .events { transform: none; box-shadow: 0 -8px 24px rgba(0,0,0,.4); }
+.device { position: relative; }
+.working { position: absolute; left: 40px; right: 40px; top: 5px; height: 3px; border-radius: 2px; overflow: hidden;
+  background: rgba(88,166,255,.18); pointer-events: none; }
+.working[hidden] { display: none; }
+.working::before { content: ''; position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 2px; background: #58a6ff;
+  animation: working-slide 1.1s ease-in-out infinite; }
+@keyframes working-slide { from { left: -35%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .working::before { animation: none; left: 0; width: 100%; opacity: .6; } }
+:host([data-motu-immersive]) .working { left: 0; right: 0; top: 41px; border-radius: 0; z-index: 1; }
+.health { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 4; padding: 10px 12px; border-radius: 12px;
+  background: rgba(22,27,34,.94); color: #e6e8eb; font: 13px/1.45 system-ui, sans-serif; border-left: 3px solid #f59e0b;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.health[hidden] { display: none; }
+.health[data-state="stuck"] { border-left-color: #f87171; }
 .credit { margin-top: 6px; font: 11px/1.4 system-ui, sans-serif; text-align: center; color: #9aa4b2; }
 .credit:empty { display: none; }
 .credit a { color: inherit; }
@@ -1751,7 +1906,15 @@ function defineScreen(): void {
         said.setAttribute('role', 'status');
         said.setAttribute('aria-live', 'polite');
         this.#said = said;
-        device.append(screen, bar, said);
+        // Drawn by the page, in the bezel, outside the screen: the frames stay exactly what the app draws.
+        const working = document.createElement('div');
+        working.className = 'working';
+        working.setAttribute('part', 'working');
+        working.setAttribute('role', 'progressbar');
+        working.setAttribute('aria-label', 'The renderer is working on your input');
+        working.hidden = true;
+        this.#working = working;
+        device.append(working, screen, bar, said);
         const events = document.createElement('aside');
         events.className = 'events';
         events.setAttribute('part', 'events');
@@ -1764,6 +1927,15 @@ function defineScreen(): void {
         clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
         const client = clientFor(rendererUrl());
         this.#bootOff = client.onBoot((b) => this.#showBoot(b));
+        // The connection's health, over the screen: drawn by the page, never part of the frames.
+        const health = document.createElement('div');
+        health.className = 'health';
+        health.setAttribute('part', 'health');
+        health.setAttribute('role', 'status');
+        health.hidden = true;
+        screen.append(health);
+        this.#health = health;
+        this.#healthOff = client.onHealth((h) => this.#showHealth(h));
         // The runtime's credit, for as long as the device is shown (the boot's listener ends with the boot).
         const credit = document.createElement('div');
         credit.className = 'credit';
@@ -1819,7 +1991,8 @@ function defineScreen(): void {
       async #appRequest(msg: Record<string, unknown>, pictured = true): Promise<AppReply | null> {
         this.setAttribute('data-motu-pending', '');
         try {
-          const r = (await this.#send({ type: 'app', ...msg, ...(pictured ? { picture: true } : {}) })) as AppReply | NrpError | null;
+          const sent = this.#send({ type: 'app', ...msg, ...(pictured ? { picture: true } : {}) });
+          const r = (await (msg.action === 'state' ? sent : this.#whileWorking(sent))) as AppReply | NrpError | null;
           if (r) this.#showApp(r);
           return r?.type === 'settled' ? r : null;
         } finally {
@@ -2030,6 +2203,13 @@ function mountNative(
       return;
     }
     (handler as (d: unknown) => void)(e.detail.length === 0 ? undefined : e.detail.length === 1 ? e.detail[0] : e.detail);
+    const detail: NativeOutputDetail = {
+      tag: spec.tag,
+      output: e.name,
+      event: spec.contract.output?.[e.name] ?? e.name,
+      ...(screenEl ? { note: (n: NativeNote) => screenEl.note(n) } : {}),
+    };
+    (holder ?? container).dispatchEvent(new CustomEvent(NATIVE_OUTPUT_EVENT, { detail, bubbles: true, composed: true }));
   });
 
   // One request at a time; while one is in flight, only the LATEST wanted seed is kept.

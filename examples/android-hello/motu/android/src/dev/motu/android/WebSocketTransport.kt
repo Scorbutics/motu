@@ -22,6 +22,8 @@ import org.java_websocket.server.WebSocketServer
  * page from anywhere else is refused at the handshake. A client that sends no Origin is not a browser
  * page (a CLI, a check), and a page cannot leave it out. Unset, every page is let in, as before.
  */
+const val HEARTBEAT_MS = 3000L
+
 class WebSocketTransport(private val port: Int) : Transport {
     private var server: WebSocketServer? = null
     private val clients = HashMap<WebSocket, Client>()
@@ -64,9 +66,21 @@ class WebSocketTransport(private val port: Int) : Transport {
             isTcpNoDelay = true // small frames go at once, not when Nagle has gathered enough
             start()
         }
+        // The heartbeat: every few seconds, from this thread, whatever the sandbox is doing (see Liveness).
+        // It also keeps a proxy or tunnel from closing a socket that only waits.
+        heart = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "motu-heartbeat").apply { isDaemon = true } }
+            .apply {
+                scheduleAtFixedRate({
+                    val beat = Liveness.heartbeat()
+                    for (c in synchronized(clients) { clients.values.toList() }) if (c.isOpen) c.send(beat)
+                }, HEARTBEAT_MS, HEARTBEAT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
     }
 
+    private var heart: java.util.concurrent.ScheduledExecutorService? = null
+
     override fun stop() {
+        heart?.shutdownNow()
         server?.stop(1000)
     }
 }

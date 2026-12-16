@@ -378,6 +378,7 @@ class MotuRenderer {
                     reply(req.conn, Nrp.error(req.msg.optInt("seq", -1), 2, e.message ?: "an animation never ends")); continue
                 }
             }
+            Liveness.working(listOf(type, req.msg.optString("action"), req.msg.optString("phase")).filter { it.isNotEmpty() }.joinToString(" "))
             val answer = try {
                 handle(type, req)
             } catch (e: Contradicted) {
@@ -390,6 +391,7 @@ class MotuRenderer {
             asking = null
             for ((slot, ev) in pendingEvents) emit(slot, ev, req.conn, seq)
             pendingEvents.clear()
+            Liveness.idle()
             reply(req.conn, withPhases(answer))
             if (public) {
                 // A public renderer's operator sees who asks what (no values): one line a request.
@@ -731,15 +733,31 @@ class MotuRenderer {
         if (finger.held) return // a held finger animates for as long as it is held
         fun running() = (animationCallbacks.get(animationHandler.invoke(null)) as java.util.List<*>).count { it != null }
         if (running() == 0) return
+        // What is SHOWN at rest is the settled state. A tap that opens an Activity leaves the tapped
+        // button's ripple in the covered window: it begins its exit only in its next draw, which never
+        // comes, so on a phone its 7 s noise runs out unseen. Here it was waited on as if on screen — and
+        // left running, it keeps the sandbox from ever idling — so it ends now, where nobody sees it.
+        val ended = (animationCallbacks.get(animationHandler.invoke(null)) as java.util.List<*>).filterNotNull()
+            .filter(::unseen).onEach { (it as android.animation.Animator).end() }
+        // Ending one redraws its window, and a redraw waits for a frame (a sync barrier holds the looper
+        // until it comes): at least one frame passes, or Compose's waitForIdle would wait behind it forever.
+        if (running() == 0 && ended.isEmpty()) return
         val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
         org.robolectric.shadows.ShadowChoreographer.setPaused(true)
         try {
             var waited = 0L
             var frame = 0
-            while (running() > 0) {
+            while (running() > 0 || frame == 0) {
                 if (waited >= maxMs) {
                     val which = (animationCallbacks.get(animationHandler.invoke(null)) as java.util.List<*>).filterNotNull()
-                        .joinToString { a -> (a as? android.animation.ValueAnimator)?.let { v -> "${v.javaClass.simpleName}(${v.duration} ms, repeat ${v.repeatCount}, ${v.values?.joinToString { it.propertyName }})" } ?: a.javaClass.name }
+                        .joinToString { a -> (a as? android.animation.ValueAnimator)?.let { v ->
+                            val updates = runCatching {
+                                (android.animation.ValueAnimator::class.java.getDeclaredField("mUpdateListeners").apply { isAccessible = true }.get(v) as? List<*>)
+                                    ?.joinToString { it?.javaClass?.name ?: "null" }
+                            }.getOrNull()
+                            "${v.javaClass.name}(${v.duration} ms, repeat ${v.repeatCount}, started ${v.isStarted}, running ${v.isRunning}, " +
+                                "fraction ${v.animatedFraction}, view ${ownerView(v)?.let { o -> "${o.javaClass.simpleName} in ${if (o.rootView === windowRoot()?.rootView) "the shown window" else "a covered window"}" }}, listeners [${v.listeners?.joinToString { it.javaClass.name }}], updates [$updates])"
+                        } ?: a.javaClass.name }
                     throw Contradicted("${running()} View animation(s) still running after ${maxMs} ms of sandbox time: an endless animation (a spinner?) leaves no settled state to show [$which]")
                 }
                 // Some animations START when drawn (a released ripple begins its exit in its next draw):
@@ -750,7 +768,68 @@ class MotuRenderer {
             }
         } finally {
             org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+            deliverPendingFrame()
         }
+    }
+
+    private val frameScheduled by lazy {
+        android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled").apply { isAccessible = true }
+    }
+
+    /**
+     * A frame asked for while the Choreographer was paused waits for the CLOCK to reach its vsync, and
+     * unpausing does not deliver it. Meanwhile the window that asked holds the main looper behind a sync
+     * barrier, so Compose's waitForIdle — whose own task queues behind it — waits forever. This moves the
+     * clock to that frame (at most one frame's time), as a phone's next vsync would.
+     */
+    private fun deliverPendingFrame() {
+        if (frameScheduled.get(android.view.Choreographer.getInstance()) != true) return
+        val wait = org.robolectric.shadows.ShadowChoreographer.getNextVsyncTimeNanos() -
+            android.os.SystemClock.uptimeMillis() * 1_000_000
+        if (wait > 0) org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofNanos(wait))
+    }
+
+    /** The View an animator animates, found through what its listeners hold (a View, or a Drawable drawn by one). */
+    private fun ownerView(animator: Any): android.view.View? {
+        val v = animator as? android.animation.ValueAnimator ?: return null
+        val roots = mutableListOf<Any>()
+        runCatching {
+            (android.animation.ValueAnimator::class.java.getDeclaredField("mUpdateListeners").apply { isAccessible = true }.get(v) as? List<*>)
+                ?.filterNotNullTo(roots)
+        }
+        v.listeners?.filterNotNullTo(roots)
+        val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Any, Boolean>())
+        var level: List<Any> = roots
+        repeat(4) {
+            val next = mutableListOf<Any>()
+            for (o in level) {
+                if (!seen.add(o)) continue
+                if (o is android.view.View) return o
+                if (o is android.graphics.drawable.Drawable) {
+                    var cb: Any? = o.callback
+                    while (cb is android.graphics.drawable.Drawable) cb = cb.callback
+                    if (cb is android.view.View) return cb
+                }
+                var c: Class<*>? = o.javaClass
+                while (c != null && !c.name.startsWith("java.")) {
+                    for (f in c.declaredFields) {
+                        if (java.lang.reflect.Modifier.isStatic(f.modifiers) || f.type.isPrimitive) continue
+                        runCatching { f.isAccessible = true; f.get(o) }.getOrNull()?.let(next::add)
+                    }
+                    c = c.superclass
+                }
+            }
+            level = next
+        }
+        return null
+    }
+
+    private fun unseen(animator: Any): Boolean {
+        val view = ownerView(animator) ?: return false
+        if (!view.isAttachedToWindow || view.windowVisibility != android.view.View.VISIBLE || !view.isShown) return true
+        // The sandbox keeps a covered Activity's window "visible": what is shown is the window drawn live.
+        val shown = windowRoot() ?: return false
+        return view.rootView !== shown.rootView
     }
 
     /**
@@ -806,6 +885,7 @@ class MotuRenderer {
         finishAnimations()
         // A state write reaches Compose only once its snapshot is applied; THEN a frame can compose it.
         Snapshot.sendApplyNotifications()
+        deliverPendingFrame()
         rule.waitForIdle()
         trace("  settle: idle")
         rule.mainClock.advanceTimeByFrame()

@@ -101,3 +101,24 @@ object PageTransport : Transport {
         onReady("page")
     }
 }
+
+/**
+ * What the renderer's sandbox thread is doing, for the heartbeat a socket sends from ITS thread: a page
+ * then tells a link gone silent (no heartbeat) from a renderer that is alive but stuck on one request
+ * (heartbeats, and the same request for ever) — a hung sandbox still answers the socket, so the page
+ * could tell neither from "still working".
+ */
+object Liveness {
+    @Volatile private var busy: String? = null
+    @Volatile private var since = 0L
+
+    fun working(what: String) { since = System.nanoTime(); busy = what }
+    fun idle() { busy = null }
+
+    fun heartbeat(): String {
+        val what = busy
+        val out = org.json.JSONObject().put("type", "alive")
+        if (what != null) out.put("busy", what).put("ms", (System.nanoTime() - since) / 1_000_000)
+        return out.toString()
+    }
+}

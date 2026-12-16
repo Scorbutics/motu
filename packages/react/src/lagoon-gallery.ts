@@ -1200,6 +1200,27 @@ markSandbox();
       history.replaceState(null, '', opened);
     }
     document.addEventListener('motu-app-composed', (e) => followApp((e as CustomEvent).detail ?? {}));
+    document.addEventListener('motu-native-output', (e) => answeredByTheApp((e as CustomEvent).detail ?? {}));
+  }
+
+  /**
+   * AN OUTPUT THE REGION DOES NOT ANSWER, on a region view of a native app. A region view mounts the
+   * islands without the Activity around them, and where an output LEADS (Add expense starts the next
+   * Activity) is that Activity's: motu declares none of it, so the tap goes nowhere here — as a web link
+   * is inert outside a screen. Say so where the person looks, and offer the app, where the same tap
+   * really navigates. Nothing here says where it leads; the app does, once it runs.
+   */
+  function answeredByTheApp(d: { tag?: string; event?: string; note?: (n: { text: string; action?: { label: string; run: () => void } }) => void }): void {
+    if (!d.note || !d.tag || !d.event || current.startsWith(SCREEN)) return;
+    const app = screens.find((sc) => isElementRoot(sc.layout) && 'app' in (sc.layout.attributes ?? {}));
+    if (!app) return;
+    const islands = (opts.archipelagos[current] as { islands?: readonly { element?: string; writes?: Record<string, string> }[] } | undefined)?.islands ?? [];
+    const isl = islands.find((i) => i.element === d.tag);
+    if (!isl || (isl.writes && d.event in isl.writes)) return;
+    d.note({
+      text: `“${d.event}” (${d.tag}): the app answers it, not the ${current} region — this view shows the region without the Activity around it.`,
+      action: { label: 'Follow it in the app', run: () => { onStation(SCREEN + app.id); controlChanged(); } },
+    });
   }
 
   /** The active states, as the address — after every change, and after a navigation keeps some. */

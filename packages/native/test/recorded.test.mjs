@@ -35,7 +35,22 @@ test('a page asking what CI asked gets what CI got, under its own names', () => 
   assert.deepEqual(tapped?.map((m) => [m.type, m.seq, m.slot]), [['event', 9, 'p'], ['settled', 9, 'p']]);
 });
 
-test('anything else was never recorded, and the conversation stays off the record after it', () => {
+test('a state CI reached late on a long connection is found by a fresh page that opens only it', () => {
+  const long = [
+    line(1, { type: 'mount', seq: 1, slot: 'a', target: 'K.List', seed: {} }, [{ type: 'settled', seq: 1, slot: 'a', semantics: { text: 'empty' } }]),
+    line(1, { type: 'keys', seq: 2, slot: 'a', values: { n: 1 } }, [{ type: 'settled', seq: 2, slot: 'a', semantics: { text: 'one' } }]),
+    line(1, { type: 'unmount', seq: 3, slot: 'a' }, [{ type: 'settled', seq: 3, slot: 'a', unmounted: true }]),
+    line(1, { type: 'mount', seq: 4, slot: 'b', target: 'K.List', seed: { n: 2 } }, [{ type: 'settled', seq: 4, slot: 'b', semantics: { text: 'two' } }]),
+  ].join('\n');
+  const rec = buildRecording(long);
+  // Mounted at once with its seed, or mounted empty and then given it: the same state, the same frame.
+  assert.equal(replay(rec, new Conversation(), { type: 'mount', seq: 1, slot: 'z', target: 'K.List', seed: { n: 2 } })?.[0].semantics.text, 'two');
+  const c = new Conversation();
+  replay(rec, c, { type: 'mount', seq: 1, slot: 'y', target: 'K.List', seed: {} });
+  assert.equal(replay(rec, c, { type: 'keys', seq: 2, slot: 'y', values: { n: 1 } })?.[0].semantics.text, 'one');
+});
+
+test('anything else was never recorded', () => {
   const rec = buildRecording(lines);
   const c = new Conversation();
   replay(rec, c, { type: 'display', seq: 1 });
@@ -52,8 +67,17 @@ test('the socket answers from the file, and says what it cannot answer', async (
   socket.onmessage = (e) => got.push(JSON.parse(e.data));
   socket.send(JSON.stringify({ type: 'display', seq: 1 }));
   socket.send(JSON.stringify({ type: 'tick', seq: 2, dtMs: 16 }));
-  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 400)); // answered at the renderer's pace
   assert.deepEqual(got.map((m) => [m.type, m.seq]), [['settled', 1], ['error', 2]]);
   assert.equal(got[1].code, 2);
   assert.equal(got[1].message, NOT_RECORDED);
+});
+
+test('a recording carried by the page opens after the caller has set its handlers', async () => {
+  const rec = buildRecording(lines);
+  globalThis.document = { getElementById: (id) => (id === 'motu-native-recording' ? { textContent: JSON.stringify(rec) } : null) };
+  const socket = new RecordedSocket('#motu-native-recording');
+  const opened = await new Promise((done) => { socket.onopen = () => done(true); setTimeout(() => done(false), 100); });
+  assert.equal(opened, true);
+  delete globalThis.document;
 });

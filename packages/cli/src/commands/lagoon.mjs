@@ -299,8 +299,10 @@ async function withRecording(html, argv, json) {
   // `<` escaped: the JSON cannot end its own script element.
   const data = JSON.stringify(recording).replace(/</g, '\\u003c');
   const snippet = `<script>window.__MOTU_NATIVE_RECORDED__="#motu-native-recording"</script>\n<script type="application/json" id="motu-native-recording">${data}</script>\n`;
-  const head = /<head[^>]*>/i.exec(html);
-  return head ? html.slice(0, head.index + head[0].length) + snippet + html.slice(head.index + head[0].length) : snippet + html;
+  // At the very start (after a leading doctype / <html> / <head>, when the page has them): a `<head>`
+  // further in may be text inside the bundle's own script, and a snippet there cuts the script in two.
+  const lead = /^\s*(?:<!doctype[^>]*>\s*)?(?:<html[^>]*>\s*)?(?:<head[^>]*>)?/i.exec(html)[0].length;
+  return html.slice(0, lead) + snippet + html.slice(lead);
 }
 
 /** What this project calls its lagoon, from `lagoon.config.json`'s `title`. */

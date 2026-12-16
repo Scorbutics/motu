@@ -103,6 +103,14 @@ jobs:
         working-directory: examples/ios-hello/motu
         run: node ../../../packages/cli/src/cli.mjs check --runtime
 
+      # The checks visit what they assert; a person can open every declared state. Each is opened once
+      # against the live renderer, which records it, so the published lagoon can replay them all.
+      - name: Every declared state, opened once against the Simulator (recorded)
+        working-directory: examples/ios-hello/motu
+        run: |
+          node ../../../packages/cli/src/cli.mjs lagoon publish --out "$RUNNER_TEMP/live.html"
+          node ios/crawl.mjs "$RUNNER_TEMP/live.html"
+
       - name: Publish the recorded lagoon
         if: always()
         working-directory: examples/ios-hello/motu

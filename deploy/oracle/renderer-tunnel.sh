@@ -19,4 +19,9 @@ while true; do
     -R "127.0.0.1:8788:127.0.0.1:${port}" "$target"
   echo "renderer-tunnel: the tunnel closed ($?); again in 5 s" >&2
   sleep 5
+  # A connection that died without the host noticing (a timeout, a laptop asleep) leaves its session
+  # holding 127.0.0.1:8788 there, and every reconnect is refused ("remote port forwarding failed").
+  # The session is this user's own: end whatever of ours still listens on the port, then reconnect.
+  ssh -o BatchMode=yes -o ConnectTimeout=10 "$target" \
+    'pid=$(sudo -n ss -ltnpH "sport = :8788" 2>/dev/null | grep -o "pid=[0-9]*" | cut -d= -f2); [ -n "$pid" ] && kill $pid && echo "renderer-tunnel: freed 8788 from a dead session ($pid)" >&2' || true
 done

@@ -30,6 +30,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -83,6 +84,8 @@ public class InspectionActivity extends AppCompatActivity implements CheckInFrag
         checked = new boolean[checklist.size()];
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_inspection);
+        setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
+        SystemBarInsets.apply(this);
         site = InspectionDbHelper.get(this).site(getIntent().getLongExtra(EXTRA_SITE_ID, -1));
         if (site == null) {
             finish();

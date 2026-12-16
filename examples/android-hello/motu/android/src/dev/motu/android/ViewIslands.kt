@@ -344,13 +344,18 @@ class LayoutRoot private constructor(override val target: String, private val la
         )
     }
 
-    /** The layout's places: ViewGroups with an id and nothing in them (or, once filled, only our view). */
+    /**
+     * The layout's places: FrameLayouts with an id and nothing in them (or, once filled, only our view) —
+     * what a Fragment is put in, `FragmentContainerView` included. Only FrameLayouts: other ViewGroups that
+     * are empty in the file fill themselves when the app runs (a `Toolbar` from `setSupportActionBar`, a
+     * list from its adapter) and are drawn as the app draws them.
+     */
     private fun containers(root: View, filled: Boolean = false): Map<String, ViewGroup> {
         val out = LinkedHashMap<String, ViewGroup>()
         fun walk(v: View) {
             if (v is ViewGroup) {
                 val empty = v.childCount == 0 || filled && v.childCount == 1 && (v.getChildAt(0).tag as? Pair<*, *>)?.first == PLACE
-                if (v.id != View.NO_ID && empty && v !is android.widget.AdapterView<*>) {
+                if (v.id != View.NO_ID && empty && v is FrameLayout && v !is android.widget.ScrollView && v !is android.widget.HorizontalScrollView) {
                     out[v.resources.getResourceEntryName(v.id)] = v
                 } else for (i in 0 until v.childCount) walk(v.getChildAt(i))
             }

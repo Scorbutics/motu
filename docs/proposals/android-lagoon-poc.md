@@ -620,6 +620,14 @@ group, adding an expense, balances, sharing the plan.
   the frame: the status icons are dark only if the app asked (`APPEARANCE_LIGHT_STATUS_BARS`), so
   Settle's clock is white on white, as on the phone; network and battery come from the Phone panel.
   Islands shown alone get no bars.
+- **The old app's edge-to-edge bug, fixed in the app.** Once the lagoon showed it, the app was fixed the
+  way an AppCompat app going to SDK 35 is: AppCompat 1.5's own action bar takes the top inset without
+  moving the content, so the app bar became a `Toolbar` in each layout (`NoActionBar` theme,
+  `setSupportActionBar`), and `SystemBarInsets` pads it by the status bar (its green now reaches under
+  the status bar, where the white icons are readable) and the content by the gesture bar and the
+  keyboard (edge to edge, `adjustResize` no longer makes room for it). Checked on the emulator first,
+  keyboard included, then in the lagoon: the 17 steps match again. A layout's places are now only its
+  empty `FrameLayout`s: a `Toolbar` is empty in the file too, and fills itself when the app runs.
 - **The phone's starting state.** The emulator boots in airplane mode, so the old app shows its Offline
   banner; the lagoon's phone starts online. The emulator always has a position (the default is
   Mountain View), so the app shows a distance at once; the lagoon's phone has none until it is moved.

@@ -13,6 +13,7 @@ import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
 /** Today's round: the sites to visit, what is done, what is waiting to be sent. */
 public class SitesActivity extends AppCompatActivity {
@@ -23,6 +24,8 @@ public class SitesActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sites);
+        setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
+        SystemBarInsets.apply(this);
         setTitle(R.string.sites_title);
         offlineBanner = findViewById(R.id.offline_banner);
         ListView list = (ListView) findViewById(R.id.sites);

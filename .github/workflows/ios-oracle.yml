@@ -52,6 +52,13 @@ jobs:
   oracle:
     runs-on: macos-15
     timeout-minutes: 60
+    # The PIN: one Xcode, one iOS runtime, one device, whatever the image defaults to. Every
+    # recording also writes them in its environment, and pin.json records the image itself.
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      MOTU_IOS_DEVICE: motu-oracle
+      MOTU_IOS_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+      MOTU_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro
     strategy:
       fail-fast: false
       matrix:
@@ -68,11 +75,32 @@ jobs:
       - run: node scripts/build-packages.mjs
       - run: brew install xcodegen
 
-      - name: The toolchain the frames come from
+      - name: The toolchain the frames come from, pinned
         run: |
           xcodebuild -version
-          xcrun simctl list runtimes available
-          xcrun simctl list devices available | grep -E '^    iPhone' | head -5
+          xcrun simctl list runtimes available | grep -F "$MOTU_IOS_RUNTIME" || { echo "::error::the pinned runtime $MOTU_IOS_RUNTIME is not on this image"; exit 1; }
+          xcrun simctl create "$MOTU_IOS_DEVICE" "$MOTU_IOS_DEVICE_TYPE" "$MOTU_IOS_RUNTIME"
+          xcrun simctl list devices available | grep -F "$MOTU_IOS_DEVICE ("
+          mkdir -p "$RUNNER_TEMP/pin"
+          node -e 'console.log(JSON.stringify({image: process.env.ImageOS, imageVersion: process.env.ImageVersion, xcode: process.argv[1], runtime: process.env.MOTU_IOS_RUNTIME, deviceType: process.env.MOTU_IOS_DEVICE_TYPE}, null, 2))' "$(xcodebuild -version | tr '\n' ' ')" | tee "$RUNNER_TEMP/pin/pin.json"
+
+      # The coverage denominator (oracle/coverage): SwiftUI's public interface as the pinned SDK ships
+      # it. Apple's file: kept as an artifact, never committed; only the symbols read from it are.
+      - name: The SDK's SwiftUI interfaces
+        if: matrix.example == 'ios-samples'
+        run: |
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          mkdir -p "$RUNNER_TEMP/sdk-interfaces"
+          for f in SwiftUI SwiftUICore; do
+            find "$sdk/System/Library/Frameworks/$f.framework" -name 'arm64-apple-ios-simulator.swiftinterface' -exec cp {} "$RUNNER_TEMP/sdk-interfaces/$f.swiftinterface" \;
+          done
+          cp "$RUNNER_TEMP/pin/pin.json" "$RUNNER_TEMP/sdk-interfaces/"
+          ls -la "$RUNNER_TEMP/sdk-interfaces"
+      - if: matrix.example == 'ios-samples'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-interfaces
+          path: ${{ runner.temp }}/sdk-interfaces
 
       - name: The app builds with no motu in it
         if: matrix.example == 'ios-hello'

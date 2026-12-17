@@ -249,6 +249,7 @@ class Device(private val note: (JSONObject) -> Unit) {
         }
         resetVibrator()
         ShadowAudioTrack.addAudioDataListener(audioListener)
+        Decoders.install() // MediaCodec's audio decoders, for ExoPlayer and any app that decodes itself
     }
 
     /** A fresh install: the permissions the person gave are gone; the phone itself stays as it is. */
@@ -775,7 +776,7 @@ class Device(private val note: (JSONObject) -> Unit) {
     /** Called on whichever thread writes the track (a native stream's own): only counts. */
     private val audioListener = ShadowAudioTrack.OnAudioDataWrittenListener { track, data, format ->
         synchronized(heard) {
-            val h = heard.getOrPut(track) { Heard(Ndk.audioApiOf(track) ?: "AudioTrack", format) }
+            val h = heard.getOrPut(track) { Heard(Ndk.audioApiOf(track) ?: Media.apiOf(track) ?: "AudioTrack", format) }
             h.bytes += data.size
             h.peak = maxOf(h.peak, peakOf(data, format.encoding))
             h.lastNs = System.nanoTime()

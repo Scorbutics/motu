@@ -60,7 +60,7 @@ import org.robolectric.annotation.LooperMode
 @RunWith(AndroidJUnit4::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @LooperMode(LooperMode.Mode.PAUSED)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [KeyMap::class, WindowRenderer::class, LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class])
+@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [KeyMap::class, WindowRenderer::class, LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
 class MotuRenderer {
 
     /** -Dmotu.trace=true: where a slow JVM (a browser one) is spending its time. */

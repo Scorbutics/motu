@@ -75,7 +75,7 @@ object NdkProbe {
  * bionic_translation build (native/bionic.sh, or -Pmotu.bionic) and an Android NDK; skipped otherwise.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35], shadows = [LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class])
+@Config(sdk = [35], shadows = [LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
 class NdkProbeTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 

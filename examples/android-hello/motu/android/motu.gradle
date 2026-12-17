@@ -103,6 +103,28 @@ afterEvaluate {
             commandLine cc("${lib}.so", how[0], how[1])
         }
     }
+    // What the app plays through MediaPlayer, SoundPool and MediaCodec, decoded by the host's FFmpeg (native/
+    // media.c, headers by native/ffmpeg.sh, which motu never ships): without it those stay silent, as before.
+    def media = new File(out, 'libmotu_media.so')
+    builds << tasks.register('motuNative_libmotu_media', Exec) {
+        inputs.files(new File(sources, 'media.c'), new File(sources, 'ffmpeg.sh'))
+        outputs.file(media)
+        doFirst {
+            out.mkdirs()
+            media.delete()
+            def proc = new ProcessBuilder('sh', new File(sources, 'ffmpeg.sh').absolutePath).start()
+            def drain = Thread.start { proc.errorStream.eachLine { logger.lifecycle(it) } }
+            def include = proc.inputStream.text.trim().readLines().with { it ? it.last() : '' }
+            def code = proc.waitFor(); drain.join()
+            if (code != 0 || !include) {
+                logger.lifecycle("motu: no FFmpeg headers (${code == 2 ? 'could not fetch them: retry' : 'no FFmpeg here'}); media the app plays stays silent")
+                commandLine 'true'
+                return
+            }
+            def link = new File(new File(include).parentFile, 'link.txt').readLines().findAll { it }
+            commandLine cc('libmotu_media.so', ['media.c'], ["-I${include}".toString()] + link)
+        }
+    }
     // The probe: an Android library built with the NDK (the newest complete one), as an app's would be.
     def probeDir = new File(out, "probe/${motuAbi}")
     // Only when asked for (-Pmotu.native): the SDK's place is spelled differently across AGP versions.
@@ -183,6 +205,7 @@ afterEvaluate {
         // What the tests load natively is an input of theirs: a changed library re-runs them.
         t.inputs.files(builds).withPropertyName('motuNativeLibraries').optional()
         t.doFirst { task ->
+            if (media.isFile()) task.systemProperty 'motu.media', media.absolutePath
             def mergedDir = merged.files.find { new File(it, "lib").isDirectory() }
             def dirs = [mergedDir ? new File(mergedDir, "lib/${motuAbi}") : null, probeDir].findAll { it?.isDirectory() }
             def libs = dirs.collectMany { d -> d.listFiles().findAll { it.name ==~ /lib.+\.so/ } }

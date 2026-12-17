@@ -91,7 +91,7 @@ afterEvaluate {
         '-o', new File(out, lib).absolutePath, *files.collect { new File(sources, it).absolutePath },
         "-I${jni}", "-I${new File(jni, 'linux')}", *libs] }
     def builds = [
-        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c', 'choreographer.c', 'bitmap.c', 'audio.c', 'aaudio.c', 'opensles.c', 'tombstone.c'], ['-lpthread', '-ldl', '-lm']],
+        libmotu_android: [['jvm.c', 'log.c', 'libc.c', 'looper.c', 'asset.c', 'input.c', 'window.c', 'sensor.c', 'choreographer.c', 'bitmap.c', 'audio.c', 'aaudio.c', 'opensles.c', 'tombstone.c', 'abi.c', 'abi_posix.c'], ['-lpthread', '-ldl', '-lm']],
         libmotu_native : [['bridge.c'], ['-ldl']],
         libmotu_standin: [['standin.c'], ['-ldl']],
         libmotu_egl    : [['egl.c'], ['-lpthread', '-ldl']],
@@ -117,10 +117,10 @@ afterEvaluate {
     def clang = ndk ? new File(ndk, "toolchains/llvm/prebuilt/linux-x86_64/bin/${motuAbi == 'x86_64' ? 'x86_64' : 'aarch64'}-linux-android35-clang") : null
     if (motuNativeTests && clang?.canExecute()) {
         builds << tasks.register('motuNativeProbe', Exec) {
-            inputs.file(new File(sources, 'probe/ndk_probe.c')); outputs.dir(probeDir)
+            inputs.files(new File(sources, 'probe/ndk_probe.c'), new File(sources, 'probe/abi_probe.c')); outputs.dir(probeDir)
             doFirst { probeDir.mkdirs() }
             commandLine clang.absolutePath, '-shared', '-fPIC', '-O1', '-o', new File(probeDir, 'libmotu_ndk_probe.so').absolutePath,
-                new File(sources, 'probe/ndk_probe.c').absolutePath, '-landroid', '-llog', '-ljnigraphics', '-laaudio', '-lOpenSLES', '-lEGL', '-lGLESv3', '-lm'
+                new File(sources, 'probe/ndk_probe.c').absolutePath, new File(sources, 'probe/abi_probe.c').absolutePath, '-landroid', '-llog', '-ljnigraphics', '-laaudio', '-lOpenSLES', '-lEGL', '-lGLESv3', '-lm'
         }
     }
     // A file collection, not the task: what the configuration cache can keep.

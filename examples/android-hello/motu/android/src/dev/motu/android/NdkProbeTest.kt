@@ -60,6 +60,13 @@ object NdkProbe {
     @JvmStatic external fun aaudioWrite(frames: Int): String
     @JvmStatic external fun opensles(buffers: Int): String
     @JvmStatic external fun strerror(): String
+    // native/probe/abi_probe.c
+    @JvmStatic external fun signals(): String
+    @JvmStatic external fun pthreads(): String
+    @JvmStatic external fun posix(dir: String): String
+    @JvmStatic external fun terminal(): String
+    @JvmStatic external fun netdb(): String
+    @JvmStatic external fun properties(): String
 }
 
 /**
@@ -227,6 +234,45 @@ class NdkProbeTest {
     @Test fun `strerror_r is bionic's, an int with the message in the buffer`() {
         // ERANGE (34) when the buffer is short, as bionic says it, with as much as fits.
         assertEquals("0 Operation not permitted | 34 Ope", NdkProbe.strerror())
+    }
+
+    // bionic's ABI where glibc's differs (native/abi.c, abi_posix.c): every expected value is bionic's, and each
+    // one comes out otherwise, or a canary after the app's object is overwritten, when glibc is called as is.
+
+    @Test fun `signal sets are bionic's 8 bytes, and a handler's sa_mask is kept whole`() {
+        assertEquals("filled=1 emptied=1 canary=1 reported=1 inHandler=1 blocked64=1 jumped=1 restored=1 jumpCanary=1", NdkProbe.signals())
+    }
+
+    @Test fun `pthread attributes and locks the shim maps answer through the glibc object`() {
+        // inherit=0 is bionic's PTHREAD_EXPLICIT_SCHED; trywr=16 is EBUSY under the read lock; kind=1 is
+        // bionic's PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP.
+        assertEquals("guard=8192 inherit=0 created=1 type=1 twice=1 timed=0 tryrd=0 trywr=16 sem=3 clock=1 kind=1", NdkProbe.pthreads())
+    }
+
+    @Test fun `regex, glob, fnmatch, libgen, stdio, pathconf and nl_langinfo take bionic's layouts and numbers`() {
+        val dir = java.nio.file.Files.createTempDirectory("motu-abi").toFile()
+        try {
+            assertEquals("fnmatch=1,1 regex=0,0 nsub=2 m=4-10,4-7,8-10 newline=0 regexCanary=1 " +
+                "glob=0,2,a.txt,b.txt nomatch=-3 nocheck=0,1 offs=null,null,c.log globCanary=1 " +
+                "basename=lib dirname=/usr fpos=5,1 setbuf=1 name_max=255 langinfo=UTF-8,Sunday,Dec,%m/%d/%y,. mallinfo=1",
+                NdkProbe.posix(dir.absolutePath))
+        } finally { dir.deleteRecursively() }
+    }
+
+    @Test fun `termios is the kernel's struct, posix_spawn's objects are bionic's pointers`() {
+        // speed=13 is B9600; the child's exit status comes back through the spawned shell.
+        assertEquals("get=0 set=0 canary=1 speed=13 raw=1 spawn=0 exit=7 canary=1", NdkProbe.terminal())
+    }
+
+    @Test fun `name lookup takes bionic's AI_ and NI_ flags and answers with its EAI_ codes`() {
+        // flags=12 is bionic's AI_NUMERICHOST|AI_NUMERICSERV; 8 is its EAI_NONAME, 3 its EAI_BADFLAGS.
+        assertEquals("got=0 port=8080 flags=12 numericserv=8 numerichost=8 badflags=3 canon=127.0.0.1 " +
+            "name=0,127.0.0.1:80 strerror=Name or service not known", NdkProbe.netdb())
+    }
+
+    @Test fun `native system properties are the ones the app's Java side reads`() {
+        val sdk = android.os.Build.VERSION.SDK_INT
+        assertEquals("sdk=$sdk api=$sdk ro.product.model=${android.os.Build.MODEL} missing=null", NdkProbe.properties())
     }
 
     @Test fun `a native frame callback is a frame of the app's Choreographer, on the thread that asked`() {

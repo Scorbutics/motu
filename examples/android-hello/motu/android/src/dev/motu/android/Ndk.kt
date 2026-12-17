@@ -212,6 +212,14 @@ object Ndk {
         return if (ok) out.toByteArray() else null
     }
 
+    // ---- System properties: what the app's Java side reads (android.os.SystemProperties, hidden API).
+
+    private val propertyGet by lazy {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+    }
+
+    @JvmStatic fun systemProperty(name: String): String = propertyGet.invoke(null, name) as String? ?: ""
+
     // ---- AChoreographer: a native frame callback is a FrameCallback on the renderer's own Choreographer.
 
     @JvmStatic fun onMainThread(): Boolean = Looper.myLooper() == Looper.getMainLooper()

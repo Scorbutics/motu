@@ -30,4 +30,4 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
 }
 
-apply(from = "../motu/android/motu.gradle")
+apply(from = "../motu/node_modules/@motujs/android/motu.gradle")

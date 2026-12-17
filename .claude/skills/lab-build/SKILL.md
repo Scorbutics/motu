@@ -26,8 +26,8 @@ A lab is not a test suite and not a console. Two things it must never become:
 ## Step 0 — Where things go, before writing anything
 
 **First, is there an adapter for the product's runtime?** motu ships three: Ruby
-(`packages/lab/ruby/motu_lab.rb`), JS (`createLab` in `@motujs/lab`) and Kotlin/JVM
-(`packages/lab/kotlin/MotuLab.kt`, usable from Java too). A product whose handlers would run in
+(`packages/lab/adapters/ruby/motu_lab.rb`), JS (`createLab` in `@motujs/lab`) and Kotlin/JVM
+(`packages/lab/adapters/kotlin/MotuLab.kt`, usable from Java too). A product whose handlers would run in
 another language (C++, C#, Python, Lua…) has none, and writing one is motu
 infrastructure, not part of this workflow. Stop after the survey (Step 1, which still pays), and
 report: the runtime, the frame loop where `lab.frame` would go, the levers with `file:function`, the
@@ -35,14 +35,17 @@ transport it could use (`--tcp`, or an existing channel such as a renderer's soc
 could load motu's adapter without a vendored copy. That report is what the adapter is built from.
 
 - **The handlers live in the PRODUCT's repository**, as NEW files. motu ships only the adapter
-  (`packages/lab/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/kotlin/MotuLab.kt`).
+  (`packages/lab/adapters/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/adapters/kotlin/MotuLab.kt`).
   The product loads the adapter from `ENV['MOTU_LAB_ADAPTERS']`, which motu sets when it starts the
   product — never a vendored copy. On the JVM that means the build adds `$MOTU_LAB_ADAPTERS/kotlin` to
   a source set that exists only when `MOTU_LAB` is set, and the handlers live in that source set too.
-  An Android app motu renders is driven through its RENDERER: the handlers are
-  `dev.motu.android.MotuAppLab(LabHost)` in `<motuHome>/lab` (`motu/android/lab`), which `motu.gradle`
-  compiles only under `MOTU_LAB`, and they move the app through `LabHost.app("tap"|"back"|"launch", …)`
-  — the renderer's own navigation — or call the app's functions. Start it with
+  An Android app motu renders is driven through its RENDERER, and writes no adapter code: its lab is
+  `class MotuAppLab(host: LabHost) : AppLab(host, product = "…")` in `<motuHome>/lab`
+  (`motu/android/lab`), which `motu.gradle` compiles only under `MOTU_LAB`. `AppLab`
+  (`packages/android/lab/`) already declares `tap {text}`, `type {text, into?}` (settles), `back` and
+  the facts `screen` and `toast`, and gives `launch(fresh)` and `app(action, params)` for the app's
+  own states; the app adds its states and the facts its own code computes, then calls `listen()`.
+  Reference: docs/16-android.md, docs/17-lab.md. Start it with
   `MOTU_RENDERER_PORT=0 motu lab … --spawn "./motu/android/run-renderer.sh --no-daemon" --tcp --timeout 900`.
 - **Loaded only when motu starts it**: gate on `MOTU_LAB` AND on the product's own "not a release
   build" check. A lab that can ship is a backdoor.
@@ -114,6 +117,11 @@ the shape; if it is wrong, that is the product's responsibility, and the judge w
   command. They are what turns an `unsettled` into a diagnosis.
 - `reset` when the product can return to a known start without restarting (it lets `--connect`
   reuse one instance). `frames` comes from passing the frame counter.
+- DESIGN PARAMS SO A MUTANT CAN BE TOLD APART. The judge replaces each param with another value of
+  its type, and only an assertion that then fails proves the param is read. Prefer values the product
+  ACCEPTS in more than one form: a member id or name from its own data, an amount as an `int` of
+  cents, an enum of what the UI offers. A free display string (`"Mark Ben paying Ana as done"`) is
+  mostly refused when mutated, which proves only that the product rejects nonsense.
 
 ## Step 3 — Write the handlers
 
@@ -195,7 +203,9 @@ export const flows = {
   - `! nothing checks <param>` — either your evidence does not look (add the fact that shows it:
     `map.id` beside a position) or the product ignores the param (a finding — report it).
   - `broke the product (proves nothing either way)` — the mutant was refused. Fine, unless EVERY
-    mutant of a param breaks: then nothing proves it is read.
+    mutant of a param breaks: then nothing proves it is read, and the check warns
+    `! every mutant broke the product` — redesign the param (Step 2), or add a second flow with
+    another accepted value.
 - Two flows that differ only in the param (trainer 1, trainer 3) catch a handler that ignores it.
 
 **Probe the lab itself** once it runs: `motu lab probe --spawn "<cmd>" --tcp '<step>' …` names what
@@ -214,6 +224,10 @@ Break ONE handler on purpose (ignore a param — `battle_trainer(1)` for any tra
 see exit 1 naming the fact that moved, restore it, see exit 0. A lab you have not seen fail has not
 been shown to check anything. Exit 2 means it could not run (no display, the product never announced
 a port): retry or fix the environment, never the evidence.
+
+Commit `<product>.manifest.generated.json` with the evidence: `motu lab check … --static` reads it
+with no product running. A lab has no lagoon URL, so the handover is the command a person runs: the
+check, and `motu lab console <evidence> --spawn …` to drive the product by hand.
 
 Report: the files you added (per repository, all uncommitted unless asked), the manifest
 (`motu lab describe`), the check's result with its mutation lines, the break you made and what caught

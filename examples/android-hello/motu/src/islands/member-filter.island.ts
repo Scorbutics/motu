@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own composable, unchanged: MemberFilter(members: List<Member> = …, selected: String? = null, onSelect: (String?) -> Unit)
 // in examples/android-hello/app/src/main/kotlin/dev/example/hello/MemberFilter.kt.

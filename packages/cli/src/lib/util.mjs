@@ -554,20 +554,20 @@ export function ensureNoInstallLinks(root, motuRoot) {
   // from its own tree and gets an unresolved import from inside a package it never named.
   // `lab`: a lab evidence file imports `defineLabFlows` from it.
   const wanted = ['core', 'react', 'runtime', 'types', 'debug-overlay', 'chrome', 'coverage', 'lab'];
-  // The HOST ADAPTERS live one directory down (`packages/adapters/next` -> `@motujs/adapter-next`) and
+  // The HOST ADAPTERS live one directory down (`packages/frameworks/next` -> `@motujs/next`) and
   // were left out of this list, which made them the one part of the framework the no-install posture
-  // did not cover. Measured on a cold adoption of a real Next monorepo: `@motujs/adapter-next` was
+  // did not cover. Measured on a cold adoption of a real Next monorepo: `@motujs/next` was
   // neither linked here nor written into the app's package.json (see below), so `nextHostBridge` —
   // the single Next-specific export a Next host is documented to need — resolved nowhere, and the
   // agent worked around it by abandoning `useHost` entirely. Nothing reported a problem.
   const wantedAdapters = ['angularjs', 'next'];
   let made = 0;
-  for (const name of [...wanted, ...wantedAdapters.map((a) => `adapters/${a}`)]) {
+  for (const name of [...wanted, ...wantedAdapters.map((a) => `frameworks/${a}`)]) {
     const target = resolve(motuRoot, 'packages', name);
     if (!existsSync(target)) continue;
-    // `adapters/next` is published as `@motujs/adapter-next`: link it under the name it is IMPORTED by,
-    // never its directory name, or the specifier resolves to nothing and the link looks fine on disk.
-    const linkName = name.startsWith('adapters/') ? `adapter-${name.slice('adapters/'.length)}` : name;
+    // `frameworks/next` is published as `@motujs/next`: link it under the name it is IMPORTED by,
+    // never its directory path, or the specifier resolves to nothing and the link looks fine on disk.
+    const linkName = name.startsWith('frameworks/') ? name.slice('frameworks/'.length) : name;
     const link = resolve(dir, linkName);
     try {
       if (existsSync(link)) continue;

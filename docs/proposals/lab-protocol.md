@@ -1,5 +1,7 @@
 # Proposal — the lab protocol: states a product is told, facts it reports, motu judges
 
+**Reference:** [17 — The lab](../17-lab.md); this page is the design and its history.
+
 **Status:** draft 2026-12-17. The protocol core is implemented (`@motujs/lab`, `motu lab`), and the web
 lagoon's region flows now run through it. No PSDK adapter exists yet. See
 [Implemented](#implemented-2026-12-17) for what was built, how it was gated, and what is still to do.
@@ -328,7 +330,7 @@ settling fails 2. `packages/cli/test/lab.test.mjs` (5) drives the real command a
     `calls.mount-mark`, and the ledgers (`suspects`, `outputs`, `host-calls`, `outbound`,
     `channels`, `held`).
   The runner's in-page code moved there unchanged.
-- **CLI side: `packages/cli/src/lagoon-lab-flows.mjs`,** `driveRegionFlows`. `runRegionFlows` keeps
+- **CLI side: `packages/cli/src/lagoon/lab-flows.mjs`,** `driveRegionFlows`. `runRegionFlows` keeps
   its signature and hands its page to it. The judging stays in node: key and render assertions,
   `expectCalls`, the budgets, kill groups and suspects. The page channel is request/response over
   `page.evaluate`, and a page that goes away closes it, so the lane reports could-not-run.
@@ -394,7 +396,7 @@ group with `MOTU_LAB=1`, `MOTU_LAB_PORT=0` and `MOTU_LAB_PORT_FILE`; the product
 kills the group, so a launcher script's game goes with it. `MOTU_LAB_ADAPTERS` names where motu's
 adapters live, so the product loads the adapter that matches the motu driving it rather than a copy.
 
-**`packages/lab/ruby/motu_lab.rb`** is the Ruby adapter, one file, stdlib only (`socket`, `json`).
+**`packages/lab/adapters/ruby/motu_lab.rb`** is the Ruby adapter, one file, stdlib only (`socket`, `json`).
 `state`/`action`/`fact`/`reset` register handlers; the manifest is built from them. Socket threads
 only queue; requests are handled in `lab.frame`, called once per frame on the game's thread. A
 handler names what its answer waits for with `ctx.settled { … }` — states and actions alike, since a
@@ -466,7 +468,7 @@ token) and registers its manifest, for products on a device or another machine, 
 its console is a Lab panel in the lagoon host's dock. The protocol does not change: only who opens
 the connection.
 
-### The JVM adapter (`packages/lab/kotlin/MotuLab.kt`)
+### The JVM adapter (`packages/lab/adapters/kotlin/MotuLab.kt`)
 
 One Kotlin file on the Kotlin and Java standard libraries, the twin of the Ruby adapter: `state`,
 `action`, `fact`, `reset`, `advance`, a manifest built from those registrations, and `listen()` on

@@ -100,8 +100,8 @@ Set by the CLI for its own build/harness children, not user-facing input: `MOTU_
 `MOTU_TRANSPORT`, `MOTU_TARGET`, `MOTU_FIT`, `MOTU_NO_SSL` (`commands/lagoon.mjs:77-86`),
 `MOTU_ALLOW_ANY_HOST` (`commands/lagoon.mjs:661`), `MOTU_NODE_ALIASES` (`commands/verify/reach.mjs:45`),
 `MOTU_CATALOGUE_DECLARED` (`commands/verify/island.mjs:106`). Two are read from your environment by the
-Vite runners as an escape hatch: `MOTU_VITE_LOGLEVEL` (`src/lagoon-build.mjs:24`,
-`src/lagoon-dev.mjs:28`) and `MOTU_DEBUG` (`lib/scaffold.mjs:479`).
+Vite runners as an escape hatch: `MOTU_VITE_LOGLEVEL` (`src/lagoon/build.mjs:24`,
+`src/lagoon/dev.mjs:28`) and `MOTU_DEBUG` (`lib/scaffold.mjs:479`).
 
 ### Exit codes
 

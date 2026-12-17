@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own Fragment, unchanged: SiteInfoFragment.newInstance(String name, String address, String reference,
 // String lastInspected), in examples/android-legacy/app/src/main/java/com/example/inspect/SiteInfoFragment.java.

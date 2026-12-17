@@ -8,7 +8,7 @@
     "watch:console": "MOTU_DEBUG=1 MOTU_CONSOLE_DEVDIST=../../../../ocean/web-console/src/main/webapp/devserver/dist vite build --watch"
   },
   "dependencies": {
-    "@motujs/adapter-angularjs": "workspace:*",
+    "@motujs/angularjs": "workspace:*",
     "@motujs/core": "workspace:*",
     "@motujs/debug-overlay": "workspace:*",
     "@motujs/react": "workspace:*",

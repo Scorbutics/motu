@@ -8,7 +8,7 @@ import { readRegions } from '../../lib/eject.mjs';
 import { composedRegionsOf, docksOfRegion } from '../../lib/docks.mjs';
 import { REPO_ROOT, TAG_PREFIX, paths } from '../../lib/util.mjs';
 import { undrivenWrites } from '../../lib/writes-coverage.mjs';
-import { probeWiring, runRegionFlows } from '../../playwright-lagoon.mjs';
+import { probeWiring, runRegionFlows } from '../../lagoon/playwright.mjs';
 import { CLI_PKG, HARNESS, islandScenarios, readScenarios } from './island-runtime.mjs';
 import { declaredReach, operationReachCheck, operationUniverse, provenanceCheck } from './reach.mjs';
 import { emittedLiveCheck, reportStoreComplaints, sourcesLiveCheck } from './region-sources.mjs';

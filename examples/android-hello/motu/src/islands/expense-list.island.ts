@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own composable, unchanged: ExpenseList(members: List<Member> = …, expenses: List<Expense> = …, filter: String? = null)
 // in examples/android-hello/app/src/main/kotlin/dev/example/hello/ExpenseList.kt.

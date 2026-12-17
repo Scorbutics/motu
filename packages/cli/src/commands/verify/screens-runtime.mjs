@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { declaredScreens, screensFile } from '../../lib/screens.mjs';
 import { describeCall } from '../../lib/flow-calls.mjs';
-import { runScreens } from '../../playwright-lagoon.mjs';
+import { runScreens } from '../../lagoon/playwright.mjs';
 import { readScenarios } from './island-runtime.mjs';
 
 export function screenFlowsFile() {

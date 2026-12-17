@@ -3,7 +3,7 @@
 # stdout and reads stdin like PSDK's own terminal, which is why the protocol never uses either.
 #   --ignore-y   `warp` ignores its declared `y` (a manifest that over-promises)
 #   --no-reset   drops the capability
-require File.join(ENV.fetch('MOTU_LAB_ADAPTERS', File.expand_path('../..', __dir__)), 'ruby', 'motu_lab')
+require File.join(ENV.fetch('MOTU_LAB_ADAPTERS', File.expand_path('../../adapters', __dir__)), 'ruby', 'motu_lab')
 
 flags = ARGV
 $stdout.sync = true

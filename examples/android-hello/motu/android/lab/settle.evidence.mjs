@@ -32,4 +32,18 @@ export const flows = {
       },
     ],
   },
+  // The payer defaults to "me" (AddExpenseActivity's Draft), so the person is Ben; the toast is
+  // strings.xml's expense_added ("Added “%s”") over the title typed.
+  'an expense typed into the form is added to the group': {
+    enter: { state: 'fresh', params: { me: 'ben' } },
+    steps: [
+      { fire: { action: 'tap', params: { text: 'Add expense' } }, expect: { screen: 'AddExpenseActivity' } },
+      { fire: { action: 'type', params: { text: 'Taxi', into: 'What was it for?' } } },
+      { fire: { action: 'type', params: { text: '12.50', into: 'Amount (€)' } } },
+      {
+        fire: { action: 'tap', params: { text: 'Save' } },
+        expect: { screen: 'MainActivity', toast: 'Added “Taxi”', expenses: sample.expenses.length + 1 },
+      },
+    ],
+  },
 };

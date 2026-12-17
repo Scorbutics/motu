@@ -17,11 +17,12 @@
 //
 // THE DIRECTION TO BE WRONG IN is "re-run", as for the rest of the fingerprint: a file here that does
 // not reach a render only costs a re-proof.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { dirname, extname, resolve, sep } from 'node:path';
 
 const SKIP_DIRS = new Set(['build', '.gradle', '.git', 'node_modules', '.motu', '.idea', '.cxx', '.kotlin', '.externalNativeBuild']);
-const SOURCE_EXT = new Set(['.kt', '.kts', '.java', '.xml', '.gradle', '.properties', '.pro', '.toml', '.sh', '.aidl']);
+// C and C++: a renderer's native layer (an NDK it answers an app's libraries with) changes what renders.
+const SOURCE_EXT = new Set(['.kt', '.kts', '.java', '.xml', '.gradle', '.properties', '.pro', '.toml', '.sh', '.aidl', '.c', '.h', '.cpp', '.patch']);
 const MACHINE_LOCAL = new Set(['local.properties']);
 
 /** The native renderer script a lagoon config declares, resolved from the lagoon folder; null when none. */
@@ -90,8 +91,12 @@ export function nativeSourceFiles(lagoonDir) {
   for (const f of [...files]) {
     if (!/\.gradle(\.kts)?$/.test(f)) continue;
     for (const applied of appliedScripts(f)) {
-      const dir = dirname(applied);
-      if (!existsSync(applied) || seen.has(dir) || dir === root || dir.startsWith(root + sep)) continue;
+      if (!existsSync(applied)) continue;
+      // Where it REALLY is: an app takes the renderer through its motu project's node_modules
+      // (`../motu/node_modules/@motujs/android/motu.gradle`), a link INTO its own tree that the walk above
+      // skips — judged by the path as written, the renderer would never be part of the key.
+      const dir = dirname(realpathSync(applied));
+      if (seen.has(dir) || dir === root || dir.startsWith(root + sep)) continue;
       seen.add(dir);
       try {
         if (statSync(dir).isDirectory()) sourcesUnder(dir, files);

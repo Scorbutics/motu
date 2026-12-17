@@ -3,7 +3,7 @@
 // pass proved against the old ones as "inputs unchanged".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, relative, resolve } from 'node:path';
 import { gradleRoot, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
@@ -96,4 +96,26 @@ test('the app a lagoon holds its renderer to is the application module of the re
   mkdirSync(resolve(base, 'app/wear'), { recursive: true });
   writeFileSync(resolve(base, 'app/wear/build.gradle.kts'), 'plugins { id("com.android.application") }\nandroid { defaultConfig { applicationId = "com.example.wear" } }');
   assert.equal(nativeAppId(lagoonDir), null, 'two apps: which one the renderer runs is not knowable here');
+});
+
+test("the renderer an app takes through its motu project's node_modules is part of the key, with its native layer", () => {
+  const base = mkdtempSync(resolve(tmpdir(), 'motu-native-link-'));
+  const files = {
+    'pkgs/android/motu.gradle': 'dependencies {}',
+    'pkgs/android/renderer/dev/motu/android/Renderer.kt': 'class Renderer',
+    'pkgs/android/ndk/window.c': 'int x;',
+    'app/settings.gradle': "include ':app'",
+    'app/app/build.gradle': "android {}\napply from: '../motu/node_modules/@motujs/android/motu.gradle'",
+    'app/motu/android/run-renderer.sh': 'exec ../node_modules/@motujs/android/run-renderer.sh',
+    'app/motu/roots/lagoon/lagoon.config.json': JSON.stringify({ native: { renderer: '../../android/run-renderer.sh' } }),
+  };
+  for (const [f, text] of Object.entries(files)) {
+    mkdirSync(dirname(resolve(base, f)), { recursive: true });
+    writeFileSync(resolve(base, f), text);
+  }
+  mkdirSync(resolve(base, 'app/motu/node_modules/@motujs'), { recursive: true });
+  symlinkSync(resolve(base, 'pkgs/android'), resolve(base, 'app/motu/node_modules/@motujs/android'), 'dir');
+  const got = nativeSourceFiles(resolve(base, 'app/motu/roots/lagoon')).map((f) => relative(realpathSync(base), realpathSync(f)));
+  assert.ok(got.includes('pkgs/android/renderer/dev/motu/android/Renderer.kt'), got.join('\n'));
+  assert.ok(got.includes('pkgs/android/ndk/window.c'), got.join('\n'));
 });

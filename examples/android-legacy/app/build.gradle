@@ -25,6 +25,5 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.5.1'
 }
 
-// motu's Android renderer, shared with the Settle example: one line, test-scoped (see the script).
-ext.motuHome = file('../motu/android')
-apply from: '../../android-hello/motu/android/motu.gradle'
+// motu's Android renderer (@motujs/android): one line, test-scoped (see the script).
+apply from: '../motu/node_modules/@motujs/android/motu.gradle'

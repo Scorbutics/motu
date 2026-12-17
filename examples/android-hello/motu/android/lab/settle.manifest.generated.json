@@ -1,0 +1,69 @@
+{
+  "$generated": "by `motu lab` from the product's own `describe` — do not edit; refreshed on every run that reaches it",
+  "protocol": 1,
+  "product": "settle",
+  "states": {
+    "fresh": {
+      "params": {
+        "me": "string?"
+      }
+    }
+  },
+  "actions": {
+    "tap": {
+      "params": {
+        "text": "string"
+      }
+    },
+    "type": {
+      "params": {
+        "text": "string",
+        "into": "string?"
+      }
+    },
+    "back": {
+      "params": {}
+    }
+  },
+  "facts": {
+    "screen": {
+      "type": "string?",
+      "push": false
+    },
+    "toast": {
+      "type": "string?",
+      "push": false
+    },
+    "me": {
+      "type": "string?",
+      "push": false
+    },
+    "members": {
+      "type": {
+        "list": "string"
+      },
+      "push": false
+    },
+    "expenses": {
+      "type": "int",
+      "push": false
+    },
+    "balances": {
+      "type": "json",
+      "push": false
+    },
+    "transfers": {
+      "type": {
+        "list": {
+          "from": "string",
+          "to": "string",
+          "cents": "int"
+        }
+      },
+      "push": false
+    }
+  },
+  "capabilities": [
+    "reset"
+  ]
+}

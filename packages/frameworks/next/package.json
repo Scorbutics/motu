@@ -1,0 +1,41 @@
+{
+  "name": "@motujs/next",
+  "version": "0.1.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Scorbutics/motu.git",
+    "directory": "packages/frameworks/next"
+  },
+  "homepage": "https://github.com/Scorbutics/motu#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./verify": "./verify.mjs"
+  },
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": ">=14",
+    "react": ">=18"
+  },
+  "files": [
+    "dist",
+    "verify.mjs"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

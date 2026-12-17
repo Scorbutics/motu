@@ -6,7 +6,7 @@ import { readRegions } from '../../lib/eject.mjs';
 import { listIslands } from '../../lib/islands.mjs';
 import { askKind, indexOperations, readOperationNames, resolveOperation } from '../../lib/operations.mjs';
 import { REPO_ROOT, names, paths } from '../../lib/util.mjs';
-import { browserOverrideNote } from '../../playwright-lagoon.mjs';
+import { browserOverrideNote } from '../../lagoon/playwright.mjs';
 import { declaredSources } from './region-sources.mjs';
 
 /** A data entry — the kinds the runtime can observe, as opposed to a module or a host-scope name. */

@@ -4,7 +4,7 @@
 // but not motu installed.
 //
 // What starts it is declared, not guessed: lagoon.config.json's `native.renderer`, a script relative to
-// that file (the Android example: motu/android/run-renderer.sh). It is given MOTU_RENDERER_PORT and
+// that file (an Android app: its motu/android/run-renderer.sh, which runs @motujs/android's). It is given MOTU_RENDERER_PORT and
 // MOTU_RENDERER_ORIGINS: a renderer on a person's computer is reachable by every site their browser
 // opens, so only the lagoon hosts this machine knows (~/.config/motu/host.json, $MOTU_HOST_URL,
 // --origin) and pages on localhost may drive it.

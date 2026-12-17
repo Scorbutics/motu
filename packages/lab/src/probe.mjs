@@ -51,6 +51,9 @@ const LINE = /^(\d+)\s+(\d+\.\d+)\s+(.*)$/;
  *   as such rather than reported as the product's.
  */
 export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = false, ignore = [] } = {}) {
+  // Where the product STARTED is its project, whatever it chdirs into later (a Gradle test JVM runs in
+  // `app/`): paths are classified against it, and the report names both when they differ.
+  const startedIn = cwd.replace(/\/$/, '') || '/';
   const pending = new Map(); // pid -> head of an <unfinished ...> call
   const files = new Map(); // path -> { read, written, listed, removed, created, watched, absent, bytesIn, bytesOut, steps:Set }
   const endpoints = new Map(); // key -> { kind, endpoint, listen, connect, accept, refused, bytesIn, bytesOut, steps:Set }
@@ -61,6 +64,7 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
   let lines = 0;
   let first = null;
   let last = null;
+  let lastLaunch = null; // when the product last started a process: still starting, if near the end
   let steps = [];
   let systemOpens = 0;
 
@@ -172,7 +176,7 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
     switch (name) {
       case 'execve': {
         const p = /^"([^"]*)"/.exec(args)?.[1];
-        if (ok && p) launched.push(p);
+        if (ok && p) { launched.push(p); lastLaunch = ts; }
         return;
       }
       case 'chdir': {
@@ -296,7 +300,7 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
       const dir = exe.slice(0, exe.lastIndexOf('/'));
       roots.add(dir.endsWith('/bin') ? dir.slice(0, -4) : dir);
     }
-    return [...roots].filter((r) => r && r !== cwd.replace(/\/$/, '') && !cwd.startsWith(`${r}/`));
+    return [...roots].filter((r) => r && r !== startedIn && !startedIn.startsWith(`${r}/`));
   }
 
   function report() {
@@ -304,12 +308,15 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
     const inRuntime = (p) => runtimes.find((r) => p.startsWith(`${r}/`));
     const runtimeReads = new Map();
     const isLab = (e) => (labPort != null && (e.endpoint?.endsWith(`:${labPort}`))) || false;
-    const where = (p) => (p.startsWith(`${cwd.replace(/\/$/, '')}/`) ? 'project' : home && p.startsWith(`${home}/`) ? 'home' : /^\/(tmp|var\/tmp|dev\/shm)\//.test(p) ? 'temp' : 'elsewhere');
-    const rel = (p) => (where(p) === 'project' ? p.slice(cwd.replace(/\/$/, '').length + 1) : home && p.startsWith(`${home}/`) ? `~${p.slice(home.length)}` : p);
+    const where = (p) => (p.startsWith(`${startedIn}/`) ? 'project' : home && p.startsWith(`${home}/`) ? 'home' : /^\/(tmp|var\/tmp|dev\/shm)\//.test(p) ? 'temp' : 'elsewhere');
+    const rel = (p) => (where(p) === 'project' ? p.slice(startedIn.length + 1) : home && p.startsWith(`${home}/`) ? `~${p.slice(home.length)}` : p);
     const labFile = (p) => /\/motu-lab-[^/]+\/port(\.partial)?$/.test(p);
 
     const out = {
-      lines, seconds: first != null ? Number((last - first).toFixed(1)) : 0, cwd,
+      lines, seconds: first != null ? Number((last - first).toFixed(1)) : 0,
+      // Still launching processes in the last fifth of the window: cut off while starting (a build, a JIT).
+      ...(first != null && lastLaunch != null && last - first > 0 && (last - lastLaunch) < (last - first) / 5 ? { stillStarting: Number((lastLaunch - first).toFixed(1)) } : {}),
+      cwd: startedIn, ...(cwd.replace(/\/$/, '') !== startedIn ? { ranIn: cwd.replace(/\/$/, '') } : {}),
       launched: [...new Set(launched)],
       reachIn: { stdin: null, filesRead: [], listed: [], watched: [], listening: [], input: [] },
       witness: { stdout: null, stderr: null, filesWritten: [], removed: [], gpu: [], audio: [], camera: [], terminal: [] },
@@ -407,8 +414,9 @@ export function formatProbe(r, { color = {} } = {}) {
   const none = (label) => L.push(`  ${label}  ${dim('none seen')}`);
   const where = (w) => dim(`(${w})`);
 
-  L.push(dim(`${r.lines} system calls over ${r.seconds}s, started in ${r.cwd}`));
+  L.push(dim(`${r.lines} system calls over ${r.seconds}s, started in ${r.cwd}${r.ranIn ? `, then working in ${r.ranIn}` : ''}`));
   if (r.launched.length) L.push(`${bold('launched')}  ${r.launched.join(' → ')}`);
+  if (r.stillStarting != null) L.push(`${bold('still starting')}  it launched a process ${r.stillStarting}s in, near the end of the window — what follows may stop before the product was ready; give it longer (--for ${Math.max(60, Math.ceil(r.seconds * 3))})`);
   for (const rt of r.runtime ?? []) L.push(`${bold('runtime')}   ${rt.root}/ ${dim(`— ${rt.files} file(s) of its own read, left out below`)}`);
   if (r.caches?.length) L.push(`${bold('caches')}    ~/.cache/ ${dim(`— ${r.caches.join(', ')} (left out below)`)}`);
   const stackNames = Object.keys(r.stacks);

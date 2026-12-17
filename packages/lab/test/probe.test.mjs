@@ -95,3 +95,29 @@ test('an old file opened with O_CREAT is written, not created; a file missing fi
   const created = Object.fromEntries(p.report().witness.filesWritten.map((f) => [f.path, f.created]));
   assert.deepEqual(created, { lock: true, 'new.cfg': true, 'old.cfg': false });
 });
+
+test('a product that chdirs (a Gradle test JVM into app/) keeps the folder it started in as its project — under /tmp too', () => {
+  const p = createProbe({ cwd: '/tmp/work/settle', home: '/home/u' });
+  p.line(T(1, 'chdir("/tmp/work/settle/app") = 0'));
+  p.line(T(2, 'openat(AT_FDCWD</tmp/work/settle/app>, "/tmp/work/settle/motu/android/build/classpath.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</tmp/work/settle/motu/android/build/classpath.txt>'));
+  const r = p.report();
+  assert.equal(r.cwd, '/tmp/work/settle');
+  assert.equal(r.ranIn, '/tmp/work/settle/app');
+  const f = r.witness.filesWritten.find((w) => w.path.endsWith('classpath.txt'));
+  assert.equal(f.path, 'motu/android/build/classpath.txt', 'a project file, named from the project, never as temp');
+  assert.match(formatProbe(r, { color: false }), /started in \/tmp\/work\/settle, then working in \/tmp\/work\/settle\/app/);
+});
+
+test('a product still launching processes at the end of the window is said to be cut off while starting', () => {
+  const p = createProbe({ cwd: '/home/u/game', home: '/home/u' });
+  p.line(T(1, 'execve("/usr/bin/java", [...], 0x7ffe /* 9 vars */) = 0'));
+  p.line(T(19.5, 'execve("/usr/bin/clang", [...], 0x7ffe /* 9 vars */) = 0'));
+  p.line(T(20, 'write(1<pipe:[77]>, ""..., 12) = 12'));
+  const r = p.report();
+  assert.equal(r.stillStarting, 18.5);
+  assert.match(formatProbe(r, { color: false }), /still starting .* give it longer \(--for 60\)/);
+  const calm = createProbe({ cwd: '/home/u/game' });
+  calm.line(T(1, 'execve("/usr/bin/java", [...], 0x7ffe /* 9 vars */) = 0'));
+  calm.line(T(20, 'write(1<pipe:[77]>, ""..., 12) = 12'));
+  assert.equal(calm.report().stillStarting, undefined);
+});

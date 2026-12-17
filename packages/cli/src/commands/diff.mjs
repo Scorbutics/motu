@@ -37,7 +37,7 @@ import { loadMotuConfig } from '../lib/config.mjs';
 import { CLI_VERSION, INSTALLED } from '../lib/framework.mjs';
 import { readRegions } from '../lib/eject.mjs';
 import { changedScope } from '../lib/changed.mjs';
-import { runRegionFlows, closeLagoonPool } from '../playwright-lagoon.mjs';
+import { runRegionFlows, closeLagoonPool } from '../lagoon/playwright.mjs';
 import { readScenariosFor } from './verify/region-flows.mjs';
 
 const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url));

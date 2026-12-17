@@ -125,7 +125,7 @@ channels: [
 > only taps `$http` by URL. **Drop it once the legacy search is gone.**
 
 A coexistence channel is scaffolding with a stated demolition date. Three are shipped
-(`packages/adapters/angularjs/src/channels.ts`):
+(`packages/frameworks/angularjs/src/channels.ts`):
 
 | channel | taps |
 |---|---|
@@ -139,7 +139,7 @@ user runs a fresh search (`main.ts:43-50`, used at `:76`).
 
 The other direction — host data pushed *in* — is the `motu-provide` directive, registered on the
 legacy module before it bootstraps so a JSP can feed a boundary element with the host's own scope
-(`main.ts:52-58`, `packages/adapters/angularjs/src/provide.ts`):
+(`main.ts:52-58`, `packages/frameworks/angularjs/src/provide.ts`):
 
 ```html
 <motu-island slot="member-search-ng" motu-provide="searchConfig: hostSearchConfig">
@@ -218,5 +218,5 @@ would fork it ([README](../README.md#try-it)) — which is why `--from` exists a
 - [01 — Concepts](01-concepts.md) — ocean, island, lagoon, mainland
 - [06 — Composition and adoption](06-composition-and-adoption.md) — the React host's staged path
 - [11 — Contract and backend](11-contract-and-backend.md) — the transport seam and the `java/` modules
-- [12 — Hosts and adapters](12-hosts-and-adapters.md) — `host`, `legacyFit`, `@motujs/adapter-angularjs`
+- [12 — Hosts and adapters](12-hosts-and-adapters.md) — `host`, `legacyFit`, `@motujs/angularjs`
 - `demo-app/roots/bridge/src/main.ts` — the worked example, end to end

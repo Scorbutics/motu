@@ -27,12 +27,12 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
 import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig } from '../lib/remote.mjs';
-import { nativeWebTrees, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
 
 /** The framework's own lagoon build runner — replaces the vite.config.ts each project used to carry. */
-const LAGOON_BUILD = fileURLToPath(new URL('../lagoon-build.mjs', import.meta.url));
+const LAGOON_BUILD = fileURLToPath(new URL('../lagoon/build.mjs', import.meta.url));
 
 
 /**
@@ -326,7 +326,13 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   const nativeWebDir = typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
     : argv['native-web'] !== false && typeof declaredNative.web === 'string' ? resolve(paths.lagoonDir, declaredNative.web)
     : null;
-  if (nativeWebDir) {
+  const unavailable = nativeWebDir && nativeWebUnavailable(nativeWebDir);
+  if (unavailable) {
+    // Staged as unavailable (the app ships native libraries): the bezel shows the in-browser renderer
+    // greyed out, with why, instead of offering one that cannot start.
+    if (!json) console.log(color.dim(`native web build ${shownDir(nativeWebDir)}: not available — ${unavailable.reason}`));
+    bundle = { ...bundle, html: bakeUnavailable(bundle.html, unavailable.reason) };
+  } else if (nativeWebDir) {
     const dir = nativeWebDir;
     try {
       const trees = nativeWebTrees(dir);

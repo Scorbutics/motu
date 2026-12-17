@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createLagoonHost } from '../../host/src/server.mjs';
-import { nativeWebTrees, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
 
 const put = (root, rel, body) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -74,4 +74,20 @@ test('a staged web build is published as trees the bridge page can read', async 
 
 test('a directory that is not a staged build is refused by name', () => {
   assert.throws(() => nativeWebTrees(mkdtempSync(join(tmpdir(), 'motu-not-web-'))), /not a staged native web build/);
+});
+
+test('a build staged as unavailable is read back, and its reason is baked where the bezel reads it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-web-'));
+  assert.equal(nativeWebUnavailable(dir), null, 'a build with no unavailable.json is available');
+  const reason = 'This renderer is not available because the app contains native libraries (libgame.so)';
+  put(dir, 'unavailable.json', JSON.stringify({ reason, nativeLibraries: ['libgame.so'], setAside: [] }));
+  assert.equal(nativeWebUnavailable(dir).reason, reason);
+  const html = bakeUnavailable('<!doctype html><p>lagoon</p>', reason);
+  const g = {};
+  new Function('window', html.match(/<script>([\s\S]*?)<\/script>/)[1])(g);
+  assert.equal(g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__, reason);
+  assert.ok(html.endsWith('<!doctype html><p>lagoon</p>'));
+  // A reason cannot close the script it is baked into.
+  const hostile = bakeUnavailable('<p/>', 'x</script><script>alert(1)</script>');
+  assert.equal(hostile.match(/<\/script>/g).length, 1);
 });

@@ -75,6 +75,11 @@ test('matchers: case-insensitive text, every clause must hold, and nothing rende
   assert.equal(matches({ $contains: 'SHOWING only' }, 'Showing only states nobody has accepted.'), true);
   assert.equal(matches({ $contains: 'pressed', $notContains: 'All states pressed' }, 'Not yet accepted pressed'), true);
   assert.equal(matches({ $contains: 'pressed', $notContains: 'All states pressed' }, 'All states pressed'), false);
+  // A list: every one (`$contains`), none (`$notContains`) — several lines of a screen in one step.
+  assert.equal(matches({ $contains: ['Lisbon weekend', '4 PEOPLE'] }, 'Lisbon weekend\n4 people · €611.55 spent'), true);
+  assert.equal(matches({ $contains: ['Lisbon weekend', 'Porto'] }, 'Lisbon weekend\n4 people'), false);
+  assert.equal(matches({ $notContains: ['Porto', 'Madrid'] }, 'Lisbon weekend'), true);
+  assert.equal(matches({ $notContains: ['Porto', 'Lisbon'] }, 'Lisbon weekend'), false);
   assert.equal(matches({ $notContains: 'x' }, null), false, 'an unmounted slot does not "not contain" anything');
   assert.equal(matches({ a: 1 }, { a: 1 }), true);
   assert.deepEqual(unknownMatchers({ $has: 'x' }), ['$has']);

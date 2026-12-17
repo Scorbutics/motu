@@ -42,7 +42,7 @@ import {
   NEXT_TAILWIND_CONFIG,
 } from '../lib/scaffold.mjs';
 
-/** What a host's Tailwind config can be called. Mirrors @motujs/adapter-next's own list. */
+/** What a host's Tailwind config can be called. Mirrors @motujs/next's own list. */
 const TAILWIND_CONFIGS = ['tailwind.config.ts', 'tailwind.config.js', 'tailwind.config.mjs', 'tailwind.config.cjs'];
 
 /** Framework entry points, mapped by module specifier — @motujs/* are raw TS with no build step. */
@@ -59,8 +59,8 @@ const MOTU_ENTRIES = {
 };
 
 const HOST_ADAPTER_ENTRY = {
-  angularjs: ['@motujs/adapter-angularjs', 'packages/adapters/angularjs/src/index.ts'],
-  next: ['@motujs/adapter-next', 'packages/adapters/next/src/index.ts'],
+  angularjs: ['@motujs/angularjs', 'packages/frameworks/angularjs/src/index.ts'],
+  next: ['@motujs/next', 'packages/frameworks/next/src/index.ts'],
 };
 
 /**
@@ -111,7 +111,7 @@ function hostGlobalCssImport(lagoonDir, hostRoot) {
   return '';
 }
 
-// 'vite' was supported everywhere EXCEPT here: the adapter exists (packages/adapters/vite/vite.mjs),
+// 'vite' was supported everywhere EXCEPT here: the adapter exists (packages/frameworks/vite/vite.mjs),
 // `hostContribution` resolves it, `loadMotuConfig` accepts it, and Twenty runs on it — but the one
 // command that starts a project rejected it, so the only way onto a vite host was to hand-write
 // motu.config.json. Found on the first greenfield init after adoption stopped needing a checkout path.
@@ -132,7 +132,7 @@ function relPosix(from, to) {
  * `writeNew` is non-destructive per file, which is right — but it made the one file EVERY real
  * adoption already has, `package.json`, silently skip the dependency block with it. The scaffold is
  * written for a greenfield project; an existing app is the normal case, and there the block is not
- * "kept", it is ABSENT. Measured on a cold adoption of a Next monorepo: no `@motujs/adapter-next`
+ * "kept", it is ABSENT. Measured on a cold adoption of a Next monorepo: no `@motujs/next`
  * anywhere, `nextHostBridge` unresolvable, and `init` printed a green success line.
  *
  * A notice rather than a merge: editing an application's package.json is the host's call, and a
@@ -195,7 +195,7 @@ function recordInstalledDeps(pkgPath, range, host) {
   } catch {
     return [];
   }
-  const adapter = host === 'angularjs' ? '@motujs/adapter-angularjs' : host === 'next' ? '@motujs/adapter-next' : null;
+  const adapter = host === 'angularjs' ? '@motujs/angularjs' : host === 'next' ? '@motujs/next' : null;
   const wanted = {
     dependencies: ['@motujs/core', '@motujs/react', '@motujs/runtime', ...(adapter ? [adapter] : [])],
     devDependencies: ['@motujs/debug-overlay'],
@@ -313,12 +313,12 @@ export async function initCommand(argv) {
       ? `  "dependencies": {\n    "@motujs/core": "${motuDep}",\n    "@motujs/react": "${motuDep}",` +
         `\n    "@motujs/runtime": "${motuDep}"${adapterDepFor(motuDep, host)}\n  },\n`
       : '';
-  // 'vite' contributes at BUILD time (packages/adapters/vite/vite.mjs), not as a runtime package,
+  // 'vite' contributes at BUILD time (packages/frameworks/vite/vite.mjs), not as a runtime package,
   // so it needs no adapter dependency — the same as 'none'.
-  const adapterPkg = host === 'angularjs' ? '@motujs/adapter-angularjs' : host === 'next' ? '@motujs/adapter-next' : '';
+  const adapterPkg = host === 'angularjs' ? '@motujs/angularjs' : host === 'next' ? '@motujs/next' : '';
   const adapterDep = adapterPkg ? `,\n    "${adapterPkg}": "${motuDep}"` : '';
   function adapterDepFor(dep, h) {
-    const pkg = h === 'angularjs' ? '@motujs/adapter-angularjs' : h === 'next' ? '@motujs/adapter-next' : '';
+    const pkg = h === 'angularjs' ? '@motujs/angularjs' : h === 'next' ? '@motujs/next' : '';
     return pkg ? `,\n    "${pkg}": "${dep}"` : '';
   }
 
@@ -376,7 +376,7 @@ export async function initCommand(argv) {
       viteCss: host === 'next' ? render(NEXT_VITE_CSS, { hostRootFromLagoon: relPosix(lagoonDir, hostRoot) }) : '',
       // The AngularJS ocean needs a host present for islands that read host scope; the React hosts
       // need nothing — the store is the only seam.
-      hostImport: host === 'angularjs' ? "import { angularHostScopeChannel } from '@motujs/adapter-angularjs';\n" : '',
+      hostImport: host === 'angularjs' ? "import { angularHostScopeChannel } from '@motujs/angularjs';\n" : '',
       // Paths the entries import by. `init` writes into the lagoon root, so these are the plain
       // relative forms; `motu lagoon dev|build` renders the SAME templates into .motu/cache and
       // overrides them with paths computed from there (see lib/lagoon-materialize.mjs).
@@ -426,7 +426,7 @@ export async function initCommand(argv) {
       );
       // ONLY IF THE HOST HAS TAILWIND. This file's whole body is `import hostConfig from
       // '../../../tailwind.config'`, so writing it for a Next app that styles itself any other way
-      // scaffolds a module that cannot resolve. @motujs/adapter-next makes the same check before it
+      // scaffolds a module that cannot resolve. @motujs/next makes the same check before it
       // installs the postcss plugin; a Next host is not a Tailwind host.
       if (TAILWIND_CONFIGS.some((f) => existsSync(resolve(hostRoot, f))))
         writeNew(resolve(lagoonDir, 'tailwind.config.ts'), render(NEXT_TAILWIND_CONFIG, vars), created, skipped);

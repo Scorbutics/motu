@@ -261,7 +261,7 @@ is the ocean's: one shadow root per region, so a legacy page's global CSS cannot
 ## `host` and `legacyFit`
 
 `host` is the stack the islands are embedded INTO (`config.mjs:101-105`). It selects the adapter
-(`packages/adapters/{angularjs,next,vite}`, chosen at `lagoon-vite.mjs:219`) and decides whether the
+(`packages/frameworks/{angularjs,next,vite}`, chosen at `lagoon-vite.mjs:219`) and decides whether the
 legacy-fit gate applies:
 
 > fitting an island to a legacy skin is only meaningful when there IS a legacy skin. `'angularjs'` = the

@@ -13,7 +13,7 @@ import { listIslands } from '../lib/islands.mjs';
 import { readRegions } from '../lib/eject.mjs';
 import { readScenarios } from './verify.mjs';
 import { changedScope } from '../lib/changed.mjs';
-import { captureLagoon, captureRegionLagoon } from '../playwright-lagoon.mjs';
+import { captureLagoon, captureRegionLagoon } from '../lagoon/playwright.mjs';
 import { resolveBaselineHost, putShot, fetchShot, acceptShots, listShots, writeRemoteArtifacts } from '../lib/baselines.mjs';
 import {
   compareBuffers,

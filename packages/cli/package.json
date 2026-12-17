@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@happy-dom/global-registrator": "^20.11.2",
-    "@motujs/adapter-angularjs": "workspace:*",
-    "@motujs/adapter-next": "workspace:*",
+    "@motujs/angularjs": "workspace:*",
+    "@motujs/next": "workspace:*",
     "@motujs/chrome": "workspace:*",
     "@motujs/core": "workspace:*",
     "@motujs/coverage": "workspace:*",

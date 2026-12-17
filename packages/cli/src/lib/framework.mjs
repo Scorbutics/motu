@@ -3,7 +3,7 @@
 // motu grew up run FROM ITS OWN CHECKOUT: the CLI found vite and the build plugins in the checkout's
 // devDependencies, aliased `@motujs/*` straight to `packages/*/src/*.ts`, symlinked them into each
 // project's node_modules on every run, and read its skills and adapters from `.github/` and
-// `packages/adapters/` beside it. Every one of those is a path that does not exist once the CLI is
+// `packages/frameworks/` beside it. Every one of those is a path that does not exist once the CLI is
 // `npm i -D @motujs/cli` in somebody's app — there is no `packages/`, no `.github/`, and the code
 // that looked for them fell back to the PROJECT root, so the lagoon aliased `@motujs/react` to
 // `<app>/packages/react/src/index.ts` and died on a file the adopter had never heard of.
@@ -73,7 +73,7 @@ export const CLI_VERSION = (() => {
 /**
  * A framework file that lives OUTSIDE `packages/cli` in a checkout, wherever it actually is.
  *
- * `checkoutRel` is its path in the checkout (`.github/agents`, `packages/adapters/next/vite.mjs`).
+ * `checkoutRel` is its path in the checkout (`.github/agents`, `packages/frameworks/next/vite.mjs`).
  * Installed, the same file ships inside this package under `bundled/` — copied there by
  * `scripts/build-packages.mjs`, with `.github/` spelled `github/` because a dot-directory in a
  * tarball is one more thing a packer is entitled to drop.

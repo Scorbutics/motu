@@ -4,7 +4,7 @@
 // the Activities, their order or their results is declared here; the renderer reads them from the app.
 // The regions (counter, settings, history) are the parts it is made of, each still at its own station.
 import { screen, type ScreenConfig } from '@motujs/react';
-import { nativeApp } from '@motujs/native';
+import { nativeApp } from '@motujs/native-islands';
 
 export const SCREENS: ScreenConfig[] = [
   screen({

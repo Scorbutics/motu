@@ -956,17 +956,17 @@ succeeds silently.
 ### `motu archipelago snapshot` pictures the composed page
 
 It screenshots the **region view**, full page, not the islands
-(`packages/cli/src/playwright-lagoon.mjs:1055`; islands are element screenshots at `:898-902`).
+(`packages/cli/src/lagoon/playwright.mjs:1055`; islands are element screenshots at `:898-902`).
 
 > WHAT THIS CATCHES THAT AN ISLAND SHOT CANNOT: arrangement. The frame is not declared and therefore
 > not checked, and this project has already shipped the consequence — two agents each extended the
 > frame's slot lookup, the naive merge made one agent's widget render as the other's, and
 > `archipelago verify --runtime` was BYTE-IDENTICAL between the correct and broken resolutions. Every
 > island rendered correctly in isolation. Only the composition was wrong.
-> — `packages/cli/src/playwright-lagoon.mjs:1005-1012`
+> — `packages/cli/src/lagoon/playwright.mjs:1005-1012`
 
 Deliberately the region view, not mountpoints: the question is what a person sees
-(`playwright-lagoon.mjs:1013-1016`). States come from the region's **flows' seeds**, deduped — a region
+(`lagoon/playwright.mjs:1013-1016`). States come from the region's **flows' seeds**, deduped — a region
 has no `scenarios` of its own, and one picture of one state would miss the case where the screen
 changes SHAPE (`:1017-1021`; `packages/cli/src/commands/snapshot.mjs:264-295`).
 
@@ -984,7 +984,7 @@ Attribution requires `--remote` and is best-effort — its absence must not fail
 `:400-402`).
 
 Motion is frozen at capture (`animation:none;transition:none;caret-color:transparent`) rather than
-sampled and hoped for (`packages/cli/src/playwright-lagoon.mjs:882-884`, `:1035-1037`).
+sampled and hoped for (`packages/cli/src/lagoon/playwright.mjs:882-884`, `:1035-1037`).
 
 ---
 

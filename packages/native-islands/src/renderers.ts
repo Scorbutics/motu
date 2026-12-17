@@ -1,0 +1,164 @@
+// @motujs/native-islands — Where Android runs for this page: a renderer process, one on this computer, or this browser — and the display the page asks for.
+import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
+import { type NativeCredit, type NativeDisplayRequest } from './protocol.js';
+
+/**
+ * The display this PAGE asks for: `display=<w>x<h>` (dp) in its address — so a landscape or tablet
+ * state is a URL like any other — else the renderer's own. Asked first on every connection, so a page
+ * (a check, a fresh tab) never inherits the rotation another page left on the shared device.
+ */
+export function pageDisplay(): NativeDisplayRequest {
+  const g = globalThis as { location?: Location };
+  const m = new URLSearchParams(g.location?.search ?? '').get('display')?.match(/^(\d+)x(\d+)$/);
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : { reset: true };
+}
+
+const DEFAULT_PORT = 8787;
+
+/**
+ * Where the renderer listens. Set `window.__MOTU_NATIVE_URL__` (or `VITE_MOTU_NATIVE_URL` at build time)
+ * to override; the default is port 8787 on the host that served the lagoon. A `ws:`/`wss:` address is a
+ * renderer process; any other address is a PAGE that runs the renderer in the browser (the Android
+ * renderer's web build, `?bridge`), opened in a hidden frame and spoken to with postMessage.
+ */
+export function rendererUrl(): string {
+  const r = renderers();
+  const chosen = renderer();
+  if (chosen === 'local' && r.local) return r.local;
+  if (r.server && r.browser) return chosen === 'browser' ? r.browser : r.server;
+  return (r.server ?? r.browser)!;
+}
+
+export type RendererKind = 'server' | 'browser' | 'local';
+
+/** What starts a renderer on a person's own computer (`motu renderer`, in the project). */
+export const LOCAL_RENDERER_COMMAND = 'npx @motujs/cli renderer';
+
+declare const __MOTU_NATIVE_APP__: string | undefined;
+/**
+ * The app this page's native islands belong to (its Android `applicationId`): baked in by the lagoon
+ * build, or `window.__MOTU_NATIVE_APP__`. A renderer running another app is refused. Unset: no check.
+ */
+export function expectedApp(): string | undefined {
+  const g = globalThis as { __MOTU_NATIVE_APP__?: string };
+  const baked = typeof __MOTU_NATIVE_APP__ === 'string' ? __MOTU_NATIVE_APP__ : undefined;
+  return g.__MOTU_NATIVE_APP__ || baked || undefined;
+}
+
+/**
+ * The renderers this page can use. A lagoon may carry BOTH: the in-browser renderer
+ * (`__MOTU_NATIVE_URL__`, any non-`ws:` address) and a renderer process (`__MOTU_NATIVE_SERVER__`, a
+ * `ws:`/`wss:` address or a path on this page's own host). With neither, the server is port 8787 on the
+ * host that served the page. `browserUnavailable` (`__MOTU_NATIVE_BROWSER_UNAVAILABLE__`, baked by a
+ * publish whose app cannot run in a browser — it ships native libraries) says why there is no in-browser
+ * renderer: the bezel shows it greyed out with that reason rather than leaving it unexplained.
+ */
+export function renderers(): { server?: string; browser?: string; local?: string; browserUnavailable?: string } {
+  const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; __MOTU_NATIVE_BROWSER_UNAVAILABLE__?: string; location?: Location };
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+  const url = g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL;
+  let server = g.__MOTU_NATIVE_SERVER__;
+  if (server?.startsWith('/') && g.location) server = `${g.location.protocol === 'https:' ? 'wss' : 'ws'}://${g.location.host}${server}`;
+  if (url && /^wss?:/i.test(url)) server ??= url;
+  const browserUnavailable = g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__ || undefined;
+  const browser = url && !/^wss?:/i.test(url) && !browserUnavailable ? url : undefined;
+  // A lagoon that names a renderer is a HOSTED one: a renderer on the viewer's own computer
+  // (`motu renderer`) is offered beside it — never looked for unless chosen, because reaching localhost
+  // from a public page makes a browser ask the person first. A lagoon naming none is served from the
+  // project, and its default (port 8787 on its own host) already IS this computer's renderer.
+  const local = server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
+  if (!server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
+  return { server, browser, local, browserUnavailable };
+}
+
+const CHOICE = 'motu.native.renderer';
+export const FELL_BACK = 'motu.native.renderer.fellBack';
+
+export function store(kind: 'localStorage' | 'sessionStorage'): Storage | undefined {
+  try {
+    return (globalThis as unknown as Record<string, Storage | undefined>)[kind];
+  } catch {
+    return undefined; // storage refused (a sandboxed frame): no memory, the default applies
+  }
+}
+
+/**
+ * Which renderer runs this page's native islands, when both are on offer: the person's choice, kept per
+ * browser; else the server, unless it could not be reached earlier in this tab.
+ */
+export function renderer(): RendererKind {
+  const chosen = store('localStorage')?.getItem(CHOICE);
+  const offered = renderers();
+  if (chosen === 'server') return chosen;
+  // A choice kept from another lagoon, for a renderer this one does not offer, falls back to the server.
+  if (chosen === 'browser' && offered.browser) return chosen;
+  if (chosen === 'local' && offered.local) return chosen;
+  return offered.browser && store('sessionStorage')?.getItem(FELL_BACK) ? 'browser' : 'server';
+}
+
+/** The person's choice: kept per browser, and taken by reloading (every island moves to it at once). */
+export function chooseRenderer(kind: RendererKind): void {
+  store('localStorage')?.setItem(CHOICE, kind);
+  store('sessionStorage')?.removeItem(FELL_BACK);
+  (globalThis as { location?: Location }).location?.reload();
+}
+
+/** A browser driven by a check (Playwright, WebDriver): it keeps the settled, deterministic screen. */
+export function automated(): boolean {
+  return !!(globalThis as { navigator?: { webdriver?: boolean } }).navigator?.webdriver;
+}
+
+/** A screen small enough that the phone should BE the page (immersive) rather than sit in it. */
+export const SMALL_SCREEN = '(max-width: 600px)';
+
+/** Looks for a renderer at [url] every 2 s and reloads the page once one answers (once per page). */
+let watchingLocal = false;
+export function watchForLocal(url: string, app?: string): void {
+  if (watchingLocal || typeof WebSocket === 'undefined') return;
+  watchingLocal = true;
+  const look = () => {
+    const ws = new WebSocket(url);
+    const again = () => { ws.onclose = null; ws.close(); setTimeout(look, 2000); };
+    const start = () => { ws.onclose = null; ws.close(); (globalThis as { location?: Location }).location?.reload(); };
+    // Holding to an app, only a renderer running it starts the page over (the one running is another's).
+    ws.onopen = () => (app ? ws.send(JSON.stringify({ type: 'hello', seq: 1 })) : start());
+    ws.onmessage = (e) => {
+      try {
+        const m = JSON.parse(String(e.data)) as { type?: string; app?: string };
+        if (m.type === 'ready') return m.app === app ? start() : again();
+      } catch { /* not the answer */ }
+    };
+    ws.onclose = () => setTimeout(look, 2000);
+    ws.onerror = () => setTimeout(look, 2000);
+  };
+  setTimeout(look, 2000);
+}
+
+/** True when the server is in use only because nobody chose it: a failure may then fall back. */
+export function serverByDefault(): boolean {
+  const r = renderers();
+  return !!(r.server && r.browser) && !store('localStorage')?.getItem(CHOICE) && renderer() === 'server';
+}
+
+/** The little of a WebSocket NrpClient uses: a renderer process, or a renderer running in a frame. */
+export interface NrpSocket {
+  readonly readyState: number;
+  /** Why it closed before it opened, when it can say. */
+  readonly failure?: string;
+  /** A boot step reported by an in-browser renderer. */
+  onprogress?: ((step: string) => void) | null;
+  /** The bytes an in-browser renderer has downloaded so far. */
+  onbytes?: ((bytes: number) => void) | null;
+  /** How busy its thread is (0–1) and the memory its page holds. */
+  onload?: ((load: { cpu: number; heap?: number }) => void) | null;
+  /** The credit an in-browser renderer's runtime asks for. */
+  oncredit?: ((credit: NativeCredit) => void) | null;
+  send(text: string): void;
+  /** A renderer process's socket closes; a frame's renderer stays (it is this page's own). */
+  close?(): void;
+  onopen: (() => void) | null;
+  onerror: (() => void) | null;
+  onclose: (() => void) | null;
+  onmessage: ((e: { data: unknown }) => void) | null;
+}

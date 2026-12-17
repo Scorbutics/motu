@@ -74,7 +74,7 @@ test('try shows what each step moved, and a refusal', () => {
   assert.match(r.out, /refused \(refused\): enter: no map 9/);
 });
 
-// ── The Ruby adapter, over TCP (packages/lab/ruby/motu_lab.rb) ───────────────────────────────────
+// ── The Ruby adapter, over TCP (packages/lab/adapters/ruby/motu_lab.rb) ───────────────────────────────────
 const HAS_RUBY = spawnSync('ruby', ['-v']).status === 0;
 const RUBY_GAME = `ruby ${join(FIXTURES, 'game.rb')}`;
 const RUBY_FLOWS = `export const flows = ${JSON.stringify({
@@ -108,7 +108,7 @@ test('try over TCP runs every step — none is taken as a flag\'s value — and 
 });
 
 test('motu lab parses its own flags: only --spawn/--connect/--write/--timeout take a value', async () => {
-  const { parseLabArgs } = await import('../src/commands/lab.mjs');
+  const { parseLabArgs } = await import('../src/commands/lab/index.mjs');
   assert.deepEqual(parseLabArgs(['--spawn', 'g', '--tcp', 'enter a', '--json', 'fire b']), { _: ['enter a', 'fire b'], spawn: 'g', tcp: true, json: true });
   assert.throws(() => parseLabArgs(['--spawn']), /--spawn wants a value/);
 });
@@ -172,7 +172,8 @@ test('console: a step that asserts nothing, or an expectation that failed, is ne
 });
 
 test('console: keep appends into a hand-written flows object, and refuses a name already there', async () => {
-  const { appendFlow, template } = await import('../src/commands/lab-console.mjs');
+  const { template } = await import('../src/commands/lab/console.mjs');
+  const { appendLabFlow: appendFlow } = await import('../src/lib/evidence-writer.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'motu-console-'));
   const ev = join(dir, 'game.evidence.mjs');
   writeFileSync(ev, `// "}" in a comment\nexport const flows = {\n  'first': { enter: { state: 'a', params: { s: "}{" } }, steps: [] }\n};\nexport const after = 1;\n`);
@@ -185,7 +186,7 @@ test('console: keep appends into a hand-written flows object, and refuses a name
   rmSync(dir, { recursive: true, force: true });
 });
 
-// ── The JVM adapter (packages/lab/kotlin/MotuLab.kt), compiled with the Kotlin compiler Gradle cached ──
+// ── The JVM adapter (packages/lab/adapters/kotlin/MotuLab.kt), compiled with the Kotlin compiler Gradle cached ──
 function kotlinGame() {
   const cache = join(process.env.HOME ?? '', '.gradle/caches/modules-2/files-2.1');
   const find = (group, name, version) => {
@@ -201,7 +202,7 @@ function kotlinGame() {
   if (cp.some((x) => !x) || spawnSync('java', ['-version']).status !== 0) return null;
   const out = mkdtempSync(join(tmpdir(), 'motu-kotlin-game-'));
   const r = spawnSync('java', ['-cp', cp.join(':'), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-cp', stdlib, '-d', out,
-    resolve(HERE, '../../lab/kotlin/MotuLab.kt'), join(FIXTURES, 'Game.kt')], { encoding: 'utf8', timeout: 180000 });
+    resolve(HERE, '../../lab/adapters/kotlin/MotuLab.kt'), join(FIXTURES, 'Game.kt')], { encoding: 'utf8', timeout: 180000 });
   if (r.status !== 0) throw new Error(`the Kotlin adapter does not compile:\n${r.stderr}`);
   return { cmd: `java -cp ${out}:${stdlib} GameKt`, out };
 }

@@ -2,7 +2,7 @@
 // lagoon's region flows (which is where most of these rules were learned, one bug at a time).
 //
 //   settle         an expectation may become true a little after its step; poll it within a budget
-//   matchers       what "expected" may say beyond equality: `{ $contains }`, `{ $notContains }`
+//   matchers       what "expected" may say beyond equality: `{ $contains }`, `{ $notContains }` (a string or a list)
 //   judgeExpect    read facts until a step's expectations hold or the budget runs out, phase by phase
 //   mutateJson     a value the product cannot mistake for the original (crude), or one of its type
 //   mutantOutcome  did a mutant KILL the assertion, SURVIVE it, or BREAK the product?
@@ -33,8 +33,10 @@ export async function settle(check, budgetMs, pollMs = 50) {
 const MATCHERS = {
   // CASE-INSENSITIVE: what a person reads does not change when a stylesheet uppercases a caption
   // (`innerText` reports what `text-transform` produced). A wrong value still fails.
-  $contains: (actual, needle) => typeof actual === 'string' && actual.toLowerCase().includes(String(needle).toLowerCase()),
-  $notContains: (actual, needle) => typeof actual === 'string' && !actual.toLowerCase().includes(String(needle).toLowerCase()),
+  // A LIST is every one of them (`$contains`) or none of them (`$notContains`): several lines of one
+  // screen in one step, instead of one step each.
+  $contains: (actual, needle) => typeof actual === 'string' && [needle].flat().every((n) => actual.toLowerCase().includes(String(n).toLowerCase())),
+  $notContains: (actual, needle) => typeof actual === 'string' && [needle].flat().every((n) => !actual.toLowerCase().includes(String(n).toLowerCase())),
 };
 
 /** An expectation that is a matcher, not a value: an object whose keys are all known `$` matchers. */

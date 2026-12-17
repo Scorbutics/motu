@@ -12,7 +12,7 @@
     "motu": "node ../packages/cli/src/run.mjs"
   },
   "dependencies": {
-    "@motujs/adapter-next": "workspace:*",
+    "@motujs/next": "workspace:*",
     "@motujs/chrome": "workspace:*",
     "@motujs/core": "workspace:*",
     "@motujs/host": "workspace:*",

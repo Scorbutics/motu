@@ -1,0 +1,13 @@
+{
+  "name": "@motujs/android-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EXPERIMENTAL — motu's Android renderer in the browser: Robolectric and the app on CheerpJ, AOSP's native graphics compiled to WebAssembly. For apps without native libraries. See README.md.",
+  "keywords": ["motu", "android", "webassembly", "cheerpj", "experimental"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Scorbutics/motu.git",
+    "directory": "packages/android-browser"
+  }
+}

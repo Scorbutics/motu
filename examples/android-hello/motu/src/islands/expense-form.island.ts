@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own composable, unchanged: ExpenseForm(members: List<Member> = …, draft: Draft = Draft(), onDraft: (Draft) -> Unit, onSave: () -> Unit)
 // in examples/android-hello/app/src/main/kotlin/dev/example/hello/ExpenseForm.kt.

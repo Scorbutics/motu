@@ -11,7 +11,7 @@
 // page shell of its own.
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { applyMotuChrome, channelFrom } from "@motujs/core"
-import { createRegion, nextHostBridge } from "@motujs/adapter-next"
+import { createRegion, nextHostBridge } from "@motujs/next"
 import { useRouter } from "next/navigation"
 import { ELEMENT_REGISTRY } from "motu-host-islands"
 // The ARCHIPELAGO from its own module, not from the barrel beside the registry — a barrel that

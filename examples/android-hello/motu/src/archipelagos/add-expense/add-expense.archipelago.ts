@@ -10,7 +10,7 @@
 //   save       an output with no key: AddExpenseActivity stores the expense and answers MainActivity  stated
 //              with its title (`setResult` + `finish`). That is the APP's; nothing here re-declares it.
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { AddExpenseRegion, ProducedAddExpenseKeys } from './add-expense.region';
 

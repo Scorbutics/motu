@@ -33,8 +33,8 @@ const PACKAGES = {
   coverage: 'coverage',
   'debug-overlay': 'debug-overlay',
   lab: 'lab',
-  'adapter-next': 'adapters/next',
-  'adapter-angularjs': 'adapters/angularjs',
+  next: 'frameworks/next',
+  angularjs: 'frameworks/angularjs',
 };
 
 /** The `file:` specifiers this project would need, relative to its own package.json. */

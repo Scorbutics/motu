@@ -1,0 +1,14 @@
+{
+  "name": "@motujs/android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "motu's Android runtime: a Robolectric renderer that runs an app's own UI and code on a desktop JVM (NRP), its native libraries through AOSP's bionic linker and motu's NDK layer, and the Gradle script an app applies to use it.",
+  "keywords": ["motu", "android", "robolectric", "renderer"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Scorbutics/motu.git",
+    "directory": "packages/android"
+  },
+  "files": ["motu.gradle", "run-renderer.sh", "renderer", "ndk", "lab", "device", "THIRD_PARTY_NOTICES.md"]
+}

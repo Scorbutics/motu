@@ -1,0 +1,141 @@
+// @motujs/native-islands — The Native Renderer Protocol as the page reads it: what the renderer sends, what a page asks for.
+import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
+
+
+/** NRP v0 messages the renderer sends (see packages/android/renderer/dev/motu/android/Protocol.kt). */
+export interface SemanticsNode {
+  id: number;
+  text: string;
+  role: string | null;
+  clickable: boolean;
+  disabled: boolean;
+  /** The node's own selection state (a radio row, a tab), when it has one: Compose's `Selected`. */
+  selected?: boolean | null;
+  /** A toggle's state (a checkbox, a switch), when it has one: Compose's `ToggleableState`. */
+  checked?: 'on' | 'off' | 'indeterminate' | null;
+  /** [left, top, width, height] in device pixels, relative to the slot. */
+  bounds: [number, number, number, number];
+}
+export interface Settled {
+  type: 'settled';
+  seq: number;
+  slot: string;
+  png?: string;
+  pngSha256?: string;
+  width?: number;
+  height?: number;
+  density?: number;
+  semantics?: { text: string; size: [number, number]; nodes: SemanticsNode[] };
+  ms?: number;
+  unmounted?: boolean;
+  /** In a screen: the root composable this slot is placed in; the frame is then the whole screen. */
+  screen?: string;
+  /** In a screen: where this slot sits in it, [left, top, width, height] in device pixels. */
+  at?: [number, number, number, number];
+  /** In a screen: where EVERY placed slot sits — one slot changing size moves the others. */
+  places?: Record<string, [number, number, number, number]>;
+}
+export interface NrpError {
+  type: 'error';
+  seq: number;
+  /** motu's exit semantics: 1 contradicted (fix something), 2 could not run (retry). */
+  code: 1 | 2;
+  message: string;
+}
+export interface NrpEvent {
+  type: 'event';
+  seq: number;
+  slot: string;
+  name: string;
+  detail: unknown[];
+}
+export type Terminal = Settled | NrpError | { type: 'ready'; seq: number; platform: string; renderer: string; sdk: number; app?: string };
+
+/** The device's display, as the renderer reports it (dp; density in px per dp). */
+export interface NativeDisplay {
+  width: number;
+  height: number;
+  orientation: 'portrait' | 'landscape';
+  density: number;
+}
+/** A display to ask for: a size in dp (`width > height` is landscape), or the renderer's own again. */
+export type NativeDisplayRequest = { width: number; height: number } | { reset: true };
+
+/**
+ * How far the renderer has come before it can answer: what a screen shows instead of black while it
+ * waits. An in-browser renderer (a FrameSocket) reports each step of its boot (the Android web build's
+ * `progress`); a renderer process is only connected to.
+ */
+export interface NativeBoot {
+  readonly inBrowser: boolean;
+  /** In order. `ms` is set once a step is over; a step the boot went past without reporting is `skipped`. */
+  readonly steps: ReadonlyArray<{ readonly id: string; readonly label: string; readonly weight: number; ms?: number; skipped?: boolean }>;
+  /** The index of the step under way. */
+  current: number;
+  /** `performance.now()` when the boot, and the current step, began. */
+  readonly started: number;
+  since: number;
+  /** The connection is open: requests are being answered. */
+  ready: boolean;
+  failed?: string;
+  /** What has come down the wire so far (an in-browser renderer's count), and the rate of late, bytes/s. */
+  bytes?: number;
+  rate?: number;
+  /** How busy the in-browser renderer's thread was over the last second (0–1): the CPU's share of the wait. */
+  cpu?: number;
+  /** The memory its page holds, bytes (the JS heap where the browser says, and the graphics runtime's). */
+  heap?: number;
+  /** Whose runtime an in-browser renderer runs on, as it asks to be credited: the renderer says, the bezel shows it. */
+  credit?: NativeCredit;
+}
+/** A credit a renderer's runtime asks for. The lagoon names no runtime itself: it shows what the renderer declares. */
+export interface NativeCredit {
+  readonly text: string;
+  readonly href?: string;
+}
+
+/**
+ * The in-browser renderer's boot (ids from the Android web build's `progress`), with the seconds each
+ * took in a warm boot of the example app (31 s in all) — the bar's shares only. A first visit is slower
+ * where it downloads: the runtime, then the framework's and the app's classes as they load.
+ */
+export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
+  ['opening', 'Opening the renderer', 0.5],
+  ['runtime', 'Downloading the Java runtime', 1],
+  ['jvm', 'Starting Java', 4],
+  ['framework', 'Loading the Android framework', 5],
+  ['setup', 'Setting up Android', 1],
+  ['graphics', 'Loading the graphics runtime', 0.5],
+  ['application', 'Creating the application', 8],
+  ['activity', 'Launching the activity', 9],
+  ['screen', 'Drawing the first screen', 2.5],
+];
+export const PROCESS_BOOT: ReadonlyArray<readonly [string, string, number]> = [
+  ['connecting', 'Connecting to the renderer', 1],
+  ['screen', 'Drawing the first screen', 1],
+];
+
+// ---- a native island's contract: its inputs and outputs, as declared
+
+export type NativeInput = string | { readonly name: string; readonly default?: unknown; readonly required?: boolean };
+export const inputName = (i: NativeInput) => (typeof i === 'string' ? i : i.name);
+
+export interface NativeContract {
+  /**
+   * The composable's value parameters this island takes from the region (by Kotlin parameter name).
+   * A default declared HERE is motu's, not the app's: use it where the Kotlin parameter has none, so
+   * the island still renders from defaults alone, and take the value from the host's own starting state.
+   */
+  input?: readonly NativeInput[];
+  /** Kotlin lambda parameter -> the island's event name, e.g. `{ onIncrement: 'increment' }`. */
+  output?: Readonly<Record<string, string>>;
+}
+
+export interface NativeElementSpec<C extends NativeContract> {
+  tag: string;
+  platform: 'android';
+  /** Fully qualified function: `<package>.<FileKt>.<function>`, e.g. `dev.example.hello.GroupSummaryKt.GroupSummary`. */
+  target: string;
+  contract: C;
+}

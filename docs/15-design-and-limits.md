@@ -208,7 +208,9 @@ packages/          the framework (@motujs/*)
   host/            `motu-host`: content-addressed lagoon hosting + visual baselines
   coverage/        the production fold — fingerprints and corpus
   chrome/          motu's own design tokens
-  adapters/        next/, vite/ and angularjs/
+  frameworks/      host frameworks: next/, vite/ and angularjs/ (@motujs/next, @motujs/angularjs)
+  native-islands/  islands rendered by a native platform renderer (@motujs/native-islands)
+  lab/             the lab protocol: products motu drives and judges (@motujs/lab)
   codegen/         manifest.json -> TypeScript contract
 java/              the Jakarta half: @BrowserCallable APT + the endpoint dispatcher
 demo-app/          The Motu's club — a React + Supabase app with six regions, one AngularJS island,

@@ -19,7 +19,7 @@
 //   outputs    check-in, item-checked, notes-changed, take-photo: each reaches the Activity through   stated
 //              the listener it sets in onAttachFragment; none writes a region key.
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { InspectionRegion, ProducedInspectionKeys } from './inspection.region';
 

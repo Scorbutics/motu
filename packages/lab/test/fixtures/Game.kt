@@ -1,4 +1,4 @@
-// The fake game again, on the JVM adapter (packages/lab/kotlin/MotuLab.kt): a warp REQUESTS a
+// The fake game again, on the JVM adapter (packages/lab/adapters/kotlin/MotuLab.kt): a warp REQUESTS a
 // transfer the loop applies two frames later, so `enter` must not answer before it lands. It prints
 // on stdout like a game's console, which is why the protocol never uses stdio.
 //   --ignore-y   `warp` ignores its declared `y` (a manifest that over-promises)

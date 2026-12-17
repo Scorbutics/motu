@@ -11,11 +11,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { paths, names, color } from '../lib/util.mjs';
-import { recordLagoon } from '../playwright-lagoon.mjs';
+import { recordLagoon } from '../lagoon/playwright.mjs';
 import { scenarioInputs } from '../lib/data-flow.mjs';
 import { CHROMIUM_INSTALL } from '../lib/framework.mjs';
 
-const HARNESS = resolve(dirname(fileURLToPath(import.meta.url)), '../runtime-harness.mjs');
+const HARNESS = resolve(dirname(fileURLToPath(import.meta.url)), '../lagoon/runtime-harness.mjs');
 const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Read the island's declared `scenarios` via the harness (loads only the fixtures file). */

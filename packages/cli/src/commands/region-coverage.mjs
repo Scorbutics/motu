@@ -22,11 +22,11 @@ import {
   keysHash,
 } from '@motujs/coverage';
 import { color, paths, REPO_ROOT } from '../lib/util.mjs';
-import { runRegionFlows, closeLagoonPool } from '../playwright-lagoon.mjs';
+import { runRegionFlows, closeLagoonPool } from '../lagoon/playwright.mjs';
 import { producedKeys } from '../lib/worlds.mjs';
 import { readRegions } from '../lib/eject.mjs';
 
-const HARNESS = resolve(dirname(fileURLToPath(import.meta.url)), '../runtime-harness.mjs');
+const HARNESS = resolve(dirname(fileURLToPath(import.meta.url)), '../lagoon/runtime-harness.mjs');
 const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**

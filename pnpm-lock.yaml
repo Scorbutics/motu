@@ -41,9 +41,9 @@ importers:
       '@fontsource/league-gothic':
         specifier: ^5.3.0
         version: 5.3.0
-      '@motujs/adapter-angularjs':
+      '@motujs/angularjs':
         specifier: workspace:*
-        version: link:../packages/adapters/angularjs
+        version: link:../packages/frameworks/angularjs
       '@motujs/contract':
         specifier: workspace:*
         version: link:contract
@@ -78,9 +78,9 @@ importers:
 
   demo-app/roots/app:
     dependencies:
-      '@motujs/adapter-angularjs':
+      '@motujs/angularjs':
         specifier: workspace:*
-        version: link:../../../packages/adapters/angularjs
+        version: link:../../../packages/frameworks/angularjs
       '@motujs/contract':
         specifier: workspace:*
         version: link:../../contract
@@ -121,9 +121,9 @@ importers:
 
   demo-app/roots/bridge:
     dependencies:
-      '@motujs/adapter-angularjs':
+      '@motujs/angularjs':
         specifier: workspace:*
-        version: link:../../../packages/adapters/angularjs
+        version: link:../../../packages/frameworks/angularjs
       '@motujs/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -152,9 +152,9 @@ importers:
 
   demo-app/roots/lagoon:
     dependencies:
-      '@motujs/adapter-angularjs':
+      '@motujs/angularjs':
         specifier: workspace:*
-        version: link:../../../packages/adapters/angularjs
+        version: link:../../../packages/frameworks/angularjs
       '@motujs/contract':
         specifier: workspace:*
         version: link:../../contract
@@ -195,12 +195,18 @@ importers:
 
   examples/android-hello/motu:
     dependencies:
+      '@motujs/android':
+        specifier: workspace:*
+        version: link:../../../packages/android
+      '@motujs/android-browser':
+        specifier: workspace:*
+        version: link:../../../packages/android-browser
       '@motujs/core':
         specifier: workspace:*
         version: link:../../../packages/core
-      '@motujs/native':
+      '@motujs/native-islands':
         specifier: workspace:*
-        version: link:../../../packages/native
+        version: link:../../../packages/native-islands
       '@motujs/react':
         specifier: workspace:*
         version: link:../../../packages/react
@@ -216,12 +222,15 @@ importers:
 
   examples/android-legacy/motu:
     dependencies:
+      '@motujs/android':
+        specifier: workspace:*
+        version: link:../../../packages/android
       '@motujs/core':
         specifier: workspace:*
         version: link:../../../packages/core
-      '@motujs/native':
+      '@motujs/native-islands':
         specifier: workspace:*
-        version: link:../../../packages/native
+        version: link:../../../packages/native-islands
       '@motujs/react':
         specifier: workspace:*
         version: link:../../../packages/react
@@ -237,9 +246,6 @@ importers:
 
   host-app:
     dependencies:
-      '@motujs/adapter-next':
-        specifier: workspace:*
-        version: link:../packages/adapters/next
       '@motujs/chrome':
         specifier: workspace:*
         version: link:../packages/chrome
@@ -249,6 +255,9 @@ importers:
       '@motujs/host':
         specifier: workspace:*
         version: link:../packages/host
+      '@motujs/next':
+        specifier: workspace:*
+        version: link:../packages/frameworks/next
       '@motujs/react':
         specifier: workspace:*
         version: link:../packages/react
@@ -298,12 +307,12 @@ importers:
 
   host-app/motu:
     dependencies:
-      '@motujs/adapter-next':
-        specifier: workspace:*
-        version: link:../../packages/adapters/next
       '@motujs/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@motujs/next':
+        specifier: workspace:*
+        version: link:../../packages/frameworks/next
       '@motujs/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -317,29 +326,9 @@ importers:
         specifier: '>=18'
         version: 19.2.8(react@19.2.8)
 
-  packages/adapters/angularjs:
-    dependencies:
-      '@motujs/core':
-        specifier: workspace:*
-        version: link:../../core
+  packages/android: {}
 
-  packages/adapters/next:
-    dependencies:
-      '@motujs/core':
-        specifier: workspace:*
-        version: link:../../core
-      '@motujs/react':
-        specifier: workspace:*
-        version: link:../../react
-      '@motujs/runtime':
-        specifier: workspace:*
-        version: link:../../runtime
-      next:
-        specifier: '>=14'
-        version: 16.3.1(@babel/core@7.29.7)(@types/node@26.2.0)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: '>=18'
-        version: 18.3.1
+  packages/android-browser: {}
 
   packages/chrome:
     dependencies:
@@ -355,12 +344,9 @@ importers:
       '@happy-dom/global-registrator':
         specifier: ^20.11.2
         version: 20.11.2
-      '@motujs/adapter-angularjs':
+      '@motujs/angularjs':
         specifier: workspace:*
-        version: link:../adapters/angularjs
-      '@motujs/adapter-next':
-        specifier: workspace:*
-        version: link:../adapters/next
+        version: link:../frameworks/angularjs
       '@motujs/chrome':
         specifier: workspace:*
         version: link:../chrome
@@ -376,6 +362,9 @@ importers:
       '@motujs/lab':
         specifier: workspace:*
         version: link:../lab
+      '@motujs/next':
+        specifier: workspace:*
+        version: link:../frameworks/next
       '@motujs/react':
         specifier: workspace:*
         version: link:../react
@@ -470,6 +459,30 @@ importers:
         specifier: '>=18'
         version: 18.3.1(react@18.3.1)
 
+  packages/frameworks/angularjs:
+    dependencies:
+      '@motujs/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/frameworks/next:
+    dependencies:
+      '@motujs/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@motujs/react':
+        specifier: workspace:*
+        version: link:../../react
+      '@motujs/runtime':
+        specifier: workspace:*
+        version: link:../../runtime
+      next:
+        specifier: '>=14'
+        version: 16.3.1(@babel/core@7.29.7)(@types/node@26.2.0)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: '>=18'
+        version: 18.3.1
+
   packages/host:
     dependencies:
       '@motujs/chrome':
@@ -481,7 +494,7 @@ importers:
 
   packages/lab: {}
 
-  packages/native:
+  packages/native-islands:
     dependencies:
       '@motujs/core':
         specifier: workspace:*

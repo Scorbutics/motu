@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flowProvideCheck, sourcedProvides, unrunFlows } from '../src/commands/verify/region-flows.mjs';
-import { driveRegionFlows } from '../src/lagoon-lab-flows.mjs';
+import { driveRegionFlows } from '../src/lagoon/lab-flows.mjs';
 import { createLab, channelPair } from '@motujs/lab';
 import { couldNotRun, makeReport, sweepExitCode, verifyExitCode, summaryOf } from '../src/commands/verify/report.mjs';
 

@@ -12,8 +12,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 /** A bundler resolves these; node cannot even parse them. */
 export const ASSET = /\.(css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|eot)(\?.*)?$/i;
 /** What an asset import becomes: an inert module, so the component's own code still runs. */
-export const ASSET_STUB = resolvePath(HERE, '..', 'asset-stub.mjs');
-export const ASSET_STUB_CJS = resolvePath(HERE, '..', 'asset-stub.cjs');
+export const ASSET_STUB = resolvePath(HERE, '..', 'loader', 'asset-stub.mjs');
+export const ASSET_STUB_CJS = resolvePath(HERE, '..', 'loader', 'asset-stub.cjs');
 
 const CANDIDATES = ['', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '/index.ts', '/index.tsx', '/index.js'];
 

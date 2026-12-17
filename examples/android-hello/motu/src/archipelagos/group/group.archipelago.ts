@@ -15,7 +15,7 @@
 //   filter     OWNED by filter: MainActivity's `onSelect = { filter = it }` is the only writer;     stated
 //              expenses reads it. Starts at null (everyone).
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { GroupRegion, ProducedGroupKeys } from './group.region';
 

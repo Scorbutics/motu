@@ -71,7 +71,7 @@ export function stdioChannel() {
  * that owns its stdio — a game whose terminal reads stdin and prints to stdout — and still wants a
  * fresh process per run. Closing the channel stops the product.
  */
-const ADAPTERS = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+const ADAPTERS = fileURLToPath(new URL('../adapters', import.meta.url)).replace(/\/$/, '');
 
 export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs = 60000 } = {}) {
   const { mkdtempSync, readFileSync, existsSync, rmSync } = await import('node:fs');

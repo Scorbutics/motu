@@ -3,7 +3,7 @@
 // All harness logic is framework-side; this file only supplies app-specific inputs.
 import { bootstrapLagoon } from '@motujs/react';
 import { setDefaultIsolation } from '@motujs/core';
-import { angularHostScopeChannel } from '@motujs/adapter-angularjs';
+import { angularHostScopeChannel } from '@motujs/angularjs';
 import { ELEMENT_REGISTRY, getArchipelago, ALL_FIXTURES, ALL_ROLES } from 'demo-app';
 import 'demo-app/fonts';
 import css from 'demo-app/styles.css?inline';

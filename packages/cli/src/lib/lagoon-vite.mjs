@@ -253,9 +253,9 @@ export function noInstallAliases(paths) {
     { find: /^@motujs\/runtime\/postgrest-fetch$/, replacement: motu('packages/runtime/src/postgrest-fetch.ts') },
     { find: /^@motujs\/runtime$/, replacement: motu('packages/runtime/src/index.ts') },
     { find: /^@motujs\/debug-overlay$/, replacement: motu('packages/debug-overlay/src/index.ts') },
-    { find: /^@motujs\/adapter-next$/, replacement: motu('packages/adapters/next/src/index.ts') },
+    { find: /^@motujs\/next$/, replacement: motu('packages/frameworks/next/src/index.ts') },
     // Native islands (an out-of-process platform renderer over NRP). POC: docs/proposals/android-lagoon-poc.md
-    { find: /^@motujs\/native$/, replacement: motu('packages/native/src/index.ts') },
+    { find: /^@motujs\/native-islands$/, replacement: motu('packages/native-islands/src/index.ts') },
     // The lab protocol: the page answers it (`window.__motuLab`), and the flow runner drives regions
     // through it. Plain .mjs, read by node too — no browser-only code behind this entry.
     { find: /^@motujs\/lab$/, replacement: motu('packages/lab/src/index.mjs') },
@@ -270,7 +270,7 @@ async function hostContribution(ctx) {
   // `frameworkFile`, not `motuRoot`: installed, the adapters' Vite contributions ship inside
   // @motujs/cli (`bundled/`), and `motuRoot` has no `packages/` under it. The silent `return {}` below
   // is what made that invisible — a Next lagoon with no `next/*` stubs and no Tailwind, not an error.
-  const mod = INSTALLED ? frameworkFile(`packages/adapters/${dir}/vite.mjs`) : resolve(ctx.paths.motuRoot, `packages/adapters/${dir}/vite.mjs`);
+  const mod = INSTALLED ? frameworkFile(`packages/frameworks/${dir}/vite.mjs`) : resolve(ctx.paths.motuRoot, `packages/frameworks/${dir}/vite.mjs`);
   if (!existsSync(mod)) {
     if (INSTALLED) throw new Error(`motu: @motujs/cli is missing its ${dir} adapter (${mod}) — reinstall it.`);
     return {};

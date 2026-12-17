@@ -10,8 +10,9 @@
     "./styles.css": "./src/shared/styles.css"
   },
   "dependencies": {
+    "@motujs/android": "workspace:*",
     "@motujs/core": "workspace:*",
-    "@motujs/native": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
     "@motujs/react": "workspace:*",
     "@motujs/runtime": "workspace:*"
   },

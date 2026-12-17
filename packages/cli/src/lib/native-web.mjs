@@ -1,6 +1,6 @@
 // A NATIVE renderer's WEB BUILD, published beside a lagoon: the lagoon's native islands then run their
 // app in the viewer's browser (a JVM on WebAssembly) instead of asking a renderer process somebody keeps
-// running. The build is a staged directory (the Android renderer's `motu/android/web/stage.mjs`):
+// running. The build is a staged directory (`@motujs/android-browser`'s `stage.mjs`, experimental):
 //
 //   index.html  classpath.json  jvm/…  res/…                     the page, and what it reads beside it
 //   h/<hash>/<path>                                              content-addressed links to the rest
@@ -45,6 +45,30 @@ const filesUnder = (dir) =>
     .map(String)
     .filter((f) => statSync(join(dir, f)).isFile())
     .sort();
+
+/**
+ * Why a staged web build has no renderer in it, or null: stage.mjs writes `unavailable.json` instead of a
+ * build when the app cannot run in a browser (it ships native libraries).
+ */
+export function nativeWebUnavailable(dir) {
+  const file = join(dir, 'unavailable.json');
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A published page that cannot offer the in-browser renderer: the reason, baked before the page's own
+ * scripts so the bezel shows the choice greyed out with why. `<` is escaped so no reason can close the
+ * script element it sits in.
+ */
+export function bakeUnavailable(html, reason) {
+  const value = JSON.stringify(String(reason)).replace(/</g, '\\u003c');
+  return `<script>window.__MOTU_NATIVE_BROWSER_UNAVAILABLE__=${value}</script>\n${html}`;
+}
 
 /**
  * The trees of a staged web build. Returns the page's URL on a host, every blob to send (parts and the
@@ -117,7 +141,7 @@ export function nativeWebTrees(dir) {
   blobs.set(page, { bytes: pageJson });
 
   return {
-    // The renderer, as the lagoon's native islands address it (packages/native: a page, not ws:).
+    // The renderer, as the lagoon's native islands address it (packages/native-islands: a page, not ws:).
     rendererUrl: `/__motu_tree/${page}/index.html?native&bridge`,
     blobs,
     bytes,

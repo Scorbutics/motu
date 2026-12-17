@@ -1,0 +1,125 @@
+# 17 — The lab
+
+A **lab** is how motu drives and judges a product that is not a motu web project: a game, a native
+app, a desktop tool. The product publishes what it can be put into (**states**), what it can be made
+to do (**actions**) and what it reports (**facts**). motu enters, fires, reads and judges evidence
+against them. The product's own code does the work and motu never restates it. The web lagoon is
+itself a lab (its region flows run through the protocol), and so is an Android app through its
+renderer ([16 — Android](16-android.md)).
+
+The design, its decisions and the history of each step are in
+[proposals/lab-protocol.md](proposals/lab-protocol.md). This page is the reference. To build a lab for
+a product, load the `lab-build` skill.
+
+## The verbs
+
+Fixed, and none of them names anything in the product's domain:
+
+| verb | meaning |
+|---|---|
+| `describe` | the handshake: the manifest (states, actions, facts with their types, capabilities) |
+| `enter(state, params)` | put the product into a state; answers once the state has **settled** |
+| `fire(action, params)` | an event the product accepts while it runs |
+| `advance(n)` | *n* deterministic steps; only when the product declares `advance` |
+| `read(fact)` / `subscribe(fact)` | a fact's value / each change of a pushed fact |
+| `reset` | back to the initial state; only when the product declares `reset` |
+
+There is no `assert` verb. A product that answers "did this hold?" would be grading its own work, so
+the product reports facts and motu judges them.
+
+A request the product cannot honour (no such member, no such button) is a **refusal**, which names the
+parameter at fault when there is one. A handler that throws is a **failure**. Settling is the
+handler's job: the adapters let it say when the state has really been applied (`settled { … }`)
+instead of letting motu guess with a sleep.
+
+## Adapters, in the product
+
+motu ships one small adapter per runtime. Each frames the messages, dispatches them to the product's
+handlers between two frames of its loop, and builds the manifest from the handlers' registrations, so
+the manifest is never a hand-kept list.
+
+| Runtime | Adapter | Loaded from |
+|---|---|---|
+| JS | `createLab` in `@motujs/lab` | the package |
+| Ruby | `packages/lab/adapters/ruby/motu_lab.rb` (stdlib only) | `ENV['MOTU_LAB_ADAPTERS']` |
+| Kotlin / JVM (Java too) | `packages/lab/adapters/kotlin/MotuLab.kt` | a source set at `$MOTU_LAB_ADAPTERS/kotlin` |
+
+motu sets `MOTU_LAB=1`, `MOTU_LAB_ADAPTERS` and the port variables when it starts the product, so a
+product loads the adapter of the motu driving it, never a copy of its own, and serves a lab only when
+`MOTU_LAB` is set. An Android app writes no adapter code at all: it extends `AppLab`
+([16 — Android](16-android.md#the-lab-on-android)).
+
+These are **product adapters**, code inside the product being driven. The **framework adapters** of
+[12 — Hosts and adapters](12-hosts-and-adapters.md) (`@motujs/next`, `@motujs/angularjs`, under
+`packages/frameworks/`) are a different thing: they integrate motu into a web host.
+
+## Transport
+
+JSON messages, one per line, each with an `id` the answer echoes:
+
+- `--spawn "<cmd>"`: motu starts the product for each run and speaks on its stdin/stdout.
+- `--spawn "<cmd>" --tcp`: for a product that owns its stdio (a game's terminal, a Gradle run). The
+  adapter listens on `MOTU_LAB_PORT` (0: any port) and writes the port it got to `MOTU_LAB_PORT_FILE`.
+  `--timeout <s>` bounds the start; a Gradle-started renderer needs several minutes the first time.
+- `--connect host:port`: a product already listening. Runs reuse it, so it must declare `reset`.
+
+## Evidence
+
+A lab's evidence is a module exporting `flows`, with expected values taken from the product's own data
+(its fixtures, its strings), never copied from what `motu lab try` printed:
+
+```js
+// settle.evidence.mjs
+export const flows = {
+  'an expense typed into the form is added to the group': {
+    enter: { state: 'fresh', params: { me: 'ben' } },
+    steps: [
+      { fire: { action: 'tap', params: { text: 'Add expense' } }, expect: { screen: 'AddExpenseActivity' } },
+      { fire: { action: 'type', params: { text: 'Taxi', into: 'What was it for?' } } },
+      { fire: { action: 'type', params: { text: '12.50', into: 'Amount (€)' } } },
+      { fire: { action: 'tap', params: { text: 'Save' } }, expect: { toast: 'Added “Taxi”', expenses: sample.expenses.length + 1 } },
+    ],
+  },
+};
+```
+
+`expect` compares by equality. `{ $contains: … }` and `{ $notContains: … }` match part of a string,
+ignoring case. Give either one string or a list: `$contains` needs every item in the list, and
+`$notContains` needs none of them. `defineLabFlows` (from `@motujs/lab`) types the module.
+
+The evidence is checked against the manifest **statically** first. motu caches the last `describe`
+beside the evidence as `<name>.manifest.generated.json`, so `motu lab check … --static` runs with no
+product. Commit it beside the evidence: it is what the static check reads. A name the product no longer declares, or a parameter of the wrong type, is exit 1 before
+anything runs. A capability a flow needs and the product lacks (`reset` between flows, `advance` for
+steps) is exit 2, naming it.
+
+## The judge, and mutation
+
+`motu lab check` runs every flow, then **mutates** it. It re-runs each flow with one typed parameter
+changed, where the type allows it, and requires an assertion to break, because an assertion that still
+holds was asserting a constant. It reports:
+
+- `✓ mutation: N mutant(s) killed`: every mutant broke an assertion. The flow depends on its inputs.
+- `✗ … it asserts a constant` (exit 1): every mutant held, so no assertion depends on anything the flow
+  chose.
+- `! nothing checks <param>`, a warning: some mutants held. Either the evidence does not look at
+  those parameters, or the product ignores them.
+- `! every mutant broke the product`, a warning: the product refused or failed every mutant. It was
+  only shown that the product rejects bad inputs, not that the assertions depend on good ones.
+
+Exit codes are motu's everywhere: 0 holds, 1 contradicted (repair it), 2 could not run (retry, do not
+repair).
+
+## The commands
+
+| | |
+|---|---|
+| `motu lab describe` | the manifest; `--write <evidence>` refreshes the cached copy |
+| `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
+| `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
+| `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
+| `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
+
+`keep` and `motu lagoon try --keep` share one writer (`packages/cli/src/lib/evidence-writer.mjs`). It
+appends the flow at the end of the export it belongs to (`flows` for a lab, `scenarios` for a region)
+and refuses a name that is already there.

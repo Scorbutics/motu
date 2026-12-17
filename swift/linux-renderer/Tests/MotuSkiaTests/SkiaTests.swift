@@ -3,8 +3,9 @@ import MotuRaster
 import MotuSkia
 import XCTest
 
-/// A Skia surface in `measured` mode gives MotuRaster's frame to the bit: the same items drawn on both
-/// leave not one pixel different. In `native` mode Skia draws itself: close, not the same.
+/// The three ways of a Skia surface against MotuRaster's canvas, on the same items: `exact` is
+/// MotuRaster's frame to the bit; `draw` (Skia draws on MotuRaster's edges) leaves no channel more than
+/// 3/255 apart; `native` (Skia's own antialiasing too) stays close.
 final class SkiaTests: XCTestCase {
     private let typefaces = Typefaces()
     private let fonts = FontSource()
@@ -12,10 +13,10 @@ final class SkiaTests: XCTestCase {
     /// Draws `draw` on both surfaces at @3x: (pixels differing at all, a channel more than 32/255
     /// apart, the largest channel difference).
     private func both(
-        width: Int = 120, height: Int = 80, edges: SkiaSurface.Edges = .measured, _ draw: (any Surface) -> Void
+        width: Int = 120, height: Int = 80, mode: SkiaSurface.Mode = .exact, _ draw: (any Surface) -> Void
     ) throws -> (any: Int, far: Int, worst: Int) {
         let raster = Canvas(width: width * 3, height: height * 3, scale: 3)
-        let skia = try XCTUnwrap(SkiaSurface(width: width * 3, height: height * 3, scale: 3, edges: edges, typefaces: typefaces))
+        let skia = try XCTUnwrap(SkiaSurface(width: width * 3, height: height * 3, scale: 3, mode: mode, typefaces: typefaces))
         draw(raster)
         draw(skia)
         let a = raster.rgb(), b = skia.rgb()
@@ -89,9 +90,33 @@ final class SkiaTests: XCTestCase {
         XCTAssertEqual(r.any, 0)
     }
 
+    /// Skia drawing on MotuRaster's edges: every channel within 3/255 of MotuRaster's.
+    func testSkiaDrawingOnMotuRastersEdgesIsWithinThreeLevels() throws {
+        let stops = [
+            Shading.Stop(location: 0, color: RGBA(red: 1, green: 0, blue: 0)),
+            Shading.Stop(location: 1, color: RGBA(red: 0, green: 0, blue: 1, alpha: 0.6)),
+        ]
+        let p = VectorPath.Point.init(x:y:)
+        let r = try both(mode: .draw) { s in
+            shapes(s)
+            s.fill(path: "M10 10 L100 12 C110 40 60 70 20 60 Q5 40 10 10 Z", evenOdd: false, shading: .linear(start: p(10, 0), end: p(100, 60), stops: stops), opacity: 0.9)
+            s.clipped(to: [(svg: "M50 0 L120 0 L120 80 L50 80 Z", evenOdd: false)]) {
+                s.fill(.ellipse, x: 30, y: 20, width: 60, height: 50, shading: .radial(center: p(60, 45), startRadius: 2, endRadius: 30, aspect: 0.8, stops: stops), opacity: 1)
+            }
+            s.shadow(color: RGBA(red: 0, green: 0, blue: 0, alpha: 0.4), radius: 3, dx: 0, dy: 2, bounds: (60, 50, 40, 20)) { layer in
+                layer.fill(.roundedRect(radius: 6), x: 60, y: 50, width: 40, height: 20, shading: .solid(.black), opacity: 1)
+            }
+            if fonts.path(italic: false) != nil {
+                s.text(TextRun(x: 4.3, baseline: 76.6, text: "Hamburg", pointSize: 13, weight: 0.3, italic: false, color: .black), font: fonts, opacity: 1)
+            }
+        }
+        XCTAssertEqual(r.far, 0)
+        XCTAssertLessThanOrEqual(r.worst, 3, "\(r.any) pixels differ at all")
+    }
+
     /// Skia's own drawing: the same picture within antialiasing.
     func testNativeDrawingIsClose() throws {
-        let r = try both(edges: .native, shapes)
+        let r = try both(mode: .native, shapes)
         XCTAssertLessThan(Double(r.far) / Double(120 * 80 * 9), 0.005, "\(r.far) pixels more than 32/255 apart")
     }
 }

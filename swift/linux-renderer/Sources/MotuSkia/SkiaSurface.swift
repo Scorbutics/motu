@@ -2,49 +2,51 @@ import CMotuSkia
 import Foundation
 import MotuRaster
 
-/// A settled frame on a Skia surface (its CPU raster surface today), in one of two ways:
+/// A settled frame on a Skia surface (its CPU raster surface today), in one of three ways
+/// (`MOTU_SKIA_MODE`):
 ///
-/// - `measured` (the default): MotuRaster draws (the coverage, clips, text, gradients, shadows and
-///   blending measured against the oracle) and Skia takes each draw's pixels onto its surface: the
-///   frame is MotuRaster's to the bit, so it scores exactly as MotuRaster does. Skia computes no
-///   pixel here: its own drawing rounds differently (8-bit coverage, float blending, its own
-///   gradients, blurs and glyphs), a level here and there, which the oracle comparison can see.
-/// - `native`: Skia draws the items itself (geometry in points under the surface's scale, gradient
-///   shaders, drop-shadow image filters, glyph runs), as its GPU backends draw them: for interactive
-///   use, where speed matters more than matching the oracle pixel for pixel.
+/// - `draw` (the default): Skia draws: fills, gradient shaders, blending, glyph runs from the shared
+///   shaping, drop-shadow image filters. The EDGES are MotuRaster's, measured against the oracle:
+///   curves flattened by bend, coverage exact across a row and over 16 sub-rows down it (rounded
+///   rects and ellipses by the distance to their edge), handed to Skia as alpha masks, as Skia's GPU
+///   backend draws the paths it rasterizes in software. Judged against the oracle: no frame may
+///   score worse than on MotuRaster's canvas.
+/// - `native`: Skia's own antialiasing on MotuRaster's flattened polygons too: all of it Skia's.
+///   Exact-area edges score worse on hairlines (TimingCurves: ios-samples 16/18 against 17/18).
+/// - `exact`: MotuRaster draws and Skia takes each draw's pixels onto its surface: MotuRaster's frame
+///   to the bit, Skia computing no pixel.
 ///
-/// GPU or CPU is a later decision: a GPU surface is one more constructor; both ways draw on it.
+/// GPU or CPU is a later decision: a GPU surface is one more constructor, all three draw on it.
 public final class SkiaSurface: Surface {
     public let width: Int
     public let height: Int
     public let scale: Double
-    /// Whose edges: MotuRaster's coverage (measured against the oracle) or Skia's own antialiasing.
-    public let edges: Edges
+    public let mode: Mode
     private let surface: OpaquePointer
     private let typefaces: Typefaces
 
-    /// Who computes the pixels Skia puts on the surface: MotuRaster (`measured`) or Skia (`native`).
-    public enum Edges: String, Sendable {
-        case measured
+    public enum Mode: String, Sendable {
+        case draw
         case native
+        case exact
 
-        /// `MOTU_SKIA_EDGES`, else `measured`.
-        public static var configured: Edges {
-            ProcessInfo.processInfo.environment["MOTU_SKIA_EDGES"].flatMap(Edges.init(rawValue:)) ?? .measured
+        /// `MOTU_SKIA_MODE`, else `draw`.
+        public static var configured: Mode {
+            ProcessInfo.processInfo.environment["MOTU_SKIA_MODE"].flatMap(Mode.init(rawValue:)) ?? .draw
         }
     }
 
     /// An opaque picture of `width` × `height` device pixels, `scale` of them to a point.
-    public init?(width: Int, height: Int, scale: Double, background: RGBA = .white, edges: Edges = .configured, typefaces: Typefaces) {
+    public init?(width: Int, height: Int, scale: Double, background: RGBA = .white, mode: Mode = .configured, typefaces: Typefaces) {
         self.width = max(1, width)
         self.height = max(1, height)
         self.scale = scale
-        self.edges = edges
+        self.mode = mode
         self.typefaces = typefaces
         var bg = [Float(background.red), Float(background.green), Float(background.blue), Float(background.alpha)]
         guard let s = motu_sk_surface_raster(Int32(self.width), Int32(self.height), Float(scale), &bg) else { return nil }
         surface = s
-        if edges == .measured {
+        if mode == .exact {
             let canvas = Canvas(width: self.width, height: self.height, scale: scale, background: background)
             let batch = Batch(surface: s, canvas: canvas)
             canvas.blended = { batch.add($0) }
@@ -68,6 +70,8 @@ public final class SkiaSurface: Surface {
             Self.withShading(shading) {
                 motu_sk_fill_shape(surface, 0, Float(x), Float(y), Float(w), Float(h), 0, $0, Float(opacity))
             }
+        case .roundedRect, .ellipse where mode == .draw:
+            fill(Coverage.of(shape, x: x, y: y, width: w, height: h, scale: scale, within: (width, height)), shading: shading, opacity: opacity)
         case let .roundedRect(radius):
             fill(polygons: [Self.roundedRect(x: x, y: y, width: w, height: h, radius: radius, scale: scale)], evenOdd: false, shading: shading, opacity: opacity)
         case .ellipse:
@@ -80,7 +84,22 @@ public final class SkiaSurface: Surface {
             canvas.fill(path: svg, evenOdd: evenOdd, shading: shading, opacity: opacity)
             return batch.flush()
         }
+        guard opacity > 0 else { return }
+        if mode == .draw {
+            return fill(Coverage.of(vector(svg), evenOdd: evenOdd, scale: scale, within: (width, height)), shading: shading, opacity: opacity)
+        }
         fill(polygons: vector(svg).polygons, evenOdd: evenOdd, shading: shading, opacity: opacity)
+    }
+
+    /// Fills MotuRaster's coverage with `shading`: Skia shades and blends, MotuRaster said how much of
+    /// each pixel the edge covers.
+    private func fill(_ coverage: Coverage?, shading: Shading, opacity: Double) {
+        guard opacity > 0, let c = coverage else { return }
+        Self.withShading(shading) { shading in
+            c.values.withUnsafeBufferPointer {
+                motu_sk_fill_coverage(surface, Int32(c.x), Int32(c.y), Int32(c.width), Int32(c.height), $0.baseAddress, shading, Float(opacity))
+            }
+        }
     }
 
     public func clipped(to clips: [(svg: String, evenOdd: Bool)], _ draw: () -> Void) {
@@ -89,8 +108,15 @@ public final class SkiaSurface: Surface {
         if let (canvas, _) = measured { return canvas.clipped(to: clips, draw) }
         motu_sk_save(surface)
         for clip in clips {
-            Self.withPolygons(vector(clip.svg).polygons) { xy, sizes, count in
-                motu_sk_clip_polygons(surface, xy, sizes, count, clip.evenOdd)
+            if mode == .draw {
+                let c = clipCoverage(clip.svg, evenOdd: clip.evenOdd)
+                c.values.withUnsafeBufferPointer {
+                    motu_sk_clip_coverage(surface, Int32(c.x), Int32(c.y), Int32(c.width), Int32(c.height), $0.baseAddress)
+                }
+            } else {
+                Self.withPolygons(vector(clip.svg).polygons) { xy, sizes, count in
+                    motu_sk_clip_polygons(surface, xy, sizes, count, clip.evenOdd)
+                }
             }
         }
         draw()
@@ -108,6 +134,19 @@ public final class SkiaSurface: Surface {
     }
 
     private var paths: [String: VectorPath] = [:]
+
+    /// A clip's coverage, kept for the frame: a page's items share a few clips.
+    private func clipCoverage(_ svg: String, evenOdd: Bool) -> Coverage {
+        let key = "\(evenOdd)|\(svg)"
+        if let c = clips[key] { return c }
+        let c = Coverage.of(vector(svg), evenOdd: evenOdd, scale: scale, within: (width, height))
+            ?? Coverage(x: 0, y: 0, width: 0, height: 0, values: [])
+        if clips.count > 64 { clips.removeAll() }
+        clips[key] = c
+        return c
+    }
+
+    private var clips: [String: Coverage] = [:]
 
 
     private func fill(polygons: [[VectorPath.Point]], evenOdd: Bool, shading: Shading, opacity: Double) {

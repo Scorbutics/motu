@@ -303,9 +303,10 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # No regression from drawing with Skia: the same states drawn by MotuRaster on the same build must
-      # give exactly the same comparison against the oracle and the same pictures, byte for byte.
-      - name: MotuRaster and Skia give the same results
+      # No regression from drawing with Skia, judged against the oracle: the same states drawn on
+      # MotuRaster's canvas on the same build; Skia must do no worse on any frame at any stage (where the
+      # pictures differ is reported, not judged).
+      - name: Skia scores no worse than MotuRaster against the oracle
         working-directory: examples/${{ matrix.example }}/motu
         run: |
           set -o pipefail

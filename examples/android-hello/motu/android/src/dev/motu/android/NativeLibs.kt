@@ -13,18 +13,18 @@ import java.nio.channels.FileChannel
  * for each of the app's libraries on `java.library.path` (native/standin.c, under the library's name), and its
  * JNI_OnLoad lands in [load] with the class loader of the class that called loadLibrary — the app's.
  *
- * The real library is bionic's, so the desktop's loader cannot load it: bionic_translation's linker does
- * (`-Dmotu.bionic`, the folder it was built in), with motu's NDK layer answering the Android libraries it
- * links (`-Dmotu.nativeBridge`: libmotu_native.so, libmotu_android.so). Then, as on Android: the library's
+ * The real library is bionic's, so the desktop's loader cannot load it: motu's loader does (AOSP's bionic
+ * linker, `-Dmotu.loader`: the folder native/loader.sh built it in), with motu's NDK layer answering the
+ * Android libraries it links (`-Dmotu.nativeBridge`: libmotu_native.so, libmotu_android.so…). Then, as on Android: the library's
  * JNI_OnLoad runs, and its exported Java_* functions become the app's native methods. A library that does not
  * load throws the app's UnsatisfiedLinkError, as on a device.
  */
 object NativeLibs {
     private val dirs = (System.getProperty("motu.nativeLibs") ?: "").split(File.pathSeparator).filter { it.isNotEmpty() }.map(::File)
-    private val bionic = System.getProperty("motu.bionic")?.takeIf { it.isNotEmpty() }?.let(::File)
+    private val loader = System.getProperty("motu.loader")?.takeIf { it.isNotEmpty() }?.let(::File)
     private val bridge = System.getProperty("motu.nativeBridge")?.takeIf { it.isNotEmpty() }?.let(::File)
 
-    @JvmStatic private external fun init(linker: String, dataDirs: String, libPath: String, ndkLib: String,
+    @JvmStatic private external fun init(loader: String, map: String, libPath: String, sdk: Int, ndkLib: String,
                                          ndk: Class<*>, log: Class<*>): String?
     @JvmStatic private external fun open(name: String): Long
     @JvmStatic private external fun error(): String
@@ -61,34 +61,24 @@ object NativeLibs {
 
     private fun note(line: String) = android.util.Log.i("motu-native", line).also { println("motu native: $line") }
 
-    /** Starts the linker once; null when it runs, otherwise why it cannot. */
+    /** Starts the loader once; null when it runs, otherwise why it cannot. */
     private fun start(): String? {
         started?.let { return it.ifEmpty { null } }
         val why = when {
-            bionic == null || !File(bionic, "libdl_bio.so.0").isFile -> "no bionic_translation build (-Dmotu.bionic=$bionic)"
+            loader == null || !File(loader, "libmotu_loader.so").isFile -> "no build of motu's loader (-Dmotu.loader=$loader)"
             bridge == null || !File(bridge, "libmotu_native.so").isFile -> "motu's native bridge is not built (-Dmotu.nativeBridge=$bridge)"
             else -> {
                 loadBridge(File(bridge, "libmotu_native.so"))
                 val ndk = File(bridge, "libmotu_android.so").absolutePath
-                init(File(bionic, "libdl_bio.so.0").absolutePath, dataDirs(), dirs.joinToString(":") { it.absolutePath }, ndk,
-                    Ndk::class.java, android.util.Log::class.java)
+                // The linker's behaviour follows the app's target SDK, as bionic's does.
+                val sdk = runCatching { org.robolectric.RuntimeEnvironment.getApplication().applicationInfo.targetSdkVersion }
+                    .getOrDefault(android.os.Build.VERSION.SDK_INT)
+                init(File(loader, "libmotu_loader.so").absolutePath, AndroidLibraries.text(bridge),
+                    dirs.joinToString(":") { it.absolutePath }, sdk, ndk, Ndk::class.java, android.util.Log::class.java)
             }
         }
         started = why ?: ""
         return why
-    }
-
-    /**
-     * The linker's map from each Android library to what answers it here, where it reads it
-     * (a `.cfg` file in `<dir>/bionic_translation/cfg.d`, `<dir>` on XDG_DATA_DIRS): bionic's C libraries by bionic_translation's,
-     * Android's own by motu's NDK layer, the rest by this machine's.
-     */
-    private fun dataDirs(): String {
-        val dir = java.nio.file.Files.createTempDirectory("motu-bionic").toFile().apply { deleteOnExit() }
-        val cfg = File(dir, "bionic_translation/cfg.d").apply { mkdirs() }
-        File(cfg, "motu.cfg").apply { deleteOnExit() }.writeText(AndroidLibraries.map(bionic!!, bridge!!)
-            .joinToString("") { (android, here) -> "${android.padEnd(20)}$here\n" })
-        return listOf(dir.absolutePath, System.getenv("XDG_DATA_DIRS") ?: "/usr/local/share:/usr/share").joinToString(":")
     }
 
     /** The library's exported Java_* names, from its ELF .dynsym. */

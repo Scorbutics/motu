@@ -1,15 +1,16 @@
 // motu's bridge from the renderer's JVM to an app's Android native libraries.
 //
 // The app's .so files are linked against Android's C library (bionic), so the desktop's loader cannot load
-// them. bionic_translation's linker (libdl_bio) can: it maps libc.so & co to glibc-backed libraries, and the
-// Android libraries an app links (liblog, libandroid) to motu's NDK layer (libmotu_android.so). This bridge
-// loads that linker, opens the app's libraries through it, runs their JNI_OnLoad with this JVM, and binds
+// them. motu's loader can (AOSP's bionic linker, native/loader.sh): it loads each Android library an app links
+// as a stand-in for a host one — libc.so for glibc, liblog.so and libandroid.so for motu's NDK layer
+// (libmotu_android.so) — with motu's NDK layer answering first where bionic's ABI differs from glibc's. This
+// bridge starts the loader, opens the app's libraries through it, runs their JNI_OnLoad with this JVM, and binds
 // their Java_* functions with RegisterNatives (the JVM cannot see libraries it did not load itself).
 // Its Java side is dev.motu.android.NativeLibs, which System.loadLibrary reaches through motu's runner.
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <jni.h>
-#include <link.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,39 +24,37 @@ static jstring str(JNIEnv *env, const char *s) { return (*env)->NewStringUTF(env
 #define UTF(js, c) const char *c = (*env)->GetStringUTFChars(env, js, 0)
 #define UNUTF(js, c) (*env)->ReleaseStringUTFChars(env, js, c)
 
-// init(linker, dataDirs, libPath, ndkLib, ndkClass, logClass): null, or why the linker could not start.
-// The linker reads its environment when it loads, so that is set first; the NDK layer is loaded GLOBAL
-// before it, so its `bionic_` names are found by the linker's first lookup.
-JNIEXPORT jstring JNICALL Java_dev_motu_android_NativeLibs_init(JNIEnv *env, jclass c, jstring linker, jstring dataDirs,
-                                                               jstring libPath, jstring ndkLib, jclass ndkClass, jclass logClass) {
+// init(loader, map, libPath, sdk, ndkLib, ndkClass, logClass): null, or why the loader could not start.
+// The NDK layer is loaded GLOBAL first, so its `bionic_` names are found by the loader's first lookup; the
+// loader GLOBAL too, so its `bionic_dlopen` & co. answer the app's libdl.
+JNIEXPORT jstring JNICALL Java_dev_motu_android_NativeLibs_init(JNIEnv *env, jclass c, jstring loader, jstring map,
+                                                               jstring libPath, jint sdk, jstring ndkLib, jclass ndkClass,
+                                                               jclass logClass) {
     (void)c;
     if (b_dlopen) return NULL;
-    UTF(linker, l); UTF(dataDirs, d); UTF(libPath, p); UTF(ndkLib, n);
+    UTF(loader, l); UTF(map, m); UTF(libPath, p); UTF(ndkLib, n);
     jstring err = NULL;
-    setenv("XDG_DATA_DIRS", d, 1);
-    setenv("BIONIC_LD_LIBRARY_PATH", p, 1);
-    setenv("LINKER_DIE_AT_RUNTIME", "1", 1); // a function nobody answers stops the app loudly when CALLED
     void *ndk = dlopen(n, RTLD_NOW | RTLD_GLOBAL);
     void (*attach)(JNIEnv *, jclass, jclass) = ndk ? (void (*)(JNIEnv *, jclass, jclass))dlsym(ndk, "motu_ndk_attach") : NULL;
     if (!attach) err = str(env, ndk ? "motu_ndk_attach is missing" : dlerror());
     else {
         attach(env, ndkClass, logClass);
         void *h = dlopen(l, RTLD_NOW | RTLD_GLOBAL);
+        const char *(*start)(const char *, const char *, int) = h ? (const char *(*)(const char *, const char *, int))dlsym(h, "motu_loader_start") : NULL;
         if (!h) err = str(env, dlerror());
+        else if (!start) err = str(env, "not motu's loader (no motu_loader_start)");
         else {
-            b_dlopen = dlsym(h, "bionic_dlopen");
-            b_dlsym = dlsym(h, "bionic_dlsym");
-            b_dlerror = dlsym(h, "bionic_dlerror");
-            // What bionic_translation's main_executable/bionic_compat.c does from an executable: on glibc,
-            // the linker's debugger list is glibc's own.
-            struct r_debug **r = dlsym(h, "_r_debug_ptr");
-            if (r) *r = &_r_debug;
-            int *verbosity = dlsym(h, "apkenv_debug_verbosity");
-            if (verbosity) *verbosity = getenv("MOTU_LOG_LINKER") ? 3 : 0;
-            if (!b_dlopen || !b_dlsym || !b_dlerror) { err = str(env, "not bionic_translation's linker"); b_dlopen = NULL; }
+            const char *why = start(m, p, sdk);
+            if (why) err = str(env, why);
+            else {
+                b_dlopen = dlsym(h, "bionic_dlopen");
+                b_dlsym = dlsym(h, "bionic_dlsym");
+                b_dlerror = dlsym(h, "bionic_dlerror");
+                if (!b_dlopen || !b_dlsym || !b_dlerror) { err = str(env, "the loader has no bionic_dlopen"); b_dlopen = NULL; }
+            }
         }
     }
-    UNUTF(linker, l); UNUTF(dataDirs, d); UNUTF(libPath, p); UNUTF(ndkLib, n);
+    UNUTF(loader, l); UNUTF(map, m); UNUTF(libPath, p); UNUTF(ndkLib, n);
     return err;
 }
 

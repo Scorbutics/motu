@@ -1,6 +1,6 @@
 // What Android's debuggerd does when a process aborts: a TOMBSTONE — the thread, the signal, the abort
 // message, the frames — where a developer finds it, instead of a process that just vanished (libc++'s
-// std::abort() and bionic_translation's abort message, printf()ed to a stdout nobody flushes, say nothing).
+// std::abort() and an abort message nobody reads say nothing).
 //
 // Written to $MOTU_TOMBSTONES/tombstone_<pid>_<tid> (motu.gradle prints it, symbolized, once the process is
 // gone) and to stderr. An app's own handler, installed later, comes first, as on Android.
@@ -13,7 +13,7 @@
 // have. Without libjsig, a handler here would replace the JVM's, so none is installed.
 //
 // The frames are the exact pc, then every stack word that points into code: a SCAN, not an unwind (the
-// libraries loaded by bionic_translation's linker are not in the dynamic loader's list, so no unwinder here
+// libraries motu's loader loads are not in glibc's loader's list, so no unwinder here
 // knows them) — the real callers are among them, with stale words between. The tombstone says so.
 //
 // Async-signal-safe: static buffers, raw syscalls — the failing thread may have almost no stack left.

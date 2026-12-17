@@ -8,12 +8,12 @@ import kotlin.system.exitProcess
 
 /**
  * Before an app's native code runs in the renderer: does every library it ships find every library and
- * symbol it links? Read from the ELF files alone — nothing is loaded — and resolved the way
- * bionic_translation's linker resolves a relocation (linker.c, apkenv_reloc_library):
+ * symbol it links? Read from the ELF files alone — nothing is loaded — and resolved the way motu's loader
+ * resolves a relocation (native/loader/loader.cpp):
  *
- *   1. `bionic_<name>` anywhere in the process: the shim's translation of a bionic function, or motu's;
+ *   1. `bionic_<name>` anywhere in the process: motu's answer where bionic's ABI differs from glibc's;
  *   2. `<name>` in the app's own libraries the library links (libc++_shared.so and the like);
- *   3. `<name>` anywhere in the process: this machine's glibc, Mesa, … and motu's NDK layer;
+ *   3. `<name>` in the host libraries the Android ones it links stand for: glibc, Mesa, … motu's NDK layer;
  *   4. a `gl*` name the GL driver may still answer through eglGetProcAddress, only known when it runs;
  *   5. a weak reference, left unset as on Android.
  *
@@ -24,7 +24,7 @@ import kotlin.system.exitProcess
  *
  *   0  every library and symbol is answered
  *   1  something is not (a symbol, a library, or no build for this machine's ABI)
- *   2  the check could not run (no bionic_translation build, no NDK layer, an unreadable library)
+ *   2  the check could not run (no build of motu's loader, no NDK layer, an unreadable library)
  *
  * Run: motu.gradle's `motuNativeCoverage` (the app's own libraries, or -Pmotu.apk=<file>), or
  * `java -cp <motu/android/build/classpath.txt> dev.motu.android.NativeCoverage <apk|dir|.so>… [--json]`.
@@ -201,7 +201,7 @@ object NativeCoverage {
         }
     }
 
-    class Here(val bionic: File, val bridge: File, val stubs: File? = null) {
+    class Here(val loader: File, val bridge: File, val stubs: File? = null) {
         private val stubExports = HashMap<String, Set<String>>()
         /** The NDK library among [needed] that exports [symbol], per the NDK's stubs. */
         fun ndkLibraryOf(symbol: String, needed: List<String>): String? = stubs?.let { dir ->
@@ -215,7 +215,7 @@ object NativeCoverage {
         val loaded = ArrayList<String>()
 
         fun label(f: File): String = when {
-            f.absolutePath.startsWith(bionic.absolutePath + "/") -> "bionic_translation"
+            f.absolutePath.startsWith(loader.absolutePath + "/") -> "motu loader"
             f.absolutePath.startsWith(bridge.absolutePath + "/") -> "motu"
             else -> "host ${f.name}"
         }
@@ -231,12 +231,12 @@ object NativeCoverage {
         }
 
         init {
-            // In the process before an Android library loads: glibc, the linker (its libdl), bionic's C
-            // library, and motu's NDK layer (NativeLibs.start). The rest only once a library links it.
+            // In the process before an Android library loads: glibc, motu's NDK layer and the loader
+            // (NativeLibs.start: its bionic_dlopen & co.). The rest only once a library links it.
             listOf("libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0").mapNotNull(::hostFile).forEach(::load)
-            (AndroidLibraries.builtIn(bionic) + AndroidLibraries.map(bionic, bridge)).forEach { (android, here) -> answers[android] = here to hostFile(here) }
-            listOf("libdl.so", "libc.so").forEach { answers[it]!!.second?.let(::load) }
+            AndroidLibraries.map(bridge).forEach { (android, here) -> answers[android] = here to hostFile(here) }
             listOf("libmotu_native.so", "libmotu_android.so").map { File(bridge, it) }.filter { it.isFile }.forEach(::load)
+            load(File(loader, "libmotu_loader.so"))
         }
     }
 
@@ -289,7 +289,7 @@ object NativeCoverage {
                 val who = here.global["bionic_${s.name}"]
                     ?: linked.firstOrNull { s.name in app[it]!!.defined }?.let { "app" }
                     ?: here.global[s.name]
-                    ?: if (s.name == "sigsetjmp") "bionic_translation" else null
+                    ?: if (s.name == "sigsetjmp" || s.name == "__tls_get_addr") "motu loader" else null
                 when {
                     who != null -> r.resolvedBy.merge(who, 1, Int::plus)
                     s.weak -> r.resolvedBy.merge("weak, left unset", 1, Int::plus)
@@ -352,14 +352,14 @@ object NativeCoverage {
     }
 
     @JvmStatic fun main(args: Array<String>) {
-        var bionic = System.getProperty("motu.bionic")?.takeIf { it.isNotEmpty() } ?: System.getenv("MOTU_BIONIC")
+        var loader = System.getProperty("motu.loader")?.takeIf { it.isNotEmpty() } ?: System.getenv("MOTU_LOADER")
         var bridge = System.getProperty("motu.nativeBridge")?.takeIf { it.isNotEmpty() }
         var asJson = false
         var ndk: File? = null
         val paths = ArrayList<File>()
         val it = args.iterator()
         while (it.hasNext()) when (val a = it.next()) {
-            "--bionic" -> bionic = it.next()
+            "--loader" -> loader = it.next()
             "--bridge" -> bridge = it.next()
             "--json" -> asJson = true
             "--ndk" -> ndk = File(it.next())
@@ -367,8 +367,8 @@ object NativeCoverage {
         }
         fun cannot(why: String): Nothing { System.err.println("motu native coverage: INCONCLUSIVE — $why"); exitProcess(2) }
         if (paths.isEmpty()) cannot("name an APK, an AAB, a folder of libraries or a .so")
-        val b = bionic?.let(::File)?.takeIf { File(it, "libdl_bio.so.0").isFile }
-            ?: cannot("no bionic_translation build (--bionic <its build folder>, or build one: sh motu/android/native/bionic.sh): what answers bionic's C library is unknown")
+        val b = loader?.let(::File)?.takeIf { File(it, "libmotu_loader.so").isFile }
+            ?: cannot("no build of motu's loader (--loader <its build folder>, or build one: sh motu/android/native/loader.sh): what answers bionic's C library is unknown")
         val n = bridge?.let(::File)?.takeIf { File(it, "libmotu_android.so").isFile }
             ?: cannot("motu's NDK layer is not built (--bridge <build/motu/native>, motu.gradle's motuNative_* tasks)")
         val reports = paths.map { p ->

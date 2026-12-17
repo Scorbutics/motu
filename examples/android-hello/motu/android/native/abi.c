@@ -1,8 +1,7 @@
-// Where bionic's x86_64 ABI and glibc's part, and bionic_translation passes the call through as if they did
-// not: found by compiling every type, field offset and constant bionic's headers declare with the NDK and with
+// Where bionic's x86_64 ABI and glibc's part, and a call passed straight to glibc would go wrong: found by compiling every type, field offset and constant bionic's headers declare with the NDK and with
 // the host, and comparing (types, offsets and constants that match need nothing). Each function here takes the
-// app's bionic layout or value and answers with glibc's; only the bionic_ names are exported, which
-// bionic_translation's linker looks up first. This file is signals, pthread objects, stdio and the small rest;
+// app's bionic layout or value and answers with glibc's; only the bionic_ names are exported, which motu's
+// loader looks up first. This file is signals, pthread numbering, stdio and the small rest;
 // abi_posix.c is regex, glob, termios, posix_spawn and name lookup.
 //
 // What matched and needs nothing: setjmp/longjmp (glibc saves 8 bytes of mask, inside bionic's 88-byte
@@ -122,9 +121,9 @@ BIONIC int bionic_epoll_pwait2_64(int fd, struct epoll_event *ev, int max, const
 // nfds_t is an unsigned int in bionic and an unsigned long in glibc: the upper half of the register is not the app's.
 BIONIC int bionic_poll(struct pollfd *fds, unsigned int n, int timeout) { return poll(fds, n, timeout); }
 
-// struct sigaction (LP64): { sa_flags; handler; sa_mask (8 bytes); sa_restorer }. bionic_translation's own
-// sigaction copies only signals 35 and up of sa_mask, so a handler that asked for SIGINT or SIGALRM blocked
-// while it ran had none of them blocked: every signal is carried here. 33 is kept on SIGRTMIN, as it does.
+// struct sigaction (LP64): { sa_flags; handler; sa_mask (8 bytes); sa_restorer }. Every signal of sa_mask is
+// carried over, so a handler that asked for SIGINT or SIGALRM blocked while it runs has them blocked; 33 is
+// kept on SIGRTMIN.
 struct bsigaction { unsigned int sa_flags; void (*handler)(int); bset sa_mask; void (*sa_restorer)(void); };
 
 BIONIC int bionic_sigaction(int sig, const struct bsigaction *act, struct bsigaction *old) {
@@ -150,89 +149,28 @@ BIONIC int bionic_sigaction(int sig, const struct bsigaction *act, struct bsigac
 }
 BIONIC int bionic_sigaction64(int sig, const struct bsigaction *act, struct bsigaction *old) { return bionic_sigaction(sig, act, old); }
 
-// ---- pthread objects bionic_translation maps: the app's object holds a pointer to a glibc one ---------------
-// Its wrappers cover the common calls; the rest reached glibc with the app's object, so glibc read or wrote the
-// pointer itself. Objects the app never initialised (a static initializer) are mapped the way it maps them.
+// ---- pthread: glibc runs on the app's objects in place (libc_pthread.c); only bionic's numbering differs here
 
-typedef struct { pthread_attr_t *glibc; } battr;
-typedef struct { pthread_mutexattr_t *glibc; } bmutexattr;
-typedef struct { pthread_condattr_t *glibc; } bcondattr;
-typedef struct { pthread_mutex_t *glibc; } bmutex;
-typedef struct { pthread_rwlock_t *glibc; } brwlock;
-typedef struct { sem_t *glibc; } bsem;
-
-static int mapped(void *p, size_t size) {
-    unsigned char v[2];
-    uintptr_t page = (uintptr_t)p & ~(uintptr_t)4095;
-    return p && size <= 4096 && mincore((void *)page, ((uintptr_t)p + size - page + 4095) & ~(uintptr_t)4095, v) == 0;
-}
-static void *shim(const char *name) { return dlsym(RTLD_DEFAULT, name); }
-
-static pthread_mutex_t *mutexOf(bmutex *m) {
-    if (!mapped(m->glibc, sizeof *m->glibc)) {
-        // A statically initialised mutex: bionic_translation maps it on its first lock, by its initializer.
-        static int (*trylock)(bmutex *), (*unlock)(bmutex *);
-        if (!trylock) { trylock = shim("bionic_pthread_mutex_trylock"); unlock = shim("bionic_pthread_mutex_unlock"); }
-        if (trylock && trylock(m) == 0) unlock(m);
-    }
-    return m->glibc;
-}
-static pthread_rwlock_t *rwlockOf(brwlock *rw) {
-    if (!mapped(rw->glibc, sizeof *rw->glibc)) {
-        static int (*init)(brwlock *, const void *);
-        if (!init) init = shim("bionic_pthread_rwlock_init");
-        if (init) init(rw, NULL); // what bionic_translation does with one never initialised: a default rwlock
-    }
-    return rw->glibc;
-}
-static sem_t *semOf(bsem *s) {
-    if (!mapped(s->glibc, sizeof *s->glibc)) {
-        static int (*init)(bsem *, int, unsigned);
-        if (!init) init = shim("bionic_sem_init");
-        if (init) init(s, 0, 0);
-    }
-    return s->glibc;
-}
+pthread_mutex_t *motu_mutex(pthread_mutex_t *m); // libc_pthread.c: bionic's static initializers, rewritten
 
 // PTHREAD_EXPLICIT_SCHED is 0 in bionic and 1 in glibc; PTHREAD_INHERIT_SCHED the other way round.
-BIONIC int bionic_pthread_attr_setinheritsched(battr *a, int inherit) {
+BIONIC int bionic_pthread_attr_setinheritsched(pthread_attr_t *a, int inherit) {
     if (inherit != 0 && inherit != 1) return EINVAL;
-    return pthread_attr_setinheritsched(a->glibc, inherit == 0 ? PTHREAD_EXPLICIT_SCHED : PTHREAD_INHERIT_SCHED);
+    return pthread_attr_setinheritsched(a, inherit == 0 ? PTHREAD_EXPLICIT_SCHED : PTHREAD_INHERIT_SCHED);
 }
-BIONIC int bionic_pthread_attr_getinheritsched(battr *a, int *inherit) {
-    int g, r = pthread_attr_getinheritsched(a->glibc, &g);
+BIONIC int bionic_pthread_attr_getinheritsched(const pthread_attr_t *a, int *inherit) {
+    int g, r = pthread_attr_getinheritsched(a, &g);
     if (r == 0) *inherit = g == PTHREAD_EXPLICIT_SCHED ? 0 : 1;
     return r;
 }
-BIONIC int bionic_pthread_attr_setguardsize(battr *a, size_t s) { return pthread_attr_setguardsize(a->glibc, s); }
-BIONIC int bionic_pthread_attr_getguardsize(battr *a, size_t *s) { return pthread_attr_getguardsize(a->glibc, s); }
-BIONIC int bionic_pthread_attr_setscope(battr *a, int s) { return pthread_attr_setscope(a->glibc, s); }
-BIONIC int bionic_pthread_attr_getscope(battr *a, int *s) { return pthread_attr_getscope(a->glibc, s); }
-BIONIC int bionic_pthread_attr_setstack(battr *a, void *base, size_t size) { return pthread_attr_setstack(a->glibc, base, size); }
 
-BIONIC int bionic_pthread_mutexattr_gettype(bmutexattr *a, int *t) { return pthread_mutexattr_gettype(a->glibc, t); }
-BIONIC int bionic_pthread_mutexattr_setprotocol(bmutexattr *a, int p) { return pthread_mutexattr_setprotocol(a->glibc, p); }
-BIONIC int bionic_pthread_mutexattr_getprotocol(bmutexattr *a, int *p) { return pthread_mutexattr_getprotocol(a->glibc, p); }
-BIONIC int bionic_pthread_mutexattr_setpshared(bmutexattr *a, int p) { return pthread_mutexattr_setpshared(a->glibc, p); }
-BIONIC int bionic_pthread_mutexattr_getpshared(bmutexattr *a, int *p) { return pthread_mutexattr_getpshared(a->glibc, p); }
-BIONIC int bionic_pthread_condattr_getclock(bcondattr *a, clockid_t *c) { return pthread_condattr_getclock(a->glibc, c); }
-BIONIC int bionic_pthread_condattr_setpshared(bcondattr *a, int p) { return pthread_condattr_setpshared(a->glibc, p); }
-BIONIC int bionic_pthread_condattr_getpshared(bcondattr *a, int *p) { return pthread_condattr_getpshared(a->glibc, p); }
-
-BIONIC int bionic_pthread_mutex_timedlock(bmutex *m, const struct timespec *t) { return pthread_mutex_timedlock(mutexOf(m), t); }
-BIONIC int bionic_pthread_mutex_clocklock(bmutex *m, clockid_t c, const struct timespec *t) { return pthread_mutex_clocklock(mutexOf(m), c, t); }
-BIONIC int bionic_pthread_mutex_timedlock_monotonic_np(bmutex *m, const struct timespec *t) { return pthread_mutex_clocklock(mutexOf(m), CLOCK_MONOTONIC, t); }
-
-BIONIC int bionic_pthread_rwlock_tryrdlock(brwlock *rw) { return pthread_rwlock_tryrdlock(rwlockOf(rw)); }
-BIONIC int bionic_pthread_rwlock_trywrlock(brwlock *rw) { return pthread_rwlock_trywrlock(rwlockOf(rw)); }
-BIONIC int bionic_pthread_rwlock_timedrdlock(brwlock *rw, const struct timespec *t) { return pthread_rwlock_timedrdlock(rwlockOf(rw), t); }
-BIONIC int bionic_pthread_rwlock_timedwrlock(brwlock *rw, const struct timespec *t) { return pthread_rwlock_timedwrlock(rwlockOf(rw), t); }
-BIONIC int bionic_pthread_rwlock_clockrdlock(brwlock *rw, clockid_t c, const struct timespec *t) { return pthread_rwlock_clockrdlock(rwlockOf(rw), c, t); }
-BIONIC int bionic_pthread_rwlock_clockwrlock(brwlock *rw, clockid_t c, const struct timespec *t) { return pthread_rwlock_clockwrlock(rwlockOf(rw), c, t); }
-BIONIC int bionic_pthread_rwlock_timedrdlock_monotonic_np(brwlock *rw, const struct timespec *t) { return pthread_rwlock_clockrdlock(rwlockOf(rw), CLOCK_MONOTONIC, t); }
-BIONIC int bionic_pthread_rwlock_timedwrlock_monotonic_np(brwlock *rw, const struct timespec *t) { return pthread_rwlock_clockwrlock(rwlockOf(rw), CLOCK_MONOTONIC, t); }
-// bionic's rwlockattr is not mapped (both are 8 bytes), but its kinds are numbered differently: bionic has
-// READER 0 and WRITER_NONRECURSIVE 1, glibc READER 0, WRITER 1, WRITER_NONRECURSIVE 2.
+BIONIC int bionic_pthread_mutex_timedlock(pthread_mutex_t *m, const struct timespec *t) { return pthread_mutex_timedlock(motu_mutex(m), t); }
+BIONIC int bionic_pthread_mutex_clocklock(pthread_mutex_t *m, clockid_t c, const struct timespec *t) { return pthread_mutex_clocklock(motu_mutex(m), c, t); }
+BIONIC int bionic_pthread_mutex_timedlock_monotonic_np(pthread_mutex_t *m, const struct timespec *t) { return pthread_mutex_clocklock(motu_mutex(m), CLOCK_MONOTONIC, t); }
+BIONIC int bionic_pthread_rwlock_timedrdlock_monotonic_np(pthread_rwlock_t *rw, const struct timespec *t) { return pthread_rwlock_clockrdlock(rw, CLOCK_MONOTONIC, t); }
+BIONIC int bionic_pthread_rwlock_timedwrlock_monotonic_np(pthread_rwlock_t *rw, const struct timespec *t) { return pthread_rwlock_clockwrlock(rw, CLOCK_MONOTONIC, t); }
+// bionic's rwlock kinds are numbered differently: bionic has READER 0 and WRITER_NONRECURSIVE 1, glibc
+// READER 0, WRITER 1, WRITER_NONRECURSIVE 2.
 BIONIC int bionic_pthread_rwlockattr_setkind_np(pthread_rwlockattr_t *a, int kind) {
     if (kind != 0 && kind != 1) return EINVAL;
     return pthread_rwlockattr_setkind_np(a, kind ? PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP : PTHREAD_RWLOCK_PREFER_READER_NP);
@@ -243,22 +181,19 @@ BIONIC int bionic_pthread_rwlockattr_getkind_np(const pthread_rwlockattr_t *a, i
     return r;
 }
 
-BIONIC int bionic_sem_getvalue(bsem *s, int *v) { return sem_getvalue(semOf(s), v); }
-BIONIC int bionic_sem_clockwait(bsem *s, clockid_t c, const struct timespec *t) { return sem_clockwait(semOf(s), c, t); }
-BIONIC int bionic_sem_timedwait_monotonic_np(bsem *s, const struct timespec *t) { return sem_clockwait(semOf(s), CLOCK_MONOTONIC, t); }
-
 // ---- stdio, malloc, libgen ----------------------------------------------------------------------------------
 
 // fpos_t is an off_t in bionic (8 bytes) and a struct in glibc (16): glibc's fgetpos wrote past it.
-BIONIC int bionic_fgetpos(FILE *f, off_t *pos) { off_t o = ftello(f); if (o < 0) return -1; *pos = o; return 0; }
-BIONIC int bionic_fsetpos(FILE *f, const off_t *pos) { return fseeko(f, *pos, SEEK_SET); }
+FILE *motu_file(FILE *f); // libc_stdio.c: &__sF[n] is glibc's stdin, stdout, stderr
+BIONIC int bionic_fgetpos(FILE *f, off_t *pos) { off_t o = ftello(motu_file(f)); if (o < 0) return -1; *pos = o; return 0; }
+BIONIC int bionic_fsetpos(FILE *f, const off_t *pos) { return fseeko(motu_file(f), *pos, SEEK_SET); }
 BIONIC int bionic_fgetpos64(FILE *f, off_t *pos) { return bionic_fgetpos(f, pos); }
 BIONIC int bionic_fsetpos64(FILE *f, const off_t *pos) { return bionic_fsetpos(f, pos); }
 // BUFSIZ is 1024 in bionic and 8192 in glibc: setbuf's buffer is the app's BUFSIZ.
-BIONIC void bionic_setbuf(FILE *f, char *buf) { setvbuf(f, buf, buf ? _IOFBF : _IONBF, 1024); }
-BIONIC int bionic_fpurge(FILE *f) { __fpurge(f); return 0; }
-BIONIC size_t bionic___freadahead(FILE *f) { return f->_IO_read_end - f->_IO_read_ptr; }
-BIONIC void bionic___fseterr(FILE *f) { f->_flags |= 0x20; } // _IO_ERR_SEEN
+BIONIC void bionic_setbuf(FILE *f, char *buf) { setvbuf(motu_file(f), buf, buf ? _IOFBF : _IONBF, 1024); }
+BIONIC int bionic_fpurge(FILE *f) { __fpurge(motu_file(f)); return 0; }
+BIONIC size_t bionic___freadahead(FILE *f) { f = motu_file(f); return f->_IO_read_end - f->_IO_read_ptr; }
+BIONIC void bionic___fseterr(FILE *f) { motu_file(f)->_flags |= 0x20; } // _IO_ERR_SEEN
 // bionic's struct mallinfo has size_t fields: glibc's mallinfo2.
 BIONIC struct mallinfo2 bionic_mallinfo(void) { return mallinfo2(); }
 
@@ -343,7 +278,7 @@ BIONIC char *bionic_nl_langinfo(int item) {
 BIONIC char *bionic_nl_langinfo_l(int item, locale_t l) { (void)l; return bionic_nl_langinfo(item); }
 
 // ---- system properties: the app's own -------------------------------------------------------------------------
-// bionic_translation answers "21" for ro.build.version.sdk and "" for everything else. The app's Java side reads
+// The app's Java side reads
 // android.os.SystemProperties (Robolectric's, from the SDK's build.prop): the native side now reads the same.
 
 #define PROP_VALUE_MAX 92
@@ -402,14 +337,10 @@ BIONIC int bionic_android_get_device_api_level(void) {
 
 BIONIC int bionic_isfinite(double d) { return isfinite(d); }
 BIONIC int bionic_isfinitef(float f) { return isfinite(f); }
-BIONIC int bionic_isfinitel(long double d) { return isfinite(d); }
-BIONIC int bionic___isfinitel(long double d) { return isfinite(d); }
 BIONIC int bionic_isnormal(double d) { return isnormal(d); }
 BIONIC int bionic_isnormalf(float f) { return isnormal(f); }
-BIONIC int bionic_isnormall(long double d) { return isnormal(d); }
 BIONIC int bionic___isnormal(double d) { return isnormal(d); }
 BIONIC int bionic___isnormalf(float f) { return isnormal(f); }
-BIONIC int bionic___isnormall(long double d) { return isnormal(d); }
 
 BIONIC const char *bionic_getprogname(void) { return program_invocation_short_name; }
 BIONIC void bionic_setprogname(const char *name) {

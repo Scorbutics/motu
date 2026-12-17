@@ -11,7 +11,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-// Every NDK function is exported under its own name AND as bionic_<name>: bionic_translation's linker looks
+// Every NDK function is exported under its own name AND as bionic_<name>: motu's loader looks
 // the bionic_ name up FIRST, so an app's library reaches these and never another definition already in the
 // JVM (Robolectric's native runtime carries some of Android's own, which print to stderr).
 #define NDK_EXPORT(name) extern __typeof__(name) bionic_##name __attribute__((alias(#name), visibility("default")));

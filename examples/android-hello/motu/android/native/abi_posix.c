@@ -242,8 +242,8 @@ BIONIC int bionic_posix_spawnp(pid_t *pid, const char *file, const bspawnfa *f, 
 }
 
 // ---- name lookup: bionic's struct addrinfo has ai_canonname before ai_addr, and its AI_, NI_ and EAI_ values ---
-// are BSD's. bionic_translation swapped the two fields and passed the flags through, so AI_ADDRCONFIG arrived as
-// glibc's AI_NUMERICSERV and every lookup of a service by name failed; its errors arrived negative.
+// are BSD's. Passed straight to glibc, the two fields are swapped and AI_ADDRCONFIG arrives as glibc's
+// AI_NUMERICSERV, so every lookup of a service by name fails; its errors arrive negative.
 
 struct baddrinfo { int ai_flags, ai_family, ai_socktype, ai_protocol; socklen_t ai_addrlen; char *ai_canonname; struct sockaddr *ai_addr; struct baddrinfo *ai_next; };
 

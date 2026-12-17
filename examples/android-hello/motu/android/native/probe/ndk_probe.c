@@ -1,5 +1,5 @@
 // An Android library, built with the real NDK, that calls motu's NDK layer the way an app's native code does:
-// System.loadLibrary("motu_ndk_probe") → bionic_translation's linker → libandroid/liblog → motu. Each probe
+// System.loadLibrary("motu_ndk_probe") → motu's loader → libandroid/liblog → motu. Each probe
 // reports what the NDK answered; NdkProbeTest holds it against what the renderer's Android says.
 #include <aaudio/AAudio.h>
 #include <android/asset_manager_jni.h>

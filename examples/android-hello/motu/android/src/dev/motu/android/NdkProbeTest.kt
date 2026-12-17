@@ -67,12 +67,13 @@ object NdkProbe {
     @JvmStatic external fun terminal(): String
     @JvmStatic external fun netdb(): String
     @JvmStatic external fun properties(): String
+    @JvmStatic external fun libc(): String
 }
 
 /**
  * The NDK layer, held against the renderer's own Android: every answer the probe prints was fetched by the
  * native side, and is compared with what the framework says directly. Runs with -Pmotu.native=true, a
- * bionic_translation build (native/bionic.sh, or -Pmotu.bionic) and an Android NDK; skipped otherwise.
+ * build of motu's loader (native/loader.sh, or -Pmotu.loader) and an Android NDK; skipped otherwise.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], shadows = [LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
@@ -80,7 +81,7 @@ class NdkProbeTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Before fun load() {
-        Assume.assumeTrue("needs -Pmotu.native=true, a bionic_translation build and an Android NDK",
+        Assume.assumeTrue("needs -Pmotu.native=true, a build of motu's loader and an Android NDK",
             System.getProperty("motu.nativeLibs")?.contains("probe") == true && System.getProperty("java.library.path")?.contains("standins") == true)
         System.loadLibrary("motu_ndk_probe") // the JVM's own call, as the app's would be
     }
@@ -273,6 +274,15 @@ class NdkProbeTest {
     @Test fun `native system properties are the ones the app's Java side reads`() {
         val sdk = android.os.Build.VERSION.SDK_INT
         assertEquals("sdk=$sdk api=$sdk ro.product.model=${android.os.Build.MODEL} missing=null", NdkProbe.properties())
+    }
+
+    @Test fun `bionic's libc where it differs from glibc's is answered in bionic's shape`() {
+        // Static recursive and error-checking mutexes; a 16-byte sem_t that waits, times out and leaves its
+        // neighbour alone; thread_local per thread; long double as binary128; "" as C.UTF-8; bionic's sysconf
+        // numbers; &__sF[n] as the standard streams; dlsym on libm answered in bionic's shape; pthread_exit
+        // running pushed cleanups; pthread_atfork, which glibc keeps out of its shared library.
+        assertEquals("recursive=0,0,16,0 errorcheck=0,35 sem=0,-1:110,-1:11,canary=1 tls=8,107 quad=1 strtold=1 " +
+            "locale=C.UTF-8,1.5 sysconf=4096,1,65 sF=1,2 dlsym=0.47943 cleanup=1 atfork=0", NdkProbe.libc())
     }
 
     @Test fun `a native frame callback is a frame of the app's Choreographer, on the thread that asked`() {

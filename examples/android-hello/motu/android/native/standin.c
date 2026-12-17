@@ -2,7 +2,7 @@
 // own name (lib<name>.so, a copy of this file). The app's System.loadLibrary(name) is the JVM's own: it finds
 // this, loads it, and calls its JNI_OnLoad — in the context of the class that called loadLibrary, so FindClass
 // here sees the app's classes, as JNI_OnLoad does on a device. It hands over to dev.motu.android.NativeLibs,
-// which loads the REAL library (bionic's) through bionic_translation's linker and binds its natives. A failure
+// which loads the REAL library (bionic's) through motu's loader and binds its natives. A failure
 // there is the UnsatisfiedLinkError the app's loadLibrary throws.
 #define _GNU_SOURCE
 #include <dlfcn.h>

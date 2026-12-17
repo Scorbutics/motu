@@ -309,7 +309,12 @@ class MotuRenderer {
             },
         )
 
+        // The app's lab, when motu started the renderer to drive one (MOTU_LAB): see [RendererLab].
+        val lab = RendererLab.load(LabHost { app })
+
         while (true) {
+            // A lab request is handled here, between two NRP requests, on the app's thread.
+            lab?.frame()
             // A streaming client gets its next frame whenever one is due, between requests or for want of any.
             asking = null
             stream?.let { if (streamDue(it)) streamFrame(it) }
@@ -317,7 +322,8 @@ class MotuRenderer {
             // taken anyway after HELD_WAIT_NS (the press is then cancelled: see below).
             val due = deferred.firstOrNull()?.takeIf { !finger.held || System.nanoTime() - it.second > HELD_WAIT_NS }
             val req = if (due != null) deferred.removeFirst().first else {
-                val wait = stream?.let { streamWaitMs(it) } ?: 200
+                // A lab is framed once per turn: the loop turns at least every 16 ms while one is served.
+                val wait = stream?.let { streamWaitMs(it) }.let { w -> if (lab == null) w ?: 200 else minOf(w ?: 16, 16) }
                 val next = queue.poll(if (deferred.isEmpty()) wait else minOf(wait, 16), TimeUnit.MILLISECONDS) ?: continue
                 val t = next.msg.optString("type")
                 // A request that would settle, while a press is held — another page's, or the pressing page's

@@ -39,6 +39,11 @@ could load motu's adapter without a vendored copy. That report is what the adapt
   The product loads the adapter from `ENV['MOTU_LAB_ADAPTERS']`, which motu sets when it starts the
   product — never a vendored copy. On the JVM that means the build adds `$MOTU_LAB_ADAPTERS/kotlin` to
   a source set that exists only when `MOTU_LAB` is set, and the handlers live in that source set too.
+  An Android app motu renders is driven through its RENDERER: the handlers are
+  `dev.motu.android.MotuAppLab(LabHost)` in `<motuHome>/lab` (`motu/android/lab`), which `motu.gradle`
+  compiles only under `MOTU_LAB`, and they move the app through `LabHost.app("tap"|"back"|"launch", …)`
+  — the renderer's own navigation — or call the app's functions. Start it with
+  `MOTU_RENDERER_PORT=0 motu lab … --spawn "./motu/android/run-renderer.sh --no-daemon" --tcp --timeout 900`.
 - **Loaded only when motu starts it**: gate on `MOTU_LAB` AND on the product's own "not a release
   build" check. A lab that can ship is a backdoor.
 - **The evidence lives with the product**, conventionally `motu/<product>.evidence.mjs`; motu caches

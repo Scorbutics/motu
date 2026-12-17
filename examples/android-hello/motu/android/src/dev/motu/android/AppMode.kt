@@ -218,7 +218,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             if (compose != null) {
                 val node = find(compose) { n ->
                     n.config.contains(SemanticsActions.OnClick) &&
-                        (if (m.has("node")) n.id == m.getInt("node") else label(n) == m.getString("text"))
+                        (if (m.has("node")) n.id == m.getInt("node") else m.getString("text").let { t -> label(n) == t || accessibleName(n) == t })
                 } ?: continue
                 val b = node.boundsInWindow
                 at = (x0 + (b.left + b.right) / 2) to (y0 + (b.top + b.bottom) / 2)
@@ -616,4 +616,9 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
 
     private fun label(n: SemanticsNode): String? =
         n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
+
+    /** What TalkBack names [n] by when the app gave it one: its content description (an icon button's, a
+     *  "Mark paid" whose description says which transfer). A tap by text matches it as well as the text. */
+    private fun accessibleName(n: SemanticsNode): String? =
+        n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")
 }

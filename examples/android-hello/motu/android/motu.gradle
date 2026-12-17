@@ -10,6 +10,8 @@ def motuDir = buildscript.sourceFile.parentFile
 // motu/android, so two apps sharing this script do not overwrite each other's (`ext.motuHome` first).
 def motuHome = project.findProperty('motuHome') ?: motuDir
 def rendererPort = project.findProperty('motu.renderer') ?: ''
+def motuLabAdapters = System.getenv('MOTU_LAB_ADAPTERS') ?: ''
+def motuLab = System.getenv('MOTU_LAB') && motuLabAdapters
 
 android {
     sourceSets {
@@ -17,6 +19,13 @@ android {
             kotlin.srcDir(new File(motuDir, 'src'))
             // The app's own declarations for the renderer (its providers, its View theme): per app.
             kotlin.srcDir(new File(motuHome, 'app'))
+            // The app's LAB, only when motu starts the renderer to drive one (MOTU_LAB): motu's JVM adapter
+            // from the motu driving it (never a copy) and the app's handlers in <motuHome>/lab. In no other
+            // run, and never in the app: this is the unit-test source set (see Lab.kt).
+            if (motuLab) {
+                kotlin.srcDir(new File(motuLabAdapters, 'kotlin'))
+                kotlin.srcDir(new File(motuHome, 'lab'))
+            }
         }
     }
     testOptions {
@@ -34,6 +43,10 @@ android {
                 testLogging {
                     showStandardStreams = true
                     events 'started', 'skipped', 'failed'
+                }
+                // The lab's port and where to announce it, to the renderer's JVM (not the build's).
+                if (motuLab) ['MOTU_LAB', 'MOTU_LAB_PORT', 'MOTU_LAB_PORT_FILE'].each { k ->
+                    if (System.getenv(k) != null) environment k, System.getenv(k)
                 }
                 if (rendererPort) {
                     // A renderer run is a server, never a cached test result.

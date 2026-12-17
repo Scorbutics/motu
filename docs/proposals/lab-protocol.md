@@ -481,8 +481,17 @@ Proved on `test/fixtures/Game.kt`, the Kotlin twin of `game.rb`: the same eviden
 `lab check --spawn "java … GameKt" --tcp` with every mutant killed, a game that ignores `y` is exit 1,
 and the three refusals (bad params, its own, a handler that throws) arrive as the protocol says. The
 CLI tests compile it with the Kotlin compiler Gradle already cached, and skip when there is none.
-Not yet wired into an Android app: the renderer's serve loop is the only per-iteration hook there,
-so a lab needs that loop to call `lab.frame()`.
+On Android the product is the app as motu's renderer runs it (Robolectric, its real Activities), so
+the renderer hosts the lab: when motu starts it with `MOTU_LAB` set, `motu.gradle` adds the adapter
+and the app's `<motuHome>/lab` to the unit-test source set (never the app's), the renderer makes
+`dev.motu.android.MotuAppLab(LabHost)` and calls its `frame()` once per turn of its serve loop, between
+two NRP requests. `LabHost.app(action, params)` is NRP `app` itself — launch, tap, back — so
+navigation, Activity results and toasts are the app's, not a second copy. android-hello's lab
+(`examples/android-hello/motu/android/lab/`): a `fresh {me?}` state, `tap {text}` and `back`, and the
+screen, the last toast and the group as the app's own `balances`/`settleUp` read it. Its evidence
+passes `lab check --spawn "./motu/android/run-renderer.sh --no-daemon" --tcp --timeout 900` (with
+`MOTU_RENDERER_PORT=0`, ~30 s), and tapping Dev's "Mark paid" where Ben's was asserted is exit 1. A
+tap by text now matches a node's content description as well as its text — what TalkBack names it by.
 
 ## Open questions
 

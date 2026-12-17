@@ -106,6 +106,10 @@ where they show.
 - **`nativeRoot` / `nativeApp`**: the app itself, behind a device bezel. Its real Activities run
   (`app launch`, `tap`, `back`), navigation and results are the app's own, and the region's islands
   follow the screen the app shows.
+- **`nativeApp({ platform, data: 'kept' })`**: a page opens the app as it was left instead of as a fresh
+  install, and Relaunch starts its Activities again with the data in place. A fresh install ends the
+  app's process, but the renderer's process lives on, so an app that keeps state there (a Room database
+  singleton, a native VM) would find it pointing at data that is gone. Such an app declares `'kept'`.
 
 The bezel's knobs act on the **device**, never on the app's state. The device covers permissions,
 location, sensors (pitch and roll, light, proximity, shake), network, battery, clipboard and which

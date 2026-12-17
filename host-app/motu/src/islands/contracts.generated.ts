@@ -169,7 +169,8 @@ export function island<T extends Tag>(
   options?: Record<string, unknown> & { events?: Record<string, string> },
 ): ReturnType<typeof islandElement> & { options: { contract: (typeof CONTRACTS)[T] } } {
   const { events, ...rest } = options ?? {};
-  const base = CONTRACTS[tag];
+  // Widened: with no island yet, CONTRACTS is {} and its index type has no output to spread.
+  const base: { output?: Record<string, string> } = CONTRACTS[tag];
   const spec = { tag, component, options: { ...rest, contract: { ...base, output: { ...base.output, ...(events ?? {}) } } } };
   return islandElement(spec as never) as never;
 }

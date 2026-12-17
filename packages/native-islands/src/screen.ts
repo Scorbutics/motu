@@ -52,6 +52,14 @@ export interface NativeAppSpec {
   platform: 'android';
   /** An Activity of the app (`.SettingsActivity`, or its full class name); the manifest's LAUNCHER by default. */
   activity?: string;
+  /**
+   * What a page that opens the app finds: `'fresh'` (default) a first launch, its stored data cleared, so
+   * every page starts from the same place; `'kept'` the app as it was left, as when a person opens it
+   * again. A fresh install ends the app's process, and the renderer's process lives on: an app that keeps
+   * state in it (a database singleton, a native VM) finds that state pointing at data that is gone. Such
+   * an app declares `'kept'`, and Relaunch then starts its Activities again with the data in place.
+   */
+  data?: 'fresh' | 'kept';
 }
 
 /**
@@ -63,7 +71,10 @@ export interface NativeAppSpec {
  */
 export function nativeApp(spec: NativeAppSpec): ElementRoot {
   defineScreen();
-  return elementRoot(SCREEN_TAG, { platform: spec.platform, app: spec.activity ?? '', target: `app:${spec.activity ?? 'launcher'}` });
+  return elementRoot(SCREEN_TAG, {
+    platform: spec.platform, app: spec.activity ?? '', target: `app:${spec.activity ?? 'launcher'}`,
+    ...(spec.data === 'kept' ? { 'app-data': 'kept' } : {}),
+  });
 }
 
 /** What the app did since the last reply (`AppMode`): an Activity finished, a Toast, an Intent that left it. */
@@ -1195,7 +1206,9 @@ function defineScreen(): void {
           again.type = 'button';
           again.className = 'live';
           again.textContent = '↺ Relaunch';
-          again.title = 'Start the app again as on a fresh install: its stored data cleared';
+          again.title = this.getAttribute('app-data') === 'kept'
+            ? 'Start the app again: its Activities anew, its stored data kept'
+            : 'Start the app again as on a fresh install: its stored data cleared';
           again.addEventListener('click', () => void this.#launchApp());
           bar.append(back, again);
         }
@@ -1383,7 +1396,8 @@ function defineScreen(): void {
       #launchApp() {
         this.#say('');
         const activity = this.getAttribute('app') || undefined;
-        return this.#appRequest({ action: 'launch', fresh: true, ...(activity ? { activity } : {}) }).then(() => this.frames());
+        const fresh = this.getAttribute('app-data') !== 'kept';
+        return this.#appRequest({ action: 'launch', fresh, ...(activity ? { activity } : {}) }).then(() => this.frames());
       }
 
       async #appRequest(msg: Record<string, unknown>, pictured = true): Promise<AppReply | null> {

@@ -1269,6 +1269,7 @@ function detach(cfg) {
   }
   // The same argv minus the flag that got us here, so the child does the ordinary thing.
   const args = process.argv.slice(2).filter((a) => a !== '--detach');
+  mkdirSync(cfg.cacheDir, { recursive: true }); // a project's first detached serve has no cache yet
   const out = openSync(resolve(cfg.cacheDir, 'lagoon-serve.log'), 'a');
   // `process.argv[1]` is the CLI entry that is running us — the only path guaranteed to be the same
   // motu the caller invoked, which matters when several checkouts exist on one machine.

@@ -16,6 +16,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-corner-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-curve-plot': {
     input: [],
     output: {  },

@@ -115,12 +115,6 @@ SkPaint paint(const motu_sk_shading *s, float opacity) {
     return p;
 }
 
-/// The coverage as an alpha-only image.
-sk_sp<SkImage> coverage(int width, int height, const uint8_t *values) {
-    SkImageInfo info = SkImageInfo::MakeA8(width, height);
-    return SkImages::RasterFromPixmapCopy(SkPixmap(info, values, size_t(width)));
-}
-
 }  // namespace
 
 extern "C" {
@@ -204,41 +198,16 @@ void motu_sk_clip_polygons(motu_sk_surface *s, const float *xy, const int *sizes
     canvas(s)->clipPath(polygons(xy, sizes, count, even_odd), SkClipOp::kIntersect, true);
 }
 
-void motu_sk_fill_coverage(motu_sk_surface *s, int x, int y, int width, int height, const uint8_t *values,
-                           const motu_sk_shading *shading, float opacity) {
-    if (opacity <= 0 || width <= 0 || height <= 0) return;
-    if (shading->kind == 0 && shading->solid[3] <= 0) return;
-    auto mask = coverage(width, height, values);
-    if (!mask) return;
-    SkPaint p = paint(shading, opacity);
-    // An alpha-only image drawn with a paint is the paint's colour (or shader) through its alpha. The
-    // shader is read in the image's own pixels: its points scaled to device pixels, moved to the
-    // image's corner.
-    if (auto shader = p.refShader()) {
-        SkMatrix m = SkMatrix::Scale(s->scale, s->scale);
-        m.postTranslate(-float(x), -float(y));
-        p.setShader(shader->makeWithLocalMatrix(m));
-    }
+void motu_sk_composite(motu_sk_surface *s, int x, int y, int width, int height, const uint8_t *rgba) {
+    if (width <= 0 || height <= 0) return;
+    SkImageInfo info = SkImageInfo::Make(width, height, kRGBA_8888_SkColorType, kPremul_SkAlphaType);
+    auto image = SkImages::RasterFromPixmapCopy(SkPixmap(info, rgba, size_t(width) * 4));
+    if (!image) return;
     SkCanvas *k = canvas(s);
     k->save();
     k->resetMatrix();
-    k->drawImage(mask, x, y, SkSamplingOptions(), &p);
+    k->drawImage(image, x, y, SkSamplingOptions(), nullptr);
     k->restore();
-}
-
-void motu_sk_clip_coverage(motu_sk_surface *s, int x, int y, int width, int height, const uint8_t *values) {
-    SkCanvas *k = canvas(s);
-    auto mask = width > 0 && height > 0 ? coverage(width, height, values) : nullptr;
-    SkMatrix points = k->getLocalToDeviceAs3x3();
-    k->resetMatrix();
-    if (mask) {
-        // Nothing outside the mask's box: decal.
-        k->clipShader(mask->makeShader(SkTileMode::kDecal, SkTileMode::kDecal, SkSamplingOptions(),
-                                       SkMatrix::Translate(x, y)));
-    } else {
-        k->clipRect(SkRect::MakeEmpty());
-    }
-    k->setMatrix(points);
 }
 
 void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma, float dx, float dy) {

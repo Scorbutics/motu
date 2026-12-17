@@ -9,10 +9,11 @@
 //   MotuRaster    a settled frame as pixels: fills, rounded rects, ellipses, text (HarfBuzz shapes,
 //                 FreeType draws, the same font file the engine measured with), a PNG (zlib). Knows
 //                 nothing of SwiftUI.
-//   MotuSkia      the same frame drawn by Skia (CPU raster today; a GPU surface is one constructor
-//                 away), through CMotuSkia, a small C face on Skia's C++ API. Built only when MOTU_SKIA
-//                 names an unpacked Skia build (headers at its root, libskia.a under out/<config>/);
-//                 then the renderer draws with Skia unless MOTU_RENDER_BACKEND=raster.
+//   MotuSkia      the frame on a Skia surface (CPU raster today; a GPU surface is one constructor
+//                 away), through CMotuSkia, a small C face on Skia's C++ API: MotuRaster's pixels
+//                 (MOTU_SKIA_EDGES=measured, the default) or Skia's own drawing (native). Built only
+//                 when MOTU_SKIA names an unpacked Skia build (headers at its root, libskia.a under
+//                 out/<config>/); then the renderer uses it unless MOTU_RENDER_BACKEND=raster.
 //   MotuLab       the lab's determinism: Swift's random stream fixed, restarted at each island.
 //   MotuRenderer  NRP v0 on 127.0.0.1 (a WebSocket on POSIX sockets), each island rendered headless
 //                 (OpenSwiftUI's _HeadlessRenderer), every answer recorded for a static lagoon.

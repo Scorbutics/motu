@@ -304,27 +304,30 @@ update (at most 1 MiB kept). It is there to be set beside what OpenSwiftUI print
 ## Skia draws the Linux frames
 
 The Linux renderer draws a settled frame through `Surface` (`MotuRaster/Surface.swift`): MotuRaster's
-own canvas, or Skia (`MotuSkia`, a small C face `CMotuSkia` on Skia's C++ API, a pinned prebuilt static
-Skia fetched by `fetch-skia.sh`). With `MOTU_SKIA` set at build time Skia draws; `MOTU_RENDER_BACKEND=raster`
-keeps MotuRaster.
+own canvas, or a Skia surface (`MotuSkia`, over `CMotuSkia`, a small C face on Skia's C++ API; a pinned
+prebuilt static Skia fetched and checked by `fetch-skia.sh`, nothing of it committed). With `MOTU_SKIA`
+set at build time the frames go on a Skia surface; `MOTU_RENDER_BACKEND=raster` keeps MotuRaster's.
+The surface is Skia's CPU raster one for now; GPU or CPU for interactive use is a later decision, one
+more surface constructor.
 
-Skia draws on its CPU raster surface for now. What it is given is what its GPU backends draw too:
-geometry in points under the surface's scale, glyph runs, gradient shaders, drop-shadow image filters,
-and alpha masks. GPU or CPU for interactive use is a later decision: one more surface constructor.
+A Skia surface works in one of two ways (`MOTU_SKIA_EDGES`):
 
-What was measured against the oracle stays the same on both: the text shaping and glyph grid
-(HarfBuzz, positions on the device pixel), curve flattening by bend, and edge coverage (exact across a
-row, 16 sub-rows down it; rounded rects and ellipses by the distance to their edge). Skia composites
-that coverage (`MOTU_SKIA_EDGES=measured`, the default), as its GPU backend composites masks it
-rasterizes in software; `native` hands the edges to Skia's own antialiasing. Skia's glyph masks take
-no contrast or gamma. Skia's own antialiasing scored worse against the oracle (TimingCurves' grid and
-stroke edges: 16/18 frames instead of 17/18), which is why the measured edges stay.
+- **`measured`** (the default, what the oracle is scored with): MotuRaster draws (shaping on the
+  device-pixel grid, flattening by bend, edge coverage, clips, gradients, shadows, blending) and Skia
+  takes each draw's pixels onto its surface. Skia computes no pixel: the frame is MotuRaster's to the
+  bit.
+- **`native`**: Skia draws the items itself, as its GPU backends would (geometry in points under the
+  surface's scale, MotuRaster's flattened polygons, gradient shaders, drop-shadow image filters, glyph
+  runs from the same shaping, no contrast or gamma on glyph masks). Measured on the pinned oracle it
+  gives every frame the same verdict as MotuRaster, but not the same pixels: Skia rounds its blending
+  in float with 8-bit coverage and evaluates gradients, blurs and glyph coverage itself, so a level
+  here and there moves a frame's pixel share in its fourth decimal; with its own curve flattening and
+  antialiasing it lost a frame (TimingCurves' hairline grid: ios-samples 16/18 instead of 17/18).
 
-**No regression:** the engine job records every state twice on one build, with Skia and with
-MotuRaster, and `same-results.mjs` fails it unless both score the same against the oracle: the same
-summary and every frame's verdict at every stage. Pixels may still differ by a few levels (Skia
-blends with 8-bit coverage and rounds its own way, and evaluates gradients and blurs itself):
-`MotuSkiaTests` holds every channel within 3/255 of MotuRaster's.
+**No regression:** the engine job records every state twice on one build, on a Skia surface and on
+MotuRaster's canvas, and `same-results.mjs` fails it unless the two give exactly the same comparison
+against the oracle (the summary and every number of every frame) and byte-identical pictures.
+`MotuSkiaTests` holds `measured` to MotuRaster's pixels to the bit.
 
 ## Next, in order
 

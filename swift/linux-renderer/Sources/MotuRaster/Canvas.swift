@@ -59,6 +59,9 @@ public final class Canvas {
     var mask: Mask?
     /// The masks of the clips drawn in so far.
     var masks: [[ClipKey]: Mask] = [:]
+    /// When set, told the index (y * width + x) of every pixel a draw blends into, once blended: another
+    /// surface (Skia) takes those pixels as MotuRaster left them.
+    public var blended: ((Int) -> Void)?
 
     public init(width: Int, height: Int, scale: Double, background: RGBA = .white) {
         self.width = max(1, width)
@@ -166,6 +169,7 @@ public final class Canvas {
         pixels[i] = Self.byte(Double(pixels[i]) / 255 * (1 - a) + c.red * a)
         pixels[i + 1] = Self.byte(Double(pixels[i + 1]) / 255 * (1 - a) + c.green * a)
         pixels[i + 2] = Self.byte(Double(pixels[i + 2]) / 255 * (1 - a) + c.blue * a)
+        blended?(y * width + x)
     }
 
     /// How much of the pixel [p, p+1] lies in [a, b].

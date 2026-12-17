@@ -4,9 +4,10 @@ import MotuRaster
 import MotuSkia
 #endif
 
-/// What draws a settled frame's pixels. `MOTU_RENDER_BACKEND` picks it: `skia` (Skia, when the build
-/// has it: MOTU_SKIA, see Package.swift) or `raster` (MotuRaster's own canvas). Skia by default when
-/// built in. Both draw the same items through `Surface`.
+/// What a settled frame is drawn on. `MOTU_RENDER_BACKEND` picks it: `skia` (a Skia surface, when the
+/// build has it: MOTU_SKIA, see Package.swift; MOTU_SKIA_EDGES says whether MotuRaster or Skia computes
+/// its pixels) or `raster` (MotuRaster's own canvas). Skia by default when built in. Both take the same
+/// items through `Surface`.
 enum Backend: String {
     case raster
     case skia

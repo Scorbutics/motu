@@ -304,7 +304,7 @@ jobs:
           fi
 
       # No regression from drawing with Skia: the same states drawn by MotuRaster on the same build must
-      # score the same against the oracle (summary and every frame's verdict at every stage).
+      # give exactly the same comparison against the oracle and the same pictures, byte for byte.
       - name: MotuRaster and Skia give the same results
         working-directory: examples/${{ matrix.example }}/motu
         run: |
@@ -316,6 +316,7 @@ jobs:
           MOTU_RENDER_BACKEND=raster linux/record.sh "$RUNNER_TEMP/linux-raster" "$oracle" > "$RUNNER_TEMP/linux-raster.log" 2>&1 || true
           grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
           node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
+            --recordings "$RUNNER_TEMP/linux-raster/linux-recording.jsonl,$RUNNER_TEMP/linux/linux-recording.jsonl" \
             --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt"
           # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it).
           cp "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/raster-compare.json"

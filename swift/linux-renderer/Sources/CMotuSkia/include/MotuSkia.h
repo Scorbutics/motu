@@ -60,12 +60,9 @@ void motu_sk_fill_polygons(motu_sk_surface *surface, const float *xy, const int 
                            const motu_sk_shading *shading, float opacity);
 void motu_sk_clip_polygons(motu_sk_surface *surface, const float *xy, const int *sizes, int count, bool even_odd);
 
-/// Coverage computed elsewhere (MotuRaster's own rule, the one measured against the oracle): `values`
-/// (0…255, `width` × `height`, row after row) at device pixel (x, y). Fills it with `shading`, or
-/// clips to it until the matching restore.
-void motu_sk_fill_coverage(motu_sk_surface *surface, int x, int y, int width, int height, const uint8_t *values,
-                           const motu_sk_shading *shading, float opacity);
-void motu_sk_clip_coverage(motu_sk_surface *surface, int x, int y, int width, int height, const uint8_t *values);
+/// Puts pixels computed elsewhere (MotuRaster) on the surface: `width` × `height` RGBA bytes at device
+/// pixel (x, y), row after row; where alpha is 255 the pixel is replaced, where it is 0 left as it is.
+void motu_sk_composite(motu_sk_surface *surface, int x, int y, int width, int height, const uint8_t *rgba);
 
 /// What is drawn until the matching `motu_sk_end_shadow` casts a shadow and is not itself drawn: its
 /// coverage moved by (dx, dy) and blurred by a Gaussian of `sigma` points, in `color`.

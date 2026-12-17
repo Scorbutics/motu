@@ -528,6 +528,73 @@ That is strictly better here: "there is no regeneration step to forget, and a si
 
 ---
 
+## 6b. A REST backend described by OpenAPI (FastAPI, Django Ninja, Spring, …)
+
+A backend that publishes an OpenAPI document — FastAPI does it by default at `/openapi.json` — has no
+`motu-manifest.json`, and its routes are REST (`GET /orders?limit=100`), not the
+`POST /api/<service>/<method>` shape `HttpTransport` speaks. Three pieces cover it.
+
+**`motu codegen --openapi <doc>`** writes ONE file, typically beside the app's own API client:
+
+```sh
+motu codegen --openapi lib/generated/openapi.json --out lib/generated/contract.ts \
+             [--overlay lib/generated/contract-overlay.json] [--check]
+```
+
+- one `const` per service (the operation's first tag, camel-cased; a JavaScript reserved word gets an
+  `Api` suffix), one method per operation (FastAPI's default `name_path_verb` operationId is trimmed to
+  `name`). A method takes ONE object — path and query parameters by name, plus `body`:
+  `orders.list({ limit: 100, status: 'open' })`.
+- the schemas as TypeScript types (3.0 and 3.1: `nullable`, `type: [..., 'null']`, `anyOf`, `$ref`,
+  `additionalProperties`, enums).
+- `export const routes` — the route table the runtime's `RestTransport` and `fixtures capture` read.
+- **its own REST client, and no import at all.** The generated file is application code that happens
+  to be generated: deleting motu does not touch it, so `removal-check` passes with the contract in
+  place. `configureContract({ base, fetch, headers })` points it at the app's own fetch wrapper (where
+  auth lives); failures are a `ContractError` with `status` and the response text as `message`.
+- When `@motujs/runtime`'s `configure()` installs a transport — which the lagoon does — it registers a
+  seam the generated client checks first, so the SAME call is answered by the lagoon's
+  `MockTransport`, keyed `orders.list`, and lands in the call ledger like any contract call.
+
+**The overlay** is a small JSON file for what the document does not say:
+
+```json
+{ "services": { "default": "core" },
+  "types": { "orders.summary": { "from": "@/lib/orders", "type": "OrderSummary" } } }
+```
+
+`types` gives a response the type the app already wrote by hand when the backend declares none — a
+FastAPI route without `response_model` documents `{}`. `codegen` prints every untyped operation;
+the honest fix is `response_model` on the route, and the overlay is the bridge until then.
+`--check` exits 1 when the file on disk is stale, for CI. Exit 2: the document could not be read.
+
+**`RestTransport`** (`@motujs/runtime`) is the transport form of the same route table, for a project
+that wants motu's `call()` rather than the generated client:
+`new RestTransport(routes, { base, fetch, headers, onSessionLost })`. 401 → `SessionExpiredError`,
+any other non-2xx → `MotuError(status, body)`, 204 → `undefined`. Bodies are `json`, `form` or
+`multipart` as the document declares them.
+
+**Polling** needs no model of its own: a fixture is matched per call, so a sequence of answers is a
+sequence of fixtures — a fixture with `after: n` applies from the n-th identical call on ("pending,
+then done") — and a world can re-answer the port with a different capture.
+
+### Fixtures from the real backend — `motu fixtures capture`
+
+```sh
+motu fixtures capture --openapi lib/generated/openapi.json \
+     --calls tests/fixtures/orders/list.calls.json \
+     --out tests/fixtures/orders/list.active.ts \
+     [--base http://127.0.0.1:8000] [--token-env API_TOKEN] [--overlay …]
+```
+
+`--calls` is a JSON list of `{ "service": "orders", "method": "list", "args": {…} }`. Each is sent through
+`RestTransport` to a RUNNING backend and recorded as a `Fixture` — the response, or `status` +
+`message` for a refusal, which is itself evidence (a 403 is a state the island must render). `.ts`
+output is `export const captured: Fixture[]` with a header naming the command that refreshes it;
+`.json` is plain. The token is read from the named environment variable and never written. Exit 2 —
+the backend was unreachable — writes nothing. Seed the backend with the app's own seed script, so the
+vocabulary in the capture is the application's and not yours.
+
 ## 7. Fixtures — `motu fixtures record`
 
 ```

@@ -469,6 +469,17 @@ The [design and limits](15-design-and-limits.md#known-limits) page lists the hea
 - **A Next host is not necessarily a Tailwind host.** The adapter used to assume it was and served a
   500 naming a generated file the project never wrote; it now looks for a config first
   (`packages/frameworks/next/vite.mjs:30-44`).
+- **Next 14 works; drop `--turbo`.** Next 14.2 on webpack (its default — `--webpack` is a Next 15+
+  flag) is proven on a FastAPI + Next 14 app: `next dev`, `next build`, the lagoon, `removal-check`.
+  `next dev --turbo` must become `next dev`.
+- **`moduleResolution: "node"` (Next 14's default tsconfig) needs `typesVersions`** for subpath imports
+  such as `@motujs/runtime/mock`; the published packages carry it. In CHECKOUT mode the app also sees
+  the checkout's own `@types/react`; if the versions differ (React 18 app, React 19 checkout) JSX fails
+  to typecheck with two `ReactElement`s — add `"preserveSymlinks": true` to the app's tsconfig, or use
+  installed mode. `motu link` writes `file:` paths into `package.json` that are specific to your
+  machine: do not merge them.
+- **A JavaScript Tailwind config** (`tailwind.config.js`) is read by the lagoon's TypeScript config,
+  which types it loosely so a strict host `tsc` passes.
 - **The lagoon cannot reproduce host CSS collisions or auth expiry.** An integration test alongside it
   is still necessary. See also [07 — Checks and verification](07-checks-and-verification.md) on what
   `integrate check` can and cannot see.

@@ -56,3 +56,28 @@ test('a destructured read and a whole-region read in ONE file both eject', () =>
   assert.doesNotMatch(out, /useRegion\(\)/, 'neither read should survive');
   assert.match(out, /useState/, 'both should have become state');
 });
+
+test('a page FEEDING its region with X.provide ejects to local state', () => {
+  const out = eject(`
+    import { Demo } from '@/components/motu/demo-region';
+    export default function Page({ tab }) {
+      useEffect(() => {
+        if (tab === 'site') Demo.provide('siteRequested', true);
+      }, [tab]);
+      return <div />;
+    }
+  `);
+  assert.doesNotMatch(out, /Demo\.provide/, 'the region write should be gone');
+  assert.match(out, /setSiteRequested\(true\)/, 'it should have become a state update');
+  assert.match(out, /useState/, 'and the state should exist');
+});
+
+test('an unrelated .provide() is left alone', () => {
+  const out = eject(`
+    export default function Page() {
+      injector.provide(Token);
+      return <div />;
+    }
+  `);
+  assert.match(out, /injector\.provide\(Token\)/);
+});

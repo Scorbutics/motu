@@ -30,6 +30,13 @@
     "./primary": "./src/primary.mjs",
     "./dock": "./src/dock.mjs"
   },
+  "typesVersions": {
+    "*": {
+      "react": [
+        "dist/react/index.d.ts"
+      ]
+    }
+  },
   "types": "src/index.d.ts",
   "files": [
     "src",

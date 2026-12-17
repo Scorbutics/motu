@@ -32,6 +32,19 @@
       "default": "./dist/server/next-known.js"
     }
   },
+  "typesVersions": {
+    "*": {
+      "server": [
+        "dist/server/index.d.ts"
+      ],
+      "server/next": [
+        "dist/server/next.d.ts"
+      ],
+      "server/next/known": [
+        "dist/server/next-known.d.ts"
+      ]
+    }
+  },
   "dependencies": {
     "@motujs/core": "workspace:*"
   },

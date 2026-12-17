@@ -526,7 +526,11 @@ import hostConfig from '{{hostRootFromLagoon}}/tailwind.config';
 
 const HOST_ROOT = resolve(__dirname, '{{hostRootFromLagoon}}');
 
-const hostContent = Array.isArray(hostConfig.content) ? hostConfig.content : (hostConfig.content?.files ?? []);
+// Typed loosely on purpose: a host's tailwind.config.JS is inferred from its literal, and the branch
+// that literal does not take narrows to \`never\` — which failed the host's own strict \`tsc\`.
+type Glob = string | { raw: string; extension?: string };
+const content = (hostConfig as { content?: Glob[] | { files?: Glob[] } }).content;
+const hostContent: Glob[] = Array.isArray(content) ? content : (content?.files ?? []);
 
 export default {
   ...hostConfig,

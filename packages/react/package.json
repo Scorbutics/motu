@@ -23,6 +23,13 @@
       "default": "./dist/defineReactElement.js"
     }
   },
+  "typesVersions": {
+    "*": {
+      "define": [
+        "dist/defineReactElement.d.ts"
+      ]
+    }
+  },
   "dependencies": {
     "@motujs/lab": "workspace:*",
     "@motujs/chrome": "workspace:*",

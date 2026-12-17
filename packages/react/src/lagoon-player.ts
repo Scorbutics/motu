@@ -424,7 +424,7 @@ export interface RegionChart {
   region: string;
   whatIfs: ChartedWhatIf[];
   /** Each flow as it replayed — a flow that failed to replay reaches nothing, and says so. */
-  flows: { name: string; steps: number; ok: boolean; error?: string }[];
+  flows: { name: string; steps: number; ok: boolean; error?: string; world?: string }[];
   /** The keys some flow moved: what counts as situation in this region. */
   situation: string[];
   at: number;
@@ -553,6 +553,13 @@ export async function chartRegion(region: string, evidence: LagoonEvidence | und
   const runs: ChartRun[] = [];
   for (const flow of (evidence?.flows?.[region] ?? []) as RegionScenario[]) {
     const name = flow.name ?? `#${flows.length + 1}`;
+    // A flow that names a WORLD only means something in that world: its channels answer differently.
+    // Replayed here, in whatever world is mounted, it charted the default answers under its name — so a
+    // what-if the world flow reaches was reported as reached by nothing. Not charted, and said so.
+    if (flow.world) {
+      flows.push({ name, steps: (flow.steps ?? []).length, ok: true, world: flow.world });
+      continue;
+    }
     const steps: Record<string, string>[] = [];
     h.reset();
     const outcome = await replayFlow(flow, null, h, () => {

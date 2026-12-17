@@ -23,6 +23,10 @@
 // Linux lays each out in the box measured on the oracle and draws an open-licence stand-in inside
 // (examples/ios-samples/symbols); what is in the box differs by licence, not by the engine. The box
 // itself is still compared: the symbol's accessibility bounds, and everything laid out around it.
+// A frame is PIXEL-PERFECT within tolerance when, outside the symbol zone and the TEXT BAND (the
+// boxes of the texts the Linux frame draws, grown by --text-band device pixels, 2 by default), at
+// most 0.05% of its pixels differ: CoreText and FreeType antialias one glyph differently, and a
+// nearly level edge a tenth of a pixel off tips a run of pixels past the threshold.
 // Exits 0 when it could compare (a score, good or bad), 2 when it could not (nothing matched).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
@@ -30,8 +34,17 @@ import { crc32, deflateSync, inflateSync } from 'node:zlib';
 const argv = process.argv.slice(2);
 const diffsAt = argv.indexOf('--diffs');
 const diffsDir = diffsAt >= 0 ? argv[diffsAt + 1] : null;
-const [oraclePath, linuxPath] = argv.filter((a, i) => !a.startsWith('--') && (diffsAt < 0 || i !== diffsAt + 1));
+const [oraclePath, linuxPath] = argv.filter((a, i) => !a.startsWith('--') && (diffsAt < 0 || i !== diffsAt + 1) && (argv.indexOf('--text-band') < 0 || i !== argv.indexOf('--text-band') + 1));
 const asJson = argv.includes('--json');
+const bandAt = argv.indexOf('--text-band');
+/** Device pixels the text band reaches past a text node's bounds. */
+const textBand = bandAt >= 0 ? Number(argv[bandAt + 1]) : 2;
+/**
+ * A frame's pixels pass when, outside the text band and the symbol zone, at most this share (%)
+ * differs. What is left there is antialiasing: a nearly level edge a tenth of a device pixel off
+ * tips a run of its pixels past 32/255 (TimingCurves' curve, oracle run 49957679281: 0.024%).
+ */
+const pixelTolerancePct = 0.05;
 if (!oraclePath || !linuxPath) {
   console.error('usage: compare.mjs <oracle.jsonl> <linux.jsonl> [--json]');
   process.exit(2);
@@ -155,6 +168,28 @@ export function symbolZones(reply, scale) {
   return out;
 }
 
+/**
+ * The text band of a Linux reply, in device pixels: the box of every text it draws (its inspect
+ * children of class `text`), grown by `band` pixels all round. The oracle's texts sit in the same
+ * boxes (text bounds within 0.1 device pixel of the oracle's); where CoreText and FreeType set the
+ * same glyph at the same place they still antialias it differently, and the band is where that is
+ * tolerated. Not an accessibility element's bounds: an element can be a whole tile.
+ */
+export function textZones(reply, scale, band) {
+  const out = [];
+  const walk = (n, ox, oy) => {
+    if (!n || typeof n !== 'object') return;
+    const [x, y, w, h] = n.frame ?? [0, 0, 0, 0];
+    if (n.class === 'text') {
+      out.push([Math.floor((ox + x) * scale) - band, Math.floor((oy + y) * scale) - band,
+        Math.ceil(w * scale) + 2 * band + 1, Math.ceil(h * scale) + 2 * band + 1]);
+    }
+    for (const c of n.children ?? []) walk(c, ox + x, oy + y);
+  };
+  walk(reply.inspect?.views ?? reply.inspect, 0, 0);
+  return out;
+}
+
 /** RGB pixels as a PNG. */
 function encodePng(width, height, rgb) {
   const chunk = (kind, data) => {
@@ -197,7 +232,7 @@ function sideBySide(a, b) {
 const png = (m) => (m.png ? decodePng(Buffer.from(m.png, 'base64')) : null);
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-const round = (v) => Math.round(v * 10) / 10;
+const round = (v, digits = 1) => Math.round(v * 10 ** digits) / 10 ** digits;
 
 /** One matched frame: how far the Linux answer is from the oracle's. */
 function compare(o, l, diffName) {
@@ -229,10 +264,14 @@ function compare(o, l, diffName) {
     extra,
     dBounds: mean(dBounds),
     dY: mean(dY),
-    pixels: (() => {
+    ...(() => {
       const [a, b] = [png(o), png(l)];
       if (diffName && a && b) writeFileSync(diffName, sideBySide(a, b));
-      return pixelDiff(a, b, symbolZones(l, l.density ?? 3));
+      const symbols = symbolZones(l, l.density ?? 3);
+      return {
+        pixels: pixelDiff(a, b, symbols),
+        pixelsOutsideText: pixelDiff(a, b, [...symbols, ...textZones(l, l.density ?? 3, textBand)]),
+      };
     })(),
     roles: pairs.filter(([a, b]) => (a.role ?? null) !== (b.role ?? null) || !!a.clickable !== !!b.clickable).length,
   };
@@ -266,6 +305,11 @@ const summary = {
   meanPlaceYPx: round(mean(rows.filter((r) => r.screen).map((r) => r.dPlaceY))),
   roleMismatches: rows.reduce((a, r) => a + r.roles, 0),
   meanPixelsDifferingPct: round(mean(rows.filter((r) => r.pixels != null).map((r) => r.pixels))),
+  meanPixelsOutsideTextPct: round(mean(rows.filter((r) => r.pixelsOutsideText != null).map((r) => r.pixelsOutsideText)), 3),
+  maxPixelsOutsideTextPct: round(Math.max(0, ...rows.filter((r) => r.pixelsOutsideText != null).map((r) => r.pixelsOutsideText)), 3),
+  pixelTolerancePct,
+  framesPixelPerfect: rows.filter((r) => r.pixelsOutsideText != null && r.pixelsOutsideText <= pixelTolerancePct).length,
+  framesWithPixels: rows.filter((r) => r.pixelsOutsideText != null).length,
 };
 
 if (asJson) {
@@ -275,9 +319,10 @@ if (asJson) {
     const where = r.screen ? ` in ${r.screen.split('#')[1]}` : '';
     const text = r.missing.length || r.extra.length
       ? `  missing ${JSON.stringify(r.missing)} extra ${JSON.stringify(r.extra)}` : '';
-    console.log(`${r.target}${where}: Δh ${r.dHeight} · Δplace ${r.dPlaceY} · text ${r.matched}/${r.texts} · Δbounds ${round(r.dBounds)} · Δy ${round(r.dY)} · roles ${r.roles}${r.pixels != null ? ` · pixels ${round(r.pixels)}%` : ''}${text}`);
+    console.log(`${r.target}${where}: Δh ${r.dHeight} · Δplace ${r.dPlaceY} · text ${r.matched}/${r.texts} · Δbounds ${round(r.dBounds)} · Δy ${round(r.dY)} · roles ${r.roles}${r.pixels != null ? ` · pixels ${round(r.pixels)}%` : ''}${r.pixelsOutsideText != null ? ` (outside text ${round(r.pixelsOutsideText, 3)}%)` : ''}${text}`);
   }
   console.log(`\n${summary.frames} frame(s) compared (${summary.oracleOnly} only in the oracle, ${summary.linuxOnly} only on Linux)`);
-  console.log(`text agreement ${summary.textAgreement}% · mean |Δ| bounds ${summary.meanBoundsPx} px, text y ${summary.meanTextYPx} px, height ${summary.meanHeightPx} px, place y ${summary.meanPlaceYPx} px · role mismatches ${summary.roleMismatches} · pixels differing ${summary.meanPixelsDifferingPct}%`);
+  console.log(`text agreement ${summary.textAgreement}% · mean |Δ| bounds ${summary.meanBoundsPx} px, text y ${summary.meanTextYPx} px, height ${summary.meanHeightPx} px, place y ${summary.meanPlaceYPx} px · role mismatches ${summary.roleMismatches} · pixels differing ${summary.meanPixelsDifferingPct}%, outside the text band (${textBand} px) ${summary.meanPixelsOutsideTextPct}% (worst frame ${summary.maxPixelsOutsideTextPct}%)`);
+  console.log(`pixel-perfect within tolerance (≤ ${pixelTolerancePct}% outside the text band): ${summary.framesPixelPerfect}/${summary.framesWithPixels} frames`);
 }
 process.exit(rows.length ? 0 : 2);

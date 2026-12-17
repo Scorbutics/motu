@@ -243,20 +243,56 @@ The probe found three engine gaps, now fixed in the fork:
 - A Label is one element framed by its icon and title, and Linux framed only the title.
 - A symbol in a font with a modifier crashed.
 
-Score against oracle run 49935152873 (15 frames, symbols on):
+## Closing the gap: what the oracle measured
 
-| | Result |
-|---|---|
-| Pixels differing (outside the symbol zone) | 0.7% |
-| Text agreement | 100% |
-| Mean bounds error | 0.4 px |
-| Role mismatches | 0 |
+Each fix below came from a frame that differed and, where one case could not say the rule, a lab
+probe (`examples/ios-samples/LabProbes`, not a sample) recorded on the oracle:
+
+- **Settling.** A settled look includes every layer's presentation frame, opacity and transform:
+  SwiftUI moves a transition's layers itself, with no CoreAnimation keys, and the oracle had taken
+  the board mid-insertion.
+- **Glyphs on the device-pixel grid.** CoreText puts a glyph's x on the device pixel below and its
+  baseline on the nearest one; FreeType now does the same (`MotuRaster/Text.swift`).
+- **Font weights** (`WeightProbe`): the lab font's weight axis as iOS sets it. A segmented
+  control's selected title is medium, not semibold.
+- **Segmented controls** (`SegmentProbe`, 28 controls): every segment gets the share of the width
+  less the gaps, rounded down to the half point; starts and ends fall on the point below; the last
+  segment takes the leftover, a point at most.
+- **Curves** are cut into chords by how far they bend (second differences), within 0.02 point:
+  counted from the control polygon's length, a long gentle curve sagged a quarter pixel.
+- **Continuous corners** (`CornerProbe`): RoundedRectangle's default corner, traced on the oracle
+  and fitted with three cubics (0.11 device pixel at most for radii 10 to 40 points), clamped to
+  half the shorter side, with its own fit when a transition has only a radius of edge to run on.
+  It is an add-on to OpenRenderBox kept in the fork
+  (`Shape/RenderBoxAddOns/ORBPathStorage+ContinuousCorners.swift`). A corner squeezed along both
+  edges at once is interpolated and measured once: off by up to 8 points where it leaves the edge.
+
+## Pixel-perfect within tolerance
+
+`compare.mjs` calls a frame pixel-perfect when, outside the symbol zone and the TEXT BAND, at most
+0.05% of its pixels differ by more than 32/255. The text band is the box of every text the Linux
+frame draws, grown by 2 device pixels: CoreText and FreeType set one glyph at one place and still
+antialias it differently. What is left outside it is antialiasing too: a nearly level edge a tenth
+of a pixel off tips a run of pixels past the threshold.
+
+Against oracle run 49957679281 (lab build, both sides in Inter):
+
+| | ios-samples | ios-hello |
+|---|---|---|
+| Frames | 18 | 24 |
+| Text agreement | 100% | 100% |
+| Mean bounds error | 0.1 px | 0 px |
+| Pixels differing (outside symbols) | 0.1% | 0% |
+| Outside the text band | 0.01%, worst 0.086% | 0% |
+| Pixel-perfect within tolerance | 17/18 | 24/24 |
+
+Every frame of the three sample apps (HelloWorld, Game2048, TimingCurves) passes; the one that does
+not is a lab probe's doubly squeezed corner.
 
 ## Next, in order
 
-1. **What the samples show**, scored against their oracle: the board preview and TimingCurves'
-   last differences.
-2. **Edge-tolerant pixels.** Count a pixel as differing only when its neighbourhood differs too, so
-   anti-aliasing stops reading as a gap.
-3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
+1. **The corpus of GOAL.md**: API cases weighted by real usage, scored by stage (structure, layout,
+   pixels), with the oracle and the implementation as separate roles.
+2. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API
    (`Subgraph.treeRoot()` is a stub): the plan's "complete OpenAttributeGraph" item.
+3. **Corners squeezed along both edges**, measured across ratios, should a case need them.

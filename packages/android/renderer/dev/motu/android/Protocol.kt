@@ -33,7 +33,7 @@ import org.json.JSONObject
  *                         Display); with app:true the reply is the app's, happened[] then carrying
  *                         {kind:"configuration", activity, recreated}. Ticks report wakeInMs (the app's next
  *                         task) and keyboard (the app wants one).
- *                       shutdown                        → (process exits)
+ *                       shutdown {token?}               → (process exits; a public renderer: only with its starter's token)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms, witness?},
  *                       witness: what the app did since the last answer — logs[], files[], db[], network[]
  *                       (see Witnesses),

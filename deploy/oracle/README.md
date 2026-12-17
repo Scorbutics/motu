@@ -203,16 +203,19 @@ is busy; a phone left idle for two minutes may be taken). A public renderer refu
 
 ### Several apps' renderers behind the one tunnel
 
-A renderer process runs one app, and the host has one tunnel. `renderer-router.mjs` sits at the
-tunnel's end and sends each connection to its app's renderer by the `app` in its query (the host keeps
-the query); a connection with none goes to the default, so lagoons published before keep working:
+A renderer process runs one app, and the host has one tunnel. The tunnel ends at a renderer HUB
+(docs/16-android.md, "One port for every app"): every page says its app (`?app=<applicationId>`, the
+host keeps the query), and the hub starts that app's renderer on its first connection, on a port of its
+own. A page from before the hub names none and goes to `--default`:
 
-    node deploy/oracle/renderer-router.mjs 8786 8787 rooftop-inspect=8797   # default :8787, one more app
-    deploy/oracle/renderer-tunnel.sh ubuntu@<host> 8786                     # the tunnel ends at the router
-    motu lagoon publish --remote --native-server '/__motu_renderer?app=rooftop-inspect'   # in that app
+    MOTU_RENDERER_PORT=8786 motu renderer hub --public --default dev.example.hello \
+      examples/android-hello/motu examples/android-legacy/motu       # every app this machine serves
+    deploy/oracle/renderer-tunnel.sh ubuntu@<host> 8786              # the tunnel ends at the hub
+    motu lagoon publish --remote --native-server /__motu_renderer    # in each app: no port, no app to name
 
-Each renderer is started with `-Pmotu.renderer.public=true` on its own port (`MOTU_RENDERER_PORT`). An
-app the router does not know is answered 404. The old Android example is published this way, and
+`--public` starts every renderer with `-Pmotu.renderer.public=true`. An app the hub does not know is
+answered 404 with the ones it serves; a lagoon published as `?app=<slug>` reaches its app by its
+`publishAs.slug`. The old Android example is published this way, and
 without `--native-web`: its database (SQLite) does not run in the browser JVM, whose native runtime
 leaves the database natives out.
 

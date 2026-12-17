@@ -643,7 +643,7 @@ group, adding an expense, balances, sharing the plan.
 
 Published as `rooftop-inspect` (`publishAs.slug` in its motu.config.json; `serve --watch` takes the same
 name, so a local preview no longer shadows the hello lagoon's `latest/all`). Its renderer is the server
-one, through the same tunnel as hello's: `deploy/oracle/renderer-router.mjs` at the tunnel's end sends
+one, through the same tunnel as hello's: `deploy/oracle/renderer-router.mjs` (since replaced by the renderer hub, `motu renderer hub`) at the tunnel's end sends
 `/__motu_renderer?app=rooftop-inspect` to the old app's renderer and everything else to hello's.
 
 It has no in-browser renderer. `web/stage.mjs` and `web/record-boot.mjs` now stage another app that uses

@@ -891,20 +891,22 @@ export async function lagoonServeCommand(argv) {
   let renderer = null;
   if (argv.renderer !== false) {
     const { declaredRenderer, startRenderer, listening, otherAppOnPort, PORT } = await import('./renderer.mjs');
+    const { hubAt } = await import('../lib/renderer-hub.mjs');
     if (declaredRenderer()) {
-      if (await listening()) {
+      if ((await listening()) && !(await hubAt(PORT))) {
         const other = await otherAppOnPort();
         if (other) console.log(color.yellow(`  ⚠ native renderer: ${other}. The lagoon refuses it until then.`));
         else console.log(color.dim('  native renderer: already running on this computer (port ' + PORT + ')'));
       }
       else {
-        console.log(color.dim('  native renderer: starting this project\'s, on this computer (the first start builds it)'));
+        console.log(color.dim('  native renderer: starting this project\'s behind the hub on this computer (the first start builds it)'));
         startRenderer()
-          .then((child) => {
-            if (!child) return;
-            renderer = child;
-            if (stopping) child.kill('SIGTERM');
-            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim(`(port ${PORT}; --no-renderer to leave it out)`)}`);
+          .then((started) => {
+            if (!started) return;
+            // A hub started HERE lives with this lagoon; one another process runs keeps serving after it.
+            renderer = started.hub;
+            if (stopping) void started.hub?.close();
+            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim(`(${started.app.id}, hub on port ${PORT}${started.hub ? '' : ', already running'}; --no-renderer to leave it out)`)}`);
           })
           .catch((err) => console.error(color.yellow(`⚠ native renderer did not start — native islands will wait for one: ${err.message}`)));
       }
@@ -1202,7 +1204,8 @@ export async function lagoonServeCommand(argv) {
     stopping = true;
     console.log('');
     await sayGoodbye();
-    renderer?.kill('SIGTERM');
+    // The hub this lagoon started, with every renderer it ran (asked to shut down, then ended).
+    if (renderer) await Promise.race([renderer.close(), new Promise((done) => setTimeout(done, 15_000))]);
     for (const res of viewers) res.end();
     server.close(() => process.exit(0));
     // If the server has open connections that will not close, do not hang for ever on the way out.

@@ -77,9 +77,28 @@ export function renderers(): { server?: string; browser?: string; local?: string
   // (`motu renderer`) is offered beside it — never looked for unless chosen, because reaching localhost
   // from a public page makes a browser ask the person first. A lagoon naming none is served from the
   // project, and its default (port 8787 on its own host) already IS this computer's renderer.
-  const local = server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
+  let local = server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
   if (!server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
+  server = forApp(server);
+  local = local && forApp(local);
   return { server, browser, local, browserUnavailable };
+}
+
+/**
+ * A renderer address that says which app this page is (`?app=<id>`), so a renderer HUB — one port for
+ * every app's renderer on a computer, `motu renderer hub` — sends the connection to that app's renderer.
+ * A renderer of its own ignores it; an address that already names an app keeps its own.
+ */
+export function forApp(url: string | undefined): string | undefined {
+  const app = expectedApp();
+  if (!url || !app || !/^wss?:/i.test(url)) return url;
+  try {
+    const u = new URL(url);
+    if (!u.searchParams.has('app')) u.searchParams.set('app', app);
+    return u.toString();
+  } catch {
+    return url;
+  }
 }
 
 const CHOICE = 'motu.native.renderer';

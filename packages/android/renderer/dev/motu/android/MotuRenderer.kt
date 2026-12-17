@@ -163,6 +163,8 @@ class MotuRenderer {
     private var page: PageHost? = null
     /** Reachable by anyone (a published lagoon's server): what only the person running it may ask is refused. */
     private val public = System.getProperty("motu.renderer.public") == "true"
+    /** What the process that started it sends with `shutdown` (MOTU_RENDERER_TOKEN, set by a renderer hub). */
+    private val token = System.getProperty("motu.renderer.token").orEmpty()
     private val defaultFrame = System.getProperty("motu.frameFormat") ?: "png"
 
     /** -Dmotu.countNatives=true (browser classpath only): which native-graphics calls each request made. */
@@ -344,7 +346,9 @@ class MotuRenderer {
             val seq = req.msg.optInt("seq", -1)
             asking = req.conn
             val handledFrom = System.nanoTime()
-            if (public && type in setOf("shutdown", "bench", "frames")) {
+            // The process that started it (a renderer hub) holds a token: its shutdown is honoured, public or not.
+            val byStarter = type == "shutdown" && token.isNotEmpty() && req.msg.optString("token") == token
+            if (public && !byStarter && type in setOf("shutdown", "bench", "frames")) {
                 reply(req.conn, Nrp.error(seq, 1, "$type is not offered by a public renderer"))
                 continue
             }

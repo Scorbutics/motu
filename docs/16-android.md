@@ -42,9 +42,40 @@ release build contains none of it.
 `motu renderer`, or the app's script directly, starts it and prints `MOTU_RENDERER_READY port=<n>`
 once it accepts connections. Pages look for it on port 8787.
 
+### One port for every app: the renderer hub
+
+A renderer runs ONE app: its build, its classes and its native libraries live in its process, and one
+app's crash must not end another's. Port 8787 is therefore not one renderer but a **hub**
+(`packages/cli/src/lib/renderer-hub.mjs`). A page connects with `?app=<applicationId>`, which it always
+knows (the lagoon build bakes it in). The hub starts that app's renderer on the first connection, on a
+port it picks, and pipes the connection to it. The WebSocket handshake, the origin check and NRP stay
+the renderer's.
+
+```sh
+motu renderer                       # in a project: joins the hub on 8787, or starts one; this app kept warm
+motu renderer hub <project>…        # the hub in the foreground, for a machine that serves lagoons
+motu renderer status                # which apps it serves, which run, on which port
+motu renderer stop [<id>]           # stop one (the next connection starts it again)
+```
+
+- **Which apps:** each `motu renderer` (and `motu check`/`lagoon crawl`, which start this project's
+  renderer through the hub before driving a page) writes its project into `~/.config/motu/renderers.json`
+  (`MOTU_RENDERERS` moves it). `hub <project>…` adds projects for that run. An app is known by its
+  `applicationId` and by its `publishAs.slug`, so a lagoon published as `?app=<slug>` still reaches it.
+- **A connection that names no app** (a page from before the hub) goes to `--default <id>`, or to the
+  only app when there is one. Otherwise it is refused with the list of apps.
+- **Lifecycle:** a renderer that crashes is started again by the next connection. One nobody has used
+  for `--idle <min>` (30) is stopped; `--warm <id,…>` start at once and stay. The hub stops a renderer
+  by `shutdown` with a token only it holds (`MOTU_RENDERER_TOKEN`), so a public renderer still refuses
+  pages that ask, then ends its process group.
+- **Output:** each app's renderer writes to `~/.cache/motu/renderers/<id>.log`; `hub --verbose` also
+  prints it.
+- **Questions:** `GET /__hub`, `POST /__hub/start?app=<id>` (answers once ready) and
+  `POST /__hub/stop?app=<id>`, from this computer only.
+
 | Environment / property | Effect |
 |---|---|
-| `MOTU_RENDERER_PORT` | another port, so a second app's renderer can run beside the first. The same variable points everything at it: the CLI's renderer lookup, and the lagoon's pages (the build bakes the port in), so a check against that renderer is `MOTU_RENDERER_PORT=<port> motu check --region <id>`. |
+| `MOTU_RENDERER_PORT` | another port for the hub (or a lone renderer). The same variable points everything at it: the CLI's renderer lookup, and the lagoon's pages (the build bakes the port in), so a check against it is `MOTU_RENDERER_PORT=<port> motu check --region <id>`. Behind a hub, each renderer gets its port from the hub. |
 | `MOTU_RENDERER_HOST=0.0.0.0` | serve on the LAN, e.g. for a lagoon opened on a phone |
 | `MOTU_RENDERER_ORIGINS` | the only page origins allowed to drive it (unset: any page) |
 | `-Pmotu.renderer.public=true` | for a renderer anyone can reach (a published lagoon's server): what only its operator may ask (`shutdown`, `bench`, `frames`) is refused, and each connection and stream is logged |
@@ -54,8 +85,8 @@ once it accepts connections. Pages look for it on port 8787.
 | `MOTU_RECORD=<file>` (`-Pmotu.record`) | every request answered, appended as one JSON line: what a recorded lagoon replays (below) |
 | `-Pmotu.witness=false` | settled answers without their witnesses (below) |
 
-One renderer runs one app. A check whose page meets another app's renderer, or no renderer at all,
-exits 2 and names what it found.
+One renderer runs one app. A check whose page meets another app's lone renderer, or no renderer at
+all, exits 2 and names what it found. Behind a hub, the check starts this project's renderer itself.
 
 In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh`, `native.server` is
 the path the lagoon host proxies to a public renderer, and `native.web` is the staged in-browser build.

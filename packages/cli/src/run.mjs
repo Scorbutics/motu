@@ -107,6 +107,10 @@ ${color.bold('Usage:')}
   motu renderer [--origin <url>]                    this project's native renderer on this computer (lagoon.config.json
                                                     native.renderer): a served lagoon uses it by itself, a published one
                                                     offers it as "This computer" — also \`npx @motujs/cli renderer\`
+  motu renderer hub [<project>…] [--public] [--idle <min>] [--warm <id,…>] [--default <id>] [--host <addr>]
+                                                    one port (8787) for every app's renderer: each started on its first
+                                                    connection (?app=<id>), on a port it picks; idle ones stopped
+  motu renderer status | stop [<id>]                what the hub on this computer runs; stop one app's renderer
   motu removal-check [--force]                      prove motu is removable from the host app (C2)
   motu codegen [manifest] [outDir]                  regenerate @motujs/contract from motu-manifest.json
   motu codegen --openapi <file> [--out <file>]      a typed contract + RestTransport routes from an OpenAPI document

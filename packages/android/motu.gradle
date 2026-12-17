@@ -48,6 +48,8 @@ android {
                 systemProperty 'motu.phases', project.findProperty('motu.phases') ?: 'false'
                 systemProperty 'motu.renderer.public', project.findProperty('motu.renderer.public') ?: 'false'
                 systemProperty 'motu.renderer.origins', project.findProperty('motu.renderer.origins') ?: ''
+                // MOTU_RENDERER_TOKEN: set by the renderer hub that started it, so it alone may stop a public renderer.
+                systemProperty 'motu.renderer.token', System.getenv('MOTU_RENDERER_TOKEN') ?: ''
                 // MOTU_RECORD (or -Pmotu.record=<file>): every request answered, appended as one JSON line —
                 // what a published lagoon replays with no renderer (@motujs/native-islands/recorded).
                 systemProperty 'motu.record', project.findProperty('motu.record') ?: System.getenv('MOTU_RECORD') ?: ''

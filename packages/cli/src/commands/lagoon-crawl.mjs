@@ -46,8 +46,9 @@ export async function lagoonCrawlCommand(argv) {
   // A page that CARRIES a recording answers from it: crawling it proves the published lagoon replays
   // every declared state, and needs no renderer.
   const recorded = given?.includes('__MOTU_NATIVE_RECORDED__') ?? false;
-  const { declaredRenderer, listening, PORT } = await import('./renderer.mjs');
-  if (!recorded && declaredRenderer() && !(await listening())) return cannot(`no renderer answers on this computer's port ${PORT} — start this project's (motu renderer), then crawl`);
+  const { declaredRenderer, rendererFor } = await import('./renderer.mjs');
+  const missing = !recorded && declaredRenderer() ? await rendererFor() : null;
+  if (missing) return cannot(missing);
 
   const run = (args) => execFileSync(process.execPath, [CLI, ...args], { encoding: 'utf8', maxBuffer: 256 << 20 });
   const urls = stateUrls(JSON.parse(run(['lagoon', 'states', '--json'])));

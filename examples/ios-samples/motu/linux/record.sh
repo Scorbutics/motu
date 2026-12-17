@@ -32,6 +32,11 @@ grep MOTU_RENDERER_READY "$out/renderer.log" || { echo "the Linux renderer was n
 node "$cli" lagoon publish --out "$out/live.html" > /dev/null
 status=0
 MOTU_RENDERER_URL="ws://127.0.0.1:$port" node "$here/../ios/crawl.mjs" "$out/live.html" || status=$?
+# Every generated API case, straight over the protocol (oracle/coverage/record-cases.mjs). A case that
+# stops the renderer leaves it and those after it unrecorded: they fail every stage, as they should.
+if [ -f "$here/../../ApiCases/cases.json" ]; then
+  node "$repo/oracle/coverage/record-cases.mjs" "$port" || echo "record-cases: the renderer stopped (exit $?): the cases after it are not recorded" >&2
+fi
 
 # The renderer records an answer after sending it: wait until the recording stops growing, so the
 # last answer is in it before it is scored.

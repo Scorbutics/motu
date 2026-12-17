@@ -25,6 +25,8 @@ targets:
         product: TimingCurves
       - package: Samples
         product: LabProbes
+      - package: Samples
+        product: ApiCases
       - package: MotuIOS
         product: MotuRenderer
     settings:

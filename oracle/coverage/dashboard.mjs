@@ -45,12 +45,25 @@ const EXAMPLES = {
       Game2048: 'examples/ios-samples/upstream/Samples/Game2048/Sources',
       TimingCurves: 'examples/ios-samples/upstream/Samples/TimingCurves/Sources',
       LabProbes: 'examples/ios-samples/LabProbes/Sources',
+      ApiCases: 'examples/ios-samples/ApiCases/Sources',
     },
   },
   'ios-hello': { modules: { SettleKit: 'examples/ios-hello/Sources/SettleKit' } },
 };
 // The held-out validation set (held-out.json): reported apart, never fixed by looking at it.
 const HELD_OUT = new Set(JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8')).examples);
+// The generated API cases (generate.mjs): one island shows each case by name; a case is tagged by its
+// own view, and one in ten is held out.
+const API = join(root, 'examples/ios-samples/ApiCases');
+const API_CASES = existsSync(join(API, 'cases.json')) ? JSON.parse(readFileSync(join(API, 'cases.json'), 'utf8')) : {};
+const API_HELD_OUT = new Set(existsSync(join(API, 'heldout.json')) ? JSON.parse(readFileSync(join(API, 'heldout.json'), 'utf8')) : []);
+/** The API case a frame shows (its seed's name), or null. */
+const apiCase = (key) => {
+  const m = String(key).match(/^ApiCases\.ApiCase (\{.*\})$/);
+  if (!m) return null;
+  try { return JSON.parse(m[1]).name ?? null; } catch { return null; }
+};
+const isHeldOut = (c) => HELD_OUT.has(c.example) || API_HELD_OUT.has(apiCase(c.key));
 const STAGE_LAYOUT_PT = 0.5;
 const STAGE_PIXELS_PCT = 0.05;
 
@@ -108,7 +121,8 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   // Frames only the oracle recorded did not render on Linux: they fail every stage.
   for (const key of out.oracleOnly) scored.push({ example, target: String(key).split(' ')[0], key, stages: [false, false, false, false] });
   cases.push(...scored);
-  // 5. Tags, per target, from the example's modules.
+  // 5. Tags, per target, from the example's modules; an API case's from its own view.
+  for (const c of scored) { const name = apiCase(c.key); if (name && API_CASES[name]) c.target = `ApiCases.${API_CASES[name]}`; }
   const targets = [...new Set(scored.map((c) => c.target))];
   const moduleArgs = Object.entries(modules).flatMap(([m, dir]) => ['--module', `${m}=${join(root, dir)}`]);
   const tags = JSON.parse(execFileSync(tool, ['tags', '--inventory', inventoryPath, ...moduleArgs, ...targets], { maxBuffer: 1 << 28 }).toString());
@@ -134,8 +148,8 @@ const result = {
   symbols: { covered: covered.size, exercised: exercised.size, total: inventory.length, pct: pct(covered.size, inventory.length) },
   usageWeighted: { pct: pct(coveredWeight, totalWeight), coveredUses: coveredWeight, totalUses: totalWeight, apps: weights.apps.length },
   stages,
-  heldOut: { examples: [...HELD_OUT], stages: stageNames.map((name, k) => {
-    const held = cases.filter((c) => HELD_OUT.has(c.example));
+  heldOut: { examples: [...HELD_OUT, ...(API_HELD_OUT.size ? [`${API_HELD_OUT.size} API cases`] : [])], stages: stageNames.map((name, k) => {
+    const held = cases.filter(isHeldOut);
     return { stage: k + 1, name, passed: held.filter((c) => c.stages[k]).length, of: held.length };
   }) },
   corpus: { cases: cases.length, byExample: Object.fromEntries(Object.keys(EXAMPLES).map((e) => [e, cases.filter((c) => c.example === e).length])) },
@@ -159,7 +173,13 @@ console.log(`  API symbols covered:     ${covered.size} / ${inventory.length} ($
 console.log(`  usage-weighted coverage: ${result.usageWeighted.pct}%   (${coveredWeight} of ${totalWeight} uses in ${weights.apps.length} open-source apps)`);
 console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
 console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
-if (result.failing.length) { console.log(''); for (const f of result.failing) console.log(`  ✗ ${f}`); }
+if (result.failing.length) {
+  console.log('');
+  const shown = result.failing.filter((f) => !f.startsWith('ApiCases.'));
+  for (const f of shown) console.log(`  ✗ ${f}`);
+  const api = result.failing.length - shown.length;
+  if (api) console.log(`  ✗ ${api} generated API cases (--json: failing)`);
+}
 console.log('');
 console.log('  Top 20 APIs by usage (✓ covered at stage 3, · exercised only, blank: no case):');
 for (const s of top.slice(0, 20)) console.log(`    ${s.covered ? '✓' : s.exercised ? '·' : ' '} ${String(s.uses).padStart(6)}  ${s.id}`);

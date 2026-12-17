@@ -117,6 +117,19 @@ jobs:
         working-directory: examples/${{ matrix.example }}
         run: if [ -x upstream.sh ]; then ./upstream.sh; fi
 
+      # The generated API cases (oracle/coverage/generate.mjs) the iOS SDK rejects (a value the generator
+      # chose wrong) are dropped before the build, and the list kept for the next commit.
+      - name: API cases the SDK compiles
+        if: matrix.example == 'ios-samples'
+        run: |
+          node oracle/coverage/prune.mjs ios -- bash -c 'xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios18.5-simulator -module-name ApiCases examples/ios-samples/ApiCases/Sources/*.swift examples/ios-samples/ApiCases/Sources/Generated/*.swift 2>&1'
+          mkdir -p "$RUNNER_TEMP/api-cases" && cp examples/ios-samples/ApiCases/excluded.json "$RUNNER_TEMP/api-cases/"
+      - if: matrix.example == 'ios-samples'
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-cases-ios
+          path: ${{ runner.temp }}/api-cases
+
       - name: motu check (static) and integrate check
         working-directory: examples/${{ matrix.example }}/motu
         run: |
@@ -178,6 +191,8 @@ jobs:
           done
           [ -n "$ready" ] || { echo "::error::the lab renderer did not become ready"; tail -80 "$RUNNER_TEMP/renderer-lab.log"; exit 2; }
           node ios/crawl.mjs "$RUNNER_TEMP/live.html"
+          # Every generated API case, straight over the protocol (oracle/coverage/record-cases.mjs).
+          if [ "${{ matrix.example }}" = ios-samples ]; then node ../../../oracle/coverage/record-cases.mjs 8787; fi
           grep motu-lab-font "$RUNNER_TEMP/renderer-lab.log" || { echo "::error::the lab font was not loaded"; exit 1; }
           test -s "$MOTU_RECORD"
 

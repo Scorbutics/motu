@@ -11,6 +11,11 @@ import { islandElement } from '@motujs/react';
 
 
 export const CONTRACTS = {
+  'x-api-case': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-board': {
     input: [],
     output: {  },

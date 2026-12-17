@@ -18,8 +18,8 @@ let sampleDependencies: [Target.Dependency] = [
     .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
     .product(name: "OpenObservation", package: "OpenObservation"),
 ]
-// With the lab's probes (../../LabProbes), built the same way.
-let samples = ["HelloWorld", "Game2048", "TimingCurves", "LabProbes"]
+// With the lab's probes (../../LabProbes) and its generated API cases (../../ApiCases), built the same way.
+let samples = ["HelloWorld", "Game2048", "TimingCurves", "LabProbes", "ApiCases"]
 
 let package = Package(
     name: "SamplesLagoonLinux",

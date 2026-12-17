@@ -4,6 +4,8 @@
 //   swiftui-coverage usage --inventory <inventory.json> <dir>...     → how often each symbol is used
 //   swiftui-coverage tags --inventory <inventory.json> --module Name=<dir>... <Module.Type>...
 //                                                                    → the symbols each case reaches
+//   swiftui-coverage signatures <SwiftUI.swiftinterface>...          → each symbol's declarations in
+//                                       full (types, generics, availability), for the case generator
 //
 // A SYMBOL is a public declaration of the interface: a type (`Text`), an initializer or method by
 // its argument labels (`Text.init(_:)`, `View.padding(_:_:)`), a property or case (`Color.red`).
@@ -178,6 +180,192 @@ final class InventoryReader: SyntaxVisitor {
         guard let owner = ownerName, memberVisible(node.modifiers), !excluded(node.attributes) else { return .skipChildren }
         let ps = params(node.parameterClause)
         add(Symbol(id: "\(owner).\(selector("subscript", ps))", kind: "subscript", owner: owner, name: "subscript", params: ps, isStatic: false))
+        return .skipChildren
+    }
+}
+
+
+// MARK: - Signatures (for the case generator)
+
+struct SigParam: Codable {
+    var label: String?
+    var name: String
+    var type: String
+    var hasDefault: Bool
+}
+
+/// One declaration of a symbol (overloads that share an id are several).
+struct Signature: Codable {
+    var id: String
+    var kind: String
+    var owner: String?
+    var name: String
+    var isStatic: Bool
+    var params: [SigParam]?
+    /// The declared type of a var, or what a func returns.
+    var type: String?
+    var generics: String?
+    /// The declaration's own `where`, then its extension's.
+    var constraints: [String]
+    /// For a type: what it conforms to.
+    var inherits: [String]?
+    /// iOS: introduced (nil when not stated), deprecated (any deprecation stated for iOS or all platforms).
+    var introduced: String?
+    var deprecated: Bool
+    var mutating: Bool
+    var effects: String?
+}
+
+func clean(_ type: String) -> String {
+    type.replacingOccurrences(of: "SwiftUICore.", with: "").replacingOccurrences(of: "SwiftUI.", with: "")
+        .replacingOccurrences(of: "CoreFoundation.", with: "").replacingOccurrences(of: "CoreGraphics.", with: "")
+        .replacingOccurrences(of: "Swift.", with: "").replacingOccurrences(of: "Foundation.", with: "")
+}
+
+final class SignatureReader: SyntaxVisitor {
+    let inventory: Set<String>
+    var signatures: [Signature] = []
+    private var owners: [(name: String, constraints: [String], introduced: String?, deprecated: Bool)] = []
+
+    init(inventory: Set<String>) { self.inventory = inventory; super.init(viewMode: .sourceAccurate) }
+
+    private func availability(_ attributes: AttributeListSyntax) -> (String?, Bool) {
+        var introduced: String?, deprecated = false
+        for element in attributes {
+            guard case let .attribute(attribute) = element, attribute.attributeName.trimmedDescription == "available",
+                  let args = attribute.arguments?.trimmedDescription else { continue }
+            let parts = args.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let platform = parts.first else { continue }
+            if platform == "iOS" || platform.hasPrefix("iOS ") {
+                if platform.hasPrefix("iOS ") { introduced = String(platform.dropFirst(4)) }
+                for part in parts {
+                    if part.hasPrefix("introduced:") { introduced = part.dropFirst("introduced:".count).trimmingCharacters(in: .whitespaces) }
+                    if part.hasPrefix("deprecated") { deprecated = true }
+                }
+            } else if platform == "*" {
+                if parts.contains(where: { $0.hasPrefix("deprecated") }) { deprecated = true }
+            }
+        }
+        return (introduced, deprecated)
+    }
+
+    private func whereList(_ clause: GenericWhereClauseSyntax?) -> [String] {
+        clause?.requirements.map { clean($0.requirement.trimmedDescription) } ?? []
+    }
+
+    private func push(_ name: String, _ attributes: AttributeListSyntax, _ constraints: [String]) {
+        let qualified = owners.last.map { "\($0.name).\(name)" } ?? name
+        let (introduced, deprecated) = availability(attributes)
+        owners.append((qualified, constraints, introduced ?? owners.last?.introduced, deprecated || (owners.last?.deprecated ?? false)))
+    }
+
+    private func record(_ id: String, kind: String, name: String, attributes: AttributeListSyntax, modifiers: DeclModifierListSyntax,
+                        params: [SigParam]? = nil, type: String? = nil, generics: String? = nil, constraints: [String] = [],
+                        inherits: [String]? = nil, effects: String? = nil) {
+        guard inventory.contains(id) else { return }
+        let (introduced, deprecated) = availability(attributes)
+        signatures.append(Signature(
+            id: id, kind: kind, owner: owners.last?.name, name: name,
+            isStatic: modifiers.contains { ["static", "class"].contains($0.name.text) },
+            params: params, type: type.map(clean), generics: generics.map(clean),
+            constraints: constraints + (owners.last?.constraints ?? []),
+            inherits: inherits, introduced: introduced ?? owners.last?.introduced,
+            deprecated: deprecated || (owners.last?.deprecated ?? false),
+            mutating: modifiers.contains { $0.name.text == "mutating" }, effects: effects
+        ))
+    }
+
+    private func sigParams(_ clause: FunctionParameterClauseSyntax) -> [SigParam] {
+        clause.parameters.map { p in
+            SigParam(label: p.firstName.text == "_" ? nil : p.firstName.text, name: (p.secondName ?? p.firstName).text,
+                     type: clean(p.type.trimmedDescription) + (p.ellipsis != nil ? "..." : ""), hasDefault: p.defaultValue != nil)
+        }
+    }
+
+    private func typeDecl(_ name: String, _ attributes: AttributeListSyntax, _ modifiers: DeclModifierListSyntax,
+                          _ inheritance: InheritanceClauseSyntax?, _ generics: GenericParameterClauseSyntax?, _ whereClause: GenericWhereClauseSyntax?, kind: String) {
+        let id = owners.last.map { "\($0.name).\(name)" } ?? name
+        record(id, kind: kind, name: name, attributes: attributes, modifiers: modifiers, generics: generics?.trimmedDescription,
+               constraints: whereList(whereClause), inherits: inheritance?.inheritedTypes.map { clean($0.type.trimmedDescription) } ?? [])
+        push(name, attributes, [])
+    }
+
+    override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind { typeDecl(node.name.text, node.attributes, node.modifiers, node.inheritanceClause, node.genericParameterClause, node.genericWhereClause, kind: "struct"); return .visitChildren }
+    override func visitPost(_ node: StructDeclSyntax) { owners.removeLast() }
+    override func visit(_ node: ClassDeclSyntax) -> SyntaxVisitorContinueKind { typeDecl(node.name.text, node.attributes, node.modifiers, node.inheritanceClause, node.genericParameterClause, node.genericWhereClause, kind: "class"); return .visitChildren }
+    override func visitPost(_ node: ClassDeclSyntax) { owners.removeLast() }
+    override func visit(_ node: EnumDeclSyntax) -> SyntaxVisitorContinueKind { typeDecl(node.name.text, node.attributes, node.modifiers, node.inheritanceClause, node.genericParameterClause, node.genericWhereClause, kind: "enum"); return .visitChildren }
+    override func visitPost(_ node: EnumDeclSyntax) { owners.removeLast() }
+    override func visit(_ node: ActorDeclSyntax) -> SyntaxVisitorContinueKind { typeDecl(node.name.text, node.attributes, node.modifiers, node.inheritanceClause, node.genericParameterClause, node.genericWhereClause, kind: "actor"); return .visitChildren }
+    override func visitPost(_ node: ActorDeclSyntax) { owners.removeLast() }
+    override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind { typeDecl(node.name.text, node.attributes, node.modifiers, node.inheritanceClause, nil, node.genericWhereClause, kind: "protocol"); return .visitChildren }
+    override func visitPost(_ node: ProtocolDeclSyntax) { owners.removeLast() }
+
+    override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
+        let (introduced, deprecated) = availability(node.attributes)
+        let extended = simpleName(node.extendedType.trimmedDescription)
+        // A conformance added by an extension (`extension Text : View`): what the type is, for the generator.
+        if let inheritance = node.inheritanceClause, inventory.contains(extended) {
+            signatures.append(Signature(id: extended, kind: "conformance", owner: nil, name: extended, isStatic: false, params: nil, type: nil,
+                                        generics: nil, constraints: whereList(node.genericWhereClause),
+                                        inherits: inheritance.inheritedTypes.map { clean($0.type.trimmedDescription) },
+                                        introduced: introduced, deprecated: deprecated, mutating: false, effects: nil))
+        }
+        owners.append((extended, whereList(node.genericWhereClause), introduced, deprecated))
+        return .visitChildren
+    }
+    override func visitPost(_ node: ExtensionDeclSyntax) { owners.removeLast() }
+
+    override func visit(_ node: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind {
+        let id = owners.last.map { "\($0.name).\(node.name.text)" } ?? node.name.text
+        record(id, kind: "typealias", name: node.name.text, attributes: node.attributes, modifiers: node.modifiers, type: node.initializer.value.trimmedDescription)
+        return .skipChildren
+    }
+
+    override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
+        let ps = params(node.signature.parameterClause)
+        let id = (owners.last.map { "\($0.name)." } ?? "") + selector(node.name.text, ps)
+        record(id, kind: "func", name: node.name.text, attributes: node.attributes, modifiers: node.modifiers,
+               params: sigParams(node.signature.parameterClause), type: node.signature.returnClause?.type.trimmedDescription ?? "Void",
+               generics: node.genericParameterClause?.trimmedDescription, constraints: whereList(node.genericWhereClause),
+               effects: node.signature.effectSpecifiers?.trimmedDescription)
+        return .skipChildren
+    }
+
+    override func visit(_ node: InitializerDeclSyntax) -> SyntaxVisitorContinueKind {
+        guard let owner = owners.last?.name else { return .skipChildren }
+        let ps = params(node.signature.parameterClause)
+        record("\(owner).\(selector("init", ps))", kind: "init", name: "init", attributes: node.attributes, modifiers: node.modifiers,
+               params: sigParams(node.signature.parameterClause), type: node.optionalMark != nil ? "\(owner)?" : owner,
+               generics: node.genericParameterClause?.trimmedDescription, constraints: whereList(node.genericWhereClause),
+               effects: node.signature.effectSpecifiers?.trimmedDescription)
+        return .skipChildren
+    }
+
+    override func visit(_ node: VariableDeclSyntax) -> SyntaxVisitorContinueKind {
+        for binding in node.bindings {
+            guard let pattern = binding.pattern.as(IdentifierPatternSyntax.self) else { continue }
+            let id = (owners.last.map { "\($0.name)." } ?? "") + pattern.identifier.text
+            record(id, kind: "var", name: pattern.identifier.text, attributes: node.attributes, modifiers: node.modifiers,
+                   type: binding.typeAnnotation?.type.trimmedDescription)
+        }
+        return .skipChildren
+    }
+
+    override func visit(_ node: EnumCaseDeclSyntax) -> SyntaxVisitorContinueKind {
+        guard let owner = owners.last?.name else { return .skipChildren }
+        for element in node.elements {
+            let ps = element.parameterClause.map { clause in
+                clause.parameters.map { SigParam(label: $0.firstName?.text, name: ($0.secondName ?? $0.firstName)?.text ?? "_", type: clean($0.type.trimmedDescription), hasDefault: $0.defaultValue != nil) }
+            }
+            var signature = Signature(id: "\(owner).\(element.name.text)", kind: "case", owner: owner, name: element.name.text, isStatic: true,
+                                      params: ps, type: owner, generics: nil, constraints: [], inherits: nil, introduced: nil, deprecated: false, mutating: false, effects: nil)
+            guard inventory.contains(signature.id) else { continue }
+            let (introduced, deprecated) = availability(node.attributes)
+            signature.introduced = introduced ?? owners.last?.introduced
+            signature.deprecated = deprecated || (owners.last?.deprecated ?? false)
+            signatures.append(signature)
+        }
         return .skipChildren
     }
 }
@@ -380,6 +568,15 @@ case "inventory":
     }
     try printJSON(reader.symbols.values.sorted { $0.id < $1.id })
 
+case "signatures":
+    let inventory = try loadInventory(option(&args, "--inventory").first ?? "")
+    let reader = SignatureReader(inventory: Set(inventory.map(\.id)))
+    for path in args {
+        guard let tree = parse(path) else { FileHandle.standardError.write("cannot read \(path)\n".data(using: .utf8)!); exit(2) }
+        reader.walk(tree)
+    }
+    try printJSON(reader.signatures)
+
 case "usage":
     let inventory = try loadInventory(option(&args, "--inventory").first ?? "")
     let reader = UsageReader(inventory: inventory)
@@ -397,16 +594,17 @@ case "tags":
         modules[parts[0], default: []].append(contentsOf: swiftFiles(in: parts[1]))
     }
     var tags: [String: [String]] = [:]
+    // Each file parsed once, whatever the number of targets (a generated module has one per case).
+    var trees: [String: SourceFileSyntax] = [:]
+    var names: [String: NamesReader] = [:]
+    for file in Set(modules.values.flatMap { $0 }) {
+        guard let tree = parse(file) else { continue }
+        trees[file] = tree
+        let reader = NamesReader(); reader.walk(tree); names[file] = reader
+    }
     for target in args {
         let parts = target.split(separator: ".", maxSplits: 1).map(String.init)
         guard parts.count == 2, let files = modules[parts[0]] else { tags[target] = []; continue }
-        var trees: [String: SourceFileSyntax] = [:]
-        var names: [String: NamesReader] = [:]
-        for file in files {
-            guard let tree = parse(file) else { continue }
-            trees[file] = tree
-            let reader = NamesReader(); reader.walk(tree); names[file] = reader
-        }
         // From the file declaring the target type, every file declaring a name a reached file uses.
         var reached: Set<String> = Set(files.filter { names[$0]?.declared.contains(parts[1]) ?? false })
         var frontier = Array(reached)

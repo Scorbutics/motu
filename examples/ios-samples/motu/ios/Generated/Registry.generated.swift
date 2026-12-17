@@ -6,12 +6,18 @@
 import Foundation
 import MotuRenderer
 import SwiftUI
+@testable import ApiCases
 @testable import Game2048
 @testable import HelloWorld
 @testable import LabProbes
 @testable import TimingCurves
 
 let motuRegistry: [String: MotuIsland] = [
+    "ApiCases.ApiCase": MotuIsland(inputs: ["name"], outputs: []) { seed, emit in
+        AnyView(ApiCase(
+            name: try seed.value("name", or: "" as String)
+        ))
+    },
     "Game2048.BoardView": MotuIsland(inputs: ["board", "insertionEdge"], outputs: []) { seed, emit in
         AnyView(BoardView(
             board: try seed.value("board") as Board,

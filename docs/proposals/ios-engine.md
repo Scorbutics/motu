@@ -212,9 +212,50 @@ By view:
   is `children: .ignore`, and it accounts for most of the text and bounds error.
 - **HelloWorld:** 78 px shorter on Linux, without its "Globe": the missing SF Symbol.
 
+## The whole apps, and SF Symbols
+
+The samples' apps are islands too (`MotuIsland(app:)`): `HelloWorld.HelloWorld`, `Game2048.Game` and
+`TimingCurves.TimingCurves`, each its `WindowGroup`'s content, read from the group itself (SwiftUI
+keeps it as a closure). The game's first tiles are random; the lab answers libswiftCore's requests
+for random bytes from one seeded stream (`MotuLab`, reset before each mount), on Linux and on the
+oracle, so both draw the same board.
+
+**SF Symbols** are Apple's and not open, so neither side can ship them. The comparison follows the
+user's choice: the symbol's BOX is measured, its drawing is a stand-in, and only the box is a
+tolerance zone.
+
+- **Measured.** `examples/ios-samples/LabProbes` is a lab probe, not a sample. It draws each symbol
+  the samples use, at the font and scale they use it at, over colour fills, on a baseline marker,
+  as a Label's icon and over a text. `symbols/measure.mjs` reads the oracle's frames into
+  `symbols/metrics.json`: the layout box, the glyph's rect in it, the baseline, the cap height
+  (from what centres it on a Label's title) and the label iOS reads.
+- **Drawn.** `symbols/build.mjs` pairs each symbol with a Material Icons stand-in (Apache-2.0,
+  `symbols/icons/LICENSE`), cropped to its ink, into `symbols/symbols.json`. The Linux renderer
+  passes it to the engine as `OPENSWIFTUI_SYMBOLS`. The fork lays the symbol out at those metrics
+  and draws the stand-in in the glyph's rect, marked `symbol` in the snapshot.
+- **Compared.** `compare.mjs` leaves the Linux frame's symbol rects (grown by a device pixel) out
+  of the pixel score. Everything around them is compared as before, and so is each symbol's
+  accessibility element (its label and bounds).
+
+The probe found three engine gaps, now fixed in the fork:
+
+- Off CoreText, a text had no cap height, so a Label set its icon 3 pt too low.
+- A Label is one element framed by its icon and title, and Linux framed only the title.
+- A symbol in a font with a modifier crashed.
+
+Score against oracle run 49935152873 (15 frames, symbols on):
+
+| | Result |
+|---|---|
+| Pixels differing (outside the symbol zone) | 0.7% |
+| Text agreement | 100% |
+| Mean bounds error | 0.4 px |
+| Role mismatches | 0 |
+
 ## Next, in order
 
-1. **What the samples show**, scored against their oracle: `children: .ignore`, then SF Symbols.
+1. **What the samples show**, scored against their oracle: the board preview and TimingCurves'
+   last differences.
 2. **Edge-tolerant pixels.** Count a pixel as differing only when its neighbourhood differs too, so
    anti-aliasing stops reading as a gap.
 3. **The debug tree.** `_ViewDebug.makeDebugData` needs the attribute graph's tree API

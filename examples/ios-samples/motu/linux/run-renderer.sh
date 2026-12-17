@@ -36,4 +36,7 @@ say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch
 source "$repo/swift/linux-renderer/engine-env.sh"
 swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux >&2
 
+# SF Symbols, which are not open: their boxes as measured on the oracle, open-licence stand-ins inside
+# (../../symbols, built by its build.mjs). The engine reads the table where CoreUI is not.
+export OPENSWIFTUI_SYMBOLS="${OPENSWIFTUI_SYMBOLS:-$here/../../symbols/symbols.json}"
 exec "$build/host/debug/motu-lagoon-linux"

@@ -17,6 +17,12 @@
 // And its pixels: the share of the frame (over what both frames cover, each laid over white) whose
 // colour differs by more than 32/255 in some channel. Meaningful once both sides draw with one font
 // (the oracle's lab build).
+//
+// Its pixels leave out the SYMBOL ZONE: the boxes of the SF Symbols the Linux frame draws (its inspect
+// children with a `symbol`, grown by a device pixel for antialiasing). SF Symbols are not open, so
+// Linux lays each out in the box measured on the oracle and draws an open-licence stand-in inside
+// (examples/ios-samples/symbols); what is in the box differs by licence, not by the engine. The box
+// itself is still compared: the symbol's accessibility bounds, and everything laid out around it.
 // Exits 0 when it could compare (a score, good or bad), 2 when it could not (nothing matched).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
@@ -113,19 +119,40 @@ export function decodePng(buf) {
   return { width, height, rgb };
 }
 
-/** The share (%) of pixels, over what both images cover, differing by more than 32/255 in a channel. */
-export function pixelDiff(a, b) {
+/**
+ * The share (%) of pixels, over what both images cover outside `zones` (device-pixel rects
+ * [x, y, w, h]), differing by more than 32/255 in a channel.
+ */
+export function pixelDiff(a, b, zones = []) {
   if (!a || !b) return null;
   const w = Math.min(a.width, b.width), h = Math.min(a.height, b.height);
   if (!w || !h) return null;
-  let differ = 0;
+  const inZone = (x, y) => zones.some(([zx, zy, zw, zh]) => x >= zx && x < zx + zw && y >= zy && y < zy + zh);
+  let differ = 0, counted = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
+      if (zones.length && inZone(x, y)) continue;
+      counted++;
       const i = (y * a.width + x) * 3, j = (y * b.width + x) * 3;
       if (Math.abs(a.rgb[i] - b.rgb[j]) > 32 || Math.abs(a.rgb[i + 1] - b.rgb[j + 1]) > 32 || Math.abs(a.rgb[i + 2] - b.rgb[j + 2]) > 32) differ++;
     }
   }
-  return (differ / (w * h)) * 100;
+  return counted ? (differ / counted) * 100 : null;
+}
+
+/** The symbol zone of a Linux reply, in device pixels: its symbols' boxes, a pixel larger all round. */
+export function symbolZones(reply, scale) {
+  const out = [];
+  const walk = (n) => {
+    if (!n || typeof n !== 'object') return;
+    if (n.symbol && n.frame) {
+      const [x, y, w, h] = n.frame.map((v) => v * scale);
+      out.push([Math.floor(x) - 1, Math.floor(y) - 1, Math.ceil(w) + 3, Math.ceil(h) + 3]);
+    }
+    for (const c of n.children ?? []) walk(c);
+  };
+  walk(reply.inspect?.views ?? reply.inspect);
+  return out;
 }
 
 /** RGB pixels as a PNG. */
@@ -205,7 +232,7 @@ function compare(o, l, diffName) {
     pixels: (() => {
       const [a, b] = [png(o), png(l)];
       if (diffName && a && b) writeFileSync(diffName, sideBySide(a, b));
-      return pixelDiff(a, b);
+      return pixelDiff(a, b, symbolZones(l, l.density ?? 3));
     })(),
     roles: pairs.filter(([a, b]) => (a.role ?? null) !== (b.role ?? null) || !!a.clickable !== !!b.clickable).length,
   };

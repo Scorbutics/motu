@@ -1,0 +1,4 @@
+The SVG icons in this directory are Google's Material Icons
+(https://github.com/google/material-design-icons, materialicons/24px), unchanged,
+under the Apache License, Version 2.0 (./LICENSE). They stand in for SF Symbols,
+which are not open, when OpenSwiftUI draws the samples on Linux.

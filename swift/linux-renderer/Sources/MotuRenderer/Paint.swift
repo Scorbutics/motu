@@ -81,6 +81,8 @@ enum Paint {
             if let o = item.outline { j["outline"] = o.rawValue }
             if let r = item.cornerRadius, r != 0 { j["cornerRadius"] = Double(r) }
             if let t = item.text { j["text"] = t }
+            // A system symbol's stand-in: its box is the symbol's, its drawing an open icon's.
+            if let s = item.symbol { j["symbol"] = s }
             if let s = item.shadow { j["shadow"] = ["radius": Double(s.radius), "offset": s.offset.map { Double($0) }] }
             if item.kind == .image || (item.outline == .path && item.path == nil) { j["drawn"] = false }
             return j

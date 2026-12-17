@@ -1,0 +1,295 @@
+// MotuSkia.h on Skia's C++ API. See the header for what each call draws.
+#include "MotuSkia.h"
+
+#include <cmath>
+#include <vector>
+
+#include "include/core/SkCanvas.h"
+#include "include/core/SkColorSpace.h"
+#include "include/core/SkData.h"
+#include "include/core/SkFont.h"
+#include "include/core/SkFontArguments.h"
+#include "include/core/SkFontMgr.h"
+#include "include/core/SkImage.h"
+#include "include/core/SkImageFilter.h"
+#include "include/core/SkPaint.h"
+#include "include/core/SkPath.h"
+#include "include/core/SkPathBuilder.h"
+#include "include/core/SkRRect.h"
+#include "include/core/SkStream.h"
+#include "include/core/SkShader.h"
+#include "include/core/SkSurface.h"
+#include "include/core/SkTextBlob.h"
+#include "include/core/SkTypeface.h"
+#include "include/effects/SkGradientShader.h"
+#include "include/effects/SkImageFilters.h"
+#include "include/ports/SkFontMgr_empty.h"
+#include "include/utils/SkParsePath.h"
+
+struct motu_sk_surface {
+    sk_sp<SkSurface> surface;
+    float scale;
+};
+
+struct motu_sk_typeface {
+    sk_sp<SkTypeface> typeface;
+};
+
+namespace {
+
+SkColor4f color4(const float c[4]) { return {c[0], c[1], c[2], c[3]}; }
+
+SkCanvas *canvas(motu_sk_surface *s) { return s->surface->getCanvas(); }
+
+/// Skia's paths from the snapshot's SVG data; empty when it cannot be read.
+std::optional<SkPath> path(const char *svg, bool even_odd) {
+    auto p = SkParsePath::FromSVGString(svg);
+    if (!p) return std::nullopt;
+    p->setFillType(even_odd ? SkPathFillType::kEvenOdd : SkPathFillType::kWinding);
+    return p;
+}
+
+SkPath polygons(const float *xy, const int *sizes, int count, bool even_odd) {
+    SkPathBuilder b(even_odd ? SkPathFillType::kEvenOdd : SkPathFillType::kWinding);
+    for (int i = 0; i < count; i++) {
+        int n = sizes[i];
+        if (n < 3) { xy += 2 * n; continue; }
+        b.moveTo(xy[0], xy[1]);
+        for (int j = 1; j < n; j++) b.lineTo(xy[2 * j], xy[2 * j + 1]);
+        b.close();
+        xy += 2 * n;
+    }
+    return b.detach();
+}
+
+/// A paint for a fill: its colour or gradient, `opacity` over it, antialiased, not dithered.
+SkPaint paint(const motu_sk_shading *s, float opacity) {
+    SkPaint p;
+    p.setAntiAlias(true);
+    if (s->kind == 0 || s->count == 0) {
+        SkColor4f c = color4(s->solid);
+        c.fA *= opacity;
+        p.setColor(c);
+        return p;
+    }
+    std::vector<SkColor4f> colors(s->count);
+    std::vector<float> positions(s->locations, s->locations + s->count);
+    for (int i = 0; i < s->count; i++) colors[i] = color4(s->colors + 4 * i);
+    // Stops interpolated as given (not premultiplied), clamped past either end, as the raster does.
+    SkGradientShader::Interpolation unpremul;
+    sk_sp<SkShader> shader;
+    switch (s->kind) {
+    case 1: {
+        SkPoint pts[2] = {{s->x0, s->y0}, {s->x1, s->y1}};
+        shader = SkGradientShader::MakeLinear(pts, colors.data(), nullptr, positions.data(), s->count,
+                                              SkTileMode::kClamp, unpremul, nullptr);
+        break;
+    }
+    case 2: {
+        // An ellipse: a circle of the horizontal radius, its vertical axis scaled by `aspect`.
+        SkMatrix m = SkMatrix::Scale(1, s->aspect > 0 ? s->aspect : 1);
+        m.postTranslate(s->x0, s->y0);
+        float r0 = s->r0, r1 = s->r1;
+        if (r0 == r1) r1 = r0 + 1e-4f;
+        shader = SkGradientShader::MakeTwoPointConical({0, 0}, r0, {0, 0}, r1, colors.data(), nullptr,
+                                                       positions.data(), s->count, SkTileMode::kClamp, unpremul, &m);
+        break;
+    }
+    case 3: {
+        // Clockwise from a0 over (a1 - a0): a sweep from 0 in a frame turned to a0, mirrored when the
+        // span runs the other way.
+        float span = s->a1 - s->a0;
+        float degrees = std::fabs(span) * 180.f / float(M_PI);
+        if (degrees <= 0) degrees = 1e-4f;
+        SkMatrix m;
+        if (span < 0) m.setScale(1, -1);
+        m.postRotate(s->a0 * 180.f / float(M_PI));
+        m.postTranslate(s->x0, s->y0);
+        shader = SkGradientShader::MakeSweep(0, 0, colors.data(), nullptr, positions.data(), s->count,
+                                             SkTileMode::kClamp, 0, degrees, unpremul, &m);
+        break;
+    }
+    }
+    p.setShader(shader);
+    p.setAlphaf(opacity);
+    return p;
+}
+
+/// The coverage as an alpha-only image.
+sk_sp<SkImage> coverage(int width, int height, const uint8_t *values) {
+    SkImageInfo info = SkImageInfo::MakeA8(width, height);
+    return SkImages::RasterFromPixmapCopy(SkPixmap(info, values, size_t(width)));
+}
+
+}  // namespace
+
+extern "C" {
+
+motu_sk_surface *motu_sk_surface_raster(int width, int height, float scale, const float background[4]) {
+    SkImageInfo info = SkImageInfo::Make(width > 0 ? width : 1, height > 0 ? height : 1, kRGBA_8888_SkColorType,
+                                         kPremul_SkAlphaType);
+    // Glyph coverage as the font rasterizer gives it, no contrast or gamma on top: text weighs what
+    // MotuRaster's FreeType coverage weighs.
+    SkSurfaceProps props(0, kUnknown_SkPixelGeometry, 0, 1);
+    auto surface = SkSurfaces::Raster(info, &props);
+    if (!surface) return nullptr;
+    surface->getCanvas()->clear(color4(background));
+    surface->getCanvas()->scale(scale, scale);
+    return new motu_sk_surface{surface, scale};
+}
+
+void motu_sk_surface_free(motu_sk_surface *s) { delete s; }
+
+void motu_sk_surface_read_rgb(motu_sk_surface *s, uint8_t *out) {
+    int w = s->surface->width(), h = s->surface->height();
+    std::vector<uint8_t> rgba(size_t(w) * h * 4);
+    SkImageInfo info = SkImageInfo::Make(w, h, kRGBA_8888_SkColorType, kUnpremul_SkAlphaType);
+    s->surface->readPixels(info, rgba.data(), size_t(w) * 4, 0, 0);
+    for (size_t i = 0, n = size_t(w) * h; i < n; i++) {
+        out[i * 3] = rgba[i * 4];
+        out[i * 3 + 1] = rgba[i * 4 + 1];
+        out[i * 3 + 2] = rgba[i * 4 + 2];
+    }
+}
+
+void motu_sk_save(motu_sk_surface *s) { canvas(s)->save(); }
+void motu_sk_restore(motu_sk_surface *s) { canvas(s)->restore(); }
+
+bool motu_sk_clip_path(motu_sk_surface *s, const char *svg, bool even_odd) {
+    auto p = path(svg, even_odd);
+    if (!p) return false;
+    canvas(s)->clipPath(*p, SkClipOp::kIntersect, true);
+    return true;
+}
+
+void motu_sk_fill_shape(motu_sk_surface *s, int shape, float x, float y, float width, float height, float radius,
+                        const motu_sk_shading *shading, float opacity) {
+    if (opacity <= 0 || width <= 0 || height <= 0) return;
+    if (shading->kind == 0 && shading->solid[3] <= 0) return;
+    SkRect r = SkRect::MakeXYWH(x, y, width, height);
+    SkPaint p = paint(shading, opacity);
+    switch (shape) {
+    case 1:
+        if (radius > 0) {
+            canvas(s)->drawRRect(SkRRect::MakeRectXY(r, radius, radius), p);
+            break;
+        }
+        [[fallthrough]];
+    case 0:
+        canvas(s)->drawRect(r, p);
+        break;
+    case 2:
+        canvas(s)->drawOval(r, p);
+        break;
+    }
+}
+
+bool motu_sk_fill_path(motu_sk_surface *s, const char *svg, bool even_odd, const motu_sk_shading *shading,
+                       float opacity) {
+    auto p = path(svg, even_odd);
+    if (!p) return false;
+    if (opacity <= 0) return true;
+    canvas(s)->drawPath(*p, paint(shading, opacity));
+    return true;
+}
+
+void motu_sk_fill_polygons(motu_sk_surface *s, const float *xy, const int *sizes, int count, bool even_odd,
+                           const motu_sk_shading *shading, float opacity) {
+    if (opacity <= 0 || count <= 0) return;
+    if (shading->kind == 0 && shading->solid[3] <= 0) return;
+    canvas(s)->drawPath(polygons(xy, sizes, count, even_odd), paint(shading, opacity));
+}
+
+void motu_sk_clip_polygons(motu_sk_surface *s, const float *xy, const int *sizes, int count, bool even_odd) {
+    canvas(s)->clipPath(polygons(xy, sizes, count, even_odd), SkClipOp::kIntersect, true);
+}
+
+void motu_sk_fill_coverage(motu_sk_surface *s, int x, int y, int width, int height, const uint8_t *values,
+                           const motu_sk_shading *shading, float opacity) {
+    if (opacity <= 0 || width <= 0 || height <= 0) return;
+    if (shading->kind == 0 && shading->solid[3] <= 0) return;
+    auto mask = coverage(width, height, values);
+    if (!mask) return;
+    SkPaint p = paint(shading, opacity);
+    // An alpha-only image drawn with a paint is the paint's colour (or shader) through its alpha. The
+    // shader is read in the image's own pixels: its points scaled to device pixels, moved to the
+    // image's corner.
+    if (auto shader = p.refShader()) {
+        SkMatrix m = SkMatrix::Scale(s->scale, s->scale);
+        m.postTranslate(-float(x), -float(y));
+        p.setShader(shader->makeWithLocalMatrix(m));
+    }
+    SkCanvas *k = canvas(s);
+    k->save();
+    k->resetMatrix();
+    k->drawImage(mask, x, y, SkSamplingOptions(), &p);
+    k->restore();
+}
+
+void motu_sk_clip_coverage(motu_sk_surface *s, int x, int y, int width, int height, const uint8_t *values) {
+    SkCanvas *k = canvas(s);
+    auto mask = width > 0 && height > 0 ? coverage(width, height, values) : nullptr;
+    SkMatrix points = k->getLocalToDeviceAs3x3();
+    k->resetMatrix();
+    if (mask) {
+        // Nothing outside the mask's box: decal.
+        k->clipShader(mask->makeShader(SkTileMode::kDecal, SkTileMode::kDecal, SkSamplingOptions(),
+                                       SkMatrix::Translate(x, y)));
+    } else {
+        k->clipRect(SkRect::MakeEmpty());
+    }
+    k->setMatrix(points);
+}
+
+void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma, float dx, float dy) {
+    SkPaint layer;
+    layer.setImageFilter(SkImageFilters::DropShadowOnly(dx, dy, sigma, sigma, color4(color), nullptr, nullptr));
+    canvas(s)->saveLayer(nullptr, &layer);
+}
+
+void motu_sk_end_shadow(motu_sk_surface *s) { canvas(s)->restore(); }
+
+motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight) {
+    static sk_sp<SkFontMgr> manager = SkFontMgr_New_Custom_Empty();
+    auto stream = SkStream::MakeFromFile(path);
+    if (!stream) return nullptr;
+    SkFontArguments::VariationPosition::Coordinate weight = {SkSetFourByteTag('w', 'g', 'h', 't'), css_weight};
+    SkFontArguments args;
+    args.setVariationDesignPosition({&weight, 1});
+    auto typeface = manager->makeFromStream(std::move(stream), args);
+    if (!typeface) return nullptr;
+    return new motu_sk_typeface{typeface};
+}
+
+void motu_sk_typeface_free(motu_sk_typeface *t) { delete t; }
+
+void motu_sk_draw_glyphs(motu_sk_surface *s, motu_sk_typeface *t, float size, int count, const uint16_t *glyphs,
+                         const float *origins, const float color[4], float opacity) {
+    if (count <= 0) return;
+    SkFont font(t->typeface, size);
+    font.setEdging(SkFont::Edging::kAntiAlias);
+    font.setHinting(SkFontHinting::kNone);
+    font.setSubpixel(false);
+    font.setLinearMetrics(true);
+    font.setEmbeddedBitmaps(false);
+    SkTextBlobBuilder builder;
+    const auto &run = builder.allocRunPos(font, count);
+    for (int i = 0; i < count; i++) {
+        run.glyphs[i] = glyphs[i];
+        run.pos[2 * i] = origins[2 * i];
+        run.pos[2 * i + 1] = origins[2 * i + 1];
+    }
+    SkPaint p;
+    p.setAntiAlias(true);
+    SkColor4f c = color4(color);
+    c.fA *= opacity;
+    p.setColor(c);
+    // Glyph origins are device pixels: drawn without the point scale, inside the clips already set.
+    SkCanvas *k = canvas(s);
+    k->save();
+    k->resetMatrix();
+    k->drawTextBlob(builder.make(), 0, 0, p);
+    k->restore();
+}
+
+}  // extern "C"

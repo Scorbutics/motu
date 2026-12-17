@@ -32,7 +32,7 @@ public struct MotuLagoon {
             let server = try Server(port: port, origins: origins)
             server.onRequest = { conn, msg, send in queue.put((conn, msg, send)) }
             server.start()
-            Log.say("MOTU_RENDERER_READY port=\(server.port) islands=\(registry.count) roots=\(roots.count) engine=openswiftui\(recorder.isRecording ? " recording" : "")")
+            Log.say("MOTU_RENDERER_READY port=\(server.port) islands=\(registry.count) roots=\(roots.count) engine=openswiftui backend=\(Backend.current.rawValue)\(recorder.isRecording ? " recording" : "")")
         } catch {
             Log.say("MOTU_RENDERER_FAILED \(error)")
             exit(2)

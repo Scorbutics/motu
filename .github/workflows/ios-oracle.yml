@@ -223,7 +223,7 @@ jobs:
     needs: oracle
     if: always() && needs.oracle.result != 'cancelled'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -251,6 +251,15 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/inter.zip" https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
           unzip -j -o "$RUNNER_TEMP/inter.zip" InterVariable.ttf -d "$RUNNER_TEMP/fonts"
           echo "OPENSWIFTUI_FONT=$RUNNER_TEMP/fonts/InterVariable.ttf" >> "$GITHUB_ENV"
+
+      # Skia draws the frames (MotuSkia); MotuRaster, the renderer's own canvas, stays the reference it is
+      # held to (below). A pinned prebuilt build, checked by its SHA-256 (fetch-skia.sh).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/motu/skia
+          key: skia-${{ hashFiles('swift/linux-renderer/fetch-skia.sh') }}
+      - name: Skia
+        run: echo "MOTU_SKIA=$(swift/linux-renderer/fetch-skia.sh)" >> "$GITHUB_ENV"
 
       - name: The engine's revision (the cache key)
         id: engine
@@ -294,6 +303,25 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # No regression from drawing with Skia: the same states drawn by MotuRaster on the same build must
+      # score the same against the oracle (summary and every frame's verdict at every stage).
+      - name: MotuRaster and Skia give the same results
+        working-directory: examples/${{ matrix.example }}/motu
+        run: |
+          set -o pipefail
+          [ -s "$RUNNER_TEMP/linux/compare.json" ] || { echo "no oracle to score against: nothing to compare"; exit 0; }
+          lab="$RUNNER_TEMP/oracle/ios-lab-recording.jsonl"
+          sf="$RUNNER_TEMP/oracle/ios-recording.jsonl"
+          [ -s "$lab" ] && oracle="$lab" || oracle="$sf"
+          MOTU_RENDER_BACKEND=raster linux/record.sh "$RUNNER_TEMP/linux-raster" "$oracle" > "$RUNNER_TEMP/linux-raster.log" 2>&1 || true
+          grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
+          node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
+            --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt"
+          {
+            echo "### ${{ matrix.example }}: MotuRaster and Skia"
+            echo '```'; cat "$RUNNER_TEMP/linux/same-results.txt"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Publish the Linux lagoon (<example>-linux)
         if: always()
         working-directory: examples/${{ matrix.example }}/motu
@@ -321,6 +349,8 @@ jobs:
             ${{ runner.temp }}/linux/lagoon
             ${{ runner.temp }}/linux/linux-recording.jsonl
             ${{ runner.temp }}/linux/compare.json
+            ${{ runner.temp }}/linux/same-results.txt
+            ${{ runner.temp }}/linux-raster/compare.json
             ${{ runner.temp }}/linux/diffs
             ${{ runner.temp }}/linux/renderer.log
           if-no-files-found: warn

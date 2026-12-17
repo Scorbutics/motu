@@ -88,23 +88,33 @@ public final class Canvas {
     public func fill(_ shape: FillShape, x: Double, y: Double, width w: Double, height h: Double, shading: Shading, opacity: Double = 1) {
         let alpha = opacity
         if case let .solid(color) = shading, color.alpha <= 0 { return }
-        guard alpha > 0, w > 0, h > 0 else { return }
+        guard alpha > 0 else { return }
         let scale = self.scale
-        func blend(_ px: Int, _ py: Int, _ shading: Shading, _ a: Double) {
+        Self.cover(shape, x: x, y: y, width: w, height: h, scale: scale, within: (width, height)) { px, py, coverage in
+            let a = alpha * coverage
             guard a > 0 else { return }
             let c = shading.color(x: (Double(px) + 0.5) / scale, y: (Double(py) + 0.5) / scale)
             blendPixel(px, py, c, a * c.alpha)
         }
+    }
+
+    /// How much of each pixel `shape` covers, in a picture of `within` pixels at `scale`: rects
+    /// exactly, rounded rects and ellipses by the distance from the pixel's centre to their edge.
+    static func cover(
+        _ shape: FillShape, x: Double, y: Double, width w: Double, height h: Double, scale: Double,
+        within: (width: Int, height: Int), _ body: (Int, Int, Double) -> Void
+    ) {
+        guard w > 0, h > 0 else { return }
         let x0 = x * scale, y0 = y * scale, x1 = (x + w) * scale, y1 = (y + h) * scale
         let px0 = max(0, Int(floor(x0))), py0 = max(0, Int(floor(y0)))
-        let px1 = min(width, Int(ceil(x1))), py1 = min(height, Int(ceil(y1)))
+        let px1 = min(within.width, Int(ceil(x1))), py1 = min(within.height, Int(ceil(y1)))
         guard px0 < px1, py0 < py1 else { return }
         switch shape {
         case .rect, .roundedRect(radius: 0):
             for py in py0..<py1 {
                 let cy = overlap(Double(py), y0, y1)
                 for px in px0..<px1 {
-                    blend(px, py, shading, alpha * cy * overlap(Double(px), x0, x1))
+                    body(px, py, cy * overlap(Double(px), x0, x1))
                 }
             }
         case let .roundedRect(radius):
@@ -117,7 +127,7 @@ public final class Canvas {
                     let qy = abs(Double(py) + 0.5 - cy) - by + r
                     let outside = (max(qx, 0) * max(qx, 0) + max(qy, 0) * max(qy, 0)).squareRoot()
                     let d = outside + min(max(qx, qy), 0) - r
-                    blend(px, py, shading, alpha * clamp(0.5 - d))
+                    body(px, py, clamp(0.5 - d))
                 }
             }
         case .ellipse:
@@ -126,7 +136,7 @@ public final class Canvas {
                 for px in px0..<px1 {
                     let nx = (Double(px) + 0.5 - cx) / rx, ny = (Double(py) + 0.5 - cy) / ry
                     let d = ((nx * nx + ny * ny).squareRoot() - 1) * min(rx, ry)
-                    blend(px, py, shading, alpha * clamp(0.5 - d))
+                    body(px, py, clamp(0.5 - d))
                 }
             }
         }
@@ -159,11 +169,11 @@ public final class Canvas {
     }
 
     /// How much of the pixel [p, p+1] lies in [a, b].
-    private func overlap(_ p: Double, _ a: Double, _ b: Double) -> Double {
+    private static func overlap(_ p: Double, _ a: Double, _ b: Double) -> Double {
         max(0, min(p + 1, b) - max(p, a))
     }
 
-    private func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
+    private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
 
     static func byte(_ v: Double) -> UInt8 { UInt8(max(0, min(255, (v * 255).rounded()))) }
 }

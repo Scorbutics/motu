@@ -253,6 +253,16 @@ extension Canvas {
     }
 
     func cover(_ path: VectorPath, evenOdd: Bool, _ body: (Int, Int, Double) -> Void) {
+        Self.cover(path, evenOdd: evenOdd, scale: scale, within: (width, height), body)
+    }
+
+    /// How much of each pixel `path` covers, in a picture of `within` pixels at `scale`: exactly
+    /// across a row, over `Canvas.rows` sub-rows down it.
+    static func cover(
+        _ path: VectorPath, evenOdd: Bool, scale: Double, within: (width: Int, height: Int),
+        _ body: (Int, Int, Double) -> Void
+    ) {
+        let (width, height) = within
         struct Edge {
             var x0, y0, x1, y1: Double
             var winding: Int

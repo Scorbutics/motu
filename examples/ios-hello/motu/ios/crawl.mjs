@@ -32,6 +32,9 @@ collect(states);
 const server = createServer((_, res) => { res.setHeader('content-type', 'text/html'); res.end(page); });
 await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
 const port = server.address().port;
+// How long a state may take to settle before it counts as broken. A first render on a slow CI runner
+// (the Linux engine drawing a probe of many controls) can take half a minute.
+const settleMs = Number(process.env.MOTU_CRAWL_TIMEOUT) || 90_000;
 const browser = await chromium.launch();
 let failed = 0;
 for (const url of [...new Set(urls)]) {
@@ -47,7 +50,7 @@ for (const url of [...new Set(urls)]) {
       ? islands.map((e) => e.dataset.motuNativeState).join(',') : null;
     if (now !== w.__crawlLast) { w.__crawlLast = now; w.__crawlSince = Date.now(); return false; }
     return now && Date.now() - w.__crawlSince > 1000 ? now : false;
-  }, null, { timeout: 30_000, polling: 250 }).then((h) => h.jsonValue(), () => 'never settled');
+  }, null, { timeout: settleMs, polling: 250 }).then((h) => h.jsonValue(), () => 'never settled');
   const bad = /error|never/.test(verdict);
   if (bad) failed++;
   console.log(`${bad ? '✗' : '✓'} ${url}  ${verdict}`);

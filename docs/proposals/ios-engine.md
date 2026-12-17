@@ -289,6 +289,43 @@ Against oracle run 49957679281 (lab build, both sides in Inter):
 Every frame of the three sample apps (HelloWorld, Game2048, TimingCurves) passes; the one that does
 not is a lab probe's doubly squeezed corner.
 
+## SwiftUI's own display list, per frame
+
+The oracle runs the app with `SWIFTUI_PRINT_TREE=1` (the workflow's `MOTU_IOS_PRINT_TREE`): SwiftUI
+prints its display list as it updates it, on standard output. The iOS renderer
+(`swift/Sources/MotuRenderer/PrintTree.swift`) passes its output through a pipe, on to the console as
+before, and keeps what was printed while a frame settled: every settled answer of the recording has
+it as `printTree` (motu's own log lines left out). On the pinned image (run 49976586837) every
+mount and key carries one — `(display-list (item #:identity … (frame …) (shape (path …) (paint …)
+(style …))))`; a frame SwiftUI did not redraw carries an empty one; an animation prints a tree per
+update (at most 1 MiB kept). It is there to be set beside what OpenSwiftUI prints for the same islands
+(`OPENSWIFTUI_PRINT_TREE`).
+
+## Skia draws the Linux frames
+
+The Linux renderer draws a settled frame through `Surface` (`MotuRaster/Surface.swift`): MotuRaster's
+own canvas, or Skia (`MotuSkia`, a small C face `CMotuSkia` on Skia's C++ API, a pinned prebuilt static
+Skia fetched by `fetch-skia.sh`). With `MOTU_SKIA` set at build time Skia draws; `MOTU_RENDER_BACKEND=raster`
+keeps MotuRaster.
+
+Skia draws on its CPU raster surface for now. What it is given is what its GPU backends draw too:
+geometry in points under the surface's scale, glyph runs, gradient shaders, drop-shadow image filters,
+and alpha masks. GPU or CPU for interactive use is a later decision: one more surface constructor.
+
+What was measured against the oracle stays the same on both: the text shaping and glyph grid
+(HarfBuzz, positions on the device pixel), curve flattening by bend, and edge coverage (exact across a
+row, 16 sub-rows down it; rounded rects and ellipses by the distance to their edge). Skia composites
+that coverage (`MOTU_SKIA_EDGES=measured`, the default), as its GPU backend composites masks it
+rasterizes in software; `native` hands the edges to Skia's own antialiasing. Skia's glyph masks take
+no contrast or gamma. Skia's own antialiasing scored worse against the oracle (TimingCurves' grid and
+stroke edges: 16/18 frames instead of 17/18), which is why the measured edges stay.
+
+**No regression:** the engine job records every state twice on one build, with Skia and with
+MotuRaster, and `same-results.mjs` fails it unless both score the same against the oracle: the same
+summary and every frame's verdict at every stage. Pixels may still differ by a few levels (Skia
+blends with 8-bit coverage and rounds its own way, and evaluates gradients and blurs itself):
+`MotuSkiaTests` holds every channel within 3/255 of MotuRaster's.
+
 ## Next, in order
 
 1. **The corpus of GOAL.md**: API cases weighted by real usage, scored by stage (structure, layout,

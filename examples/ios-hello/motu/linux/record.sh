@@ -33,6 +33,16 @@ node "$cli" lagoon publish --out "$out/live.html" > /dev/null
 status=0
 MOTU_RENDERER_URL="ws://127.0.0.1:$port" node "$here/../ios/crawl.mjs" "$out/live.html" || status=$?
 
+# The renderer records an answer after sending it: wait until the recording stops growing, so the
+# last answer is in it before it is scored.
+last=-1
+for _ in $(seq 1 20); do
+  size=$(wc -c < "$MOTU_RECORD")
+  [ "$size" = "$last" ] && break
+  last=$size
+  sleep 1
+done
+
 if [ -n "$oracle" ]; then
   node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD"
   node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" --json --diffs "$out/diffs" > "$out/compare.json"

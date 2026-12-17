@@ -17,8 +17,8 @@ enum Device {
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
 /// same answers as the iOS renderer (../../Sources/MotuRenderer/Renderer.swift), drawn differently:
 /// each arrangement is an OpenSwiftUI view graph with no window (`_HeadlessRenderer`); what it draws
-/// comes back as data, which MotuRaster turns into the frame's pixels and which gives the text of its
-/// semantics.
+/// comes back as data, which a surface (Skia, or MotuRaster's own canvas: Backend.swift) turns into
+/// the frame's pixels and which gives the text of its semantics.
 ///
 /// A slot is one island, the app's own view built from its seed, in its own frame (the device's
 /// width, its own height) or in a PLACE of a region's root (`mount {screen: {root, param}}`): the
@@ -162,7 +162,7 @@ final class Renderer {
         } else {
             frame = slot.render()
         }
-        let canvas = MotuRaster.Canvas(
+        let canvas = Backend.current.surface(
             width: px(frame.size.width), height: px(frame.size.height), scale: Double(Device.scale)
         )
         Paint.draw(frame.items, on: canvas, fonts: fonts)

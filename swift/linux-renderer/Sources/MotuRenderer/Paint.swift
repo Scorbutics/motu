@@ -2,17 +2,18 @@ import Foundation
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
 
-/// A drawing's items on a canvas, in the order they were drawn. What the engine drew but the canvas
-/// cannot yet (images) is left out of the pixels and listed in `inspect`.
+/// A drawing's items on a surface (MotuRaster's own canvas or Skia), in the order they were drawn.
+/// What the engine drew but no surface draws yet (images) is left out of the pixels and listed in
+/// `inspect`.
 enum Paint {
-    static func draw(_ items: [_HeadlessSnapshot.Item], on canvas: MotuRaster.Canvas, fonts: FontSource) {
+    static func draw(_ items: [_HeadlessSnapshot.Item], on canvas: any Surface, fonts: FontSource) {
         for item in items {
-            let clips = (item.clips ?? []).map { (path: VectorPath(svg: $0.path, scale: canvas.scale), evenOdd: $0.evenOdd ?? false) }
+            let clips = (item.clips ?? []).map { (svg: $0.path, evenOdd: $0.evenOdd ?? false) }
             canvas.clipped(to: clips) { draw(item, on: canvas, fonts: fonts) }
         }
     }
 
-    private static func draw(_ item: _HeadlessSnapshot.Item, on canvas: MotuRaster.Canvas, fonts: FontSource) {
+    private static func draw(_ item: _HeadlessSnapshot.Item, on canvas: any Surface, fonts: FontSource) {
         let r = item.rect
         if let shadow = item.shadow {
             // The caster's shape, as opaque as the caster is, its shadow in the shadow's colour.
@@ -49,10 +50,7 @@ enum Paint {
                     shading: shading, opacity: Double(item.opacity)
                 )
             } else if let data = item.path {
-                canvas.fill(
-                    VectorPath(svg: data, scale: canvas.scale), evenOdd: item.evenOdd ?? false,
-                    shading: shading, opacity: Double(item.opacity)
-                )
+                canvas.fill(path: data, evenOdd: item.evenOdd ?? false, shading: shading, opacity: Double(item.opacity))
             }
         case .text:
             for g in item.glyphs ?? [] {

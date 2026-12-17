@@ -43,6 +43,15 @@ public final class FontSource {
         return face
     }
 
+    /// A run shaped where `Canvas.text` draws it: the font file and weight, the size in device pixels
+    /// and each glyph's origin in device pixels. Nil when there is no font to draw it from.
+    public func shape(_ run: TextRun, scale: Double) -> (path: String, cssWeight: Double, size: Double, glyphs: [(id: UInt32, x: Int, y: Int)])? {
+        guard !run.text.isEmpty, let path = path(italic: run.italic),
+              let face = face(weight: run.weight, italic: run.italic) else { return nil }
+        let size = run.pointSize * scale
+        return (path, Self.cssWeight(run.weight), size, face.shape(run.text, size: size, x: run.x * scale, baseline: run.baseline * scale))
+    }
+
     /// CSS weight (100…900) for a `Font.Weight` value: the engine's own mapping, so text is drawn at
     /// the weight it was measured at.
     public static func cssWeight(_ weight: Double) -> Double {
@@ -95,12 +104,13 @@ final class Face {
         FT_Done_Face(face)
     }
 
-    /// Shapes `text` at `size` pixels and hands every covered pixel to `plot` (x, y, coverage 0…1).
-    /// The run starts at (x, baseline), in pixels.
-    func draw(_ text: String, size: Double, x: Double, baseline: Double, plot: (Int, Int, Double) -> Void) {
+    /// Shapes `text` at `size` pixels from (x, baseline), in pixels: each glyph and its origin on the
+    /// device-pixel grid, as the oracle draws text (CoreText without subpixel positioning in the layer
+    /// it draws text into): across, its exact position rounded down; down, its baseline rounded to the
+    /// nearest pixel, a half one down.
+    func shape(_ text: String, size: Double, x: Double, baseline: Double) -> [(id: UInt32, x: Int, y: Int)] {
         let scale = Int32((size * 64).rounded())
         hb_font_set_scale(font, scale, scale)
-        FT_Set_Char_Size(face, 0, FT_F26Dot6(scale), 72, 72)
         let buffer = hb_buffer_create()
         defer { hb_buffer_destroy(buffer) }
         text.withCString { hb_buffer_add_utf8(buffer, $0, -1, 0, -1) }
@@ -108,30 +118,37 @@ final class Face {
         hb_shape(font, buffer, nil, 0)
         var count: UInt32 = 0
         guard let infos = hb_buffer_get_glyph_infos(buffer, &count),
-              let positions = hb_buffer_get_glyph_positions(buffer, &count) else { return }
+              let positions = hb_buffer_get_glyph_positions(buffer, &count) else { return [] }
         // Pen in 26.6 fixed point: HarfBuzz's positions are in 1/64 pixel at this scale.
         var penX = Int((x * 64).rounded())
         var penY = Int((baseline * 64).rounded())
+        var glyphs: [(id: UInt32, x: Int, y: Int)] = []
+        glyphs.reserveCapacity(Int(count))
         for i in 0..<Int(count) {
-            // Each glyph on the device-pixel grid, as the oracle draws text (CoreText without
-            // subpixel positioning in the layer it draws text into): across, its exact position
-            // rounded down; down, its baseline rounded to the nearest pixel, a half one down.
             let gx = (penX + Int(positions[i].x_offset)) & ~63
             let gy = (penY - Int(positions[i].y_offset) + 32) & ~63
             penX += Int(positions[i].x_advance)
             penY -= Int(positions[i].y_advance)
+            glyphs.append((infos[i].codepoint, gx >> 6, gy >> 6))
+        }
+        return glyphs
+    }
+
+    /// Shapes `text` at `size` pixels and hands every covered pixel to `plot` (x, y, coverage 0…1).
+    /// The run starts at (x, baseline), in pixels.
+    func draw(_ text: String, size: Double, x: Double, baseline: Double, plot: (Int, Int, Double) -> Void) {
+        let glyphs = shape(text, size: size, x: x, baseline: baseline)
+        FT_Set_Char_Size(face, 0, FT_F26Dot6((size * 64).rounded()), 72, 72)
+        for glyph in glyphs {
             // No hinting (the engine measured unhinted advances); no embedded bitmaps.
-            guard FT_Load_Glyph(face, infos[i].codepoint, Int32(1 << 1 | 1 << 3)) == 0 else { continue }
+            guard FT_Load_Glyph(face, glyph.id, Int32(1 << 1 | 1 << 3)) == 0 else { continue }
             let slot = face.pointee.glyph!
             guard slot.pointee.format == FT_GLYPH_FORMAT_OUTLINE else { continue }
-            // The subpixel part of the position moves the outline; FreeType's y axis points up.
-            let fx = gx & 63, fy = gy & 63
-            FT_Outline_Translate(&slot.pointee.outline, FT_Pos(fx), FT_Pos(-fy))
             guard FT_Render_Glyph(slot, FT_RENDER_MODE_NORMAL) == 0 else { continue }
             let bitmap = slot.pointee.bitmap
             guard let buffer = bitmap.buffer else { continue }
-            let left = (gx >> 6) + Int(slot.pointee.bitmap_left)
-            let top = (gy >> 6) - Int(slot.pointee.bitmap_top)
+            let left = glyph.x + Int(slot.pointee.bitmap_left)
+            let top = glyph.y - Int(slot.pointee.bitmap_top)
             let pitch = Int(bitmap.pitch)
             for row in 0..<Int(bitmap.rows) {
                 for col in 0..<Int(bitmap.width) {

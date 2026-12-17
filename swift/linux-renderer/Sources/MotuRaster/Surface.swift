@@ -1,0 +1,54 @@
+import Foundation
+
+/// What a settled frame is drawn on: the drawing a frame's items need, in points, whatever draws the
+/// pixels. `Canvas` draws them itself on the CPU; MotuSkia's `SkiaSurface` has Skia draw them, on its
+/// CPU raster today and on a GPU surface when interactive use needs one. The renderer draws through
+/// this alone, so the two give the same frame for the same items.
+public protocol Surface: AnyObject {
+    /// Device pixels across and down.
+    var width: Int { get }
+    var height: Int { get }
+    /// Device pixels to a point.
+    var scale: Double { get }
+
+    /// Fills `shape` in the rect (points) with `shading`, `opacity` applied on top of its alpha.
+    func fill(_ shape: FillShape, x: Double, y: Double, width: Double, height: Double, shading: Shading, opacity: Double)
+    /// Fills the SVG path data (absolute M, L, Q, C, Z in points, as the engine's snapshot writes it).
+    func fill(path svg: String, evenOdd: Bool, shading: Shading, opacity: Double)
+    /// Draws what `draw` draws only where every one of `clips` (SVG path data, points) covers.
+    func clipped(to clips: [(svg: String, evenOdd: Bool)], _ draw: () -> Void)
+    /// Draws a run of text where the engine set it, shaped from `font`.
+    func text(_ run: TextRun, font: FontSource, opacity: Double)
+    /// Draws the shadow of what `caster` draws (opaque, in black, on the surface it is given): its
+    /// coverage moved by (`dx`, `dy`) points and blurred by a Gaussian of `radius` points, in `color`.
+    /// `bounds` (points) holds all the caster draws.
+    func shadow(
+        color: RGBA, radius: Double, dx: Double, dy: Double,
+        bounds: (x: Double, y: Double, width: Double, height: Double),
+        caster: (any Surface) -> Void
+    )
+    /// The picture, RGB, row after row.
+    func rgb() -> [UInt8]
+    /// The picture as a PNG file.
+    func png() -> Data
+}
+
+extension Canvas: Surface {
+    public func fill(path svg: String, evenOdd: Bool, shading: Shading, opacity: Double) {
+        fill(VectorPath(svg: svg, scale: scale), evenOdd: evenOdd, shading: shading, opacity: opacity)
+    }
+
+    public func clipped(to clips: [(svg: String, evenOdd: Bool)], _ draw: () -> Void) {
+        clipped(to: clips.map { (path: VectorPath(svg: $0.svg, scale: scale), evenOdd: $0.evenOdd) }, draw)
+    }
+
+    public func shadow(
+        color: RGBA, radius: Double, dx: Double, dy: Double,
+        bounds: (x: Double, y: Double, width: Double, height: Double),
+        caster: (any Surface) -> Void
+    ) {
+        shadow(color: color, radius: radius, dx: dx, dy: dy, bounds: bounds) { (layer: Canvas) in caster(layer) }
+    }
+
+    public func rgb() -> [UInt8] { pixels }
+}

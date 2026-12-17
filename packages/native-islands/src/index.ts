@@ -17,7 +17,7 @@
 //
 // The parts: protocol (the messages), renderers (where Android runs), client (the connection),
 // island (a native island), screen (the phone screen element), mount (an element on its connection).
-export { type NativeBoot, type NativeCredit, type NativeDisplay, type NativeDisplayRequest, type NrpError, type NrpEvent, type SemanticsNode, type Settled, type NativeContract, type NativeElementSpec, type NativeInput, type NativeWitness, witnessLines } from './protocol.js';
+export { type NativeBoot, type NativeCredit, type NativeDisplay, type NativeDisplayRequest, type NrpError, type NrpEvent, type SemanticsNode, type Settled, type NativeContract, type NativeElementSpec, type NativeInput, type NativeWitness, witnessEntries, witnessLines } from './protocol.js';
 export { LOCAL_RENDERER_COMMAND, type RendererKind, chooseRenderer, expectedApp, pageDisplay, renderer, rendererUrl, renderers } from './renderers.js';
 export { type AudioChunk, type NativeHealth, type StreamFrame, type StreamNotice } from './client.js';
 export { nativeElement } from './island.js';

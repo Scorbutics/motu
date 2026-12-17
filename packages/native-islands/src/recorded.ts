@@ -91,6 +91,8 @@ const byPlace = (a: { place: string }, b: { place: string }) => (a.place < b.pla
 /** One connection as the renderer holds it: each request keyed by the state it leaves its slot in. */
 export class Conversation {
   #slots = new Map<string, Mirrored>();
+  /** The app (`type: 'app'`): what was done to it since its launch, each tap by the node it hit. */
+  #app: unknown[] = [];
   /** Per slot: its last answer's node ids → what each node is (see the top). */
   #nodes = new Map<string, Map<number, unknown>>();
 
@@ -142,6 +144,15 @@ export class Conversation {
     const type = request.type;
     const slot = typeof request.slot === 'string' ? request.slot : '';
     if (type === 'display') return 'display';
+    if (type === 'app') {
+      // THE APP is keyed by its history since it was launched: a fresh launch starts it again, a read
+      // (`state`) changes nothing, and a tap names the node it hit, as an island's does.
+      const { seq: _s, slot: _n, type: _t, ...act } = request;
+      if (typeof act.node === 'number') act.node = this.#nodes.get(APP)?.get(act.node) ?? act.node;
+      if (act.action === 'launch') this.#app = [act];
+      else if (act.action !== 'state') this.#app.push(act);
+      return `app:${hash(canonical({ history: this.#app, read: act.action === 'state' }))}`;
+    }
     if (type === 'mount') {
       const screen = request.screen as { root?: string; param?: string } | undefined;
       this.#slots.set(slot, {
@@ -173,6 +184,10 @@ export class Conversation {
   }
 }
 
+/** The slot an `app` request's answer names. */
+const APP = 'app';
+const slotOf = (request: Record<string, unknown>) => (request.type === 'app' ? APP : typeof request.slot === 'string' ? request.slot : '');
+
 /** A recording from the renderer's lines (JSON text, one per line, as appended while CI drove it). */
 export function buildRecording(text: string): Recording {
   const out: Recording = { v: 1, answers: {}, pngs: {} };
@@ -183,7 +198,7 @@ export function buildRecording(text: string): Recording {
     let c = conversations.get(line.conn);
     if (!c) conversations.set(line.conn, (c = new Conversation()));
     const key = c.ask(line.request);
-    const slot = typeof line.request.slot === 'string' ? line.request.slot : '';
+    const slot = slotOf(line.request);
     const settled = line.replies.find((r) => r.type === 'settled');
     const own = c.ownKey(slot);
     const screen = c.screenKey(slot);
@@ -228,7 +243,7 @@ export const NOT_RECORDED =
 /** The answers to [request] on [conversation], as the page should receive them; null when never recorded. */
 export function replay(recording: Recording, conversation: Conversation, request: Record<string, unknown>): Record<string, unknown>[] | null {
   const key = conversation.ask(request);
-  const slot = typeof request.slot === 'string' ? request.slot : '';
+  const slot = slotOf(request);
   // Unmounting needs nothing recorded: the renderer's answer is always the same.
   if (key === 'unmount') return [{ type: 'settled', seq: request.seq, slot, unmounted: true }];
   let answers: Record<string, unknown>[] | undefined = recording.answers[key];

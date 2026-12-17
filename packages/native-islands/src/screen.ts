@@ -1,7 +1,7 @@
 // @motujs/native-islands — The phone SCREEN: the app's own screens on a device bezel, its knobs and the system's UI over it.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
-import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessLines } from './protocol.js';
+import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers } from './renderers.js';
 import { type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
@@ -116,6 +116,8 @@ export interface NativeNote {
   text: string;
   /** A witness of what the app did (its log, a file, a database, the network), not the page's own word. */
   kind?: 'witness';
+  /** More than the line holds (a file's text): shown when the line is opened. */
+  detail?: string;
   action?: { label: string; run: () => void };
 }
 
@@ -329,17 +331,17 @@ function defineScreen(): void {
       // an error, the live phone being busy — is kept, newest first, in a panel BESIDE the device (a bottom
       // sheet in immersive mode), never as a line that replaces the last one under the screen. A Toast is
       // also drawn on the screen for a moment, where Android draws it.
-      #events: Array<{ at: Date; text: string; kind: string; action?: NativeNote['action'] }> = [];
+      #events: Array<{ at: Date; text: string; kind: string; action?: NativeNote['action']; detail?: string }> = [];
 
       note(n: NativeNote) {
-        this.#say(n.text, n.kind ?? 'note', n.action);
+        this.#say(n.text, n.kind ?? 'note', n.action, n.detail);
       }
       #eventsList?: HTMLOListElement;
       #eventsCount?: HTMLElement;
 
-      #say(text: string, kind: 'toast' | 'share' | 'error' | 'warn' | 'device' | 'note' | 'witness' = 'note', action?: NativeNote['action']) {
+      #say(text: string, kind: 'toast' | 'share' | 'error' | 'warn' | 'device' | 'note' | 'witness' = 'note', action?: NativeNote['action'], detail?: string) {
         if (!text) return;
-        this.#events.unshift({ at: new Date(), text, kind, ...(action ? { action } : {}) });
+        this.#events.unshift({ at: new Date(), text, kind, ...(action ? { action } : {}), ...(detail != null ? { detail } : {}) });
         this.#events.length = Math.min(this.#events.length, 300); // witnesses (a log) can be many
         if (this.#said) this.#said.textContent = text; // announced (visually hidden)
         this.#renderEvents();
@@ -354,9 +356,20 @@ function defineScreen(): void {
           const time = document.createElement('time');
           time.dateTime = e.at.toISOString();
           time.textContent = e.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          const what = document.createElement('span');
-          what.textContent = e.text;
-          li.append(time, what);
+          if (e.detail != null) {
+            // The line opens on the whole of it: a file as it is now, a log line in full.
+            const more = document.createElement('details');
+            const line = document.createElement('summary');
+            line.textContent = e.text;
+            const body = document.createElement('pre');
+            body.textContent = e.detail;
+            more.append(line, body);
+            li.append(time, more);
+          } else {
+            const what = document.createElement('span');
+            what.textContent = e.text;
+            li.append(time, what);
+          }
           if (e.action) {
             const { label, run } = e.action;
             const go = document.createElement('button');
@@ -1028,6 +1041,8 @@ function defineScreen(): void {
 .events-list li[data-kind="toast"] { border-left-color: #22c55e; }
 .events-list li[data-kind="share"] { border-left-color: #60a5fa; }
 .events-list li[data-kind="error"] { border-left-color: #f87171; }
+.events-list li details pre { margin: 4px 0 0; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.events-list li summary { cursor: pointer; }
 .events-list li[data-kind="witness"] { border-left-color: #64748b; opacity: .85; font-family: ui-monospace, monospace; font-size: .92em; overflow-wrap: anywhere; white-space: pre-wrap; }
 .events-action { justify-self: start; margin-top: 2px; font: 12px/1.6 system-ui, sans-serif; color: #0d1117; background: #58a6ff;
   border: 0; border-radius: 999px; padding: 0 10px; cursor: pointer; }
@@ -1452,7 +1467,7 @@ function defineScreen(): void {
           }
         }
         // Oldest first, so the newest line ends on top as the panel lists them.
-        for (const line of witnessLines(r.witness)) this.#say(line, 'witness');
+        for (const e of witnessEntries(r.witness)) this.#say(e.text, 'witness', undefined, e.detail);
       }
 
       #appNode(n: SemanticsNode, density: number) {

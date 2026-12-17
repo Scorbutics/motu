@@ -58,13 +58,28 @@ export interface NativeWitness {
 
 /** One witness, as a line a person reads in the device's panel. */
 export function witnessLines(w: NativeWitness | undefined): string[] {
+  return witnessEntries(w).map((e) => e.text);
+}
+
+const LINE = 160;
+
+/**
+ * One witness as the panel lists it: a line, and `detail` when there is more to it than fits (a file's
+ * text as it is now, a log line past [LINE] characters) — opened from the line.
+ */
+export function witnessEntries(w: NativeWitness | undefined): { text: string; detail?: string }[] {
   if (!w) return [];
-  const out: string[] = [];
-  for (const l of w.logs ?? []) out.push(`Log ${l.level}/${l.tag}: ${l.text}`);
-  if (w.logsMore) out.push(`Log: ${w.logsMore} more line(s)`);
-  for (const f of w.files ?? []) out.push(`File ${f.change}: ${f.path}${f.bytes != null ? ` (${f.bytes} B)` : ''}`);
-  for (const d of w.db ?? []) out.push(`Database ${d.file}: ${d.table} ${d.was ?? '—'} → ${d.rows ?? '—'} row(s)`);
-  for (const n of w.network ?? []) out.push(`Network: ${n.method ? `${n.method} ` : ''}${n.url}`);
+  const out: { text: string; detail?: string }[] = [];
+  for (const l of w.logs ?? []) {
+    const text = `Log ${l.level}/${l.tag}: ${l.text}`;
+    out.push(text.length > LINE ? { text: `${text.slice(0, LINE - 1)}…`, detail: l.text } : { text });
+  }
+  if (w.logsMore) out.push({ text: `Log: ${w.logsMore} more line(s)` });
+  for (const f of w.files ?? []) {
+    out.push({ text: `File ${f.change}: ${f.path}${f.bytes != null ? ` (${f.bytes} B)` : ''}`, ...(f.text != null ? { detail: f.text } : {}) });
+  }
+  for (const d of w.db ?? []) out.push({ text: `Database ${d.file}: ${d.table} ${d.was ?? '—'} → ${d.rows ?? '—'} row(s)` });
+  for (const n of w.network ?? []) out.push({ text: `Network: ${n.method ? `${n.method} ` : ''}${n.url}` });
   return out;
 }
 export interface NrpError {

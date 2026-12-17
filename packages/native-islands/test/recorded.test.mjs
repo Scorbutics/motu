@@ -123,3 +123,19 @@ test('a tap is keyed by the node it hits, not by its id: a new composition numbe
   assert.equal(replay(rec, c, { type: 'input', seq: 6, slot: 'p', action: 'tap', node: 11 })?.[0].picked, 'ben');
   assert.equal(replay(rec, new Conversation(), { type: 'input', seq: 6, slot: 'p', action: 'tap', node: 10 }), null, 'nothing mounted: nothing to tap');
 });
+
+test('the app replays by its history since launch, a tap keyed by the node it hit', () => {
+  const nodes = (base) => ({ nodes: [{ id: base, text: 'Balances', role: 'Button' }, { id: base + 1, text: 'People', role: 'Button' }] });
+  const launch = (seq) => ({ type: 'app', seq, action: 'launch', fresh: true });
+  const rec = buildRecording([
+    line(1, launch(1), [{ type: 'settled', seq: 1, slot: 'app', activity: 'Main', semantics: nodes(10) }]),
+    line(2, launch(1), [{ type: 'settled', seq: 1, slot: 'app', activity: 'Main', semantics: nodes(70) }]),
+    line(2, { type: 'app', seq: 2, action: 'tap', node: 70 }, [{ type: 'settled', seq: 2, slot: 'app', activity: 'Balances' }]),
+  ].join('\n'));
+  const c = new Conversation();
+  assert.equal(replay(rec, c, launch(4))?.[0].slot, 'app');
+  assert.equal(replay(rec, c, { type: 'app', seq: 5, action: 'tap', node: 10 })?.[0].activity, 'Balances');
+  // Launched again: the history starts over, and the other button was never tapped.
+  replay(rec, c, launch(6));
+  assert.equal(replay(rec, c, { type: 'app', seq: 7, action: 'tap', node: 11 }), null);
+});

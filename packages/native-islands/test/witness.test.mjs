@@ -20,3 +20,17 @@ test('every witness becomes a line a person reads, nothing when there is none', 
     'Network: https://api.example.org/sync',
   ]);
 });
+
+test('a file opens on its text, a long log line on itself; short lines have nothing more', async () => {
+  const { witnessEntries } = await import('../dist/protocol.js');
+  const long = 'x'.repeat(200);
+  const [log, file, short] = witnessEntries({
+    logs: [{ level: 'W', tag: 'T', text: long }],
+    files: [{ path: 'shared_prefs/ledger.xml', change: 'changed', bytes: 12, text: '<map></map>' }],
+    network: [{ url: 'https://a.example' }],
+  });
+  assert.equal(log.text.length, 160);
+  assert.equal(log.detail, long);
+  assert.deepEqual(file, { text: 'File changed: shared_prefs/ledger.xml (12 B)', detail: '<map></map>' });
+  assert.deepEqual(short, { text: 'Network: https://a.example' });
+});

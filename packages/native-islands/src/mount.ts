@@ -1,7 +1,7 @@
 // @motujs/native-islands — Mounting a native island: one connection per element, parked between mounts, its inputs and outputs.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
-import { type NativeBoot, type NativeContract, type NativeElementSpec, type NrpError, type SemanticsNode, type Terminal, inputName, witnessLines } from './protocol.js';
+import { type NativeBoot, type NativeContract, type NativeElementSpec, type NrpError, type SemanticsNode, type Terminal, inputName, witnessEntries } from './protocol.js';
 import { renderer, rendererUrl } from './renderers.js';
 import { changed, clientFor } from './client.js';
 import { NATIVE_OUTPUT_EVENT, type NativeNote, type NativeOutputDetail, type NativeScreenElement, SCREEN_TAG, ensureStyle } from './screen.js';
@@ -206,7 +206,7 @@ export function mountNative(
     // whoever reads it, and said in the device's panel when the island is in a screen that has one.
     if (m.witness) {
       frame.dataset.motuWitness = JSON.stringify(m.witness);
-      for (const text of witnessLines(m.witness)) screenEl?.note({ text, kind: 'witness' });
+      for (const e of witnessEntries(m.witness)) screenEl?.note({ ...e, kind: 'witness' });
     } else delete frame.dataset.motuWitness;
     const onScreen = !!(m.screen && m.at && screenEl && holder);
     // No picture is an answer only on a screen whose stream already shows the pixels (`frame: 'none'`).

@@ -34,11 +34,20 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.CornerProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(CornerProbe())
     },
+    "LabProbes.LayoutProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(LayoutProbe())
+    },
     "LabProbes.ObjectsProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ObjectsProbe())
     },
+    "LabProbes.SectionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(SectionProbe())
+    },
     "LabProbes.SegmentProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(SegmentProbe())
+    },
+    "LabProbes.ShapesProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(ShapesProbe())
     },
     "LabProbes.StyleProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(StyleProbe())

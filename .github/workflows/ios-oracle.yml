@@ -8,23 +8,36 @@
 #   oracle  (macOS)  the app builds without motu; the renderer starts; `motu check`, `integrate check`
 #                    and the runtime check drive it while it records every answer; the recording
 #                    becomes the published lagoon (an artifact, and the lagoon host when configured).
+#   release          the CAPTURE kept: the oracle's recordings and the SDK's interfaces as the release
+#                    oracle-<run>, what the engine is scored against (ios-engine.yml, oracle/local.sh)
+#                    until oracle/bundle.json names a newer one. The oracle changes only when what it
+#                    sees changes: an engine fix never needs a capture.
+
 name: ios-oracle
 
 on:
+  # What the oracle sees: the apps, their islands and cases, the iOS host. Not the Linux engine
+  # (swift/linux-renderer, the examples' motu/linux): ios-engine.yml scores it against a capture.
   push:
     branches: [main, ios-oracle]
     paths:
       - 'examples/ios-hello/**'
       - 'examples/ios-samples/**'
+      - '!examples/*/motu/linux/**'
       - 'swift/**'
+      - '!swift/linux-renderer/**'
       - 'packages/native/**'
       - 'packages/cli/src/**'
+      - 'oracle/coverage/prune.mjs'
+      - 'oracle/coverage/record-cases.mjs'
       - '.github/workflows/ios-oracle.yml'
   pull_request:
     paths:
       - 'examples/ios-hello/**'
       - 'examples/ios-samples/**'
+      - '!examples/*/motu/linux/**'
       - 'swift/**'
+      - '!swift/linux-renderer/**'
       - 'packages/native/**'
       - '.github/workflows/ios-oracle.yml'
   workflow_dispatch:
@@ -122,7 +135,7 @@ jobs:
       - name: API cases the SDK compiles
         if: matrix.example == 'ios-samples'
         run: |
-          node oracle/coverage/prune.mjs ios -- bash -c 'xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios18.5-simulator -module-name ApiCases examples/ios-samples/ApiCases/Sources/*.swift examples/ios-samples/ApiCases/Sources/Generated/*.swift 2>&1'
+          node oracle/coverage/prune.mjs ios -- bash -c 'xcrun --sdk iphonesimulator swiftc -typecheck -continue-building-after-errors -j 8 -target arm64-apple-ios18.5-simulator -module-name ApiCases examples/ios-samples/ApiCases/Sources/*.swift examples/ios-samples/ApiCases/Sources/Generated/*.swift 2>&1'
           mkdir -p "$RUNNER_TEMP/api-cases" && cp examples/ios-samples/ApiCases/excluded.json "$RUNNER_TEMP/api-cases/"
       - if: matrix.example == 'ios-samples'
         uses: actions/upload-artifact@v4
@@ -232,193 +245,26 @@ jobs:
             ${{ runner.temp }}/renderer-lab.log
           if-no-files-found: warn
 
-  # Step 2 of "motu for iOS without a Mac": the same islands drawn by OpenSwiftUI on Linux (the fork's
-  # linux/text branch), recorded like the oracle and scored against it (swift/linux-renderer/compare.mjs).
-  engine:
+  # The capture, kept: what every engine score is judged against (oracle/coverage/fetch-oracle.mjs).
+  release:
     needs: oracle
-    if: always() && needs.oracle.result != 'cancelled'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      # Each settled frame carries the display list OpenSwiftUI printed for it (printTree), as the
-      # oracle's carry SwiftUI's.
-      MOTU_IOS_PRINT_TREE: "1"
-    strategy:
-      fail-fast: false
-      matrix:
-        example: [ios-hello, ios-samples]
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-
-      - run: corepack enable
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: node scripts/build-packages.mjs
-
-      - name: Swift 6.3.3, the engine's libraries, the lab font (Inter)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev pkg-config \
-            libssl-dev uuid-dev
-          curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
-            | tar xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_PATH"
-          # Inter 4.1 (SIL OFL), its variable font: the engine sets the weight on its wght axis.
-          curl -fsSL -o "$RUNNER_TEMP/inter.zip" https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
-          unzip -j -o "$RUNNER_TEMP/inter.zip" InterVariable.ttf -d "$RUNNER_TEMP/fonts"
-          echo "OPENSWIFTUI_FONT=$RUNNER_TEMP/fonts/InterVariable.ttf" >> "$GITHUB_ENV"
-
-      # Skia draws the frames (MotuSkia); MotuRaster, the renderer's own canvas, stays the reference it is
-      # held to (below). A pinned prebuilt build, checked by its SHA-256 (fetch-skia.sh).
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/motu/skia
-          key: skia-${{ hashFiles('swift/linux-renderer/fetch-skia.sh') }}
-      - name: Skia
-        run: echo "MOTU_SKIA=$(swift/linux-renderer/fetch-skia.sh)" >> "$GITHUB_ENV"
-
-      - name: The engine's revision (the cache key)
-        id: engine
-        run: echo "sha=$(git ls-remote https://github.com/Scorbutics/OpenSwiftUI.git refs/heads/linux/text | cut -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: examples/${{ matrix.example }}/motu/linux/.build
-          key: ios-engine-${{ matrix.example }}-${{ steps.engine.outputs.sha }}-${{ hashFiles('swift/linux-renderer/**', 'swift/Sources/**', format('examples/{0}/**/*.swift', matrix.example)) }}
-          restore-keys: ios-engine-${{ matrix.example }}-${{ steps.engine.outputs.sha }}-
-
-      - name: Install chromium
-        run: npx playwright install --with-deps chromium
-        working-directory: packages/cli
-
       - uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
-          name: ios-oracle-${{ matrix.example }}
-          path: ${{ runner.temp }}/oracle
-
-      - name: Every declared state on Linux (recorded), scored against the oracle
-        working-directory: examples/${{ matrix.example }}/motu
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/linux/lagoon"
-          # Scored against the lab build (the same font on both sides) when it ran, else SF Pro's.
-          sf="$RUNNER_TEMP/oracle/ios-recording.jsonl"
-          lab="$RUNNER_TEMP/oracle/ios-lab-recording.jsonl"
-          [ -s "$sf" ] || sf=""
-          [ -s "$lab" ] || lab=""
-          oracle="${lab:-$sf}"
-          linux/record.sh "$RUNNER_TEMP/linux" $oracle | tee "$RUNNER_TEMP/linux/score.txt"
-          if [ -n "$oracle" ]; then
-            {
-              echo "### ${{ matrix.example }}: the Linux engine against the oracle ($([ -n "$lab" ] && echo 'lab build, Inter' || echo 'SF Pro'))"
-              echo '```'; tail -1 "$RUNNER_TEMP/linux/score.txt"; echo '```'
-              if [ -n "$lab" ] && [ -n "$sf" ]; then
-                echo '### Against SF Pro (the real font)'
-                echo '```'; node ../../../swift/linux-renderer/compare.mjs "$sf" "$RUNNER_TEMP/linux/linux-recording.jsonl" | tail -1; echo '```'
-              fi
-              if [ -s "$RUNNER_TEMP/linux/tree-compare.txt" ]; then
-                echo '### Display lists: SwiftUI printed, OpenSwiftUI printed (where they part)'
-                echo '```'; grep -A3 '^[0-9]* display list' "$RUNNER_TEMP/linux/tree-compare.txt" || tail -3 "$RUNNER_TEMP/linux/tree-compare.txt"; echo '```'
-              fi
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      # No regression from drawing with Skia, judged against the oracle: the same states drawn on
-      # MotuRaster's canvas on the same build; Skia must do no worse on any frame at any stage (where the
-      # pictures differ is reported, not judged).
-      - name: Skia scores no worse than MotuRaster against the oracle
-        working-directory: examples/${{ matrix.example }}/motu
-        run: |
-          set -o pipefail
-          [ -s "$RUNNER_TEMP/linux/compare.json" ] || { echo "no oracle to score against: nothing to compare"; exit 0; }
-          lab="$RUNNER_TEMP/oracle/ios-lab-recording.jsonl"
-          sf="$RUNNER_TEMP/oracle/ios-recording.jsonl"
-          [ -s "$lab" ] && oracle="$lab" || oracle="$sf"
-          MOTU_RENDER_BACKEND=raster linux/record.sh "$RUNNER_TEMP/linux-raster" "$oracle" > "$RUNNER_TEMP/linux-raster.log" 2>&1 || true
-          grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
-          node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
-            --recordings "$RUNNER_TEMP/linux-raster/linux-recording.jsonl,$RUNNER_TEMP/linux/linux-recording.jsonl" \
-            --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt"
-          # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it).
-          cp "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/raster-compare.json"
-          {
-            echo "### ${{ matrix.example }}: MotuRaster and Skia"
-            echo '```'; cat "$RUNNER_TEMP/linux/same-results.txt"; echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Publish the Linux lagoon (<example>-linux)
-        if: always()
-        working-directory: examples/${{ matrix.example }}/motu
+          path: capture
+      - name: The capture as the release oracle-<run>
         env:
-          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
-          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          RECORD="$RUNNER_TEMP/linux/linux-recording.jsonl"
-          test -s "$RECORD" || { echo "::error::the Linux renderer recorded nothing"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/linux/lagoon"
-          node ../../../packages/cli/src/cli.mjs lagoon publish --slug ${{ matrix.example }}-linux --native-recorded "$RECORD" --out "$RUNNER_TEMP/linux/lagoon/index.html"
-          if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-linux --native-recorded "$RECORD"
-          fi
-
-      - name: The renderer's log
-        if: always()
-        run: tail -200 "$RUNNER_TEMP/linux/renderer.log" || true
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ios-engine-${{ matrix.example }}
-          path: |
-            ${{ runner.temp }}/linux/lagoon
-            ${{ runner.temp }}/linux/linux-recording.jsonl
-            ${{ runner.temp }}/linux/compare.json
-            ${{ runner.temp }}/linux/same-results.txt
-            ${{ runner.temp }}/linux/raster-compare.json
-            ${{ runner.temp }}/linux/tree-compare.txt
-            ${{ runner.temp }}/linux/tree-compare.json
-            ${{ runner.temp }}/linux/diffs
-            ${{ runner.temp }}/linux/renderer.log
-          if-no-files-found: warn
-
-  # The coverage dashboard (oracle/coverage/dashboard.mjs) on this run's own bundles: the three
-  # numbers on the run's summary page, and coverage.json (with the top 100 APIs) as an artifact.
-  coverage:
-    needs: [oracle, engine]
-    if: always() && needs.engine.result != 'cancelled'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Swift (for the syntax reader)
-        run: |
-          curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
-            | tar -xz -C "$RUNNER_TEMP"
-          echo "SWIFT_TOOLCHAIN=$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_ENV"
-      - name: The samples' sources (the cases' tags read them)
-        working-directory: examples/ios-samples
-        run: ./upstream.sh
-      - uses: actions/download-artifact@v4
-        with:
-          path: oracle/coverage/.runs/${{ github.run_id }}
-      - name: The dashboard
-        run: |
-          node oracle/coverage/dashboard.mjs "${{ github.run_id }}" --json > "$RUNNER_TEMP/coverage.json"
-          {
-            echo '## Coverage dashboard'
-            echo '```'
-            node oracle/coverage/dashboard.mjs "${{ github.run_id }}"
-            echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage
-          path: ${{ runner.temp }}/coverage.json
-          if-no-files-found: warn
+          cd capture
+          for part in sdk-interfaces ios-oracle-ios-hello ios-oracle-ios-samples api-cases-ios; do
+            [ -d "$part" ] && tar -czf "$part.tar.gz" "$part"
+          done
+          ls -la *.tar.gz
+          gh release create "oracle-${{ github.run_id }}" *.tar.gz -R "${{ github.repository }}" --target "${{ github.sha }}" \
+            --prerelease --title "Oracle capture ${{ github.run_id }}" \
+            --notes "What the iOS oracle recorded at ${{ github.sha }} on the pinned image (run ${{ github.run_id }}). Engine scores name it in oracle/bundle.json."

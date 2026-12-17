@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# The LOCAL improvement loop (GOAL.md's loop, without waiting on CI): the Linux engine recorded on this
+# machine, scored against the oracle capture oracle/bundle.json names (fetched once), the dashboard
+# printed, and the score compared with the last one kept.
+#
+#   oracle/local.sh            record both examples, score, compare with the baseline
+#   oracle/local.sh --keep     … and make this score the baseline (a fix that was kept)
+#   oracle/local.sh --score    score the last recordings again, without recording
+#
+# A fix is kept only if the stage-3 pass count rises, no case that passed a stage now fails it, and the
+# held-out cases do not lose a stage: the comparison lists each, and exits 1 when something regressed.
+# Writes oracle/coverage/.runs/local/ (recordings, dashboard.json); the baseline is
+# oracle/coverage/.runs/local-baseline.json.
+#
+# Environment: the engine's, as run-renderer.sh takes it (MOTU_OPENSWIFTUI, MOTU_SKIA, OPENSWIFTUI_FONT,
+# a Swift 6.3 on PATH). MOTU_LOCAL_PORT: the first of two ports the renderers listen on (default 18941;
+# 8787 is the default every renderer takes, so it is left to whoever runs one by hand).
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$here/.." && pwd)"
+runs="$here/coverage/.runs"
+out="$runs/local"
+port="${MOTU_LOCAL_PORT:-18941}"
+keep=""; score_only=""
+for arg in "$@"; do
+  case "$arg" in
+    --keep) keep=1 ;;
+    --score) score_only=1 ;;
+    *) echo "usage: oracle/local.sh [--keep] [--score]" >&2; exit 2 ;;
+  esac
+done
+
+capture="$(node -e 'console.log(require(process.argv[1]).run)' "$here/bundle.json")"
+oracle="$(node "$here/coverage/fetch-oracle.mjs" "$capture")"
+
+if [ -z "$score_only" ]; then
+  mkdir -p "$out"
+  n=0
+  for example in ios-samples ios-hello; do
+    echo "local: recording $example on Linux against capture $capture" >&2
+    MOTU_RENDERER_PORT=$((port + n)) "$repo/examples/$example/motu/linux/record.sh" "$out/ios-engine-$example" \
+      "$oracle/ios-oracle-$example/ios-lab-recording.jsonl" > "$out/$example.log" 2>&1 \
+      || { tail -20 "$out/$example.log"; echo "local: recording $example could not run" >&2; exit 2; }
+    tail -1 "$out/$example.log" >&2
+    n=$((n + 1))
+  done
+fi
+
+node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture"
+node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture" --json > "$out/dashboard.json"
+
+status=0
+if [ -f "$runs/local-baseline.json" ]; then
+  node - "$runs/local-baseline.json" "$out/dashboard.json" <<'JS' || status=$?
+const [before, after] = process.argv.slice(2).map((f) => JSON.parse(require('fs').readFileSync(f, 'utf8')));
+const names = ['renders', 'structure', 'layout', 'pixels'];
+const was = new Map(before.cases.map((c) => [c.key, c]));
+const lost = [], gained = [];
+for (const c of after.cases) {
+  const b = was.get(c.key);
+  if (!b) continue;
+  for (let k = 0; k < 4; k++) {
+    if (b.stages[k] && !c.stages[k]) lost.push(`${c.heldOut ? '[held out] ' : ''}${c.key}: no longer passes ${names[k]}`);
+    if (!b.stages[k] && c.stages[k] && k === 2) gained.push(c.key);
+  }
+}
+const s3 = (d) => d.cases.filter((c) => c.stages[2]).length;
+console.log(`\nagainst the baseline: stage 3 ${s3(before)} → ${s3(after)} · usage-weighted ${before.usageWeighted.pct}% → ${after.usageWeighted.pct}%`);
+for (const g of gained.slice(0, 40)) console.log(`  + ${g}`);
+if (gained.length > 40) console.log(`  + … ${gained.length - 40} more`);
+for (const l of lost) console.log(`  ✗ ${l}`);
+process.exit(lost.length ? 1 : 0);
+JS
+fi
+if [ -n "$keep" ]; then
+  [ "$status" = 0 ] || { echo "local: not kept: something regressed" >&2; exit 1; }
+  cp "$out/dashboard.json" "$runs/local-baseline.json"
+  echo "local: this score is the baseline now" >&2
+fi
+exit "$status"

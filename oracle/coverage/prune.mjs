@@ -49,6 +49,7 @@ for (let round = 1; round <= 8; round++) {
   excluded[platform] = [...new Set([...excluded[platform], ...ids])].sort();
   writeFileSync(excludedPath, JSON.stringify(excluded, null, 1) + '\n');
   console.error(`prune ${platform}: round ${round}, ${ids.length} cases excluded (${excluded[platform].length} in all)`);
+  for (const id of ids) console.error(`  ${id}: ${output.match(new RegExp(`Generated/${idOf[id]}\\.swift:\\d+:\\d+: error: (.*)`))?.[1] ?? ''}`);
   const catalog = spawnSync('node', [join(here, 'generate.mjs'), 'catalog'], { stdio: 'inherit' });
   if (catalog.status !== 0) process.exit(1);
 }

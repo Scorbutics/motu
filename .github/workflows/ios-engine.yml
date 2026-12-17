@@ -1,0 +1,245 @@
+# The Linux ENGINE scored against the iOS oracle: the same islands drawn by OpenSwiftUI on Linux (the
+# fork's linux/text branch), recorded like the oracle and scored against one CAPTURE of it
+# (ios-oracle.yml's release oracle-<run>): the one a capture that just finished made, else the one
+# oracle/bundle.json names. The oracle is not recorded again: it changes only when what it sees changes.
+#
+#   engine    (Linux)  every declared state and every API case on Linux, scored (compare.mjs)
+#   coverage  (Linux)  the dashboard on those recordings against the capture
+#
+# Locally, without CI: oracle/local.sh (the same, in minutes). Run by hand (workflow_dispatch) after an
+# engine change in the fork, which this repository's pushes do not see.
+name: ios-engine
+
+on:
+  push:
+    branches: [main, ios-oracle]
+    paths:
+      - 'swift/linux-renderer/**'
+      - 'examples/*/motu/linux/**'
+      - 'oracle/**'
+      - '.github/workflows/ios-engine.yml'
+  workflow_run:
+    workflows: [ios-oracle]
+    types: [completed]
+    branches: [main, ios-oracle]
+  workflow_dispatch:
+    inputs:
+      oracle_run:
+        description: 'The capture to score against (an ios-oracle run id); empty: oracle/bundle.json'
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ios-engine-${{ github.ref }}-${{ github.event.workflow_run.id || 'push' }}
+  cancel-in-progress: true
+
+jobs:
+  # Step 2 of "motu for iOS without a Mac": the same islands drawn by OpenSwiftUI on Linux (the fork's
+  # linux/text branch), recorded like the oracle and scored against it (swift/linux-renderer/compare.mjs).
+  engine:
+    # After a capture: only one that recorded (its release exists).
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      # Each settled frame carries the display list OpenSwiftUI printed for it (printTree), as the
+      # oracle's carry SwiftUI's.
+      MOTU_IOS_PRINT_TREE: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [ios-hello, ios-samples]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build-packages.mjs
+
+      - name: Swift 6.3.3, the engine's libraries, the lab font (Inter)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev pkg-config \
+            libssl-dev uuid-dev
+          curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
+            | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_PATH"
+          # Inter 4.1 (SIL OFL), its variable font: the engine sets the weight on its wght axis.
+          curl -fsSL -o "$RUNNER_TEMP/inter.zip" https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+          unzip -j -o "$RUNNER_TEMP/inter.zip" InterVariable.ttf -d "$RUNNER_TEMP/fonts"
+          echo "OPENSWIFTUI_FONT=$RUNNER_TEMP/fonts/InterVariable.ttf" >> "$GITHUB_ENV"
+
+      # Skia draws the frames (MotuSkia); MotuRaster, the renderer's own canvas, stays the reference it is
+      # held to (below). A pinned prebuilt build, checked by its SHA-256 (fetch-skia.sh).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/motu/skia
+          key: skia-${{ hashFiles('swift/linux-renderer/fetch-skia.sh') }}
+      - name: Skia
+        run: echo "MOTU_SKIA=$(swift/linux-renderer/fetch-skia.sh)" >> "$GITHUB_ENV"
+
+      - name: The engine's revision (the cache key)
+        id: engine
+        run: echo "sha=$(git ls-remote https://github.com/Scorbutics/OpenSwiftUI.git refs/heads/linux/text | cut -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: examples/${{ matrix.example }}/motu/linux/.build
+          key: ios-engine-${{ matrix.example }}-${{ steps.engine.outputs.sha }}-${{ hashFiles('swift/linux-renderer/**', 'swift/Sources/**', format('examples/{0}/**/*.swift', matrix.example)) }}
+          restore-keys: ios-engine-${{ matrix.example }}-${{ steps.engine.outputs.sha }}-
+
+      - name: Install chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/cli
+
+      - name: The capture this score is judged against
+        id: capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run="${{ github.event.workflow_run.id || inputs.oracle_run }}"
+          [ -n "$run" ] || run="$(node -e 'console.log(require("./oracle/bundle.json").run)')"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          dir="$(node oracle/coverage/fetch-oracle.mjs "$run" --repo "${{ github.repository }}")"
+          mkdir -p "$RUNNER_TEMP/oracle"
+          cp "$dir/ios-oracle-${{ matrix.example }}"/*.jsonl "$RUNNER_TEMP/oracle/"
+          echo "### Scored against capture [$run](https://github.com/${{ github.repository }}/actions/runs/$run)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Every declared state on Linux (recorded), scored against the oracle
+        working-directory: examples/${{ matrix.example }}/motu
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/linux/lagoon"
+          # Scored against the lab build (the same font on both sides) when it ran, else SF Pro's.
+          sf="$RUNNER_TEMP/oracle/ios-recording.jsonl"
+          lab="$RUNNER_TEMP/oracle/ios-lab-recording.jsonl"
+          [ -s "$sf" ] || sf=""
+          [ -s "$lab" ] || lab=""
+          oracle="${lab:-$sf}"
+          linux/record.sh "$RUNNER_TEMP/linux" $oracle | tee "$RUNNER_TEMP/linux/score.txt"
+          if [ -n "$oracle" ]; then
+            {
+              echo "### ${{ matrix.example }}: the Linux engine against the oracle ($([ -n "$lab" ] && echo 'lab build, Inter' || echo 'SF Pro'))"
+              echo '```'; tail -1 "$RUNNER_TEMP/linux/score.txt"; echo '```'
+              if [ -n "$lab" ] && [ -n "$sf" ]; then
+                echo '### Against SF Pro (the real font)'
+                echo '```'; node ../../../swift/linux-renderer/compare.mjs "$sf" "$RUNNER_TEMP/linux/linux-recording.jsonl" | tail -1; echo '```'
+              fi
+              if [ -s "$RUNNER_TEMP/linux/tree-compare.txt" ]; then
+                echo '### Display lists: SwiftUI printed, OpenSwiftUI printed (where they part)'
+                echo '```'; grep -A3 '^[0-9]* display list' "$RUNNER_TEMP/linux/tree-compare.txt" || tail -3 "$RUNNER_TEMP/linux/tree-compare.txt"; echo '```'
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # No regression from drawing with Skia, judged against the oracle: the same states drawn on
+      # MotuRaster's canvas on the same build; Skia must do no worse on any frame at any stage (where the
+      # pictures differ is reported, not judged).
+      - name: Skia scores no worse than MotuRaster against the oracle
+        working-directory: examples/${{ matrix.example }}/motu
+        run: |
+          set -o pipefail
+          [ -s "$RUNNER_TEMP/linux/compare.json" ] || { echo "no oracle to score against: nothing to compare"; exit 0; }
+          lab="$RUNNER_TEMP/oracle/ios-lab-recording.jsonl"
+          sf="$RUNNER_TEMP/oracle/ios-recording.jsonl"
+          [ -s "$lab" ] && oracle="$lab" || oracle="$sf"
+          MOTU_RENDER_BACKEND=raster linux/record.sh "$RUNNER_TEMP/linux-raster" "$oracle" > "$RUNNER_TEMP/linux-raster.log" 2>&1 || true
+          grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
+          node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
+            --recordings "$RUNNER_TEMP/linux-raster/linux-recording.jsonl,$RUNNER_TEMP/linux/linux-recording.jsonl" \
+            --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt"
+          # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it).
+          cp "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/raster-compare.json"
+          {
+            echo "### ${{ matrix.example }}: MotuRaster and Skia"
+            echo '```'; cat "$RUNNER_TEMP/linux/same-results.txt"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the Linux lagoon (<example>-linux)
+        if: always()
+        working-directory: examples/${{ matrix.example }}/motu
+        env:
+          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
+          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+        run: |
+          RECORD="$RUNNER_TEMP/linux/linux-recording.jsonl"
+          test -s "$RECORD" || { echo "::error::the Linux renderer recorded nothing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/linux/lagoon"
+          node ../../../packages/cli/src/cli.mjs lagoon publish --slug ${{ matrix.example }}-linux --native-recorded "$RECORD" --out "$RUNNER_TEMP/linux/lagoon/index.html"
+          if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-linux --native-recorded "$RECORD"
+          fi
+
+      - name: The renderer's log
+        if: always()
+        run: tail -200 "$RUNNER_TEMP/linux/renderer.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-engine-${{ matrix.example }}
+          path: |
+            ${{ runner.temp }}/linux/lagoon
+            ${{ runner.temp }}/linux/linux-recording.jsonl
+            ${{ runner.temp }}/linux/compare.json
+            ${{ runner.temp }}/linux/same-results.txt
+            ${{ runner.temp }}/linux/raster-compare.json
+            ${{ runner.temp }}/linux/tree-compare.txt
+            ${{ runner.temp }}/linux/tree-compare.json
+            ${{ runner.temp }}/linux/diffs
+            ${{ runner.temp }}/linux/renderer.log
+          if-no-files-found: warn
+
+  # The coverage dashboard (oracle/coverage/dashboard.mjs) on this run's own bundles: the three
+  # numbers on the run's summary page, and coverage.json (with the top 100 APIs) as an artifact.
+  coverage:
+    needs: engine
+    if: always() && needs.engine.result != 'cancelled' && needs.engine.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Swift (for the syntax reader)
+        run: |
+          curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          echo "SWIFT_TOOLCHAIN=$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_ENV"
+      - name: The samples' sources (the cases' tags read them)
+        working-directory: examples/ios-samples
+        run: ./upstream.sh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ios-engine-*
+          path: oracle/coverage/.runs/${{ github.run_id }}
+      - name: The dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          capture="${{ github.event.workflow_run.id || inputs.oracle_run }}"
+          [ -n "$capture" ] || capture="$(node -e 'console.log(require("./oracle/bundle.json").run)')"
+          node oracle/coverage/dashboard.mjs "${{ github.run_id }}" --oracle "$capture" --repo "${{ github.repository }}" --json > "$RUNNER_TEMP/coverage.json"
+          {
+            echo '## Coverage dashboard'
+            echo '```'
+            node oracle/coverage/dashboard.mjs "${{ github.run_id }}" --oracle "$capture" --repo "${{ github.repository }}"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage.json
+          if-no-files-found: warn

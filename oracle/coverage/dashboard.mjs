@@ -1,12 +1,17 @@
 #!/usr/bin/env node
-// The coverage dashboard (oracle role): three numbers for the engine as one CI run of ios-oracle.yml
-// recorded it, against the oracle bundles that run recorded on the pinned image.
+// The coverage dashboard (oracle role): three numbers for the engine's recordings, against the oracle
+// bundles one capture recorded on the pinned image.
 //
-//   node oracle/coverage/dashboard.mjs <run-id> [--repo owner/name] [--json]
+//   node oracle/coverage/dashboard.mjs <engine-run> [--oracle <capture-run>] [--repo owner/name] [--json]
+//   node oracle/coverage/dashboard.mjs --local <dir> [--oracle <capture-run>] [--json]
 //
-// 1. Downloads the run's artifacts (once, into oracle/coverage/.runs/<run-id>): the oracle bundles
-//    (ios-oracle-<example>), the engine's (ios-engine-<example>), and sdk-interfaces (SwiftUI's
-//    .swiftinterface files from the pinned SDK, with pin.json).
+// 1. The ORACLE: a capture of ios-oracle.yml (fetch-oracle.mjs: its release oracle-<run>, else its
+//    artifacts), by default the one oracle/bundle.json names; with only <engine-run>, that run's own
+//    (before the capture and the score were split, one run recorded both). The ENGINE: the
+//    ios-engine-<example> artifacts of <engine-run> (ios-engine.yml), or with --local the recordings
+//    oracle/local.sh wrote (<dir>/ios-engine-<example>/linux-recording.jsonl). Both into
+//    oracle/coverage/.runs/<run>, once. sdk-interfaces (SwiftUI's .swiftinterface files from the
+//    pinned SDK, with pin.json) comes with the oracle.
 // 2. Refuses a run that is not the pin: pin.json and every oracle bundle's environment must say
 //    Xcode 16.4, iOS 18.5, iPhone 16 Pro.
 // 3. The DENOMINATOR: every public SwiftUI symbol of those interfaces (swiftui-coverage inventory).
@@ -21,6 +26,7 @@
 // 6. A symbol is COVERED when a case tagged with it passes stage 3. Usage-weighted coverage weighs
 //    each symbol by its uses in open-source apps (weights.json, mine.sh).
 //
+// --json also lists every case with the stages it passes, for local.sh to compare two scores.
 // Exits 0 with the numbers, 2 when it could not compute them (a download, the pin, a build).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -33,9 +39,14 @@ const argv = process.argv.slice(2);
 const repoAt = argv.indexOf('--repo');
 const repo = repoAt >= 0 ? argv[repoAt + 1] : 'Scorbutics/motu';
 const asJson = argv.includes('--json');
-const runId = argv.find((a, i) => /^\d+$/.test(a) && (repoAt < 0 || i !== repoAt + 1));
+const valueOf = (flag) => (argv.indexOf(flag) >= 0 ? argv[argv.indexOf(flag) + 1] : null);
+const flagged = new Set(['--repo', '--oracle', '--local'].map((f) => argv.indexOf(f) + 1).filter((i) => i > 0));
+const runId = argv.find((a, i) => /^\d+$/.test(a) && !flagged.has(i));
+const localDir = valueOf('--local');
 const fail = (why) => { console.error(`dashboard: ${why}`); process.exit(2); };
-if (!runId) fail('usage: dashboard.mjs <run-id> [--repo owner/name] [--json]');
+if (!runId && !localDir) fail('usage: dashboard.mjs <engine-run> [--oracle <capture-run>] [--json] | --local <dir> [--oracle <capture-run>] [--json]');
+const bundle = JSON.parse(readFileSync(join(here, '..', 'bundle.json'), 'utf8'));
+const oracleRun = valueOf('--oracle') ?? (localDir || argv.includes('--bundle') ? String(bundle.run) : runId);
 
 const PIN = { xcode: 'Xcode 16.4', system: 'iOS 18.5', device: 'iPhone 16 Pro', model: 'iPhone17,1', runtime: 'com.apple.CoreSimulator.SimRuntime.iOS-18-5' };
 const EXAMPLES = {
@@ -67,20 +78,25 @@ const isHeldOut = (c) => HELD_OUT.has(c.example) || API_HELD_OUT.has(apiCase(c.k
 const STAGE_LAYOUT_PT = 0.5;
 const STAGE_PIXELS_PCT = 0.05;
 
-// 1. The run's artifacts.
-const runDir = join(here, '.runs', runId);
-if (!existsSync(join(runDir, 'sdk-interfaces'))) {
-  mkdirSync(runDir, { recursive: true });
-  try { execFileSync('gh', ['run', 'download', runId, '-R', repo, '-D', runDir], { stdio: 'ignore' }); }
-  catch { fail(`could not download the artifacts of run ${runId} (${repo})`); }
+// 1. The oracle (a capture) and the engine (a run's artifacts, or local recordings).
+const runDir = join(here, '.runs', oracleRun);
+try { execFileSync('node', [join(here, 'fetch-oracle.mjs'), oracleRun, '--repo', repo], { stdio: ['ignore', 'ignore', 'inherit'] }); }
+catch { fail(`could not fetch the oracle of capture ${oracleRun} (${repo})`); }
+const engineDir = localDir ?? join(here, '.runs', runId);
+if (!localDir && !Object.keys(EXAMPLES).every((e) => existsSync(join(engineDir, `ios-engine-${e}`)))) {
+  mkdirSync(engineDir, { recursive: true });
+  for (const e of Object.keys(EXAMPLES)) {
+    if (existsSync(join(engineDir, `ios-engine-${e}`))) continue;
+    try { execFileSync('gh', ['run', 'download', runId, '-R', repo, '-n', `ios-engine-${e}`, '-D', join(engineDir, `ios-engine-${e}`)], { stdio: 'ignore' }); }
+    catch { fail(`run ${runId} has no ios-engine-${e} artifact`); }
+  }
 }
-for (const need of ['sdk-interfaces', ...Object.keys(EXAMPLES).flatMap((e) => [`ios-oracle-${e}`, `ios-engine-${e}`])]) {
-  if (!existsSync(join(runDir, need))) fail(`run ${runId} has no ${need} artifact`);
-}
+const engineFile = (e) => join(engineDir, `ios-engine-${e}`, 'linux-recording.jsonl');
+for (const e of Object.keys(EXAMPLES)) if (!existsSync(engineFile(e))) fail(`no engine recording at ${engineFile(e)}`);
 
 // 2. The pin.
 const pin = JSON.parse(readFileSync(join(runDir, 'sdk-interfaces', 'pin.json'), 'utf8'));
-if (!String(pin.xcode).startsWith(PIN.xcode) || pin.runtime !== PIN.runtime) fail(`run ${runId} is not the pin: ${JSON.stringify(pin)}`);
+if (!String(pin.xcode).startsWith(PIN.xcode) || pin.runtime !== PIN.runtime) fail(`capture ${oracleRun} is not the pin: ${JSON.stringify(pin)}`);
 const oracleFile = (e) => join(runDir, `ios-oracle-${e}`, 'ios-lab-recording.jsonl');
 for (const e of Object.keys(EXAMPLES)) {
   for (const line of readFileSync(oracleFile(e), 'utf8').trim().split('\n')) {
@@ -108,7 +124,7 @@ const ids = new Set(inventory.map((s) => s.id));
 // 4. The corpus, scored by stage.
 const cases = [];
 for (const [example, { modules }] of Object.entries(EXAMPLES)) {
-  const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), join(runDir, `ios-engine-${example}`, 'linux-recording.jsonl'), '--json'], { maxBuffer: 1 << 28 }).toString());
+  const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json'], { maxBuffer: 1 << 28 }).toString());
   const density = 3;
   const layoutPx = STAGE_LAYOUT_PT * density;
   const scored = out.frames.map((f) => {
@@ -143,7 +159,8 @@ const top = inventory.map((s) => ({ id: s.id, uses: weightOf(s.id), covered: cov
   .filter((s) => s.uses > 0).sort((a, b) => b.uses - a.uses);
 
 const result = {
-  run: `https://github.com/${repo}/actions/runs/${runId}`,
+  run: localDir ? `local recordings ${localDir}` : `https://github.com/${repo}/actions/runs/${runId}`,
+  oracle: `https://github.com/${repo}/actions/runs/${oracleRun}`,
   pin,
   symbols: { covered: covered.size, exercised: exercised.size, total: inventory.length, pct: pct(covered.size, inventory.length) },
   usageWeighted: { pct: pct(coveredWeight, totalWeight), coveredUses: coveredWeight, totalUses: totalWeight, apps: weights.apps.length },
@@ -155,6 +172,8 @@ const result = {
   corpus: { cases: cases.length, byExample: Object.fromEntries(Object.keys(EXAMPLES).map((e) => [e, cases.filter((c) => c.example === e).length])) },
   failing: cases.filter((c) => !c.stages[3]).map((c) => `${c.target}: fails ${stageNames[c.stages.indexOf(false)]}`),
   top100: top.slice(0, 100),
+  // Every case and the stages it passes, for comparing two scores (local.sh).
+  cases: cases.map((c) => ({ key: `${c.example} ${c.key}`, heldOut: isHeldOut(c), stages: c.stages })),
   // What is not covered yet, most used first: `exercised` when a case reaches it but fails stage 3.
   uncovered: top.filter((s) => !s.covered).slice(0, 300),
   // Each case failing stage 3, and the uses it alone would add were it to pass.
@@ -165,7 +184,8 @@ const result = {
 };
 if (asJson) { console.log(JSON.stringify(result, null, 2)); process.exit(0); }
 
-console.log(`Coverage dashboard — run ${result.run}`);
+console.log(`Coverage dashboard — engine: ${result.run}`);
+console.log(`  oracle: ${result.oracle}`);
 console.log(`  pin: ${pin.xcode.trim()} · ${PIN.system} · ${PIN.device} · image ${pin.image} ${pin.imageVersion}`);
 console.log(`  corpus: ${cases.length} cases (${Object.entries(result.corpus.byExample).map(([e, n]) => `${e} ${n}`).join(', ')})`);
 console.log('');

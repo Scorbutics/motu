@@ -23,6 +23,13 @@
       "default": "./src/node.mjs"
     }
   },
+  "typesVersions": {
+    "*": {
+      "node": [
+        "src/node.d.ts"
+      ]
+    }
+  },
   "files": [
     "src",
     "adapters"

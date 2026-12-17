@@ -1,0 +1,92 @@
+// ── The contract's own client ─────────────────────────────────────────────────────────────────
+//
+// NO motu import, on purpose: this file is the application's API client, and deleting motu must
+// leave it working. When motu IS present and has a transport configured, it registers itself as the
+// seam every call passes through — so the lagoon answers these calls from fixtures and records them —
+// and otherwise the contract is a plain REST client over the app's own fetch.
+
+type ContractFetch = (url: string, init: RequestInit) => Promise<Response>;
+type ContractRoute = {
+  method: string;
+  path: string;
+  pathParams?: readonly string[];
+  query?: readonly string[];
+  body?: 'json' | 'form' | 'multipart';
+};
+
+/** How the contract reaches the API: pass the app's own fetch wrapper, so its session handling stays where it is. */
+export interface ContractOptions {
+  base?: string;
+  fetch?: ContractFetch;
+  headers?: () => Record<string, string>;
+}
+
+let contractOptions: ContractOptions = {};
+
+/** Called once, where the app starts: `configureContract({ fetch: (url, init) => myFetch(url, init) })`. */
+export function configureContract(next: ContractOptions): void {
+  contractOptions = next;
+}
+
+/** A call the API refused: its HTTP status, and the body it answered with as the message. */
+export class ContractError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ContractError';
+  }
+}
+
+type ContractSeam = (service: string, method: string, args: unknown[]) => Promise<unknown>;
+
+async function send<T>(service: string, method: string, args: unknown[]): Promise<T> {
+  const seam = (globalThis as { __motuContractSeam?: ContractSeam }).__motuContractSeam;
+  if (seam) return (await seam(service, method, args)) as T;
+
+  const table = routes as unknown as Record<string, Record<string, ContractRoute>>;
+  const own = Object.prototype.hasOwnProperty;
+  const route = own.call(table, service) && own.call(table[service], method) ? table[service][method] : undefined;
+  if (!route) throw new ContractError(404, `no route for '${service}.${method}'`);
+
+  const fields = (args[0] ?? {}) as Record<string, unknown>;
+  let path = route.path;
+  for (const name of route.pathParams ?? []) {
+    const value = fields[name];
+    if (value === undefined || value === null) {
+      throw new ContractError(400, `'${service}.${method}' needs path parameter '${name}'`);
+    }
+    path = path.split(`{${name}}`).join(encodeURIComponent(String(value)));
+  }
+  const search = new URLSearchParams();
+  for (const name of route.query ?? []) {
+    const value = fields[name];
+    if (value === undefined || value === null) continue;
+    for (const v of Array.isArray(value) ? value : [value]) search.append(name, String(v));
+  }
+
+  const headers: Record<string, string> = { ...(contractOptions.headers?.() ?? {}) };
+  const init: RequestInit = { method: route.method, headers };
+  const body = fields.body;
+  if (route.body && body !== undefined) {
+    if (route.body === 'json') {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    } else if (route.body === 'form') {
+      init.body = body instanceof URLSearchParams ? body : new URLSearchParams(body as Record<string, string>);
+    } else {
+      init.body = body as FormData; // the browser writes the multipart boundary
+    }
+  }
+
+  const qs = search.toString();
+  const base = (contractOptions.base ?? '').replace(/\/$/, '');
+  const doFetch = contractOptions.fetch ?? ((url: string, i: RequestInit) => fetch(url, i));
+  const res = await doFetch(`${base}${path}${qs ? `?${qs}` : ''}`, init);
+  if (!res.ok) throw new ContractError(res.status, await res.text());
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  if (text === '') return undefined as T;
+  return ((res.headers.get('content-type') ?? '').includes('json') ? JSON.parse(text) : text) as T;
+}

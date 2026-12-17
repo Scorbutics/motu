@@ -107,6 +107,56 @@ test('try over TCP runs every step — none is taken as a flag\'s value — and 
   assert.match(c.out, /refused \(failed\): fire: fire threw: RuntimeError: boom/);
 });
 
+// ── The Python adapter, over TCP (packages/lab/adapters/python/motu_lab.py) ───────────────────────────
+const HAS_PYTHON = spawnSync('python3', ['--version']).status === 0;
+const PYTHON_SKIP = !HAS_PYTHON && 'no python3';
+const PYTHON_GAME = `python3 ${join(FIXTURES, 'game.py')}`;
+
+test('a Python product over TCP: held, mutants killed, its manifest cached', { skip: PYTHON_SKIP }, () => {
+  const ev = scratchEvidence(RUBY_FLOWS);
+  const r = motu('check', ev, '--spawn', PYTHON_GAME, '--tcp');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /✓ mutation: 4 mutant\(s\) killed/);
+  const cached = JSON.parse(readFileSync(join(dirname(ev), 'python-game.manifest.generated.json'), 'utf8'));
+  assert.deepEqual(cached.capabilities, ['reset', 'frames']);
+  assert.deepEqual(cached.states.party.params, { members: { list: { species: 'string', level: 'int' } } });
+});
+
+test('a Python product that ignores a param it declares: exit 1', { skip: PYTHON_SKIP }, () => {
+  const r = motu('check', scratchEvidence(RUBY_FLOWS), '--spawn', `${PYTHON_GAME} --ignore-y`, '--tcp', '--no-mutate');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /player\.position is \{"x":10,"y":0\}, expected \{"x":10,"y":12\}/);
+});
+
+test('a Python product refuses as the protocol says: bad params, its own refusal, a handler that raises', { skip: PYTHON_SKIP }, () => {
+  const r = motu('try', '--spawn', PYTHON_GAME, '--tcp', 'enter warp {"map":"5","x":1}', 'enter warp {"map":9,"x":1}', 'fire crash', 'enter warp {"map":5,"x":1,"y":2}', 'fire press {"button":"DOWN"}');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /refused \(bad-params\): enter: params\.map: wants an int, got "5"/);
+  assert.match(r.out, /refused \(refused\): enter: no map 9/);
+  assert.match(r.out, /refused \(failed\): fire: fire threw: RuntimeError: boom/);
+  assert.match(r.out, /player\.position = \{"x":1,"y":2\}/);
+  assert.match(r.out, /player\.position = \{"x":1,"y":3\}/);
+});
+
+test('a Python product without reset, driven over --connect: a second flow could not run (exit 2)', { skip: PYTHON_SKIP }, async () => {
+  const { spawn } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'motu-py-'));
+  const portFile = join(dir, 'port');
+  const game = spawn('python3', [join(FIXTURES, 'game.py'), '--no-reset'], { env: { ...process.env, MOTU_LAB_PORT_FILE: portFile }, stdio: 'ignore' });
+  try {
+    const t0 = Date.now();
+    while (!existsSync(portFile) && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 50));
+    const port = readFileSync(portFile, 'utf8').trim();
+    const flows = { a: { enter: { state: 'warp', params: { map: 5, x: 1 } }, steps: [{ expect: { 'map.id': 5 } }] }, b: { enter: { state: 'warp', params: { map: 2, x: 1 } }, steps: [{ expect: { 'map.id': 2 } }] } };
+    const r = motu('check', scratchEvidence(`export const flows = ${JSON.stringify(flows)};\n`), '--connect', `127.0.0.1:${port}`, '--no-mutate');
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /declares no `reset`/);
+  } finally {
+    game.kill('SIGTERM');
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('motu lab parses its own flags: only --spawn/--connect/--write/--timeout take a value', async () => {
   const { parseLabArgs } = await import('../src/commands/lab/index.mjs');
   assert.deepEqual(parseLabArgs(['--spawn', 'g', '--tcp', 'enter a', '--json', 'fire b']), { _: ['enter a', 'fire b'], spawn: 'g', tcp: true, json: true });
@@ -130,6 +180,19 @@ test('probe: driven over the lab, the save one step wrote is named on that step 
   assert.ok(report.witness.stdout.bytes > 0, 'the fixture prints its prompt on stdout');
   assert.ok(!report.both.connections.some((c) => c.kind === 'TCP'), 'motu\'s own connection is not reported as the product\'s');
   assert.ok(existsSync(save));
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('probe: a Python product\'s save is named on the step that wrote it', { skip: (PYTHON_SKIP || !HAS_STRACE) && 'needs python3 and strace (ptrace allowed)' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-probe-test-'));
+  const save = join(dir, 'slot1');
+  const r = spawnSync(process.execPath, [CLI, 'lab', 'probe', '--spawn', PYTHON_GAME, '--tcp', 'fire press {"button":"DOWN"}', 'fire save', '--json'], {
+    encoding: 'utf8', timeout: 60000, env: { ...process.env, NO_COLOR: '1', PYTHON_GAME_SAVE: save },
+  });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const [press, saving] = JSON.parse(r.stdout).steps;
+  assert.deepEqual(press.written, [], 'a press writes nothing');
+  assert.deepEqual(saving.written.sort(), [save, `${save}.tmp`].sort(), 'the save, written aside then renamed');
   rmSync(dir, { recursive: true, force: true });
 });
 

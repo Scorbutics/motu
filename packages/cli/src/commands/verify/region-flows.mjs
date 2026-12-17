@@ -751,6 +751,12 @@ export function whatIfReachCheck(report, chart) {
     report.warn('what-if-reach', `could not chart the region: ${chart.error}`);
     return;
   }
+  // Flows that run in a world are not charted (the chart replays in the mounted world only); an
+  // "unreached" verdict cannot speak for them, so it names them instead of claiming nothing reaches.
+  const inWorlds = (chart.flows ?? []).filter((f) => f.world);
+  const worldNote = inWorlds.length
+    ? ` — not counting ${inWorlds.length} flow(s) that run in a world (${[...new Set(inWorlds.map((f) => f.world))].join(', ')}), which the chart cannot replay`
+    : '';
   const placed = chart.whatIfs.filter((w) => w.status !== 'not-comparable');
   const reached = placed.filter((w) => w.status === 'reached' || w.status === 'seeded');
   const unreached = placed.filter((w) => w.status === 'unreached');
@@ -759,7 +765,10 @@ export function whatIfReachCheck(report, chart) {
     const near = w.nearest
       ? ` — nearest: "${w.nearest.flow}" step ${w.nearest.step}, where ${w.nearest.differs.join(', ')} still differ${w.nearest.differs.length === 1 ? 's' : ''}`
       : '';
-    report.warn('what-if-reach', `${w.slot} · "${w.name}" is shown only by telling the island; no flow reaches it${near}`);
+    report.warn(
+      'what-if-reach',
+      `${w.slot} · "${w.name}" is shown only by telling the island; no flow reaches it${near}${worldNote}`,
+    );
   }
   for (const w of context) {
     const r = w.reachedBy[0];

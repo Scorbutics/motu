@@ -24,6 +24,7 @@ import { closeLagoonPool } from './lagoon/playwright.mjs';
 import { archipelagoAdoptRootCommand } from './commands/adopt-root.mjs';
 import { codegenCommand } from './commands/codegen.mjs';
 import { fixturesRecordCommand } from './commands/fixtures.mjs';
+import { fixturesCaptureCommand } from './commands/fixtures-capture.mjs';
 import { islandDefaultsCommand } from './commands/defaults.mjs';
 import { syncCommand } from './commands/sync.mjs';
 import { removalCheckCommand } from './commands/removal-check.mjs';
@@ -85,6 +86,7 @@ ${color.bold('Usage:')}
     --json --ids --accept <id> --fail-above <n>     machine-readable · print ids · accept one · gate
     --forget <id> | --forget-all                    remove a state the instrument recorded wrongly
   motu fixtures record <island>                     capture backend responses into request-keyed fixtures
+  motu fixtures capture --openapi <f> --calls <f>   a REST backend's own answers, keyed as the generated contract calls
   motu lagoon states [island|region]                every state the lagoon can be OPENED in, as a URL
   motu lagoon try <region> [step…]                  "what happens if…?" — each step's keys, slots and calls
   motu lab describe|check|try (--spawn|--connect)   a product that answers the LAB PROTOCOL: states it is told, facts it reports
@@ -107,6 +109,7 @@ ${color.bold('Usage:')}
                                                     offers it as "This computer" — also \`npx @motujs/cli renderer\`
   motu removal-check [--force]                      prove motu is removable from the host app (C2)
   motu codegen [manifest] [outDir]                  regenerate @motujs/contract from motu-manifest.json
+  motu codegen --openapi <file> [--out <file>]      a typed contract + RestTransport routes from an OpenAPI document
   motu skills install [dir]                         install the motu agent skills into a repo (Copilot + Claude Code)
   motu skills list                                  list the skills this motu checkout ships
 
@@ -345,6 +348,7 @@ async function main() {
 
   if (group === 'fixtures') {
     if (sub === 'record') return fixturesRecordCommand(argv);
+    if (sub === 'capture') return fixturesCaptureCommand(argv);
     console.error(color.red(`unknown: motu fixtures ${sub ?? ''}`));
     console.log(USAGE);
     process.exit(2);

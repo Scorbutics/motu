@@ -42,12 +42,32 @@ the manifest is never a hand-kept list.
 |---|---|---|
 | JS | `createLab` in `@motujs/lab` | the package |
 | Ruby | `packages/lab/adapters/ruby/motu_lab.rb` (stdlib only) | `ENV['MOTU_LAB_ADAPTERS']` |
+| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
 | Kotlin / JVM (Java too) | `packages/lab/adapters/kotlin/MotuLab.kt` | a source set at `$MOTU_LAB_ADAPTERS/kotlin` |
 
 motu sets `MOTU_LAB=1`, `MOTU_LAB_ADAPTERS` and the port variables when it starts the product, so a
 product loads the adapter of the motu driving it, never a copy of its own, and serves a lab only when
 `MOTU_LAB` is set. An Android app writes no adapter code at all: it extends `AppLab`
 ([16 — Android](16-android.md#the-lab-on-android)).
+
+In Python, the handlers are decorated functions and the product calls `lab.frame()` once per loop turn:
+
+```python
+sys.path.insert(0, os.path.join(os.environ["MOTU_LAB_ADAPTERS"], "python"))
+import motu_lab
+
+lab = motu_lab.Lab(product="my-game", frame=lambda: game.frame)
+
+@lab.state("warp", {"map": "int", "x": "int", "y": "int?"})
+def warp(p, ctx):
+    if p["map"] not in game.maps:
+        raise motu_lab.Refuse(f"no map {p['map']}", "map")
+    game.request_transfer(p["map"], p["x"], p.get("y") or 0)
+    ctx.settled(lambda: not game.transferring)   # re-checked each frame; enter answers once it holds
+
+lab.fact("map.id", "int", lambda: game.map_id)
+lab.listen()                                     # 127.0.0.1, port announced in MOTU_LAB_PORT_FILE
+```
 
 These are **product adapters**, code inside the product being driven. The **framework adapters** of
 [12 — Hosts and adapters](12-hosts-and-adapters.md) (`@motujs/next`, `@motujs/angularjs`, under

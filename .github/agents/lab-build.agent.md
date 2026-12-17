@@ -1,6 +1,6 @@
 ---
 name: lab-build
-description: Give a product that is NOT a motu web project — a game, a native app, a desktop tool — a LAB that motu can drive and judge. Surveys what the product already has (debug console, cheat tools, test hooks), declares the states it can be put into, the actions it can be made to do and the facts it reports, writes the handlers IN THE PRODUCT on motu's adapter (Ruby, JS, Kotlin/JVM) calling the product's own code, explores with `motu lab try`, writes evidence whose expected values come from the product's own data, and proves it can fail. Use when an agent cannot put the product in a state or read what happened ("I need to get to the battle", "I can't see where the player is"), or when asked to "add a lab", "make <product> drivable by motu", or `copilot --agent=lab-build`.
+description: Give a product that is NOT a motu web project — a game, a native app, a desktop tool — a LAB that motu can drive and judge. Surveys what the product already has (debug console, cheat tools, test hooks), declares the states it can be put into, the actions it can be made to do and the facts it reports, writes the handlers IN THE PRODUCT on motu's adapter (Ruby, JS, Kotlin/JVM, Python) calling the product's own code, explores with `motu lab try`, writes evidence whose expected values come from the product's own data, and proves it can fail. Use when an agent cannot put the product in a state or read what happened ("I need to get to the battle", "I can't see where the player is"), or when asked to "add a lab", "make <product> drivable by motu", or `copilot --agent=lab-build`.
 ---
 
 # lab-build — Custom Agent
@@ -25,17 +25,19 @@ A lab is not a test suite and not a console. Two things it must never become:
 
 ## Step 0 — Where things go, before writing anything
 
-**First, is there an adapter for the product's runtime?** motu ships three: Ruby
-(`packages/lab/adapters/ruby/motu_lab.rb`), JS (`createLab` in `@motujs/lab`) and Kotlin/JVM
-(`packages/lab/adapters/kotlin/MotuLab.kt`, usable from Java too). A product whose handlers would run in
-another language (C++, C#, Python, Lua…) has none, and writing one is motu
+**First, is there an adapter for the product's runtime?** motu ships four: Ruby
+(`packages/lab/adapters/ruby/motu_lab.rb`), JS (`createLab` in `@motujs/lab`), Kotlin/JVM
+(`packages/lab/adapters/kotlin/MotuLab.kt`, usable from Java too) and Python
+(`packages/lab/adapters/python/motu_lab.py`). A product whose handlers would run in
+another language (C++, C#, Lua…) has none, and writing one is motu
 infrastructure, not part of this workflow. Stop after the survey (Step 1, which still pays), and
 report: the runtime, the frame loop where `lab.frame` would go, the levers with `file:function`, the
 transport it could use (`--tcp`, or an existing channel such as a renderer's socket), and how its code
 could load motu's adapter without a vendored copy. That report is what the adapter is built from.
 
 - **The handlers live in the PRODUCT's repository**, as NEW files. motu ships only the adapter
-  (`packages/lab/adapters/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/adapters/kotlin/MotuLab.kt`).
+  (`packages/lab/adapters/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/adapters/kotlin/MotuLab.kt`,
+  `packages/lab/adapters/python/motu_lab.py`).
   The product loads the adapter from `ENV['MOTU_LAB_ADAPTERS']`, which motu sets when it starts the
   product — never a vendored copy. On the JVM that means the build adds `$MOTU_LAB_ADAPTERS/kotlin` to
   a source set that exists only when `MOTU_LAB` is set, and the handlers live in that source set too.

@@ -113,7 +113,7 @@ cause is classified — are in [checks and verification](07-checks-and-verificat
 
 | Writes files | Read-only |
 | --- | --- |
-| `init`, `island create`, `motu sync`, `island integrate`, `island snapshot --update`, `archipelago init`, `archipelago adopt-root`, `fixtures record`, `lagoon eject`, `lagoon publish`, `codegen`, `skills install`, `lagoon try --keep` | `check`, `island verify`, `island defaults`, `archipelago verify`, `integrate check`, `lagoon serve`, `lagoon states`, `lagoon try` (without `--keep`), `archipelago coverage` (unless `--save`), `skills list` |
+| `init`, `island create`, `motu sync`, `island integrate`, `island snapshot --update`, `archipelago init`, `archipelago adopt-root`, `fixtures record`, `fixtures capture`, `lagoon eject`, `lagoon publish`, `codegen`, `skills install`, `lagoon try --keep` | `check`, `island verify`, `island defaults`, `archipelago verify`, `integrate check`, `lagoon serve`, `lagoon states`, `lagoon try` (without `--keep`), `archipelago coverage` (unless `--save`), `skills list` |
 
 Two that need a footnote. `removal-check` **temporarily** deletes and rewrites host files, then always
 restores them from a backup in a `finally` block (`packages/cli/src/commands/removal-check.mjs:512-526`);
@@ -808,6 +808,18 @@ throws, the island did not mount, or nothing was captured; `0` otherwise.
 motu fixtures record week-actions --transport http
 ```
 
+
+## `motu fixtures capture`
+
+```console
+motu fixtures capture --openapi <doc> --calls <calls.json> --out <file.ts|file.json> [--base <url>] [--token-env <VAR>] [--overlay <file>]
+```
+
+Sends each `{ service, method, args }` of `--calls` to a running REST backend through `RestTransport` and writes
+what came back as `Fixture[]` — an error answer is recorded as `status` + `message`. The token is read
+from `$VAR` and never written. **Exit** — `1` on a bad document or calls file, `2` when the backend is
+unreachable (nothing is written).
+
 ---
 
 ## `motu lagoon`
@@ -1205,6 +1217,14 @@ passed through (`:18-19`). See [contract and backend](11-contract-and-backend.md
 ```console
 motu codegen target/motu-manifest.json contract/src
 ```
+
+### `motu codegen --openapi <doc> [--out <file>] [--overlay <file>] [--check]`
+
+The contract for a REST backend that publishes OpenAPI 3.0/3.1 (FastAPI, …): types, a route table and
+one service object per tag, in a single file that imports NOTHING — it carries its own client, so it
+survives motu's removal. Needs no checkout. `--overlay` renames services and types untyped responses;
+`--check` exits `1` when `--out` is stale. **Exit** — `2` when the document cannot be read.
+See [contract and backend §6b](11-contract-and-backend.md#6b-a-rest-backend-described-by-openapi-fastapi-django-ninja-spring-).
 
 ---
 

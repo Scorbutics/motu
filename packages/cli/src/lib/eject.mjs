@@ -465,11 +465,23 @@ export function ejectFile(sf, regions, outputs) {
   const regionReads = calls.filter((c) => isCall(c, 'useRegion'));
   // `seedArchipelago(id, key, value)` and a binding's `seed(key, value)` — same act, one argument apart.
   const seeds = calls.filter((c) => isCall(c, 'seedArchipelago', 'seed'));
-  if (!reads.length && !regionReads.length && !seeds.length) return notes;
+  // `X.provide(key, value)` — the page FEEDING a host-fed key. Without motu it is the same act as a
+  // seed: the page setting a value it holds. It was not ejected at all, so a page that fed its region
+  // (`Reports.provide('panelRequested', true)` when a tab opens) failed removal on that line. Matched
+  // narrowly — a binding identifier, a literal key, two arguments — because `provide` is a common name.
+  const provides = calls.filter(
+    (c) =>
+      c.getExpression().getKind() === SyntaxKind.PropertyAccessExpression &&
+      c.getExpression().getName() === 'provide' &&
+      c.getExpression().getExpression().getKind() === SyntaxKind.Identifier &&
+      c.getArguments().length === 2 &&
+      literalArg(c, 0),
+  );
+  if (!reads.length && !regionReads.length && !seeds.length && !provides.length) return notes;
 
   // The component the reads live in, captured BEFORE any rewrite: replacing a node forgets it, and
   // with it every ancestor lookup it could have answered.
-  const anchor = reads[0] ?? regionReads[0] ?? seeds[0];
+  const anchor = reads[0] ?? regionReads[0] ?? seeds[0] ?? provides[0];
   const holderFn =
     anchor.getFirstAncestorByKind(SyntaxKind.FunctionDeclaration) ??
     anchor.getFirstAncestorByKind(SyntaxKind.ArrowFunction);
@@ -566,6 +578,11 @@ export function ejectFile(sf, regions, outputs) {
     if (!key) continue;
     const s = claim(key, key, 'undefined');
     call.replaceWithText(`${s.setter}(${call.getArguments()[keyIndex + 1]?.getText() ?? 'undefined'})`);
+  }
+  for (const call of provides) {
+    const key = literalArg(call, 0);
+    const s = claim(key, key, 'undefined');
+    call.replaceWithText(`${s.setter}(${call.getArguments()[1].getText()})`);
   }
 
   // 3. The producer's output prop gets the wiring the archipelago's `writes` mapping described.

@@ -263,6 +263,8 @@ function compare(o, l, diffName) {
     missing,
     extra,
     dBounds: mean(dBounds),
+    // The largest difference of any matched node's bounds (x, y, width or height): layout's stage.
+    maxBoundsPx: Math.max(0, ...pairs.flatMap(([a, b]) => a.bounds.map((v, k) => Math.abs(v - b.bounds[k])))),
     dY: mean(dY),
     ...(() => {
       const [a, b] = [png(o), png(l)];

@@ -1,0 +1,34 @@
+# Open-source SwiftUI apps whose usage weights the coverage (oracle/coverage/mine.sh). Counted only:
+# no code of theirs is stored, so their licences do not bind this repository. Chosen 2026-12-17 from
+# GitHub's most-starred Swift repositories tagged swiftui/ios-app/swiftui-app (apps, not libraries or
+# tutorials), iOS-leaning, plus two well-known iOS SwiftUI apps.
+Dimillian/IceCubesApp
+Dimillian/MovieSwiftUI
+Dimillian/ACHNBrowserUI
+aheze/OpenFind
+pencilresearch/OpenScanner
+foqos-community/foqos
+sameersyd/Expenso-iOS
+latelunchapps/github-contributions-ios
+alfianlosari/CoronaVirusTrackerSwiftUI
+mikaelacaron/Basic-Car-Maintenance
+TheCodeMonks/NYTimes-iOS
+mouredev/Twitimer-iOS
+bpisano/Weather
+sameersyd/Wiggles-iOS
+eggerco/cronica
+AnthonyH93/GoCycling
+sameersyd/Skailer
+leathalman/Jotify
+mouredev/Pokemon-SwiftUI
+tnantoka/edhita
+rafsoh/dimeApp
+rrroyal/Harbour
+xiaoyouxinqing/PostDemo
+ResistanceTo/MiniWatts
+CodeEditApp/CodeEdit
+sindresorhus/Gifski
+alyssaxuu/later
+Renset/macai
+oblador/hush
+superhighfives/pika

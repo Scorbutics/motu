@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// The coverage dashboard (oracle role): three numbers for the engine as one CI run of ios-oracle.yml
+// recorded it, against the oracle bundles that run recorded on the pinned image.
+//
+//   node oracle/coverage/dashboard.mjs <run-id> [--repo owner/name] [--json]
+//
+// 1. Downloads the run's artifacts (once, into oracle/coverage/.runs/<run-id>): the oracle bundles
+//    (ios-oracle-<example>), the engine's (ios-engine-<example>), and sdk-interfaces (SwiftUI's
+//    .swiftinterface files from the pinned SDK, with pin.json).
+// 2. Refuses a run that is not the pin: pin.json and every oracle bundle's environment must say
+//    Xcode 16.4, iOS 18.5, iPhone 16 Pro.
+// 3. The DENOMINATOR: every public SwiftUI symbol of those interfaces (swiftui-coverage inventory).
+// 4. The CORPUS: every frame the oracle recorded of every example (ios-hello, and ios-samples:
+//    OpenSwiftUI-Samples' apps and the lab probes). Each frame is scored by stage, each gating the
+//    next (GOAL.md), from compare.mjs:
+//      1 renders    Linux answered the same frame;
+//      2 structure  the same accessibility nodes: texts in order, roles, and whether they act;
+//      3 layout     every matched node's bounds and the frame's size within 0.5 pt;
+//      4 pixels     at most 0.05% of pixels differ outside the text band and the symbol zone.
+// 5. TAGS: each case's SwiftUI symbols, read from the source its view reaches in its module.
+// 6. A symbol is COVERED when a case tagged with it passes stage 3. Usage-weighted coverage weighs
+//    each symbol by its uses in open-source apps (weights.json, mine.sh).
+//
+// Exits 0 with the numbers, 2 when it could not compute them (a download, the pin, a build).
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..', '..');
+const argv = process.argv.slice(2);
+const repoAt = argv.indexOf('--repo');
+const repo = repoAt >= 0 ? argv[repoAt + 1] : 'Scorbutics/motu';
+const asJson = argv.includes('--json');
+const runId = argv.find((a, i) => /^\d+$/.test(a) && (repoAt < 0 || i !== repoAt + 1));
+const fail = (why) => { console.error(`dashboard: ${why}`); process.exit(2); };
+if (!runId) fail('usage: dashboard.mjs <run-id> [--repo owner/name] [--json]');
+
+const PIN = { xcode: 'Xcode 16.4', system: 'iOS 18.5', device: 'iPhone 16 Pro', model: 'iPhone17,1', runtime: 'com.apple.CoreSimulator.SimRuntime.iOS-18-5' };
+const EXAMPLES = {
+  'ios-samples': {
+    modules: {
+      HelloWorld: 'examples/ios-samples/upstream/Samples/HelloWorld/Sources',
+      Game2048: 'examples/ios-samples/upstream/Samples/Game2048/Sources',
+      TimingCurves: 'examples/ios-samples/upstream/Samples/TimingCurves/Sources',
+      LabProbes: 'examples/ios-samples/LabProbes/Sources',
+    },
+  },
+  'ios-hello': { modules: { SettleKit: 'examples/ios-hello/Sources/SettleKit' } },
+};
+const STAGE_LAYOUT_PT = 0.5;
+const STAGE_PIXELS_PCT = 0.05;
+
+// 1. The run's artifacts.
+const runDir = join(here, '.runs', runId);
+if (!existsSync(join(runDir, 'sdk-interfaces'))) {
+  mkdirSync(runDir, { recursive: true });
+  try { execFileSync('gh', ['run', 'download', runId, '-R', repo, '-D', runDir], { stdio: 'ignore' }); }
+  catch { fail(`could not download the artifacts of run ${runId} (${repo})`); }
+}
+for (const need of ['sdk-interfaces', ...Object.keys(EXAMPLES).flatMap((e) => [`ios-oracle-${e}`, `ios-engine-${e}`])]) {
+  if (!existsSync(join(runDir, need))) fail(`run ${runId} has no ${need} artifact`);
+}
+
+// 2. The pin.
+const pin = JSON.parse(readFileSync(join(runDir, 'sdk-interfaces', 'pin.json'), 'utf8'));
+if (!String(pin.xcode).startsWith(PIN.xcode) || pin.runtime !== PIN.runtime) fail(`run ${runId} is not the pin: ${JSON.stringify(pin)}`);
+const oracleFile = (e) => join(runDir, `ios-oracle-${e}`, 'ios-lab-recording.jsonl');
+for (const e of Object.keys(EXAMPLES)) {
+  for (const line of readFileSync(oracleFile(e), 'utf8').trim().split('\n')) {
+    for (const reply of JSON.parse(line).replies ?? []) {
+      const env = reply.environment;
+      if (env && (env.xcode !== PIN.xcode || env.system !== PIN.system || env.model !== PIN.model)) fail(`${e}'s oracle was not recorded on the pin: ${JSON.stringify(env)}`);
+    }
+  }
+}
+
+// 3. The denominator.
+const swiftEnv = { ...process.env, PATH: `${process.env.SWIFT_TOOLCHAIN ?? '/mnt/dev/toolchains/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin'}:${process.env.PATH}` };
+let tool;
+try {
+  execFileSync('swift', ['build', '-c', 'release', '--package-path', here], { env: swiftEnv, stdio: 'ignore' });
+  tool = join(execFileSync('swift', ['build', '-c', 'release', '--package-path', here, '--show-bin-path'], { env: swiftEnv }).toString().trim(), 'swiftui-coverage');
+} catch { fail('could not build swiftui-coverage'); }
+const interfaces = readdirSync(join(runDir, 'sdk-interfaces')).filter((f) => f.endsWith('.swiftinterface')).map((f) => join(runDir, 'sdk-interfaces', f));
+if (!interfaces.length) fail(`run ${runId} has no .swiftinterface in sdk-interfaces`);
+const inventoryPath = join(runDir, 'inventory.json');
+writeFileSync(inventoryPath, execFileSync(tool, ['inventory', ...interfaces], { maxBuffer: 1 << 28 }));
+const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+const ids = new Set(inventory.map((s) => s.id));
+
+// 4. The corpus, scored by stage.
+const cases = [];
+for (const [example, { modules }] of Object.entries(EXAMPLES)) {
+  const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), join(runDir, `ios-engine-${example}`, 'linux-recording.jsonl'), '--json'], { maxBuffer: 1 << 28 }).toString());
+  const density = 3;
+  const layoutPx = STAGE_LAYOUT_PT * density;
+  const scored = out.frames.map((f) => {
+    const s1 = true;
+    const s2 = s1 && f.missing.length === 0 && f.extra.length === 0 && f.roles === 0;
+    const s3 = s2 && f.maxBoundsPx <= layoutPx && f.dHeight <= layoutPx && f.dWidth <= layoutPx;
+    const s4 = s3 && f.pixelsOutsideText != null && f.pixelsOutsideText <= STAGE_PIXELS_PCT;
+    return { example, target: f.target, key: f.key, stages: [s1, s2, s3, s4] };
+  });
+  // Frames only the oracle recorded did not render on Linux: they fail every stage.
+  for (const key of out.oracleOnly) scored.push({ example, target: String(key).split(' ')[0], key, stages: [false, false, false, false] });
+  cases.push(...scored);
+  // 5. Tags, per target, from the example's modules.
+  const targets = [...new Set(scored.map((c) => c.target))];
+  const moduleArgs = Object.entries(modules).flatMap(([m, dir]) => ['--module', `${m}=${join(root, dir)}`]);
+  const tags = JSON.parse(execFileSync(tool, ['tags', '--inventory', inventoryPath, ...moduleArgs, ...targets], { maxBuffer: 1 << 28 }).toString());
+  for (const c of scored) c.symbols = (tags[c.target] ?? []).filter((id) => ids.has(id));
+}
+
+// 6. Coverage.
+const weights = JSON.parse(readFileSync(join(here, 'weights.json'), 'utf8'));
+const covered = new Set(cases.filter((c) => c.stages[2]).flatMap((c) => c.symbols));
+const exercised = new Set(cases.flatMap((c) => c.symbols));
+const weightOf = (id) => weights.counts[id] ?? 0;
+const totalWeight = inventory.reduce((a, s) => a + weightOf(s.id), 0);
+const coveredWeight = [...covered].reduce((a, id) => a + weightOf(id), 0);
+const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+const stageNames = ['renders', 'structure', 'layout', 'pixels'];
+const stages = stageNames.map((name, k) => ({ stage: k + 1, name, passed: cases.filter((c) => c.stages[k]).length, of: cases.length }));
+const top = inventory.map((s) => ({ id: s.id, uses: weightOf(s.id), covered: covered.has(s.id), exercised: exercised.has(s.id) }))
+  .filter((s) => s.uses > 0).sort((a, b) => b.uses - a.uses);
+
+const result = {
+  run: `https://github.com/${repo}/actions/runs/${runId}`,
+  pin,
+  symbols: { covered: covered.size, exercised: exercised.size, total: inventory.length, pct: pct(covered.size, inventory.length) },
+  usageWeighted: { pct: pct(coveredWeight, totalWeight), coveredUses: coveredWeight, totalUses: totalWeight, apps: weights.apps.length },
+  stages,
+  corpus: { cases: cases.length, byExample: Object.fromEntries(Object.keys(EXAMPLES).map((e) => [e, cases.filter((c) => c.example === e).length])) },
+  failing: cases.filter((c) => !c.stages[3]).map((c) => `${c.target}: fails ${stageNames[c.stages.indexOf(false)]}`),
+  top100: top.slice(0, 100),
+};
+if (asJson) { console.log(JSON.stringify(result, null, 2)); process.exit(0); }
+
+console.log(`Coverage dashboard — run ${result.run}`);
+console.log(`  pin: ${pin.xcode.trim()} · ${PIN.system} · ${PIN.device} · image ${pin.image} ${pin.imageVersion}`);
+console.log(`  corpus: ${cases.length} cases (${Object.entries(result.corpus.byExample).map(([e, n]) => `${e} ${n}`).join(', ')})`);
+console.log('');
+console.log(`  API symbols covered:     ${covered.size} / ${inventory.length} (${result.symbols.pct}%)   [exercised by any case: ${exercised.size}]`);
+console.log(`  usage-weighted coverage: ${result.usageWeighted.pct}%   (${coveredWeight} of ${totalWeight} uses in ${weights.apps.length} open-source apps)`);
+console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
+if (result.failing.length) { console.log(''); for (const f of result.failing) console.log(`  ✗ ${f}`); }
+console.log('');
+console.log('  Top 20 APIs by usage (✓ covered at stage 3, · exercised only, blank: no case):');
+for (const s of top.slice(0, 20)) console.log(`    ${s.covered ? '✓' : s.exercised ? '·' : ' '} ${String(s.uses).padStart(6)}  ${s.id}`);

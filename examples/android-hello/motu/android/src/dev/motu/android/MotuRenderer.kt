@@ -317,6 +317,7 @@ class MotuRenderer {
             lab?.frame()
             // A streaming client gets its next frame whenever one is due, between requests or for want of any.
             asking = null
+            stream?.let { rewake(it) }
             stream?.let { if (streamDue(it)) streamFrame(it) }
             // A request put off while another page held a press comes back once the press ends, or is
             // taken anyway after HELD_WAIT_NS (the press is then cancelled: see below).
@@ -1078,6 +1079,19 @@ class MotuRenderer {
     private fun streamDue(s: LiveStream): Boolean {
         val now = System.nanoTime()
         return streamWants(s, now) && now - s.lastTickNs >= s.frameNs
+    }
+
+    /**
+     * A still stream wakes for what the app has due: work scheduled when it went still, and what was
+     * posted SINCE, from another thread — a database read, a download, a validation handing its result to
+     * the main thread, as on a phone, where that result shows without a touch. Checked each time round
+     * the loop (at most [streamWaitMs] apart).
+     */
+    private fun rewake(s: LiveStream) {
+        if (s.still < STREAM_REST) return
+        val inMs = wakeInMs() ?: return
+        val at = System.nanoTime() + inMs * 1_000_000
+        if (s.wakeAtNs.let { it == null || at < it }) s.wakeAtNs = at
     }
 
     /** How long the loop may wait for a request before [s]'s next frame is due. */

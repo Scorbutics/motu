@@ -12,6 +12,7 @@ import { element as helloWorldAppElement } from './hello-world-app.island';
 import { element as symbolProbeElement } from './symbol-probe.island';
 import { element as tileElement } from './tile.island';
 import { element as timingCurvesAppElement } from './timing-curves-app.island';
+import { element as weightProbeElement } from './weight-probe.island';
 
 // ISOLATION, from motu.config.json, applied by IMPORTING this file.
 //
@@ -25,7 +26,7 @@ import { element as timingCurvesAppElement } from './timing-curves-app.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [boardElement, curvePlotElement, gameAppElement, helloWorldElement, helloWorldAppElement, symbolProbeElement, tileElement, timingCurvesAppElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [boardElement, curvePlotElement, gameAppElement, helloWorldElement, helloWorldAppElement, symbolProbeElement, tileElement, timingCurvesAppElement, weightProbeElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -41,4 +42,5 @@ export interface ElementTypes {
   'x-symbol-probe': typeof symbolProbeElement;
   'x-tile': typeof tileElement;
   'x-timing-curves-app': typeof timingCurvesAppElement;
+  'x-weight-probe': typeof weightProbeElement;
 }

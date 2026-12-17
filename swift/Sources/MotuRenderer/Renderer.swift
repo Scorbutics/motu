@@ -169,6 +169,14 @@ final class Renderer {
         return layer.sublayers?.contains { animating($0) } ?? false
     }
 
+    /// Where every layer under `layer` is drawn and how opaque: what SwiftUI moves itself, frame by
+    /// frame, when it animates (a transition's slide changes no layer's animation keys).
+    private static func geometry(_ layer: CALayer, into out: inout String) {
+        let shown = layer.presentation() ?? layer
+        out += "\(shown.frame)\(shown.opacity)\(shown.transform.m11),\(shown.transform.m41),\(shown.transform.m42);"
+        for sublayer in layer.sublayers ?? [] { geometry(sublayer, into: &out) }
+    }
+
     /// Waits until the slot's arrangement is still, then answers with its frame, its tree and what lies under them.
     private func settled(_ slot: Slot, seq: Int) async throws -> Nrp.Message {
         let started = Date()
@@ -179,14 +187,16 @@ final class Renderer {
         stage.view.bringSubviewToFront(shown)
         var last = ""
         var same = 0
-        // Still = the same size, the same places and the same tree on three looks 50 ms apart, and no
-        // layer animating (a transition's scale or fade moves none of the rest). Two seconds at most:
-        // an endless animation settles on whatever it shows then.
+        // Still = the same size, the same places, the same tree and every layer where it was, on three
+        // looks 50 ms apart, and no layer animating. Two seconds at most: an endless animation
+        // settles on whatever it shows then.
         for _ in 0..<40 {
             if let screen = slot.screen { screen.fit(stage.view.bounds) } else { slot.fit(stage.view.bounds) }
             try? await Task.sleep(nanoseconds: 50_000_000)
             let places = slot.screen.map { "\($0.model.frames)" } ?? ""
-            let look = "\(shown.bounds.size)|\(places)|" + Semantics.read(slot).text
+            var layers = ""
+            Self.geometry(shown.layer, into: &layers)
+            let look = "\(shown.bounds.size)|\(places)|\(layers)|" + Semantics.read(slot).text
             if look == last, !Self.animating(shown.layer) { same += 1 } else { same = 0; last = look }
             if same >= 2 { break }
         }

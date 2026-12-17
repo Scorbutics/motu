@@ -31,6 +31,9 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.SymbolProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(SymbolProbe())
     },
+    "LabProbes.WeightProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(WeightProbe())
+    },
     "TimingCurves.CurvePlot": MotuIsland(inputs: ["preset", "time", "position"], outputs: []) { seed, emit in
         AnyView(CurvePlot(
             preset: try seed.value("preset") as TimingPreset,

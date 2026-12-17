@@ -62,6 +62,8 @@ if [ -n "${MOTU_IOS_LAB_FONT:-}" ]; then
   export SIMCTL_CHILD_MOTU_LAB_FONT="$MOTU_IOS_LAB_FONT"
   export SIMCTL_CHILD_MOTU_LAB_FONT_LOG=1
 fi
+# SwiftUI prints its display list per update; the renderer keeps it per frame (PrintTree.swift).
+if [ -n "${MOTU_IOS_PRINT_TREE:-}" ]; then export SIMCTL_CHILD_SWIFTUI_PRINT_TREE=1; fi
 export SIMCTL_CHILD_MOTU_RENDERER_PORT="$port"
 export SIMCTL_CHILD_MOTU_RECORD="${MOTU_RECORD:-}"
 export SIMCTL_CHILD_MOTU_XCODE="$(xcodebuild -version | head -1)"

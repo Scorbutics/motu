@@ -59,6 +59,8 @@ jobs:
       MOTU_IOS_DEVICE: motu-oracle
       MOTU_IOS_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-18-5
       MOTU_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro
+      # Each settled frame carries SwiftUI's display list as SWIFTUI_PRINT_TREE prints it (printTree).
+      MOTU_IOS_PRINT_TREE: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -321,4 +323,43 @@ jobs:
             ${{ runner.temp }}/linux/compare.json
             ${{ runner.temp }}/linux/diffs
             ${{ runner.temp }}/linux/renderer.log
+          if-no-files-found: warn
+
+  # The coverage dashboard (oracle/coverage/dashboard.mjs) on this run's own bundles: the three
+  # numbers on the run's summary page, and coverage.json (with the top 100 APIs) as an artifact.
+  coverage:
+    needs: [oracle, engine]
+    if: always() && needs.engine.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Swift (for the syntax reader)
+        run: |
+          curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          echo "SWIFT_TOOLCHAIN=$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_ENV"
+      - name: The samples' sources (the cases' tags read them)
+        working-directory: examples/ios-samples
+        run: ./upstream.sh
+      - uses: actions/download-artifact@v4
+        with:
+          path: oracle/coverage/.runs/${{ github.run_id }}
+      - name: The dashboard
+        run: |
+          node oracle/coverage/dashboard.mjs "${{ github.run_id }}" --json > "$RUNNER_TEMP/coverage.json"
+          {
+            echo '## Coverage dashboard'
+            echo '```'
+            node oracle/coverage/dashboard.mjs "${{ github.run_id }}"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage.json
           if-no-files-found: warn

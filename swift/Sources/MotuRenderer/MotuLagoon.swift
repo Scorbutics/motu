@@ -53,6 +53,7 @@ final class StageController: UIViewController {
         view.backgroundColor = .systemBackground
         // Settled frames: nothing animates between a request and its answer.
         UIView.setAnimationsEnabled(false)
+        PrintTree.start()
         let env = ProcessInfo.processInfo.environment
         let port = UInt16(env["MOTU_RENDERER_PORT"] ?? "") ?? 8787
         let recorder = Recorder(path: env["MOTU_RECORD"])

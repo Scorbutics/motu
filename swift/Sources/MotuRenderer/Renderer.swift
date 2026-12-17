@@ -51,6 +51,7 @@ final class Renderer {
             }
             let seq = r.msg["seq"] as? Int ?? -1
             current = (seq, send)
+            PrintTree.reset()
             do {
                 send(try await answer(conn: r.conn, r.msg, seq: seq))
             } catch {
@@ -215,6 +216,8 @@ final class Renderer {
             "ms": Int(Date().timeIntervalSince(started) * 1000),
             "inspect": ["v": 1, "views": Inspect.views(shown, scale: scale)],
         ]
+        // SwiftUI's display list as it printed it while this frame settled (SWIFTUI_PRINT_TREE=1).
+        if let printed = await PrintTree.take() { out["printTree"] = printed }
         if let screen = slot.screen {
             let rect = { (r: CGRect) in [px(r.minX), px(r.minY), px(r.width), px(r.height)] }
             out["screen"] = screen.root

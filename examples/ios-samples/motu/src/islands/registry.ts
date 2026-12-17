@@ -5,12 +5,15 @@
 import type { ElementSpec } from '@motujs/react';
 import { setDefaultIsolation } from '@motujs/core';
 import { element as boardElement } from './board.island';
+import { element as controlsProbeElement } from './controls-probe.island';
 import { element as cornerProbeElement } from './corner-probe.island';
 import { element as curvePlotElement } from './curve-plot.island';
 import { element as gameAppElement } from './game-app.island';
 import { element as helloWorldElement } from './hello-world.island';
 import { element as helloWorldAppElement } from './hello-world-app.island';
+import { element as objectsProbeElement } from './objects-probe.island';
 import { element as segmentProbeElement } from './segment-probe.island';
+import { element as styleProbeElement } from './style-probe.island';
 import { element as symbolProbeElement } from './symbol-probe.island';
 import { element as tileElement } from './tile.island';
 import { element as timingCurvesAppElement } from './timing-curves-app.island';
@@ -28,7 +31,7 @@ import { element as weightProbeElement } from './weight-probe.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [boardElement, cornerProbeElement, curvePlotElement, gameAppElement, helloWorldElement, helloWorldAppElement, segmentProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, weightProbeElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [boardElement, controlsProbeElement, cornerProbeElement, curvePlotElement, gameAppElement, helloWorldElement, helloWorldAppElement, objectsProbeElement, segmentProbeElement, styleProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, weightProbeElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -37,12 +40,15 @@ export const ELEMENT_REGISTRY: ElementSpec[] = [boardElement, cornerProbeElement
  */
 export interface ElementTypes {
   'x-board': typeof boardElement;
+  'x-controls-probe': typeof controlsProbeElement;
   'x-corner-probe': typeof cornerProbeElement;
   'x-curve-plot': typeof curvePlotElement;
   'x-game-app': typeof gameAppElement;
   'x-hello-world': typeof helloWorldElement;
   'x-hello-world-app': typeof helloWorldAppElement;
+  'x-objects-probe': typeof objectsProbeElement;
   'x-segment-probe': typeof segmentProbeElement;
+  'x-style-probe': typeof styleProbeElement;
   'x-symbol-probe': typeof symbolProbeElement;
   'x-tile': typeof tileElement;
   'x-timing-curves-app': typeof timingCurvesAppElement;

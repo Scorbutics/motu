@@ -49,6 +49,8 @@ const EXAMPLES = {
   },
   'ios-hello': { modules: { SettleKit: 'examples/ios-hello/Sources/SettleKit' } },
 };
+// The held-out validation set (held-out.json): reported apart, never fixed by looking at it.
+const HELD_OUT = new Set(JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8')).examples);
 const STAGE_LAYOUT_PT = 0.5;
 const STAGE_PIXELS_PCT = 0.05;
 
@@ -132,9 +134,20 @@ const result = {
   symbols: { covered: covered.size, exercised: exercised.size, total: inventory.length, pct: pct(covered.size, inventory.length) },
   usageWeighted: { pct: pct(coveredWeight, totalWeight), coveredUses: coveredWeight, totalUses: totalWeight, apps: weights.apps.length },
   stages,
+  heldOut: { examples: [...HELD_OUT], stages: stageNames.map((name, k) => {
+    const held = cases.filter((c) => HELD_OUT.has(c.example));
+    return { stage: k + 1, name, passed: held.filter((c) => c.stages[k]).length, of: held.length };
+  }) },
   corpus: { cases: cases.length, byExample: Object.fromEntries(Object.keys(EXAMPLES).map((e) => [e, cases.filter((c) => c.example === e).length])) },
   failing: cases.filter((c) => !c.stages[3]).map((c) => `${c.target}: fails ${stageNames[c.stages.indexOf(false)]}`),
   top100: top.slice(0, 100),
+  // What is not covered yet, most used first: `exercised` when a case reaches it but fails stage 3.
+  uncovered: top.filter((s) => !s.covered).slice(0, 300),
+  // Each case failing stage 3, and the uses it alone would add were it to pass.
+  layoutGains: cases.filter((c) => !c.stages[2]).map((c) => ({
+    case: `${c.example} ${c.key}`,
+    uses: [...new Set(c.symbols)].filter((id) => !covered.has(id)).reduce((a, id) => a + weightOf(id), 0),
+  })).sort((a, b) => b.uses - a.uses),
 };
 if (asJson) { console.log(JSON.stringify(result, null, 2)); process.exit(0); }
 
@@ -145,6 +158,7 @@ console.log('');
 console.log(`  API symbols covered:     ${covered.size} / ${inventory.length} (${result.symbols.pct}%)   [exercised by any case: ${exercised.size}]`);
 console.log(`  usage-weighted coverage: ${result.usageWeighted.pct}%   (${coveredWeight} of ${totalWeight} uses in ${weights.apps.length} open-source apps)`);
 console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
+console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
 if (result.failing.length) { console.log(''); for (const f of result.failing) console.log(`  ✗ ${f}`); }
 console.log('');
 console.log('  Top 20 APIs by usage (✓ covered at stage 3, · exercised only, blank: no case):');

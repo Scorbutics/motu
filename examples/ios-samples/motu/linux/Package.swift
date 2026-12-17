@@ -28,9 +28,16 @@ let package = Package(
         engine,
         // The engine's own (its Package.swift): the samples' GameState imports it.
         .package(url: "https://github.com/OpenSwiftUIProject/OpenObservation", branch: "main"),
+        // The engine's Combine on Linux (its Package.swift): the objects probe's model is an
+        // ObservableObject, as an app's is.
+        .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
     ],
     targets: samples.map {
-        .target(name: $0, dependencies: sampleDependencies, swiftSettings: [.define("OpenSwiftUI")])
+        .target(
+            name: $0,
+            dependencies: sampleDependencies + ($0 == "LabProbes" ? [.product(name: "OpenCombine", package: "OpenCombine")] : []),
+            swiftSettings: [.define("OpenSwiftUI")]
+        )
     } + [
         .executableTarget(
             name: "motu-lagoon-linux",

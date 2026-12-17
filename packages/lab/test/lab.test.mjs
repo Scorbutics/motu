@@ -370,3 +370,13 @@ test('an action settles like a state, and a refusal found while settling is a re
   clearInterval(loop);
   lab.close();
 });
+
+test('an optional left out and given a value is flagged, and its refusals are counted, not listed', () => {
+  const ms = mutants(parseType({ text: 'string', role: 'string?' }), { text: 'Save' });
+  assert.deepEqual(ms.map((m) => [m.label, m.added ?? false]), [['text', false], ['role', true]]);
+  const text = formatReport({ exit: 0, static: [], flows: [{ name: 'f', status: 'held', steps: [], mutation: { status: 'held', killed: ['step 1.tap.text'], survived: [],
+    unproven: [{ label: 'step 1.tap.role', why: 'the product refused: no clickable "Save" role µ', added: true }, { label: 'step 1.tap.text', why: 'the product refused: no node' }] } }] });
+  assert.match(text, /broke the product \(proves nothing either way\): step 1\.tap\.text — the product refused: no node\n/);
+  assert.match(text, /1 optional param\(s\) left out, given a value: refused, as a filter would be/);
+  assert.doesNotMatch(text, /tap\.role/);
+});

@@ -441,7 +441,11 @@ decision — `lab-build`'s.
 
 Language-agnostic rules decide what is noise: the system folders, shared libraries (named only to
 report the stack — OpenGL, Mesa, Vulkan, X11, PulseAudio …), `~/.cache`, and the install folder of
-each executable launched (the runtime, whatever it is). Reads are grouped by the first two levels of
+each executable launched (the runtime, whatever it is). Activity is attributed to PROCESSES (clone
+without `CLONE_THREAD`, `exit_group`), and a helper's is folded into one line per executable: with a
+lab, every process but the one serving it and what it started (`around    java ×1 — wrote 812 file(s)
+in build/…`: the build that launched it); with none, processes that started and ended in the window
+(`helpers   clang ×34 (exited) — wrote 34 file(s) in build/obj/`). Reads are grouped by the first two levels of
 their path; writes are listed one by one, because a write is what a lab can clobber. The probe stops
 a product it runs alone with SIGKILL, leaving strace to flush: a polite TERM is logged as a crash by
 some products (PSDK writes `Error.log`), which would put the probe in its own report.

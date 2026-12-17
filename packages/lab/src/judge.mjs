@@ -149,14 +149,14 @@ export async function runLabFlows({ open, restartable = false, flows, mutate = t
   async function mutateFlow(flow, real) {
     const state = manifest.states[flow.enter.state];
     const plan = [];
-    for (const m of mutants(state.$params, flow.enter.params ?? {})) plan.push({ label: `enter.${m.label}`, of: m.of && `enter.${m.of}`, params: m.value });
+    for (const m of mutants(state.$params, flow.enter.params ?? {})) plan.push({ label: `enter.${m.label}`, of: m.of && `enter.${m.of}`, added: m.added, params: m.value });
     (flow.steps ?? []).forEach((step, i) => {
       if (!step.fire) return;
       const action = manifest.actions[step.fire.action];
       for (const m of mutants(action.$params, step.fire.params ?? {})) {
         const steps = flow.steps.map((s, j) => (j === i ? { ...s, fire: { ...s.fire, params: m.value } } : s));
         const at = `step ${i + 1}.${step.fire.action}.`;
-        plan.push({ label: `${at}${m.label}`, of: m.of && `${at}${m.of}`, steps });
+        plan.push({ label: `${at}${m.label}`, of: m.of && `${at}${m.of}`, added: m.added, steps });
       }
     });
     if (!plan.length) return { status: 'nothing-to-mutate', killed: [], survived: [], unproven: [] };
@@ -183,7 +183,7 @@ export async function runLabFlows({ open, restartable = false, flows, mutate = t
       const v = mutationVerdict(outcomes.get(m.label), typed ? outcomes.get(typed.label) ?? null : null);
       if (v.verdict === 'killed') killed.push(m.label);
       else if (v.verdict === 'constant') survived.push(v.via === 'typed' ? `${m.label} (as another value of its type)` : m.label);
-      else unproven.push({ label: m.label, why: v.why });
+      else unproven.push({ label: m.label, why: v.why, ...(m.added ? { added: true } : {}) });
     }
     // EVERY mutant survived: no assertion depends on anything the flow chose — it asserts a constant.
     // Some survived: those params are declared and nothing checks them — either the evidence does not
@@ -213,7 +213,10 @@ export function formatReport(report) {
       else if (mu.status === 'could-not-run') lines.push(`  ? mutation could not run: ${mu.error}`);
       else if (mu.status === 'held') lines.push(`  ✓ mutation: ${mu.killed.length} mutant(s) killed`);
       else if (mu.status === 'unproven') lines.push(`  ! mutation: every mutant broke the product — this flow's discrimination is unproven`);
-      if (mu.unproven?.length) lines.push(`    broke the product (proves nothing either way): ${mu.unproven.map((u) => `${u.label} — ${u.why}`).join('; ')}`);
+      const added = (mu.unproven ?? []).filter((u) => u.added);
+      const broke = (mu.unproven ?? []).filter((u) => !u.added);
+      if (broke.length) lines.push(`    broke the product (proves nothing either way): ${broke.map((u) => `${u.label} — ${u.why}`).join('; ')}`);
+      if (added.length) lines.push(`    ${added.length} optional param(s) left out, given a value: refused, as a filter would be (--json lists them)`);
     }
   }
   const verdict = report.exit === 0 ? 'PASS' : report.exit === 1 ? 'FAIL' : 'INCONCLUSIVE';

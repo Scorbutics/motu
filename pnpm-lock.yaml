@@ -362,6 +362,9 @@ importers:
       '@motujs/lab':
         specifier: workspace:*
         version: link:../lab
+      '@motujs/native-islands':
+        specifier: workspace:*
+        version: link:../native-islands
       '@motujs/next':
         specifier: workspace:*
         version: link:../frameworks/next

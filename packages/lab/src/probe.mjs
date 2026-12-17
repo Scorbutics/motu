@@ -16,6 +16,8 @@ export const PROBE_SYSCALLS = [
   'execve', 'chdir', 'open', 'openat', 'creat', 'read', 'write', 'readv', 'writev', 'pread64', 'pwrite64',
   'recvfrom', 'sendto', 'recvmsg', 'sendmsg', 'connect', 'bind', 'listen', 'accept', 'accept4',
   'unlink', 'unlinkat', 'rename', 'renameat', 'renameat2', 'mkdir', 'mkdirat', 'inotify_add_watch',
+  // Which process did what: a new process (not a thread) and its end, so helpers can be told apart.
+  'clone', 'clone3', 'fork', 'vfork', 'exit_group',
 ];
 
 export function straceArgs(outFile) {
@@ -44,6 +46,8 @@ const DB_PORTS = { 5432: 'PostgreSQL', 3306: 'MySQL', 6379: 'Redis', 27017: 'Mon
 const SQLITE = /\.(db|sqlite3?|db3)(-journal|-wal|-shm)?$/;
 
 const LINE = /^(\d+)\s+(\d+\.\d+)\s+(.*)$/;
+// The port file a lab writes in TCP mode (MOTU_LAB_PORT_FILE): motu's, and it names the product's process.
+const LAB_FILE = /\/motu-lab-[^/]+\/port(\.partial)?$/;
 
 /**
  * @param {{ cwd?: string, home?: string, labPort?: number|null, labStdio?: boolean, ignore?: RegExp[] }} opts
@@ -67,6 +71,21 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
   let lastLaunch = null; // when the product last started a process: still starting, if near the end
   let steps = [];
   let systemOpens = 0;
+  // PROCESSES, not threads: strace -f prints a thread's calls under its own id, so an id is mapped to
+  // the process it belongs to — a clone without CLONE_THREAD starts one, an id never seen cloned is the
+  // first process's (a thread, or something running before the trace). What each record was touched by
+  // lets the report fold a HELPER's activity (a compiler run per file, a build tool around the product)
+  // into one line per executable instead of the grid, with nothing said about any language or tool.
+  const procs = []; // { id, exe, parent, exited, lab }
+  const owner = new Map(); // thread id -> process
+  let cur = null; // the process of the call being read
+  const newProc = (exe, parent) => { const p = { id: procs.length, exe, parent, exited: false, lab: false }; procs.push(p); return p; };
+  const procOf = (tid) => {
+    let p = owner.get(tid);
+    if (!p) owner.set(tid, (p = procs[0] ?? newProc(null, null)));
+    return p;
+  };
+  const touchBy = (rec) => { if (cur) rec.procs.add(cur.id); };
 
   const stepOf = (ts) => {
     for (let i = steps.length - 1; i >= 0; i--) if (ts >= steps[i].from) return ts <= steps[i].to ? i : null;
@@ -75,7 +94,8 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
   const touchStep = (rec, ts) => { const s = stepOf(ts); if (s !== null) rec.steps.add(s); };
   const fileRec = (path) => {
     let f = files.get(path);
-    if (!f) files.set(path, (f = { read: 0, written: 0, listed: 0, removed: 0, created: 0, watched: 0, absent: 0, bytesIn: 0, bytesOut: 0, steps: new Set() }));
+    if (!f) files.set(path, (f = { read: 0, written: 0, listed: 0, removed: 0, created: 0, watched: 0, absent: 0, bytesIn: 0, bytesOut: 0, steps: new Set(), procs: new Set() }));
+    touchBy(f);
     return f;
   };
   const isSystem = (p) => SYSTEM.some((r) => r.test(p)) || LIB.test(p) || ignore.some((r) => r.test(p));
@@ -100,7 +120,8 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
 
   function endpointRec(key, kind, endpoint) {
     let e = endpoints.get(key);
-    if (!e) endpoints.set(key, (e = { kind, endpoint, listen: 0, connect: 0, pending: 0, accept: 0, refused: 0, bytesIn: 0, bytesOut: 0, steps: new Set() }));
+    if (!e) endpoints.set(key, (e = { kind, endpoint, listen: 0, connect: 0, pending: 0, accept: 0, refused: 0, bytesIn: 0, bytesOut: 0, steps: new Set(), procs: new Set() }));
+    touchBy(e);
     return e;
   }
 
@@ -176,9 +197,18 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
     switch (name) {
       case 'execve': {
         const p = /^"([^"]*)"/.exec(args)?.[1];
-        if (ok && p) { launched.push(p); lastLaunch = ts; }
+        if (ok && p) { launched.push(p); lastLaunch = ts; cur.exe = p; }
         return;
       }
+      case 'clone': case 'clone3': case 'fork': case 'vfork': {
+        const child = Number(ret);
+        if (!ok || !(child > 0)) return;
+        owner.set(String(child), /CLONE_THREAD/.test(args) ? cur : newProc(cur.exe, cur.id));
+        return;
+      }
+      case 'exit_group':
+        cur.exited = true;
+        return;
       case 'chdir': {
         const p = /^"([^"]*)"/.exec(args)?.[1];
         if (ok && p) cwd = p.startsWith('/') ? p : `${cwd.replace(/\/$/, '')}/${p}`;
@@ -189,6 +219,7 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
         const rawPath = /"([^"]*)"/.exec(args)?.[1];
         if (rawPath == null) return;
         const path = (ok && fdDecor(ret)?.decor?.startsWith('/')) ? fdDecor(ret).decor.replace(/<.*$/, '') : resolvePath(dirDecor?.startsWith('/') ? dirDecor : null, rawPath);
+        if (ok && LAB_FILE.test(path)) cur.lab = true; // the product's lab, telling motu its port
         if (LIB.test(path)) { if (ok) noteLibrary(path); return; }
         if (path.startsWith('/dev/')) { if (ok) noteDevice(path, ts); return; }
         if (isSystem(path)) { systemOpens++; return; }
@@ -242,12 +273,14 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
         const d = fdDecor(args);
         const s = d && socketOf(d.decor);
         if (!ok || !s?.endpoint) return;
+        if (labPort != null && s.endpoint.endsWith(`:${labPort}`)) cur.lab = true;
         endpointRec(`${s.kind} ${s.endpoint}`, s.kind, s.endpoint).listen++;
         return;
       }
       case 'accept': case 'accept4': {
         const d = fdDecor(args);
         const s = d && socketOf(d.decor);
+        if (ok && labPort != null && s?.endpoint?.endsWith(`:${labPort}`)) cur.lab = true;
         if (!ok || !s?.endpoint || (labPort != null && s.endpoint.endsWith(`:${labPort}`))) return;
         const e = endpointRec(`${s.kind} ${s.endpoint}`, s.kind, s.endpoint);
         e.accept++;
@@ -270,6 +303,7 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
     lines++;
     const [, pid, tsRaw, bodyRaw] = m;
     const ts = Number(tsRaw);
+    cur = procOf(pid);
     first ??= ts;
     last = ts;
     let body = bodyRaw;
@@ -303,14 +337,41 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
     return [...roots].filter((r) => r && r !== startedIn && !startedIn.startsWith(`${r}/`));
   }
 
+  /**
+   * The processes whose activity is folded. With a lab, the product is the process that serves it (it
+   * wrote the lab's port file, or listens on the lab port; over stdio, the first) and what it started:
+   * every other process is AROUND it (the build that launched it, a compiler daemon). With no lab, the
+   * helpers are the processes that started and ended inside the window (a compiler run per file).
+   */
+  function foldedProcesses() {
+    if (labStdio && procs[0]) procs[0].lab = true;
+    const lab = procs.filter((p) => p.lab);
+    if (lab.length) {
+      const product = new Set(lab.map((p) => p.id));
+      for (const p of procs) if (p.parent != null && product.has(p.parent)) product.add(p.id); // in creation order
+      return { basis: 'lab', set: new Set(procs.filter((p) => !product.has(p.id)).map((p) => p.id)) };
+    }
+    return { basis: 'exited', set: new Set(procs.filter((p) => p.id !== 0 && p.exited).map((p) => p.id)) };
+  }
+
   function report() {
     const runtimes = runtimeRoots();
+    const folded = foldedProcesses();
+    const isFolded = (rec) => rec.procs.size > 0 && [...rec.procs].every((id) => folded.set.has(id));
+    const exeName = (exe) => (exe ? exe.slice(exe.lastIndexOf('/') + 1) : '(unknown)');
+    const around = new Map(); // executable name -> what its folded processes did
+    const aroundOf = (rec) => {
+      const names = [...new Set([...rec.procs].map((id) => exeName(procs[id].exe)))].sort().join('+');
+      let a = around.get(names);
+      if (!a) around.set(names, (a = { exe: names, processes: 0, exited: 0, written: 0, writtenIn: new Map(), read: 0, removed: 0, connections: 0 }));
+      return a;
+    };
     const inRuntime = (p) => runtimes.find((r) => p.startsWith(`${r}/`));
     const runtimeReads = new Map();
     const isLab = (e) => (labPort != null && (e.endpoint?.endsWith(`:${labPort}`))) || false;
     const where = (p) => (p.startsWith(`${startedIn}/`) ? 'project' : home && p.startsWith(`${home}/`) ? 'home' : /^\/(tmp|var\/tmp|dev\/shm)\//.test(p) ? 'temp' : 'elsewhere');
     const rel = (p) => (where(p) === 'project' ? p.slice(startedIn.length + 1) : home && p.startsWith(`${home}/`) ? `~${p.slice(home.length)}` : p);
-    const labFile = (p) => /\/motu-lab-[^/]+\/port(\.partial)?$/.test(p);
+    const labFile = (p) => LAB_FILE.test(p);
 
     const out = {
       lines, seconds: first != null ? Number((last - first).toFixed(1)) : 0,
@@ -344,6 +405,17 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
         const r = runtimeReads.get(rt) ?? { root: rel(rt), files: 0, opens: 0, listed: 0 };
         r.files += f.read ? 1 : 0; r.opens += f.read; r.listed += f.listed;
         runtimeReads.set(rt, r);
+        continue;
+      }
+      if (isFolded(f)) {
+        const a = aroundOf(f);
+        if (f.written || f.created) {
+          a.written++;
+          const parts = shown.split('/');
+          const dir = parts.length > 1 ? parts.slice(0, Math.min(where(path) === 'project' ? 2 : 3, parts.length - 1)).join('/') || '/' : '.';
+          a.writtenIn.set(dir, (a.writtenIn.get(dir) ?? 0) + 1);
+        } else if (f.removed) a.removed++;
+        else if (f.read) a.read++;
         continue;
       }
       const sqlite = SQLITE.test(path) && (f.read || f.written);
@@ -386,6 +458,7 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
 
     for (const e of endpoints.values()) {
       if (isLab(e)) continue;
+      if (isFolded(e)) { aroundOf(e).connections++; continue; }
       const display = e.kind === 'unix' && /\/(\.X11-unix\/X\d+|wayland-\d+)$/.test(e.endpoint ?? '');
       const audio = e.kind === 'unix' && /\/(pulse\/native|pipewire-\d+)$/.test(e.endpoint ?? '');
       const port = Number(/:(\d+)$/.exec(e.endpoint ?? '')?.[1]);
@@ -398,6 +471,20 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
       for (const s of e.steps) out.steps[s].connections.push(`${e.kind} ${e.endpoint}`);
     }
     for (const st of out.steps) for (const k of ['read', 'written', 'removed', 'connections']) st[k] = [...new Set(st[k])].sort();
+    // Each folded executable once, with how many of its processes ran and ended; its rows above, left out.
+    for (const id of folded.set) {
+      const p = procs[id];
+      const name = exeName(p.exe);
+      const a = [...around.values()].find((x) => x.exe === name) ?? (around.set(name, { exe: name, processes: 0, exited: 0, written: 0, writtenIn: new Map(), read: 0, removed: 0, connections: 0 }), around.get(name));
+      a.processes++;
+      if (p.exited) a.exited++;
+    }
+    out.processes = procs.length;
+    out.around = [...around.values()]
+      .filter((a) => a.processes || a.written || a.read || a.removed || a.connections)
+      .map((a) => ({ ...a, writtenIn: [...a.writtenIn].sort((x, y) => y[1] - x[1]).map(([dir]) => dir) }))
+      .sort((x, y) => (y.written + y.read) - (x.written + x.read));
+    out.aroundBasis = folded.basis;
     return out;
   }
 
@@ -417,6 +504,13 @@ export function formatProbe(r, { color = {} } = {}) {
   L.push(dim(`${r.lines} system calls over ${r.seconds}s, started in ${r.cwd}${r.ranIn ? `, then working in ${r.ranIn}` : ''}`));
   if (r.launched.length) L.push(`${bold('launched')}  ${r.launched.join(' → ')}`);
   if (r.stillStarting != null) L.push(`${bold('still starting')}  it launched a process ${r.stillStarting}s in, near the end of the window — what follows may stop before the product was ready; give it longer (--for ${Math.max(60, Math.ceil(r.seconds * 3))})`);
+  const quiet = (r.around ?? []).filter((a) => !a.written && !a.read && !a.removed && !a.connections);
+  for (const a of (r.around ?? []).filter((x) => !quiet.includes(x))) {
+    const what = [a.written && `wrote ${a.written} file(s)${a.writtenIn.length ? ` in ${a.writtenIn.slice(0, 3).map((d) => `${d}/`).join(', ')}${a.writtenIn.length > 3 ? ', …' : ''}` : ''}`, a.read && `read ${a.read}`, a.removed && `removed ${a.removed}`, a.connections && `${a.connections} connection(s)`].filter(Boolean).join(', ');
+    const count = a.processes ? ` ×${a.processes}${a.exited === a.processes ? ' (exited)' : a.exited ? ` (${a.exited} exited)` : ''}` : '';
+    L.push(`${bold((r.aroundBasis === 'lab' ? 'around' : 'helpers').padEnd(10))}${a.exe}${count} ${dim(`— ${what || 'nothing outside the process'}; ${r.aroundBasis === 'lab' ? 'not the process serving the lab' : 'started and ended in the window'}, left out below`)}`);
+  }
+  if (quiet.length) L.push(`${bold(''.padEnd(10))}${dim(`${quiet.map((a) => `${a.exe} ×${a.processes}`).join(', ')} — nothing outside the process`)}`);
   for (const rt of r.runtime ?? []) L.push(`${bold('runtime')}   ${rt.root}/ ${dim(`— ${rt.files} file(s) of its own read, left out below`)}`);
   if (r.caches?.length) L.push(`${bold('caches')}    ~/.cache/ ${dim(`— ${r.caches.join(', ')} (left out below)`)}`);
   const stackNames = Object.keys(r.stacks);

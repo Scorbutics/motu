@@ -34,7 +34,9 @@ import org.json.JSONObject
  *                         {kind:"configuration", activity, recreated}. Ticks report wakeInMs (the app's next
  *                         task) and keyboard (the app wants one).
  *                       shutdown                        → (process exits)
- *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms},
+ *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms, witness?},
+ *                       witness: what the app did since the last answer — logs[], files[], db[], network[]
+ *                       (see Witnesses),
  *                       event {seq, slot, name, detail[]}, error {seq, code, message}
  *
  * mount / keys / input may carry `frame: "png" | "raw"`. `raw` exists only on the page transport: the

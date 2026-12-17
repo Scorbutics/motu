@@ -126,7 +126,10 @@ export function mutants(type, value) {
     // says which — two identical labels in a report would hide which one survived.
     const base = path.length ? path.join('.') : '(value)';
     const how = leafType.kind === 'absent' ? ' removed' : leafType.kind === 'shorter' ? ' shorter' : '';
-    out.push({ path, label: `${base}${how}`, kind: changed.kind ?? 'value', value: setAt(value, path, changed.value) });
+    // An optional left out and given a value (`added`): when the product refuses it, that is a filter
+    // working, not a finding — the report counts those instead of listing each.
+    const added = leafType.kind === 'optional' && (leaf === undefined || leaf === null);
+    out.push({ path, label: `${base}${how}`, kind: changed.kind ?? 'value', ...(added ? { added: true } : {}), value: setAt(value, path, changed.value) });
     // A JSON leaf's TYPED mutant rides with its crude one: the judge consults it only when the crude
     // one broke the product (mutationVerdict).
     if (changed.typed !== undefined) out.push({ path, label: `${base} · typed`, kind: 'typed', of: base, value: setAt(value, path, changed.typed) });

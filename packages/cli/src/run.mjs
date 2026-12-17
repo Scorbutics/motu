@@ -28,6 +28,7 @@ import { islandDefaultsCommand } from './commands/defaults.mjs';
 import { syncCommand } from './commands/sync.mjs';
 import { removalCheckCommand } from './commands/removal-check.mjs';
 import { lagoonPublishCommand, lagoonServeCommand, lagoonEjectCommand, lagoonStatesCommand } from './commands/lagoon.mjs';
+import { lagoonCrawlCommand } from './commands/lagoon-crawl.mjs';
 import { lagoonTryCommand } from './commands/lagoon-try.mjs';
 import { labCommand } from './commands/lab/index.mjs';
 import { loadMotuConfig, assertProject } from './lib/config.mjs';
@@ -92,6 +93,11 @@ ${color.bold('Usage:')}
   motu lagoon eject                                 write the framework's lagoon entries into the project
   motu lagoon publish [island]                      build the lagoon as one self-contained page to publish
   motu lagoon publish --remote <url>                ...or upload it to a lagoon host as chunks (see motu-host)
+  motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
+                                                    (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)
+  motu lagoon publish ... --slug <slug>             ...under another name (a recorded lagoon beside the live one)
+  motu lagoon crawl [--page <html>]                 open every declared state against the live renderer, once
+                                                    (while it records: the recording then replays them all)
   motu lagoon serve [island]                        build that same page and serve it (preview it in a browser)
   motu lagoon serve --watch [--host]                ...and keep it current: rebuild on save, reload viewers (the loop)
   motu lagoon serve --watch --detach | --stop       ...left running after the shell exits, and stopped
@@ -362,6 +368,7 @@ async function main() {
     }
     if (sub === 'states') return lagoonStatesCommand(argv);
     if (sub === 'try') return lagoonTryCommand(argv);
+    if (sub === 'crawl') return process.exit(await lagoonCrawlCommand(argv));
     if (sub === 'eject') return lagoonEjectCommand(argv);
     if (sub === 'publish') return lagoonPublishCommand(argv);
     if (sub === 'serve') return lagoonServeCommand(argv);

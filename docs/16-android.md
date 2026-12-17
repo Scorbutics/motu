@@ -44,18 +44,59 @@ once it accepts connections. Pages look for it on port 8787.
 
 | Environment / property | Effect |
 |---|---|
-| `MOTU_RENDERER_PORT` | another port, so a second app's renderer can run beside the first. A check against it needs the same variable (the CLI's renderer lookup) and `VITE_MOTU_NATIVE_URL=ws://127.0.0.1:<port>` (the page's). |
+| `MOTU_RENDERER_PORT` | another port, so a second app's renderer can run beside the first. The same variable points everything at it: the CLI's renderer lookup, and the lagoon's pages (the build bakes the port in), so a check against that renderer is `MOTU_RENDERER_PORT=<port> motu check --region <id>`. |
 | `MOTU_RENDERER_HOST=0.0.0.0` | serve on the LAN, e.g. for a lagoon opened on a phone |
 | `MOTU_RENDERER_ORIGINS` | the only page origins allowed to drive it (unset: any page) |
 | `-Pmotu.renderer.public=true` | for a renderer anyone can reach (a published lagoon's server): what only its operator may ask (`shutdown`, `bench`, `frames`) is refused, and each connection and stream is logged |
 | `-Pmotu.phases=true` | per-request timing in the renderer's output |
 | `-Pmotu.logcat=true` | the app's `android.util.Log` on the renderer's output |
 | `-Pmotu.loader=<dir>` / `off` | which native loader to use (below) |
+| `MOTU_RECORD=<file>` (`-Pmotu.record`) | every request answered, appended as one JSON line: what a recorded lagoon replays (below) |
+| `-Pmotu.witness=false` | settled answers without their witnesses (below) |
 
-One renderer runs one app. A check whose page meets another app's renderer exits 2 and names both apps.
+One renderer runs one app. A check whose page meets another app's renderer, or no renderer at all,
+exits 2 and names what it found.
 
 In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh`, `native.server` is
 the path the lagoon host proxies to a public renderer, and `native.web` is the staged in-browser build.
+
+## A recorded lagoon
+
+A native lagoon needs its renderer; a RECORDED one does not. While the renderer runs with
+`MOTU_RECORD=<file>`, it appends every request it answered with what it sent for it
+(`{conn, request, replies}`, the same lines the iOS renderer writes). Then:
+
+```sh
+MOTU_RECORD=/tmp/rec.jsonl motu renderer &              # records what it answers
+motu check --region <id>                               # the checks record what they visit
+motu lagoon crawl                                      # every declared state, opened once
+motu lagoon publish --native-recorded /tmp/rec.jsonl   # the page carries the recording (--remote, --slug)
+motu lagoon crawl --page <that page>                   # every state replays, with no renderer
+```
+
+The published page is the ordinary lagoon. Its native islands answer from the recording
+(`@motujs/native-islands/recorded`), at the pace the renderer answered. An answer is keyed by the state
+of the slot that asked: its target, its seed, the taps since it mounted, and in a screen what the other
+places hold. It is never keyed by the order in which things were asked. A tap is keyed by the node it
+hits (its place, text and role), because Compose numbers its nodes anew in each composition. A state
+nobody recorded answers "not recorded". The live controls (live view, sound, rotation, size) are not
+shown. `lagoon.config.json`'s `native.recorded` names a recording that every publish carries.
+`.github/workflows/native-lagoon.yml` runs this for the Android examples.
+
+## Witnesses: what the app did, beyond its frame
+
+Every settled answer carries `witness` when the app did something since the last answer. It is read where
+Android puts it, never from the app's code:
+
+- `logs`: what it wrote with `android.util.Log`. The renderer's own harness (`androidx.test`) is left out.
+- `files`: what changed under its data folder, with the text of a small text file (a preferences XML).
+- `db`: for a SQLite file that changed, each table whose row count moved.
+- `network`: every address its connections asked a proxy for (`ProxySelector`).
+
+The device's "What happened" panel lists them beside the toasts and shares. An island keeps its last
+ones in `data-motu-witness`. A recording keeps them with the answer, so a recorded lagoon shows them too.
+A seeded island writes nothing, so its answers seldom carry any: the app screen (`/?screen=app`) is
+where they show.
 
 ## Islands, screens and the app
 
@@ -118,7 +159,11 @@ when motu starts the renderer with `MOTU_LAB` set. It extends `AppLab`
 (`packages/android/lab/`), which already declares the following, all driven the way a person drives
 the app:
 
-- `tap {text}`, `type {text, into?}` (typed into the field labelled `into`, then settled) and `back`;
+- `tap {text, role?, selected?, checked?, after?}`: the clickable node with that label. When one label
+  is on screen twice (Settle's "Ana" is a payer chip AND a split checkbox, both of role `Checkbox`),
+  say which as a person sees it: its role, its state (`selected` true/false, `checked` "on"/"off"), or
+  the text it follows in reading order (`after: "Paid by"`), read from the screen's semantics;
+- `type {text, into?}` (typed into the field labelled `into`, then settled) and `back`;
 - the facts `screen` and `toast`;
 - `launch(fresh)` and `app(action, params)` for the app's own states.
 

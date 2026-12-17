@@ -105,7 +105,11 @@ holds was asserting a constant. It reports:
 - `! nothing checks <param>`, a warning: some mutants held. Either the evidence does not look at
   those parameters, or the product ignores them.
 - `! every mutant broke the product`, a warning: the product refused or failed every mutant. It was
-  only shown that the product rejects bad inputs, not that the assertions depend on good ones.
+  only shown that the product rejects bad inputs, not that the assertions depend on good ones. Declare
+  a param that names one of the product's things as an enum of its own ids: the mutant is then
+  another real one.
+- `n optional param(s) left out, given a value: refused`: an optional param the flow left out was
+  given one, and the product refused it, as a filter does (`tap`'s `role`). Counted, not listed.
 
 Exit codes are motu's everywhere: 0 holds, 1 contradicted (repair it), 2 could not run (retry, do not
 repair).

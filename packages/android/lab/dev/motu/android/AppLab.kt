@@ -19,7 +19,11 @@ import org.json.JSONObject
  *     }
  *
  * Declared here, for every app:
- * - `tap {text}`: a person's touch on the clickable node with that label or accessible name.
+ * - `tap {text, role?, selected?, checked?, after?}`: a person's touch on the clickable node with that
+ *   label or accessible name. When one label is on screen twice (a payer chip and a split checkbox both
+ *   "Ana"), say WHICH as a person would see it: its role (`Checkbox`, `Button`…), its state (`selected`
+ *   true/false, `checked` "on"/"off"), or the text it comes after in reading order (`after: "Paid by"`).
+ *   Read from the screen's semantics as the renderer reports them; the first match in reading order wins.
  * - `type {text, into?}`: typed text into the focused field — or into the field labelled `into`, tapped
  *   first — then settled, so the next fact reads what the app made of it.
  * - `back`: the system's Back.
@@ -38,7 +42,9 @@ abstract class AppLab(private val host: LabHost, product: String) : RendererLab 
     protected var toast: String? = null
 
     init {
-        lab.action("tap", mapOf("text" to "string")) { p, _ -> app("tap", JSONObject().put("text", p["text"])) }
+        lab.action("tap", mapOf("text" to "string", "role" to "string?", "selected" to "bool?", "checked" to "string?", "after" to "string?")) { p, _ ->
+            tap(p["text"] as String, role = p["role"] as String?, selected = p["selected"] as Boolean?, checked = p["checked"] as String?, after = p["after"] as String?)
+        }
         lab.action("type", mapOf("text" to "string", "into" to "string?")) { p, _ -> type(p["text"] as String, p["into"] as String?) }
         lab.action("back") { _, _ -> app("back") }
         lab.fact("screen", "string?") { screen }
@@ -50,6 +56,32 @@ abstract class AppLab(private val host: LabHost, product: String) : RendererLab 
         app("launch", JSONObject().put("fresh", fresh))
         if (fresh) toast = null
     }
+
+    /**
+     * Taps the clickable node labelled [text] — the one with this [role], [selected] or [checked] state, and
+     * coming [after] that text in reading order, when given. With none given, the renderer picks by label.
+     */
+    protected fun tap(text: String, role: String? = null, selected: Boolean? = null, checked: String? = null, after: String? = null): JSONObject {
+        if (role == null && selected == null && checked == null && after == null) return app("tap", JSONObject().put("text", text))
+        val nodes = app("state").optJSONObject("semantics")?.optJSONArray("nodes")
+            ?: throw Refuse("the renderer reported no semantics for this screen")
+        // Reading order: top to bottom, then left to right (a node off screen has empty bounds: last).
+        val all = (0 until nodes.length()).map { nodes.getJSONObject(it) }.sortedWith(compareBy({ readingY(it) }, { readingX(it) }))
+        val from = if (after == null) 0 else all.indexOfFirst { it.optString("text") == after }.let {
+            if (it < 0) throw Refuse("nothing reads \"$after\" on $screen", "after") else it + 1
+        }
+        fun stateOf(n: JSONObject, key: String): Any? = if (n.isNull(key)) null else n.get(key)
+        val node = all.drop(from).firstOrNull { n ->
+            n.optBoolean("clickable") && n.optString("text") == text &&
+                (role == null || stateOf(n, "role") == role) &&
+                (selected == null || stateOf(n, "selected") == selected) &&
+                (checked == null || stateOf(n, "checked") == checked)
+        } ?: throw Refuse("no clickable \"$text\"${listOfNotNull(role?.let { " role $it" }, selected?.let { " selected=$it" }, checked?.let { " checked=$it" }, after?.let { " after \"$it\"" }).joinToString("")} on $screen")
+        return app("tap", JSONObject().put("node", node.getInt("id")))
+    }
+
+    private fun readingY(n: JSONObject) = n.optJSONArray("bounds")?.let { b -> if (b.optInt(2) == 0 && b.optInt(3) == 0) Int.MAX_VALUE else b.optInt(1) } ?: Int.MAX_VALUE
+    private fun readingX(n: JSONObject) = n.optJSONArray("bounds")?.optInt(0) ?: 0
 
     /** Types [text] — into the field labelled [into], tapped first, or the focused one — and settles. */
     protected fun type(text: String, into: String? = null) {

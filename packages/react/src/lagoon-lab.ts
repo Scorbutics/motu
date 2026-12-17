@@ -331,7 +331,11 @@ export function lagoonLab(): Lab {
           clickByName(st.click);
         }
         await sleep(60);
-        await waitFor(() => !pending(), st.budgetMs ?? 2000);
+        // Every native answer, NOT on the step's budget: a mutant's 300ms is for an effect that will
+        // never come, but a renderer's answer always comes, and one island after another (~200ms each
+        // on the iOS Simulator) outlasts it. Cut short, the read mixed one slot's new frame with its
+        // neighbour's old one, and that mix held a mutant's assertion.
+        for (const until = Date.now() + 10000; Date.now() < until && pending(); ) await sleep(50);
       },
     )
     .action('remount', {}, async () => {

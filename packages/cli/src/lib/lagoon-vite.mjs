@@ -619,6 +619,9 @@ export async function buildLagoonViteConfig(paths, env = process.env) {
       // (its applicationId). Two apps' renderers answer on one port (8787 on this computer) and one
       // hosted path, so the page asks the renderer which app it runs and refuses another's screens.
       __MOTU_NATIVE_APP__: JSON.stringify(nativeAppId(paths.lagoonDir) ?? ''),
+      // WHERE THIS COMPUTER'S RENDERER LISTENS: the port `motu renderer` takes from MOTU_RENDERER_PORT,
+      // so the same one variable points the page at it (a check against a second renderer, beside 8787).
+      __MOTU_RENDERER_PORT__: JSON.stringify(Number(env.MOTU_RENDERER_PORT) || 8787),
       ...(host.define ?? {}),
     },
     resolve: {

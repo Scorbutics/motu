@@ -5,14 +5,25 @@
   "states": {
     "fresh": {
       "params": {
-        "me": "string?"
+        "me": {
+          "optional": [
+            "ana",
+            "ben",
+            "chloe",
+            "dev"
+          ]
+        }
       }
     }
   },
   "actions": {
     "tap": {
       "params": {
-        "text": "string"
+        "text": "string",
+        "role": "string?",
+        "selected": "bool?",
+        "checked": "string?",
+        "after": "string?"
       }
     },
     "type": {
@@ -23,6 +34,22 @@
     },
     "back": {
       "params": {}
+    },
+    "markPaid": {
+      "params": {
+        "from": [
+          "ana",
+          "ben",
+          "chloe",
+          "dev"
+        ],
+        "to": [
+          "ana",
+          "ben",
+          "chloe",
+          "dev"
+        ]
+      }
     }
   },
   "facts": {

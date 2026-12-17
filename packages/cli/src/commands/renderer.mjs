@@ -15,7 +15,7 @@ import { resolve } from 'node:path';
 import { paths, color } from '../lib/util.mjs';
 import { loadHostConfig } from '../lib/remote.mjs';
 
-const PORT = Number(process.env.MOTU_RENDERER_PORT) || 8787; // the page looks on 8787: another port is for tests
+export const PORT = Number(process.env.MOTU_RENDERER_PORT) || 8787; // the page looks on 8787: another port is for tests
 
 /** The renderer script this project declares (lagoon.config.json `native.renderer`), or null. */
 export function declaredRenderer() {

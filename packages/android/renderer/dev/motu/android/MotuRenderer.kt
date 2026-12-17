@@ -295,6 +295,7 @@ class MotuRenderer {
         trace("setContent returned")
         settle()
         trace("first settle done")
+        Witnesses.start()
         transport!!.start(
             onMessage = { conn, message ->
                 val msg = try { JSONObject(message) } catch (e: Exception) {
@@ -389,6 +390,8 @@ class MotuRenderer {
                 }
             }
             Liveness.working(listOf(type, req.msg.optString("action"), req.msg.optString("phase")).filter { it.isNotEmpty() }.joinToString(" "))
+            // A live tick is the stream's, not a state a page asks for: never recorded.
+            if (recorder.isRecording && type != "tick" && !liveInput) { recording = req.conn; recorded.clear() }
             val answer = try {
                 handle(type, req)
             } catch (e: Contradicted) {
@@ -402,7 +405,13 @@ class MotuRenderer {
             for ((slot, ev) in pendingEvents) emit(slot, ev, req.conn, seq)
             pendingEvents.clear()
             Liveness.idle()
+            // What the app did meanwhile, beyond its frame (logs, files, databases, network): see [Witnesses].
+            if (type != "tick" && !liveInput && answer.optString("type") == "settled") Witnesses.since()?.let { answer.put("witness", it) }
             reply(req.conn, withPhases(answer))
+            if (recording != null) {
+                recorder.record(System.identityHashCode(req.conn), req.msg, recorded)
+                recording = null
+            }
             if (public) {
                 // A public renderer's operator sees who asks what (no values): one line a request.
                 val what = listOf(req.msg.optString("action"), req.msg.optString("phase"), if (req.msg.optBoolean("live")) "live" else "").filter { it.isNotEmpty() }.joinToString("/")
@@ -566,8 +575,15 @@ class MotuRenderer {
      * answer is dropped; the renderer, and every other client's slots, carry on.
      */
     private fun reply(conn: Client, msg: JSONObject) {
+        if (conn === recording) recorded += msg
         if (conn.isOpen) conn.send(msg.toString())
     }
+
+    /** -Dmotu.record (MOTU_RECORD): where each answered request is appended; see [Recorder]. */
+    private val recorder = Recorder(System.getProperty("motu.record"))
+    /** The client whose request is being answered while recording, and what it was sent for it. */
+    private var recording: Client? = null
+    private val recorded = ArrayList<JSONObject>()
 
     private fun put(name: String, slot: Slot) {
         val args = slot.binding.arguments(slot.seed, name) { output, detail -> pendingEvents += name to (output to detail) }

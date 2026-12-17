@@ -42,7 +42,8 @@ could load motu's adapter without a vendored copy. That report is what the adapt
   An Android app motu renders is driven through its RENDERER, and writes no adapter code: its lab is
   `class MotuAppLab(host: LabHost) : AppLab(host, product = "…")` in `<motuHome>/lab`
   (`motu/android/lab`), which `motu.gradle` compiles only under `MOTU_LAB`. `AppLab`
-  (`packages/android/lab/`) already declares `tap {text}`, `type {text, into?}` (settles), `back` and
+  (`packages/android/lab/`) already declares `tap {text, role?, selected?, checked?, after?}` (one label twice on screen: pick by
+  role, state or the text it follows), `type {text, into?}` (settles), `back` and
   the facts `screen` and `toast`, and gives `launch(fresh)` and `app(action, params)` for the app's
   own states; the app adds its states and the facts its own code computes, then calls `listen()`.
   Reference: docs/16-android.md, docs/17-lab.md. Start it with
@@ -205,7 +206,12 @@ export const flows = {
   - `broke the product (proves nothing either way)` — the mutant was refused. Fine, unless EVERY
     mutant of a param breaks: then nothing proves it is read, and the check warns
     `! every mutant broke the product` — redesign the param (Step 2), or add a second flow with
-    another accepted value.
+    another accepted value. A param naming one of the product's own things (a member, a map, a
+    trainer) is an ENUM of the product's own ids, not a string: the judge's other value is then another
+    real one, and kills; an action that finds a control by its label builds the label from the
+    product's own string resource (Settle's `markPaid {from, to}` over `mark_paid_label`).
+  - `n optional param(s) left out, given a value: refused` — a filter param (`tap`'s `role`) given a
+    value it did not match. Expected; not a finding.
 - Two flows that differ only in the param (trainer 1, trainer 3) catch a handler that ignores it.
 
 **Probe the lab itself** once it runs: `motu lab probe --spawn "<cmd>" --tcp '<step>' …` names what

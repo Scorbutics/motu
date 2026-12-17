@@ -131,12 +131,16 @@ export async function checkCommand(argv) {
     ...regionsToRun.map((id) => ({ kind: 'region', id, argv: inScope('regions', id) ? sub : staticOnly })),
   ];
   const drives = await drivingTasks(plan);
-  // ANOTHER APP'S RENDERER ON THIS COMPUTER is the environment, not the project: every native island
+  // ANOTHER APP'S RENDERER ON THIS COMPUTER — or none — is the environment, not the project: every native island
   // would be refused (the page holds its renderer to this app) and each refusal would read as a broken
   // flow. Said once, as could-not-run — start this project's renderer and run again.
   if (drives.length) {
-    const { declaredRenderer, otherAppOnPort } = await import('./renderer.mjs');
-    const other = declaredRenderer() ? await otherAppOnPort() : null;
+    const { declaredRenderer, otherAppOnPort, listening, PORT } = await import('./renderer.mjs');
+    // NO RENDERER AT ALL is the same: every native island would wait for one until each step's budget
+    // ran out (ten minutes on a four-island region before saying anything).
+    const other = !declaredRenderer() ? null
+      : !(await listening()) ? `no renderer answers on this computer's port ${PORT}${process.env.MOTU_RENDERER_PORT ? ' (MOTU_RENDERER_PORT)' : ''} — start this project's (motu renderer), then run again`
+      : await otherAppOnPort();
     if (other) {
       if (argv.json) console.log(JSON.stringify({ pass: false, inconclusive: true, reason: other }, null, 2));
       else console.log(`\n${color.yellow(color.bold('INCONCLUSIVE'))}  ${other}\n${color.dim('  the environment, not the project: retry once the right renderer runs, do not repair')}`);

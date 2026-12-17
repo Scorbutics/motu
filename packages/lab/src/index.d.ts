@@ -44,7 +44,7 @@ export const ERRORS: Record<string, string>;
 
 export function parseType(type: LabType, path?: string): unknown;
 export function check(type: LabType | object, value: unknown, path?: string): string[];
-export function mutants(type: LabType | object, value: unknown): Array<{ path: Array<string | number>; label: string; value: unknown }>;
+export function mutants(type: LabType | object, value: unknown): Array<{ path: Array<string | number>; label: string; kind?: string; of?: string; added?: true; value: unknown }>;
 export function show(type: LabType | object): string;
 
 export function readManifest(raw: unknown): Manifest;
@@ -118,7 +118,7 @@ export interface LabReport {
     status: 'held' | 'failed' | 'could-not-run';
     error?: string;
     steps: Array<{ step: number; settleMs?: number; error?: string; mismatches?: Array<{ fact: string; expected: unknown; actual: unknown }>; facts?: Record<string, unknown> }>;
-    mutation?: { status: 'held' | 'partial' | 'constant' | 'unproven' | 'nothing-to-mutate' | 'could-not-run'; killed: string[]; survived: string[]; unproven: Array<{ label: string; why: string }>; error?: string };
+    mutation?: { status: 'held' | 'partial' | 'constant' | 'unproven' | 'nothing-to-mutate' | 'could-not-run'; killed: string[]; survived: string[]; unproven: Array<{ label: string; why: string; added?: boolean }>; error?: string };
   }>;
 }
 export function runLabFlows(opts: {

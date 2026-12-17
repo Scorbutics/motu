@@ -1,6 +1,7 @@
 // @motujs/native-islands — The connection to a renderer: the socket, frames and stream, sound, and one NRP client per renderer.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
+import { RecordedSocket } from './recorded.js';
 import { BROWSER_BOOT, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
 import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
 
@@ -81,6 +82,7 @@ export class FrameSocket implements NrpSocket {
 }
 
 function openSocket(url: string): NrpSocket {
+  if (url.startsWith('recorded:')) return new RecordedSocket(url.slice('recorded:'.length));
   if (!/^wss?:/i.test(url)) return new FrameSocket(url);
   const ws = new WebSocket(url);
   ws.binaryType = 'arraybuffer'; // pushed live frames (see StreamFrame)
@@ -218,8 +220,12 @@ export class NrpClient {
   readonly boot: NativeBoot;
   #bootListeners = new Set<(b: NativeBoot) => void>();
 
+  /** Answers from a recording (recorded.ts): settled frames only, nothing live, no display to change. */
+  readonly recorded: boolean;
+
   constructor(readonly url: string) {
-    const inBrowser = !/^wss?:/i.test(url);
+    this.recorded = url.startsWith('recorded:');
+    const inBrowser = !/^wss?:/i.test(url) && !this.recorded;
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     this.boot = {
       inBrowser,
@@ -319,7 +325,7 @@ export class NrpClient {
 
   /** A renderer process can push live frames; an in-browser one is ticked by its page. */
   get canStream(): boolean {
-    return !this.boot.inBrowser;
+    return !this.boot.inBrowser && !this.recorded;
   }
 
   onStream(frame: ((f: StreamFrame) => void) | null, still?: (m: StreamNotice) => void, end?: () => void): void {

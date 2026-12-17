@@ -35,6 +35,37 @@ export interface Settled {
   at?: [number, number, number, number];
   /** In a screen: where EVERY placed slot sits — one slot changing size moves the others. */
   places?: Record<string, [number, number, number, number]>;
+  /** What the app did since the last answer, beyond its frame (see [NativeWitness]). */
+  witness?: NativeWitness;
+}
+
+/**
+ * WITNESSES: what the app did while a request was answered, read where its platform puts it — never from
+ * the app's own code. A renderer reports what it can see (the Android one: its `android.util.Log`, its
+ * data folder, the SQLite files there, the addresses its connections asked for); a recording keeps them
+ * with the answer, so a replayed lagoon shows them too.
+ */
+export interface NativeWitness {
+  logs?: { level: string; tag: string; text: string }[];
+  /** Lines past the ones carried. */
+  logsMore?: number;
+  /** Relative to the app's data folder; `text`: a small text file as it is now. */
+  files?: { path: string; change: 'created' | 'changed' | 'removed'; bytes?: number; text?: string }[];
+  /** A table whose row count moved, in a database that changed. */
+  db?: { file: string; table: string; rows: number | null; was: number | null }[];
+  network?: { url: string; method?: string }[];
+}
+
+/** One witness, as a line a person reads in the device's panel. */
+export function witnessLines(w: NativeWitness | undefined): string[] {
+  if (!w) return [];
+  const out: string[] = [];
+  for (const l of w.logs ?? []) out.push(`Log ${l.level}/${l.tag}: ${l.text}`);
+  if (w.logsMore) out.push(`Log: ${w.logsMore} more line(s)`);
+  for (const f of w.files ?? []) out.push(`File ${f.change}: ${f.path}${f.bytes != null ? ` (${f.bytes} B)` : ''}`);
+  for (const d of w.db ?? []) out.push(`Database ${d.file}: ${d.table} ${d.was ?? '—'} → ${d.rows ?? '—'} row(s)`);
+  for (const n of w.network ?? []) out.push(`Network: ${n.method ? `${n.method} ` : ''}${n.url}`);
+  return out;
 }
 export interface NrpError {
   type: 'error';

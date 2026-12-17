@@ -121,3 +121,55 @@ test('a product still launching processes at the end of the window is said to be
   calm.line(T(20, 'write(1<pipe:[77]>, ""..., 12) = 12'));
   assert.equal(calm.report().stillStarting, undefined);
 });
+
+test('helpers: processes that start and end in the window are folded per executable, out of the grid', () => {
+  const p = createProbe({ cwd: '/home/u/app', home: '/home/u' });
+  const lines = [T(1, 'execve("/usr/bin/make", [...], 0x7ffe /* 9 vars */) = 0')];
+  for (const [i, pid] of [201, 202, 203].entries()) {
+    lines.push(
+      T(1.1 + i / 10, `clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f) = ${pid}`),
+      T(1.11 + i / 10, 'execve("/usr/bin/clang", [...], 0x7ffe /* 9 vars */) = 0', pid),
+      T(1.12 + i / 10, `openat(AT_FDCWD</home/u/app>, "src/f${i}.c", O_RDONLY) = 3</home/u/app/src/f${i}.c>`, pid),
+      T(1.13 + i / 10, `openat(AT_FDCWD</home/u/app>, "build/obj/f${i}.o", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 4</home/u/app/build/obj/f${i}.o>`, pid),
+      T(1.14 + i / 10, 'exit_group(0)                           = ?', pid),
+    );
+  }
+  // the product itself (make's process, still running) writes its own file; a thread of it too
+  lines.push(
+    T(2, 'openat(AT_FDCWD</home/u/app>, "out/app.log", O_WRONLY|O_CREAT|O_APPEND, 0666) = 5</home/u/app/out/app.log>'),
+    T(2.1, 'clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM, exit_signal=0}, 88) = 301'),
+    T(2.2, 'openat(AT_FDCWD</home/u/app>, "out/cache.bin", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 6</home/u/app/out/cache.bin>', 301),
+    T(2.3, 'exit_group(0)                           = ?', 301), // the thread ending the process would be the end: not before the window does
+  );
+  for (const l of lines.slice(0, -1)) p.line(l);
+  const r = p.report();
+  assert.deepEqual(r.witness.filesWritten.map((f) => f.path), ['out/app.log', 'out/cache.bin']);
+  assert.ok(!r.reachIn.filesRead.some((d) => d.dir.startsWith('src')), 'the compiler\'s reads are folded');
+  assert.equal(r.aroundBasis, 'exited');
+  assert.deepEqual(r.around.map(({ exe, processes, exited, written, writtenIn, read }) => ({ exe, processes, exited, written, writtenIn, read })),
+    [{ exe: 'clang', processes: 3, exited: 3, written: 3, writtenIn: ['build/obj'], read: 3 }]);
+  assert.match(formatProbe(r), /helpers {3}clang ×3 \(exited\) — wrote 3 file\(s\) in build\/obj\/, read 3; started and ended in the window/);
+});
+
+test('around: with a lab, every process but the one serving it (and what it started) is folded', () => {
+  const p = createProbe({ cwd: '/home/u/app', home: '/home/u', labPort: null });
+  const lines = [
+    T(1, 'execve("/opt/jdk/bin/java", [...], 0x7ffe /* 9 vars */) = 0'), // the build tool
+    T(1.1, 'openat(AT_FDCWD</home/u/app>, "build/classes/A.class", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</home/u/app/build/classes/A.class>'),
+    T(1.2, 'clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f) = 400'),
+    T(1.3, 'execve("/opt/jdk/bin/java", [...], 0x7ffe /* 9 vars */) = 0', 400), // the test worker: the product
+    T(1.4, 'openat(AT_FDCWD</home/u/app>, "/tmp/motu-lab-x1/port.partial", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 4</tmp/motu-lab-x1/port.partial>', 400),
+    T(1.5, 'openat(AT_FDCWD</home/u/app>, "data/ledger.json", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 5</home/u/app/data/ledger.json>', 400),
+    T(1.6, 'clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f) = 401', 400),
+    T(1.7, 'openat(AT_FDCWD</home/u/app>, "data/export.csv", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 6</home/u/app/data/export.csv>', 401), // started by the product: the product's
+    T(1.8, 'connect(7<TCP:[12]>, {sa_family=AF_INET, sin_port=htons(41000), sin_addr=inet_addr("127.0.0.1")}, 16) = 0'), // the build tool's daemon
+  ];
+  for (const l of lines) p.line(l);
+  const r = p.report();
+  assert.deepEqual(r.witness.filesWritten.map((f) => f.path), ['data/export.csv', 'data/ledger.json']);
+  assert.deepEqual(r.both.connections, []);
+  assert.equal(r.aroundBasis, 'lab');
+  assert.deepEqual(r.around.map(({ exe, processes, written, connections }) => ({ exe, processes, written, connections })),
+    [{ exe: 'java', processes: 1, written: 1, connections: 1 }]);
+  assert.match(formatProbe(r), /around {4}java ×1 — wrote 1 file\(s\) in build\/classes\/, 1 connection\(s\); not the process serving the lab/);
+});

@@ -194,7 +194,8 @@ export async function lagoonPublishCommand(argv) {
   const { entry, target } = resolved;
   // Same override as `serve`, and it has to be BOTH: publishing under one slug while the dev server
   // registers itself under another is a live member the gallery can never match to a published one.
-  const slug = paths.publishAs?.slug ?? resolved.slug;
+  // --slug: the same lagoon under another name (one app's recorded renderer beside its live one).
+  const slug = (typeof argv.slug === 'string' && argv.slug) || (paths.publishAs?.slug ?? resolved.slug);
   // The derived title says WHAT was built ('Motu Lagoon'); in a composed view listing several repos'
   // switcher entries it says nothing, so a project can name its own.
   //
@@ -216,7 +217,13 @@ export async function lagoonPublishCommand(argv) {
 
   if (!json) console.log(color.dim(`building ${target || 'all archipelagos'} (mock fixtures, one chunk)…`));
   const built = buildSingleFile({ entry, target, fit });
-  const page = inlineToArtifact(built, title);
+  let page = inlineToArtifact(built, title);
+  try {
+    page = await withRecording(page, argv, json);
+  } catch (err) {
+    console.error(color.red(`✗ ${err.message}`));
+    process.exit(1);
+  }
 
   const out = argv.out ? resolve(REPO_ROOT, argv.out) : publishFile(slug);
   mkdirSync(resolve(out, '..'), { recursive: true });
@@ -262,6 +269,46 @@ export async function lagoonPublishCommand(argv) {
  * app and nowhere else — a host listing repositories would be handed a colour it cannot compute.
  * `brand` is the same decision written so it travels: any self-contained CSS colour.
  */
+/**
+ * A RECORDED renderer, carried by the page: `--native-recorded <file>`, or lagoon.config.json's
+ * `native.recorded` (relative to that file). The file is what a renderer recorded while the checks and
+ * the crawl drove it (JSON lines, `.jsonl`: MOTU_RECORD, the same for every platform's renderer) or a
+ * recording already built from them. The page's native islands then answer from it, with no renderer
+ * anywhere (@motujs/native-islands/recorded): the frames the renderer gave, for the states and flow
+ * steps it was asked.
+ *
+ * A DECLARED recording that is not there yet (no run has produced it on this machine) is said and
+ * skipped: the page still publishes, its native islands waiting for a renderer. One passed by flag must exist.
+ */
+async function withRecording(html, argv, json) {
+  const declared = readLagoonConfig()?.native?.recorded;
+  const byFlag = typeof argv['native-recorded'] === 'string';
+  const file = byFlag ? resolve(process.cwd(), argv['native-recorded'])
+    : argv['native-recorded'] !== false && typeof declared === 'string' ? resolve(paths.lagoonDir, declared)
+    : null;
+  if (!file) return html;
+  if (!existsSync(file)) {
+    if (byFlag) throw new Error(`--native-recorded: no such file ${file}`);
+    if (!json) console.log(color.yellow(`! the declared recording ${paths.rel(file)} is not there: published without it (its native islands wait for a renderer)`));
+    return html;
+  }
+  const { buildRecording } = await import('@motujs/native-islands/recorded');
+  const text = readFileSync(file, 'utf8');
+  const recording = /\.jsonl$/.test(file) ? buildRecording(text) : JSON.parse(text);
+  const answers = Object.keys(recording.answers ?? {}).length;
+  if (!answers) throw new Error(`the recording ${paths.rel(file)} holds no answers: the renderer recorded nothing (was MOTU_RECORD set while the checks ran?)`);
+  if (!json) console.log(color.dim(`recorded renderer ${paths.rel(file)}: ${answers} answer(s), ${Object.keys(recording.pngs ?? {}).length} frame(s)`));
+  // `<` escaped: the JSON cannot end its own script element.
+  const data = JSON.stringify(recording).replace(/</g, '\\u003c');
+  const snippet = `<script>window.__MOTU_NATIVE_RECORDED__="#motu-native-recording"</script>\n<script type="application/json" id="motu-native-recording">${data}</script>\n`;
+  // At the very start (after a leading doctype / <html> / <head>, when the page has them): a `<head>`
+  // further in may be text inside the bundle's own script, and a snippet there cuts the script in two.
+  // And after the page's `<meta charset>`: a browser looks for it in the first 1024 bytes only, so
+  // behind megabytes of recording it is not seen, and served without a charset the text is mojibake.
+  const lead = /^\s*(?:<!doctype[^>]*>\s*)?(?:<html[^>]*>\s*)?(?:<head[^>]*>\s*)?(?:<meta\s+charset[^>]*>)?/i.exec(html)[0];
+  return lead + (/charset/i.test(lead) ? '' : '<meta charset="utf-8">\n') + snippet + html.slice(lead.length);
+}
+
 /** What this project calls its lagoon, from `lagoon.config.json`'s `title`. */
 function declaredTitle() {
   return readLagoonConfig()?.title?.trim?.() || null;
@@ -362,6 +409,12 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
       process.exit(1);
     }
     bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_SERVER__=${JSON.stringify(nativeServer)}</script>\n${bundle.html}` };
+  }
+  try {
+    bundle = { ...bundle, html: await withRecording(bundle.html, argv, json) };
+  } catch (err) {
+    console.error(color.red(`✗ ${err.message}`));
+    process.exit(1);
   }
   const manifest = manifestOf(bundle.html, bundle.files, refs);
   const out = publishFile(slug).replace(/\.html$/, '.manifest.json');
@@ -832,12 +885,12 @@ export async function lagoonServeCommand(argv) {
   // it — and stopping the lagoon stops it. `--no-renderer` leaves it to `motu renderer`, or to nobody.
   let renderer = null;
   if (argv.renderer !== false) {
-    const { declaredRenderer, startRenderer, listening, otherAppOnPort } = await import('./renderer.mjs');
+    const { declaredRenderer, startRenderer, listening, otherAppOnPort, PORT } = await import('./renderer.mjs');
     if (declaredRenderer()) {
       if (await listening()) {
         const other = await otherAppOnPort();
         if (other) console.log(color.yellow(`  ⚠ native renderer: ${other}. The lagoon refuses it until then.`));
-        else console.log(color.dim('  native renderer: already running on this computer (port 8787)'));
+        else console.log(color.dim('  native renderer: already running on this computer (port ' + PORT + ')'));
       }
       else {
         console.log(color.dim('  native renderer: starting this project\'s, on this computer (the first start builds it)'));
@@ -846,7 +899,7 @@ export async function lagoonServeCommand(argv) {
             if (!child) return;
             renderer = child;
             if (stopping) child.kill('SIGTERM');
-            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim('(port 8787; --no-renderer to leave it out)')}`);
+            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim(`(port ${PORT}; --no-renderer to leave it out)`)}`);
           })
           .catch((err) => console.error(color.yellow(`⚠ native renderer did not start — native islands will wait for one: ${err.message}`)));
       }

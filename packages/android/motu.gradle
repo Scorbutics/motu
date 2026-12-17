@@ -48,6 +48,11 @@ android {
                 systemProperty 'motu.phases', project.findProperty('motu.phases') ?: 'false'
                 systemProperty 'motu.renderer.public', project.findProperty('motu.renderer.public') ?: 'false'
                 systemProperty 'motu.renderer.origins', project.findProperty('motu.renderer.origins') ?: ''
+                // MOTU_RECORD (or -Pmotu.record=<file>): every request answered, appended as one JSON line —
+                // what a published lagoon replays with no renderer (@motujs/native-islands/recorded).
+                systemProperty 'motu.record', project.findProperty('motu.record') ?: System.getenv('MOTU_RECORD') ?: ''
+                // -Pmotu.witness=false: settled answers without what the app did (logs, files, databases, network).
+                systemProperty 'motu.witness', project.findProperty('motu.witness') ?: 'true'
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
                 // -Pmotu.logcat=true: the app's android.util.Log on the renderer's output, as logcat shows it
                 if (project.findProperty('motu.logcat') == 'true') systemProperty 'robolectric.logging', 'stdout'

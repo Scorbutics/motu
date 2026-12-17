@@ -14,15 +14,25 @@ export function pageDisplay(): NativeDisplayRequest {
   return m ? { width: Number(m[1]), height: Number(m[2]) } : { reset: true };
 }
 
-const DEFAULT_PORT = 8787;
+declare const __MOTU_RENDERER_PORT__: number | undefined;
+/**
+ * The port this computer's renderer listens on: 8787, or the `MOTU_RENDERER_PORT` the lagoon was built
+ * with (baked in by the lagoon build), so one variable moves the renderer AND the pages that look for it.
+ */
+const DEFAULT_PORT = (typeof __MOTU_RENDERER_PORT__ === 'number' && __MOTU_RENDERER_PORT__) || 8787;
 
 /**
  * Where the renderer listens. Set `window.__MOTU_NATIVE_URL__` (or `VITE_MOTU_NATIVE_URL` at build time)
- * to override; the default is port 8787 on the host that served the lagoon. A `ws:`/`wss:` address is a
+ * to override; the default is port 8787 (or the build's `MOTU_RENDERER_PORT`) on the host that served the lagoon. A `ws:`/`wss:` address is a
  * renderer process; any other address is a PAGE that runs the renderer in the browser (the Android
  * renderer's web build, `?bridge`), opened in a hidden frame and spoken to with postMessage.
  */
 export function rendererUrl(): string {
+  // A RECORDING (`__MOTU_NATIVE_RECORDED__`, where the recording a publish carries is): no renderer at
+  // all, the answers a renderer gave while the checks drove it (recorded.ts). It is the only one such a
+  // lagoon has.
+  const recorded = (globalThis as { __MOTU_NATIVE_RECORDED__?: string }).__MOTU_NATIVE_RECORDED__;
+  if (recorded) return `recorded:${recorded}`;
   const r = renderers();
   const chosen = renderer();
   if (chosen === 'local' && r.local) return r.local;

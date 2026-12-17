@@ -1,7 +1,7 @@
 // @motujs/native-islands — The phone SCREEN: the app's own screens on a device bezel, its knobs and the system's UI over it.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
-import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal } from './protocol.js';
+import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessLines } from './protocol.js';
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers } from './renderers.js';
 import { type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
@@ -114,6 +114,8 @@ export interface NativeScreenElement extends HTMLElement {
 /** A line for the device's panel: what the page around the device has to say, and what a person can do. */
 export interface NativeNote {
   text: string;
+  /** A witness of what the app did (its log, a file, a database, the network), not the page's own word. */
+  kind?: 'witness';
   action?: { label: string; run: () => void };
 }
 
@@ -306,7 +308,8 @@ function defineScreen(): void {
         // them. A check keeps the settled screen (deterministic: a flow's `click` is a settled tap). On a
         // renderer process the live phone is one person's: when someone else holds it, this page says so
         // and stays settled — it never takes it from them.
-        if (!this.#liveChosen && (!clientFor(rendererUrl()).canStream || !automated())) this.#setLive(true);
+        const client = clientFor(rendererUrl());
+        if (!this.#liveChosen && !client.recorded && (!client.canStream || !automated())) this.#setLive(true);
       }
       /** The person turned live on or off themselves: nothing turns it on for them after that. */
       #liveChosen = false;
@@ -329,15 +332,15 @@ function defineScreen(): void {
       #events: Array<{ at: Date; text: string; kind: string; action?: NativeNote['action'] }> = [];
 
       note(n: NativeNote) {
-        this.#say(n.text, 'note', n.action);
+        this.#say(n.text, n.kind ?? 'note', n.action);
       }
       #eventsList?: HTMLOListElement;
       #eventsCount?: HTMLElement;
 
-      #say(text: string, kind: 'toast' | 'share' | 'error' | 'warn' | 'device' | 'note' = 'note', action?: NativeNote['action']) {
+      #say(text: string, kind: 'toast' | 'share' | 'error' | 'warn' | 'device' | 'note' | 'witness' = 'note', action?: NativeNote['action']) {
         if (!text) return;
         this.#events.unshift({ at: new Date(), text, kind, ...(action ? { action } : {}) });
-        this.#events.length = Math.min(this.#events.length, 100);
+        this.#events.length = Math.min(this.#events.length, 300); // witnesses (a log) can be many
         if (this.#said) this.#said.textContent = text; // announced (visually hidden)
         this.#renderEvents();
       }
@@ -1025,6 +1028,7 @@ function defineScreen(): void {
 .events-list li[data-kind="toast"] { border-left-color: #22c55e; }
 .events-list li[data-kind="share"] { border-left-color: #60a5fa; }
 .events-list li[data-kind="error"] { border-left-color: #f87171; }
+.events-list li[data-kind="witness"] { border-left-color: #64748b; opacity: .85; font-family: ui-monospace, monospace; font-size: .92em; overflow-wrap: anywhere; white-space: pre-wrap; }
 .events-action { justify-self: start; margin-top: 2px; font: 12px/1.6 system-ui, sans-serif; color: #0d1117; background: #58a6ff;
   border: 0; border-radius: 999px; padding: 0 10px; cursor: pointer; }
 .events-list time { color: #8b949e; font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -1188,7 +1192,8 @@ function defineScreen(): void {
         sound.title = "Hear the app: what it plays, through any of its AudioTracks (OpenSL ES and AAudio's included)";
         sound.addEventListener('click', () => void this.#setSound(!this.#sound));
         this.#soundButton = sound;
-        bar.append(live, sound, rotate, size);
+        // A recording has the frames a renderer answered: nothing live, no sound, no other display to turn to.
+        if (!clientFor(rendererUrl()).recorded) bar.append(live, sound, rotate, size);
         // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
         // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
         // start). Kept per browser; taking it reloads the page.
@@ -1446,6 +1451,8 @@ function defineScreen(): void {
               : `Left the app: ${e.action ?? 'an Intent'}${what ? ` — ${what}` : ''}`, 'share');
           }
         }
+        // Oldest first, so the newest line ends on top as the panel lists them.
+        for (const line of witnessLines(r.witness)) this.#say(line, 'witness');
       }
 
       #appNode(n: SemanticsNode, density: number) {

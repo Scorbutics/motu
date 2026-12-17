@@ -23,6 +23,7 @@
     "@motujs/coverage": "workspace:*",
     "@motujs/debug-overlay": "workspace:*",
     "@motujs/lab": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
     "@motujs/react": "workspace:*",
     "@motujs/runtime": "workspace:*",
     "@motujs/types": "workspace:*",

@@ -552,7 +552,8 @@ export function ensureNoInstallLinks(root, motuRoot) {
   // resolved motu's files by their real path and so fell through to motu's own workspace copy. A host
   // that aliases `@motujs/*` to source instead — the arrangement Next and Angular both want — resolves
   // from its own tree and gets an unresolved import from inside a package it never named.
-  const wanted = ['core', 'react', 'runtime', 'types', 'debug-overlay', 'chrome', 'coverage'];
+  // `lab`: a lab evidence file imports `defineLabFlows` from it.
+  const wanted = ['core', 'react', 'runtime', 'types', 'debug-overlay', 'chrome', 'coverage', 'lab'];
   // The HOST ADAPTERS live one directory down (`packages/adapters/next` -> `@motujs/adapter-next`) and
   // were left out of this list, which made them the one part of the framework the no-install posture
   // did not cover. Measured on a cold adoption of a real Next monorepo: `@motujs/adapter-next` was

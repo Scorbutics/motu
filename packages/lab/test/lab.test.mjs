@@ -1,0 +1,250 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseType, check, mutants, readManifest, checkFlows, LabClient, createLab, Refuse, channelPair, runLabFlows, formatReport,
+} from '../src/index.mjs';
+
+// A FAKE GAME, shaped like PSDK where it matters: a warp only REQUESTS a transfer, which the loop
+// applies two frames later — so `enter` must not answer until it has, or the next read sees the old map.
+function game({ ignoreY = false, reset = true, advance = false, maps = [1, 2, 5, 6] } = {}) {
+  const g = { map: 1, x: 0, y: 0, scene: 'Scene_Map', transfer: null, frame: 0, party: [] };
+  const lab = createLab({ product: 'fake-game', frameDriven: true, frame: () => g.frame, settleDeadlineMs: 1000 });
+  lab
+    .state('warp', { map: 'int', x: 'int', y: 'int?' }, ({ map, x, y }, { settled }) => {
+      if (!maps.includes(map)) throw new Refuse(`no map ${map}`, 'map');
+      g.transfer = { map, x, y: ignoreY ? 0 : (y ?? 0), due: g.frame + 2 };
+      settled(() => !g.transfer && g.map === map);
+    })
+    .state('party', { members: { list: { species: 'string', level: 'int' } } }, ({ members }) => { g.party = members; })
+    .action('press', { button: ['UP', 'DOWN'] }, ({ button }) => { g.y += button === 'DOWN' ? 1 : -1; })
+    .fact('map.id', 'int', () => g.map)
+    .fact('player.position', { x: 'int', y: 'int' }, () => ({ x: g.x, y: g.y }))
+    .fact('scene', 'string', () => g.scene)
+    .fact('party.size', 'int', () => g.party.length);
+  if (reset) lab.reset(() => { Object.assign(g, { map: 1, x: 0, y: 0, transfer: null, party: [] }); });
+  if (advance) lab.advance((n) => { for (let i = 0; i < n; i++) tick(); });
+  function tick() {
+    g.frame++;
+    if (g.transfer && g.frame >= g.transfer.due) { Object.assign(g, { map: g.transfer.map, x: g.transfer.x, y: g.transfer.y }); g.transfer = null; }
+    lab.frame();
+  }
+  const loop = setInterval(tick, 5);
+  loop.unref();
+  return { lab, g, stop: () => { clearInterval(loop); lab.close(); } };
+}
+
+function connect(product) {
+  const [motuEnd, productEnd] = channelPair();
+  product.lab.serve(productEnd);
+  return new LabClient(motuEnd, { timeoutMs: 2000 });
+}
+
+const WARP_FLOW = {
+  'warp lands on the requested tile': {
+    enter: { state: 'warp', params: { map: 5, x: 10, y: 12 } },
+    steps: [{ expect: { 'map.id': 5, 'player.position': { x: 10, y: 12 } } }],
+  },
+};
+
+test('the type language: records, lists, optionals, enums — and nothing past them', () => {
+  const party = parseType({ list: { species: 'string', level: 'int' } });
+  assert.deepEqual(check(party, [{ species: 'pikachu', level: 5 }]), []);
+  assert.match(check(party, [{ species: 'pikachu', level: 5.5 }])[0], /\[0\]\.level: wants an int/);
+  assert.match(check(party, [{ species: 'pikachu', level: 5, shiny: true }])[0], /shiny: is not a field/);
+  assert.deepEqual(check(parseType('int?'), null), []);
+  assert.match(check(parseType(['A', 'B']), 'C')[0], /one of "A", "B"/);
+  assert.throws(() => parseType('float'), /not a type/);
+  assert.throws(() => parseType({ list: 'int', min: 'int' }), /ambiguous/);
+  assert.deepEqual(check(parseType({ record: { list: 'int' } }), { list: 3 }), []);
+});
+
+test('one mutant per leaf, each still well-typed', () => {
+  const t = parseType({ record: { map: 'int', y: 'int?', members: { list: { level: 'int' } } } });
+  const ms = mutants(t, { map: 5, y: 3, members: [{ level: 7 }] });
+  const labels = ms.map((m) => m.label);
+  assert.deepEqual(labels, ['map', 'y removed', 'y', 'members shorter', 'members.0.level']);
+  for (const m of ms) assert.deepEqual(check(t, m.value), [], `${m.label} is ill-typed: ${JSON.stringify(m.value)}`);
+  assert.equal(ms[0].value.map, 6);
+  assert.equal('y' in ms[1].value, false, 'a present optional has a mutant where it is absent');
+  assert.deepEqual(ms[3].value.members, []);
+});
+
+test('a manifest lists every problem at once', () => {
+  assert.throws(
+    () => readManifest({ protocol: 1, product: 'x', states: { warp: { params: { map: 'float' } } }, facts: { f: {} }, capabilities: ['rewind'] }),
+    (e) => e.problems.length === 3,
+  );
+});
+
+test('evidence is checked against the manifest before anything runs', async () => {
+  const p = game();
+  const client = connect(p);
+  const manifest = await client.describe();
+  const findings = checkFlows({
+    unknown: { enter: { state: 'battle', params: {} }, steps: [{ expect: { scene: 'Battle' } }] },
+    typed: { enter: { state: 'warp', params: { map: '5', x: 1 } }, steps: [{ expect: { 'map.id': 'five' } }] },
+    silent: { enter: { state: 'warp', params: { map: 5, x: 1 } }, steps: [{ fire: { action: 'press', params: { button: 'DOWN' } } }] },
+  }, manifest);
+  const by = (flow) => findings.filter((f) => f.flow === flow).map((f) => f.message).join('\n');
+  assert.match(by('unknown'), /enters "battle", which the product does not declare \(states: warp, party\)/);
+  assert.match(by('typed'), /enter\.params\.map: wants an int/);
+  assert.match(by('typed'), /expect\["map\.id"\]: wants an int/);
+  assert.match(by('silent'), /no step expects anything/);
+  client.close();
+  p.stop();
+});
+
+test('enter answers only once the state has settled', async () => {
+  const p = game();
+  const client = connect(p);
+  await client.describe();
+  await client.enter('warp', { map: 2, x: 4 });
+  assert.equal(await client.read('map.id'), 2, 'the read right after enter sees the new map, not the old one');
+  client.close();
+  p.stop();
+});
+
+test('a flow that holds, and every mutant of it fails', async () => {
+  const p = game();
+  const report = await runLabFlows({ open: async () => connect(p), flows: WARP_FLOW });
+  assert.equal(report.exit, 0, formatReport(report));
+  const [f] = report.flows;
+  assert.equal(f.status, 'held');
+  assert.equal(f.mutation.status, 'held');
+  assert.deepEqual(f.mutation.killed.sort(), ['enter.map', 'enter.x', 'enter.y', 'enter.y removed'].sort());
+  assert.deepEqual(f.mutation.refused, []);
+  p.stop();
+});
+
+test('a refused mutant is reported apart from a kill', async () => {
+  const p = game({ maps: [1, 5] }); // map 6 (the mutant of 5) does not exist
+  const report = await runLabFlows({ open: async () => connect(p), flows: WARP_FLOW });
+  const mu = report.flows[0].mutation;
+  assert.deepEqual(mu.refused, ['enter.map']);
+  assert.deepEqual(mu.killed.sort(), ['enter.x', 'enter.y', 'enter.y removed']);
+  assert.equal(report.exit, 0);
+  p.stop();
+});
+
+test('an assertion that depends on no param is a constant — exit 1', async () => {
+  const p = game();
+  const report = await runLabFlows({
+    open: async () => connect(p),
+    flows: { 'warp shows the map scene': { enter: { state: 'warp', params: { map: 5, x: 10, y: 12 } }, steps: [{ expect: { scene: 'Scene_Map' } }] } },
+  });
+  assert.equal(report.flows[0].status, 'held');
+  assert.equal(report.flows[0].mutation.status, 'constant');
+  assert.equal(report.exit, 1);
+  assert.match(formatReport(report), /asserts a constant/);
+  p.stop();
+});
+
+test('a declared param the product ignores is named', async () => {
+  const p = game({ ignoreY: true });
+  const report = await runLabFlows({
+    open: async () => connect(p),
+    flows: { 'warp, y unchecked': { enter: { state: 'warp', params: { map: 5, x: 10, y: 0 } }, steps: [{ expect: { 'map.id': 5, 'player.position': { x: 10, y: 0 } } }] } },
+  });
+  const mu = report.flows[0].mutation;
+  assert.equal(mu.status, 'partial');
+  assert.ok(mu.survived.includes('enter.y'), JSON.stringify(mu));
+  assert.match(formatReport(report), /nothing checks enter\.y/);
+  p.stop();
+});
+
+test('a fact that contradicts the evidence fails the flow, naming what was read', async () => {
+  const p = game();
+  const report = await runLabFlows({
+    open: async () => connect(p),
+    budgetMs: 200,
+    flows: { wrong: { enter: { state: 'warp', params: { map: 5, x: 10 } }, steps: [{ expect: { 'map.id': 2 } }] } },
+  });
+  assert.equal(report.exit, 1);
+  assert.match(formatReport(report), /map\.id is 5, expected 2/);
+  p.stop();
+});
+
+test('actions, list params, and fire mutants', async () => {
+  const p = game();
+  const report = await runLabFlows({
+    open: async () => connect(p),
+    flows: {
+      'down moves the player one tile': {
+        enter: { state: 'warp', params: { map: 2, x: 3, y: 3 } },
+        steps: [{ fire: { action: 'press', params: { button: 'DOWN' } }, expect: { 'player.position': { x: 3, y: 4 } } }],
+      },
+      'a party of two': {
+        enter: { state: 'party', params: { members: [{ species: 'a', level: 1 }, { species: 'b', level: 2 }] } },
+        steps: [{ expect: { 'party.size': 2 } }],
+      },
+    },
+  });
+  const [move, party] = report.flows;
+  assert.ok(move.mutation.killed.includes('step 1.press.button'), JSON.stringify(move.mutation));
+  // Only the list's length is asserted, so its members' fields survive — named, not hidden.
+  assert.deepEqual(party.mutation.killed, ['enter.members shorter']);
+  assert.equal(party.mutation.status, 'partial');
+  p.stop();
+});
+
+test('no reset and not restartable: the second run could not run — exit 2, never a failure', async () => {
+  const p = game({ reset: false });
+  const report = await runLabFlows({ open: async () => connect(p), flows: WARP_FLOW });
+  p.stop();
+  assert.equal(report.flows[0].status, 'held', 'the first run starts from the product as launched');
+  assert.equal(report.flows[0].mutation.status, 'could-not-run');
+  assert.equal(report.exit, 2);
+});
+
+test('no reset, but a fresh product per run: everything runs', async () => {
+  const started = [];
+  const report = await runLabFlows({
+    restartable: true,
+    open: async () => { const p = game({ reset: false }); started.push(p); return connect(p); },
+    flows: WARP_FLOW,
+  });
+  for (const p of started) p.stop();
+  assert.equal(report.exit, 0, formatReport(report));
+  assert.equal(started.length, 5, 'one product for the real run and one per mutant (map, x, y, y removed)');
+});
+
+test('advancing needs the capability; without it the flow could not run', async () => {
+  const flows = { tick: { enter: { state: 'warp', params: { map: 5, x: 1 } }, steps: [{ advance: 3, expect: { 'map.id': 5 } }] } };
+  const without = game();
+  const r1 = await runLabFlows({ open: async () => connect(without), flows, mutate: false });
+  without.stop();
+  assert.equal(r1.exit, 2);
+  assert.match(r1.flows[0].error, /no `advance` capability/);
+  const withIt = game({ advance: true });
+  const r2 = await runLabFlows({ open: async () => connect(withIt), flows, mutate: false });
+  withIt.stop();
+  assert.equal(r2.exit, 0, formatReport(r2));
+});
+
+test('a wire that gives out is could-not-run, not a failure', async () => {
+  const p = game();
+  const report = await runLabFlows({
+    open: async () => { const c = connect(p); await c.describe(); p.stop(); return c; }, // the product stops answering
+    flows: WARP_FLOW,
+    mutate: false,
+  });
+  assert.equal(report.exit, 2, formatReport(report));
+  assert.equal(report.flows[0].status, 'could-not-run');
+});
+
+test('pushed facts carry the frame when the product declares `frames`', async () => {
+  const p = game();
+  const client = connect(p);
+  const manifest = await client.describe();
+  assert.ok(manifest.capabilities.includes('frames'));
+  const seen = [];
+  client.onEvent((e) => seen.push(e));
+  await client.subscribe('map.id');
+  await client.enter('warp', { map: 5, x: 0 });
+  await new Promise((r) => setTimeout(r, 30));
+  const push = seen.find((e) => e.fact === 'map.id' && e.value === 5);
+  assert.ok(push, JSON.stringify(seen));
+  assert.equal(typeof push.at, 'number');
+  client.close();
+  p.stop();
+});

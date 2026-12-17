@@ -38,7 +38,7 @@ const COMPILED = [
 
 // Already JavaScript with hand-written declarations; there is nothing to compile, and running tsc
 // over them would only produce a worse copy of what is already there.
-const AS_IS = ['packages/chrome', 'packages/cli', 'packages/host'];
+const AS_IS = ['packages/chrome', 'packages/cli', 'packages/host', 'packages/lab'];
 
 // A package that ships as authored AND has one compiled corner.
 //

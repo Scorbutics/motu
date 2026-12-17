@@ -1,0 +1,123 @@
+// Hand-written declarations for @motujs/lab (plain .mjs, read by node and by bundlers alike).
+
+/** The manifest's type language: scalars, `T?`, enums, records, `{ list: T }`, `{ optional: T }`, `{ record: {…} }`. */
+export type LabType =
+  | 'int' | 'number' | 'string' | 'bool'
+  | 'int?' | 'number?' | 'string?' | 'bool?'
+  | ReadonlyArray<string | number>
+  | { list: LabType }
+  | { optional: LabType }
+  | { record: { [field: string]: LabType } }
+  | { [field: string]: LabType };
+
+export type Capability = 'reset' | 'advance' | 'frames';
+
+export interface Manifest {
+  protocol: number;
+  product: string;
+  states: Record<string, { params: Record<string, LabType> }>;
+  actions: Record<string, { params: Record<string, LabType> }>;
+  facts: Record<string, { type: LabType; push?: boolean }>;
+  capabilities: Capability[];
+}
+
+export interface LabStep {
+  fire?: { action: string; params?: Record<string, unknown> };
+  advance?: number;
+  /** fact -> the value it must read after this step. motu judges; the product only reports. */
+  expect?: Record<string, unknown>;
+}
+
+export interface LabFlow {
+  enter: { state: string; params?: Record<string, unknown> };
+  steps: LabStep[];
+}
+
+export type LabFlows = Record<string, LabFlow> | Array<LabFlow & { name?: string }>;
+
+export interface Finding { level: 'error' | 'warning'; flow: string; step?: number; message: string }
+
+export const PROTOCOL: number;
+export const VERBS: readonly string[];
+export const CAPABILITIES: readonly Capability[];
+export const ERRORS: Record<string, string>;
+
+export function parseType(type: LabType, path?: string): unknown;
+export function check(type: LabType | object, value: unknown, path?: string): string[];
+export function mutants(type: LabType | object, value: unknown): Array<{ path: Array<string | number>; label: string; value: unknown }>;
+export function show(type: LabType | object): string;
+
+export function readManifest(raw: unknown): Manifest;
+export function plainManifest(m: Manifest): Manifest;
+export function has(m: Manifest, capability: Capability): boolean;
+
+export function defineLabFlows<F extends LabFlows>(flows: F): F;
+export function flowList(flows: LabFlows): Array<LabFlow & { name: string }>;
+export function checkFlows(flows: LabFlows, manifest: Manifest): Finding[];
+
+export interface LineChannel {
+  send(line: string): void;
+  onLine(cb: (line: string) => void): void;
+  onClose(cb: (why?: string) => void): void;
+  close(): void;
+}
+export function channelPair(): [LineChannel, LineChannel];
+
+export class LabRefusal extends Error { code: string; param?: string; verb: string }
+export class LabUnreachable extends Error {}
+export class LabClient {
+  constructor(channel: LineChannel, opts?: { timeoutMs?: number });
+  manifest: Manifest | null;
+  request(verb: string, args?: object, opts?: { timeoutMs?: number }): Promise<Record<string, unknown>>;
+  describe(): Promise<Manifest>;
+  enter(state: string, params?: object): Promise<unknown>;
+  fire(action: string, params?: object): Promise<unknown>;
+  advance(n: number): Promise<unknown>;
+  reset(): Promise<unknown>;
+  read(fact: string): Promise<unknown>;
+  subscribe(fact: string): Promise<unknown>;
+  unsubscribe(fact: string): Promise<unknown>;
+  onEvent(cb: (e: { event: 'fact'; fact: string; value: unknown; at?: number }) => void): () => void;
+  close(): void;
+}
+
+/** Thrown by a product's handler: well-typed params this product still cannot honour. */
+export class Refuse extends Error { constructor(message: string, param?: string) }
+
+export interface Lab {
+  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
+  action(name: string, params: Record<string, LabType>, fire: (params: any) => unknown): Lab;
+  fact(name: string, type: LabType, read: () => unknown, opts?: { push?: boolean }): Lab;
+  reset(fn: () => unknown): Lab;
+  advance(fn: (n: number) => unknown): Lab;
+  manifest(): Manifest;
+  serve(channel: LineChannel): Lab;
+  /** Frame-driven hosts call this once per frame, between updates. */
+  frame(): void;
+  close(): void;
+}
+export function createLab(opts: { product: string; frameDriven?: boolean; frame?: () => number; settleDeadlineMs?: number; pollMs?: number }): Lab;
+
+export interface LabReport {
+  exit: 0 | 1 | 2;
+  error?: string;
+  manifest: Manifest | null;
+  static: Finding[];
+  flows: Array<{
+    name: string;
+    status: 'held' | 'failed' | 'could-not-run';
+    error?: string;
+    steps: Array<{ step: number; settleMs?: number; error?: string; mismatches?: Array<{ fact: string; expected: unknown; actual: unknown }>; facts?: Record<string, unknown> }>;
+    mutation?: { status: 'held' | 'partial' | 'constant' | 'nothing-to-mutate' | 'could-not-run'; killed: string[]; survived: string[]; refused: string[]; error?: string };
+  }>;
+}
+export function runLabFlows(opts: {
+  open: () => LabClient | Promise<LabClient>;
+  restartable?: boolean;
+  flows: LabFlows;
+  mutate?: boolean;
+  trace?: boolean;
+  budgetMs?: number;
+  onFlow?: (flow: LabReport['flows'][number]) => void;
+}): Promise<LabReport>;
+export function formatReport(report: LabReport): string;

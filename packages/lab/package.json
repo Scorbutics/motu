@@ -1,0 +1,35 @@
+{
+  "name": "@motujs/lab",
+  "version": "0.1.1",
+  "description": "The lab protocol: a product declares the states it can be put into and the facts it reports; motu enters them and judges the facts. See docs/proposals/lab-protocol.md.",
+  "keywords": ["motu", "testing", "game-testing", "protocol", "evidence", "mutation-testing"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Scorbutics/motu.git",
+    "directory": "packages/lab"
+  },
+  "homepage": "https://github.com/Scorbutics/motu#readme",
+  "type": "module",
+  "main": "src/index.mjs",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./node": {
+      "types": "./src/node.d.ts",
+      "default": "./src/node.mjs"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

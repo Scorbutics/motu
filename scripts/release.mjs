@@ -35,6 +35,8 @@ const PACKAGES = [
   'packages/debug-overlay',
   'packages/adapters/angularjs',
   'packages/adapters/next',
+  // Before the CLI, which depends on it (`motu lab`).
+  'packages/lab',
   'packages/cli',
   'packages/host',
 ];

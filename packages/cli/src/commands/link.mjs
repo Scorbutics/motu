@@ -32,6 +32,7 @@ const PACKAGES = {
   chrome: 'chrome',
   coverage: 'coverage',
   'debug-overlay': 'debug-overlay',
+  lab: 'lab',
   'adapter-next': 'adapters/next',
   'adapter-angularjs': 'adapters/angularjs',
 };

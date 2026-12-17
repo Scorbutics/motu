@@ -27,6 +27,7 @@ import { syncCommand } from './commands/sync.mjs';
 import { removalCheckCommand } from './commands/removal-check.mjs';
 import { lagoonPublishCommand, lagoonServeCommand, lagoonEjectCommand, lagoonStatesCommand } from './commands/lagoon.mjs';
 import { lagoonTryCommand } from './commands/lagoon-try.mjs';
+import { labCommand } from './commands/lab.mjs';
 import { loadMotuConfig, assertProject } from './lib/config.mjs';
 import { initCommand } from './commands/init.mjs';
 import { skillsInstallCommand, skillsListCommand } from './commands/skills.mjs';
@@ -83,6 +84,7 @@ ${color.bold('Usage:')}
   motu fixtures record <island>                     capture backend responses into request-keyed fixtures
   motu lagoon states [island|region]                every state the lagoon can be OPENED in, as a URL
   motu lagoon try <region> [step…]                  "what happens if…?" — each step's keys, slots and calls
+  motu lab describe|check|try (--spawn|--connect)   a product that answers the LAB PROTOCOL: states it is told, facts it reports
   motu lagoon eject                                 write the framework's lagoon entries into the project
   motu lagoon publish [island]                      build the lagoon as one self-contained page to publish
   motu lagoon publish --remote <url>                ...or upload it to a lagoon host as chunks (see motu-host)
@@ -358,6 +360,12 @@ async function main() {
     console.error(color.red(`unknown: motu lagoon ${sub ?? ''}`));
     console.log(USAGE);
     process.exit(2);
+  }
+
+  if (group === 'lab') {
+    // A product that declares ITSELF over the lab protocol (docs/proposals/lab-protocol.md). Steps are
+    // positional for `try`, so they are re-parsed from `rest`.
+    process.exit(await labCommand(sub, parse(rest)));
   }
 
   if (group === 'assurance') {

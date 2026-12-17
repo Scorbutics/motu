@@ -373,6 +373,9 @@ importers:
       '@motujs/debug-overlay':
         specifier: workspace:*
         version: link:../debug-overlay
+      '@motujs/lab':
+        specifier: workspace:*
+        version: link:../lab
       '@motujs/react':
         specifier: workspace:*
         version: link:../react
@@ -475,6 +478,8 @@ importers:
       '@motujs/coverage':
         specifier: workspace:*
         version: link:../coverage
+
+  packages/lab: {}
 
   packages/native:
     dependencies:

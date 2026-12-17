@@ -36,6 +36,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-segment-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-symbol-probe': {
     input: [],
     output: {  },

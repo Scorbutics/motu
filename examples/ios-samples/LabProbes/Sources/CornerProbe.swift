@@ -18,6 +18,13 @@ struct CornerProbe: View {
         (50, 160, 60),
     ]
 
+    /// Continuous corners alone, large and far from half the side, so their curve is traced at
+    /// many device pixels (the first pass, oracle run 49952416195, found the small ones unsqueezed).
+    static let large: [(radius: CGFloat, width: CGFloat, height: CGFloat)] = [
+        (24, 150, 100),
+        (40, 300, 160),
+    ]
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(0 ..< Self.shapes.count, id: \.self) { index in
@@ -30,6 +37,12 @@ struct CornerProbe: View {
                         .fill(Color.black)
                         .frame(width: shape.width, height: shape.height)
                 }
+            }
+            ForEach(0 ..< Self.large.count, id: \.self) { index in
+                let shape = Self.large[index]
+                RoundedRectangle(cornerRadius: shape.radius, style: .continuous)
+                    .fill(Color.black)
+                    .frame(width: shape.width, height: shape.height)
             }
         }
         .padding(8)

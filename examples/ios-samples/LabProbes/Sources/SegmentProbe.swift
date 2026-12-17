@@ -12,17 +12,42 @@ import SwiftUI
 struct SegmentProbe: View {
     static let rows: [(titles: [String], width: CGFloat)] = [
         (["Linear", "Ease In", "Ease Out", "Ease In-Out"], 362),
-        (["A", "B", "C", "D"], 362),
-        (["Ease In-Out", "Ease Out", "Ease In", "Linear"], 362),
-        (["Linear", "Ease In", "Ease Out", "Ease In-Out"], 300),
         (["A", "A much longer title"], 362),
-        (["One", "Two", "Three"], 301),
-        (["One", "Two", "Three"], 302),
-        (["One", "Two", "Three", "Four", "Five"], 362),
-    ]
+    ] + sweep
+
+    /// Width by width, so the rounding that splits a control between its segments shows: the
+    /// first pass (oracle run 49952416195) found the split independent of the titles.
+    static let sweep: [(titles: [String], width: CGFloat)] = [
+        (4, 356),
+        (4, 357),
+        (4, 358),
+        (4, 359),
+        (4, 360),
+        (4, 361),
+        (4, 362),
+        (4, 363),
+        (4, 364),
+        (4, 365),
+        (4, 366),
+        (5, 358),
+        (5, 359),
+        (5, 360),
+        (5, 361),
+        (5, 362),
+        (3, 299),
+        (3, 300),
+        (3, 301),
+        (3, 302),
+        (3, 303),
+        (3, 304),
+        (2, 360),
+        (2, 361),
+        (2, 362),
+        (2, 363),
+    ].map { (n: Int, width: CGFloat) in ((0 ..< n).map { String(UnicodeScalar(UInt8(65 + $0))) }, width) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             ForEach(0 ..< Self.rows.count, id: \.self) { row in
                 Picker("Row \(row)", selection: .constant(row % Self.rows[row].titles.count)) {
                     ForEach(0 ..< Self.rows[row].titles.count, id: \.self) { index in

@@ -2,8 +2,8 @@
 
 /** The manifest's type language: scalars, `T?`, enums, records, `{ list: T }`, `{ optional: T }`, `{ record: {…} }`. */
 export type LabType =
-  | 'int' | 'number' | 'string' | 'bool'
-  | 'int?' | 'number?' | 'string?' | 'bool?'
+  | 'int' | 'number' | 'string' | 'bool' | 'json'
+  | 'int?' | 'number?' | 'string?' | 'bool?' | 'json?'
   | ReadonlyArray<string | number>
   | { list: LabType }
   | { optional: LabType }
@@ -96,7 +96,17 @@ export interface Lab {
   frame(): void;
   close(): void;
 }
-export function createLab(opts: { product: string; frameDriven?: boolean; frame?: () => number; settleDeadlineMs?: number; pollMs?: number }): Lab;
+export function createLab(opts: {
+  product: string;
+  frameDriven?: boolean;
+  frame?: () => number;
+  settleDeadlineMs?: number;
+  pollMs?: number;
+  /** Called before each `describe`: register what depends on what is loaded. */
+  onDescribe?: () => void;
+  /** An open family of facts (`render.<slot>`): asked for a name not registered. */
+  resolveFact?: (name: string) => { type: LabType; read: () => unknown } | null;
+}): Lab;
 
 export interface LabReport {
   exit: 0 | 1 | 2;

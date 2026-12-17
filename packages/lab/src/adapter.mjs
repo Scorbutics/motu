@@ -18,7 +18,14 @@ export class Refuse extends Error {
   constructor(message, param) { super(message); this.name = 'Refuse'; this.param = param; }
 }
 
-export function createLab({ product, frameDriven = false, frame = null, settleDeadlineMs = 5000, pollMs = 16 } = {}) {
+/**
+ * @param {object} o
+ * @param {() => void} [o.onDescribe]  called before each `describe`: a product whose vocabulary depends
+ *   on what is loaded (the web lagoon: the mounted region's keys and slots) registers it here.
+ * @param {(name: string) => ({ type: any, read: () => any } | null)} [o.resolveFact]  an OPEN family of
+ *   facts (`render.<slot>`): a name not registered is asked of this before it is refused as unknown.
+ */
+export function createLab({ product, frameDriven = false, frame = null, settleDeadlineMs = 5000, pollMs = 16, onDescribe = null, resolveFact = null } = {}) {
   const states = new Map();
   const actions = new Map();
   const facts = new Map();
@@ -100,12 +107,19 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
   function pushChanges() {
     for (const [name, last] of subscriptions) {
       let value;
-      try { value = facts.get(name).read(); } catch { continue; }
+      try { value = factNamed(name).read(); } catch { continue; }
       const json = JSON.stringify(value ?? null);
       if (json === last) continue;
       subscriptions.set(name, json);
       for (const p of peers) p.send({ event: 'fact', fact: name, value: value ?? null, ...at() });
     }
+  }
+
+  function factNamed(name) {
+    const known = facts.get(name);
+    if (known || !resolveFact) return known;
+    const open = resolveFact(name);
+    return open ? { ...open, $type: parseType(open.type) } : undefined;
   }
 
   async function handle(peer, msg) {
@@ -114,6 +128,7 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
     try {
       switch (verb) {
         case 'describe':
+          onDescribe?.();
           return answer(peer, id, { manifest: lab.manifest() });
         case 'enter': {
           const st = states.get(msg.state);
@@ -145,12 +160,12 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
           await resetFn();
           return answer(peer, id, {});
         case 'read': {
-          const f = facts.get(msg.fact);
+          const f = factNamed(msg.fact);
           if (!f) return refuse(peer, id, 'unknown-fact', `no fact "${msg.fact}"`);
           return answer(peer, id, { value: (await f.read()) ?? null });
         }
         case 'subscribe': {
-          const f = facts.get(msg.fact);
+          const f = factNamed(msg.fact);
           if (!f) return refuse(peer, id, 'unknown-fact', `no fact "${msg.fact}"`);
           subscriptions.set(msg.fact, JSON.stringify((await f.read()) ?? null));
           return answer(peer, id, {});

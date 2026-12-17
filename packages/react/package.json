@@ -24,6 +24,7 @@
     }
   },
   "dependencies": {
+    "@motujs/lab": "workspace:*",
     "@motujs/chrome": "workspace:*",
     "@motujs/core": "workspace:*",
     "@motujs/runtime": "workspace:*",

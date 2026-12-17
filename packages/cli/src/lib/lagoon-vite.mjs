@@ -256,6 +256,9 @@ export function noInstallAliases(paths) {
     { find: /^@motujs\/adapter-next$/, replacement: motu('packages/adapters/next/src/index.ts') },
     // Native islands (an out-of-process platform renderer over NRP). POC: docs/proposals/android-lagoon-poc.md
     { find: /^@motujs\/native$/, replacement: motu('packages/native/src/index.ts') },
+    // The lab protocol: the page answers it (`window.__motuLab`), and the flow runner drives regions
+    // through it. Plain .mjs, read by node too — no browser-only code behind this entry.
+    { find: /^@motujs\/lab$/, replacement: motu('packages/lab/src/index.mjs') },
     ...project,
   ];
 }

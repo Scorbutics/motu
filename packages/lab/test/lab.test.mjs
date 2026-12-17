@@ -58,6 +58,13 @@ test('the type language: records, lists, optionals, enums — and nothing past t
   assert.deepEqual(check(parseType({ record: { list: 'int' } }), { list: 3 }), []);
 });
 
+test('json: any JSON value, never mutated', () => {
+  const t = parseType({ record: { seed: 'json?', key: 'string' } });
+  assert.deepEqual(check(t, { seed: { a: [1, { b: null }] }, key: 'k' }), []);
+  assert.deepEqual(mutants(t, { seed: { a: 1 }, key: 'k' }).map((m) => m.label), ['seed removed', 'key']);
+  assert.deepEqual(mutants(t, { key: 'k' }).map((m) => m.label), ['key'], 'an absent json is not given an invented value');
+});
+
 test('one mutant per leaf, each still well-typed', () => {
   const t = parseType({ record: { map: 'int', y: 'int?', members: { list: { level: 'int' } } } });
   const ms = mutants(t, { map: 5, y: 3, members: [{ level: 7 }] });
@@ -230,6 +237,25 @@ test('a wire that gives out is could-not-run, not a failure', async () => {
   });
   assert.equal(report.exit, 2, formatReport(report));
   assert.equal(report.flows[0].status, 'could-not-run');
+});
+
+test('a product can register its vocabulary on describe, and answer an open family of facts', async () => {
+  let loaded = ['a'];
+  const lab = createLab({
+    product: 'open',
+    onDescribe: () => { for (const n of loaded) lab.fact(`slot.${n}`, 'string', () => n.toUpperCase()); },
+    resolveFact: (name) => (name.startsWith('render.') ? { type: 'string?', read: () => name.slice(7) } : null),
+  }).state('any', {}, () => {});
+  const [motuEnd, productEnd] = channelPair();
+  lab.serve(productEnd);
+  const client = new LabClient(motuEnd);
+  loaded = ['a', 'b'];
+  const manifest = await client.describe();
+  assert.deepEqual(Object.keys(manifest.facts), ['slot.a', 'slot.b']);
+  assert.equal(await client.read('render.hero'), 'hero');
+  await assert.rejects(client.read('nope'), /no fact "nope"/);
+  client.close();
+  lab.close();
 });
 
 test('pushed facts carry the frame when the product declares `frames`', async () => {

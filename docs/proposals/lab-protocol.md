@@ -1,10 +1,10 @@
 # Proposal — the lab protocol: states a product is told, facts it reports, motu judges
 
-**Status:** draft 2026-12-17; the protocol core is implemented (`@motujs/lab`, `motu lab`). The web
-lagoon is not behind it yet, and no PSDK adapter exists. See [Implemented](#implemented-2026-12-17) for
-what was built and what is still to do. This page proposes the protocol, the manifest a product
-publishes, who owns what, and the order to build it in: the web lagoon first, as the protocol's first
-adapter, then PSDK.
+**Status:** draft 2026-12-17. The protocol core is implemented (`@motujs/lab`, `motu lab`), and the web
+lagoon's region flows now run through it. No PSDK adapter exists yet. See
+[Implemented](#implemented-2026-12-17) for what was built, how it was gated, and what is still to do.
+This page proposes the protocol, the manifest a product publishes, who owns what, and the order to
+build it in: the web lagoon first, as the protocol's first adapter, then PSDK.
 
 ## The gap
 
@@ -313,18 +313,47 @@ settling fails 2. `packages/cli/test/lab.test.mjs` (5) drives the real command a
 
 **Not done yet, in the order above:**
 
-1. **The web lagoon behind the protocol.** Sized:
-   - `runRegionFlows` (`packages/cli/src/playwright-lagoon.mjs`, ~700 lines, ~600 of them running in
-     the page) has four callers: `verify/region-flows`, `diff`, `region-coverage` and `lagoon try`.
-   - It returns ten web-only witnesses besides the verdicts (suspects, channels, provenance, outbound,
-     held, renderOutputs, chart, timings, …).
-   - The in-page step code carries hard-won timing rules: seed before mount, wait for pending native
-     frames, budgets per mutant.
-   - The work is therefore to move that code into a page-side web adapter answering
-     `enter`/`fire`/`read`, unchanged, and let the shared judge drive it. The witnesses stay web facts.
-   - Expect several days. The gate is unchanged: identical verdicts before and after.
+1. ~~**The web lagoon behind the protocol.**~~ Done; see below.
 2. **The Ruby adapter and a PSDK lab,** in a scratch copy. The handlers go in PSDK's repo via
    toolsmith.
+
+### The web lagoon as the first adapter (step 2, done)
+
+- **Page side: `packages/react/src/lagoon-lab.ts`,** installed as `window.__motuLab` beside the
+  harness. It is a `createLab` product, `web-lagoon`:
+  - **state `region`** `{ id, seed?, world?, dock?, nullIsland? }`: composition, world, null island,
+    reset, seed, then a mount in that state;
+  - **actions** `step` (one step's stimulus: `emit`, `provide` or `click`, with the re-seed and
+    pending-frame waits around it), `remount`, `outputs.reset` and `restore`;
+  - **facts** `keys`, `render.<slot>`, `dock.<slot>`, `surface`, `alive`, `calls`,
+    `calls.mount-mark`, and the ledgers (`suspects`, `outputs`, `host-calls`, `outbound`,
+    `channels`, `held`).
+  The runner's in-page code moved there unchanged.
+- **CLI side: `packages/cli/src/lagoon-lab-flows.mjs`,** `driveRegionFlows`. `runRegionFlows` keeps
+  its signature and hands its page to it. The judging stays in node: key and render assertions,
+  `expectCalls`, the budgets, kill groups and suspects. The page channel is request/response over
+  `page.evaluate`, and a page that goes away closes it, so the lane reports could-not-run.
+- **Two generic additions to the core,** both found by building the first real adapter:
+  - **the `json` scalar:** a value whose type lives only in the product's source; it is never
+    mutated;
+  - **`createLab({ onDescribe, resolveFact })`:** a vocabulary that depends on what is loaded, and
+    an open family of facts.
+  No verb was added and no web-only escape hatch was needed. The chart (`__motuLagoonChart`) stays
+  a direct call: it replays evidence to place what-ifs, so it is neither a flow nor a fact.
+- **The gate.** Two baseline runs on unchanged code, then one run through the protocol. Each run was
+  `motu archipelago verify <id> --runtime --no-cache --json` over host-app's 7 regions and the demo
+  app's 6. The verdicts were normalized (timings removed) and compared finding by finding.
+  - The two baselines differed in 0 findings, so the gate has no noise.
+  - The protocol run differed from the baseline in 0 findings, across region-flow, flow-mutation,
+    null-island and flow-calls.
+  - Five `motu lagoon try` cases on `corpus` (a pass, a wrong assertion, a click on a missing name,
+    a real click, a provide) gave byte-identical JSON once timings were removed.
+  - Deliberately breaking the adapter's render read (always empty) turned the passing case into a
+    failure.
+- **Tests.** A source-text pin on the old in-page code became two behavioural tests
+  (`flow-cannot-run.test.mjs`). A fake page answering the protocol, with no browser, checks that a
+  step the page throws on fails that step alone, and that a page that goes away is the lane's
+  failure.
 
 ## Open questions
 

@@ -7,6 +7,10 @@
 // stay decidable and obvious at this size; a schema language would buy expressiveness neither needs.
 //
 //   'int' | 'number' | 'string' | 'bool'      scalars
+//   'json'                                     any JSON value — for a value whose type lives only in the
+//                                              product's own source (a web region key typed by TypeScript).
+//                                              Checked as JSON, never MUTATED: motu cannot pick a
+//                                              well-typed change to a type it cannot see.
 //   'int?'  (any scalar + '?')                 optional — the value may be absent or null
 //   ['A', 'B', 3]                              enum of literal strings/numbers
 //   { x: 'int', y: 'int' }                     record (every field required unless its type is optional)
@@ -15,7 +19,7 @@
 //   { record: { … } }                          a record spelled explicitly — needed only for a record
 //                                              whose sole field is named `list`, `optional` or `record`
 
-const SCALARS = new Set(['int', 'number', 'string', 'bool']);
+const SCALARS = new Set(['int', 'number', 'string', 'bool', 'json']);
 const RESERVED = new Set(['list', 'optional', 'record']);
 
 /**
@@ -77,6 +81,9 @@ function walk(t, v, path, errors) {
       if (t.name === 'number' && (typeof v !== 'number' || !Number.isFinite(v))) return void errors.push(`${path}: wants a number, got ${JSON.stringify(v)}`);
       if (t.name === 'string' && typeof v !== 'string') return void errors.push(`${path}: wants a string, got ${JSON.stringify(v)}`);
       if (t.name === 'bool' && typeof v !== 'boolean') return void errors.push(`${path}: wants a bool, got ${JSON.stringify(v)}`);
+      if (t.name === 'json') {
+        try { if (JSON.stringify(v) === undefined) errors.push(`${path}: is not JSON`); } catch { errors.push(`${path}: is not JSON`); }
+      }
       return;
     case 'enum':
       if (!t.values.includes(v)) errors.push(`${path}: wants one of ${t.values.map((x) => JSON.stringify(x)).join(', ')}, got ${JSON.stringify(v)}`);
@@ -149,7 +156,7 @@ function mutateLeaf(t, v) {
     case 'optional': {
       // An absent optional becomes present — the smallest value its inner type has.
       const inner = t.of;
-      if (inner.kind === 'scalar') return { value: { int: 1, number: 1.5, string: 'µ', bool: true }[inner.name] };
+      if (inner.kind === 'scalar') return inner.name === 'json' ? NONE : { value: { int: 1, number: 1.5, string: 'µ', bool: true }[inner.name] };
       if (inner.kind === 'enum') return { value: inner.values[0] };
       if (inner.kind === 'list') return { value: [] };
       return NONE; // an absent record has no obvious smallest value; not mutated

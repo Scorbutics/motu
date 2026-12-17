@@ -12,6 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flowProvideCheck, sourcedProvides, unrunFlows } from '../src/commands/verify/region-flows.mjs';
+import { driveRegionFlows } from '../src/lagoon-lab-flows.mjs';
+import { createLab, channelPair } from '@motujs/lab';
 import { couldNotRun, makeReport, sweepExitCode, verifyExitCode, summaryOf } from '../src/commands/verify/report.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -97,12 +99,60 @@ test('a sweep with an inconclusive member exits 2, and its JSON summary does not
   assert.equal(summaryOf(members[0]).pass, true);
 });
 
-test('the runtime lane attributes a step the page refuses to that step (it does not abort every flow)', () => {
-  // Source-level pin: the step's evaluate is caught and turned into the step's own error, and only an
-  // environmental rejection escapes the lane.
-  const src = readFileSync(resolve(here, '../src/playwright-lagoon.mjs'), 'utf8');
-  assert.match(src, /the step threw in the page, so it did not run/);
-  assert.match(src, /if \(ENVIRONMENTAL\.test\(msg\)[^\n]*\) throw err;/);
+// A PAGE THAT ANSWERS THE LAB PROTOCOL, with no browser: the region runner drives it exactly as it
+// drives `window.__motuLab`. A `provide` of `boom` throws in the page, the way motu's store throws on a
+// host write to a sourced key.
+function fakeLagoonPage({ gone = false } = {}) {
+  const keys = {};
+  const lab = createLab({ product: 'web-lagoon', resolveFact: (n) => (n.startsWith('render.') ? { type: 'string?', read: () => `shows ${JSON.stringify(keys)}` } : null) });
+  lab
+    .state('region', { id: 'string', seed: 'json?', world: 'string?', dock: 'string?', nullIsland: { optional: { slot: 'string', mode: 'string?' } } }, (p) => {
+      for (const k of Object.keys(keys)) delete keys[k];
+      Object.assign(keys, p.seed ?? {});
+    })
+    .action('step', { seedNow: 'json?', emit: 'json?', provide: 'json?', click: 'string?', budgetMs: 'int?' }, (st) => {
+      if (st.provide && 'boom' in st.provide) throw new Error('motu: "boom" is produced by a source; the host cannot provide it');
+      Object.assign(keys, st.provide ?? {});
+    })
+    .action('remount', {}, () => {}).action('outputs.reset', {}, () => {}).action('restore', { id: 'string' }, () => {})
+    .fact('keys', 'json', () => ({ ...keys })).fact('alive', 'bool', () => true).fact('surface', 'json', () => ({}))
+    .fact('calls', 'json', () => []).fact('calls.mount-mark', 'int', () => 0)
+    .fact('outputs', 'json', () => []).fact('suspects', 'json', () => []).fact('host-calls', 'json', () => [])
+    .fact('outbound', 'json', () => []).fact('channels', 'json?', () => null).fact('held', 'json', () => []);
+  const [motuEnd, productEnd] = channelPair();
+  lab.serve(productEnd);
+  const waiting = new Map();
+  motuEnd.onLine((line) => { const { id } = JSON.parse(line); waiting.get(id)?.(line); waiting.delete(id); });
+  return {
+    waitForFunction: async () => {},
+    on() {}, off() {},
+    evaluate: async (_fn, line) => {
+      if (gone) throw new Error('page.evaluate: Target page, context or browser has been closed');
+      return new Promise((r) => { waiting.set(JSON.parse(line).id, r); motuEnd.send(line); });
+    },
+  };
+}
+
+test('the runtime lane attributes a step the page refuses to that step (it does not abort every flow)', async () => {
+  const run = await driveRegionFlows(fakeLagoonPage(), {
+    id: 'r',
+    scenarios: [
+      { name: 'refused', steps: [{ provide: { boom: 1 }, expect: { boom: 1 } }] },
+      { name: 'still runs', steps: [{ provide: { x: 1 }, expect: { x: 1 } }] },
+    ],
+  });
+  const [refused, after] = run.flows;
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /^the step threw in the page, so it did not run: motu: "boom" is produced by a source/);
+  assert.equal(after.scenario, 'still runs');
+  assert.equal(after.ok, true, JSON.stringify(after));
+});
+
+test('a lagoon page that goes away is the LANE\'s failure (could not run), never a step verdict', async () => {
+  await assert.rejects(driveRegionFlows(fakeLagoonPage({ gone: true }), { id: 'r', scenarios: [{ name: 'f', steps: [{ provide: { x: 1 }, expect: { x: 1 } }] }] }), /stopped answering|closed/);
+});
+
+test('a flow the lane could not run is never downgraded to a warning under a PASS', () => {
   const flows = readFileSync(resolve(here, '../src/commands/verify/region-flows.mjs'), 'utf8');
   assert.doesNotMatch(flows, /\? 'inconclusive' : 'warn'\]\(\s*'region-flow'/);
 });

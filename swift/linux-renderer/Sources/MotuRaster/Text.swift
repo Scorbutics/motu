@@ -60,7 +60,7 @@ public final class FontSource {
 }
 
 /// One font file at one weight: HarfBuzz shapes with the font's own (unhinted) advances, as the
-/// engine measured; FreeType draws each glyph's outline at its exact, subpixel position.
+/// engine measured; FreeType draws each glyph's outline at its position rounded down to the pixel.
 final class Face {
     private let face: FT_Face
     private let font: OpaquePointer
@@ -113,8 +113,10 @@ final class Face {
         var penX = Int((x * 64).rounded())
         var penY = Int((baseline * 64).rounded())
         for i in 0..<Int(count) {
-            let gx = penX + Int(positions[i].x_offset)
-            let gy = penY - Int(positions[i].y_offset)
+            // Each glyph on the device-pixel grid, its exact position rounded down: as the oracle
+            // draws text (CoreText without subpixel positioning in the layer it draws text into).
+            let gx = (penX + Int(positions[i].x_offset)) & ~63
+            let gy = (penY - Int(positions[i].y_offset)) & ~63
             penX += Int(positions[i].x_advance)
             penY -= Int(positions[i].y_advance)
             // No hinting (the engine measured unhinted advances); no embedded bitmaps.

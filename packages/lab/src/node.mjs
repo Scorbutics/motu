@@ -39,6 +39,7 @@ export function spawnChannel(command, args = [], { cwd, env } = {}) {
     () => { child.stdin.end(); child.kill('SIGTERM'); },
   );
   channel.child = child;
+  channel.exited = new Promise((r) => child.once('exit', (code, signal) => r(signal ?? `code ${code}`)));
   return channel;
 }
 
@@ -112,5 +113,8 @@ export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs 
   channel.close = () => { close(); stop(); };
   channel.onClose(() => stop());
   channel.child = child;
+  channel.port = port;
+  // Settles once the process motu started has ended (a tracer flushes its output on the way out).
+  channel.exited = exited ? Promise.resolve(exited) : new Promise((r) => child.once('exit', (code, signal) => r(signal ?? `code ${code}`)));
   return channel;
 }

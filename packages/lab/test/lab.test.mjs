@@ -335,3 +335,33 @@ test('pushed facts carry the frame when the product declares `frames`', async ()
   client.close();
   p.stop();
 });
+
+test('an action settles like a state, and a refusal found while settling is a refusal', async () => {
+  const g = { frame: 0, y: 0, walking: null, wall: 3 };
+  const lab = createLab({ product: 'walker', frameDriven: true, frame: () => g.frame, settleDeadlineMs: 1000 });
+  lab
+    .action('step', {}, (_, { settled }) => {
+      g.walking = g.frame + 3; // a step takes frames, as in a game
+      settled(() => {
+        if (g.y >= g.wall) throw new Refuse('a wall is in the way');
+        return g.walking === null;
+      });
+    })
+    .fact('y', 'int', () => g.y);
+  const loop = setInterval(() => {
+    g.frame++;
+    if (g.walking !== null && g.frame >= g.walking) { g.y = Math.min(g.y + 1, g.wall); g.walking = null; }
+    lab.frame();
+  }, 5);
+  loop.unref();
+  const [motuEnd, productEnd] = channelPair();
+  lab.serve(productEnd);
+  const client = new LabClient(motuEnd, { timeoutMs: 2000 });
+  await client.fire('step');
+  assert.equal(await client.read('y'), 1, 'the read right after fire sees the step landed');
+  g.y = 3;
+  await assert.rejects(client.fire('step'), (e) => e.code === 'refused' && /wall/.test(e.message));
+  client.close();
+  clearInterval(loop);
+  lab.close();
+});

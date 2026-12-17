@@ -98,7 +98,13 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
     for (let i = settling.length - 1; i >= 0; i--) {
       const s = settling[i];
       let done = false;
-      try { done = Boolean(s.until()); } catch (e) { settling.splice(i, 1); refuse(s.peer, s.id, 'failed', `settled check threw: ${e.message}`); continue; }
+      try { done = Boolean(s.until()); } catch (e) {
+        settling.splice(i, 1);
+        // What the product learns only once it runs is a refusal all the same.
+        if (e instanceof Refuse) refuse(s.peer, s.id, 'refused', e.message, e.param);
+        else refuse(s.peer, s.id, 'failed', `settled check threw: ${e.message}`);
+        continue;
+      }
       if (done) { settling.splice(i, 1); answer(s.peer, s.id, {}); continue; }
       if (Date.now() > s.deadline) { settling.splice(i, 1); refuse(s.peer, s.id, 'unsettled', `"${s.state}" did not settle within ${settleDeadlineMs}ms`); }
     }
@@ -147,8 +153,13 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
           if (!a) return refuse(peer, id, 'unknown-action', `no action "${msg.action}"`);
           const errors = check(a.$params, msg.params ?? {}, 'params');
           if (errors.length) return refuse(peer, id, 'bad-params', errors.join('; '));
-          await a.fire(msg.params ?? {});
-          return answer(peer, id, {});
+          let until = null;
+          // An action in a frame-driven product takes frames too (a step, a door): it settles like a state.
+          await a.fire(msg.params ?? {}, { settled: (fn) => { until = fn; } });
+          if (!until) return answer(peer, id, {});
+          settling.push({ peer, id, state: msg.action, until, deadline: Date.now() + settleDeadlineMs });
+          if (!frameDriven) checkSettling();
+          return;
         }
         case 'advance':
           if (!advanceFn) return refuse(peer, id, 'missing-capability', 'this product declares no `advance`');

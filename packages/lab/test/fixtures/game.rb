@@ -18,6 +18,12 @@ end
 lab.state('party', { 'members' => { 'list' => { 'species' => 'string', 'level' => 'int' } } }) { |p, _| g[:party] = p['members'] }
 lab.action('press', { 'button' => %w[UP DOWN] }) { |p| g[:y] += p['button'] == 'DOWN' ? 1 : -1 }
 lab.action('crash', {}) { raise 'boom' }
+# Saves where the test says (a witness for `motu lab probe`): written aside, then renamed, as games do.
+lab.action('save', {}) do
+  path = ENV.fetch('RUBY_GAME_SAVE')
+  File.write("#{path}.tmp", JSON.generate(g.slice(:map, :x, :y)))
+  File.rename("#{path}.tmp", path)
+end
 lab.fact('map.id', 'int') { g[:map] }
 lab.fact('player.position', { 'x' => 'int', 'y' => 'int' }) { { 'x' => g[:x], 'y' => g[:y] } }
 lab.fact('party.size', 'int') { (g[:party] || []).size }

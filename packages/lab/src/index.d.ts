@@ -86,7 +86,7 @@ export class Refuse extends Error { constructor(message: string, param?: string)
 
 export interface Lab {
   state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
-  action(name: string, params: Record<string, LabType>, fire: (params: any) => unknown): Lab;
+  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
   fact(name: string, type: LabType, read: () => unknown, opts?: { push?: boolean }): Lab;
   reset(fn: () => unknown): Lab;
   advance(fn: (n: number) => unknown): Lab;
@@ -152,3 +152,23 @@ export function mutationVerdict(crude: MutantOutcome, typed?: MutantOutcome | nu
   | { verdict: 'killed' }
   | { verdict: 'constant'; via: 'crude' | 'typed'; crudeWhy?: string }
   | { verdict: 'unproven'; why: string; typedBroke: boolean };
+
+// ── probe: the channels of a running product, from its system calls (strace -f -ttt -yy) ──
+export const PROBE_SYSCALLS: string[];
+export function straceArgs(outFile: string): string[];
+export interface ProbeReport {
+  lines: number; seconds: number; cwd: string; launched: string[]; stacks: Record<string, string[]>; absent: string[]; systemOpens: number;
+  lab: { port: number | null; stdio: boolean };
+  reachIn: { stdin: { reads: number; bytes: number; from: string | null; lab?: boolean } | null; filesRead: { dir: string; where: string; files: number; opens: number; bytes: number; sample: string[] }[]; listed: { path: string; where: string; count: number }[]; watched: { path: string; where: string }[]; listening: object[]; input: string[] };
+  witness: { stdout: object | null; stderr: object | null; filesWritten: { path: string; where: string; opens: number; created: boolean; bytes: number }[]; removed: { path: string; where: string; count: number }[]; gpu: string[]; audio: string[]; camera: string[]; terminal: string[] };
+  both: { connections: { kind: string; endpoint: string; role?: string; connects: number; refused: number; accepts: number; bytesIn: number; bytesOut: number }[]; databases: { kind: string; endpoint: string; read?: number; written?: number }[] };
+  runtime?: { root: string; files: number; opens: number; listed: number }[];
+  caches?: string[];
+  steps: { label: string; read: string[]; written: string[]; removed: string[]; connections: string[] }[];
+}
+export function createProbe(opts?: { cwd?: string; home?: string; labPort?: number | null; labStdio?: boolean; ignore?: RegExp[] }): {
+  line(raw: string): void;
+  setSteps(steps: { label: string; from: number; to: number }[]): void;
+  report(): ProbeReport;
+};
+export function formatProbe(report: ProbeReport, opts?: { color?: { bold?(s: string): string; dim?(s: string): string; yellow?(s: string): string } }): string;

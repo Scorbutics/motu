@@ -421,6 +421,34 @@ onto that pad stops in SirMalo's arrival cutscene on map 3, waiting on a move ro
 `warp` skips the story's earlier setup. `motu lab try` now keeps going after a refusal and prints what
 the product holds, which is how both were read.
 
+### The probe: a product's channels, from its system calls
+
+`motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]` runs the product under
+`strace -f -ttt -yy` and classifies what crossed its process boundary: REACH-IN (stdin, files read,
+folders listed or watched, ports listened on, input devices), WITNESS (stdout and stderr, files
+written, renamed or removed, GPU, audio, camera), BOTH (display, connections, databases by port or
+SQLite file). It needs no lab; with steps it drives the lab and dates each step, so it says what each
+one touched. It is Linux only and exits 2 when it cannot trace.
+
+**One source, on purpose.** System calls are the same for every language and framework. Hooks
+inside a runtime (a Ruby `TracePoint`, the JVM) would say which code did it, and would be the first
+of one probe per runtime; they are not built. The accepted limit: inside a VM the probe sees what
+crossed the boundary (the file, the port), never which class did it, and Binder-style IPC stays
+opaque. It finds CHANNELS, never levers: which channel a lab drives, and through which verb, is a
+decision — `lab-build`'s.
+
+Language-agnostic rules decide what is noise: the system folders, shared libraries (named only to
+report the stack — OpenGL, Mesa, Vulkan, X11, PulseAudio …), `~/.cache`, and the install folder of
+each executable launched (the runtime, whatever it is). Reads are grouped by the first two levels of
+their path; writes are listed one by one, because a write is what a lab can clobber. The probe stops
+a product it runs alone with SIGKILL, leaving strace to flush: a polite TERM is logged as a crash by
+some products (PSDK writes `Error.log`), which would put the probe in its own report.
+
+**First catch.** Probing PSDK's lab step by step showed `enter warp` writing `.gameopts` in the game
+project: the handler forced PSDK's no-save branch of "new game", which rewrites the language option.
+It now takes the branch a player takes when saves exist, which writes nothing; the probe confirms the
+steps touch no file of the project, and the evidence still holds with every mutant killed.
+
 ## Open questions
 
 - **Params beyond scalars.** A party is a list of `{species, level, moves}`. Does the manifest's type

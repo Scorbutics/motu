@@ -3,6 +3,7 @@
 //   motu lab describe  (--spawn "<cmd>" | --connect <host:port>) [--write <evidence>] [--json]
 //   motu lab check <evidence> (--spawn "<cmd>" | --connect <host:port> | --static) [--no-mutate] [--json]
 //   motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
+//   motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]
 //
 // WHY A SEPARATE GROUP and not more `lagoon` verbs: a lagoon renders regions motu declared; a lab
 // product declares ITSELF. The verdicts mean the same thing (0 holds · 1 contradicted · 2 could not
@@ -13,11 +14,13 @@
 // like `contracts.generated.ts`, refreshed on every run that reaches the product. It is what lets
 // `--static` hold evidence to the product's declarations with nothing running.
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, createReadStream } from 'node:fs';
+import { tmpdir, homedir } from 'node:os';
+import { createInterface } from 'node:readline';
 import { dirname, join, resolve, basename } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, LabRefusal } from '@motujs/lab';
+import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
 import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node';
 import { color } from '../lib/util.mjs';
 
@@ -26,6 +29,7 @@ const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const LAB_USAGE = `motu lab describe (--spawn "<cmd>" | --connect <host:port>) [--write <evidence>] [--json]
 motu lab check <evidence> (--spawn "<cmd>" | --connect <host:port> | --static) [--no-mutate] [--json]
 motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
+motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
   --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and
@@ -37,7 +41,13 @@ motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
     enter <state> [json]     put the product in a declared state
     fire <action> [json]     a declared action
     advance <n>              n deterministic steps (needs \`advance\`)
-  after each, every fact is read and what moved is shown. Assertions are yours to write in the evidence.`;
+  after each, every fact is read and what moved is shown. Assertions are yours to write in the evidence.
+
+  probe: the product's CHANNELS, from the system calls it makes (strace, Linux): what could reach in
+  (stdin, files read, ports listened on, input) and what could witness (stdout, files written, GPU,
+  audio), and what is both (connections, databases). No lab needed: without steps it runs the
+  product --for <s> (default 20). With steps (it then speaks the lab, --tcp or stdio) it also says
+  what each step touched. Channels, not levers: which to drive stays a decision.`;
 
 function opener(argv) {
   if (typeof argv.spawn === 'string' && argv.tcp) {
@@ -98,7 +108,7 @@ function readCache(evidence) {
  * value unless that starts with `--`, so `--tcp 'enter warp {…}'` silently swallowed the step after
  * it. Here only the flags that take a value take one.
  */
-const VALUED = new Set(['spawn', 'connect', 'write', 'timeout']);
+const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for']);
 export function parseLabArgs(args) {
   const out = { _: [] };
   for (let i = 0; i < args.length; i++) {
@@ -127,6 +137,7 @@ export async function labCommand(sub, rawArgs) {
     if (sub === 'describe') return await describe(argv);
     if (sub === 'check') return await checkCommand(argv);
     if (sub === 'try') return await tryCommand(argv);
+    if (sub === 'probe') return await probeCommand(argv);
   } catch (e) {
     console.error(color.red(`✗ ${e.message}`));
     return 2;
@@ -253,4 +264,103 @@ async function tryCommand(argv) {
   } finally {
     client?.close();
   }
+}
+
+/**
+ * `motu lab probe` — run the product under strace and classify what crossed its process boundary.
+ * Without steps the product runs on its own for --for seconds; with steps motu drives it over the lab
+ * and dates each step, so the report says what each one touched. Could not trace (no Linux, no
+ * strace, ptrace refused, nothing recorded) is exit 2 — never an empty report that looks like a quiet product.
+ */
+async function probeCommand(argv) {
+  if (typeof argv.spawn !== 'string') { console.log(LAB_USAGE); return 2; }
+  const cannot = (why) => { console.error(color.yellow(`? could not run: ${why}`)); return 2; };
+  if (process.platform !== 'linux') return cannot('the probe reads system calls with strace, which is Linux only');
+  if (spawnSync('strace', ['-V']).status !== 0) return cannot('strace is not installed');
+  const steps = parseSteps(argv._);
+  const dir = mkdtempSync(join(tmpdir(), 'motu-probe-'));
+  const traceFile = join(dir, 'trace');
+  const args = [...straceArgs(traceFile), '--', 'sh', '-c', `exec ${argv.spawn}`];
+  const windows = [];
+  const log = [];
+  let labPort = null;
+  let labStdio = false;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const settleExit = (exited) => Promise.race([exited, sleep(10000)]);
+  try {
+    if (!steps.length) {
+      const seconds = Number(argv.for ?? 20);
+      const child = spawn('strace', args, { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+      const keep = (d) => { log.push(...String(d).split('\n').filter(Boolean)); log.splice(0, Math.max(0, log.length - 40)); };
+      child.stdout.on('data', () => {});
+      child.stderr.on('data', keep);
+      const exited = new Promise((r) => child.once('exit', (code, signal) => r(signal ?? `code ${code}`)));
+      const ended = await Promise.race([exited, sleep(seconds * 1000).then(() => null)]);
+      if (ended === null) {
+        // Stopped so that stopping is not something the product records: a polite TERM is logged as a
+        // crash by some (PSDK writes Error.log), which would put the probe in its own report. Its
+        // processes are KILLed; strace, left alone, sees them go and flushes the trace.
+        for (const pid of groupMembers(child.pid)) if (pid !== child.pid) try { process.kill(pid, 'SIGKILL'); } catch { /* gone */ }
+        if (!(await settleExit(exited))) try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ }
+      } else log.push(`(the product ended on its own: ${ended})`);
+    } else {
+      const timeoutMs = Number(argv.timeout ?? 60) * 1000;
+      const channel = argv.tcp ? await spawnTcpChannel('strace', args, { timeoutMs }) : spawnChannel('strace', args);
+      labPort = channel.port ?? null;
+      labStdio = !argv.tcp;
+      const client = new LabClient(channel, { timeoutMs });
+      try {
+        await client.describe();
+        for (const step of steps) {
+          let label = step.enter ? `enter ${step.enter.state} ${JSON.stringify(step.enter.params)}` : step.fire ? `fire ${step.fire.action} ${JSON.stringify(step.fire.params)}` : `advance ${step.advance}`;
+          const from = Date.now() / 1000;
+          try {
+            if (step.enter) await client.enter(step.enter.state, step.enter.params);
+            else if (step.fire) await client.fire(step.fire.action, step.fire.params);
+            else await client.advance(step.advance);
+          } catch (e) {
+            if (!(e instanceof LabRefusal)) throw e;
+            label += `  ✗ refused (${e.code})`;
+          }
+          // What a step touches can land after its answer (a save written a frame later): a step's
+          // window runs until the next one starts, the last one a second past its answer.
+          if (windows.length) windows[windows.length - 1].to = from;
+          windows.push({ label, from, to: Infinity });
+        }
+        await sleep(1000);
+        windows[windows.length - 1].to = Date.now() / 1000;
+      } finally {
+        client.close();
+        await settleExit(channel.exited);
+      }
+    }
+    if (!existsSync(traceFile)) return cannot(`strace recorded nothing${log.length ? `:\n    ${log.slice(-6).join('\n    ')}` : ''}`);
+    const probe = createProbe({ cwd: process.cwd(), home: homedir(), labPort, labStdio });
+    probe.setSteps(windows);
+    const rl = createInterface({ input: createReadStream(traceFile), crlfDelay: Infinity });
+    for await (const l of rl) probe.line(l);
+    const report = probe.report();
+    if (!report.lines) return cannot(`strace traced no system call (ptrace refused?)${log.length ? `:\n    ${log.slice(-6).join('\n    ')}` : ''}`);
+    if (argv.json) console.log(JSON.stringify(report, null, 2));
+    else console.log(formatProbe(report, { color }));
+    return 0;
+  } catch (e) {
+    return cannot(e.message);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The processes of a process group, read from /proc (Linux — the probe is Linux only). */
+function groupMembers(pgid) {
+  const out = [];
+  for (const d of readdirSync('/proc')) {
+    if (!/^\d+$/.test(d)) continue;
+    try {
+      const stat = readFileSync(`/proc/${d}/stat`, 'utf8');
+      const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      if (Number(fields[2]) === pgid) out.push(Number(d));
+    } catch { /* gone */ }
+  }
+  return out;
 }

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -111,4 +111,30 @@ test('motu lab parses its own flags: only --spawn/--connect/--write/--timeout ta
   const { parseLabArgs } = await import('../src/commands/lab.mjs');
   assert.deepEqual(parseLabArgs(['--spawn', 'g', '--tcp', 'enter a', '--json', 'fire b']), { _: ['enter a', 'fire b'], spawn: 'g', tcp: true, json: true });
   assert.throws(() => parseLabArgs(['--spawn']), /--spawn wants a value/);
+});
+
+// ── motu lab probe: the product's channels, from its system calls (strace, Linux) ───────────────
+const HAS_STRACE = process.platform === 'linux' && spawnSync('strace', ['-qq', '-e', 'trace=none', 'true']).status === 0;
+
+test('probe: driven over the lab, the save one step wrote is named on that step — and nothing on the step that wrote none', { skip: (!HAS_RUBY || !HAS_STRACE) && 'needs ruby and strace (ptrace allowed)' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-probe-test-'));
+  const save = join(dir, 'slot1');
+  const r = spawnSync(process.execPath, [CLI, 'lab', 'probe', '--spawn', RUBY_GAME, '--tcp', 'fire press {"button":"DOWN"}', 'fire save', '--json'], {
+    encoding: 'utf8', timeout: 60000, env: { ...process.env, NO_COLOR: '1', RUBY_GAME_SAVE: save },
+  });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const report = JSON.parse(r.stdout);
+  const [press, saving] = report.steps;
+  assert.deepEqual(press.written, [], 'a press writes nothing');
+  assert.deepEqual(saving.written.sort(), [save, `${save}.tmp`].sort(), 'the save, written aside then renamed');
+  assert.ok(report.witness.stdout.bytes > 0, 'the fixture prints its prompt on stdout');
+  assert.ok(!report.both.connections.some((c) => c.kind === 'TCP'), 'motu\'s own connection is not reported as the product\'s');
+  assert.ok(existsSync(save));
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('probe: no strace is "could not run" (exit 2), never an empty report', () => {
+  const r = spawnSync(process.execPath, [CLI, 'lab', 'probe', '--spawn', 'true', '--for', '1'], { encoding: 'utf8', timeout: 30000, env: { NO_COLOR: '1', PATH: '/nonexistent' } });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /could not run: (strace is not installed|the probe reads system calls with strace, which is Linux only)/);
 });

@@ -15,7 +15,7 @@ them: `motu-regions` (declaring a region), `motu-evidence` (evidence and looking
 
 ---
 
-## The four skills
+## The workflow skills
 
 Shipped from one source per skill, discovered from `.github/agents/*.agent.md`
 (`packages/cli/src/commands/skills.mjs:39-58`). `motu skills list` prints them with their descriptions
@@ -27,6 +27,7 @@ Shipped from one source per skill, discovered from `.github/agents/*.agent.md`
 | **island-extract** | UI the app *already has* becomes an island | one island (+ a component, on an ocean host) |
 | **island-create** | a **new** capability, designed fresh | a component, an island, evidence, an integration |
 | **archipelago-build** | a whole screen, three or more islands, several agents at once | a declared region, a fan-out, a merge, flows |
+| **lab-build** | a product that is not a motu web project (a game, a native app) must be drivable and judged | handlers in the product, evidence from its data, a check seen failing |
 
 ### `island-locate` — the reading step
 
@@ -88,6 +89,16 @@ one island (`SKILL.md:15-16`). It is neither of the other two: `island-locate` i
 `island-create` is the single-island loop, and this is the fan-out between them (`SKILL.md:12-13`).
 
 It also carries the **staged adoption model** — see below.
+
+### `lab-build` — a lab for a product motu does not render
+
+For a product the lagoon cannot host — a game, a native app — motu speaks the lab protocol instead
+(`docs/proposals/lab-protocol.md`). This skill builds the product's side: it surveys the levers the
+product already has, declares states, actions and facts, writes the handlers as new files IN THE
+PRODUCT on motu's adapter (each calling the product's own code — never a second copy, never `eval`),
+explores with `motu lab try`, writes evidence whose expected values come from the product's own data,
+and breaks one handler to see the check fail. It is motu's skill rather than toolsmith's: it is about
+motu's protocol and motu's judge. A tooling map that finds a product with no lab points here.
 
 ---
 

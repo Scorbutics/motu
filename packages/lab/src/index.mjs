@@ -8,3 +8,4 @@ export { createLab, Refuse } from './adapter.mjs';
 export { channelPair } from './channel.mjs';
 export { runLabFlows, formatReport } from './judge.mjs';
 export { settle, matches, isMatcher, unknownMatchers, judgeExpect, mutateJson, mutantOutcome, mutationVerdict, MUTANT_STRING } from './verdict.mjs';
+export { createProbe, formatProbe, straceArgs, PROBE_SYSCALLS } from './probe.mjs';

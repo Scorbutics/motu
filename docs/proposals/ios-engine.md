@@ -310,18 +310,36 @@ is `same`, `geometry` (the same nodes, other numbers: the largest difference and
 `#:platform-group` — are counted apart. `record.sh` writes `tree-compare.txt`/`.json` beside
 `compare.json`; it is a diagnosis, never a verdict.
 
-What the first comparison showed (oracle run 49976586837, the engine at motu 571740d), as the next work
-for the implementation role:
+What the comparison showed (oracle run 49976586837), set against the oracle's LAB build (Inter on both
+sides: set against SF Pro, text widths differ by font, not by layout), and what was done:
 
-- **Geometry.** The same nodes laid out elsewhere: Game2048's tiles (up
-  to 4.3 pt), WeightProbe (12.7 pt: the oracle's text frame has room for its glyphs' overhang), SettleKit's
-  rows (≈10 pt wider on Linux).
-- **Chrome SwiftUI does not draw.** A segmented Picker is a `platform-view` (UIKit) in the oracle's list;
-  OpenSwiftUI draws it, item by item. A screen's navigation title is UIKit's; OpenSwiftUI draws it as
-  text, with its clip.
-- **Symbols.** The oracle draws an SF Symbol as a `shape`; Linux draws its open stand-in as an `image`.
-- **Paths.** A rectangle is wound the other way, with one fewer point (CurvePlot's grid).
-- **Flags.** The oracle marks items `#:required` and effects `#:platform-group`; OpenSwiftUI marks none.
+- **Text tracking** was ignored on Linux (Game2048's "SCORE", `.tracking(0.8)`: 4 pt narrower). Fixed
+  in the fork: tracking follows every cluster, the last included.
+- **A rounded rectangle appended to a path** (BoardView's cells) was the corner a rounded rectangle
+  drawn alone has. Fixed: it stays OpenRenderBox's element, printed as SwiftUI prints it (the
+  classic continuous corner, 1.52866 radii); drawn alone, a rounded rectangle keeps the measured one.
+- **A ScrollView** had a clip where SwiftUI has a platform group (its UIScrollView: `#:platform-group`,
+  its item `#:required`). Fixed: OpenSwiftUI's scroll view puts its content in a platform group that
+  clips to its bounds. ios-hello's lists: 1 → 8 of 19 the same as SwiftUI's.
+- **A stroke's segment** was wound the other way. Fixed: outlined as CoreGraphics outlines it, point
+  for point (CurvePlot's grid).
+- Not changed, with why:
+  - **Text drawing bounds.** SwiftUI's frame for heavy and black text reaches past the text's size
+    (about 0.23 of the requested point size left, 0.17 right, 0.19 above, 0.29 below; the requested
+    size, before a `minimumScaleFactor` shrinks it). Layout and pixels agree; what decides the outset
+    needs a probe of its own (sizes × weights), not a fit to 30 samples.
+  - **ultraLight** is 2–3 pt narrower on iOS: there the lab font's `opsz` follows the point size at
+    Inter's weight minimum, where the lab build pins it to 14 — a property of the lab build's font
+    shim (`swift/ios-lab-font`), not of SwiftUI. The other eight weights agree to a third of a point.
+  - **A zero-length stroke** is an item with an empty path in SwiftUI's list and none in OpenSwiftUI's:
+    SwiftUI keeps the stroke as a record of its path; off CoreGraphics OpenRenderBox cannot expand
+    such a record, so the fork strokes at once and the empty outline is dropped.
+  - **A round-capped curve's outline** is curves in SwiftUI's, a polygon in OpenSwiftUI's stroker.
+  - **Chrome SwiftUI does not draw**: a segmented Picker or a Slider is a `platform-view` (UIKit) in
+    the oracle's list, OpenSwiftUI draws them; a screen's navigation title is UIKit's.
+  - **Symbols**: SF Symbols are `shape`s in the oracle's list, the open stand-ins `image`s on Linux.
+  - Sub-third-of-a-point widths (a `minimumScaleFactor`'s scale, CoreText's advances) — within the
+    layout stage's tolerance.
 
 ## Skia draws the Linux frames
 
@@ -329,8 +347,15 @@ The Linux renderer draws a settled frame through `Surface` (`MotuRaster/Surface.
 own canvas, or a Skia surface (`MotuSkia`, over `CMotuSkia`, a small C face on Skia's C++ API; a pinned
 prebuilt static Skia fetched and checked by `fetch-skia.sh`, nothing of it committed). With `MOTU_SKIA`
 set at build time the frames go on a Skia surface; `MOTU_RENDER_BACKEND=raster` keeps MotuRaster's.
-The surface is Skia's CPU raster one for now; GPU or CPU for interactive use is a later decision, one
-more surface constructor.
+The surface is Skia's CPU raster one, and stays so: measured on ios-hello's 101 frames (2.8 million
+pixels each on average; each settled reply carries `timing`: engine, draw, encode in ms), Skia alone
+(`native`) draws a frame in 4.6 ms on the CPU; the engine takes 70–80 ms, PNG encoding about 260 ms,
+and the default `draw` mode about 990 ms — MotuRaster computing its exact coverage masks, not Skia
+drawing. A GPU would save at most those 4.6 ms, needs a GPU (CI runners have none: software GL is
+slower than Skia's CPU raster) and gives pixels per driver. For interactive use the work is the masks
+(only where Skia's own antialiasing loses to the oracle: CurvePlot's hairlines) and the frame's
+encoding (a faster PNG, or none on the live path), then redrawing only what changed. A GPU surface
+stays one more `Surface` constructor, for a native window with heavy effects.
 
 A Skia surface works in one of three ways (`MOTU_SKIA_MODE`):
 

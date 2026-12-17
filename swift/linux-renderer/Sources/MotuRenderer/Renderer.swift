@@ -163,11 +163,14 @@ final class Renderer {
         } else {
             frame = slot.render()
         }
+        let laidOut = Date()
         let canvas = Backend.current.surface(
             width: px(frame.size.width), height: px(frame.size.height), scale: Double(Device.scale)
         )
         Paint.draw(frame.items, on: canvas, fonts: fonts)
+        let drawn = Date()
         let png = canvas.png()
+        let encoded = Date()
         let tree = Semantics.read(frame.nodes, in: at ?? CGRect(origin: .zero, size: frame.size), screen: slot.screen != nil)
         slot.nodes = tree.nodes
         var out: Nrp.Message = [
@@ -177,6 +180,12 @@ final class Renderer {
             "width": canvas.width, "height": canvas.height, "density": Double(Device.scale),
             "semantics": ["text": tree.text, "size": tree.size, "nodes": tree.nodes.map(\.json)],
             "ms": Int(Date().timeIntervalSince(started) * 1000),
+            // Where the time went: the engine (layout, settling, the snapshot), drawing, PNG encoding.
+            "timing": [
+                "engine": laidOut.timeIntervalSince(started) * 1000,
+                "draw": drawn.timeIntervalSince(laidOut) * 1000,
+                "encode": encoded.timeIntervalSince(drawn) * 1000,
+            ],
             "inspect": ["v": 1, "views": Paint.inspect(frame)],
         ]
         // The engine's display list as it printed it for this frame (OPENSWIFTUI_PRINT_TREE=1).

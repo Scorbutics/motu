@@ -317,6 +317,8 @@ jobs:
           grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
           node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
             --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt"
+          # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it).
+          cp "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/raster-compare.json"
           {
             echo "### ${{ matrix.example }}: MotuRaster and Skia"
             echo '```'; cat "$RUNNER_TEMP/linux/same-results.txt"; echo '```'
@@ -350,7 +352,7 @@ jobs:
             ${{ runner.temp }}/linux/linux-recording.jsonl
             ${{ runner.temp }}/linux/compare.json
             ${{ runner.temp }}/linux/same-results.txt
-            ${{ runner.temp }}/linux-raster/compare.json
+            ${{ runner.temp }}/linux/raster-compare.json
             ${{ runner.temp }}/linux/diffs
             ${{ runner.temp }}/linux/renderer.log
           if-no-files-found: warn

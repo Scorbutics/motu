@@ -368,9 +368,14 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   // viewer's bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave
   // the declared one out for this publish.
   const declaredNative = readLagoonConfig()?.native ?? {};
+  // A RECORDED lagoon answers from its recording and nothing else (rendererUrl): neither the in-browser
+  // build nor a renderer process goes with it — sending a build nobody runs, or demanding it be staged,
+  // is what this skips.
+  const recorded = typeof argv['native-recorded'] === 'string'
+    || (argv['native-recorded'] !== false && typeof declaredNative.recorded === 'string' && existsSync(resolve(paths.lagoonDir, declaredNative.recorded)));
   let refs = {};
   let nativeWeb = null;
-  const nativeWebDir = typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
+  const nativeWebDir = recorded ? null : typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
     : argv['native-web'] !== false && typeof declaredNative.web === 'string' ? resolve(paths.lagoonDir, declaredNative.web)
     : null;
   const unavailable = nativeWebDir && nativeWebUnavailable(nativeWebDir);
@@ -399,7 +404,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   }
   // --native-server <url>: a renderer PROCESS (wss://, or a path on the lagoon host the host forwards to
   // one) beside — or instead of — the in-browser build; the viewer picks on the phone's bezel.
-  const nativeServer = typeof argv['native-server'] === 'string' ? argv['native-server']
+  const nativeServer = recorded ? null : typeof argv['native-server'] === 'string' ? argv['native-server']
     : argv['native-server'] !== false && typeof declaredNative.server === 'string' ? declaredNative.server
     : null;
   if (nativeServer) {

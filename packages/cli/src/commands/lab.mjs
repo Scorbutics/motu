@@ -18,7 +18,7 @@ import { dirname, join, resolve, basename } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, LabRefusal } from '@motujs/lab';
-import { spawnChannel, connectChannel } from '@motujs/lab/node';
+import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node';
 import { color } from '../lib/util.mjs';
 
 const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -28,6 +28,8 @@ motu lab check <evidence> (--spawn "<cmd>" | --connect <host:port> | --static) [
 motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
+  --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and
+                        announces its port in $MOTU_LAB_PORT_FILE (the Ruby adapter does) [--timeout <s>]
   --connect host:port   a product already listening; runs reuse it, so it must declare \`reset\`
   --static              check the evidence against the cached manifest only — nothing runs
 
@@ -38,6 +40,12 @@ motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
   after each, every fact is read and what moved is shown. Assertions are yours to write in the evidence.`;
 
 function opener(argv) {
+  if (typeof argv.spawn === 'string' && argv.tcp) {
+    // A product that owns its stdio (a game's own terminal): started fresh per run, protocol over TCP
+    // on the port it announces.
+    const timeoutMs = Number(argv.timeout ?? 60) * 1000;
+    return { restartable: true, open: async () => new LabClient(await spawnTcpChannel('sh', ['-c', `exec ${argv.spawn}`], { timeoutMs }), { timeoutMs }) };
+  }
   if (typeof argv.spawn === 'string') {
     // `exec` so the product IS the child: killing it stops the product, not a shell in front of it.
     return { restartable: true, open: () => new LabClient(spawnChannel('sh', ['-c', `exec ${argv.spawn}`])) };
@@ -85,7 +93,36 @@ function readCache(evidence) {
   return { manifest: readManifest(raw), file: join(dir, found[0]) };
 }
 
-export async function labCommand(sub, argv) {
+/**
+ * `motu lab`'s own argument parsing. The CLI's shared parser gives a flag the NEXT argument as its
+ * value unless that starts with `--`, so `--tcp 'enter warp {…}'` silently swallowed the step after
+ * it. Here only the flags that take a value take one.
+ */
+const VALUED = new Set(['spawn', 'connect', 'write', 'timeout']);
+export function parseLabArgs(args) {
+  const out = { _: [] };
+  for (let i = 0; i < args.length; i++) {
+    const a = String(args[i]);
+    if (a.startsWith('--no-')) out[a.slice(5)] = false;
+    else if (a.startsWith('--')) {
+      const key = a.slice(2);
+      if (VALUED.has(key)) {
+        if (args[i + 1] === undefined) throw new Error(`--${key} wants a value`);
+        out[key] = String(args[++i]);
+      } else out[key] = true;
+    } else out._.push(a);
+  }
+  return out;
+}
+
+export async function labCommand(sub, rawArgs) {
+  let argv;
+  try {
+    argv = parseLabArgs(rawArgs);
+  } catch (e) {
+    console.error(color.red(`✗ ${e.message}`));
+    return 2;
+  }
   try {
     if (sub === 'describe') return await describe(argv);
     if (sub === 'check') return await checkCommand(argv);
@@ -192,6 +229,9 @@ async function tryCommand(argv) {
       before = after;
     };
     show('as launched', before);
+    // A refusal is shown and the run goes on: what the product holds after one — above all after an
+    // `unsettled`, where it got stuck — is what exploring is for. The exit code still says it.
+    let refused = false;
     for (const step of steps) {
       const label = step.enter ? `enter ${step.enter.state} ${JSON.stringify(step.enter.params)}` : step.fire ? `fire ${step.fire.action} ${JSON.stringify(step.fire.params)}` : `advance ${step.advance}`;
       try {
@@ -199,12 +239,14 @@ async function tryCommand(argv) {
         else if (step.fire) await client.fire(step.fire.action, step.fire.params);
         else await client.advance(step.advance);
       } catch (e) {
-        if (e instanceof LabRefusal) { console.log(color.red(`${label}\n  ✗ refused (${e.code}): ${e.message}`)); return 1; }
-        throw e;
+        if (!(e instanceof LabRefusal)) throw e;
+        refused = true;
+        show(color.red(`${label}\n  ✗ refused (${e.code}): ${e.message}`) + color.dim('\n  — the product now holds:'), await readAll());
+        continue;
       }
       show(label, await readAll());
     }
-    return 0;
+    return refused ? 1 : 0;
   } catch (e) {
     console.error(color.yellow(`? could not run: ${e.message}`));
     return 2;

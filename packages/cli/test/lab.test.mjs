@@ -73,3 +73,42 @@ test('try shows what each step moved, and a refusal', () => {
   assert.match(r.out, /~ player\.position = \{"x":1,"y":1\} {2}\(was \{"x":1,"y":0\}\)/);
   assert.match(r.out, /refused \(refused\): enter: no map 9/);
 });
+
+// ── The Ruby adapter, over TCP (packages/lab/ruby/motu_lab.rb) ───────────────────────────────────
+const HAS_RUBY = spawnSync('ruby', ['-v']).status === 0;
+const RUBY_GAME = `ruby ${join(FIXTURES, 'game.rb')}`;
+const RUBY_FLOWS = `export const flows = ${JSON.stringify({
+  'warp lands on the requested tile': {
+    enter: { state: 'warp', params: { map: 5, x: 10, y: 12 } },
+    steps: [{ expect: { 'map.id': 5, 'player.position': { x: 10, y: 12 } } }],
+  },
+})};\n`;
+
+test('a Ruby product over TCP: held, mutants killed, its manifest cached', { skip: !HAS_RUBY && 'no ruby' }, () => {
+  const ev = scratchEvidence(RUBY_FLOWS);
+  const r = motu('check', ev, '--spawn', RUBY_GAME, '--tcp');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /✓ mutation: 4 mutant\(s\) killed/);
+  assert.ok(existsSync(join(dirname(ev), 'ruby-game.manifest.generated.json')));
+});
+
+test('a Ruby product that ignores a param it declares: exit 1', { skip: !HAS_RUBY && 'no ruby' }, () => {
+  const r = motu('check', scratchEvidence(RUBY_FLOWS), '--spawn', `${RUBY_GAME} --ignore-y`, '--tcp', '--no-mutate');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /player\.position is \{"x":10,"y":0\}, expected \{"x":10,"y":12\}/);
+});
+
+test('try over TCP runs every step — none is taken as a flag\'s value — and a raising handler is refused', { skip: !HAS_RUBY && 'no ruby' }, () => {
+  const r = motu('try', '--spawn', RUBY_GAME, '--tcp', 'enter warp {"map":5,"x":1}', 'enter warp {"map":"5","x":1}');
+  assert.match(r.out, /enter warp \{"map":5,"x":1\}\n.*map\.id = 5/);
+  assert.match(r.out, /refused \(bad-params\): enter: params\.map: wants an int, got "5"/);
+  const c = motu('try', '--spawn', RUBY_GAME, '--tcp', 'fire crash');
+  assert.equal(c.code, 1, c.out);
+  assert.match(c.out, /refused \(failed\): fire: fire threw: RuntimeError: boom/);
+});
+
+test('motu lab parses its own flags: only --spawn/--connect/--write/--timeout take a value', async () => {
+  const { parseLabArgs } = await import('../src/commands/lab.mjs');
+  assert.deepEqual(parseLabArgs(['--spawn', 'g', '--tcp', 'enter a', '--json', 'fire b']), { _: ['enter a', 'fire b'], spawn: 'g', tcp: true, json: true });
+  assert.throws(() => parseLabArgs(['--spawn']), /--spawn wants a value/);
+});

@@ -24,7 +24,8 @@
     }
   },
   "files": [
-    "src"
+    "src",
+    "ruby"
   ],
   "publishConfig": {
     "access": "public"

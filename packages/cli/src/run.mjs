@@ -6,6 +6,8 @@
 //                                `--all` sweeps every island; one line each, findings only where there are any
 //
 // Kept dependency-light and plain-ESM (like @motujs/codegen) so it runs with a bare `node`.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCommand } from './commands/create.mjs';
 import { verifyCommand, archipelagoVerifyCommand } from './commands/verify.mjs';
 import { checkCommand } from './commands/check.mjs';
@@ -232,12 +234,15 @@ async function main() {
   // cause. (bun and pnpm left them alone, so this is invisible on the machines motu grew up on.)
   // Re-linking is a handful of existsSync calls and makes the mechanism survive the host's package
   // manager instead of losing to it.
+  const [, , group, sub, ...rest] = process.argv;
+  // Not for `motu lab` outside a motu project: it drives a product (a game, an app) from that product's
+  // own repository, and a node_modules/@motujs appearing there is motu writing into someone else's tree.
+  const labElsewhere = group === 'lab' && !existsSync(join(REPO_ROOT, 'motu.config.json'));
   try {
-    ensureNoInstallLinks(REPO_ROOT, MOTU_CHECKOUT);
+    if (!labElsewhere) ensureNoInstallLinks(REPO_ROOT, MOTU_CHECKOUT);
   } catch {
     // Not a motu project, or a read-only checkout — the commands that need the links say so themselves.
   }
-  const [, , group, sub, ...rest] = process.argv;
   const argv = parse(rest);
 
   if (!group || group === '--help' || group === '-h' || group === 'help') {
@@ -270,10 +275,11 @@ async function main() {
 
   // AM I EVEN IN A PROJECT? Asked once, here, after the verbs that legitimately run outside one:
   // `init` creates the config, `skills install` copies agent skills into a repo motu has not touched,
-  // and `link` repairs a package.json the package manager stripped. Every other verb reads a layout,
+  // `link` repairs a package.json the package manager stripped, and `lab` drives a product that is not
+  // a motu web project at all (a game, an app) from evidence it is handed. Every other verb reads a layout,
   // and reading the WRONG layout is silent — an empty islands glob is not an error, it is a check
   // that examined nothing and passed. See `assertProject`.
-  if (!['skills', 'link'].includes(group)) assertProject(loadMotuConfig(), { color });
+  if (!['skills', 'link', 'lab'].includes(group)) assertProject(loadMotuConfig(), { color });
 
   // `motu link` — record @motujs/* in package.json so the package manager stops deleting them.
   // `--check` asserts instead of writing, which is the CI half of the same question.
@@ -363,9 +369,9 @@ async function main() {
   }
 
   if (group === 'lab') {
-    // A product that declares ITSELF over the lab protocol (docs/proposals/lab-protocol.md). Steps are
-    // positional for `try`, so they are re-parsed from `rest`.
-    process.exit(await labCommand(sub, parse(rest)));
+    // A product that declares ITSELF over the lab protocol (docs/proposals/lab-protocol.md). It parses
+    // its own arguments: `try` steps are positional and must never be taken as a flag's value.
+    process.exit(await labCommand(sub, rest));
   }
 
   if (group === 'assurance') {

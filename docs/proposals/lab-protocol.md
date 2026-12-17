@@ -314,8 +314,7 @@ settling fails 2. `packages/cli/test/lab.test.mjs` (5) drives the real command a
 **Not done yet, in the order above:**
 
 1. ~~**The web lagoon behind the protocol.**~~ Done; see below.
-2. **The Ruby adapter and a PSDK lab,** in a scratch copy. The handlers go in PSDK's repo via
-   toolsmith.
+2. ~~**The Ruby adapter and a PSDK lab.**~~ Done; see below.
 
 ### The web lagoon as the first adapter (step 2, done)
 
@@ -385,6 +384,42 @@ web lagoon's region checks call them. Each runner keeps its own wording.
 - **A bug found on the way:** a mutant's `null` used to delete its key, because removal and null
   shared a marker. A crude `null` of a required `json` param came out absent and ill-typed. Removal
   now has its own marker.
+
+### The Ruby adapter and a PSDK lab (step 4)
+
+**Over TCP.** A game owns its stdio (PSDK's console reads stdin and prints `Command:` on stdout), so
+the protocol cannot use it. `motu lab … --spawn "<cmd>" --tcp` starts the product in its own process
+group with `MOTU_LAB=1`, `MOTU_LAB_PORT=0` and `MOTU_LAB_PORT_FILE`; the product listens on
+127.0.0.1, writes the port it was given (aside, then renamed), and motu connects. Closing the channel
+kills the group, so a launcher script's game goes with it. `MOTU_LAB_ADAPTERS` names where motu's
+adapters live, so the product loads the adapter that matches the motu driving it rather than a copy.
+
+**`packages/lab/ruby/motu_lab.rb`** is the Ruby adapter, one file, stdlib only (`socket`, `json`).
+`state`/`action`/`fact`/`reset` register handlers; the manifest is built from them. Socket threads
+only queue; requests are handled in `lab.frame`, called once per frame on the game's thread. A
+handler names what its answer waits for with `ctx.settled { … }` — states and actions alike, since a
+step in a game takes frames. A `MotuLab::Refuse` raised there, or from inside the settled check (what
+the product learns only once it runs), is a refusal; anything else raised is `failed`.
+
+**PSDK's lab** is a new file in PSDK, `scripts/tools/MotuLab.rb`, loaded by a project script
+(`scripts/99999 MotuLab.rb`) only when `MOTU_LAB` is set and never in a release build. Every handler
+calls the game's own code: `new-game` is the title's `action_play_game` path, `warp` is
+`Debugger.warp`, `trainer-battle` is `Debugger.battle_trainer`, Pokémon are given by the map
+interpreter's `add_pokemon`, `step` is `$game_player.move_<dir>`. Facts: `scene`, `map.id`,
+`player.position` (map tiles, MapLinker offset removed), `player.facing`, `party`, `battle.foes`,
+`message.showing`, `event` (the running event and the command it is on). "Settled" means nothing
+changes without the player: no transfer, and no event running unless it waits on a message.
+
+The evidence lives in the game project (`motu/psdk.evidence.mjs`), with expected values read from its
+Studio data (a trainer's team from `Data/Studio/trainers/trainer_<id>.json`). Against the real game,
+under Xvfb: four flows, every mutant killed, about 38 s. A handler that ignores the trainer id fails
+with `battle.foes is ["ampharos","gallade"], expected ["serperior","milotic"]`.
+
+What the lab found on the way, each by refusing rather than by passing: the game's own warp spot on
+map 5 is a warp pad, so a warp onto it never "lands" there; and a game started by `warp` that walks
+onto that pad stops in SirMalo's arrival cutscene on map 3, waiting on a move route, plausibly because
+`warp` skips the story's earlier setup. `motu lab try` now keeps going after a refusal and prints what
+the product holds, which is how both were read.
 
 ## Open questions
 

@@ -61,7 +61,7 @@ public struct VectorPath: Hashable, Sendable {
                 for i in stride(from: 0, to: numbers.count - 3, by: 4) {
                     if current.isEmpty { current = [pen] }
                     let c = point(i), p = point(i + 2)
-                    let n = Self.steps(Self.distance(pen, c) + Self.distance(c, p), tolerance)
+                    let n = Self.steps(Self.distance(Point(x: pen.x - 2 * c.x + p.x, y: pen.y - 2 * c.y + p.y), Point(x: 0, y: 0)) / 4, tolerance)
                     for s in 1...n {
                         let t = Double(s) / Double(n), u = 1 - t
                         current.append(Point(
@@ -75,7 +75,10 @@ public struct VectorPath: Hashable, Sendable {
                 for i in stride(from: 0, to: numbers.count - 5, by: 6) {
                     if current.isEmpty { current = [pen] }
                     let c1 = point(i), c2 = point(i + 2), p = point(i + 4)
-                    let n = Self.steps(Self.distance(pen, c1) + Self.distance(c1, c2) + Self.distance(c2, p), tolerance)
+                    let n = Self.steps(0.75 * max(
+                        Self.distance(Point(x: pen.x - 2 * c1.x + c2.x, y: pen.y - 2 * c1.y + c2.y), Point(x: 0, y: 0)),
+                        Self.distance(Point(x: c1.x - 2 * c2.x + p.x, y: c1.y - 2 * c2.y + p.y), Point(x: 0, y: 0))
+                    ), tolerance)
                     for s in 1...n {
                         let t = Double(s) / Double(n), u = 1 - t
                         let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
@@ -119,9 +122,12 @@ public struct VectorPath: Hashable, Sendable {
         self.polygons = polygons
     }
 
-    private static func steps(_ length: Double, _ tolerance: Double) -> Int {
-        guard length.isFinite, length > 0 else { return 1 }
-        return min(max(Int((length / (8 * tolerance)).squareRoot().rounded(.up)), 1), 512)
+    /// How many chords keep a curve within `tolerance` of them: `bend` bounds how far the curve
+    /// strays from one chord across it (a quarter of a quadratic's second difference, three quarters
+    /// of a cubic's largest), and n chords stray 1/n² of it.
+    private static func steps(_ bend: Double, _ tolerance: Double) -> Int {
+        guard bend.isFinite, bend > 0 else { return 1 }
+        return min(max(Int((bend / tolerance).squareRoot().rounded(.up)), 1), 512)
     }
 
     private static func distance(_ a: Point, _ b: Point) -> Double {

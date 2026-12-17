@@ -33,4 +33,7 @@ say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch
 source "$repo/swift/linux-renderer/engine-env.sh"
 swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux >&2
 
+# The engine prints the display list it settled on; the renderer keeps it per frame (PrintTree.swift),
+# beside SwiftUI's from the oracle (MOTU_IOS_PRINT_TREE, as ios/run-renderer.sh).
+if [ -n "${MOTU_IOS_PRINT_TREE:-}" ]; then export OPENSWIFTUI_PRINT_TREE=1; fi
 exec "$build/host/debug/motu-lagoon-linux"

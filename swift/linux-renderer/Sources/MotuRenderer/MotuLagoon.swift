@@ -22,6 +22,7 @@ public struct MotuLagoon {
     /// are answered one at a time, in the order they came, on this (the main) thread: the engine's
     /// view graphs are not shared between threads.
     public func run() -> Never {
+        PrintTree.start()
         let env = ProcessInfo.processInfo.environment
         let port = UInt16(env["MOTU_RENDERER_PORT"] ?? "") ?? 8787
         let origins = (env["MOTU_RENDERER_ORIGINS"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }

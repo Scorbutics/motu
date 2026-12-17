@@ -46,5 +46,9 @@ done
 if [ -n "$oracle" ]; then
   node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD"
   node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" --json --diffs "$out/diffs" > "$out/compare.json"
+  # Where the display lists part (SwiftUI's printed tree beside OpenSwiftUI's), when both printed one:
+  # a diagnosis, never a verdict.
+  node "$repo/swift/linux-renderer/tree-compare.mjs" "$oracle" "$MOTU_RECORD" > "$out/tree-compare.txt" 2>&1 || true
+  node "$repo/swift/linux-renderer/tree-compare.mjs" "$oracle" "$MOTU_RECORD" --json > "$out/tree-compare.json" 2>/dev/null || true
 fi
 exit $status

@@ -39,4 +39,7 @@ swift build --package-path "$here" --scratch-path "$build/host" --product motu-l
 # SF Symbols, which are not open: their boxes as measured on the oracle, open-licence stand-ins inside
 # (../../symbols, built by its build.mjs). The engine reads the table where CoreUI is not.
 export OPENSWIFTUI_SYMBOLS="${OPENSWIFTUI_SYMBOLS:-$here/../../symbols/symbols.json}"
+# The engine prints the display list it settled on; the renderer keeps it per frame (PrintTree.swift),
+# beside SwiftUI's from the oracle (MOTU_IOS_PRINT_TREE, as ios/run-renderer.sh).
+if [ -n "${MOTU_IOS_PRINT_TREE:-}" ]; then export OPENSWIFTUI_PRINT_TREE=1; fi
 exec "$build/host/debug/motu-lagoon-linux"

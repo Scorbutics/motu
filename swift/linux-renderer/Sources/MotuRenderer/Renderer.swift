@@ -48,6 +48,7 @@ final class Renderer {
         }
         let seq = msg["seq"] as? Int ?? -1
         current = (seq, reply)
+        PrintTree.reset()
         do {
             reply(try answer(conn: conn, msg, seq: seq))
         } catch {
@@ -178,6 +179,8 @@ final class Renderer {
             "ms": Int(Date().timeIntervalSince(started) * 1000),
             "inspect": ["v": 1, "views": Paint.inspect(frame)],
         ]
+        // The engine's display list as it printed it for this frame (OPENSWIFTUI_PRINT_TREE=1).
+        if let printed = PrintTree.take() { out["printTree"] = printed }
         if let screen = slot.screen, let at {
             out["screen"] = screen.root
             out["at"] = rect(at)

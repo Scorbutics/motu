@@ -298,8 +298,30 @@ before, and keeps what was printed while a frame settled: every settled answer o
 it as `printTree` (motu's own log lines left out). On the pinned image (run 49976586837) every
 mount and key carries one — `(display-list (item #:identity … (frame …) (shape (path …) (paint …)
 (style …))))`; a frame SwiftUI did not redraw carries an empty one; an animation prints a tree per
-update (at most 1 MiB kept). It is there to be set beside what OpenSwiftUI prints for the same islands
-(`OPENSWIFTUI_PRINT_TREE`).
+update (at most 1 MiB kept).
+
+The Linux renderer keeps OpenSwiftUI's the same way (`swift/linux-renderer/Sources/MotuRenderer/PrintTree.swift`,
+switched on by the same `MOTU_IOS_PRINT_TREE`): the fork's headless renderer prints, under
+`OPENSWIFTUI_PRINT_TREE=1`, the display list its snapshot settled on, in SwiftUI's form.
+`swift/linux-renderer/tree-compare.mjs` sets the two side by side, frame by frame (paired as
+`compare.mjs` pairs them): counters, addresses and module names left out, numbers within 0.001, each frame
+is `same`, `geometry` (the same nodes, other numbers: the largest difference and its line) or `structure`
+(the first line where they part, and the kinds of node one side has more of). Flags — `#:required`,
+`#:platform-group` — are counted apart. `record.sh` writes `tree-compare.txt`/`.json` beside
+`compare.json`; it is a diagnosis, never a verdict.
+
+What the first comparison showed (oracle run 49976586837, the engine at motu 571740d), as the next work
+for the implementation role:
+
+- **Geometry.** The same nodes laid out elsewhere: Game2048's tiles (up
+  to 4.3 pt), WeightProbe (12.7 pt: the oracle's text frame has room for its glyphs' overhang), SettleKit's
+  rows (≈10 pt wider on Linux).
+- **Chrome SwiftUI does not draw.** A segmented Picker is a `platform-view` (UIKit) in the oracle's list;
+  OpenSwiftUI draws it, item by item. A screen's navigation title is UIKit's; OpenSwiftUI draws it as
+  text, with its clip.
+- **Symbols.** The oracle draws an SF Symbol as a `shape`; Linux draws its open stand-in as an `image`.
+- **Paths.** A rectangle is wound the other way, with one fewer point (CurvePlot's grid).
+- **Flags.** The oracle marks items `#:required` and effects `#:platform-group`; OpenSwiftUI marks none.
 
 ## Skia draws the Linux frames
 

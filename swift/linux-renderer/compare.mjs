@@ -30,6 +30,7 @@
 // Exits 0 when it could compare (a score, good or bad), 2 when it could not (nothing matched).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
+import { frames } from './recording.mjs';
 
 const argv = process.argv.slice(2);
 const diffsAt = argv.indexOf('--diffs');
@@ -48,38 +49,6 @@ const pixelTolerancePct = 0.05;
 if (!oraclePath || !linuxPath) {
   console.error('usage: compare.mjs <oracle.jsonl> <linux.jsonl> [--json]');
   process.exit(2);
-}
-
-/** Canonical JSON: keys sorted, so two equal seeds have one text. */
-const canon = (v) => (Array.isArray(v) ? `[${v.map(canon).join(',')}]`
-  : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`
-  : JSON.stringify(v));
-
-/** The settled frames of a recording, by what they show. The last answer for a key wins. */
-function frames(path) {
-  const slots = new Map(); // conn/slot → {target, seed, screen}
-  const out = new Map();
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
-    const clean = line.replace(/\0/g, '').trim();
-    if (!clean) continue;
-    let r;
-    try { r = JSON.parse(clean); } catch { continue; }
-    const q = r.request ?? {};
-    const id = `${r.conn}/${q.slot}`;
-    if (q.type === 'mount') {
-      slots.set(id, { target: q.target, seed: { ...(q.seed ?? {}) }, screen: q.screen ? `${q.screen.root}#${q.screen.param}` : '' });
-    } else if (q.type === 'keys' && slots.has(id)) {
-      Object.assign(slots.get(id).seed, q.values ?? {});
-    } else {
-      continue;
-    }
-    const slot = slots.get(id);
-    const settled = (r.replies ?? []).find((m) => m.type === 'settled');
-    if (!slot || !settled) continue;
-    const key = `${slot.target} ${slot.screen ? `in ${slot.screen} ` : ''}${canon(slot.seed)}`;
-    out.set(key, { target: slot.target, screen: slot.screen, reply: settled });
-  }
-  return out;
 }
 
 /** A PNG (8 bits a channel, not interlaced) as RGB over white: {width, height, rgb}; null otherwise. */

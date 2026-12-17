@@ -11,12 +11,15 @@ the workflow the [`lab-build` agent](../agents/lab-build.agent.md) drives — re
 
 ## Workflow (in order)
 
-0. **Where things go** — handlers as NEW files in the product's repository, loaded only under
+0. **An adapter for this runtime?** Ruby and JS only. Otherwise: survey, report what an adapter needs,
+   stop — writing one is motu infrastructure.
+   **Where things go** — handlers as NEW files in the product's repository, loaded only under
    `MOTU_LAB` and never in a release build; the adapter from `MOTU_LAB_ADAPTERS`; evidence in
    `motu/<product>.evidence.mjs`. In someone else's repository: no branches, no edits to their
    changes, nothing committed or pushed unless asked.
 1. **Survey** (read-only) — `motu lab probe --spawn "<cmd>"` first: its channels (reach-in, witness,
-   both), what a run could clobber, what it needs to run. Then how it starts, its frame loop, its own levers (debug console, title
+   both), what a run could clobber, what it needs to run. Probe the product, not its build (build
+   first, no daemon); a product already running from the tree is probed in a scratch copy. Then how it starts, its frame loop, its own levers (debug console, title
    "new game", event methods), its data files, its notion of idle. `file:function` for each.
 2. **Declare** — few absolute states shaped as the product needs them, typed params, facts in the
    product's user terms, plus a fact or two for exploring.

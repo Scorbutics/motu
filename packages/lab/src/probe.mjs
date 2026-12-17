@@ -192,7 +192,9 @@ export function createProbe({ cwd = '/', home = '', labPort = null, labStdio = f
         const f = fileRec(path);
         if (!ok) { if (err === 'ENOENT') f.absent++; return; }
         if (/O_DIRECTORY/.test(flags)) f.listed++;
-        else if (/O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND/.test(flags)) { f.written++; if (/O_CREAT/.test(flags)) f.created++; }
+        // O_CREAT alone is "create IF missing": the trace proves a creation only with O_EXCL, or when
+        // the same path was missing earlier in the run. An old file opened for writing is not new.
+        else if (/O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND/.test(flags)) { f.written++; if (/O_CREAT/.test(flags) && (/O_EXCL/.test(flags) || f.absent)) f.created++; }
         else f.read++;
         touchStep(f, ts);
         return;

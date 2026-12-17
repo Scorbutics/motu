@@ -1,6 +1,6 @@
 ---
 name: lab-build
-description: Give a product that is NOT a motu web project — a game, a native app, a desktop tool — a LAB that motu can drive and judge. Surveys what the product already has (debug console, cheat tools, test hooks), declares the states it can be put into, the actions it can be made to do and the facts it reports, writes the handlers IN THE PRODUCT on motu's adapter (Ruby, JS) calling the product's own code, explores with `motu lab try`, writes evidence whose expected values come from the product's own data, and proves it can fail. Use when an agent cannot put the product in a state or read what happened ("I need to get to the battle", "I can't see where the player is"), or when asked to "add a lab", "make <product> drivable by motu", or `copilot --agent=lab-build`.
+description: Give a product that is NOT a motu web project — a game, a native app, a desktop tool — a LAB that motu can drive and judge. Surveys what the product already has (debug console, cheat tools, test hooks), declares the states it can be put into, the actions it can be made to do and the facts it reports, writes the handlers IN THE PRODUCT on motu's adapter (Ruby, JS, Kotlin/JVM) calling the product's own code, explores with `motu lab try`, writes evidence whose expected values come from the product's own data, and proves it can fail. Use when an agent cannot put the product in a state or read what happened ("I need to get to the battle", "I can't see where the player is"), or when asked to "add a lab", "make <product> drivable by motu", or `copilot --agent=lab-build`.
 ---
 
 # lab-build — Custom Agent
@@ -25,9 +25,20 @@ A lab is not a test suite and not a console. Two things it must never become:
 
 ## Step 0 — Where things go, before writing anything
 
+**First, is there an adapter for the product's runtime?** motu ships three: Ruby
+(`packages/lab/ruby/motu_lab.rb`), JS (`createLab` in `@motujs/lab`) and Kotlin/JVM
+(`packages/lab/kotlin/MotuLab.kt`, usable from Java too). A product whose handlers would run in
+another language (C++, C#, Python, Lua…) has none, and writing one is motu
+infrastructure, not part of this workflow. Stop after the survey (Step 1, which still pays), and
+report: the runtime, the frame loop where `lab.frame` would go, the levers with `file:function`, the
+transport it could use (`--tcp`, or an existing channel such as a renderer's socket), and how its code
+could load motu's adapter without a vendored copy. That report is what the adapter is built from.
+
 - **The handlers live in the PRODUCT's repository**, as NEW files. motu ships only the adapter
-  (`packages/lab/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS). The product loads the adapter
-  from `ENV['MOTU_LAB_ADAPTERS']`, which motu sets when it starts the product — never a vendored copy.
+  (`packages/lab/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/kotlin/MotuLab.kt`).
+  The product loads the adapter from `ENV['MOTU_LAB_ADAPTERS']`, which motu sets when it starts the
+  product — never a vendored copy. On the JVM that means the build adds `$MOTU_LAB_ADAPTERS/kotlin` to
+  a source set that exists only when `MOTU_LAB` is set, and the handlers live in that source set too.
 - **Loaded only when motu starts it**: gate on `MOTU_LAB` AND on the product's own "not a release
   build" check. A lab that can ship is a backdoor.
 - **The evidence lives with the product**, conventionally `motu/<product>.evidence.mjs`; motu caches
@@ -56,6 +67,17 @@ stdio (→ `--tcp`), what a lab run could CLOBBER (a save folder it lists, an op
 and what it needs to run (a display → `xvfb-run`). It sees the process boundary only — never a lever,
 never which code did it — and only what the run exercised: booting reaches the title screen, not the
 battle data. Exit 2 means it could not trace (not Linux, no strace, ptrace refused): survey by hand.
+
+Probe the PRODUCT, not its build. If the launcher compiles first (`gradlew`, `cargo run`, `npm run`),
+build once beforehand and launch so the product is a CHILD of the command — a build daemon runs it
+outside the traced tree, and the probe then sees only the client (`--no-daemon`, or launch the built
+binary directly). What remains of the build in the report (`build/`, `.gradle/`, the toolchain's
+caches, its own loopback sockets) is the launcher's, not the product's: say so when you read it.
+
+If the product is ALREADY RUNNING from the tree (a server someone is using), do not build or start a
+second instance there: copy the project to a scratch folder (without build output), give the copy its
+own port if it takes one, and probe and develop the lab in the copy; land only the new files in the
+real tree.
 
 Then find, and write down with `file:function` for each:
 
@@ -136,6 +158,11 @@ motu lab try --spawn "./Game.sh" --tcp 'enter warp {"map":5,"x":10,"y":12}' 'fir
 `--tcp` when the product owns its stdio; plain `--spawn` when it speaks on stdin/stdout; `--connect
 host:port` for one already running (needs `reset`). A windowed product runs headless under
 `xvfb-run -a -s "-screen 0 1280x720x24" …`. Allow for boot time with `--timeout <s>`.
+
+For a longer exploration, `motu lab console [<evidence>] --spawn "<cmd>" --tcp` keeps one product
+running: Tab completes states, actions, facts and a typed params template, `watch` prints pushed
+facts, `expect` is judged as `lab check` judges, and `keep "<name>"` writes the session into the
+evidence once every step asserts and all of it held — YOUR assertions, typed after looking.
 
 `try` prints every fact after every step, and keeps going after a refusal, showing what the product
 holds — read that before believing anything. When a step does not settle, the exploring facts say

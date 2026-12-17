@@ -6,7 +6,8 @@
 #   sh loader.sh --where    # print the folder if built, exit 1 if not (fetches nothing)
 #
 # The linker is AOSP's bionic linker (Android 10), as libhybris carries it for glibc hosts: BSD-2-Clause
-# (The Android Open Source Project), in libhybris's hybris/common/q at the commit below. It is fetched from
+# or Apache-2.0 as each file states (The Android Open Source Project), in libhybris's hybris/common/q at
+# the commit below (see THIRD_PARTY_NOTICES.md). It is fetched from
 # libhybris's repository, patched with loader/linker.patch (where a name nobody loaded here defines goes:
 # to the host, and where thread_local storage comes from) and built with loader/loader.cpp, motu's side of
 # it. Only hybris/common/q and the headers it includes are kept; nothing else of libhybris is built.

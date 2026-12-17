@@ -85,3 +85,13 @@ test('the report prints the grid and the steps', () => {
   const text = formatProbe(probe());
   for (const s of ['REACH-IN', 'WITNESS', 'BOTH', 'PER STEP', 'Saves/slot1', 'PostgreSQL', 'runtime   ~/.local/share/rt/']) assert.ok(text.includes(s), s);
 });
+
+test('an old file opened with O_CREAT is written, not created; a file missing first then written is created', () => {
+  const p = createProbe({ cwd: '/home/u/game', home: '/home/u' });
+  p.line(T(1, 'openat(AT_FDCWD</home/u/game>, "old.cfg", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</home/u/game/old.cfg>'));
+  p.line(T(2, 'openat(AT_FDCWD</home/u/game>, "new.cfg", O_RDONLY) = -1 ENOENT (No such file or directory)'));
+  p.line(T(3, 'openat(AT_FDCWD</home/u/game>, "new.cfg", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</home/u/game/new.cfg>'));
+  p.line(T(4, 'openat(AT_FDCWD</home/u/game>, "lock", O_WRONLY|O_CREAT|O_EXCL, 0666) = 3</home/u/game/lock>'));
+  const created = Object.fromEntries(p.report().witness.filesWritten.map((f) => [f.path, f.created]));
+  assert.deepEqual(created, { lock: true, 'new.cfg': true, 'old.cfg': false });
+});

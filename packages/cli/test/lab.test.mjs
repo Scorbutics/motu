@@ -1,10 +1,10 @@
 // `motu lab` end to end, against a product that speaks the lab protocol on stdio
 // (packages/lab/test/fixtures/game.mjs). The protocol's own behaviour is tested in packages/lab;
 // this pins what the COMMAND does with it: the exit codes, the cached manifest, `--static`.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,4 +137,98 @@ test('probe: no strace is "could not run" (exit 2), never an empty report', () =
   const r = spawnSync(process.execPath, [CLI, 'lab', 'probe', '--spawn', 'true', '--for', '1'], { encoding: 'utf8', timeout: 30000, env: { NO_COLOR: '1', PATH: '/nonexistent' } });
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stdout + r.stderr, /could not run: (strace is not installed|the probe reads system calls with strace, which is Linux only)/);
+});
+
+// ── motu lab console: a session from the manifest, kept only when it asserted and held ───────────
+const consoleRun = (evidence, lines, spawnCmd = RUBY_GAME) => spawnSync(process.execPath, [CLI, 'lab', 'console', ...(evidence ? [evidence] : []), '--spawn', spawnCmd, '--tcp'], {
+  encoding: 'utf8', timeout: 60000, input: `${lines.join('\n')}\n`, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+});
+const plain = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
+
+test('console: params checked before sending, a kept session is evidence lab check holds', { skip: !HAS_RUBY && 'no ruby' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-console-'));
+  const ev = join(dir, 'kept.evidence.mjs');
+  const r = consoleRun(ev, ['enter warp {"map":"5","x":1}', 'enter warp {"map":5,"x":1}', 'expect map.id 5', 'fire press {"button":"DOWN"}', 'expect player.position {"x":1,"y":1}', 'keep "down one"', 'quit']);
+  const out = plain(r.stdout);
+  assert.equal(r.status, 0, out + r.stderr);
+  assert.match(out, /params\.map: wants an int, got "5"/);
+  assert.match(out, /✓ kept as "down one"/);
+  const check = motu('check', ev, '--spawn', RUBY_GAME, '--tcp');
+  assert.equal(check.code, 0, check.out);
+  assert.match(check.out, /✓ down one/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('console: a step that asserts nothing, or an expectation that failed, is never kept', { skip: !HAS_RUBY && 'no ruby' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-console-'));
+  const ev = join(dir, 'kept.evidence.mjs');
+  const bare = plain(consoleRun(ev, ['enter warp {"map":5,"x":1}', 'expect map.id 5', 'fire press {"button":"DOWN"}', 'keep "bare"', 'quit']).stdout);
+  assert.match(bare, /not kept: 1 step\(s\) assert nothing/);
+  const wrong = consoleRun(ev, ['enter warp {"map":5,"x":1}', 'expect map.id 6', 'keep "wrong"', 'quit']);
+  assert.equal(wrong.status, 1, 'a failed expectation is exit 1');
+  assert.match(plain(wrong.stdout), /✗ map\.id is 5, expected 6[\s\S]*not kept: an expectation did not hold/);
+  assert.ok(!existsSync(ev), 'nothing was written');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('console: keep appends into a hand-written flows object, and refuses a name already there', async () => {
+  const { appendFlow, template } = await import('../src/commands/lab-console.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'motu-console-'));
+  const ev = join(dir, 'game.evidence.mjs');
+  writeFileSync(ev, `// "}" in a comment\nexport const flows = {\n  'first': { enter: { state: 'a', params: { s: "}{" } }, steps: [] }\n};\nexport const after = 1;\n`);
+  assert.equal(appendFlow(ev, 'second', { enter: { state: 'b', params: {} }, steps: [] }).ok, true);
+  const mod = await import(`file://${ev}?t=${Date.now()}`);
+  assert.deepEqual(Object.keys(mod.flows), ['first', 'second']);
+  assert.equal(mod.after, 1);
+  assert.equal(appendFlow(ev, 'first', { enter: { state: 'a', params: {} }, steps: [] }).ok, false);
+  assert.deepEqual(template({ kind: 'record', fields: { map: { kind: 'scalar', name: 'int' }, y: { kind: 'optional', of: { kind: 'scalar', name: 'int' } }, dir: { kind: 'enum', values: ['up', 'down'] }, team: { kind: 'list', of: { kind: 'scalar', name: 'string' } } } }), { map: 0, dir: 'up', team: [] });
+  rmSync(dir, { recursive: true, force: true });
+});
+
+// ── The JVM adapter (packages/lab/kotlin/MotuLab.kt), compiled with the Kotlin compiler Gradle cached ──
+function kotlinGame() {
+  const cache = join(process.env.HOME ?? '', '.gradle/caches/modules-2/files-2.1');
+  const find = (group, name, version) => {
+    const dir = join(cache, group, name, version);
+    if (!existsSync(dir)) return null;
+    for (const hash of readdirSync(dir)) { const f = join(dir, hash, `${name}-${version}.jar`); if (existsSync(f)) return f; }
+    return null;
+  };
+  const stdlib = find('org.jetbrains.kotlin', 'kotlin-stdlib', '2.5.0');
+  const cp = [find('org.jetbrains.kotlin', 'kotlin-compiler-embeddable', '2.5.0'), stdlib, find('org.jetbrains.kotlin', 'kotlin-script-runtime', '2.5.0'),
+    find('org.jetbrains.kotlin', 'kotlin-reflect', '2.4.10'), find('org.jetbrains.kotlin', 'kotlin-daemon-embeddable', '2.5.0'),
+    find('org.jetbrains.intellij.deps', 'trove4j', '1.0.20200330'), find('org.jetbrains.kotlinx', 'kotlinx-coroutines-core-jvm', '1.8.0'), find('org.jetbrains', 'annotations', '13.0')];
+  if (cp.some((x) => !x) || spawnSync('java', ['-version']).status !== 0) return null;
+  const out = mkdtempSync(join(tmpdir(), 'motu-kotlin-game-'));
+  const r = spawnSync('java', ['-cp', cp.join(':'), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-cp', stdlib, '-d', out,
+    resolve(HERE, '../../lab/kotlin/MotuLab.kt'), join(FIXTURES, 'Game.kt')], { encoding: 'utf8', timeout: 180000 });
+  if (r.status !== 0) throw new Error(`the Kotlin adapter does not compile:\n${r.stderr}`);
+  return { cmd: `java -cp ${out}:${stdlib} GameKt`, out };
+}
+const KOTLIN = (() => { try { return kotlinGame(); } catch (e) { return { error: e.message }; } })();
+const KOTLIN_SKIP = !KOTLIN && 'no java, or no Kotlin 2.5.0 compiler in the Gradle cache';
+after(() => { if (KOTLIN?.out) rmSync(KOTLIN.out, { recursive: true, force: true }); });
+
+test('the JVM adapter compiles', { skip: KOTLIN_SKIP }, () => {
+  assert.ok(!KOTLIN.error, KOTLIN.error);
+});
+
+test('a Kotlin product over TCP: held with its mutants killed, and a param it ignores is exit 1', { skip: KOTLIN_SKIP || (KOTLIN?.error && 'does not compile') }, () => {
+  const ev = scratchEvidence(RUBY_FLOWS);
+  const ok = motu('check', ev, '--spawn', KOTLIN.cmd, '--tcp');
+  assert.equal(ok.code, 0, ok.out);
+  assert.match(ok.out, /✓ mutation: 4 mutant\(s\) killed/);
+  assert.ok(existsSync(join(dirname(ev), 'kotlin-game.manifest.generated.json')));
+  const bad = motu('check', ev, '--spawn', `${KOTLIN.cmd} --ignore-y`, '--tcp', '--no-mutate');
+  assert.equal(bad.code, 1, bad.out);
+  assert.match(bad.out, /player\.position is \{"x":10,"y":0\}, expected \{"x":10,"y":12\}/);
+});
+
+test('a Kotlin product refuses as the protocol says: bad params, its own refusal, a handler that throws', { skip: KOTLIN_SKIP || (KOTLIN?.error && 'does not compile') }, () => {
+  const r = motu('try', '--spawn', KOTLIN.cmd, '--tcp', 'enter warp {"map":"5","x":1}', 'enter warp {"map":9,"x":1}', 'fire crash', 'enter warp {"map":5,"x":1,"y":2}');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /refused \(bad-params\): enter: params\.map: wants an int, got "5"/);
+  assert.match(r.out, /refused \(refused\): enter: no map 9/);
+  assert.match(r.out, /refused \(failed\): fire: fire threw: IllegalStateException: boom/);
+  assert.match(r.out, /player\.position = \{"x":1,"y":2\}/);
 });

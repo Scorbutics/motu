@@ -449,6 +449,41 @@ project: the handler forced PSDK's no-save branch of "new game", which rewrites 
 It now takes the branch a player takes when saves exist, which writes nothing; the probe confirms the
 steps touch no file of the project, and the evidence still holds with every mutant killed.
 
+### The console (`motu lab console`)
+
+`motu lab console [<evidence>] (--spawn "<cmd>" [--tcp] | --connect <host:port>)` is a dev console on
+any product that answers the protocol, generated from its manifest: it offers only what the product
+declared, and there is no eval. Tab completes the verbs, the product's states, actions and facts,
+and a typed params template; params are checked against the manifest before anything is sent;
+`watch <fact>` subscribes and prints each push; `expect <fact> <json>` is judged by `judgeExpect`,
+the judge `lab check` uses; `keep "<name>"` writes the session into the evidence only when every step
+asserts something and all of it held (the rule `lagoon try --keep` follows). Piped, it reads one
+command per line, so a session can be scripted. A kept session is checked like any flow: the one
+kept in the tests passes `lab check` with every mutant killed.
+
+Still to come, as proposed: the HUB — the product dials out to a motu hub (`MOTU_LAB_HUB` and a
+token) and registers its manifest, for products on a device or another machine, and several at once;
+its console is a Lab panel in the lagoon host's dock. The protocol does not change: only who opens
+the connection.
+
+### The JVM adapter (`packages/lab/kotlin/MotuLab.kt`)
+
+One Kotlin file on the Kotlin and Java standard libraries, the twin of the Ruby adapter: `state`,
+`action`, `fact`, `reset`, `advance`, a manifest built from those registrations, and `listen()` on
+TCP (127.0.0.1, the port announced in `MOTU_LAB_PORT_FILE`) — a JVM product owns its stdio. The
+socket threads only QUEUE requests; `lab.frame()`, called by the product on its own thread once per
+loop turn, handles them, checks what is settling and pushes subscribed facts. A handler names what
+its answer waits for with `ctx.settled { … }`; a `Refuse` thrown there is a refusal, anything else
+thrown is `failed`. A product does not copy the file: its build adds `$MOTU_LAB_ADAPTERS/kotlin` to a
+source set that exists only when `MOTU_LAB` is set.
+
+Proved on `test/fixtures/Game.kt`, the Kotlin twin of `game.rb`: the same evidence passes
+`lab check --spawn "java … GameKt" --tcp` with every mutant killed, a game that ignores `y` is exit 1,
+and the three refusals (bad params, its own, a handler that throws) arrive as the protocol says. The
+CLI tests compile it with the Kotlin compiler Gradle already cached, and skip when there is none.
+Not yet wired into an Android app: the renderer's serve loop is the only per-iteration hook there,
+so a lab needs that loop to call `lab.frame()`.
+
 ## Open questions
 
 - **Params beyond scalars.** A party is a list of `{species, level, moves}`. Does the manifest's type

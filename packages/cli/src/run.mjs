@@ -87,6 +87,8 @@ ${color.bold('Usage:')}
   motu lagoon states [island|region]                every state the lagoon can be OPENED in, as a URL
   motu lagoon try <region> [step…]                  "what happens if…?" — each step's keys, slots and calls
   motu lab describe|check|try (--spawn|--connect)   a product that answers the LAB PROTOCOL: states it is told, facts it reports
+  motu lab probe --spawn "<cmd>" [step…]           a product's channels from its system calls (Linux, strace)
+  motu lab console [evidence] (--spawn|--connect)   a dev console from the product's manifest: complete, watch, expect, keep
   motu lagoon eject                                 write the framework's lagoon entries into the project
   motu lagoon publish [island]                      build the lagoon as one self-contained page to publish
   motu lagoon publish --remote <url>                ...or upload it to a lagoon host as chunks (see motu-host)

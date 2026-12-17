@@ -4,6 +4,7 @@
 //   motu lab check <evidence> (--spawn "<cmd>" | --connect <host:port> | --static) [--no-mutate] [--json]
 //   motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
 //   motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]
+//   motu lab console [<evidence>] (--spawn "<cmd>" [--tcp] | --connect <host:port>)
 //
 // WHY A SEPARATE GROUP and not more `lagoon` verbs: a lagoon renders regions motu declared; a lab
 // product declares ITSELF. The verdicts mean the same thing (0 holds · 1 contradicted · 2 could not
@@ -23,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
 import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node';
 import { color } from '../lib/util.mjs';
+import { consoleCommand } from './lab-console.mjs';
 
 const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -30,6 +32,7 @@ export const LAB_USAGE = `motu lab describe (--spawn "<cmd>" | --connect <host:p
 motu lab check <evidence> (--spawn "<cmd>" | --connect <host:port> | --static) [--no-mutate] [--json]
 motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
 motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]
+motu lab console [<evidence>] (--spawn "<cmd>" [--tcp] | --connect <host:port>)
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
   --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and
@@ -42,6 +45,10 @@ motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]
     fire <action> [json]     a declared action
     advance <n>              n deterministic steps (needs \`advance\`)
   after each, every fact is read and what moved is shown. Assertions are yours to write in the evidence.
+
+  console: a session on the product, from its manifest — Tab completes its states, actions, facts and
+  a typed params template; watch pushed facts; expect (judged as check judges); keep "<name>" writes
+  the session into <evidence> when every step asserted and all held. No eval. Piped, one command a line.
 
   probe: the product's CHANNELS, from the system calls it makes (strace, Linux): what could reach in
   (stdin, files read, ports listened on, input) and what could witness (stdout, files written, GPU,
@@ -138,6 +145,7 @@ export async function labCommand(sub, rawArgs) {
     if (sub === 'check') return await checkCommand(argv);
     if (sub === 'try') return await tryCommand(argv);
     if (sub === 'probe') return await probeCommand(argv);
+    if (sub === 'console') return await consoleCommand(argv, { opener, usage: LAB_USAGE });
   } catch (e) {
     console.error(color.red(`✗ ${e.message}`));
     return 2;

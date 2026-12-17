@@ -14,9 +14,8 @@ import { LabRefusal, LabUnreachable } from './client.mjs';
 import { checkFlows, flowList } from './evidence.mjs';
 import { has } from './manifest.mjs';
 import { mutants } from './types.mjs';
+import { judgeExpect, mutantOutcome, mutationVerdict } from './verdict.mjs';
 
-const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * @param {object} o
@@ -122,18 +121,8 @@ export async function runLabFlows({ open, restartable = false, flows, mutate = t
           }
           throw e;
         }
-        const expect = step.expect ?? {};
         const started = Date.now();
-        let mismatches = [];
-        for (;;) {
-          mismatches = [];
-          for (const [fact, expected] of Object.entries(expect)) {
-            const actual = await client.read(fact);
-            if (!same(expected, actual)) mismatches.push({ fact, expected, actual });
-          }
-          if (!mismatches.length || Date.now() - started >= budget) break;
-          await sleep(40);
-        }
+        const { mismatches } = await judgeExpect({ readFacts, phases: [step.expect ?? {}], budgetMs: budget });
         record.settleMs = Date.now() - started;
         record.mismatches = mismatches;
         if (tracing) record.facts = await readAll();
@@ -147,21 +136,30 @@ export async function runLabFlows({ open, restartable = false, flows, mutate = t
     }
   }
 
+  async function readFacts(names) {
+    const out = {};
+    for (const n of names) out[n] = await client.read(n);
+    return out;
+  }
+
   // One mutant per leaf of the enter params and of each step's fire params. The question per leaf:
-  // does ANY assertion depend on it?
+  // does ANY assertion depend on it? Judged by the shared rules (verdict.mjs): a mutant that BROKE the
+  // product — refused, errored — proves nothing, and a JSON leaf's typed mutant decides when its crude
+  // one broke.
   async function mutateFlow(flow, real) {
     const state = manifest.states[flow.enter.state];
     const plan = [];
-    for (const m of mutants(state.$params, flow.enter.params ?? {})) plan.push({ label: `enter.${m.label}`, params: m.value });
+    for (const m of mutants(state.$params, flow.enter.params ?? {})) plan.push({ label: `enter.${m.label}`, of: m.of && `enter.${m.of}`, params: m.value });
     (flow.steps ?? []).forEach((step, i) => {
       if (!step.fire) return;
       const action = manifest.actions[step.fire.action];
       for (const m of mutants(action.$params, step.fire.params ?? {})) {
         const steps = flow.steps.map((s, j) => (j === i ? { ...s, fire: { ...s.fire, params: m.value } } : s));
-        plan.push({ label: `step ${i + 1}.${step.fire.action}.${m.label}`, steps });
+        const at = `step ${i + 1}.${step.fire.action}.`;
+        plan.push({ label: `${at}${m.label}`, of: m.of && `${at}${m.of}`, steps });
       }
     });
-    if (!plan.length) return { status: 'nothing-to-mutate', killed: [], survived: [], refused: [] };
+    if (!plan.length) return { status: 'nothing-to-mutate', killed: [], survived: [], unproven: [] };
     // A mutant is EXPECTED to fail, so it gets what the real run needed to hold, with margin — not the
     // full budget per failure (the web lagoon learned this: waiting 2s for each mutant to fail was
     // most of what mutation cost).
@@ -169,19 +167,29 @@ export async function runLabFlows({ open, restartable = false, flows, mutate = t
     const mutantBudget = Math.min(budgetMs, Math.max(300, 3 * realSettle + 250));
     const killed = [];
     const survived = [];
-    const refused = [];
+    const unproven = [];
+    const outcomes = new Map();
     for (const m of plan) {
+      // A typed mutant is consulted only when its crude one broke the product.
+      if (m.of && outcomes.get(m.of)?.kind !== 'broke') continue;
       const run = await runOnce(flow, { budgetMs: mutantBudget, trace: false, params: m.params, steps: m.steps });
-      if (run.status === 'could-not-run') return { status: 'could-not-run', error: run.error, killed, survived, refused };
-      if (run.refused) refused.push(m.label);
-      else if (run.status === 'failed') killed.push(m.label);
-      else survived.push(m.label);
+      if (run.status === 'could-not-run') return { status: 'could-not-run', error: run.error, killed, survived, unproven };
+      const mismatches = run.steps.reduce((n, s) => n + (s.mismatches?.length ?? 0), 0);
+      outcomes.set(m.label, mutantOutcome({ held: run.status === 'held', error: run.error ?? run.steps.find((s) => s.error)?.error ?? null, mismatches }));
+    }
+    for (const m of plan) {
+      if (m.of) continue;
+      const typed = plan.find((t) => t.of === m.label);
+      const v = mutationVerdict(outcomes.get(m.label), typed ? outcomes.get(typed.label) ?? null : null);
+      if (v.verdict === 'killed') killed.push(m.label);
+      else if (v.verdict === 'constant') survived.push(v.via === 'typed' ? `${m.label} (as another value of its type)` : m.label);
+      else unproven.push({ label: m.label, why: v.why });
     }
     // EVERY mutant survived: no assertion depends on anything the flow chose — it asserts a constant.
     // Some survived: those params are declared and nothing checks them — either the evidence does not
     // look, or the product ignores the param its manifest claims (the declaration is the product's to fix).
-    const status = !killed.length && survived.length ? 'constant' : survived.length ? 'partial' : 'held';
-    return { status, killed, survived, refused };
+    const status = !killed.length && survived.length ? 'constant' : survived.length ? 'partial' : killed.length ? 'held' : 'unproven';
+    return { status, killed, survived, unproven };
   }
 }
 
@@ -204,7 +212,8 @@ export function formatReport(report) {
       else if (mu.status === 'partial') lines.push(`  ! mutation: nothing checks ${mu.survived.join(', ')} — the evidence does not look, or the product ignores it`);
       else if (mu.status === 'could-not-run') lines.push(`  ? mutation could not run: ${mu.error}`);
       else if (mu.status === 'held') lines.push(`  ✓ mutation: ${mu.killed.length} mutant(s) killed`);
-      if (mu.refused?.length) lines.push(`    refused by the product (proves nothing either way): ${mu.refused.join(', ')}`);
+      else if (mu.status === 'unproven') lines.push(`  ! mutation: every mutant broke the product — this flow's discrimination is unproven`);
+      if (mu.unproven?.length) lines.push(`    broke the product (proves nothing either way): ${mu.unproven.map((u) => `${u.label} — ${u.why}`).join('; ')}`);
     }
   }
   const verdict = report.exit === 0 ? 'PASS' : report.exit === 1 ? 'FAIL' : 'INCONCLUSIVE';

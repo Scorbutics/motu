@@ -14,7 +14,7 @@
 // not a flow and not a fact — it replays the region's evidence to place its what-ifs — so it remains
 // a direct call, made last, as before.
 
-import { LabClient, LabRefusal, LabUnreachable } from '@motujs/lab';
+import { LabClient, LabRefusal, LabUnreachable, judgeExpect } from '@motujs/lab';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { expectCallsMismatches } from './lib/expect-calls.mjs';
 import { ENVIRONMENTAL } from './commands/verify/report.mjs';
@@ -47,18 +47,23 @@ export function pageChannel(page) {
   };
 }
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/** CASE-INSENSITIVE: `innerText` reports what `text-transform` produced (see the runner's history). */
+/** CASE-INSENSITIVE, as the shared `$contains` matcher is — used here only to WORD a mismatch. */
 const contains = (haystack, needle) => haystack.toLowerCase().includes(String(needle).toLowerCase());
 
-/** Poll `check` every 50ms within `budgetMs`, then answer it once more — exactly the in-page `settled`. */
-async function settled(check, budgetMs) {
-  const until = Date.now() + budgetMs;
-  for (;;) {
-    if (await check()) return true;
-    if (Date.now() >= until) return check();
-    await sleep(50);
+/**
+ * A step's assertions as FACTS the shared judge settles (`judgeExpect`): its keys first, then its
+ * renders, each phase with the full budget, as the lane always did. A render is a text MATCHER on the
+ * slot's surface — `$contains: ''` when only placement is asked, because a slot must still be mounted.
+ */
+function stepPhases(st) {
+  const keys = Object.fromEntries(Object.entries(st.expect ?? {}).map(([k, v]) => [`key.${k}`, v]));
+  const renders = {};
+  for (const [slot, want] of Object.entries(st.expectRender ?? {})) {
+    const wants = typeof want === 'string' ? { text: want } : want;
+    renders[`render.${slot}`] = { $contains: wants.text ?? '', ...(wants.notText != null ? { $notContains: wants.notText } : {}) };
+    if (wants.in != null) renders[`dock.${slot}`] = wants.in;
   }
+  return [keys, renders];
 }
 
 /**
@@ -194,32 +199,27 @@ export async function driveRegionFlows(page, { id, scenarios = [], chartWith = n
       return { error: 'a step must `emit`, `provide`, `click`, or assert with `expectRender`' };
     }
     const expect = Object.entries(st.expect ?? {});
-    let keys = {};
-    await settled(async () => {
-      keys = (await read('keys')) ?? {};
-      return expect.every(([key, expected]) => same(expected, keys[key]));
-    }, budgetMs);
-    const mismatches = expect.map(([key, expected]) => ({ key, expected, actual: keys[key] })).filter((m) => !same(m.expected, m.actual));
-
-    const wantsOf = (want) => (typeof want === 'string' ? { text: want } : want);
     const renders = Object.entries(st.expectRender ?? {});
-    const look = async (slot, wants) => ({
-      text: await read(`render.${slot}`),
-      dock: wants.in != null ? await read(`dock.${slot}`) : null,
-    });
-    await settled(async () => {
-      for (const [slot, want] of renders) {
-        const wants = wantsOf(want);
-        const { text, dock } = await look(slot, wants);
-        if (text === null) return false;
-        if (!((wants.text == null || contains(text, wants.text)) && (wants.notText == null || !contains(text, wants.notText)) && (wants.in == null || dock === wants.in))) return false;
-      }
-      return true;
-    }, budgetMs);
+    // One poll's reading: every key from ONE snapshot (atomic, one round trip), each slot on its own.
+    const readFacts = async (names) => {
+      const out = {};
+      const keys = names.some((n) => n.startsWith('key.')) ? ((await read('keys')) ?? {}) : null;
+      for (const n of names) out[n] = n.startsWith('key.') ? keys[n.slice(4)] : await read(n);
+      return out;
+    };
+    const { mismatches: judged, last } = await judgeExpect({ readFacts, phases: stepPhases(st), budgetMs });
+    // THE JUDGE DECIDES; this only WORDS what it decided, the way the lane always worded it, from what
+    // the judge last read. A slot the judge passed is never reported, whatever the wording code thinks.
+    const failed = new Set(judged.map((m) => m.fact));
+    const mismatches = judged.filter((m) => m.fact.startsWith('key.')).map((m) => ({ key: m.fact.slice(4), expected: m.expected, actual: m.actual }));
+    const wantsOf = (want) => (typeof want === 'string' ? { text: want } : want);
     const renderMismatches = [];
     for (const [slot, want] of renders) {
+      if (!failed.has(`render.${slot}`) && !failed.has(`dock.${slot}`)) continue;
       const wants = wantsOf(want);
-      const { text, dock } = await look(slot, wants);
+      const text = last[`render.${slot}`] ?? null;
+      const dock = last[`dock.${slot}`] ?? null;
+      const before = renderMismatches.length;
       if (text === null) {
         renderMismatches.push({ key: `render:${slot}`, expected: want, actual: 'nothing mounted under that slot' });
         continue;
@@ -229,6 +229,8 @@ export async function driveRegionFlows(page, { id, scenarios = [], chartWith = n
       if (wants.in != null && dock !== wants.in) {
         renderMismatches.push({ key: `render:${slot}`, expected: `rendered inside dock ${wants.in}`, actual: dock ? `rendered inside dock ${dock}` : 'rendered outside every dock' });
       }
+      // The judge failed it and no wording matched: say so plainly rather than drop the failure.
+      if (renderMismatches.length === before) renderMismatches.push({ key: `render:${slot}`, expected: want, actual: text });
     }
     if (!expect.length && !renders.length && st.expectCalls === undefined) {
       return { error: 'a step must assert something — `expect` a region key, `expectRender` an island, or `expectCalls` the backend' };

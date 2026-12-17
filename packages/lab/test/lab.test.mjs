@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseType, check, mutants, readManifest, checkFlows, LabClient, createLab, Refuse, channelPair, runLabFlows, formatReport,
+  matches, unknownMatchers, mutantOutcome, mutationVerdict, judgeExpect,
 } from '../src/index.mjs';
 
 // A FAKE GAME, shaped like PSDK where it matters: a warp only REQUESTS a transfer, which the loop
@@ -58,11 +59,70 @@ test('the type language: records, lists, optionals, enums — and nothing past t
   assert.deepEqual(check(parseType({ record: { list: 'int' } }), { list: 3 }), []);
 });
 
-test('json: any JSON value, never mutated', () => {
+test('json: any JSON value, mutated crude (and typed, for a scalar) as the web lagoon does', () => {
   const t = parseType({ record: { seed: 'json?', key: 'string' } });
   assert.deepEqual(check(t, { seed: { a: [1, { b: null }] }, key: 'k' }), []);
-  assert.deepEqual(mutants(t, { seed: { a: 1 }, key: 'k' }).map((m) => m.label), ['seed removed', 'key']);
-  assert.deepEqual(mutants(t, { key: 'k' }).map((m) => m.label), ['key'], 'an absent json is not given an invented value');
+  // A present json: removed, and its crude mutant (null). An object has no typed mutant.
+  assert.deepEqual(mutants(t, { seed: { a: 1 }, key: 'k' }).map((m) => m.label), ['seed removed', 'seed', 'key']);
+  // An absent json becomes the sentinel — the web lagoon's crude mutant of a missing value.
+  assert.deepEqual(mutants(t, { key: 'k' }).find((m) => m.label === 'seed').value.seed, '__motu_mutant__');
+  // A scalar json: crude (null) and typed (another string), the typed one tied to its crude one.
+  const s = mutants(parseType({ record: { term: 'json' } }), { term: 'staging' });
+  assert.deepEqual(s.map((m) => [m.label, m.kind, m.value.term, m.of ?? null]), [['term', 'crude', null, null], ['term · typed', 'typed', '__motu_mutant__', 'term']]);
+});
+
+test('matchers: case-insensitive text, every clause must hold, and nothing rendered is not a match', () => {
+  assert.equal(matches({ $contains: 'SHOWING only' }, 'Showing only states nobody has accepted.'), true);
+  assert.equal(matches({ $contains: 'pressed', $notContains: 'All states pressed' }, 'Not yet accepted pressed'), true);
+  assert.equal(matches({ $contains: 'pressed', $notContains: 'All states pressed' }, 'All states pressed'), false);
+  assert.equal(matches({ $notContains: 'x' }, null), false, 'an unmounted slot does not "not contain" anything');
+  assert.equal(matches({ a: 1 }, { a: 1 }), true);
+  assert.deepEqual(unknownMatchers({ $has: 'x' }), ['$has']);
+});
+
+test('a mutant that broke the product proves nothing; the typed one decides', () => {
+  const held = mutantOutcome({ held: true });
+  const killed = mutantOutcome({ held: false, mismatches: 1 });
+  const crash = mutantOutcome({ held: false, crashed: 'TypeError: null.toLowerCase' });
+  const emptiedByCrash = mutantOutcome({ held: false, crashed: 'TypeError', mismatches: 1 });
+  const errored = mutantOutcome({ held: false, error: 'refused', mismatches: 0 });
+  assert.equal(killed.kind, 'killed');
+  assert.equal(crash.kind, 'broke');
+  assert.equal(emptiedByCrash.kind, 'broke', 'a crash that empties a slot is a mismatch too — and still not a kill');
+  assert.equal(errored.kind, 'broke');
+  assert.deepEqual(mutationVerdict(held), { verdict: 'constant', via: 'crude' });
+  assert.deepEqual(mutationVerdict(killed), { verdict: 'killed' });
+  assert.deepEqual(mutationVerdict(crash, killed), { verdict: 'killed' });
+  assert.equal(mutationVerdict(crash, held).verdict, 'constant');
+  assert.deepEqual(mutationVerdict(crash, crash), { verdict: 'unproven', why: 'TypeError: null.toLowerCase', typedBroke: true });
+  assert.deepEqual(mutationVerdict(crash), { verdict: 'unproven', why: 'TypeError: null.toLowerCase', typedBroke: false });
+});
+
+test('judgeExpect settles phase by phase, each with its own budget', async () => {
+  let reads = 0;
+  const { mismatches } = await judgeExpect({
+    readFacts: async (names) => { reads++; return Object.fromEntries(names.map((n) => [n, n === 'late' ? (reads > 3 ? 'now' : null) : 'x'])); },
+    phases: [{ a: 'x' }, { late: { $contains: 'NOW' } }],
+    budgetMs: 1000,
+    pollMs: 5,
+  });
+  assert.deepEqual(mismatches, []);
+  const failing = await judgeExpect({ readFacts: async () => ({ a: 'y' }), phases: [{ a: 'x' }], budgetMs: 30, pollMs: 5 });
+  assert.deepEqual(failing.mismatches, [{ fact: 'a', expected: 'x', actual: 'y' }]);
+});
+
+test('matchers in evidence are checked against the fact they read', async () => {
+  const p = game();
+  const client = connect(p);
+  const manifest = await client.describe();
+  const findings = checkFlows({
+    f: { enter: { state: 'warp', params: { map: 5, x: 1 } }, steps: [{ expect: { 'map.id': { $contains: '5' }, scene: { $has: 'x' } } }] },
+  }, manifest);
+  const text = findings.map((x) => x.message).join('\n');
+  assert.match(text, /a text matcher on "map\.id", which is int/);
+  assert.match(text, /\$has is not a matcher/);
+  client.close();
+  p.stop();
 });
 
 test('one mutant per leaf, each still well-typed', () => {
@@ -119,15 +179,16 @@ test('a flow that holds, and every mutant of it fails', async () => {
   assert.equal(f.status, 'held');
   assert.equal(f.mutation.status, 'held');
   assert.deepEqual(f.mutation.killed.sort(), ['enter.map', 'enter.x', 'enter.y', 'enter.y removed'].sort());
-  assert.deepEqual(f.mutation.refused, []);
+  assert.deepEqual(f.mutation.unproven, []);
   p.stop();
 });
 
-test('a refused mutant is reported apart from a kill', async () => {
+test('a refused mutant broke the product: unproven, reported apart from a kill', async () => {
   const p = game({ maps: [1, 5] }); // map 6 (the mutant of 5) does not exist
   const report = await runLabFlows({ open: async () => connect(p), flows: WARP_FLOW });
   const mu = report.flows[0].mutation;
-  assert.deepEqual(mu.refused, ['enter.map']);
+  assert.deepEqual(mu.unproven.map((u) => u.label), ['enter.map']);
+  assert.match(mu.unproven[0].why, /no map 6/);
   assert.deepEqual(mu.killed.sort(), ['enter.x', 'enter.y', 'enter.y removed']);
   assert.equal(report.exit, 0);
   p.stop();

@@ -10,6 +10,7 @@
 
 import { check, show } from './types.mjs';
 import { has } from './manifest.mjs';
+import { isMatcher, unknownMatchers } from './verdict.mjs';
 
 /** Identity with a type — the evidence file's entry point. Accepts an object keyed by flow name. */
 export function defineLabFlows(flows) {
@@ -62,6 +63,15 @@ export function checkFlows(flows, manifest) {
       for (const [fact, value] of Object.entries(expect)) {
         const f = manifest.facts[fact];
         if (!f) { error(name, n, `expects fact "${fact}", which the product does not report (facts: ${names(manifest.facts)})`); continue; }
+        const unknown = unknownMatchers(value);
+        if (unknown.length) { error(name, n, `expect["${fact}"]: ${unknown.join(', ')} is not a matcher (matchers: $contains, $notContains)`); continue; }
+        if (isMatcher(value)) {
+          // A text matcher reads TEXT: on a fact that is not a string it could never hold.
+          const base = f.$type.kind === 'optional' ? f.$type.of : f.$type;
+          if (!(base.kind === 'scalar' && (base.name === 'string' || base.name === 'json'))) error(name, n, `expect["${fact}"]: a text matcher on "${fact}", which is ${show(f.$type)}`);
+          for (const [m, arg] of Object.entries(value)) if (typeof arg !== 'string') error(name, n, `expect["${fact}"].${m}: wants a string, got ${JSON.stringify(arg)}`);
+          continue;
+        }
         for (const e of check(f.$type, value, `expect["${fact}"]`)) error(name, n, `${e} — "${fact}" is ${show(f.$type)}`);
       }
       if (Object.keys(expect).length) asserted = true;

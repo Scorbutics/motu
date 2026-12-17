@@ -7,3 +7,4 @@ export { LabClient, LabRefusal, LabUnreachable } from './client.mjs';
 export { createLab, Refuse } from './adapter.mjs';
 export { channelPair } from './channel.mjs';
 export { runLabFlows, formatReport } from './judge.mjs';
+export { settle, matches, isMatcher, unknownMatchers, judgeExpect, mutateJson, mutantOutcome, mutationVerdict, MUTANT_STRING } from './verdict.mjs';

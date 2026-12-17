@@ -334,8 +334,8 @@ settling fails 2. `packages/cli/test/lab.test.mjs` (5) drives the real command a
   `expectCalls`, the budgets, kill groups and suspects. The page channel is request/response over
   `page.evaluate`, and a page that goes away closes it, so the lane reports could-not-run.
 - **Two generic additions to the core,** both found by building the first real adapter:
-  - **the `json` scalar:** a value whose type lives only in the product's source; it is never
-    mutated;
+  - **the `json` scalar:** a value whose type lives only in the product's source. At first it was
+    never mutated; since step 3 it is mutated the way the web mutates a stimulus;
   - **`createLab({ onDescribe, resolveFact })`:** a vocabulary that depends on what is loaded, and
     an open family of facts.
   No verb was added and no web-only escape hatch was needed. The chart (`__motuLagoonChart`) stays
@@ -354,6 +354,37 @@ settling fails 2. `packages/cli/test/lab.test.mjs` (5) drives the real command a
   (`flow-cannot-run.test.mjs`). A fake page answering the protocol, with no browser, checks that a
   step the page throws on fails that step alone, and that a page that goes away is the lane's
   failure.
+
+### One judge (step 3)
+
+The rules every runner applies now live in `packages/lab/src/verdict.mjs`, and both `motu lab` and the
+web lagoon's region checks call them. Each runner keeps its own wording.
+
+- **`settle` and `judgeExpect`:** expectations are read until they hold or the budget runs out,
+  phase by phase, each phase with the full budget. The web settles a step's keys, then its renders.
+  A runner may batch its reads; the web reads every key from one snapshot per poll.
+- **Matchers:** `{ $contains, $notContains }`, case-insensitive, every clause required. A string
+  matcher on something that is not a string fails, so an unmounted slot does not "not contain"
+  anything. `expectRender` is now `render.<slot>` with these matchers, plus `dock.<slot>` for `in`.
+  Lab evidence may use them too, and the static check refuses a text matcher on a non-text fact or
+  an unknown `$` key.
+- **`mutateJson`:** the web's crude and typed values. A `json` leaf of a product's params is now
+  mutated this way, with a crude mutant plus a typed one for a scalar, instead of not at all.
+  - *One exception, kept and named:* the web mutates an `emit` with no detail to an explicit `null`,
+    not to the sentinel.
+- **`mutantOutcome` and `mutationVerdict`:** a mutant run either *held*, *killed* the assertion, or
+  *broke* the product (a crash, a refusal, or an error with nothing evaluated). A broken run proves
+  nothing. A step's verdict is decided by its crude mutant, and by its typed one when the crude one
+  broke. `motu lab` previously counted a refused or erroring mutant as a kill, the flaw the web had
+  fixed after shlink. It now reports such runs as `unproven`, a warning rather than exit 1.
+- **Who decides, proved by breaking it.** Identical verdicts cannot show which code decided them, if
+  two copies agree. Making the shared `$contains` always true did *not* change the web's verdict at
+  first: the runner still decided render failures with its own wording code. Now the judge's
+  mismatches decide, and the wording code only words them, with a plain fallback when no wording
+  matches. With the same break, the wrong assertion now holds.
+- **A bug found on the way:** a mutant's `null` used to delete its key, because removal and null
+  shared a marker. A crude `null` of a required `json` param came out absent and ill-typed. Removal
+  now has its own marker.
 
 ## Open questions
 

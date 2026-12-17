@@ -1,5 +1,6 @@
 // A region's flows: catalogue, render coverage, mutation, what-if reach, live wiring.
 // Split out of commands/verify.mjs; verify.mjs re-exports the public surface.
+import { mutateJson, mutantOutcome, mutationVerdict } from '@motujs/lab';
 import { reportFlowCalls } from '../../lib/flow-calls.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -353,23 +354,16 @@ export function mutateStimulus(original, kind = 'crude') {
   // TYPED: another value of the SAME type — a different string, number or boolean. Only for scalars:
   // an object or array has no "other value" that is not a guess about its shape. `null` when nothing
   // in the step can be mutated that way, so the caller sends no typed mutant at all.
-  const typedOf = (v) =>
-    typeof v === 'string'
-      ? v === '__motu_mutant__' ? '__motu_mutant_2__' : '__motu_mutant__'
-      : typeof v === 'number' && Number.isFinite(v)
-        ? v + 7919
-        : typeof v === 'boolean'
-          ? !v
-          : undefined;
+  // The values themselves are the shared judge's (`mutateJson` in @motujs/lab), so `motu lab` mutates
+  // a product's JSON params exactly as a region's stimuli are mutated here.
+  const typedOf = (v) => mutateJson(v, 'typed');
   if (step.provide) {
     if (kind === 'typed') {
       const entries = Object.entries(step.provide).map(([k, v]) => [k, typedOf(v)]);
       if (entries.some(([, v]) => v === undefined)) return null;
       return { ...step, provide: Object.fromEntries(entries), __mutant: true };
     }
-    const provide = Object.fromEntries(
-      Object.entries(step.provide).map(([k, v]) => [k, v === null || v === undefined ? '__motu_mutant__' : null]),
-    );
+    const provide = Object.fromEntries(Object.entries(step.provide).map(([k, v]) => [k, mutateJson(v, 'crude')]));
     return { ...step, provide, __mutant: true };
   }
   if (step.emit) {
@@ -377,11 +371,11 @@ export function mutateStimulus(original, kind = 'crude') {
       const detail = typedOf(step.emit.detail);
       return detail === undefined ? null : { ...step, emit: { ...step.emit, detail }, __mutant: true };
     }
-    return {
-      ...step,
-      emit: { ...step.emit, detail: step.emit.detail === null ? '__motu_mutant__' : null },
-      __mutant: true,
-    };
+    // An emit with NO detail is mutated to an explicit `null` — a detail where there was none — not to
+    // the sentinel `mutateJson` gives a missing value. Kept as it always was: it is what every flow's
+    // mutant verdict to date was measured with.
+    const detail = step.emit.detail === undefined ? null : mutateJson(step.emit.detail, 'crude');
+    return { ...step, emit: { ...step.emit, detail }, __mutant: true };
   }
   return null;
 }
@@ -542,15 +536,18 @@ export function reportMutants(report, flows, { mutants, coverageOnly, vacuous })
   // as broken; a crash that EMPTIES the slot is a mismatch too, so on shlink a step asserting a
   // constant (the search box's own placeholder, after searching) was credited as killed. A step that
   // raised a page error is broken, whatever its assertions then saw.
-  const broke = (f) => !f.ok && (Boolean(f.crashed) || (f.error && !(f.mismatches ?? []).length));
-  const why = (f) => f.crashed ?? f.error ?? 'the region broke';
+  //
+  // The decision is the shared judge's (`mutantOutcome` / `mutationVerdict` in @motujs/lab), so `motu
+  // lab` holds a product's mutants to the same rule; the wording stays this check's.
+  const outcome = (f) => (f ? mutantOutcome({ held: f.ok, crashed: f.crashed, error: f.error, mismatches: (f.mismatches ?? []).length }) : null);
   const label = (name) => String(name).replace(MUTANT_PREFIX, '');
   let killed = 0;
   let survivedAny = false;
   for (const [name, crude] of lastOf) {
     if (name.endsWith(TYPED_SUFFIX)) continue; // judged with its crude mutant, below
     const typed = lastOf.get(`${name}${TYPED_SUFFIX}`);
-    if (crude.ok) {
+    const v = mutationVerdict(outcome(crude), outcome(typed));
+    if (v.verdict === 'constant' && v.via === 'crude') {
       survivedAny = true;
       report.error(
         'flow-mutation',
@@ -559,16 +556,11 @@ export function reportMutants(report, flows, { mutants, coverageOnly, vacuous })
       );
       continue;
     }
-    if (!broke(crude)) {
+    if (v.verdict === 'killed') {
       killed++;
       continue;
     }
-    // The crude mutant crashed. The same-type one decides, when there is one and it did not crash too.
-    if (typed && !broke(typed)) {
-      if (!typed.ok) {
-        killed++;
-        continue;
-      }
+    if (v.verdict === 'constant') {
       // AN ERROR, as when the crude mutant itself survives — one rule, whether or not the app happens to
       // crash on `null`. Two inputs that land in the same case (two terms that both match nothing) are
       // still an assertion the stimulus does not move; the step has to assert something only its own
@@ -577,15 +569,15 @@ export function reportMutants(report, flows, { mutants, coverageOnly, vacuous })
       report.error(
         'flow-mutation',
         `"${label(name)}" still holds when its input is changed to another value of the same type (the crude ` +
-          `mutant crashed the region: ${why(crude)}) — the assertion does not depend on what the step does. ` +
+          `mutant crashed the region: ${v.crudeWhy}) — the assertion does not depend on what the step does. ` +
           `Assert something only this input produces`,
       );
       continue;
     }
     report.warn(
       'flow-mutation',
-      `"${label(name)}" broke the region when its input was mutated (${why(crude)})` +
-        (typed ? ' — on a crude and on a same-type input alike' : '') +
+      `"${label(name)}" broke the region when its input was mutated (${v.why})` +
+        (v.typedBroke ? ' — on a crude and on a same-type input alike' : '') +
         ` — the assertion was never evaluated, so this step's discrimination is unproven`,
     );
   }

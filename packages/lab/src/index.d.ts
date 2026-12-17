@@ -118,7 +118,7 @@ export interface LabReport {
     status: 'held' | 'failed' | 'could-not-run';
     error?: string;
     steps: Array<{ step: number; settleMs?: number; error?: string; mismatches?: Array<{ fact: string; expected: unknown; actual: unknown }>; facts?: Record<string, unknown> }>;
-    mutation?: { status: 'held' | 'partial' | 'constant' | 'nothing-to-mutate' | 'could-not-run'; killed: string[]; survived: string[]; refused: string[]; error?: string };
+    mutation?: { status: 'held' | 'partial' | 'constant' | 'unproven' | 'nothing-to-mutate' | 'could-not-run'; killed: string[]; survived: string[]; unproven: Array<{ label: string; why: string }>; error?: string };
   }>;
 }
 export function runLabFlows(opts: {
@@ -131,3 +131,24 @@ export function runLabFlows(opts: {
   onFlow?: (flow: LabReport['flows'][number]) => void;
 }): Promise<LabReport>;
 export function formatReport(report: LabReport): string;
+
+/** A text matcher, case-insensitive: every clause must hold, and a fact that is not a string fails it. */
+export type Matcher = { $contains?: string; $notContains?: string };
+export function settle(check: () => boolean | Promise<boolean>, budgetMs: number, pollMs?: number): Promise<boolean>;
+export function matches(expected: unknown, actual: unknown): boolean;
+export function isMatcher(expected: unknown): expected is Matcher;
+export function unknownMatchers(expected: unknown): string[];
+export function judgeExpect(o: {
+  readFacts: (names: string[]) => Promise<Record<string, unknown>>;
+  phases: Array<Record<string, unknown>>;
+  budgetMs: number;
+  pollMs?: number;
+}): Promise<{ mismatches: Array<{ fact: string; expected: unknown; actual: unknown }>; last: Record<string, unknown> }>;
+export const MUTANT_STRING: string;
+export function mutateJson(value: unknown, kind?: 'crude' | 'typed'): unknown;
+export type MutantOutcome = { kind: 'held' } | { kind: 'killed' } | { kind: 'broke'; why: string };
+export function mutantOutcome(run: { held: boolean; crashed?: string | null; error?: string | null; mismatches?: number }): MutantOutcome;
+export function mutationVerdict(crude: MutantOutcome, typed?: MutantOutcome | null):
+  | { verdict: 'killed' }
+  | { verdict: 'constant'; via: 'crude' | 'typed'; crudeWhy?: string }
+  | { verdict: 'unproven'; why: string; typedBroke: boolean };

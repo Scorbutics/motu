@@ -9,8 +9,9 @@
 //   'int' | 'number' | 'string' | 'bool'      scalars
 //   'json'                                     any JSON value — for a value whose type lives only in the
 //                                              product's own source (a web region key typed by TypeScript).
-//                                              Checked as JSON, never MUTATED: motu cannot pick a
-//                                              well-typed change to a type it cannot see.
+//                                              Mutated as the web lagoon always did: a CRUDE mutant (null,
+//                                              or a sentinel) and, for a scalar, a TYPED one consulted when
+//                                              the crude one breaks the product (verdict.mjs).
 //   'int?'  (any scalar + '?')                 optional — the value may be absent or null
 //   ['A', 'B', 3]                              enum of literal strings/numbers
 //   { x: 'int', y: 'int' }                     record (every field required unless its type is optional)
@@ -18,6 +19,8 @@
 //   { optional: T }                            optional of any type (the '?' suffix is the short form)
 //   { record: { … } }                          a record spelled explicitly — needed only for a record
 //                                              whose sole field is named `list`, `optional` or `record`
+
+import { mutateJson } from './verdict.mjs';
 
 const SCALARS = new Set(['int', 'number', 'string', 'bool', 'json']);
 const RESERVED = new Set(['list', 'optional', 'record']);
@@ -123,12 +126,17 @@ export function mutants(type, value) {
     // says which — two identical labels in a report would hide which one survived.
     const base = path.length ? path.join('.') : '(value)';
     const how = leafType.kind === 'absent' ? ' removed' : leafType.kind === 'shorter' ? ' shorter' : '';
-    out.push({ path, label: `${base}${how}`, value: setAt(value, path, changed.value) });
+    out.push({ path, label: `${base}${how}`, kind: changed.kind ?? 'value', value: setAt(value, path, changed.value) });
+    // A JSON leaf's TYPED mutant rides with its crude one: the judge consults it only when the crude
+    // one broke the product (mutationVerdict).
+    if (changed.typed !== undefined) out.push({ path, label: `${base} · typed`, kind: 'typed', of: base, value: setAt(value, path, changed.typed) });
   });
   return out;
 }
 
 const NONE = Symbol('none');
+// Removal is its own marker: `null` is a VALUE (a json leaf's crude mutant), never a request to delete.
+const REMOVE = Symbol('remove');
 
 function leaves(t, v, path, visit) {
   if (t.kind === 'optional') {
@@ -151,12 +159,12 @@ function leaves(t, v, path, visit) {
 
 function mutateLeaf(t, v) {
   switch (t.kind) {
-    case 'absent': return { value: null };
+    case 'absent': return { value: REMOVE };
     case 'shorter': return { value: v.slice(0, -1) };
     case 'optional': {
       // An absent optional becomes present — the smallest value its inner type has.
       const inner = t.of;
-      if (inner.kind === 'scalar') return inner.name === 'json' ? NONE : { value: { int: 1, number: 1.5, string: 'µ', bool: true }[inner.name] };
+      if (inner.kind === 'scalar') return inner.name === 'json' ? { value: mutateJson(v, 'crude'), kind: 'crude' } : { value: { int: 1, number: 1.5, string: 'µ', bool: true }[inner.name] };
       if (inner.kind === 'enum') return { value: inner.values[0] };
       if (inner.kind === 'list') return { value: [] };
       return NONE; // an absent record has no obvious smallest value; not mutated
@@ -166,6 +174,10 @@ function mutateLeaf(t, v) {
       if (t.name === 'number') return { value: v + 1.5 };
       if (t.name === 'string') return { value: `${v}·µ` };
       if (t.name === 'bool') return { value: !v };
+      if (t.name === 'json') {
+        const typed = mutateJson(v, 'typed');
+        return { value: mutateJson(v, 'crude'), kind: 'crude', ...(typed !== undefined ? { typed } : {}) };
+      }
       return NONE;
     case 'enum': {
       if (t.values.length < 2) return NONE;
@@ -180,8 +192,8 @@ function setAt(root, path, value) {
   if (!path.length) return value;
   const [head, ...rest] = path;
   const copy = Array.isArray(root) ? [...root] : { ...root };
-  copy[head] = setAt(root[head], rest, value);
-  if (value === null && !rest.length && !Array.isArray(copy)) delete copy[head];
+  if (value === REMOVE && !rest.length && !Array.isArray(copy)) delete copy[head];
+  else copy[head] = setAt(root[head], rest, value);
   return copy;
 }
 

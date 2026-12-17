@@ -22,7 +22,9 @@ final class Server {
     private let lock = NSLock()
     private var next = 0
     let port: UInt16
-    var onRequest: ((_ conn: Int, _ message: Nrp.Message, _ send: @escaping (Nrp.Message) -> Void) -> Void)?
+    var onRequest: ((_ conn: Int, _ message: Nrp.Message, _ peer: Peer) -> Void)?
+    /// A connection closed: what it held (a live stream) goes.
+    var onClose: ((_ conn: Int) -> Void)?
 
     init(port: UInt16, origins: [String]) throws {
         self.origins = origins
@@ -76,6 +78,8 @@ final class Server {
         }
         let accept = Data(Hash.sha1(Array((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8))).base64EncodedString()
         conn.write(Array("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(accept)\r\n\r\n".utf8))
+        let peer = Peer(conn)
+        defer { onClose?(id) }
         var message: [UInt8] = []
         while let frame = conn.readFrame() {
             switch frame.opcode {
@@ -84,7 +88,7 @@ final class Server {
                 guard frame.fin else { continue }
                 defer { message = [] }
                 if let msg = Nrp.parse(String(decoding: message, as: UTF8.self)) {
-                    onRequest?(id, msg) { reply in conn.send(text: Nrp.text(reply)) }
+                    onRequest?(id, msg, peer)
                 }
             case 0x8:
                 conn.send(opcode: 0x8, frame.payload.prefix(2).map { $0 })
@@ -121,8 +125,18 @@ final class Server {
     }
 }
 
+/// What a request answers through: its connection's text replies and, live, its binary frames.
+final class Peer: @unchecked Sendable {
+    fileprivate let conn: Connection
+    fileprivate init(_ conn: Connection) { self.conn = conn }
+
+    func send(_ message: Nrp.Message) { conn.send(text: Nrp.text(message)) }
+
+    func send(binary bytes: [UInt8]) { conn.send(opcode: 0x2, bytes) }
+}
+
 /// One client: buffered reads, whole writes (one writer at a time).
-private final class Connection {
+fileprivate final class Connection {
     let fd: Int32
     private var buffer: [UInt8] = []
     private let writeLock = NSLock()

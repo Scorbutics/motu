@@ -54,6 +54,29 @@ public final class SkiaSurface: Surface {
         }
     }
 
+    /// The picture whose pixels this one draws on (`rows`), kept while it does.
+    private var base: SkiaSurface?
+
+    private init(rowsOf base: SkiaSurface, surface: OpaquePointer, typefaces: Typefaces) {
+        width = base.width
+        height = base.height
+        scale = base.scale
+        mode = base.mode
+        self.surface = surface
+        self.typefaces = typefaces
+        self.base = base
+    }
+
+    /// The same picture, drawn on only in rows `y` … `y + height` (device pixels): one per thread, each
+    /// drawing its rows of one picture at once, as the picture drawn whole has them. Skia's own drawing
+    /// (`native`) only: the other ways compute coverage for the whole picture. Its own typefaces; text
+    /// drawn on it needs its own `FontSource` too.
+    public func rows(y: Int, height rows: Int, typefaces: Typefaces = Typefaces()) -> SkiaSurface? {
+        precondition(mode == .native, "rows of a picture are drawn by Skia alone")
+        guard let s = motu_sk_surface_rows(surface, Int32(y), Int32(rows)) else { return nil }
+        return SkiaSurface(rowsOf: self, surface: s, typefaces: typefaces)
+    }
+
     /// MotuRaster's canvas, handing what it computes to the batch Skia composites.
     private var measured: (canvas: Canvas, batch: Batch)?
 
@@ -226,7 +249,7 @@ public final class SkiaSurface: Surface {
         }
         guard color.alpha > 0 else { return }
         var c = [Float(color.red), Float(color.green), Float(color.blue), Float(color.alpha)]
-        motu_sk_begin_shadow(surface, &c, Float(max(0, radius)), Float(dx), Float(dy))
+        motu_sk_begin_shadow(surface, &c, Float(max(0, radius)), Float(dx), Float(dy), Float(bounds.x), Float(bounds.y), Float(bounds.width), Float(bounds.height))
         caster(self)
         motu_sk_end_shadow(surface)
     }
@@ -238,6 +261,31 @@ public final class SkiaSurface: Surface {
     }
 
     public func png() -> Data { PNG.encode(rgb: rgb(), width: width, height: height) }
+
+    /// Draws what `draw` draws only in the rectangle (device pixels), made `background` first: the
+    /// rest of the picture stays as it was.
+    public func redraw(x: Int, y: Int, width w: Int, height h: Int, background: RGBA = .white, _ draw: () -> Void) {
+        var bg = [Float(background.red), Float(background.green), Float(background.blue), Float(background.alpha)]
+        motu_sk_begin_damage(surface, Int32(x), Int32(y), Int32(w), Int32(h), &bg)
+        draw()
+        motu_sk_end_damage(surface)
+    }
+
+    /// Starts the picture again, all `background` (for a live frame drawn over the one before).
+    public func clear(_ background: RGBA = .white) {
+        var bg = [Float(background.red), Float(background.green), Float(background.blue), Float(background.alpha)]
+        motu_sk_surface_clear(surface, &bg)
+    }
+
+    /// The rectangle (device pixels) as a PNG for a LIVE frame: fast to make, not small (Skia's encoder,
+    /// Sub filter, zlib level 1). Nil when it could not be encoded.
+    public func livePNG(x: Int, y: Int, width w: Int, height h: Int) -> [UInt8]? {
+        var out: UnsafeMutablePointer<UInt8>?
+        let size = motu_sk_encode_png(surface, Int32(x), Int32(y), Int32(w), Int32(h), &out)
+        guard size > 0, let out else { return nil }
+        defer { motu_sk_free(out) }
+        return Array(UnsafeBufferPointer(start: out, count: size))
+    }
 
     /// Calls `body` with `shading` as the C face takes it, its stops alive for the call.
     private static func withShading(_ shading: Shading, _ body: (UnsafePointer<motu_sk_shading>) -> Void) {

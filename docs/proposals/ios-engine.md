@@ -381,6 +381,54 @@ bytes). Locally against the pinned run: `draw` 17/18 and 22/24 like MotuRaster, 
 numbers moved in 5 and 11 frames (a pixel share's fourth decimal). `MotuSkiaTests`: `exact` to the bit,
 `draw` within 3/255 of MotuRaster with no pixel more than 32/255 apart.
 
+## Live: the app at 60 frames a second
+
+A page turns live on (NRP `stream`, the protocol the Android renderer speaks; `Live.swift`) and the
+renderer pushes the frames as they happen: the engine's next frame (`_HeadlessRenderer.renderFrame(after:)`
+moves its clock by the time that passed and renders once, nothing settled; `nextFrameIn` says when it
+wants another), drawn by Skia alone (`native`), sent as PNGs of what changed, `MOTF` binary messages the
+page acknowledges. While a page streams, the main queue is drained between requests, so what the app
+posts there runs as on a device (a `.task`, a `Task.sleep`'s next step); settled frames still run none of
+it. A press and release in one place is a tap on the node under the finger; drags and the wheel are not
+wired yet. What the tap writes reaches the other islands as `keys` marked `live`: the view takes it
+without a settled frame (that would end what is animating), and the next frames show it — on ios-hello's
+balances screen, 36 ms from the finger lifting to the new pixels on the page. Once nothing has moved for 200 ms the renderer says `still` and the page reads its islands
+again, without pictures.
+
+What it took, measured with `bench/live-bench.mjs` (a page's side of the stream: it taps, acknowledges,
+counts) on an i7-9750H, a release build:
+
+| | frames a second | per frame |
+|---|---|---|
+| first stream (whole frame, `native`) | 1.3 | 780 ms: 712 drawing |
+| shadow layers the caster's size, not the screen's | 23 | engine 12, draw 18, encode 3 |
+| text set once, not every frame (fork: the glyph cache) | 29 | engine 3.8 (the engine itself: 0.2) |
+| only what changed redrawn, in bands at once, off the main thread | **62** (Game2048's New Game) | engine 2, paint 6 (in parallel) |
+
+- **Shadows** were blurred over a layer the whole screen's size; bounded by what casts them, the pixels
+  are the same (settled frames too) and a shadow costs a millisecond.
+- **The snapshot set every text again** each frame (`NonDarwinTextLayout`): the same text in the same box
+  is now taken from a cache, its attributes compared whole.
+- **What changed**: the display list compared with the frame before, item by item in drawing order;
+  what a changed item reaches (its path, text's overhang, its shadow's blur), before and after, is drawn
+  again, over the picture kept from the frame before.
+- **Bands**: the screen in bands of 256 rows, each drawing its rows of the one picture on its own core,
+  each with its own fonts, and encoding its own PNG (zlib level 1, Sub filter); the engine makes the next
+  frame meanwhile. A band draws on the picture's own pixels, clipped to its rows, so a blur reads what is
+  cast beyond them.
+
+**The drift accepted:** Skia antialiases a path's edge a little differently on the rows next to a clip's
+edge, so the picture drawn in bands differs from the picture drawn whole on a few rows by each seam,
+where an edge crosses it (`MotuSkiaTests`: under 0.2% of the bytes, within 8 rows of a cut). The
+damage is redrawn down whole bands, so those seams are the only clip edges across and a frame redrawn
+is, to the bit, that frame drawn in bands: nothing shimmers. With `native` itself (not `draw`: the
+edges measured against the oracle cost 990 ms a frame) that is what live gives up, and only live:
+settled frames, the evidence, are drawn as before.
+
+TimingCurves' Play runs at about 50 frames a second: its own loop sleeps 16 ms between steps, which on
+Linux comes to 20; the renderer has room to spare (engine 4, paint 10). A GPU is not needed: the CPU
+does a frame in a third of the display's interval.
+
 ## Next, in order
 
 1. **The corpus of GOAL.md**: API cases weighted by real usage, scored by stage (structure, layout,

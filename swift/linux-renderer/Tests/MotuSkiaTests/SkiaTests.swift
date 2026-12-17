@@ -119,4 +119,89 @@ final class SkiaTests: XCTestCase {
         let r = try both(mode: .native, shapes)
         XCTAssertLessThan(Double(r.far) / Double(120 * 80 * 9), 0.005, "\(r.far) pixels more than 32/255 apart")
     }
+
+    // ---- live frames: drawn in bands, over the frame before
+
+    /// A scene with everything a band boundary could cut through: shapes, a gradient path, a clip, a
+    /// shadow and text. `shift` moves it, as an animation would.
+    private func scene(_ s: any Surface, shift: Double = 0, fonts: FontSource? = nil) {
+        let fonts = fonts ?? self.fonts
+        let stops = [
+            Shading.Stop(location: 0, color: RGBA(red: 1, green: 0, blue: 0)),
+            Shading.Stop(location: 1, color: RGBA(red: 0, green: 0, blue: 1, alpha: 0.6)),
+        ]
+        let p = VectorPath.Point.init(x:y:)
+        s.fill(.rect, x: 3.3 + shift, y: 4.1, width: 30.5, height: 50.2, shading: blue, opacity: 1)
+        s.fill(path: "M10 10 L100 12 C110 40 60 70 20 60 Q5 40 10 10 Z", evenOdd: false, shading: .linear(start: p(10, 0), end: p(100, 60), stops: stops), opacity: 0.9)
+        s.clipped(to: [(svg: "M50 0 L120 0 L120 80 L50 80 Z", evenOdd: false)]) {
+            s.fill(.ellipse, x: 30 + shift, y: 20, width: 60, height: 50, shading: .solid(RGBA(red: 0, green: 0.6, blue: 0)), opacity: 1)
+        }
+        s.shadow(color: RGBA(red: 0, green: 0, blue: 0, alpha: 0.4), radius: 4, dx: 0, dy: 3, bounds: (40 + shift, 30, 40, 30)) { layer in
+            layer.fill(.roundedRect(radius: 8), x: 40 + shift, y: 30, width: 40, height: 30, shading: .solid(.black), opacity: 1)
+        }
+        if fonts.path(italic: false) != nil {
+            s.text(TextRun(x: 4.3 + shift, baseline: 40.6, text: "Hamburg", pointSize: 17, weight: 0.3, italic: false, color: .black), font: fonts, opacity: 1)
+        }
+    }
+
+    /// One picture and its bands of `rows` device rows, each drawing on the picture's pixels.
+    private func banded(rows: Int, width: Int = 360, height: Int = 240) throws -> (SkiaSurface, [SkiaSurface]) {
+        let picture = try XCTUnwrap(SkiaSurface(width: width, height: height, scale: 3, mode: .native, typefaces: typefaces))
+        let bands = try stride(from: 0, to: height, by: rows).map { y in try XCTUnwrap(picture.rows(y: y, height: min(rows, height - y))) }
+        return (picture, bands)
+    }
+
+    /// Bytes that differ between two pictures, and the rows they are on.
+    private func differences(_ a: SkiaSurface, _ b: SkiaSurface) -> (count: Int, rows: Set<Int>) {
+        let (x, y) = (a.rgb(), b.rgb())
+        XCTAssertEqual(x.count, y.count)
+        let at = (0..<min(x.count, y.count)).filter { x[$0] != y[$0] }
+        return (at.count, Set(at.map { $0 / (a.width * 3) }))
+    }
+
+    /// A picture drawn band by band, each band on its own thread, is the picture drawn whole (a shadow
+    /// cast across a cut included), but where a path's antialiased edge crosses a cut: Skia covers a
+    /// row next to a clip's edge a little differently. Those rows are a few, by the cuts, and the
+    /// pixels a handful, always the same ones.
+    func testBandsDrawTheWholePictureButAtTheirSeams() throws {
+        let whole = try XCTUnwrap(SkiaSurface(width: 360, height: 240, scale: 3, mode: .native, typefaces: typefaces))
+        scene(whole)
+        for rows in [37, 64, 100] {
+            let (picture, bands) = try banded(rows: rows)
+            let fonts = bands.map { _ in FontSource() }
+            DispatchQueue.concurrentPerform(iterations: bands.count) { i in scene(bands[i], fonts: fonts[i]) }
+            let d = differences(picture, whole)
+            XCTAssertLessThan(d.count, 360 * 240 * 3 / 500, "bands of \(rows): \(d.count) bytes differ")
+            let seams = stride(from: rows, to: 240, by: rows)
+            for row in d.rows {
+                XCTAssertTrue(seams.contains { abs($0 - row) <= 8 }, "bands of \(rows): row \(row) differs, away from every cut")
+            }
+        }
+    }
+
+    /// The next frame drawn over the frame before, across what changed and down whole bands, is the
+    /// next frame drawn by the bands from nothing, to the bit.
+    func testARedrawnFrameIsTheNextFrame() throws {
+        let (next, fresh) = try banded(rows: 64)
+        for band in fresh { scene(band, shift: 7.5) }
+        let (picture, bands) = try banded(rows: 64)
+        for band in bands { scene(band) }
+        // Everything the move touches: x 0…117 points, before and after (shadow and text included).
+        for (i, band) in bands.enumerated() {
+            band.redraw(x: 0, y: i * 64, width: 352, height: min(64, 240 - i * 64)) { scene(band, shift: 7.5) }
+        }
+        XCTAssertEqual(differences(picture, next).count, 0)
+    }
+
+    /// A live frame's rectangle is a PNG of that rectangle.
+    func testALiveRectangleIsAPNGOfIt() throws {
+        let picture = try XCTUnwrap(SkiaSurface(width: 360, height: 240, scale: 3, mode: .native, typefaces: typefaces))
+        scene(picture)
+        let png = try XCTUnwrap(picture.livePNG(x: 10, y: 133, width: 200, height: 40))
+        XCTAssertEqual(Array(png.prefix(8)), [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        let be = { (i: Int) in png[i...].prefix(4).reduce(0) { $0 << 8 | Int($1) } }
+        XCTAssertEqual(be(16), 200)
+        XCTAssertEqual(be(20), 40)
+        XCTAssertEqual(png[25], 2, "RGB, no alpha: the picture is opaque")
+    }
 }

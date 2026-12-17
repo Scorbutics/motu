@@ -31,23 +31,32 @@ public struct MotuLagoon {
         let queue = RequestQueue()
         do {
             let server = try Server(port: port, origins: origins)
-            server.onRequest = { conn, msg, send in queue.put((conn, msg, send)) }
+            server.onRequest = { conn, msg, peer in queue.put((conn, msg, peer)) }
+            server.onClose = { conn in queue.put((conn, ["type": "closed"], nil)) }
             server.start()
             Log.say("MOTU_RENDERER_READY port=\(server.port) islands=\(registry.count) roots=\(roots.count) engine=openswiftui backend=\(Backend.current.rawValue)\(recorder.isRecording ? " recording" : "")")
         } catch {
             Log.say("MOTU_RENDERER_FAILED \(error)")
             exit(2)
         }
+        // The main thread: requests in order and, while a page streams, live frames between them. Live,
+        // the main queue is drained too, so what the app posts there (a `.task`, `Task.sleep`'s
+        // continuation) runs as on a device; settled frames are as before, nothing of it run.
         while true {
-            let (conn, msg, send) = queue.take()
-            renderer.answer(conn: conn, msg, send: send)
+            if renderer.isStreaming { _ = RunLoop.main.run(mode: .default, before: Date()) }
+            if let (conn, msg, peer) = queue.take(within: renderer.liveWait()) {
+                renderer.answer(conn: conn, msg, peer: peer)
+            } else {
+                renderer.liveTick()
+            }
         }
     }
 }
 
 /// Requests waiting for the main thread.
 final class RequestQueue {
-    typealias Request = (conn: Int, msg: Nrp.Message, send: (Nrp.Message) -> Void)
+    /// A request, and where it answers; no peer for what the server itself says (a connection closed).
+    typealias Request = (conn: Int, msg: Nrp.Message, peer: Peer?)
     private var items: [Request] = []
     private let condition = NSCondition()
 
@@ -58,10 +67,16 @@ final class RequestQueue {
         condition.unlock()
     }
 
-    func take() -> Request {
+    /// The next request, waiting `seconds` at most (nil: as long as it takes); nil when none came.
+    func take(within seconds: Double?) -> Request? {
         condition.lock()
         defer { condition.unlock() }
-        while items.isEmpty { condition.wait() }
-        return items.removeFirst()
+        if let seconds {
+            let deadline = Date(timeIntervalSinceNow: max(seconds, 0))
+            while items.isEmpty { if !condition.wait(until: deadline) { break } }
+        } else {
+            while items.isEmpty { condition.wait() }
+        }
+        return items.isEmpty ? nil : items.removeFirst()
     }
 }

@@ -27,7 +27,7 @@ enum Backend: String {
     }
 
     #if canImport(MotuSkia)
-    private static let typefaces = Typefaces()
+    static let typefaces = Typefaces()
     #endif
 
     /// A white surface of `width` × `height` device pixels, `scale` of them to a point.

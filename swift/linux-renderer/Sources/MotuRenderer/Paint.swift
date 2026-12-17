@@ -27,7 +27,11 @@ enum Paint {
             var color = rgba(shadow.color)
             color.alpha *= alpha * Double(item.opacity)
             caster.opacity = 1
-            let bounds = item.path.map { VectorPath(svg: $0, scale: 1).bounds } ?? (Double(r.minX), Double(r.minY), Double(r.width), Double(r.height))
+            // Where the caster draws: its path, else its rect; text, whose glyphs reach past the rect its
+            // line measures, half a line more on every side.
+            let pad = item.kind == .text ? Double(r.height) / 2 : 0
+            let bounds = item.path.map { VectorPath(svg: $0, scale: 1).bounds }
+                ?? (Double(r.minX) - pad, Double(r.minY) - pad, Double(r.width) + 2 * pad, Double(r.height) + 2 * pad)
             canvas.shadow(
                 color: color, radius: Double(shadow.radius),
                 dx: Double(shadow.offset.first ?? 0), dy: Double(shadow.offset.dropFirst().first ?? 0),

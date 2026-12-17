@@ -28,8 +28,8 @@ final class Renderer {
     private let registry: [String: MotuIsland]
     private let roots: [String: MotuRoot]
     private let recorder: Recorder
-    private let fonts = FontSource()
-    private var slots: [String: Slot] = [:]
+    let fonts = FontSource()
+    var slots: [String: Slot] = [:]
     private var screens: [String: Screen] = [:]
     /// The request being answered: an island's closure called now reports against it.
     private var current: (seq: Int, send: (Nrp.Message) -> Void)?
@@ -40,17 +40,33 @@ final class Renderer {
         self.recorder = recorder
     }
 
-    func answer(conn: Int, _ msg: Nrp.Message, send: @escaping (Nrp.Message) -> Void) {
+    /// The page streaming live frames (NRP `stream`): one per renderer process, as a device has one screen.
+    var live: LiveStream?
+
+    func answer(conn: Int, _ msg: Nrp.Message, peer: Peer?) {
+        // What the server says (a connection closed) and what a live page says between frames (`ack`)
+        // are not requests: nothing answers them, nothing records them.
+        switch msg["type"] as? String {
+        case "closed":
+            if live?.conn == conn { stopStream() }
+            return
+        case "ack":
+            if let live, live.conn == conn, let frame = msg["frame"] as? Int { live.ack(frame) }
+            return
+        default:
+            break
+        }
+        guard let peer else { return }
         var replies: [Nrp.Message] = []
         let reply: (Nrp.Message) -> Void = { m in
             replies.append(m)
-            send(m)
+            peer.send(m)
         }
         let seq = msg["seq"] as? Int ?? -1
         current = (seq, reply)
         PrintTree.reset()
         do {
-            reply(try answer(conn: conn, msg, seq: seq))
+            reply(try answer(conn: conn, msg, seq: seq, peer: peer))
         } catch {
             reply(Nrp.errorFor(seq: seq, error))
         }
@@ -60,7 +76,7 @@ final class Renderer {
 
     // ------------------------------------------------------------------------------- requests
 
-    private func answer(conn: Int, _ msg: Nrp.Message, seq: Int) throws -> Nrp.Message {
+    private func answer(conn: Int, _ msg: Nrp.Message, seq: Int, peer: Peer) throws -> Nrp.Message {
         let type = msg["type"] as? String ?? ""
         let name = msg["slot"] as? String ?? ""
         let key = "\(conn)/\(name)"
@@ -89,13 +105,35 @@ final class Renderer {
             return settled(slot, seq: seq)
         case "keys":
             guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
-            for (k, v) in msg["values"] as? [String: Any] ?? [:] { slot.seed[k] = v }
-            slot.view = try slot.island.make(Seed(slot.seed), emitter(for: name))
-            if let screen = slot.screen, let place = slot.place { screen.views[place] = slot.view }
-            return settled(slot, seq: seq)
+            let values = msg["values"] as? [String: Any] ?? [:]
+            for (k, v) in values { slot.seed[k] = v }
+            // Live and with nothing to change (a page reading its islands again once the stream went
+            // still), the view is left as it is: re-making it would restart what it runs.
+            if !(values.isEmpty && live != nil) {
+                slot.view = try slot.island.make(Seed(slot.seed), emitter(for: name))
+                if let screen = slot.screen, let place = slot.place { screen.views[place] = slot.view }
+            }
+            // `live`: no settled frame (it would end what is animating first). The engine takes the
+            // view as it is now; the stream's next frames show it, and the page reads the island again
+            // once they go still.
+            if msg["live"] as? Bool == true, let live {
+                if let screen = slot.screen { screen.compose() } else { slot.compose() }
+                live.forceFrame(whole: false)
+                return ["type": "settled", "seq": seq, "slot": name, "live": true]
+            }
+            return settled(slot, seq: seq, pictured: msg["frame"] as? String != "none")
+        case "stream":
+            return try stream(msg, conn: conn, key: key, seq: seq, peer: peer)
         case "input":
             guard let slot = slots[key] else { throw Contradicted("input for '\(name)', which is not mounted") }
             let action = msg["action"] as? String ?? ""
+            if action == "pointer" {
+                guard let live, live.conn == conn else {
+                    throw Contradicted("a pointer is live input: turn the stream on first (NRP stream)")
+                }
+                try pointer(msg, slot: slot, live: live)
+                return ["type": "settled", "seq": seq, "slot": name, "live": true]
+            }
             guard action == "tap" else {
                 throw Contradicted("the Linux renderer answers settled taps only, not '\(action)', as the iOS renderer does")
             }
@@ -149,7 +187,8 @@ final class Renderer {
     // ------------------------------------------------------------------------------- settling
 
     /// The slot's arrangement once still, drawn: its frame, its text and what lies under them.
-    private func settled(_ slot: Slot, seq: Int) -> Nrp.Message {
+    /// Without a picture when not `pictured` (a live page, whose stream already shows the pixels).
+    private func settled(_ slot: Slot, seq: Int, pictured: Bool = true) -> Nrp.Message {
         let started = Date()
         let frame: Frame
         var at: CGRect?
@@ -164,20 +203,21 @@ final class Renderer {
             frame = slot.render()
         }
         let laidOut = Date()
-        let canvas = Backend.current.surface(
-            width: px(frame.size.width), height: px(frame.size.height), scale: Double(Device.scale)
-        )
-        Paint.draw(frame.items, on: canvas, fonts: fonts)
-        let drawn = Date()
-        let png = canvas.png()
+        let (width, height) = (px(frame.size.width), px(frame.size.height))
+        var png: Data?
+        var drawn = laidOut
+        if pictured {
+            let canvas = Backend.current.surface(width: width, height: height, scale: Double(Device.scale))
+            Paint.draw(frame.items, on: canvas, fonts: fonts)
+            drawn = Date()
+            png = canvas.png()
+        }
         let encoded = Date()
         let tree = Semantics.read(frame.nodes, in: at ?? CGRect(origin: .zero, size: frame.size), screen: slot.screen != nil)
         slot.nodes = tree.nodes
         var out: Nrp.Message = [
             "type": "settled", "seq": seq, "slot": slot.name,
-            "png": png.base64EncodedString(),
-            "pngSha256": Hash.hex(Hash.sha256([UInt8](png))),
-            "width": canvas.width, "height": canvas.height, "density": Double(Device.scale),
+            "width": max(1, width), "height": max(1, height), "density": Double(Device.scale),
             "semantics": ["text": tree.text, "size": tree.size, "nodes": tree.nodes.map(\.json)],
             "ms": Int(Date().timeIntervalSince(started) * 1000),
             // Where the time went: the engine (layout, settling, the snapshot), drawing, PNG encoding.
@@ -188,6 +228,10 @@ final class Renderer {
             ],
             "inspect": ["v": 1, "views": Paint.inspect(frame)],
         ]
+        if let png {
+            out["png"] = png.base64EncodedString()
+            out["pngSha256"] = Hash.hex(Hash.sha256([UInt8](png)))
+        }
         // The engine's display list as it printed it for this frame (OPENSWIFTUI_PRINT_TREE=1).
         if let printed = PrintTree.take() { out["printTree"] = printed }
         if let screen = slot.screen, let at {
@@ -220,7 +264,7 @@ final class Renderer {
         }
     }
 
-    private func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
+    func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
 
     private func rect(_ r: CGRect) -> [Int] { [px(r.minX), px(r.minY), px(r.width), px(r.height)] }
 
@@ -298,9 +342,23 @@ final class Screen {
     /// Each place carries two markers under it, fills nobody can see whose alpha names the place: one
     /// over its whole extent, one point at its origin (which an empty place, drawing nothing, still
     /// draws). They are where the place landed, and are taken out before the frame is painted.
-    func render() -> Frame {
-        let views = self.views
+    ///
+    /// LIVE (`live`: seconds since the frame before): one frame of the arrangement as it is, the clock
+    /// moved on by that much, nothing settled, no accessibility tree read.
+    func render(live: Double? = nil) -> Frame {
         let places = make.places
+        if let live, let renderer {
+            return frame(renderer.renderFrame(after: live), places: places, nodes: [])
+        }
+        compose()
+        return frame(settle(renderer!), places: places, nodes: renderer!.accessibilityNodes())
+    }
+
+    /// The arrangement as it is now, every island in its place, handed to the engine (made the first
+    /// time): rendered by whoever renders next.
+    func compose() {
+        let places = make.places
+        let views = self.views
         let view = make.make { name in
             let index = places.firstIndex(of: name) ?? 0
             return AnyView(
@@ -314,10 +372,10 @@ final class Screen {
         } else {
             renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
         }
-        let snapshot = settle(renderer!)
-        var frame = Frame(
-            size: CGSize(width: snapshot.width, height: snapshot.height), items: [], nodes: renderer!.accessibilityNodes()
-        )
+    }
+
+    private func frame(_ snapshot: _HeadlessSnapshot, places: [String], nodes: [_HeadlessAccessibilityNode]) -> Frame {
+        var frame = Frame(size: CGSize(width: snapshot.width, height: snapshot.height), items: [], nodes: nodes)
         var origins: [String: CGPoint] = [:]
         for item in snapshot.items {
             if let (index, origin) = Marker.index(item) {
@@ -360,6 +418,8 @@ final class Slot {
     /// The tree last answered: what a tap names.
     var nodes: [Semantics.Node] = []
     private(set) var renderer: _HeadlessRenderer?
+    /// How far down the view was moved to centre it in its frame, last drawn (points).
+    private(set) var liveOffset: CGFloat = 0
 
     init(name: String, target: String, island: MotuIsland, seed: [String: Any]) {
         self.name = name
@@ -371,7 +431,20 @@ final class Slot {
     /// In its own frame: the device's width and the height the view asks for, rounded up to a whole
     /// point and laid out at it (as the iOS host sizes its hosting view). No safe area around it.
     /// A whole app is its window instead: the device's size, safe areas included.
-    func render() -> Frame {
+    ///
+    /// LIVE (`live`: seconds since the frame before): one frame of the view as it is, the clock moved on
+    /// by that much, at the size it has, nothing settled, no accessibility tree read.
+    func render(live: Double? = nil) -> Frame {
+        if let live, let renderer {
+            let snapshot = renderer.renderFrame(after: live)
+            return fitted(snapshot, nodes: { [] })
+        }
+        compose()
+        return fitted(settle(renderer!), nodes: { self.renderer!.accessibilityNodes() })
+    }
+
+    /// The view as it is now, handed to the engine (made the first time): rendered by whoever renders next.
+    func compose() {
         if let renderer {
             renderer.update(rootView: view)
         } else if island.fillsScreen {
@@ -380,11 +453,14 @@ final class Slot {
             renderer = makeRenderer(view, width: Device.width)
             renderer?.roundsFittingHeightUp = true
         }
+    }
+
+    /// The snapshot in the island's own frame: the screen's size for a whole app, else a whole number
+    /// of points high, the view centred in it.
+    private func fitted(_ snapshot: _HeadlessSnapshot, nodes: () -> [_HeadlessAccessibilityNode]) -> Frame {
         if island.fillsScreen {
-            let snapshot = settle(renderer!)
-            return Frame(size: CGSize(width: Device.width, height: Device.height), items: snapshot.items, nodes: renderer!.accessibilityNodes())
+            return Frame(size: CGSize(width: Device.width, height: Device.height), items: snapshot.items, nodes: nodes())
         }
-        let snapshot = settle(renderer!)
         let height = max(1, min(ceil(snapshot.height - 0.001), 20_000))
         let dy = (height - snapshot.height) / 2
         let items = snapshot.items.map { item in
@@ -392,7 +468,8 @@ final class Slot {
             item.frame[1] += dy
             return item
         }
-        let nodes = renderer!.accessibilityNodes().map { node in
+        liveOffset = dy
+        let nodes = nodes().map { node in
             var node = node
             node.frame?[1] += dy
             return node

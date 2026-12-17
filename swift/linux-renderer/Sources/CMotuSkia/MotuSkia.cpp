@@ -22,6 +22,10 @@
 #include "include/core/SkTextBlob.h"
 #include "include/core/SkTypeface.h"
 #include "include/effects/SkGradientShader.h"
+#include "include/encode/SkPngEncoder.h"
+#include "include/core/SkPixmap.h"
+#include <cstdlib>
+#include <cstring>
 #include "include/effects/SkImageFilters.h"
 #include "include/ports/SkFontMgr_empty.h"
 #include "include/utils/SkParsePath.h"
@@ -29,6 +33,8 @@
 struct motu_sk_surface {
     sk_sp<SkSurface> surface;
     float scale;
+    /// Rows this surface draws on, when it shares another's pixels (`motu_sk_surface_rows`); empty: all.
+    SkIRect rows;
 };
 
 struct motu_sk_typeface {
@@ -125,17 +131,32 @@ sk_sp<SkImage> coverage(int width, int height, const uint8_t *values) {
 
 extern "C" {
 
+namespace {
+// Glyph coverage as the font rasterizer gives it, no contrast or gamma on top: text weighs what
+// MotuRaster's FreeType coverage weighs.
+const SkSurfaceProps kProps(0, kUnknown_SkPixelGeometry, 0, 1);
+}
+
 motu_sk_surface *motu_sk_surface_raster(int width, int height, float scale, const float background[4]) {
     SkImageInfo info = SkImageInfo::Make(width > 0 ? width : 1, height > 0 ? height : 1, kRGBA_8888_SkColorType,
                                          kPremul_SkAlphaType);
-    // Glyph coverage as the font rasterizer gives it, no contrast or gamma on top: text weighs what
-    // MotuRaster's FreeType coverage weighs.
-    SkSurfaceProps props(0, kUnknown_SkPixelGeometry, 0, 1);
-    auto surface = SkSurfaces::Raster(info, &props);
+    auto surface = SkSurfaces::Raster(info, &kProps);
     if (!surface) return nullptr;
     surface->getCanvas()->clear(color4(background));
     surface->getCanvas()->scale(scale, scale);
-    return new motu_sk_surface{surface, scale};
+    return new motu_sk_surface{surface, scale, SkIRect::MakeEmpty()};
+}
+
+motu_sk_surface *motu_sk_surface_rows(motu_sk_surface *base, int y, int height) {
+    SkPixmap pixmap;
+    if (!base->surface->peekPixels(&pixmap)) return nullptr;
+    auto surface = SkSurfaces::WrapPixels(pixmap, &kProps);
+    if (!surface) return nullptr;
+    SkIRect rows = SkIRect::MakeXYWH(0, y, pixmap.width(), height);
+    // Below every save: no restore takes it away.
+    surface->getCanvas()->clipIRect(rows);
+    surface->getCanvas()->scale(base->scale, base->scale);
+    return new motu_sk_surface{surface, base->scale, rows};
 }
 
 void motu_sk_surface_free(motu_sk_surface *s) { delete s; }
@@ -253,10 +274,14 @@ void motu_sk_composite(motu_sk_surface *s, int x, int y, int width, int height, 
     k->restore();
 }
 
-void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma, float dx, float dy) {
+void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma, float dx, float dy,
+                          float x, float y, float width, float height) {
     SkPaint layer;
     layer.setImageFilter(SkImageFilters::DropShadowOnly(dx, dy, sigma, sigma, color4(color), nullptr, nullptr));
-    canvas(s)->saveLayer(nullptr, &layer);
+    // The layer is where the caster draws (a point more for its antialiased edge), not the whole
+    // picture: the blur runs over that area, and the shadow still reaches as far as it spreads.
+    SkRect bounds = SkRect::MakeXYWH(x - 1, y - 1, width + 2, height + 2);
+    canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
 }
 
 void motu_sk_end_shadow(motu_sk_surface *s) { canvas(s)->restore(); }
@@ -305,3 +330,46 @@ void motu_sk_draw_glyphs(motu_sk_surface *s, motu_sk_typeface *t, float size, in
 }
 
 }  // extern "C"
+
+size_t motu_sk_encode_png(motu_sk_surface *s, int x, int y, int width, int height, uint8_t **out) {
+    *out = nullptr;
+    SkPixmap pixmap, rect;
+    if (!s->surface->peekPixels(&pixmap)) return 0;
+    if (!pixmap.extractSubset(&rect, SkIRect::MakeXYWH(x, y, width, height))) return 0;
+    // Opaque: written as RGB, no alpha channel.
+    SkPixmap opaque(rect.info().makeAlphaType(kOpaque_SkAlphaType), rect.addr(), rect.rowBytes());
+    SkPngEncoder::Options options;
+    options.fFilterFlags = SkPngEncoder::FilterFlag::kSub;
+    options.fZLibLevel = 1;
+    SkDynamicMemoryWStream stream;
+    if (!SkPngEncoder::Encode(&stream, opaque, options)) return 0;
+    size_t size = stream.bytesWritten();
+    *out = static_cast<uint8_t *>(malloc(size));
+    if (!*out) return 0;
+    stream.copyTo(*out);
+    return size;
+}
+
+void motu_sk_free(void *bytes) { free(bytes); }
+
+void motu_sk_surface_clear(motu_sk_surface *s, const float background[4]) {
+    SkCanvas *c = canvas(s);
+    c->restoreToCount(1);
+    c->resetMatrix();
+    c->clear(color4(background));
+    c->scale(s->scale, s->scale);
+}
+
+void motu_sk_begin_damage(motu_sk_surface *s, int x, int y, int width, int height, const float background[4]) {
+    SkCanvas *c = canvas(s);
+    c->save();
+    // In points (the canvas is scaled), on whole device pixels: not antialiased.
+    SkRect r = SkRect::MakeXYWH(x / s->scale, y / s->scale, width / s->scale, height / s->scale);
+    c->clipRect(r, false);
+    SkPaint paint;
+    paint.setColor(color4(background));
+    paint.setBlendMode(SkBlendMode::kSrc);
+    c->drawRect(r, paint);
+}
+
+void motu_sk_end_damage(motu_sk_surface *s) { canvas(s)->restore(); }

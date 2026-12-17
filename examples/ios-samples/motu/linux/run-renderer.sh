@@ -9,6 +9,8 @@
 #                      DejaVu Sans): the oracle draws SF Pro, which is not on Linux
 #   MOTU_RECORD        a file every answer is appended to (JSON lines), for a static lagoon
 #   MOTU_LINUX_BUILD   where builds go (default: ./.build)
+#   MOTU_LINUX_CONFIG  debug (default: quicker to build, what the checks use) or release (what live use
+#                      wants: a page streaming the app at 60 frames a second; the first build takes ~10 min)
 #
 # Needs Swift 6.3 and libharfbuzz-dev, libfreetype-dev, zlib1g-dev, pkg-config. Generates the registry
 # from the islands' targets (as the iOS host does), builds the host, and runs it attached: prints
@@ -19,6 +21,10 @@ repo="$(cd "$here/../../../.." && pwd)"
 build="${MOTU_LINUX_BUILD:-$here/.build}"
 mkdir -p "$build"
 say() { echo "motu-linux: $*" >&2; }
+config="${MOTU_LINUX_CONFIG:-debug}"
+# The registry reaches the apps' own (internal) views with `@testable import`: a release build allows it.
+testable=()
+if [ "$config" = release ]; then testable=(-Xswiftc -enable-testing); fi
 
 # The samples' sources (fetched at their pin), and their modules whose views can be islands.
 "$here/../../upstream.sh"
@@ -34,7 +40,8 @@ swift run --quiet --package-path "$repo/swift" --scratch-path "$build/registry" 
 say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch}"
 # shellcheck source=../../../../swift/linux-renderer/engine-env.sh
 source "$repo/swift/linux-renderer/engine-env.sh"
-swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux >&2
+swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux \
+  -c "$config" "${testable[@]}" >&2
 
 # SF Symbols, which are not open: their boxes as measured on the oracle, open-licence stand-ins inside
 # (../../symbols, built by its build.mjs). The engine reads the table where CoreUI is not.
@@ -42,4 +49,4 @@ export OPENSWIFTUI_SYMBOLS="${OPENSWIFTUI_SYMBOLS:-$here/../../symbols/symbols.j
 # The engine prints the display list it settled on; the renderer keeps it per frame (PrintTree.swift),
 # beside SwiftUI's from the oracle (MOTU_IOS_PRINT_TREE, as ios/run-renderer.sh).
 if [ -n "${MOTU_IOS_PRINT_TREE:-}" ]; then export OPENSWIFTUI_PRINT_TREE=1; fi
-exec "$build/host/debug/motu-lagoon-linux"
+exec "$(swift build --package-path "$here" --scratch-path "$build/host" -c "$config" "${testable[@]}" --show-bin-path)/motu-lagoon-linux"

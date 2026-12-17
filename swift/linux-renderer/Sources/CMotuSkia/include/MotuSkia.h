@@ -8,6 +8,7 @@
 #define MOTU_SKIA_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -34,10 +35,26 @@ typedef struct {
 
 /// An opaque picture of `width` × `height` device pixels, `scale` of them to a point, filled with `background`.
 motu_sk_surface *motu_sk_surface_raster(int width, int height, float scale, const float background[4]);
+/// Draws on `base`'s own pixels, only in rows `y` … `y + height` (device pixels): one per thread, the
+/// rows apart, each draws its share of one picture at once. What is drawn is placed, blended and blurred
+/// as on `base` (a shadow reads what is cast beyond the rows). Freed before `base`.
+motu_sk_surface *motu_sk_surface_rows(motu_sk_surface *base, int y, int height);
 void motu_sk_surface_free(motu_sk_surface *surface);
+/// Paints the whole picture `background` again, as a new surface starts (clip and transform reset).
+void motu_sk_surface_clear(motu_sk_surface *surface, const float background[4]);
 
 /// The picture as RGB bytes, row after row (`width * height * 3`).
 void motu_sk_surface_read_rgb(motu_sk_surface *surface, uint8_t *out);
+
+/// Until the matching `motu_sk_end_damage`, draws only in the rectangle (device pixels), which is made
+/// `background` first: a live frame redrawn where it changed, over the one before.
+void motu_sk_begin_damage(motu_sk_surface *surface, int x, int y, int width, int height, const float background[4]);
+void motu_sk_end_damage(motu_sk_surface *surface);
+
+/// The rectangle (device pixels) as a PNG of RGB pixels, for a LIVE frame: Sub filter and zlib level 1
+/// (fast, not small). `*out` is malloc'd (free with `motu_sk_free`); returns its size, 0 on failure.
+size_t motu_sk_encode_png(motu_sk_surface *surface, int x, int y, int width, int height, uint8_t **out);
+void motu_sk_free(void *bytes);
 
 void motu_sk_save(motu_sk_surface *surface);
 void motu_sk_restore(motu_sk_surface *surface);
@@ -73,7 +90,10 @@ void motu_sk_composite(motu_sk_surface *surface, int x, int y, int width, int he
 
 /// What is drawn until the matching `motu_sk_end_shadow` casts a shadow and is not itself drawn: its
 /// coverage moved by (dx, dy) and blurred by a Gaussian of `sigma` points, in `color`.
-void motu_sk_begin_shadow(motu_sk_surface *surface, const float color[4], float sigma, float dx, float dy);
+/// `x y width height` (points) bound what the caster draws: the layer the shadow is made from is that
+/// big (none given, width or height 0: the whole picture).
+void motu_sk_begin_shadow(motu_sk_surface *surface, const float color[4], float sigma, float dx, float dy,
+                          float x, float y, float width, float height);
 void motu_sk_end_shadow(motu_sk_surface *surface);
 
 /// A font file at a weight (CSS 100…900 on its `wght` axis, when it has one); NULL if it cannot be read.

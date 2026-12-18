@@ -238,6 +238,10 @@ class MotuRenderer {
         page = transport!!.page
         val booted = System.nanoTime()
         trace("test body entered")
+        // The starting state, before anything of the app is shown: the snapshot this renderer was started
+        // from (AppData). One that is not there ends the start here, with the snapshots there are.
+        AppData.placeDeclared(org.robolectric.RuntimeEnvironment.getApplication())
+        AppData.restoreDeclared(org.robolectric.RuntimeEnvironment.getApplication())
 
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -347,8 +351,8 @@ class MotuRenderer {
             asking = req.conn
             val handledFrom = System.nanoTime()
             // The process that started it (a renderer hub) holds a token: its shutdown is honoured, public or not.
-            val byStarter = type == "shutdown" && token.isNotEmpty() && req.msg.optString("token") == token
-            if (public && !byStarter && type in setOf("shutdown", "bench", "frames")) {
+            val byStarter = type in setOf("shutdown", "snapshot") && token.isNotEmpty() && req.msg.optString("token") == token
+            if (public && !byStarter && type in setOf("shutdown", "bench", "frames", "snapshot")) {
                 reply(req.conn, Nrp.error(seq, 1, "$type is not offered by a public renderer"))
                 continue
             }
@@ -441,7 +445,12 @@ class MotuRenderer {
                 val app = org.robolectric.RuntimeEnvironment.getApplication().packageName
                 val expect = m.optString("expect")
                 if (expect.isNotEmpty() && expect != app) throw Contradicted("this renderer runs $app, not $expect")
-                Nrp.ready(seq, robolectricVersion(), Build.VERSION.SDK_INT, app)
+                Nrp.ready(seq, robolectricVersion(), Build.VERSION.SDK_INT, app, AppData.restored)
+            }
+            "snapshot" -> {
+                // The app's data as it is now, kept as a starting state another renderer can begin from.
+                val saved = AppData.save(org.robolectric.RuntimeEnvironment.getApplication(), m.optString("name"))
+                JSONObject().put("type", "settled").put("seq", seq).put("snapshot", saved)
             }
             "mount" -> {
                 if (name.isEmpty()) throw Contradicted("mount needs a slot")

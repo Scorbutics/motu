@@ -17,7 +17,7 @@ import { connect } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { paths, color } from '../lib/util.mjs';
 import { loadHostConfig } from '../lib/remote.mjs';
-import { hubAt, hubStart, hubStop, projectApp, register, registryFile, startHub } from '../lib/renderer-hub.mjs';
+import { hubAt, hubSnapshot, hubStart, hubStop, projectApp, register, registryFile, snapshotRoot, startHub } from '../lib/renderer-hub.mjs';
 
 export const PORT = Number(process.env.MOTU_RENDERER_PORT) || 8787; // the page looks on 8787: another port is for tests
 
@@ -151,11 +151,16 @@ async function hubStatusCommand() {
     console.log((await listening()) ? `port ${PORT} is held by a single renderer, not a hub` : `no hub on port ${PORT}`);
     process.exit(1);
   }
-  console.log(`${color.bold('renderer hub')} on port ${hub.port}`);
+  console.log(`${color.bold('renderer hub')} on port ${hub.port}${color.dim(` · snapshots in ${snapshotRoot()}`)}`);
   for (const a of hub.apps) {
-    const where = a.status === 'ready' ? `ready on :${a.port}, ${a.connections} connection(s)` : a.status;
-    console.log(`  ${a.id}${a.aliases.length ? color.dim(` (${a.aliases.join(', ')})`) : ''} — ${where}${a.warm ? color.dim(' · warm') : ''}${a.restarts ? color.dim(` · ${a.restarts} restart(s)`) : ''}`);
-    if (a.error && a.status !== 'ready') console.log(color.dim(`    ${a.error.split('\n')[0]}`));
+    console.log(`  ${color.bold(a.id)}${a.aliases.length ? color.dim(` (${a.aliases.join(', ')})`) : ''}${a.warm ? color.dim(' · warm') : ''}`
+      + color.dim(` · snapshots: ${a.snapshots.length ? a.snapshots.join(', ') : 'none'}`));
+    if (!a.renderers.length) console.log(color.dim('    no renderer running'));
+    for (const r of a.renderers) {
+      const where = r.status === 'ready' ? `ready on :${r.port}, ${r.connections} connection(s)` : r.status;
+      console.log(`    ${r.snapshot ? `from ${r.snapshot}` : 'fresh'} — ${where}${r.restarts ? color.dim(` · ${r.restarts} restart(s)`) : ''}`);
+      if (r.error && r.status !== 'ready') console.log(color.dim(`      ${r.error.split('\n')[0]}`));
+    }
   }
   if (!hub.apps.length) console.log(color.dim(`  no apps yet: run \`motu renderer\` in a project (registry: ${registryFile()})`));
 }
@@ -193,6 +198,25 @@ export async function rendererCommand(argv) {
   const verb = argv._[0];
   if (verb === 'hub') return hubCommand(argv);
   if (verb === 'status') return hubStatusCommand();
+  if (verb === 'snapshot') {
+    // The app data of the renderer running this project's app (or --app's; --from: the one started from
+    // that snapshot), kept as a starting state: a page asks for it with nativeApp({ snapshot }).
+    const name = argv._[1];
+    const app = typeof argv.app === 'string' ? argv.app : (await registerThisProject().catch(() => null))?.id;
+    const from = typeof argv.from === 'string' ? argv.from : undefined;
+    if (!name || !app) { console.error(color.red('✗ usage: motu renderer snapshot <name> [--app <id>] [--from <snapshot>]')); process.exit(1); }
+    if (!(await hubAt(PORT))) { console.error(color.red(`✗ no hub on port ${PORT}: snapshots are taken through it (motu renderer)`)); process.exit(1); }
+    try {
+      const kept = await hubSnapshot(PORT, app, name, from);
+      console.log(color.green('✓') + ` ${app}: snapshot "${kept.name}" — ${kept.files} file(s), ${(kept.bytes / 1048576).toFixed(1)} MB`);
+      console.log(color.dim(`  ${kept.path}`));
+      console.log(color.dim(`  a page starts from it with nativeApp({ platform, snapshot: '${kept.name}' })`));
+    } catch (err) {
+      console.error(color.red(`✗ ${err.message}`));
+      process.exit(1);
+    }
+    return;
+  }
   if (verb === 'stop') {
     const app = argv._[1] ?? (await registerThisProject().catch(() => null))?.id;
     if (!app || !(await hubAt(PORT))) { console.error(color.red(`✗ ${app ? `no hub on port ${PORT}` : 'name the app: motu renderer stop <id>'}`)); process.exit(1); }

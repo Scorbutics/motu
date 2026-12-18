@@ -2,7 +2,7 @@
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
-import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers, withSnapshot } from './renderers.js';
 import { type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
 
@@ -60,6 +60,13 @@ export interface NativeAppSpec {
    * an app declares `'kept'`, and Relaunch then starts its Activities again with the data in place.
    */
   data?: 'fresh' | 'kept';
+  /**
+   * The app's STARTING STATE: a snapshot of its data (`motu renderer snapshot <name>`), restored when its
+   * renderer starts — the app as installed with that data, so a state, a scenario or a flow can begin
+   * with what took a person minutes to put there. A renderer hub runs one renderer per app and snapshot;
+   * a renderer that did not start from this one is refused. Usually with `data: 'kept'`.
+   */
+  snapshot?: string;
 }
 
 /**
@@ -74,6 +81,7 @@ export function nativeApp(spec: NativeAppSpec): ElementRoot {
   return elementRoot(SCREEN_TAG, {
     platform: spec.platform, app: spec.activity ?? '', target: `app:${spec.activity ?? 'launcher'}`,
     ...(spec.data === 'kept' ? { 'app-data': 'kept' } : {}),
+    ...(spec.snapshot ? { snapshot: spec.snapshot } : {}),
   });
 }
 
@@ -323,7 +331,7 @@ function defineScreen(): void {
         // them. A check keeps the settled screen (deterministic: a flow's `click` is a settled tap). On a
         // renderer process the live phone is one person's: when someone else holds it, this page says so
         // and stays settled — it never takes it from them.
-        const client = clientFor(rendererUrl());
+        const client = clientFor(this.#rendererUrl());
         if (!this.#liveChosen && !client.recorded && (!client.canStream || !automated())) this.#setLive(true);
       }
       /** The person turned live on or off themselves: nothing turns it on for them after that. */
@@ -540,6 +548,10 @@ function defineScreen(): void {
       #streaming = false;
       #streamReopenOff?: () => void;
       #appReopenOff?: () => void;
+      /** This screen's renderer: the page's, started from the snapshot this screen names (nativeApp({ snapshot })). */
+      #rendererUrl(): string {
+        return withSnapshot(rendererUrl(), this.getAttribute('snapshot'));
+      }
       #canvas?: HTMLCanvasElement;
       #drawn: Promise<void> = Promise.resolve();
 
@@ -555,7 +567,7 @@ function defineScreen(): void {
         }
         if (on) {
           this.#say('');
-          this.#client ??= clientFor(rendererUrl());
+          this.#client ??= clientFor(this.#rendererUrl());
           if (this.#client.canStream) this.#startStream();
           else this.frames();
         } else {
@@ -576,7 +588,7 @@ function defineScreen(): void {
        * coalesced while it waited (moves, wheel turns) goes in it; null sends nothing.
        */
       #send(msg: Record<string, unknown> | (() => Record<string, unknown> | null)): Promise<Terminal | null> {
-        this.#client ??= clientFor(rendererUrl());
+        this.#client ??= clientFor(this.#rendererUrl());
         const client = this.#client;
         let answer: Promise<Terminal | null> = Promise.resolve(null);
         const turn = this.#chain.then(() => {
@@ -733,7 +745,7 @@ function defineScreen(): void {
        * once the person asked for it. A renderer process only (an in-browser one sends no binary).
        */
       async #setSound(on: boolean): Promise<void> {
-        this.#client ??= clientFor(rendererUrl());
+        this.#client ??= clientFor(this.#rendererUrl());
         const client = this.#client;
         if (!on) {
           const was = this.#sound;
@@ -1025,7 +1037,7 @@ function defineScreen(): void {
 
       connectedCallback() {
         if (this.shadowRoot) {
-          if (this.#boot && !this.#bootTimer) this.#bootTimer = setInterval(() => this.#showBoot(clientFor(rendererUrl()).boot), 500);
+          if (this.#boot && !this.#bootTimer) this.#bootTimer = setInterval(() => this.#showBoot(clientFor(this.#rendererUrl()).boot), 500);
           return;
         }
         const root = this.attachShadow({ mode: 'open' });
@@ -1226,7 +1238,7 @@ function defineScreen(): void {
         sound.addEventListener('click', () => void this.#setSound(!this.#sound));
         this.#soundButton = sound;
         // A recording has the frames a renderer answered: nothing live, no sound, no other display to turn to.
-        if (!clientFor(rendererUrl()).recorded) bar.append(live, sound, rotate, size);
+        if (!clientFor(this.#rendererUrl()).recorded) bar.append(live, sound, rotate, size);
         // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
         // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
         // start). Kept per browser; taking it reloads the page.
@@ -1337,8 +1349,8 @@ function defineScreen(): void {
         }
         this.#eventsList = events.querySelector('.events-list') as HTMLOListElement;
         this.#renderEvents();
-        clientFor(rendererUrl()).onDisplay((d) => this.#showDisplay(d));
-        const client = clientFor(rendererUrl());
+        clientFor(this.#rendererUrl()).onDisplay((d) => this.#showDisplay(d));
+        const client = clientFor(this.#rendererUrl());
         this.#bootOff = client.onBoot((b) => this.#showBoot(b));
         // The connection's health, over the screen: drawn by the page, never part of the frames.
         const health = document.createElement('div');
@@ -1385,7 +1397,7 @@ function defineScreen(): void {
           // Connected again (the page was hidden, or the renderer restarted): a NEW renderer runs no app
           // yet, and the screen launches it as it did when the page opened; the same renderer is read again.
           this.#appReopenOff?.();
-          this.#appReopenOff = (this.#client ??= clientFor(rendererUrl())).onReopen(() => {
+          this.#appReopenOff = (this.#client ??= clientFor(this.#rendererUrl())).onReopen(() => {
             void this.#appRequest({ action: 'state' }).then((r) => { if (!r?.activity) void this.#launchApp(); });
           });
           void this.#launchApp();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { startHub, hubAt, hubStart, hubStop, register, readRegistry } from '../src/lib/renderer-hub.mjs';
+import { startHub, hubAt, hubStart, hubStop, hubSnapshot, register, readRegistry, snapshotsOf } from '../src/lib/renderer-hub.mjs';
 
 const FAKE = resolve(import.meta.dirname, 'fixtures/hub/fake-renderer.mjs');
 const dir = mkdtempSync(join(tmpdir(), 'motu-hub-'));
@@ -112,6 +112,30 @@ test('the registry lists the apps `motu renderer` wrote down, and the hub serves
   const port = await hub.listening;
   try {
     assert.equal((await ask(port, '/?app=com.example.reg')).app, 'com.example.reg');
+  } finally {
+    await hub.close();
+  }
+});
+
+test('a starting state is a renderer of its own: kept from a running one, then started from by name', async () => {
+  const snapshots = join(dir, 'snapshots');
+  const hub = hubOf({ apps: [script('com.example.s')], snapshots });
+  const port = await hub.listening;
+  try {
+    assert.deepEqual(await ask(port, '/?app=com.example.s&snapshot=demo'), { failed: true }, 'a snapshot that does not exist is refused, not replaced by a fresh start');
+    await assert.rejects(hubStart(port, 'com.example.s', 5000, 'demo'), /no snapshot "demo" for com.example.s \(has: none\)/);
+    const plain = await ask(port, '/?app=com.example.s');
+    assert.equal(plain.snapshot, null);
+    const kept = await hubSnapshot(port, 'com.example.s', 'demo');
+    assert.equal(kept.name, 'demo');
+    assert.deepEqual(snapshotsOf('com.example.s', snapshots), ['demo']);
+    const fromDemo = await ask(port, '/?app=com.example.s&snapshot=demo');
+    assert.equal(fromDemo.snapshot, 'demo', 'started from it');
+    assert.notEqual(fromDemo.port, plain.port, 'its own process: two states never share one phone');
+    const app = (await hubAt(port)).apps[0];
+    assert.deepEqual(app.snapshots, ['demo']);
+    assert.deepEqual(app.renderers.map((r) => r.key).sort(), ['com.example.s', 'com.example.s@demo']);
+    await assert.rejects(hubSnapshot(port, 'com.example.s', 'Bad Name!'), /./, 'a name is checked');
   } finally {
     await hub.close();
   }

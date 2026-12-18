@@ -72,6 +72,25 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
   connection. A stopped renderer's app data is gone: the next one starts as a fresh install. The hub stops a renderer
   by `shutdown` with a token only it holds (`MOTU_RENDERER_TOKEN`), so a public renderer still refuses
   pages that ask, then ends its process group.
+- **Starting states (snapshots):** an app may begin from a snapshot of its data instead of a fresh
+  install, for example "PSDK with the demo game imported". Open the app, put it in the state to keep, and
+  run `motu renderer snapshot <name>` in its project. The renderer copies its data folder (files,
+  databases, preferences; not its caches) to `~/.cache/motu/snapshots/<id>/<name>/` (`MOTU_SNAPSHOTS`).
+  A screen asks for one with `nativeApp({ platform, data: 'kept', snapshot: '<name>' })`, so a lagoon
+  state, a scenario or a flow can begin there. The data is restored only when a renderer STARTS, so the
+  hub runs one renderer per app and snapshot (`?app=<id>&snapshot=<name>`); two pages on two states never
+  share a phone. A snapshot that is not there is refused with the ones there are, and a page refuses a
+  renderer that did not start from its snapshot. `--from <snapshot>` keeps the data of the renderer that
+  started from another one. Snapshots stay on the machine that took them. Take one while a page is
+  open on the app: a renderer's data ends with it.
+- **One data folder, as on a phone:** apps keep absolute paths to their own files (PSDK lists only the
+  projects stored under its files folder), and on a device that folder never moves. Every renderer sees
+  its app's data at `$TMPDIR/motu-device-<user>/<id>`, a private in-memory folder mounted there for that
+  process alone (`renderer-jvm.sh`: a Linux user and mount namespace, where the process runs as root
+  mapped to your user), so data saved by one renderer means the same thing in the next and two renderers
+  of one app never share it. Where namespaces are refused, a renderer keeps Robolectric's temporary
+  folder: a restore then links the folders the snapshot was taken in, and says that paths the app stored
+  may not match.
 - **Output:** each app's renderer writes to `~/.cache/motu/renderers/<id>.log`; `hub --verbose` also
   prints it.
 - **Questions:** `GET /__hub`, `POST /__hub/start?app=<id>` (answers once ready) and

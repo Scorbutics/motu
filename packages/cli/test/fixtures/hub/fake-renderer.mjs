@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // A stand-in renderer for the hub's tests: listens on MOTU_RENDERER_PORT, prints MOTU_RENDERER_READY,
 // answers any text frame with {"type":"ready","app":<FAKE_APP>,"port":<its port>}, exits on a shutdown
-// that carries MOTU_RENDERER_TOKEN, and on "crash" exits at once. FAKE_FAIL=1: exits before it is ready.
+// that carries MOTU_RENDERER_TOKEN, keeps a snapshot (a folder) on `snapshot` with it, says the one it
+// started from (MOTU_RENDERER_SNAPSHOT), and on "crash" exits at once. FAKE_FAIL=1: exits before it is ready.
 import { createServer } from 'node:net';
 import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 const port = Number(process.env.MOTU_RENDERER_PORT);
 if (process.env.FAKE_FAIL) { console.error('fake renderer: BUILD FAILED'); process.exit(3); }
 const frame = (text) => { const b = Buffer.from(text); return Buffer.concat([Buffer.from([0x81, b.length < 126 ? b.length : 126, ...(b.length < 126 ? [] : [b.length >> 8, b.length & 255])]), b]); };
@@ -28,11 +31,17 @@ createServer((sock) => {
     if ((d[0] & 15) === 8) return sock.end();
     const m = JSON.parse(unmask(d));
     if (m.type === 'crash') process.exit(9);
+    if (m.type === 'snapshot') {
+      if (m.token !== process.env.MOTU_RENDERER_TOKEN) return sock.write(frame(JSON.stringify({ type: 'error', seq: m.seq, message: 'refused' })));
+      const path = join(process.env.MOTU_SNAPSHOTS, process.env.FAKE_APP, m.name);
+      mkdirSync(path, { recursive: true });
+      return sock.write(frame(JSON.stringify({ type: 'settled', seq: m.seq, snapshot: { name: m.name, path, files: 0, bytes: 0 } })));
+    }
     if (m.type === 'shutdown') {
       if (m.token && m.token === process.env.MOTU_RENDERER_TOKEN) process.exit(0);
       return sock.write(frame(JSON.stringify({ type: 'error', message: 'refused' })));
     }
-    sock.write(frame(JSON.stringify({ type: 'ready', app: process.env.FAKE_APP, port })));
+    sock.write(frame(JSON.stringify({ type: 'ready', app: process.env.FAKE_APP, port, snapshot: process.env.MOTU_RENDERER_SNAPSHOT || null })));
   });
   sock.on('error', () => {});
 }).listen(port, '127.0.0.1', () => console.log(`MOTU_RENDERER_READY port=${port}`));

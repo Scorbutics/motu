@@ -85,6 +85,21 @@ export function renderers(): { server?: string; browser?: string; local?: string
 }
 
 /**
+ * A renderer address for an app started from [snapshot] (`?snapshot=<name>`): a renderer hub starts a
+ * renderer from it. Not a renderer process (a recording, the in-browser renderer): unchanged.
+ */
+export function withSnapshot(url: string, snapshot: string | null | undefined): string {
+  if (!snapshot || !/^wss?:/i.test(url)) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set('snapshot', snapshot);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+/**
  * A renderer address that says which app this page is (`?app=<id>`), so a renderer HUB — one port for
  * every app's renderer on a computer, `motu renderer hub` — sends the connection to that app's renderer.
  * A renderer of its own ignores it; an address that already names an app keeps its own.

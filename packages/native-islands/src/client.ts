@@ -321,6 +321,12 @@ export class NrpClient {
     return () => this.#reopenListeners.delete(listener);
   }
 
+  /** The starting state this client's address asks for (`?snapshot=`), or null. */
+  #snapshotWanted(): string | null {
+    if (!/^wss?:/i.test(this.url)) return null;
+    try { return new URL(this.url).searchParams.get('snapshot'); } catch { return null; }
+  }
+
   /** Let go of the connection while the page is hidden (see HIDDEN_RELEASE_MS); took again when shown. */
   #resting = false;
   #hiddenTimer: ReturnType<typeof setTimeout> | undefined;
@@ -484,6 +490,22 @@ export class NrpClient {
         const seq = (helloSeq = ++this.#seq);
         this.#waiting.set(seq, (m) => {
           const runs = (m as { app?: string }).app;
+          // A screen asking for a starting state holds the renderer to it: the app from another state (or
+          // from none) is not this page's, whatever it shows.
+          const wanted = this.#snapshotWanted();
+          const from = (m as { snapshot?: string | null }).snapshot ?? null;
+          if (m.type === 'ready' && wanted && from !== wanted && (runs === app || runs === undefined)) {
+            this.#refused = `The renderer at ${this.url} started ${from ? `from snapshot "${from}"` : 'from no snapshot'}, not "${wanted}". `
+              + 'A renderer hub starts one per snapshot (motu renderer hub); one renderer alone serves only the state it started in.';
+            console.error(`motu: ${this.#refused}`);
+            this.boot.ready = false;
+            this.boot.failed = this.#refused;
+            this.#emitBoot();
+            ws.onclose = null;
+            ws.close?.();
+            this.#ws = undefined;
+            return reject(new Error(this.#refused));
+          }
           if (m.type === 'ready' && (runs === app || runs === undefined)) {
             // A renderer too old to say which app it runs cannot be held to one: said, not refused.
             if (runs === undefined) console.warn(`motu: the renderer at ${this.url} does not say which app it runs (this page is ${app})`);

@@ -111,6 +111,8 @@ ${color.bold('Usage:')}
                                                     one port (8787) for every app's renderer: each started on its first
                                                     connection (?app=<id>), on a port it picks; stopped 60 s after its last page
   motu renderer status | stop [<id>]                what the hub on this computer runs; stop one app's renderer
+  motu renderer snapshot <name> [--from <snapshot>] keep the running app's data as a starting state: a page opens
+                                                    the app from it with nativeApp({ snapshot: '<name>' })
   motu removal-check [--force]                      prove motu is removable from the host app (C2)
   motu codegen [manifest] [outDir]                  regenerate @motujs/contract from motu-manifest.json
   motu codegen --openapi <file> [--out <file>]      a typed contract + RestTransport routes from an OpenAPI document

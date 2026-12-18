@@ -7,6 +7,16 @@
 // empty ComponentActivity the renderer mounts into. Debug variant only; nothing reaches release.
 
 def motuDir = buildscript.sourceFile.parentFile
+/** A toolchain's JVM started through another executable (renderer-jvm.sh): same JDK, same metadata. */
+class MotuDeviceLauncher implements org.gradle.jvm.toolchain.JavaLauncher {
+    private final org.gradle.jvm.toolchain.JavaInstallationMetadata metadata
+    private final org.gradle.api.file.RegularFile executable
+    MotuDeviceLauncher(org.gradle.jvm.toolchain.JavaInstallationMetadata metadata, org.gradle.api.file.RegularFile executable) {
+        this.metadata = metadata; this.executable = executable
+    }
+    org.gradle.jvm.toolchain.JavaInstallationMetadata getMetadata() { metadata }
+    org.gradle.api.file.RegularFile getExecutablePath() { executable }
+}
 // The APP's motu side: what the renderer reads from it (app/ — its providers; lab/ — its lab) and where it
 // keeps what it builds for it (build/ — its classpath list, its staged web build). By convention the app's
 // motu/android beside its Gradle root; `ext.motuHome` says otherwise.
@@ -50,6 +60,10 @@ android {
                 systemProperty 'motu.renderer.origins', project.findProperty('motu.renderer.origins') ?: ''
                 // MOTU_RENDERER_TOKEN: set by the renderer hub that started it, so it alone may stop a public renderer.
                 systemProperty 'motu.renderer.token', System.getenv('MOTU_RENDERER_TOKEN') ?: ''
+                // A starting state (AppData): MOTU_SNAPSHOTS is where snapshots are kept, MOTU_RENDERER_SNAPSHOT
+                // the one this renderer starts from (set by the renderer hub from the page's ?snapshot=).
+                systemProperty 'motu.snapshots', System.getenv('MOTU_SNAPSHOTS') ?: new File(System.getProperty('user.home'), '.cache/motu/snapshots').path
+                systemProperty 'motu.snapshot', System.getenv('MOTU_RENDERER_SNAPSHOT') ?: ''
                 // MOTU_RECORD (or -Pmotu.record=<file>): every request answered, appended as one JSON line —
                 // what a published lagoon replays with no renderer (@motujs/native-islands/recorded).
                 systemProperty 'motu.record', project.findProperty('motu.record') ?: System.getenv('MOTU_RECORD') ?: ''
@@ -70,6 +84,23 @@ android {
                     // A renderer run is a server, never a cached test result.
                     outputs.upToDateWhen { false }
                     maxHeapSize = '2g'
+                    // A DEVICE's data folder: one path every renderer sees as its own (renderer-jvm.sh), so
+                    // the renderer's JVM is started through it: the toolchain's own launcher, with that
+                    // script, written for this build, as its executable (Gradle refuses an `executable`
+                    // beside a toolchain). The JDK itself stays the toolchain's (motuRendererJavaHome).
+                    def wrapper = new File(motuDir, 'renderer-jvm.sh')
+                    if (wrapper.canExecute() && !System.getProperty('os.name').toLowerCase().contains('windows')) {
+                        def spec = project.extensions.findByType(JavaPluginExtension)?.toolchain
+                        def toolchains = project.extensions.getByType(JavaToolchainService)
+                        def real = (spec ? toolchains.launcherFor(spec) : toolchains.launcherFor {}).get()
+                        project.ext.motuRendererJavaHome = real.metadata.installationPath.asFile
+                        def deviceDir = new File(System.getProperty('java.io.tmpdir'), "motu-device-${System.getProperty('user.name')}")
+                        def launcher = project.layout.buildDirectory.file('motu/device-jdk/bin/java').get()   // Gradle asks <home>/bin/java its version
+                        launcher.asFile.parentFile.mkdirs()
+                        launcher.asFile.text = "#!/bin/sh\nMOTU_RENDERER_JAVA='${real.executablePath.asFile.absolutePath}' MOTU_DEVICE_DIR='${deviceDir.absolutePath}' exec '${wrapper.absolutePath}' \"\$@\"\n"
+                        launcher.asFile.setExecutable(true)
+                        javaLauncher.set(new MotuDeviceLauncher(real.metadata, launcher))
+                    }
                 }
             }
         }
@@ -114,7 +145,8 @@ afterEvaluate {
     // JNI headers: the daemon's JDK when it is a full one, else the JDK the tests run on (a
     // distribution's runtime-only JDK has no include/).
     def jdks = [new File(System.getProperty('java.home'))]
-    def testJdk = tasks.findByName('testDebugUnitTest')?.javaLauncher?.getOrNull()?.metadata?.installationPath?.asFile
+    def testTask = tasks.findByName('testDebugUnitTest')   // configures it: motuRendererJavaHome is set then
+    def testJdk = project.findProperty('motuRendererJavaHome') ?: testTask?.javaLauncher?.getOrNull()?.metadata?.installationPath?.asFile
     if (testJdk != null) jdks << testJdk
     def jni = jdks.collect { new File(it, 'include') }.find { new File(it, 'jni.h').isFile() }
     if (jni == null) throw new GradleException("motu native: no JDK with JNI headers among ${jdks}")
@@ -235,6 +267,8 @@ afterEvaluate {
         }
     }
     tasks.named('testDebugUnitTest').configure { t ->
+        // The renderer's JVM when it is started through renderer-jvm.sh (no toolchain on the task then).
+        def rendererJdk = project.findProperty('motuRendererJavaHome')
         t.dependsOn builds, merged
         t.finalizedBy motuTombstones
         // What the tests load natively is an input of theirs: a changed library re-runs them.
@@ -259,7 +293,8 @@ afterEvaluate {
             task.environment 'MOTU_TOMBSTONES', tombstones.absolutePath
             // An app's native code may install its own signal handlers (a VM's, a crash reporter's), as on
             // Android, where sigchain keeps the runtime's first in line: the JDK's libjsig is that here.
-            task.environment 'LD_PRELOAD', new File(task.javaLauncher.get().metadata.installationPath.asFile, 'lib/libjsig.so').absolutePath
+            def jdk = rendererJdk ?: task.javaLauncher.get().metadata.installationPath.asFile
+            task.environment 'LD_PRELOAD', new File(jdk, 'lib/libjsig.so').absolutePath
         }
     }
 }

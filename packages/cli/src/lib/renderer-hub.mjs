@@ -14,13 +14,19 @@
 //   GET  /__hub                 { hub: true, apps: [{ id, aliases, status, port, connections, … }] }
 //   POST /__hub/start?app=<id>  answers once that app's renderer is ready (it builds on a first start)
 //   POST /__hub/stop?app=<id>   stops it (the next connection starts it again)
+//   POST /__hub/snapshot?app=<id>&name=<name>   keeps that renderer's app data as a starting state
+//
+// A STARTING STATE (`&snapshot=<name>`, on any of the above and on a page's connection): the app begins
+// from a snapshot of its data (packages/android AppData) — kept under ~/.cache/motu/snapshots/<id>/<name>
+// (MOTU_SNAPSHOTS). Data is restored only when a renderer starts, so each (app, snapshot) is a renderer
+// of its own: two pages on two states never share one phone.
 //
 // Which apps it serves: the registry (~/.config/motu/renderers.json, written by `motu renderer` in each
 // project) plus the projects named when it starts. An app is a renderer SCRIPT (lagoon.config.json's
 // `native.renderer`) and the app id that script's renderer answers `hello` with.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, connect } from 'node:net';
 import { homedir } from 'node:os';
 import { basename, dirname, resolve } from 'node:path';
@@ -70,6 +76,22 @@ export async function projectApp(projectDir) {
   return { id, script: resolve(lagoonDir, script), project: dir, aliases: slug && slug !== id ? [slug] : [] };
 }
 
+/** Where snapshots are kept: <root>/<app id>/<name>/ (MOTU_SNAPSHOTS overrides). */
+export function snapshotRoot() {
+  return process.env.MOTU_SNAPSHOTS || resolve(cacheHome(), 'motu', 'snapshots');
+}
+
+const SNAPSHOT_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+
+/** The snapshots kept for [id], by name. */
+export function snapshotsOf(id, root = snapshotRoot()) {
+  try {
+    return readdirSync(resolve(root, id)).filter((n) => SNAPSHOT_NAME.test(n) && statSync(resolve(root, id, n)).isDirectory()).sort();
+  } catch {
+    return [];
+  }
+}
+
 /** A port nothing listens on, now. */
 function freePort() {
   return new Promise((done, fail) => {
@@ -92,10 +114,10 @@ const READY = /MOTU_RENDERER_READY/;
 export function startHub({
   port = 8787, host = '127.0.0.1', apps = [], defaultApp, origins = [], idleMs = 60_000, warm = [],
   publicMode = false, env = {}, registry = registryFile(), logDir = resolve(cacheHome(), 'motu', 'renderers'),
-  onLine = () => {}, onEvent = () => {},
+  onLine = () => {}, onEvent = () => {}, snapshots = snapshotRoot(),
 } = {}) {
   const given = new Map(apps.map((a) => [a.id, a]));
-  /** id → { entry, status, port, child, token, waiters, connections, idleTimer, said, restarts, error, startedAt } */
+  /** key (id, or id@snapshot) → { entry, snapshot, status, port, child, token, waiters, connections, idleTimer, said, restarts, error, startedAt } */
   const running = new Map();
   mkdirSync(logDir, { recursive: true });
 
@@ -115,16 +137,27 @@ export function startHub({
     for (const a of all.values()) if ((a.aliases ?? []).includes(name)) return a;
     return null;
   };
-  const stateOf = (entry) => {
-    let s = running.get(entry.id);
-    if (!s) running.set(entry.id, (s = { entry, status: 'stopped', waiters: [], connections: 0, restarts: 0, said: '' }));
+  const keyOf = (id, snapshot) => (snapshot ? `${id}@${snapshot}` : id);
+  const stateOf = (entry, snapshot) => {
+    const key = keyOf(entry.id, snapshot);
+    let s = running.get(key);
+    if (!s) running.set(key, (s = { key, entry, snapshot, status: 'stopped', waiters: [], connections: 0, restarts: 0, said: '' }));
     s.entry = entry;
     return s;
   };
+  /** Why [snapshot] cannot be a starting state of [entry], or null. */
+  const snapshotProblem = (entry, snapshot) => {
+    if (!snapshot) return null;
+    if (!SNAPSHOT_NAME.test(snapshot)) return `"${snapshot}" is not a snapshot name`;
+    const has = snapshotsOf(entry.id, snapshots);
+    return has.includes(snapshot) ? null : `no snapshot "${snapshot}" for ${entry.id} (has: ${has.join(', ') || 'none'})`;
+  };
 
   /** Resolves with the renderer's port once it is ready; rejects with why it could not start. */
-  function ensure(entry) {
-    const s = stateOf(entry);
+  function ensure(entry, snapshot) {
+    const problem = snapshotProblem(entry, snapshot);
+    if (problem) return Promise.reject(Object.assign(new Error(problem), { notFound: true }));
+    const s = stateOf(entry, snapshot);
     if (s.status === 'ready') return Promise.resolve(s.port);
     const waiting = new Promise((ready, failed) => s.waiters.push({ ready, failed }));
     if (s.status !== 'starting') void launch(s);
@@ -140,13 +173,14 @@ export function startHub({
     s.port = await freePort();
     s.token = randomBytes(16).toString('hex');
     s.startedAt = Date.now();
-    const log = resolve(logDir, `${entry.id}.log`);
-    appendFileSync(log, `\n--- ${new Date().toISOString()} started by the hub on port ${s.port}\n`);
-    onEvent({ app: entry.id, event: 'starting', port: s.port, log });
+    const log = resolve(logDir, `${s.key}.log`);
+    appendFileSync(log, `\n--- ${new Date().toISOString()} started by the hub on port ${s.port}${s.snapshot ? ` from snapshot ${s.snapshot}` : ''}\n`);
+    onEvent({ app: s.key, event: 'starting', port: s.port, log });
     const child = spawn(entry.script, publicMode ? ['-Pmotu.renderer.public=true'] : [], {
       env: {
         ...process.env, ...env, MOTU_RENDERER_PORT: String(s.port), MOTU_RENDERER_HOST: '127.0.0.1',
         MOTU_RENDERER_ORIGINS: origins.join(','), MOTU_RENDERER_TOKEN: s.token,
+        MOTU_SNAPSHOTS: snapshots, MOTU_RENDERER_SNAPSHOT: s.snapshot ?? '',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       // Its own process group: stopping the hub's renderer stops what it started (a Gradle client).
@@ -156,11 +190,11 @@ export function startHub({
     const read = (chunk) => {
       const text = chunk.toString();
       appendFileSync(log, text);
-      for (const line of text.split('\n')) if (line.trim()) onLine(entry.id, line);
+      for (const line of text.split('\n')) if (line.trim()) onLine(s.key, line);
       s.said = (s.said + text).slice(-4000);
       if (s.status === 'starting' && READY.test(s.said)) {
         s.status = 'ready';
-        onEvent({ app: entry.id, event: 'ready', port: s.port, ms: Date.now() - s.startedAt });
+        onEvent({ app: s.key, event: 'ready', port: s.port, ms: Date.now() - s.startedAt });
         settle(s);
         idle(s);
       }
@@ -175,13 +209,13 @@ export function startHub({
       clearTimeout(s.idleTimer);
       if (was === 'starting') {
         s.error = `exited (${code ?? signal}) before it was ready:\n${s.said.trim().split('\n').slice(-15).join('\n')}`;
-        settle(s, new Error(`${entry.id}: ${s.error}`));
+        settle(s, new Error(`${s.key}: ${s.error}`));
       } else if (!s.stopping) {
         s.restarts++;
         s.error = `exited (${code ?? signal}) while serving; the next connection starts it again`;
       }
       s.stopping = false;
-      onEvent({ app: entry.id, event: 'exited', code: code ?? signal, was });
+      onEvent({ app: s.key, event: 'exited', code: code ?? signal, was });
     });
     child.once('error', (err) => settle(s, err));
   }
@@ -194,14 +228,15 @@ export function startHub({
   /** Nobody connected: stopped after idleMs, unless kept warm. */
   function idle(s) {
     clearTimeout(s.idleTimer);
-    if (!idleMs || s.connections > 0 || warm.includes(s.entry.id) || s.status !== 'ready') return;
-    s.idleTimer = setTimeout(() => void stop(s.entry.id, 'idle'), idleMs);
+    if (!idleMs || s.connections > 0 || warm.includes(s.key) || s.status !== 'ready') return;
+    s.idleTimer = setTimeout(() => void stop(s.key, 'idle'), idleMs);
     s.idleTimer.unref?.();
   }
 
-  /** Stops an app's renderer: asked to shut down (with its token), then its process group ended. */
-  async function stop(id, why = 'asked') {
-    const s = running.get(id);
+  /** Stops a renderer (its key: the app id, or id@snapshot): asked to shut down with its token, then ended. */
+  async function stop(key, why = 'asked') {
+    const s = running.get(key);
+    const id = key;
     if (!s?.child) return false;
     s.stopping = true;
     const child = s.child;
@@ -225,13 +260,39 @@ export function startHub({
     return true;
   }
 
+  /** Asks a running renderer to keep its app's data as snapshot [name] (with its token). */
+  function saveSnapshot(s, name) {
+    return new Promise((done, fail) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${s.port}`);
+      const timer = setTimeout(() => { ws.close(); fail(new Error('the renderer did not answer the snapshot in 5 minutes')); }, 300_000);
+      ws.onopen = () => ws.send(JSON.stringify({ type: 'snapshot', name, token: s.token, seq: 1 }));
+      ws.onmessage = (e) => {
+        let m;
+        try { m = JSON.parse(String(e.data)); } catch { return; }
+        if (m.seq !== 1) return;
+        clearTimeout(timer);
+        ws.close();
+        if (m.type === 'settled' && m.snapshot) done(m.snapshot);
+        else fail(new Error(m.message ?? `the renderer answered ${m.type}`));
+      };
+      ws.onerror = () => { clearTimeout(timer); fail(new Error('could not reach the renderer')); };
+    });
+  }
+
+  /** Every app, with its snapshots; then a row per renderer (an app's, or an app's from a snapshot). */
   const status = () => {
     const all = known();
     return [...all.values()].map((a) => {
-      const s = running.get(a.id);
+      const instances = [...running.values()].filter((s) => s.entry.id === a.id);
+      const plain = running.get(a.id);
       return {
-        id: a.id, aliases: a.aliases ?? [], script: a.script, status: s?.status ?? 'stopped', port: s?.status === 'ready' ? s.port : null,
-        connections: s?.connections ?? 0, restarts: s?.restarts ?? 0, error: s?.error ?? null, warm: warm.includes(a.id),
+        id: a.id, aliases: a.aliases ?? [], script: a.script, status: plain?.status ?? 'stopped', port: plain?.status === 'ready' ? plain.port : null,
+        connections: plain?.connections ?? 0, restarts: plain?.restarts ?? 0, error: plain?.error ?? null, warm: warm.includes(a.id),
+        snapshots: snapshotsOf(a.id, snapshots),
+        renderers: instances.map((s) => ({
+          key: s.key, snapshot: s.snapshot ?? null, status: s.status, port: s.status === 'ready' ? s.port : null,
+          connections: s.connections, restarts: s.restarts, error: s.error ?? null,
+        })),
       };
     });
   };
@@ -264,11 +325,20 @@ export function startHub({
         if (method === 'GET' && url.pathname === '/__hub') return httpAnswer(client, 200, { hub: true, port: server.address()?.port, apps: status() });
         const entry = resolveApp(url.searchParams.get('app'));
         if (!entry) return httpAnswer(client, 404, { error: `no app ${url.searchParams.get('app') ?? '(none named)'}; serves: ${[...known().keys()].join(', ') || 'nothing'}` });
+        const snapshot = url.searchParams.get('snapshot') || undefined;
         if (method === 'POST' && url.pathname === '/__hub/start') {
-          try { return httpAnswer(client, 200, { ok: true, app: entry.id, port: await ensure(entry) }); }
-          catch (err) { return httpAnswer(client, 503, { error: err.message }); }
+          try { return httpAnswer(client, 200, { ok: true, app: entry.id, snapshot: snapshot ?? null, port: await ensure(entry, snapshot) }); }
+          catch (err) { return httpAnswer(client, err.notFound ? 404 : 503, { error: err.message }); }
         }
-        if (method === 'POST' && url.pathname === '/__hub/stop') return httpAnswer(client, 200, { ok: true, app: entry.id, stopped: await stop(entry.id) });
+        if (method === 'POST' && url.pathname === '/__hub/stop') return httpAnswer(client, 200, { ok: true, app: entry.id, stopped: await stop(keyOf(entry.id, snapshot)) });
+        if (method === 'POST' && url.pathname === '/__hub/snapshot') {
+          const s = running.get(keyOf(entry.id, snapshot));
+          const name = url.searchParams.get('name') ?? '';
+          if (!SNAPSHOT_NAME.test(name)) return httpAnswer(client, 400, { error: `a snapshot name is lower-case letters, digits, '.', '-' or '_' (got "${name}")` });
+          if (s?.status !== 'ready') return httpAnswer(client, 404, { error: `${keyOf(entry.id, snapshot)} is not running: open the app in the state to keep first` });
+          try { return httpAnswer(client, 200, { ok: true, app: entry.id, snapshot: await saveSnapshot(s, name) }); }
+          catch (err) { return httpAnswer(client, 400, { error: err.message }); }
+        }
         return httpAnswer(client, 404, { error: `${method} ${url.pathname}: not a hub question` });
       }
       if (!upgrade) return httpAnswer(client, 404, 'a renderer hub: connect with a WebSocket and ?app=<id>; GET /__hub lists the apps\n');
@@ -280,16 +350,17 @@ export function startHub({
         return httpAnswer(client, 404, name ? `no renderer for app ${name} here (serves: ${all.join(', ') || 'nothing'})\n`
           : `say which app: ?app=<id> (serves: ${all.join(', ') || 'nothing'})\n`);
       }
+      const snapshot = url.searchParams.get('snapshot') || undefined;
       let port;
       try {
         // A first connection waits through the start (a build, then the sandbox): the handshake is held,
         // and a page simply sees its renderer arrive.
-        port = await ensure(entry);
+        port = await ensure(entry, snapshot);
       } catch (err) {
-        return httpAnswer(client, 503, `${err.message}\n`);
+        return httpAnswer(client, err.notFound ? 404 : 503, `${err.message}\n`);
       }
       if (client.destroyed) return;
-      const s = stateOf(entry);
+      const s = stateOf(entry, snapshot);
       s.connections++;
       clearTimeout(s.idleTimer);
       const upstream = connect({ port, host: '127.0.0.1' }, () => {
@@ -332,7 +403,7 @@ export function startHub({
     listening: listeningOn,
     status,
     resolveApp,
-    start: (id) => { const e = resolveApp(id); return e ? ensure(e) : Promise.reject(new Error(`no app ${id}`)); },
+    start: (id, snapshot) => { const e = resolveApp(id); return e ? ensure(e, snapshot) : Promise.reject(new Error(`no app ${id}`)); },
     stop,
     async close() {
       server.close();
@@ -364,18 +435,28 @@ export async function hubAt(port, host = '127.0.0.1') {
   }
 }
 
+const query = (app, snapshot) => `app=${encodeURIComponent(app)}${snapshot ? `&snapshot=${encodeURIComponent(snapshot)}` : ''}`;
+
 /** Asks the hub on [port] to start [app]'s renderer; resolves when it is ready, rejects with why not. */
-export async function hubStart(port, app, timeoutMs = 20 * 60_000) {
-  const r = await fetch(`http://127.0.0.1:${port}/__hub/start?app=${encodeURIComponent(app)}`, { method: 'POST', signal: AbortSignal.timeout(timeoutMs) });
+export async function hubStart(port, app, timeoutMs = 20 * 60_000, snapshot) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/start?${query(app, snapshot)}`, { method: 'POST', signal: AbortSignal.timeout(timeoutMs) });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body.error ?? `the hub answered ${r.status}`);
   return body.port;
 }
 
-/** Asks the hub on [port] to stop [app]'s renderer. */
-export async function hubStop(port, app) {
-  const r = await fetch(`http://127.0.0.1:${port}/__hub/stop?app=${encodeURIComponent(app)}`, { method: 'POST', signal: AbortSignal.timeout(60_000) });
+/** Asks the hub on [port] to stop [app]'s renderer (the one started from [snapshot], if named). */
+export async function hubStop(port, app, snapshot) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/stop?${query(app, snapshot)}`, { method: 'POST', signal: AbortSignal.timeout(60_000) });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body.error ?? `the hub answered ${r.status}`);
   return body.stopped;
+}
+
+/** Asks the hub on [port] to keep the app data of [app]'s running renderer (the one from [from]) as [name]. */
+export async function hubSnapshot(port, app, name, from) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/snapshot?${query(app, from)}&name=${encodeURIComponent(name)}`, { method: 'POST', signal: AbortSignal.timeout(6 * 60_000) });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error ?? `the hub answered ${r.status}`);
+  return body.snapshot;
 }

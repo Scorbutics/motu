@@ -34,6 +34,7 @@ import org.json.JSONObject
  *                         {kind:"configuration", activity, recreated}. Ticks report wakeInMs (the app's next
  *                         task) and keyboard (the app wants one).
  *                       shutdown {token?}               → (process exits; a public renderer: only with its starter's token)
+ *                       snapshot {name, token?}         → settled {snapshot: {name, path, files, bytes}}: the app's data kept as a starting state (AppData)
  *   renderer → lagoon   ready, settled {seq, slot, png, pngSha256, semantics{text, nodes}, ms, witness?},
  *                       witness: what the app did since the last answer — logs[], files[], db[], network[]
  *                       (see Witnesses),
@@ -60,9 +61,9 @@ object Nrp {
     const val VERSION = 0
 
     /** `app` is the application this renderer runs (its package): a page that expects another refuses it. */
-    fun ready(seq: Int, renderer: String, sdk: Int, app: String) = JSONObject()
+    fun ready(seq: Int, renderer: String, sdk: Int, app: String, snapshot: String? = null) = JSONObject()
         .put("type", "ready").put("seq", seq).put("v", VERSION).put("platform", "android")
-        .put("renderer", renderer).put("sdk", sdk).put("app", app)
+        .put("renderer", renderer).put("sdk", sdk).put("app", app).put("snapshot", snapshot ?: JSONObject.NULL)
 
     fun event(seq: Int, slot: String, name: String, detail: List<Any?>) = JSONObject()
         .put("type", "event").put("seq", seq).put("slot", slot).put("name", name)

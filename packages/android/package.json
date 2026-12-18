@@ -10,5 +10,5 @@
     "url": "git+https://github.com/Scorbutics/motu.git",
     "directory": "packages/android"
   },
-  "files": ["motu.gradle", "run-renderer.sh", "renderer", "ndk", "lab", "device", "THIRD_PARTY_NOTICES.md"]
+  "files": ["motu.gradle", "run-renderer.sh", "renderer-jvm.sh", "renderer", "ndk", "lab", "device", "THIRD_PARTY_NOTICES.md"]
 }

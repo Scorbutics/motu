@@ -1649,9 +1649,7 @@ enum ApiCatalog {
         case "ButtonToggleStyle.init()": AnyView(Case_ButtonToggleStyle_init())
         case "Button.init(_:role:action:)": AnyView(Case_Button_init_role_action())
         case "Button.init(role:action:label:)": AnyView(Case_Button_init_role_action_label())
-        #if !OpenSwiftUI
         case "Canvas.init(opaque:colorMode:rendersAsynchronously:renderer:)": AnyView(Case_Canvas_init_opaque_colorMode_rendersAsynchronously_renderer())
-        #endif
         case "Capsule.init(style:)": AnyView(Case_Capsule_init_style())
         case "Capsule.inset(by:)": AnyView(Case_Capsule_inset_by())
         case "Capsule.path(in:)": AnyView(Case_Capsule_path_in())

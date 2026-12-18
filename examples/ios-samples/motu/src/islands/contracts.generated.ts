@@ -21,6 +21,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-canvas-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-color-name-probe': {
     input: [],
     output: {  },

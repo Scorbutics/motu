@@ -74,7 +74,6 @@
   "AsyncImage.init(url:scale:content:placeholder:)",
   "AutomaticDisclosureGroupStyle.init()",
   "AutomaticTextEditorStyle.init()",
-  "Canvas.init(opaque:colorMode:rendersAsynchronously:renderer:)",
   "Color.Resolved.blue",
   "Color.Resolved.green",
   "Color.Resolved.red",

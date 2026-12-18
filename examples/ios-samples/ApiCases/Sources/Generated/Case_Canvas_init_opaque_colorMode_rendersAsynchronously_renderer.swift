@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Canvas.init(opaque:colorMode:rendersAsynchronously:renderer:)`
-#if !OpenSwiftUI
 struct Case_Canvas_init_opaque_colorMode_rendersAsynchronously_renderer: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Canvas_init_opaque_colorMode_rendersAsynchronously_renderer: View {
         .padding(8)
     }
 }
-#endif

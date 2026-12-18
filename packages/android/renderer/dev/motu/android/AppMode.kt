@@ -163,6 +163,19 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 .forEach { context.deleteDatabase(it) }
             listOf(context.filesDir, context.cacheDir).forEach { dir -> dir.listFiles()?.forEach { it.deleteRecursively() } }
         }
+        // The Activities a snapshot kept (AppData), on a launch that names none: the app comes back where it
+        // was left, as after the system ended its process in the background.
+        val kept = if (m.optBoolean("fresh", false) || m.optString("activity").isNotEmpty()) null else AppData.activities
+        if (kept != null && kept.length() > 0) {
+            for (i in 0 until kept.length()) {
+                val one = kept.getJSONObject(i)
+                val intent = unmarshal(one.getString("intent")) { Intent.CREATOR.createFromParcel(it) }
+                val state = unmarshal(one.getString("state")) { it.readBundle(context.classLoader) }
+                push(intent, requestCode = if (one.isNull("requestCode")) null else one.getInt("requestCode"), state = state)
+            }
+            events.put(JSONObject().put("kind", "restored").put("activities", JSONArray(stack.map { it.activity.localClassName })))
+            return
+        }
         val intent = m.optString("activity").ifEmpty { null }
             ?.let { Intent().setClassName(context, it) }
             ?: context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -170,12 +183,53 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         push(intent, requestCode = null)
     }
 
-    private fun push(intent: Intent, requestCode: Int?) {
+    /**
+     * The Activities as the system keeps them when it ends an app's process in the background: each one's
+     * Intent and the state it saved (`onSaveInstanceState`: its views, its fragments' back stack and
+     * arguments). The top one is paused while it saves, as when the app leaves the screen, and resumed.
+     */
+    fun savedActivities(): JSONArray {
+        val out = JSONArray()
+        for (entry in stack) {
+            val state = android.os.Bundle()
+            val resumed = entry === stack.last() && life == Life.RESUMED
+            if (resumed) entry.controller.pause()
+            entry.controller.saveInstanceState(state)
+            if (resumed) entry.controller.resume().postResume()
+            out.put(JSONObject().put("activity", entry.activity.localClassName)
+                .put("intent", marshal(entry.activity.localClassName) { entry.intent.writeToParcel(it, 0) })
+                .put("state", marshal(entry.activity.localClassName) { it.writeBundle(state) })
+                .put("requestCode", entry.requestCode ?: JSONObject.NULL))
+        }
+        return out
+    }
+
+    private fun marshal(what: String, write: (android.os.Parcel) -> Unit): String {
+        val p = android.os.Parcel.obtain()
+        try {
+            write(p)
+            return java.util.Base64.getEncoder().encodeToString(p.marshall())
+        } catch (e: RuntimeException) {
+            throw Contradicted("$what's saved state cannot be kept (${e.message}): it holds what only a running process has")
+        } finally { p.recycle() }
+    }
+
+    private fun <T> unmarshal(text: String, read: (android.os.Parcel) -> T): T {
+        val bytes = java.util.Base64.getDecoder().decode(text)
+        val p = android.os.Parcel.obtain()
+        try {
+            p.unmarshall(bytes, 0, bytes.size)
+            p.setDataPosition(0)
+            return read(p)
+        } finally { p.recycle() }
+    }
+
+    private fun push(intent: Intent, requestCode: Int?, state: android.os.Bundle? = null) {
         finger.drop() // the window under it goes away
         val component = intent.component ?: throw Contradicted("cannot start $intent: no component")
         val cls = Class.forName(component.className).asSubclass(Activity::class.java)
         stack.lastOrNull()?.controller?.pause()
-        val controller = Robolectric.buildActivity(cls, intent).setup()
+        val controller = if (state == null) Robolectric.buildActivity(cls, intent).setup() else Robolectric.buildActivity(cls, intent).setup(state)
         stack.lastOrNull()?.controller?.stop()
         stack += Entry(controller, intent, requestCode)
         life = Life.RESUMED

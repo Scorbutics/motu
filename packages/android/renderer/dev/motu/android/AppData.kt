@@ -1,6 +1,7 @@
 package dev.motu.android
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
@@ -32,6 +33,15 @@ object AppData {
     private val SKIP = setOf("cache", "code_cache", "no_backup")
     /** The snapshot's own record, beside the data: { package, origins, saved }. */
     private const val META = ".motu-snapshot.json"
+    /** The app's Activities when it was taken, with their saved state ([AppMode.savedActivities]). */
+    private const val ACTIVITIES = ".motu-activities.json"
+
+    /**
+     * The Activities the restored snapshot kept. Every launch that names none starts them again (each page
+     * that opens this state, and Relaunch), so the state stays one address: the app on that screen.
+     */
+    var activities: JSONArray? = null
+        private set
 
     /** The data-folder paths the restored data was written under (empty: none restored). */
     private var origins: List<String> = emptyList()
@@ -103,7 +113,8 @@ object AppData {
         }
         val started = System.nanoTime()
         var n = 0
-        for (child in dir.listFiles().orEmpty()) if (child.name != META) n += copyTree(child, File(context.dataDir, child.name))
+        for (child in dir.listFiles().orEmpty()) if (child.name != META && child.name != ACTIVITIES) n += copyTree(child, File(context.dataDir, child.name))
+        activities = File(dir, ACTIVITIES).takeIf { it.isFile }?.let { JSONArray(it.readText()) }
         restored = name
         origins = File(dir, META).takeIf { it.isFile }?.let { meta ->
             JSONObject(meta.readText()).optJSONArray("origins")?.let { a -> List(a.length()) { a.getString(it) } }
@@ -125,11 +136,19 @@ object AppData {
             }
         }
         val moved = origins.filter { File(it).toPath() != here }
-        println("motu: started from snapshot \"$name\" ($n file(s), ${(System.nanoTime() - started) / 1_000_000} ms${if (moved.isEmpty()) "" else ", taken in another data folder: ${moved.size} linked here, paths the app stored may not match"})")
+        val screens = activities?.let { a -> List(a.length()) { a.getJSONObject(it).optString("activity") } }.orEmpty()
+        val took = (System.nanoTime() - started) / 1_000_000
+        println("MOTU_RENDERER_STEP snapshot Restored snapshot \"$name\": $n files in ${if (took < 1000) "$took ms" else "%.1f s".format(took / 1000.0)}"
+            + (if (screens.isEmpty()) "" else ", opens on ${screens.joinToString(" > ") { it.substringAfterLast('.') }}"))
+        println("motu: started from snapshot \"$name\" ($n file(s), ${(System.nanoTime() - started) / 1_000_000} ms${if (screens.isEmpty()) "" else ", the app opens on ${screens.joinToString(" > ")} as it was left"}${if (moved.isEmpty()) "" else ", taken in another data folder: ${moved.size} linked here, paths the app stored may not match"})")
     }
 
-    /** Copies the app's data folder, as it is now, into the snapshot [name]; replaces one of that name. */
-    fun save(context: Context, name: String): JSONObject {
+    /**
+     * Copies the app's data folder, as it is now, into the snapshot [name]; replaces one of that name. With
+     * [screens] (the running app's Activities and their saved state), a renderer started from it opens the
+     * app on that screen, as a phone brings back an app whose process it ended in the background.
+     */
+    fun save(context: Context, name: String, screens: JSONArray? = null): JSONObject {
         if (!NAME.matches(name)) throw Contradicted("a snapshot name is lower-case letters, digits, '.', '-' or '_' (got \"$name\")")
         val dir = dirOf(context, name)
         dir.parentFile.mkdirs()
@@ -144,6 +163,7 @@ object AppData {
         staging.walkTopDown().filter { it.isFile }.forEach { bytes += it.length() }
         // Where this data was written: the earlier folders it came from, and this one.
         val all = (origins + context.dataDir.toPath().toAbsolutePath().toString()).distinct()
+        if (screens != null && screens.length() > 0) File(staging, ACTIVITIES).writeText(screens.toString())
         File(staging, META).writeText(JSONObject().put("package", context.packageName)
             .put("origins", org.json.JSONArray(all)).put("saved", java.time.Instant.now().toString()).toString(2))
         val old = File(dir.parentFile, ".$name.old")
@@ -152,6 +172,7 @@ object AppData {
         Files.move(staging.toPath(), dir.toPath(), StandardCopyOption.ATOMIC_MOVE)
         old.deleteRecursively()
         return JSONObject().put("name", name).put("path", dir.path).put("files", files).put("bytes", bytes)
+            .put("activities", JSONArray((0 until (screens?.length() ?: 0)).map { screens!!.getJSONObject(it).optString("activity") }))
     }
 
     private fun dirOf(context: Context, name: String): File {

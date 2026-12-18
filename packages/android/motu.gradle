@@ -53,17 +53,51 @@ android {
         unitTests {
             includeAndroidResources = true
             all {
-                systemProperty 'motu.renderer', rendererPort
-                systemProperty 'motu.renderer.host', project.findProperty('motu.renderer.host') ?: '127.0.0.1'
+                // What changes with every START — the port, the host, the pages it serves, the hub's token, the
+                // snapshot — is read when the task RUNS, from the environment: a value read while configuring
+                // is an input of the configuration cache, and one start's port or token would throw it away
+                // for the next (a second or two of every start). `-Pmotu.renderer=env` (run-renderer.sh) takes
+                // the port from MOTU_RENDERER_PORT; `-Pmotu.renderer=<port>` and the -P below still win.
+                def givenPort = rendererPort == 'env' ? '' : rendererPort
+                def givenHost = project.findProperty('motu.renderer.host') ?: ''
+                def givenOrigins = project.findProperty('motu.renderer.origins')
+                def isRenderer = rendererPort as boolean
+                // The launch as Gradle makes it, for run-renderer.sh to make again WITHOUT Gradle while nothing
+                // it was built from has changed (four of a start's twelve seconds are Gradle saying so).
+                def launchDir = project.layout.buildDirectory.dir('motu/renderer-launch').get().asFile
+                doFirst { task ->
+                    def env = System.getenv()
+                    task.systemProperty 'motu.renderer', isRenderer ? (givenPort ?: env.MOTU_RENDERER_PORT ?: '8787') : ''
+                    task.systemProperty 'motu.renderer.host', givenHost ?: env.MOTU_RENDERER_HOST ?: '127.0.0.1'
+                    task.systemProperty 'motu.renderer.origins', givenOrigins != null ? givenOrigins : (env.MOTU_RENDERER_ORIGINS ?: '')
+                    // MOTU_RENDERER_TOKEN: set by the renderer hub that started it, so it alone may stop a public renderer.
+                    task.systemProperty 'motu.renderer.token', env.MOTU_RENDERER_TOKEN ?: ''
+                    // A starting state (AppData): MOTU_SNAPSHOTS is where snapshots are kept, MOTU_RENDERER_SNAPSHOT
+                    // the one this renderer starts from (set by the renderer hub from the page's ?snapshot=).
+                    task.systemProperty 'motu.snapshots', env.MOTU_SNAPSHOTS ?: new File(System.getProperty('user.home'), '.cache/motu/snapshots').path
+                    task.systemProperty 'motu.snapshot', env.MOTU_RENDERER_SNAPSHOT ?: ''
+                    // MOTU_RENDERER_SPARE=1: a spare, started ahead and told its state by the hub (Spare.kt).
+                    task.systemProperty 'motu.spare', env.MOTU_RENDERER_SPARE ? 'true' : ''
+                    if (isRenderer) {
+                        // Its JVM's arguments but what each start sets (run-renderer.sh adds those) and the
+                        // Gradle worker's own; its classpath; what the task adds to the environment.
+                        def perStart = ~/^-D(motu\.(renderer|renderer\.host|renderer\.origins|renderer\.token|renderer\.public|snapshot|snapshots|spare)|org\.gradle\.[^=]*)(=.*)?$/
+                        def quote = { String a -> '"' + a.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+                        def args = task.allJvmArgs.findAll { !(it ==~ perStart) } + ['-cp', task.classpath.files*.absolutePath.join(File.pathSeparator)]
+                        def added = task.environment.findAll { k, v -> System.getenv(k) != v?.toString() }
+                        launchDir.mkdirs()
+                        new File(launchDir, 'args').text = args.collect(quote).join('\n') + '\n'
+                        new File(launchDir, 'env').text = added.collect { k, v -> "export ${k}='${v.toString().replace("'", "'\\''")}'" }.join('\n') + '\n'
+                        new File(launchDir, 'java').text = task.javaLauncher.get().executablePath.asFile.absolutePath + '\n'
+                        // Where it runs: the test config names the app's files relative to it.
+                        new File(launchDir, 'dir').text = task.workingDir.absolutePath + '\n'
+                        // What must still be there for the record to hold: the entries that are (a classpath may
+                        // name a folder nothing generated).
+                        new File(launchDir, 'classpath').text = task.classpath.files.findAll { it.exists() }*.absolutePath.join('\n') + '\n'
+                    }
+                }
                 systemProperty 'motu.phases', project.findProperty('motu.phases') ?: 'false'
                 systemProperty 'motu.renderer.public', project.findProperty('motu.renderer.public') ?: 'false'
-                systemProperty 'motu.renderer.origins', project.findProperty('motu.renderer.origins') ?: ''
-                // MOTU_RENDERER_TOKEN: set by the renderer hub that started it, so it alone may stop a public renderer.
-                systemProperty 'motu.renderer.token', System.getenv('MOTU_RENDERER_TOKEN') ?: ''
-                // A starting state (AppData): MOTU_SNAPSHOTS is where snapshots are kept, MOTU_RENDERER_SNAPSHOT
-                // the one this renderer starts from (set by the renderer hub from the page's ?snapshot=).
-                systemProperty 'motu.snapshots', System.getenv('MOTU_SNAPSHOTS') ?: new File(System.getProperty('user.home'), '.cache/motu/snapshots').path
-                systemProperty 'motu.snapshot', System.getenv('MOTU_RENDERER_SNAPSHOT') ?: ''
                 // MOTU_RECORD (or -Pmotu.record=<file>): every request answered, appended as one JSON line —
                 // what a published lagoon replays with no renderer (@motujs/native-islands/recorded).
                 systemProperty 'motu.record', project.findProperty('motu.record') ?: System.getenv('MOTU_RECORD') ?: ''

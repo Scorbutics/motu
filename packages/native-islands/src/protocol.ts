@@ -157,10 +157,31 @@ export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['activity', 'Launching the activity', 9],
   ['screen', 'Drawing the first screen', 2.5],
 ];
+/**
+ * A renderer PROCESS's start. A renderer hub that starts one for a page says where it is (`booting`
+ * messages, before the renderer answers); a renderer already running passes straight to the screen, the
+ * steps between skipped. Weights: a cold PSDK start measured (s).
+ */
 export const PROCESS_BOOT: ReadonlyArray<readonly [string, string, number]> = [
-  ['connecting', 'Connecting to the renderer', 1],
-  ['screen', 'Drawing the first screen', 1],
+  ['connecting', 'Connecting to the renderer', 0.3],
+  ['build', 'Building the app (Gradle)', 4.6],
+  ['android', 'Starting Android (Robolectric)', 5.2],
+  ['snapshot', "Restoring the app's data", 0.7],
+  ['host', 'Preparing the screen', 1.1],
+  ['screen', 'Drawing the first screen', 2.3],
 ];
+
+/**
+ * What a renderer hub says while it starts a page's renderer, before the renderer itself answers: the
+ * step under way ([PROCESS_BOOT]'s id), a label for it when there is more to say (which snapshot, how
+ * much it restored), or why the start failed.
+ */
+export interface BootingNotice {
+  type: 'booting';
+  step?: string;
+  label?: string;
+  failed?: string;
+}
 
 // ---- a native island's contract: its inputs and outputs, as declared
 

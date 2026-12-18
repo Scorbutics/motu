@@ -2,7 +2,7 @@
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
-import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers, withSnapshot } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
 
@@ -550,8 +550,11 @@ function defineScreen(): void {
       #appReopenOff?: () => void;
       /** This screen's renderer: the page's, started from the snapshot this screen names (nativeApp({ snapshot })). */
       #rendererUrl(): string {
-        return withSnapshot(rendererUrl(), this.getAttribute('snapshot'));
+        const url = withSnapshot(rendererUrl(), this.getAttribute('snapshot'));
+        return this.#isApp() ? withSession(url, this.#session) : url;
       }
+      /** This page's own app process, for as long as the page lives (withSession). */
+      #session = Math.random().toString(36).slice(2, 10);
       #canvas?: HTMLCanvasElement;
       #drawn: Promise<void> = Promise.resolve();
 
@@ -1226,7 +1229,7 @@ function defineScreen(): void {
           again.title = this.getAttribute('app-data') === 'kept'
             ? 'Start the app again: its Activities anew, its stored data kept'
             : 'Start the app again as on a fresh install: its stored data cleared';
-          again.addEventListener('click', () => void this.#launchApp());
+          again.addEventListener('click', () => void this.#relaunch());
           bar.append(back, again);
         }
         const sound = document.createElement('button');
@@ -1398,6 +1401,7 @@ function defineScreen(): void {
           // yet, and the screen launches it as it did when the page opened; the same renderer is read again.
           this.#appReopenOff?.();
           this.#appReopenOff = (this.#client ??= clientFor(this.#rendererUrl())).onReopen(() => {
+            if (this.#relaunching) return; // moved on purpose: #relaunch launches it
             void this.#appRequest({ action: 'state' }).then((r) => { if (!r?.activity) void this.#launchApp(); });
           });
           void this.#launchApp();
@@ -1415,6 +1419,33 @@ function defineScreen(): void {
       #bezel?: HTMLElement;
       #system?: SystemUi;
       #devicePanel?: DevicePanel;
+
+      /**
+       * Relaunch: the app started again in a renderer of its OWN — a new session, so a hub gives this page
+       * another process (the spare), as a phone's app killed and opened again; an app that ran cannot be
+       * put back in the process it ran in (its statics, its native libraries). A renderer alone (no hub)
+       * ignores the session: the app is launched again where it is, as before.
+       */
+      #relaunching = false;
+      async #relaunch() {
+        const client = this.#client ?? clientFor(this.#rendererUrl());
+        const before = this.#session;
+        this.#session = Math.random().toString(36).slice(2, 10);
+        const moved = client.canStream ? client.moveTo(this.#rendererUrl()) : false;
+        if (!moved) {
+          this.#session = before;
+          return this.#launchApp();
+        }
+        this.#relaunching = true;
+        try {
+          await this.#whileWorking(moved);
+        } catch {
+          // Not reachable now: the client keeps looking (its reconnect), and the launch below waits for it.
+        } finally {
+          this.#relaunching = false;
+        }
+        return this.#launchApp();
+      }
 
       #launchApp() {
         this.#say('');

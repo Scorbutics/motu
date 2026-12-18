@@ -355,7 +355,17 @@ export const scenarios = [
 ```
 
 A step clicks what a person clicks (the app's own link, by accessible name) or navigates to a path, and
-asserts which screen is open and what a slot renders. Every backend call a screen makes is held to a
+asserts which screen is open and what a slot renders. `expectLayout` asserts text the screen's LAYOUT
+draws, which is the whole app on an app screen (`nativeApp`): its semantics nodes, never the device
+panel beside them. A click finds names in open shadow roots too, where an app screen draws its nodes.
+`within: <seconds>` (default 3) is how long the step's click target and assertion may take to appear,
+for an app whose renderer starts, or whose work runs, on its own time:
+
+```ts
+{ name: 'the demo snapshot opens on its imported project', screen: 'demo',
+  steps: [{ expectLayout: 'Project', within: 240 },
+          { click: 'Project', expectLayout: ['Release', 'Debug'], within: 120 }] },
+``` Every backend call a screen makes is held to a
 declaration (`flow-calls`): the layout's calls, which no region's flow ever makes, are where Peps' four
 undeclared tables were. `motu screen verify [id]` runs it alone; `motu check --runtime` includes it.
 

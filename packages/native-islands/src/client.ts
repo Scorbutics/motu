@@ -2,7 +2,7 @@
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { RecordedSocket } from './recorded.js';
-import { BROWSER_BOOT, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
+import { BROWSER_BOOT, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
 import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
@@ -231,7 +231,7 @@ export class NrpClient {
   /** Answers from a recording (recorded.ts): settled frames only, nothing live, no display to change. */
   readonly recorded: boolean;
 
-  constructor(readonly url: string) {
+  constructor(public url: string) {
     this.recorded = url.startsWith('recorded:');
     const inBrowser = !/^wss?:/i.test(url) && !this.recorded;
     if (!inBrowser && !this.recorded) this.#releaseWhenHidden();
@@ -395,10 +395,15 @@ export class NrpClient {
   }
 
   /** A step began: the one under way is over, any between were passed without a word (a build without them). */
-  #bootStep(id: string) {
+  #bootStep(id: string, label?: string) {
     const b = this.boot;
     const at = b.steps.findIndex((s) => s.id === id);
-    if (at <= b.current) return;
+    // A label says more about a step, under way or over (the snapshot restored, and how much).
+    if (at >= 0 && label) (b.steps[at] as { label: string }).label = label;
+    if (at <= b.current) {
+      if (at >= 0 && label) this.#emitBoot();
+      return;
+    }
     const now = performance.now();
     b.steps[b.current].ms = now - b.since;
     for (let i = b.current + 1; i < at; i++) b.steps[i].skipped = true;
@@ -459,6 +464,32 @@ export class NrpClient {
     this.#setHealth({ state: 'ok' });
     if (this.canStream) this.#watchSilence(ws, () => { ws.onclose?.(); ws.onclose = null; });
     resolve(ws);
+  }
+
+  /**
+   * Moves this page's connection to another address: a page's app RELAUNCHED on a renderer of its own
+   * (withSession), as a phone's app is killed and opened again — never put back in a process where it
+   * already ran. The old socket is let go (its renderer idles out); what the page held there mounts again
+   * on the new one (onReopen). False when it cannot move now (still connecting): relaunch where it is.
+   */
+  moveTo(url: string): Promise<NrpSocket> | false {
+    if (url === this.url) return false;
+    if (this.#open && !this.#ws) return false;
+    clients.delete(this.url);
+    clients.set(url, this);
+    this.url = url;
+    const ws = this.#ws;
+    this.#ws = undefined;
+    this.#open = undefined;
+    clearInterval(this.#watch);
+    if (ws) {
+      ws.onclose = null;
+      ws.close?.();
+    }
+    this.#onStreamEnd?.();
+    for (const [seq, done] of this.#waiting) done({ type: 'error', seq, code: 2, message: 'the page moved to another renderer' });
+    this.#waiting.clear();
+    return this.#connect();
   }
 
   #connect(): Promise<NrpSocket> {
@@ -570,7 +601,15 @@ export class NrpClient {
           if (f) this.#onStreamFrame?.(f);
           return;
         }
-        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent | StreamNotice | AliveNotice;
+        const m = JSON.parse(String(e.data)) as Terminal | NrpEvent | StreamNotice | AliveNotice | BootingNotice;
+        if (m.type === 'booting') {
+          // The hub starting this page's renderer: where it is, before the renderer answers.
+          if (m.failed) {
+            this.boot.failed = m.failed;
+            this.#emitBoot();
+          } else if (m.step) this.#bootStep(m.step, m.label);
+          return;
+        }
         if (m.type === 'alive') {
           this.#beats = true;
           // Alive, and either free or on one request for longer than any request takes: stuck.

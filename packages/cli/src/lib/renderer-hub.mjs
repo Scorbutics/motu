@@ -21,11 +21,27 @@
 // (MOTU_SNAPSHOTS). Data is restored only when a renderer starts, so each (app, snapshot) is a renderer
 // of its own: two pages on two states never share one phone.
 //
+// ONE PAGE, ONE PHONE (`&session=<id>`, sent by a page's app screen, kept for as long as the page lives): an
+// app that ran cannot be put back to its starting state in the same process — its statics and its native
+// libraries (a VM, its threads, its sockets) outlive any reset. So a renderer is bound to the first page
+// session that connects to it, and a reconnect of that page (a hidden tab shown again) finds it; another
+// page — a reload included — gets a renderer of its own, the spare when there is one. A session's renderer
+// stops idleMs after its page leaves, as any. A connection with no session (islands, `/__hub/start`, a
+// check) shares the (app, snapshot)'s renderer, and the first session to come takes that one.
+//
+// A SPARE: while a page for an app is open, the hub keeps one more renderer of that app booted and
+// waiting (packages/android Spare.kt) — the JVM, the emulated Android and the app's classes up, nothing of a
+// state placed yet. A state that needs a renderer of its own (another snapshot, or one after a stop) takes
+// the spare and is ready in about a second instead of a whole start, and the hub boots the next spare
+// behind it. One per app, whatever the number of states; none while no page of that app is open (stopped
+// after idleMs, as a renderer is). A renderer script that does not know spares (it prints
+// MOTU_RENDERER_READY where a spare would wait) is stopped and not asked again.
+//
 // Which apps it serves: the registry (~/.config/motu/renderers.json, written by `motu renderer` in each
 // project) plus the projects named when it starts. An app is a renderer SCRIPT (lagoon.config.json's
 // `native.renderer`) and the app id that script's renderer answers `hello` with.
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, connect } from 'node:net';
 import { homedir } from 'node:os';
@@ -102,6 +118,11 @@ function freePort() {
 }
 
 const READY = /MOTU_RENDERER_READY/;
+/** Where a renderer's start is: Gradle starting its test task, then the renderer's own steps. */
+const ANDROID_STEP = /> Task \S*:testDebugUnitTest\b/;
+const RENDERER_STEP = /MOTU_RENDERER_STEP (\w+)(?: (.*))?/;
+/** A spare is booted and waiting for its state (Spare.kt). */
+const SPARE_WAITING = /MOTU_RENDERER_SPARE port=\d+ waiting/;
 
 /**
  * Starts a hub on [port]. `apps`: entries ({ id, script, aliases }) it serves besides the registry's;
@@ -114,11 +135,17 @@ const READY = /MOTU_RENDERER_READY/;
 export function startHub({
   port = 8787, host = '127.0.0.1', apps = [], defaultApp, origins = [], idleMs = 60_000, warm = [],
   publicMode = false, env = {}, registry = registryFile(), logDir = resolve(cacheHome(), 'motu', 'renderers'),
-  onLine = () => {}, onEvent = () => {}, snapshots = snapshotRoot(),
+  onLine = () => {}, onEvent = () => {}, snapshots = snapshotRoot(), spares = true,
 } = {}) {
   const given = new Map(apps.map((a) => [a.id, a]));
   /** key (id, or id@snapshot) → { entry, snapshot, status, port, child, token, waiters, connections, idleTimer, said, restarts, error, startedAt } */
   const running = new Map();
+  /** Apps whose renderer script does not know spares: never given one again. */
+  const noSpare = new Set();
+  /** app id → the timer that stops its spare once no page of the app is open. */
+  const spareIdle = new Map();
+  /** The hub is closing: no spare is started any more. */
+  let closing = false;
   mkdirSync(logDir, { recursive: true });
 
   const known = () => {
@@ -138,13 +165,30 @@ export function startHub({
     return null;
   };
   const keyOf = (id, snapshot) => (snapshot ? `${id}@${snapshot}` : id);
+  const spareKey = (id) => `${id}~spare`;
   const stateOf = (entry, snapshot) => {
     const key = keyOf(entry.id, snapshot);
     let s = running.get(key);
-    if (!s) running.set(key, (s = { key, entry, snapshot, status: 'stopped', waiters: [], connections: 0, restarts: 0, said: '' }));
+    if (!s) running.set(key, (s = { key, entry, snapshot, status: 'stopped', waiters: [], connections: 0, restarts: 0, said: '', steps: [], watchers: new Set() }));
     s.entry = entry;
     return s;
   };
+  /**
+   * The renderer a connection goes to. With a page's [session]: the one bound to it; else the (app,
+   * snapshot)'s own renderer if no page has had it, bound now; else one of the page's own.
+   */
+  const instanceFor = (entry, snapshot, session) => {
+    const base = stateOf(entry, snapshot);
+    if (!session) return base;
+    for (const r of running.values()) if (!r.spare && r.entry.id === entry.id && r.snapshot === snapshot && r.session === session) return r;
+    if (!base.session) { base.session = session; return base; }
+    const key = `${keyOf(entry.id, snapshot)}#${session}`;
+    const s = { key, entry, snapshot, session, status: 'stopped', waiters: [], connections: 0, restarts: 0, said: '', steps: [], watchers: new Set() };
+    running.set(key, s);
+    return s;
+  };
+  /** The renderers of (app, snapshot) but spares: the shared one, and each page's. */
+  const instancesOf = (id, snapshot) => [...running.values()].filter((r) => !r.spare && r.entry.id === id && r.snapshot === snapshot);
   /** Why [snapshot] cannot be a starting state of [entry], or null. */
   const snapshotProblem = (entry, snapshot) => {
     if (!snapshot) return null;
@@ -157,11 +201,95 @@ export function startHub({
   function ensure(entry, snapshot) {
     const problem = snapshotProblem(entry, snapshot);
     if (problem) return Promise.reject(Object.assign(new Error(problem), { notFound: true }));
-    const s = stateOf(entry, snapshot);
+    return ensureState(stateOf(entry, snapshot));
+  }
+
+  /** [s]'s port once it is ready: started (from the app's spare when there is one) when it is not running. */
+  function ensureState(s) {
+    const { entry } = s;
     if (s.status === 'ready') return Promise.resolve(s.port);
     const waiting = new Promise((ready, failed) => s.waiters.push({ ready, failed }));
-    if (s.status !== 'starting') void launch(s);
+    if (s.status !== 'starting') {
+      const spare = running.get(spareKey(entry.id));
+      if (spare?.child && spare.status === 'starting' && !spare.stopping && !closing) adopt(spare, s);
+      else void launch(s);
+    }
     return waiting;
+  }
+
+  /**
+   * [s] (a state that needs a renderer) takes the app's spare: its process, port and token, and what it
+   * said while booting. A spare already waiting is told its state now; one still booting, once it waits.
+   */
+  function adopt(spare, s) {
+    running.delete(spare.key);
+    clearTimeout(spareIdle.get(s.entry.id));
+    Object.assign(s, {
+      status: 'starting', error: undefined, said: spare.said, line: spare.line, child: spare.child, port: spare.port,
+      token: spare.token, startedAt: Date.now(), ctx: spare.ctx, steps: [...spare.steps], waitingSpare: spare.waitingSpare,
+    });
+    s.ctx.s = s;
+    appendFileSync(s.ctx.log, `--- ${new Date().toISOString()} this spare becomes ${s.key}\n`);
+    s.ctx.log = resolve(logDir, `${s.key}.log`);
+    appendFileSync(s.ctx.log, `\n--- ${new Date().toISOString()} ${s.key} takes the spare renderer on port ${s.port} (its boot: ${spare.key}.log)\n`);
+    onEvent({ app: s.key, event: 'adopted', port: s.port, waiting: !!s.waitingSpare });
+    if (s.waitingSpare) {
+      step(s, 'android', 'Android already running: a spare renderer was waiting');
+      void assign(s);
+    }
+    // The next spare boots once this start is over (settle), so the two do not share the machine.
+  }
+
+  /** Tells a waiting spare (Spare.kt) its state, or to stop: resolves with its answer. */
+  function tellSpare(s, line) {
+    return new Promise((done, fail) => {
+      const sock = connect({ port: s.port, host: '127.0.0.1' });
+      let reply = '';
+      const timer = setTimeout(() => { sock.destroy(); fail(new Error('the spare did not answer')); }, 10_000);
+      sock.once('connect', () => sock.write(`${line} ${s.token}${line === 'MOTU_ASSIGN' ? ` ${s.snapshot ?? ''}` : ''}\n`));
+      sock.on('data', (d) => {
+        reply += d;
+        if (!reply.includes('\n')) return;
+        clearTimeout(timer);
+        // The hub hangs up first: the port is the renderer's again at once.
+        sock.end();
+        done(reply.trim());
+      });
+      sock.once('error', (err) => { clearTimeout(timer); fail(err); });
+    });
+  }
+
+  async function assign(s) {
+    s.waitingSpare = false;
+    let answer;
+    try { answer = await tellSpare(s, 'MOTU_ASSIGN'); } catch (err) { answer = err.message; }
+    if (answer === 'OK') return;
+    try { process.kill(-s.child.pid, 'SIGTERM'); } catch { /* gone */ }
+    settle(s, new Error(`${s.key}: the spare renderer refused its state (${answer})`));
+  }
+
+  /**
+   * The app of [entry] has a page open: keep a spare booted for it (once no start of the app is under way).
+   * No page: its spare is stopped after idleMs.
+   */
+  function wantSpare(entry) {
+    if (!spares || closing || noSpare.has(entry.id)) return;
+    const mine = [...running.values()].filter((r) => r.entry.id === entry.id && !r.spare);
+    const key = spareKey(entry.id);
+    const spare = running.get(key);
+    if (mine.some((r) => r.connections > 0)) {
+      clearTimeout(spareIdle.get(entry.id));
+      spareIdle.delete(entry.id);
+      // One spare: a spare still choosing its port has no process yet, and is one all the same.
+      if (spare || mine.some((r) => r.status === 'starting')) return;
+      const s = { key, entry, spare: true, status: 'stopped', waiters: [], connections: 0, restarts: 0, said: '', steps: [], watchers: new Set() };
+      running.set(key, s);
+      void launch(s);
+    } else if (spare?.child && !spareIdle.has(entry.id) && idleMs) {
+      const timer = setTimeout(() => { spareIdle.delete(entry.id); void stop(key, 'no page of the app open'); }, idleMs);
+      timer.unref?.();
+      spareIdle.set(entry.id, timer);
+    }
   }
 
   async function launch(s) {
@@ -169,18 +297,23 @@ export function startHub({
     s.status = 'starting';
     s.error = undefined;
     s.said = '';
+    s.line = '';
+    s.steps = [];
+    s.waitingSpare = false;
+    step(s, 'build');
     if (!existsSync(entry.script)) return settle(s, new Error(`${entry.id}: its renderer script ${entry.script} does not exist`));
     s.port = await freePort();
     s.token = randomBytes(16).toString('hex');
     s.startedAt = Date.now();
-    const log = resolve(logDir, `${s.key}.log`);
-    appendFileSync(log, `\n--- ${new Date().toISOString()} started by the hub on port ${s.port}${s.snapshot ? ` from snapshot ${s.snapshot}` : ''}\n`);
-    onEvent({ app: s.key, event: 'starting', port: s.port, log });
+    // What reads the process's output follows the state it serves: a spare's becomes the state's that takes it.
+    const ctx = (s.ctx = { s, log: resolve(logDir, `${s.key}.log`) });
+    appendFileSync(ctx.log, `\n--- ${new Date().toISOString()} started by the hub on port ${s.port}${s.snapshot ? ` from snapshot ${s.snapshot}` : ''}${s.spare ? ' as a spare' : ''}\n`);
+    onEvent({ app: s.key, event: 'starting', port: s.port, log: ctx.log });
     const child = spawn(entry.script, publicMode ? ['-Pmotu.renderer.public=true'] : [], {
       env: {
         ...process.env, ...env, MOTU_RENDERER_PORT: String(s.port), MOTU_RENDERER_HOST: '127.0.0.1',
         MOTU_RENDERER_ORIGINS: origins.join(','), MOTU_RENDERER_TOKEN: s.token,
-        MOTU_SNAPSHOTS: snapshots, MOTU_RENDERER_SNAPSHOT: s.snapshot ?? '',
+        MOTU_SNAPSHOTS: snapshots, MOTU_RENDERER_SNAPSHOT: s.snapshot ?? '', MOTU_RENDERER_SPARE: s.spare ? '1' : '',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       // Its own process group: stopping the hub's renderer stops what it started (a Gradle client).
@@ -188,10 +321,38 @@ export function startHub({
     });
     s.child = child;
     const read = (chunk) => {
+      const { s } = ctx;
       const text = chunk.toString();
-      appendFileSync(log, text);
+      appendFileSync(ctx.log, text);
       for (const line of text.split('\n')) if (line.trim()) onLine(s.key, line);
+      // Whole lines only: a step's line may arrive in two pieces.
+      const lines = (s.line + text).split('\n');
+      s.line = lines.pop();
+      if (s.status === 'starting') for (const line of lines) {
+        const said = RENDERER_STEP.exec(line);
+        if (said) step(s, said[1], said[2]?.trim() || undefined);
+        else if (ANDROID_STEP.test(line)) step(s, 'android');
+      }
       s.said = (s.said + text).slice(-4000);
+      if (s.status === 'starting' && !s.waitingSpare && lines.some((l) => SPARE_WAITING.test(l))) {
+        s.said = '';
+        if (s.spare) {
+          s.waitingSpare = true;
+          onEvent({ app: s.key, event: 'spare', ms: Date.now() - s.startedAt });
+          wantSpare(s.entry);
+        } else {
+          // Taken while it was booting: told its state now that it listens.
+          void assign(s);
+        }
+        return;
+      }
+      if (s.status === 'starting' && s.spare && READY.test(s.said)) {
+        // This renderer started a state of its own instead of waiting: its script does not know spares.
+        noSpare.add(s.entry.id);
+        onEvent({ app: s.key, event: 'no-spare', why: 'its renderer does not wait as a spare' });
+        void stop(s.key, 'not a spare');
+        return;
+      }
       if (s.status === 'starting' && READY.test(s.said)) {
         s.status = 'ready';
         onEvent({ app: s.key, event: 'ready', port: s.port, ms: Date.now() - s.startedAt });
@@ -202,11 +363,18 @@ export function startHub({
     child.stdout.on('data', read);
     child.stderr.on('data', read);
     child.once('exit', (code, signal) => {
+      const { s } = ctx;
       if (s.child !== child) return;
       const was = s.status;
       s.child = undefined;
       s.status = 'stopped';
       clearTimeout(s.idleTimer);
+      if (s.spare && s.stopping) {
+        // A spare ended on purpose: nothing failed, and the app's next page may boot another.
+        if (running.get(s.key) === s) running.delete(s.key);
+        onEvent({ app: s.key, event: 'exited', code: code ?? signal, was });
+        return;
+      }
       if (was === 'starting') {
         s.error = `exited (${code ?? signal}) before it was ready:\n${s.said.trim().split('\n').slice(-15).join('\n')}`;
         settle(s, new Error(`${s.key}: ${s.error}`));
@@ -215,19 +383,35 @@ export function startHub({
         s.error = `exited (${code ?? signal}) while serving; the next connection starts it again`;
       }
       s.stopping = false;
+      // Its page's phone is gone: the (app, snapshot)'s own renderer is free for the next page, and a
+      // page's own is forgotten (that page reconnecting is given another).
+      if (s.session) {
+        if (s.key.includes('#')) { if (running.get(s.key) === s) running.delete(s.key); } else s.session = undefined;
+      }
       onEvent({ app: s.key, event: 'exited', code: code ?? signal, was });
     });
-    child.once('error', (err) => settle(s, err));
+    child.once('error', (err) => settle(ctx.s, err));
+  }
+
+  /** The start of [s] is at [id] (a PROCESS_BOOT step): told to every page waiting on it. */
+  function step(s, id, label) {
+    s.steps.push({ step: id, ...(label ? { label } : {}) });
+    for (const tell of s.watchers) tell({ step: id, ...(label ? { label } : {}) });
   }
 
   function settle(s, err) {
     if (err) { s.status = 'failed'; s.error ??= err.message; }
     for (const w of s.waiters.splice(0)) err ? w.failed(err) : w.ready(s.port);
+    if (s.spare) return;
+    // A start is over: a spare failed before may be tried again, and the app's next one may boot.
+    if (!err && running.get(spareKey(s.entry.id))?.status === 'failed') running.delete(spareKey(s.entry.id));
+    wantSpare(s.entry);
   }
 
   /** Nobody connected: stopped after idleMs, unless kept warm. */
   function idle(s) {
     clearTimeout(s.idleTimer);
+    if (!s.spare) wantSpare(s.entry);
     if (!idleMs || s.connections > 0 || warm.includes(s.key) || s.status !== 'ready') return;
     s.idleTimer = setTimeout(() => void stop(s.key, 'idle'), idleMs);
     s.idleTimer.unref?.();
@@ -241,7 +425,12 @@ export function startHub({
     s.stopping = true;
     const child = s.child;
     onEvent({ app: id, event: 'stopping', why });
-    if (s.status === 'ready') {
+    if (s.spare) {
+      // A spare holds no page and no state: told to end if it waits, ended at once if it is still booting.
+      if (!(s.waitingSpare && (await tellSpare(s, 'MOTU_STOP').catch(() => '')) === 'OK')) {
+        try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ }
+      }
+    } else if (s.status === 'ready') {
       await new Promise((done) => {
         const ws = connect({ port: s.port, host: '127.0.0.1' });
         const key = randomBytes(16).toString('base64');
@@ -290,7 +479,7 @@ export function startHub({
         connections: plain?.connections ?? 0, restarts: plain?.restarts ?? 0, error: plain?.error ?? null, warm: warm.includes(a.id),
         snapshots: snapshotsOf(a.id, snapshots),
         renderers: instances.map((s) => ({
-          key: s.key, snapshot: s.snapshot ?? null, status: s.status, port: s.status === 'ready' ? s.port : null,
+          key: s.key, snapshot: s.snapshot ?? null, spare: !!s.spare, session: s.session ?? null, status: s.spare && s.waitingSpare ? 'waiting' : s.status, port: s.status === 'ready' || s.waitingSpare ? s.port : null,
           connections: s.connections, restarts: s.restarts, error: s.error ?? null,
         })),
       };
@@ -302,6 +491,89 @@ export function startHub({
     const type = typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json';
     sock.end(`HTTP/1.1 ${code} ${code === 200 ? 'OK' : code === 404 ? 'Not Found' : code === 403 ? 'Forbidden' : code === 400 ? 'Bad Request' : 'Service Unavailable'}\r\ncontent-type: ${type}\r\ncontent-length: ${Buffer.byteLength(text)}\r\nconnection: close\r\n\r\n${text}`);
   };
+
+  /** The page's socket and its renderer's, ended together; the renderer's count of pages kept. */
+  function join(client, upstream, s) {
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      client.destroy();
+      upstream.destroy();
+      s.connections--;
+      idle(s);
+    };
+    upstream.on('error', close);
+    client.on('error', close);
+    upstream.on('close', close);
+    client.on('close', close);
+  }
+
+  /**
+   * A page whose renderer is not ready: the hub completes its WebSocket handshake itself (no extension,
+   * so the frames that follow are plain ones either side understands), says each step of the start as a
+   * `booting` message, keeps what the page sends meanwhile, and once the renderer is ready makes its own
+   * handshake with it (the page's request, its own key) and joins the two sockets: from then on the page
+   * talks to its renderer as if it had connected to it.
+   */
+  async function waitWithPage(client, head, end, lines, key, entry, snapshot, s) {
+    const accept = createHash('sha1').update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
+    client.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    const tell = (o) => { if (!client.destroyed) client.write(serverText(JSON.stringify({ type: 'booting', ...o }))); };
+    // Started (or joined) first: a new start forgets the last one's steps, which this page must not hear.
+    const ready = ensureState(s);
+    for (const o of s.steps) tell(o);
+    s.watchers.add(tell);
+    s.connections++;
+    clearTimeout(s.idleTimer);
+    wantSpare(entry);
+    let gone = false;
+    client.once('close', () => { gone = true; });
+    const fail = (why) => {
+      tell({ failed: why });
+      if (!client.destroyed) client.end(serverClose(1011, why));
+      s.connections--;
+      idle(s);
+    };
+    let port;
+    try {
+      port = await ready;
+    } catch (err) {
+      s.watchers.delete(tell);
+      return fail(err.message);
+    }
+    s.watchers.delete(tell);
+    if (gone || client.destroyed) { s.connections--; idle(s); return; }
+    const upstream = connect({ port, host: '127.0.0.1' });
+    let reply = Buffer.alloc(0);
+    const onReply = (chunk) => {
+      reply = Buffer.concat([reply, chunk]);
+      const at = reply.indexOf('\r\n\r\n');
+      if (at < 0) return;
+      upstream.off('data', onReply);
+      const status = reply.subarray(0, reply.indexOf('\r\n')).toString('latin1');
+      if (!/^HTTP\/1\.1 101/.test(status)) {
+        upstream.destroy();
+        return fail(`the renderer refused this page: ${reply.subarray(at + 4).toString().trim() || status}`);
+      }
+      const rest = reply.subarray(at + 4);
+      if (rest.length) client.write(rest);
+      const early = head.subarray(end + 4);
+      if (early.length) upstream.write(early);
+      client.pipe(upstream);
+      upstream.pipe(client);
+      client.resume();
+      // Counted already: the join's close gives it back.
+      join(client, upstream, s);
+    };
+    upstream.on('data', onReply);
+    upstream.once('error', (err) => { if (reply.indexOf('\r\n\r\n') < 0) fail(`could not reach the renderer: ${err.message}`); });
+    upstream.once('connect', () => {
+      const own = randomBytes(16).toString('base64');
+      const request = lines.filter((l) => !/^sec-websocket-(key|extensions):/i.test(l));
+      upstream.write(`${[...request, `Sec-WebSocket-Key: ${own}`].join('\r\n')}\r\n\r\n`);
+    });
+  }
 
   const server = createServer((client) => {
     let head = Buffer.alloc(0);
@@ -330,9 +602,14 @@ export function startHub({
           try { return httpAnswer(client, 200, { ok: true, app: entry.id, snapshot: snapshot ?? null, port: await ensure(entry, snapshot) }); }
           catch (err) { return httpAnswer(client, err.notFound ? 404 : 503, { error: err.message }); }
         }
-        if (method === 'POST' && url.pathname === '/__hub/stop') return httpAnswer(client, 200, { ok: true, app: entry.id, stopped: await stop(keyOf(entry.id, snapshot)) });
+        if (method === 'POST' && url.pathname === '/__hub/stop') {
+          const stopped = await Promise.all(instancesOf(entry.id, snapshot).map((r) => stop(r.key)));
+          return httpAnswer(client, 200, { ok: true, app: entry.id, stopped: stopped.some(Boolean) });
+        }
         if (method === 'POST' && url.pathname === '/__hub/snapshot') {
-          const s = running.get(keyOf(entry.id, snapshot));
+          // The one a page is on (the latest started), else any running.
+          const s = instancesOf(entry.id, snapshot).filter((r) => r.status === 'ready')
+            .sort((a, b) => (b.connections > 0) - (a.connections > 0) || b.startedAt - a.startedAt)[0];
           const name = url.searchParams.get('name') ?? '';
           if (!SNAPSHOT_NAME.test(name)) return httpAnswer(client, 400, { error: `a snapshot name is lower-case letters, digits, '.', '-' or '_' (got "${name}")` });
           if (s?.status !== 'ready') return httpAnswer(client, 404, { error: `${keyOf(entry.id, snapshot)} is not running: open the app in the state to keep first` });
@@ -351,37 +628,30 @@ export function startHub({
           : `say which app: ?app=<id> (serves: ${all.join(', ') || 'nothing'})\n`);
       }
       const snapshot = url.searchParams.get('snapshot') || undefined;
+      const problem = snapshotProblem(entry, snapshot);
+      if (problem) return httpAnswer(client, 404, `${problem}\n`);
+      const s = instanceFor(entry, snapshot, url.searchParams.get('session') || undefined);
+      const key = header(lines, 'sec-websocket-key');
+      // A renderer NOT READY: the page is answered by the hub, which says where the start is (`booting`)
+      // until the renderer is ready, then joins the page to it. A ready one is joined at once.
+      if (s.status !== 'ready' && key) return void waitWithPage(client, head, end, lines, key, entry, snapshot, s);
       let port;
       try {
-        // A first connection waits through the start (a build, then the sandbox): the handshake is held,
-        // and a page simply sees its renderer arrive.
-        port = await ensure(entry, snapshot);
+        port = await ensureState(s);
       } catch (err) {
         return httpAnswer(client, err.notFound ? 404 : 503, `${err.message}\n`);
       }
       if (client.destroyed) return;
-      const s = stateOf(entry, snapshot);
       s.connections++;
       clearTimeout(s.idleTimer);
+      wantSpare(entry);
       const upstream = connect({ port, host: '127.0.0.1' }, () => {
         upstream.write(head);
         client.pipe(upstream);
         upstream.pipe(client);
         client.resume();
       });
-      let closed = false;
-      const close = () => {
-        if (closed) return;
-        closed = true;
-        client.destroy();
-        upstream.destroy();
-        s.connections--;
-        idle(s);
-      };
-      upstream.on('error', close);
-      client.on('error', close);
-      upstream.on('close', close);
-      client.on('close', close);
+      join(client, upstream, s);
     };
     client.on('data', onData);
     client.on('error', () => client.destroy());
@@ -406,10 +676,36 @@ export function startHub({
     start: (id, snapshot) => { const e = resolveApp(id); return e ? ensure(e, snapshot) : Promise.reject(new Error(`no app ${id}`)); },
     stop,
     async close() {
+      closing = true;
+      for (const t of spareIdle.values()) clearTimeout(t);
       server.close();
       await Promise.all([...running.keys()].map((id) => stop(id, 'hub closing')));
     },
   };
+}
+
+/** A request header's value (case aside), or undefined. */
+function header(lines, name) {
+  const line = lines.find((l) => l.toLowerCase().startsWith(`${name}:`));
+  return line?.slice(name.length + 1).trim();
+}
+
+/** A server-to-client WebSocket text frame (unmasked, as a server's are). */
+function serverText(text) {
+  const data = Buffer.from(text);
+  const len = data.length;
+  const header = len < 126 ? Buffer.from([0x81, len])
+    : len < 65536 ? Buffer.from([0x81, 126, len >> 8, len & 255])
+    : Buffer.concat([Buffer.from([0x81, 127]), (() => { const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(len)); return b; })()]);
+  return Buffer.concat([header, data]);
+}
+
+/** A server's close frame: [code] and a reason (cut to what a control frame holds). */
+function serverClose(code, reason) {
+  let why = Buffer.from(reason);
+  if (why.length > 120) why = why.subarray(0, 120);
+  const body = Buffer.concat([Buffer.from([code >> 8, code & 255]), why]);
+  return Buffer.concat([Buffer.from([0x88, body.length]), body]);
 }
 
 /** A client-to-server WebSocket text frame (masked, as a client's must be). */

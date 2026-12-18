@@ -212,7 +212,7 @@ credit one screen's calls to the next. Screen flows come from `src/screens/scree
 | --- | --- | --- | --- |
 | `screen-render` | every screen opens from its own address (`__motuLagoonState.ok`) | ok, error | `verify/screens-runtime.mjs` |
 | `flow-calls` | every call a screen or a screen-flow step made was answered by a declaration. One finding per call, naming every screen that makes it (a layout's call is on all of them) | ok, error, skip | `verify/screens-runtime.mjs` |
-| `screen-flow` | each step's `click` (the app's own link, by accessible name) or `navigate` (a path, through the app's screen router) ends where the step says: `expectScreen` (the screen open), `expectRender` (text in a slot). No screen flows is a warning. A flow starting on an undeclared screen is an error | ok, warn, error | `verify/screens-runtime.mjs` |
+| `screen-flow` | each step's `click` (the app's own link, by accessible name) or `navigate` (a path, through the app's screen router) ends where the step says: `expectScreen` (the screen open), `expectRender` (text in a slot), `expectLayout` (text the layout draws: on an app screen, the app), each within `within` seconds (default 3). No screen flows is a warning. A flow starting on an undeclared screen is an error | ok, warn, error | `verify/screens-runtime.mjs` |
 
 A screen flow is the one place a coupling ACROSS regions is asserted: the shell's sidebar is one region,
 the page another, and only the app's own link joins them.

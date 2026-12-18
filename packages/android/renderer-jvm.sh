@@ -11,6 +11,11 @@
 # namespace the process is its user mapped to root (mount asks for it), so the JVM is told its user's
 # own home and name, which it would otherwise read as root's.
 #
+# Its temporary files go there too (-Djava.io.tmpdir): Robolectric extracts its native runtime and makes
+# a folder per run (~140 MB together), deleted when the JVM exits normally and left in /tmp by one that is
+# killed or crashes. In the private folder they go with the process, however it ends. Its shared asset
+# cache (robolectric-nativeruntime-assets) stays in /tmp, linked: one copy for every renderer.
+#
 # Where that cannot be done (no `unshare`, user namespaces refused), the JVM starts as before and the
 # renderer keeps Robolectric's temporary folder: snapshots then restore with the paths they were taken
 # under linked, and say so.
@@ -23,9 +28,12 @@ if [ -n "$seen" ] && command -v unshare >/dev/null 2>&1 && mkdir -p "$seen" 2>/d
   exec unshare --user --map-root-user --mount sh -c '
     seen="$1"; preload="$2"; shift 2
     mount -t tmpfs -o mode=0700 motu-device "$seen" || { echo "renderer-jvm.sh: could not mount a private data folder at $seen" >&2; exit 97; }
+    # The assets of Robolectric (fonts, ICU: ~190 MB) are a cache every run shares: still the one in /tmp.
+    mkdir -p "$seen/.tmp" /tmp/robolectric-nativeruntime-assets 2>/dev/null
+    ln -s /tmp/robolectric-nativeruntime-assets "$seen/.tmp/robolectric-nativeruntime-assets"
     [ -n "$preload" ] && export LD_PRELOAD="$preload"
     exec "$@"' renderer-jvm "$seen" "$preload" "$java" "-Dmotu.dataDir=$seen" \
-      "-Duser.home=${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}" "-Duser.name=$(id -un)" "$@"
+      "-Duser.home=${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}" "-Duser.name=$(id -un)" "-Djava.io.tmpdir=$seen/.tmp" "$@"
 fi
 [ -n "$preload" ] && export LD_PRELOAD="$preload"
 exec "$java" "$@"

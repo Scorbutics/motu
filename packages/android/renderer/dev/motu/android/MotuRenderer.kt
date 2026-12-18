@@ -238,10 +238,23 @@ class MotuRenderer {
         page = transport!!.page
         val booted = System.nanoTime()
         trace("test body entered")
+        // A spare (Spare): booted ahead of any page, it waits here for the hub to name its state.
+        if (Spare.asked && page == null) {
+            val port = System.getProperty("motu.renderer").orEmpty().toIntOrNull()
+                ?: throw IllegalStateException("a spare renderer needs its port (motu.renderer)")
+            when (val told = Spare.await(port, token)) {
+                is Spare.Stop -> { println("MOTU_RENDERER_SPARE stopped before any state"); return }
+                is Spare.Assigned -> System.setProperty("motu.snapshot", told.snapshot)
+            }
+        }
         // The starting state, before anything of the app is shown: the snapshot this renderer was started
         // from (AppData). One that is not there ends the start here, with the snapshots there are.
+        // MOTU_RENDERER_STEP <step> [label]: where the start is, for a renderer hub to tell the page waiting
+        // on it (PROCESS_BOOT in @motujs/native-islands), as MOTU_RENDERER_READY tells it the end.
+        System.getProperty("motu.snapshot")?.ifBlank { null }?.let { println("MOTU_RENDERER_STEP snapshot Restoring snapshot \"$it\"") }
         AppData.placeDeclared(org.robolectric.RuntimeEnvironment.getApplication())
         AppData.restoreDeclared(org.robolectric.RuntimeEnvironment.getApplication())
+        println("MOTU_RENDERER_STEP host")
 
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -449,7 +462,9 @@ class MotuRenderer {
             }
             "snapshot" -> {
                 // The app's data as it is now, kept as a starting state another renderer can begin from.
-                val saved = AppData.save(org.robolectric.RuntimeEnvironment.getApplication(), m.optString("name"))
+                // With the app's Activities, when it runs: the screen it is on comes back with it.
+                val activities = if (appMode.isInitialized()) app.savedActivities() else null
+                val saved = AppData.save(org.robolectric.RuntimeEnvironment.getApplication(), m.optString("name"), activities)
                 JSONObject().put("type", "settled").put("seq", seq).put("snapshot", saved)
             }
             "mount" -> {
@@ -752,7 +767,8 @@ class MotuRenderer {
 
     /** The app's own Activities, when a client launched it (NRP `app`): see [AppMode]. */
     private val display by lazy { Display { app } }
-    private val app by lazy { AppMode(settle = ::settle, afterInput = ::softenRipples, finger = finger, keyboard = keyboard) }
+    private val appMode = lazy { AppMode(settle = ::settle, afterInput = ::softenRipples, finger = finger, keyboard = keyboard) }
+    private val app by appMode
 
     /** The window the device shows: the app's top Activity while the app runs, else the renderer's own. */
     /**

@@ -72,23 +72,77 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
   connection. A stopped renderer's app data is gone: the next one starts as a fresh install. The hub stops a renderer
   by `shutdown` with a token only it holds (`MOTU_RENDERER_TOKEN`), so a public renderer still refuses
   pages that ask, then ends its process group.
+- **A page waiting on a start sees it:** while a renderer starts, the hub answers the page's WebSocket
+  itself and says each step in the screen's boot panel (`booting` messages): building the app, starting
+  Android, the snapshot restored (which, how many files, how long, the screen it opens on), preparing
+  the screen. Once the renderer is ready the hub makes its own handshake with it and joins the two: the
+  page's `hello`, sent meanwhile, is answered by the renderer. Steps come from the renderer's output
+  (`MOTU_RENDERER_STEP <step> [label]`, as `MOTU_RENDERER_READY` ends the start).
+- **What a start costs** (PSDK, measured): Gradle's checks ~3 s, Android (Robolectric's sandbox and the
+  JUnit rule's empty Compose screen) ~5 s, the renderer and a snapshot ~1 s, then the app's first screen
+  ~2 s. The port, host, origins, token and snapshot of a start are read when the task runs, from the
+  environment, so Gradle's configuration cache holds from one start to the next. And each start through
+  Gradle records its launch (`app/build/motu/renderer-launch`): while no file of the app or of
+  `@motujs/android` is newer than that record and its classpath is all there, `run-renderer.sh` starts the
+  renderer's JVM directly, with no Gradle. `MOTU_RENDERER_GRADLE=1` always builds; a start without Gradle
+  runs no Gradle task, so `motuTombstones` reports nothing after a crash there (the tombstone files are
+  still written).
+- **A spare renderer:** while a page of an app is open, the hub keeps one more renderer of that app
+  booted and waiting: its JVM, Android and the app's classes are up, but no data is placed and nothing of
+  the app is shown. The next state that needs a renderer of its own (another snapshot, or the app after a
+  stop or a crash) takes the spare, and the page says "Android already running: a spare renderer was
+  waiting". The hub then boots the next spare once that start is over. On PSDK the project-open state
+  shows its project page in about 4.3 s instead of 8–9 s: the renderer is ready 1.3 s after it is asked
+  for, and the rest is the app's first screen. There is one spare per app, whatever the number of
+  states. It is stopped `--idle` seconds after the app's last page closes, so it costs nothing while
+  nobody looks; while it waits it takes ~400 MB on PSDK. `--no-spare` turns spares off.
+  - **How a spare is told its state:** the spare is started with `MOTU_RENDERER_SPARE=1`
+    (`-Dmotu.spare=true`) and waits on its own port (`Spare.kt`). The hub sends `MOTU_ASSIGN <token>
+    <snapshot>`, or `MOTU_STOP <token>`.
+  - **Why one state per process:** several states in one JVM were tried and rejected. Robolectric resets
+    Android between app instances in ~0.2 s, but the app's statics survive: PSDK's Room database stayed
+    open across states, so an empty install still listed the previous state's project. Native code
+    survives too: Ruby's VM and its sockets cannot be restarted inside one process.
+  - **One page, one phone:** an app screen connects with `&session=<id>`. The id lives as long as the
+    page, so a hidden tab shown again finds its own renderer. Another page on the same state, a reload
+    included, gets a renderer of its own, normally the spare. It never gets one whose app a page already
+    ran: an app that ran cannot be put back to its starting state in the same process. (Seen on PSDK:
+    after the game had started, a reload on the same renderer showed an empty project page with the game
+    still running underneath.) **Relaunch** works the same way. The page takes a new id and moves its
+    connection to it, so the app starts again in a new renderer, as on a phone where the app is killed
+    and opened again. With a single renderer and no hub, the app is launched again in place, as before.
+    A session's renderer stops `--idle` seconds after its page leaves.
+    Connections with no session (islands, `/__hub/start`, a check) share the state's renderer. The first
+    page takes that renderer rather than starting another.
+  - **A renderer script that does not know spares** prints `MOTU_RENDERER_READY` where a spare would
+    wait. The hub stops it and does not ask that app again.
 - **Starting states (snapshots):** an app may begin from a snapshot of its data instead of a fresh
   install, for example "PSDK with the demo game imported". Open the app, put it in the state to keep, and
   run `motu renderer snapshot <name>` in its project. The renderer copies its data folder (files,
   databases, preferences; not its caches) to `~/.cache/motu/snapshots/<id>/<name>/` (`MOTU_SNAPSHOTS`).
   A screen asks for one with `nativeApp({ platform, data: 'kept', snapshot: '<name>' })`, so a lagoon
-  state, a scenario or a flow can begin there. The data is restored only when a renderer STARTS, so the
+  state, a scenario or a flow can begin there: a screen flow (`screens.evidence.ts`) on that screen
+  clicks the app's nodes and asserts what it shows with `expectLayout`, waiting `within` seconds. The data is restored only when a renderer STARTS, so the
   hub runs one renderer per app and snapshot (`?app=<id>&snapshot=<name>`); two pages on two states never
   share a phone. A snapshot that is not there is refused with the ones there are, and a page refuses a
   renderer that did not start from its snapshot. `--from <snapshot>` keeps the data of the renderer that
   started from another one. Snapshots stay on the machine that took them. Take one while a page is
   open on the app: a renderer's data ends with it.
+- **The screen it was on:** a snapshot also keeps the running app's Activities, each with its Intent and
+  the state it saved (`onSaveInstanceState`: views, the fragments' back stack and arguments). A renderer
+  started from it opens the app there on every launch that names no Activity (each page, Relaunch), as
+  a phone brings back an app whose process it ended in the background. Nothing is declared about the
+  screen, and an app that restores badly after process death shows it here as it would on a phone.
+  A state held only by a running process (a game in its own process) is not kept.
 - **One data folder, as on a phone:** apps keep absolute paths to their own files (PSDK lists only the
   projects stored under its files folder), and on a device that folder never moves. Every renderer sees
   its app's data at `$TMPDIR/motu-device-<user>/<id>`, a private in-memory folder mounted there for that
   process alone (`renderer-jvm.sh`: a Linux user and mount namespace, where the process runs as root
   mapped to your user), so data saved by one renderer means the same thing in the next and two renderers
-  of one app never share it. Where namespaces are refused, a renderer keeps Robolectric's temporary
+  of one app never share it. The JVM's temporary files go there too (`java.io.tmpdir`): Robolectric's
+  per-run folders (~140 MB) leave with the process even when it crashes or is killed, instead of filling
+  `/tmp`. Its shared asset cache (`robolectric-nativeruntime-assets`, ~190 MB) stays in `/tmp`, linked,
+  with one copy for every renderer. Where namespaces are refused, a renderer keeps Robolectric's temporary
   folder: a restore then links the folders the snapshot was taken in, and says that paths the app stored
   may not match.
 - **Output:** each app's renderer writes to `~/.cache/motu/renderers/<id>.log`; `hub --verbose` also

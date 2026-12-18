@@ -100,6 +100,24 @@ export function withSnapshot(url: string, snapshot: string | null | undefined): 
 }
 
 /**
+ * A renderer address for ONE page's app (`&session=<id>`): an app's process is a phone, and a page that
+ * opens the app gets one of its own — never one whose app another page (or this page before a reload)
+ * already ran, which cannot be put back to its starting state in the same process (its statics, its
+ * native libraries). The id lives as long as the page, so a reconnect (a hidden tab shown again) finds
+ * the same renderer. Not a renderer process: unchanged.
+ */
+export function withSession(url: string, session: string): string {
+  if (!/^wss?:/i.test(url)) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set('session', session);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+/**
  * A renderer address that says which app this page is (`?app=<id>`), so a renderer HUB — one port for
  * every app's renderer on a computer, `motu renderer hub` — sends the connection to that app's renderer.
  * A renderer of its own ignores it; an address that already names an app keeps its own.

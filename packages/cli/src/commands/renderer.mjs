@@ -158,7 +158,7 @@ async function hubStatusCommand() {
     if (!a.renderers.length) console.log(color.dim('    no renderer running'));
     for (const r of a.renderers) {
       const where = r.status === 'ready' ? `ready on :${r.port}, ${r.connections} connection(s)` : r.status;
-      console.log(`    ${r.snapshot ? `from ${r.snapshot}` : 'fresh'} — ${where}${r.restarts ? color.dim(` · ${r.restarts} restart(s)`) : ''}`);
+      console.log(`    ${r.spare ? 'spare' : r.snapshot ? `from ${r.snapshot}` : 'fresh'} — ${where}${r.restarts ? color.dim(` · ${r.restarts} restart(s)`) : ''}`);
       if (r.error && r.status !== 'ready') console.log(color.dim(`      ${r.error.split('\n')[0]}`));
     }
   }
@@ -179,7 +179,7 @@ async function hubCommand(argv) {
   const hub = startHub({
     port: PORT, host: typeof argv.host === 'string' ? argv.host : '127.0.0.1', apps, origins: rendererOrigins(extra),
     idleMs: Number.isFinite(idleS) ? idleS * 1000 : 0, warm: list(argv.warm), defaultApp: typeof argv.default === 'string' ? argv.default : undefined,
-    publicMode: !!argv.public,
+    publicMode: !!argv.public, spares: argv.spare !== false,
     onLine: (id, line) => argv.verbose && console.log(color.dim(`  ${id} │ ${line}`)),
     onEvent: (e) => console.log(color.dim(`  ${new Date().toISOString().slice(11, 19)} ${e.app}: ${e.event}${e.port ? ` :${e.port}` : ''}${e.ms ? ` in ${(e.ms / 1000).toFixed(1)}s` : ''}${e.why ? ` (${e.why})` : ''}${e.code != null ? ` (${e.code})` : ''}`)),
   });
@@ -209,6 +209,7 @@ export async function rendererCommand(argv) {
     try {
       const kept = await hubSnapshot(PORT, app, name, from);
       console.log(color.green('✓') + ` ${app}: snapshot "${kept.name}" — ${kept.files} file(s), ${(kept.bytes / 1048576).toFixed(1)} MB`);
+      if (kept.activities?.length) console.log(color.dim(`  the app opens on ${kept.activities.join(' > ')}, as it was left`));
       console.log(color.dim(`  ${kept.path}`));
       console.log(color.dim(`  a page starts from it with nativeApp({ platform, snapshot: '${kept.name}' })`));
     } catch (err) {

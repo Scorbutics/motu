@@ -12,7 +12,15 @@ const SILENT_MS = 10_000;
 const STUCK_MS = 30_000;
 interface AliveNotice { type: 'alive'; busy?: string; ms?: number }
 /** A renderer process's connection: `lost` (closed or silent — reconnecting), or `stuck` on one request. */
-export interface NativeHealth { state: 'ok' | 'lost' | 'stuck'; busy?: string; ms?: number }
+export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'resting'; busy?: string; ms?: number }
+
+/**
+ * How long a HIDDEN page keeps its renderer connection. A renderer serves the pages connected to it, and
+ * a renderer hub stops one that no page has been connected to for a minute; a tab left in the background
+ * would otherwise keep a renderer running for nobody. Past this, the page lets go of its connection,
+ * and takes it again the moment it is shown.
+ */
+export const HIDDEN_RELEASE_MS = 30_000;
 
 /**
  * The renderer as a page in a hidden frame (the Android renderer's web build with `?bridge`): it boots a
@@ -226,6 +234,7 @@ export class NrpClient {
   constructor(readonly url: string) {
     this.recorded = url.startsWith('recorded:');
     const inBrowser = !/^wss?:/i.test(url) && !this.recorded;
+    if (!inBrowser && !this.recorded) this.#releaseWhenHidden();
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     this.boot = {
       inBrowser,
@@ -312,7 +321,36 @@ export class NrpClient {
     return () => this.#reopenListeners.delete(listener);
   }
 
+  /** Let go of the connection while the page is hidden (see HIDDEN_RELEASE_MS); took again when shown. */
+  #resting = false;
+  #hiddenTimer: ReturnType<typeof setTimeout> | undefined;
+  #releaseWhenHidden(): void {
+    const doc = (globalThis as { document?: Document }).document;
+    if (!doc?.addEventListener) return;
+    doc.addEventListener('visibilitychange', () => {
+      clearTimeout(this.#hiddenTimer);
+      this.#hiddenTimer = undefined;
+      if (doc.visibilityState === 'hidden') {
+        this.#hiddenTimer = setTimeout(() => {
+          if (doc.visibilityState !== 'hidden' || !this.#ws) return;
+          this.#resting = true;
+          this.#setHealth({ state: 'resting' });
+          const ws = this.#ws;
+          ws.onclose?.();
+          ws.onclose = null;
+          ws.close?.();
+        }, HIDDEN_RELEASE_MS);
+      } else if (this.#resting) {
+        this.#resting = false;
+        // Shown again: the connection is taken back at once, and what the renderer held mounts again
+        // (onReopen) — on the same renderer, or on a new one the hub started meanwhile.
+        this.#connect().catch(() => this.#reconnectSoon());
+      }
+    });
+  }
+
   #reconnectSoon(): void {
+    if (this.#resting) return;
     if (this.#retryTimer) return;
     this.#retryTimer = setTimeout(() => {
       this.#retryTimer = undefined;
@@ -490,7 +528,7 @@ export class NrpClient {
       };
       ws.onclose = () => {
         if (this.#ws !== ws && this.#ws !== undefined) return; // a socket given up already (silent), closing late
-        if (this.#opened && this.canStream) this.#setHealth({ state: 'lost' });
+        if (this.#opened && this.canStream && !this.#resting) this.#setHealth({ state: 'lost' });
         clearInterval(this.#watch);
         this.#open = undefined;
         this.#ws = undefined;

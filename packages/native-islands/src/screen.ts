@@ -296,6 +296,8 @@ function defineScreen(): void {
 
       disconnectedCallback() {
         if (this.#sound) void this.#setSound(false);
+        this.#appReopenOff?.();
+        this.#appReopenOff = undefined;
         this.#healthOff?.();
         this.#healthOff = undefined;
         if (this.#bootTimer) clearInterval(this.#bootTimer);
@@ -537,6 +539,7 @@ function defineScreen(): void {
       // in-browser renderer runs in this page, so it is ticked from here instead (`#run`).
       #streaming = false;
       #streamReopenOff?: () => void;
+      #appReopenOff?: () => void;
       #canvas?: HTMLCanvasElement;
       #drawn: Promise<void> = Promise.resolve();
 
@@ -634,7 +637,9 @@ function defineScreen(): void {
         const was = el.dataset.state ?? 'ok';
         el.dataset.state = h.state;
         el.hidden = h.state === 'ok';
-        if (h.state === 'lost') {
+        if (h.state === 'resting') {
+          el.textContent = 'This page was hidden: it let go of the renderer, and takes it back when shown.';
+        } else if (h.state === 'lost') {
           el.textContent = 'Lost the connection to the renderer — reconnecting…';
           if (was !== 'lost') this.#say('Lost the connection to the renderer; reconnecting', 'error');
         } else if (h.state === 'stuck') {
@@ -1377,6 +1382,12 @@ function defineScreen(): void {
           ensureStyle();
           // Read again once live frames go still (its nodes), and after a display change (its picture too).
           this.#refresh.set('app', (pictured = true) => void this.#appRequest({ action: 'state' }, pictured));
+          // Connected again (the page was hidden, or the renderer restarted): a NEW renderer runs no app
+          // yet, and the screen launches it as it did when the page opened; the same renderer is read again.
+          this.#appReopenOff?.();
+          this.#appReopenOff = (this.#client ??= clientFor(rendererUrl())).onReopen(() => {
+            void this.#appRequest({ action: 'state' }).then((r) => { if (!r?.activity) void this.#launchApp(); });
+          });
           void this.#launchApp();
         }
       }

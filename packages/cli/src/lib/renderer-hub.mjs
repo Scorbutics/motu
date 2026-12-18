@@ -84,12 +84,13 @@ const READY = /MOTU_RENDERER_READY/;
 /**
  * Starts a hub on [port]. `apps`: entries ({ id, script, aliases }) it serves besides the registry's;
  * `defaultApp`: the app a connection that names none goes to (else the only one, else refused);
- * `origins`: the pages its renderers accept; `idleMs`: a renderer nobody has used for that long is
- * stopped (0: never); `warm`: ids started at once and never stopped for idleness; `publicMode`: its
+ * `origins`: the pages its renderers accept; `idleMs`: a renderer no page has been connected to for
+ * that long is stopped (0: never; a hidden page lets go of its connection after 30 s, so a forgotten tab
+ * does not count); `warm`: ids started at once and never stopped for idleness; `publicMode`: its
  * renderers serve a published lagoon (-Pmotu.renderer.public=true); `env`: added to every renderer's.
  */
 export function startHub({
-  port = 8787, host = '127.0.0.1', apps = [], defaultApp, origins = [], idleMs = 30 * 60_000, warm = [],
+  port = 8787, host = '127.0.0.1', apps = [], defaultApp, origins = [], idleMs = 60_000, warm = [],
   publicMode = false, env = {}, registry = registryFile(), logDir = resolve(cacheHome(), 'motu', 'renderers'),
   onLine = () => {}, onEvent = () => {},
 } = {}) {

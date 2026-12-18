@@ -170,10 +170,10 @@ async function hubCommand(argv) {
     apps.push(app);
   }
   const list = (v) => (typeof v === 'string' ? v.split(',').map((x) => x.trim()).filter(Boolean) : []);
-  const idleMin = argv.idle === undefined ? 30 : Number(argv.idle);
+  const idleS = argv.idle === undefined ? 60 : Number(argv.idle); // seconds with no page connected
   const hub = startHub({
     port: PORT, host: typeof argv.host === 'string' ? argv.host : '127.0.0.1', apps, origins: rendererOrigins(extra),
-    idleMs: Number.isFinite(idleMin) ? idleMin * 60_000 : 0, warm: list(argv.warm), defaultApp: typeof argv.default === 'string' ? argv.default : undefined,
+    idleMs: Number.isFinite(idleS) ? idleS * 1000 : 0, warm: list(argv.warm), defaultApp: typeof argv.default === 'string' ? argv.default : undefined,
     publicMode: !!argv.public,
     onLine: (id, line) => argv.verbose && console.log(color.dim(`  ${id} │ ${line}`)),
     onEvent: (e) => console.log(color.dim(`  ${new Date().toISOString().slice(11, 19)} ${e.app}: ${e.event}${e.port ? ` :${e.port}` : ''}${e.ms ? ` in ${(e.ms / 1000).toFixed(1)}s` : ''}${e.why ? ` (${e.why})` : ''}${e.code != null ? ` (${e.code})` : ''}`)),

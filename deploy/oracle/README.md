@@ -208,7 +208,7 @@ A renderer process runs one app, and the host has one tunnel. The tunnel ends at
 host keeps the query), and the hub starts that app's renderer on its first connection, on a port of its
 own. A page from before the hub names none and goes to `--default`:
 
-    MOTU_RENDERER_PORT=8786 motu renderer hub --public --default dev.example.hello \
+    MOTU_RENDERER_PORT=8786 motu renderer hub --public --default dev.example.hello --warm dev.example.hello \
       examples/android-hello/motu examples/android-legacy/motu       # every app this machine serves
     deploy/oracle/renderer-tunnel.sh ubuntu@<host> 8786              # the tunnel ends at the hub
     motu lagoon publish --remote --native-server /__motu_renderer    # in each app: no port, no app to name

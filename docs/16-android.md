@@ -64,8 +64,12 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
   `applicationId` and by its `publishAs.slug`, so a lagoon published as `?app=<slug>` still reaches it.
 - **A connection that names no app** (a page from before the hub) goes to `--default <id>`, or to the
   only app when there is one. Otherwise it is refused with the list of apps.
-- **Lifecycle:** a renderer that crashes is started again by the next connection. One nobody has used
-  for `--idle <min>` (30) is stopped; `--warm <id,…>` start at once and stay. The hub stops a renderer
+- **Lifecycle:** a renderer starts on the first connection for its app. It stops when no page has been
+  connected to it for `--idle <s>` (60; 0 never): long enough for a reload or a move between states. A
+  page HIDDEN for 30 s lets go of its connection and takes it back when shown (the app screen launches
+  the app again if the renderer is a new one), so a forgotten tab keeps nothing running. `--warm <id,…>`
+  start at once and never stop for idleness. A renderer that crashes is started again by the next
+  connection. A stopped renderer's app data is gone: the next one starts as a fresh install. The hub stops a renderer
   by `shutdown` with a token only it holds (`MOTU_RENDERER_TOKEN`), so a public renderer still refuses
   pages that ask, then ends its process group.
 - **Output:** each app's renderer writes to `~/.cache/motu/renderers/<id>.log`; `hub --verbose` also

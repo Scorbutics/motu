@@ -164,10 +164,23 @@ final class Renderer {
 
     // ------------------------------------------------------------------------------- settling
 
-    /// Whether `layer` or any layer under it has an animation running.
+    /// Whether `layer` or any layer under it has an animation running. A frozen layer (speed 0:
+    /// an activity indicator, below) and everything under it is still.
     private static func animating(_ layer: CALayer) -> Bool {
+        if layer.speed == 0 { return false }
         if let keys = layer.animationKeys(), !keys.isEmpty { return true }
         return layer.sublayers?.contains { animating($0) } ?? false
+    }
+
+    /// UIKit's activity indicator turns for as long as it is shown, so a frame would catch it wherever
+    /// it happened to be and no two captures would agree. It is frozen: its layer's clock stopped
+    /// (speed 0, time 0), so it draws its spokes as they stand before any turn, in every capture.
+    private static func freezeIndicators(_ view: UIView) {
+        if view is UIActivityIndicatorView, view.layer.speed != 0 {
+            view.layer.speed = 0
+            view.layer.timeOffset = 0
+        }
+        for subview in view.subviews { freezeIndicators(subview) }
     }
 
     /// Where every layer under `layer` is drawn and how opaque: what SwiftUI moves itself, frame by
@@ -193,6 +206,7 @@ final class Renderer {
         // settles on whatever it shows then.
         for _ in 0..<40 {
             if let screen = slot.screen { screen.fit(stage.view.bounds) } else { slot.fit(stage.view.bounds) }
+            Self.freezeIndicators(shown)
             try? await Task.sleep(nanoseconds: 50_000_000)
             let places = slot.screen.map { "\($0.model.frames)" } ?? ""
             var layers = ""

@@ -3,8 +3,8 @@
   {
    "repo": "Dimillian/IceCubesApp",
    "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
-   "symbols": 739,
-   "uses": 13953
+   "symbols": 717,
+   "uses": 13823
   },
   {
    "repo": "Dimillian/MovieSwiftUI",
@@ -15,14 +15,14 @@
   {
    "repo": "Dimillian/ACHNBrowserUI",
    "commit": "7bcb4e383a740fd81ae3ef6498a3f1757de24460",
-   "symbols": 406,
-   "uses": 7645
+   "symbols": 386,
+   "uses": 7565
   },
   {
    "repo": "aheze/OpenFind",
    "commit": "db1eede9cf4d9fa54d1e01972ea9388faf2842e6",
-   "symbols": 361,
-   "uses": 5891
+   "symbols": 360,
+   "uses": 5885
   },
   {
    "repo": "pencilresearch/OpenScanner",
@@ -33,14 +33,14 @@
   {
    "repo": "foqos-community/foqos",
    "commit": "c31de2d614809a8abb1888497ef3612df3496c6b",
-   "symbols": 568,
-   "uses": 9804
+   "symbols": 548,
+   "uses": 9764
   },
   {
    "repo": "sameersyd/Expenso-iOS",
    "commit": "3117e0457355ee18f5ec1ccec8f22760b29e144b",
-   "symbols": 152,
-   "uses": 1485
+   "symbols": 148,
+   "uses": 1375
   },
   {
    "repo": "latelunchapps/github-contributions-ios",
@@ -57,8 +57,8 @@
   {
    "repo": "mikaelacaron/Basic-Car-Maintenance",
    "commit": "f42a49b6196122337f9f9469f4cebe2f66f74d76",
-   "symbols": 261,
-   "uses": 2037
+   "symbols": 259,
+   "uses": 2029
   },
   {
    "repo": "TheCodeMonks/NYTimes-iOS",
@@ -69,8 +69,8 @@
   {
    "repo": "mouredev/Twitimer-iOS",
    "commit": "acda28aed36565cfe3eed74c5b8acf0b3642fac8",
-   "symbols": 224,
-   "uses": 1674
+   "symbols": 202,
+   "uses": 1626
   },
   {
    "repo": "bpisano/Weather",
@@ -87,8 +87,8 @@
   {
    "repo": "eggerco/cronica",
    "commit": "e6ec943383c7e1d41567eff03f4a960cc12b0990",
-   "symbols": 544,
-   "uses": 14003
+   "symbols": 522,
+   "uses": 13973
   },
   {
    "repo": "AnthonyH93/GoCycling",
@@ -105,8 +105,8 @@
   {
    "repo": "leathalman/Jotify",
    "commit": "219ed7ee020558cf505494a345ef7c82d3f1f441",
-   "symbols": 119,
-   "uses": 627
+   "symbols": 98,
+   "uses": 526
   },
   {
    "repo": "mouredev/Pokemon-SwiftUI",
@@ -123,14 +123,14 @@
   {
    "repo": "rafsoh/dimeApp",
    "commit": "735df241958fdcbae080025692145341ae1a50a8",
-   "symbols": 638,
-   "uses": 18786
+   "symbols": 613,
+   "uses": 18632
   },
   {
    "repo": "rrroyal/Harbour",
    "commit": "e56c10cb376baaa3ada49b29b8396e1ab9293942",
-   "symbols": 501,
-   "uses": 4424
+   "symbols": 481,
+   "uses": 4404
   },
   {
    "repo": "xiaoyouxinqing/PostDemo",
@@ -147,14 +147,14 @@
   {
    "repo": "CodeEditApp/CodeEdit",
    "commit": "fa2aebd86373211c78626074b53ab75010767575",
-   "symbols": 662,
-   "uses": 12079
+   "symbols": 640,
+   "uses": 11979
   },
   {
    "repo": "sindresorhus/Gifski",
    "commit": "e184b284886929b9401e2442629a57650d3231f4",
-   "symbols": 338,
-   "uses": 1550
+   "symbols": 335,
+   "uses": 1546
   },
   {
    "repo": "alyssaxuu/later",
@@ -165,8 +165,8 @@
   {
    "repo": "Renset/macai",
    "commit": "99300f753172e82bae0d70919c16897b2fea9a5b",
-   "symbols": 422,
-   "uses": 5363
+   "symbols": 400,
+   "uses": 4925
   },
   {
    "repo": "oblador/hush",
@@ -177,8 +177,8 @@
   {
    "repo": "superhighfives/pika",
    "commit": "180651dc22f50aeb5d8cffe673b7a1885ec327aa",
-   "symbols": 420,
-   "uses": 5562
+   "symbols": 416,
+   "uses": 5551
   }
  ],
  "counts": {
@@ -187,7 +187,6 @@
   "AccessibilityChildBehavior.contain": 26,
   "AccessibilityChildBehavior.ignore": 35,
   "AccessibilityFocusState": 2,
-  "AccessibilityRotorContent.body": 53,
   "AccessibilityTraits.isButton": 61,
   "AccessibilityTraits.isHeader": 27,
   "AccessibilityTraits.isImage": 6,
@@ -274,7 +273,6 @@
   "AnyView": 61,
   "AnyView.init(_:)": 43,
   "App": 38,
-  "App.body": 53,
   "AppStorage": 848,
   "AsyncImage": 8,
   "AsyncImage.init(url:scale:)": 1,
@@ -382,7 +380,6 @@
   "CommandMenu": 9,
   "CommandMenu.init(_:content:)": 9,
   "Commands": 32,
-  "Commands.body": 53,
   "CommandsBuilder": 14,
   "CommandsBuilder.buildBlock(_:)": 1,
   "CommandsBuilder.buildBlock(_:_:)": 1,
@@ -425,14 +422,10 @@
   "ControlSize.regular": 2,
   "ControlSize.small": 28,
   "ControlWidget": 5,
-  "ControlWidget.body": 53,
   "ControlWidgetConfiguration": 5,
-  "ControlWidgetConfiguration.body": 53,
-  "ControlWidgetTemplate.body": 53,
   "CoordinateSpace": 5,
   "CoordinateSpace.global": 6,
   "CoordinateSpace.named": 3,
-  "CoordinateSpaceProtocol.coordinateSpace": 5,
   "CoordinateSpaceProtocol.global": 5,
   "CoordinateSpaceProtocol.named(_:)": 3,
   "CustomHoverEffect.automatic": 1,
@@ -449,7 +442,6 @@
   "DismissAction": 1,
   "Divider": 379,
   "Divider.init()": 379,
-  "DocumentBaseBox.base": 15,
   "DragGesture": 35,
   "DragGesture.Value": 7,
   "DragGesture.init(minimumDistance:coordinateSpace:)": 28,
@@ -460,7 +452,6 @@
   "DropProposal.init(operation:)": 3,
   "DynamicProperty": 5,
   "DynamicProperty.update()": 21,
-  "DynamicTableRowContent.data": 95,
   "DynamicTypeSize": 113,
   "DynamicTypeSize.accessibility2": 3,
   "DynamicTypeSize.large": 7,
@@ -468,7 +459,6 @@
   "DynamicTypeSize.xLarge": 2,
   "DynamicTypeSize.xxLarge": 17,
   "DynamicTypeSize.xxxLarge": 83,
-  "DynamicViewContent.data": 95,
   "DynamicViewContent.onDelete(perform:)": 35,
   "DynamicViewContent.onMove(perform:)": 17,
   "Edge": 20,
@@ -590,7 +580,6 @@
   "GeometryReader": 160,
   "GeometryReader.init(content:)": 160,
   "Gesture": 9,
-  "Gesture.body": 53,
   "Gesture.onChanged(_:)": 21,
   "Gesture.onEnded(_:)": 37,
   "Gesture.sequenced(before:)": 2,
@@ -689,8 +678,6 @@
   "KeyboardShortcut.cancelAction": 5,
   "KeyboardShortcut.defaultAction": 17,
   "KeyboardShortcut.init(_:modifiers:)": 7,
-  "KeyframeTrackContent.body": 53,
-  "Keyframes.body": 53,
   "Label": 631,
   "Label.init(_:)": 2,
   "Label.init(_:image:)": 4,
@@ -919,7 +906,6 @@
   "SafeAreaRegions.keyboard": 11,
   "ScaledMetric": 52,
   "Scene": 36,
-  "Scene.body": 53,
   "Scene.commands(content:)": 7,
   "Scene.defaultAppStorage(_:)": 2,
   "Scene.defaultSize(width:height:)": 2,
@@ -978,7 +964,6 @@
   "ShaderLibrary": 1,
   "ShadowStyle.inner(color:radius:x:y:)": 1,
   "Shape": 39,
-  "Shape.body": 53,
   "Shape.buttonBorder": 5,
   "Shape.capsule": 1,
   "Shape.circle": 3,
@@ -1009,7 +994,6 @@
   "ShapeStyle.black": 38,
   "ShapeStyle.blendMode(_:)": 5,
   "ShapeStyle.blue": 19,
-  "ShapeStyle.body": 53,
   "ShapeStyle.clear": 16,
   "ShapeStyle.cyan": 2,
   "ShapeStyle.fill": 1,
@@ -1038,7 +1022,6 @@
   "ShapeStyle.white": 72,
   "ShapeStyle.yellow": 14,
   "ShapeView.fill(_:style:)": 66,
-  "ShapeView.shape": 10,
   "ShapeView.stroke(_:lineWidth:antialiased:)": 12,
   "ShapeView.stroke(_:style:antialiased:)": 14,
   "ShapeView.strokeBorder(_:lineWidth:antialiased:)": 11,
@@ -1104,7 +1087,6 @@
   "TabContent.accessibilityLabel(_:isEnabled:)": 47,
   "TabContent.accessibilityValue(_:isEnabled:)": 5,
   "TabContent.badge(_:)": 2,
-  "TabContent.body": 53,
   "TabContent.contextMenu(menuItems:)": 15,
   "TabContent.disabled(_:)": 59,
   "TabContent.draggable(_:)": 2,
@@ -1202,7 +1184,6 @@
   "ToggleStyle.Configuration": 1,
   "ToggleStyle.button": 1,
   "ToolbarContent": 55,
-  "ToolbarContent.body": 53,
   "ToolbarContentBuilder": 26,
   "ToolbarDefaultItemKind.sidebarToggle": 2,
   "ToolbarItem": 204,
@@ -1253,11 +1234,9 @@
   "UIHostingController.init(rootView:)": 66,
   "UIViewControllerRepresentable": 23,
   "UIViewControllerRepresentable.Context": 34,
-  "UIViewControllerRepresentable.body": 53,
   "UIViewControllerRepresentableContext": 12,
   "UIViewRepresentable": 38,
   "UIViewRepresentable.Context": 58,
-  "UIViewRepresentable.body": 53,
   "UIViewRepresentableContext": 19,
   "UnevenRoundedRectangle": 2,
   "UnevenRoundedRectangle.init(topLeadingRadius:bottomLeadingRadius:bottomTrailingRadius:topTrailingRadius:style:)": 1,
@@ -1338,7 +1317,6 @@
   "View.baselineOffset(_:)": 28,
   "View.blendMode(_:)": 17,
   "View.blur(radius:opaque:)": 21,
-  "View.body": 53,
   "View.bold(_:)": 3,
   "View.border(_:width:)": 19,
   "View.brightness(_:)": 5,
@@ -1628,12 +1606,9 @@
   "VisualEffect.scaleEffect(_:anchor:)": 31,
   "VisualEffect.scaleEffect(x:y:anchor:)": 1,
   "Widget": 38,
-  "Widget.body": 53,
   "WidgetBundle": 10,
-  "WidgetBundle.body": 53,
   "WidgetBundleBuilder": 6,
   "WidgetConfiguration": 28,
-  "WidgetConfiguration.body": 53,
   "WindowGroup": 28,
   "WindowGroup.init(content:)": 25,
   "WindowGroup.init(for:content:)": 2,

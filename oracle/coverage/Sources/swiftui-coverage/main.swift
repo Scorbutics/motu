@@ -497,7 +497,9 @@ final class UsageReader: SyntaxVisitor {
         }
         // A base the source does not type (a variable, a parameter): a modifier some protocol declares
         // (View's, Shape's…) is taken as that protocol's, not as every concrete type's of that name.
-        return candidates.filter { !$0.isStatic && $0.owner.map { protocols.contains($0) } ?? false }
+        // Only a modifier, a func: a property requirement (`body`, which View, Scene, App, Widget and
+        // a dozen more declare) read on an unknown base names none of them.
+        return candidates.filter { !$0.isStatic && $0.kind == "func" && $0.owner.map { protocols.contains($0) } ?? false }
     }
 
     /// The nested SwiftUI type an expression names (`Edge.Set`, `DragGesture.Value`), when it names one.

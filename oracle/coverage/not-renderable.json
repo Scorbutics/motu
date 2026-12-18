@@ -1,0 +1,10 @@
+{
+ "about": "Usage a rendered view cannot show: dashboard.mjs reports it apart and leaves it out of the renderable usage-weighted coverage (the goal's number); the usage-weighted coverage over every use is reported too. Each group matches symbol ids (regular expressions, whole id), with why.",
+ "groups": [
+  { "name": "previews", "why": "Xcode's canvas declares and runs them; an app never shows them", "match": ["Preview.*", "PreviewProvider.*", "PreviewDevice.*", "PreviewPlatform.*", "PreviewContext.*", "PreviewContextKey.*", "View\\.preview[A-Z].*"] },
+  { "name": "app and scene lifecycle", "why": "the app's and its windows' declarations: what they show is the views they hold", "match": ["App", "App\\..*", "Scene", "Scene\\..*", "SceneBuilder.*", "WindowGroup.*", "Window", "Window\\..*", "Settings.*", "DocumentGroup.*", "Commands.*", "CommandMenu.*", "CommandGroup.*", "CommandsBuilder.*", "ScenePhase.*", "EnvironmentValues\\.scenePhase", "UIApplicationDelegateAdaptor.*", "View\\.onOpenURL\\(.*", "Scene.*"] },
+  { "name": "widgets", "why": "WidgetKit's extension points, rendered by the system's widget host", "match": ["Widget", "Widget\\..*", "WidgetBundle.*", "WidgetConfiguration.*", "ControlWidget.*", "ControlWidgetConfiguration.*", "ControlWidgetTemplate.*"] },
+  { "name": "Core Data", "why": "a persistent store's fetch, not a view's drawing", "match": ["FetchRequest.*", "FetchedResults.*", "SectionedFetchRequest.*", "SectionedFetchResults.*", "EnvironmentValues\\.managedObjectContext"] },
+  { "name": "UIKit interop", "why": "UIKit views and controllers, which do not exist off iOS", "match": ["UIHostingController.*", "UIViewRepresentable.*", "UIViewControllerRepresentable.*", "UIGestureRecognizerRepresentable.*", "UIHostingConfiguration.*", "Image\\.init\\(uiImage:\\)", "Color\\.init\\(uiColor:\\)", "UIImage.*"] }
+ ]
+}

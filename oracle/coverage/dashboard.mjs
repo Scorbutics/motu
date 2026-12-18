@@ -178,6 +178,15 @@ const weightOf = (id) => weights.counts[id] ?? 0;
 const totalWeight = inventory.reduce((a, s) => a + weightOf(s.id), 0);
 const coveredWeight = [...covered].reduce((a, id) => a + weightOf(id), 0);
 const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+// Usage a rendered view cannot show (not-renderable.json: previews, app and scene lifecycle, widgets,
+// Core Data, UIKit interop): reported apart, and left out of the renderable coverage, the goal's number.
+const notRenderable = JSON.parse(readFileSync(join(here, 'not-renderable.json'), 'utf8')).groups
+  .map((g) => ({ ...g, re: new RegExp(`^(?:${g.match.join('|')})$`) }));
+const groupOf = (id) => notRenderable.find((g) => g.re.test(id))?.name ?? null;
+const apart = Object.fromEntries(notRenderable.map((g) => [g.name, 0]));
+for (const s of inventory) { const g = groupOf(s.id); if (g) apart[g] += weightOf(s.id); }
+const apartWeight = Object.values(apart).reduce((a, b) => a + b, 0);
+const renderableCovered = [...covered].filter((id) => !groupOf(id)).reduce((a, id) => a + weightOf(id), 0);
 const stageNames = ['renders', 'structure', 'layout', 'pixels'];
 const stages = stageNames.map((name, k) => ({ stage: k + 1, name, passed: cases.filter((c) => c.stages[k]).length, of: cases.length }));
 const top = inventory.map((s) => ({ id: s.id, uses: weightOf(s.id), covered: covered.has(s.id), exercised: exercised.has(s.id) }))
@@ -189,6 +198,7 @@ const result = {
   pin,
   symbols: { covered: covered.size, exercised: exercised.size, total: inventory.length, pct: pct(covered.size, inventory.length) },
   usageWeighted: { pct: pct(coveredWeight, totalWeight), coveredUses: coveredWeight, totalUses: totalWeight, apps: weights.apps.length },
+  renderable: { pct: pct(renderableCovered, totalWeight - apartWeight), coveredUses: renderableCovered, totalUses: totalWeight - apartWeight, apart },
   stages,
   heldOut: { examples: [...HELD_OUT, ...(API_HELD_OUT.size ? [`${API_HELD_OUT.size} API cases`] : [])], stages: stageNames.map((name, k) => {
     const held = cases.filter(isHeldOut);
@@ -200,7 +210,7 @@ const result = {
   // Every case and the stages it passes, for comparing two scores (local.sh).
   cases: cases.map((c) => ({ key: `${c.example} ${c.key}`, heldOut: isHeldOut(c), stages: c.stages })),
   // What is not covered yet, most used first: `exercised` when a case reaches it but fails stage 3.
-  uncovered: top.filter((s) => !s.covered).slice(0, 300),
+  uncovered: top.filter((s) => !s.covered && !groupOf(s.id)).slice(0, 300),
   // Each case failing stage 3, and the uses it alone would add were it to pass.
   layoutGains: cases.filter((c) => !c.stages[2]).map((c) => ({
     case: `${c.example} ${c.key}`,
@@ -218,6 +228,7 @@ else {
   console.log('');
   console.log(`  API symbols covered:     ${covered.size} / ${inventory.length} (${result.symbols.pct}%)   [exercised by any case: ${exercised.size}]`);
   console.log(`  usage-weighted coverage: ${result.usageWeighted.pct}%   (${coveredWeight} of ${totalWeight} uses in ${weights.apps.length} open-source apps)`);
+  console.log(`    of renderable usage:   ${result.renderable.pct}%   (${renderableCovered} of ${totalWeight - apartWeight}; apart, not renderable: ${Object.entries(apart).map(([g, n]) => `${g} ${n}`).join(', ')})`);
   console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
   console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
   if (result.failing.length) {

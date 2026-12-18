@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Toggle.init(_:systemImage:isOn:)`
-#if !OpenSwiftUI
 struct Case_Toggle_init_systemImage_isOn: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Toggle_init_systemImage_isOn: View {
         .padding(8)
     }
 }
-#endif

@@ -2166,12 +2166,8 @@ enum ApiCatalog {
         case "ToggleStyle.automatic": AnyView(Case_ToggleStyle_automatic())
         case "ToggleStyle.button": AnyView(Case_ToggleStyle_button())
         case "ToggleStyle.`switch`": AnyView(Case_ToggleStyle_switch())
-        #if !OpenSwiftUI
         case "Toggle.init(_:isOn:)": AnyView(Case_Toggle_init_isOn())
-        #endif
-        #if !OpenSwiftUI
         case "Toggle.init(_:systemImage:isOn:)": AnyView(Case_Toggle_init_systemImage_isOn())
-        #endif
         case "ToolbarCustomizationOptions.rawValue": AnyView(Case_ToolbarCustomizationOptions_rawValue())
         case "Transaction.disablesAnimations": AnyView(Case_Transaction_disablesAnimations())
         #if !OpenSwiftUI

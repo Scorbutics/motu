@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
-  { name: "Color.Resolved.linearBlue", seed: { name: "Color.Resolved.linearBlue" } },
-  { name: "EnvironmentValues.accessibilityShowButtonShapes", seed: { name: "EnvironmentValues.accessibilityShowButtonShapes" } },
-  { name: "ImagePaint.image", seed: { name: "ImagePaint.image" } },
-  { name: "ProjectionTransform.m33", seed: { name: "ProjectionTransform.m33" } },
-  { name: "StrokeStyle.dashPhase", seed: { name: "StrokeStyle.dashPhase" } },
+  { name: "Color.Resolved.linearGreen", seed: { name: "Color.Resolved.linearGreen" } },
+  { name: "EnvironmentValues.accessibilitySwitchControlEnabled", seed: { name: "EnvironmentValues.accessibilitySwitchControlEnabled" } },
+  { name: "ImagePaint.scale", seed: { name: "ImagePaint.scale" } },
+  { name: "RadialGradient.init(colors:center:startRadius:endRadius:)", seed: { name: "RadialGradient.init(colors:center:startRadius:endRadius:)" } },
+  { name: "StrokeStyle.miterLimit", seed: { name: "StrokeStyle.miterLimit" } },
   { name: "View.animation(_:value:)", seed: { name: "View.animation(_:value:)" } },
   { name: "View.menuOrder(_:)", seed: { name: "View.menuOrder(_:)" } },
 ];

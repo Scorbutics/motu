@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityChildBehavior.contain", seed: { name: "AccessibilityChildBehavior.contain" } },
-  { name: "BlendMode.hue", seed: { name: "BlendMode.hue" } },
-  { name: "EdgeInsets.init(top:leading:bottom:trailing:)", seed: { name: "EdgeInsets.init(top:leading:bottom:trailing:)" } },
-  { name: "Gesture.onChanged(_:)", seed: { name: "Gesture.onChanged(_:)" } },
-  { name: "PlainButtonStyle.init()", seed: { name: "PlainButtonStyle.init()" } },
-  { name: "Slider.init(value:in:step:onEditingChanged:)", seed: { name: "Slider.init(value:in:step:onEditingChanged:)" } },
-  { name: "View.accessibilityDirectTouch(_:options:)", seed: { name: "View.accessibilityDirectTouch(_:options:)" } },
-  { name: "View.materialActiveAppearance(_:)", seed: { name: "View.materialActiveAppearance(_:)" } },
+  { name: "BlendMode.sourceAtop", seed: { name: "BlendMode.sourceAtop" } },
+  { name: "Edge.trailing", seed: { name: "Edge.trailing" } },
+  { name: "HorizontalEdge.trailing", seed: { name: "HorizontalEdge.trailing" } },
+  { name: "PreviewDevice.rawValue", seed: { name: "PreviewDevice.rawValue" } },
+  { name: "Spring.mass", seed: { name: "Spring.mass" } },
+  { name: "ViewThatFits.init(in:content:)", seed: { name: "ViewThatFits.init(in:content:)" } },
+  { name: "View.listSectionSeparatorTint(_:edges:)", seed: { name: "View.listSectionSeparatorTint(_:edges:)" } },
 ];

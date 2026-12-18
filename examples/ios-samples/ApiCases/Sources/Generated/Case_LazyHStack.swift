@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `LazyHStack`
-#if !OpenSwiftUI
 struct Case_LazyHStack: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_LazyHStack: View {
         .padding(8)
     }
 }
-#endif

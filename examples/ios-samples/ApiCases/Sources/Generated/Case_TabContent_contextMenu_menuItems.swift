@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TabContent.contextMenu(menuItems:)`
-#if !OpenSwiftUI
 struct Case_TabContent_contextMenu_menuItems: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_TabContent_contextMenu_menuItems: View {
         .padding(8)
     }
 }
-#endif

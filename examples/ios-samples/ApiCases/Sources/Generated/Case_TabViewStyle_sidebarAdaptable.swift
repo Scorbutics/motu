@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TabViewStyle.sidebarAdaptable`
-#if !OpenSwiftUI
 struct Case_TabViewStyle_sidebarAdaptable: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_TabViewStyle_sidebarAdaptable: View {
         .padding(8)
     }
 }
-#endif

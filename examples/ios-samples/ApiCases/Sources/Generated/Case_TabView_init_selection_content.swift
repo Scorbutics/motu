@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TabView.init(selection:content:)`
-#if !OpenSwiftUI
 struct Case_TabView_init_selection_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_TabView_init_selection_content: View {
         .padding(8)
     }
 }
-#endif

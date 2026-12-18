@@ -6,9 +6,9 @@ import SwiftUI
 #endif
 
 /// `FocusState.Binding`
-private struct LabFocusField: View {
+private struct LabFocusable: View {
     var focused: FocusState<Bool>.Binding
-    var body: some View { TextField("Lab", text: .constant("")).focused(focused).frame(width: 160) }
+    var body: some View { Text("Lab").focused(focused) }
 }
 
 struct Case_FocusState_Binding: View {
@@ -18,7 +18,7 @@ struct Case_FocusState_Binding: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                LabFocusField(focused: $focused)
+                LabFocusable(focused: $focused)
                 Text("End")
             }
         }

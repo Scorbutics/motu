@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `PageTabViewStyle.init(indexDisplayMode:)`
-#if !OpenSwiftUI
 struct Case_PageTabViewStyle_init_indexDisplayMode: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_PageTabViewStyle_init_indexDisplayMode: View {
         .padding(8)
     }
 }
-#endif

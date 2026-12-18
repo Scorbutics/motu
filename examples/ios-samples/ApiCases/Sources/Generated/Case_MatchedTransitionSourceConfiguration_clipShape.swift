@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `MatchedTransitionSourceConfiguration.clipShape(_:)`
-#if !OpenSwiftUI
 struct Case_MatchedTransitionSourceConfiguration_clipShape: View {
     @Namespace private var space
 
@@ -21,4 +20,3 @@ struct Case_MatchedTransitionSourceConfiguration_clipShape: View {
         .padding(8)
     }
 }
-#endif

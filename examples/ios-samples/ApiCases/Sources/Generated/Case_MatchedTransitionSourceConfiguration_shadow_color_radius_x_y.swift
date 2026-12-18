@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `MatchedTransitionSourceConfiguration.shadow(color:radius:x:y:)`
-#if !OpenSwiftUI
 struct Case_MatchedTransitionSourceConfiguration_shadow_color_radius_x_y: View {
     @Namespace private var space
 
@@ -21,4 +20,3 @@ struct Case_MatchedTransitionSourceConfiguration_shadow_color_radius_x_y: View {
         .padding(8)
     }
 }
-#endif

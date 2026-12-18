@@ -12,7 +12,7 @@ struct Case_ShapeStyle_blendMode: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").foregroundStyle(.blendMode(BlendMode.color))
+                Text("Lab").foregroundStyle(Color.red.blendMode(BlendMode.multiply))
                 Text("End")
             }
         }

@@ -593,6 +593,72 @@ function writeCases(signatures) {
     'NavigationViewStyle.stack': { expr: 'NavigationView { Text("Lab") }.navigationViewStyle(.stack).frame(width: 240, height: 140)' },
     'MenuStyle.borderlessButton': { expr: 'Menu("Lab") { Button("Item") {} }.menuStyle(.borderlessButton)' },
   });
+  // Third batch: the most-used symbols no case calls yet. An accessibility modifier chained on
+  // another is ModifiedContent's own overload; a Transition static member reached through a
+  // generic parameter is the protocol's, not AnyTransition's.
+  const chained = (call) => `Text("Lab").accessibilityLabel(Text("Lab"))${call}`;
+  const moved = 'private func moved<T: Transition>(_ transition: T) -> some View { Text("Lab").transition(transition) }';
+  const drop = 'private struct LabDrop: DropDelegate {\n    func performDrop(info: DropInfo) -> Bool { true }\n    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: DropOperation.move) }\n}';
+  const dropCase = { expr: 'Text("Lab").onDrop(of: ["public.text"], delegate: LabDrop())', support: drop };
+  const field = (modifier) => `TextField("Lab", text: .constant("")).frame(width: 120)${modifier}`;
+  Object.assign(TEMPLATES, {
+    'ModifiedContent.accessibilityAddTraits(_:)': { expr: chained('.accessibilityAddTraits(AccessibilityTraits.isHeader)') },
+    'ModifiedContent.accessibilityValue(_:)': { expr: chained('.accessibilityValue(Text("One"))') },
+    'ModifiedContent.accessibilityHint(_:)': { expr: chained('.accessibilityHint(Text("Hint"))') },
+    'ModifiedContent.accessibilityAction(_:_:)': { expr: chained('.accessibilityAction(AccessibilityActionKind.escape) {}') },
+    'ModifiedContent.accessibilityLabel(_:)': { expr: 'Text("Lab").accessibilityHint(Text("Hint")).accessibilityLabel(Text("Lab"))' },
+    'ModifiedContent.accessibilityRemoveTraits(_:)': { expr: chained('.accessibilityRemoveTraits(AccessibilityTraits.isImage)') },
+    'ModifiedContent.accessibilityHidden(_:)': { expr: chained('.accessibilityHidden(false)') },
+    'ModifiedContent.accessibilityIdentifier(_:)': { expr: chained('.accessibilityIdentifier("lab")') },
+    'ModifiedContent.accessibilityRespondsToUserInteraction(_:)': { expr: chained('.accessibilityRespondsToUserInteraction(true)') },
+    'ModifiedContent.accessibilityInputLabels(_:)': { expr: chained('.accessibilityInputLabels([Text("Lab")])') },
+    'Transition.move(edge:)': { props: moved, expr: 'moved(.move(edge: Edge.leading))' },
+    'Transition.combined(with:)': { props: moved, expr: 'moved(MoveTransition(edge: Edge.leading).combined(with: OpacityTransition()))' },
+    'Transition.scale': { props: moved, expr: 'moved(.scale)' },
+    'Transition.animation(_:)': { props: moved, expr: 'moved(OpacityTransition().animation(Animation.easeIn(duration: 0.3)))' },
+    DropInfo: dropCase,
+    DropProposal: dropCase,
+    DropDelegate: dropCase,
+    'DropProposal.init(operation:)': dropCase,
+    'DropOperation.move': dropCase,
+    'View.onDrop(of:delegate:)': dropCase,
+    'View.keyboardType(_:)': { expr: field('.keyboardType(UIKeyboardType.numberPad)') },
+    'View.textContentType(_:)': { expr: field('.textContentType(UITextContentType.emailAddress)') },
+    'View.autocapitalization(_:)': { expr: field('.autocapitalization(UITextAutocapitalizationType.none)') },
+    'SubmitLabel.go': { expr: field('.submitLabel(SubmitLabel.go)') },
+    'SubmitLabel.next': { expr: field('.submitLabel(SubmitLabel.next)') },
+    'ShapeView.stroke(_:lineWidth:antialiased:)': { expr: 'Circle().fill(Color.yellow).stroke(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)' },
+    'ShapeView.strokeBorder(_:lineWidth:antialiased:)': { expr: 'Circle().fill(Color.yellow).strokeBorder(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)' },
+    'Stepper.init(_:value:in:step:format:onEditingChanged:)': { expr: 'Stepper("Lab", value: .constant(1.0), in: 0...10, step: 1, format: .number, onEditingChanged: { _ in })' },
+    'FocusState.Binding': {
+      props: '@FocusState private var focused: Bool',
+      expr: 'LabFocusable(focused: $focused)',
+      support: 'private struct LabFocusable: View {\n    var focused: FocusState<Bool>.Binding\n    var body: some View { Text("Lab").focused(focused) }\n}',
+    },
+    'AnyLayout.init(_:)': { expr: 'AnyLayout(HStackLayout(spacing: 4)) { Text("Lab"); Text("Row") }' },
+    'ShapeStyle.blendMode(_:)': { expr: 'Text("Lab").foregroundStyle(Color.red.blendMode(BlendMode.multiply))' },
+    'ViewModifier.animation(_:)': {
+      expr: 'Text("Lab").modifier(LabPlain().animation(Animation.easeIn(duration: 0.3)))',
+      support: 'private struct LabPlain: ViewModifier {\n    func body(content: Content) -> some View { content.opacity(1) }\n}',
+    },
+    'VerticalEdge.Set.top': { expr: 'List { Text("Lab").listRowSeparator(Visibility.hidden, edges: VerticalEdge.Set.top) }.frame(width: 240, height: 100)' },
+    NavigationSplitViewVisibility: { expr: 'NavigationSplitView(columnVisibility: .constant(NavigationSplitViewVisibility.all)) { Text("Lab") } detail: { Text("Detail") }.frame(width: 240, height: 140)' },
+    NavigationSplitViewColumn: {
+      expr: 'NavigationSplitView(columnVisibility: .constant(NavigationSplitViewVisibility.all), preferredCompactColumn: .constant(NavigationSplitViewColumn.sidebar)) { Text("Lab") } detail: { Text("Detail") }.frame(width: 240, height: 140)',
+    },
+    'Section.init(footer:content:)': { expr: 'List { Section(footer: Text("Foot")) { Text("Lab") } }.frame(width: 240, height: 140)' },
+    'ProgressView.init(label:)': { expr: 'ProgressView { Text("Lab") }' },
+    'Menu.init(content:label:primaryAction:)': { expr: 'Menu { Button("Item") {} } label: { Text("Lab") } primaryAction: {}' },
+    'SensoryFeedback.success': { expr: 'Text("Lab").sensoryFeedback(SensoryFeedback.success, trigger: 1)' },
+    'Tab.init(_:systemImage:value:content:)': { expr: 'TabView(selection: .constant(1)) { Tab("Lab", systemImage: "star", value: 1) { Text("Lab") } }.frame(width: 240, height: 140)' },
+    'ToolbarItemPlacement.keyboard': { expr: toolbarAt('keyboard') },
+    'ToolbarItemPlacement.status': { expr: toolbarAt('status') },
+    'Slider.init(value:in:step:label:minimumValueLabel:maximumValueLabel:onEditingChanged:)': {
+      expr: 'Slider(value: .constant(0.5), in: 0...1, step: 0.1) { Text("Lab") } minimumValueLabel: { Text("0") } maximumValueLabel: { Text("1") } onEditingChanged: { _ in }.frame(width: 200)',
+    },
+    'CoordinateSpace.named': { expr: 'GeometryReader { proxy in Text(proxy.frame(in: CoordinateSpace.named("lab")).width > 0 ? "Lab" : "None") }.coordinateSpace(name: "lab").frame(width: 120, height: 40)' },
+    'CoordinateSpaceProtocol.named(_:)': { expr: 'GeometryReader { proxy in Text(proxy.frame(in: .named("lab")).width > 0 ? "Lab" : "None") }.coordinateSpace(.named("lab")).frame(width: 120, height: 40)' },
+  });
   for (const id of Object.keys(TEMPLATES)) if (!decls.has(id)) { console.error(`generate: template ${id} is not in the inventory`); process.exit(2); }
 
   rmSync(casesDir, { recursive: true, force: true });

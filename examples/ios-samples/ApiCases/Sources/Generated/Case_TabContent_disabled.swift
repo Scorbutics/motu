@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TabContent.disabled(_:)`
-#if !OpenSwiftUI
 struct Case_TabContent_disabled: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -21,4 +20,3 @@ struct Case_TabContent_disabled: View {
         .padding(8)
     }
 }
-#endif

@@ -22,7 +22,8 @@ struct SymbolProbe: View {
         var scale: Image.Scale
     }
 
-    /// Where the samples use each: HelloWorld's globe (body, large); Game2048's restart button
+    /// Where the samples use each (and the controls the engine draws with them: the menu picker's
+    /// chevrons, the share link's icon): HelloWorld's globe (body, large); Game2048's restart button
     /// (headline bold), its footer (callout) and its 2048 banner (headline); TimingCurves' play and
     /// pause button (body semibold); the generated API cases' star (body, as an image in a row; bold, in a
     /// label made bold).
@@ -35,6 +36,10 @@ struct SymbolProbe: View {
         Case(name: "pause.fill", font: .body.weight(.semibold), scale: .medium),
         Case(name: "star", font: .body, scale: .medium),
         Case(name: "star", font: .body.weight(.bold), scale: .medium),
+        Case(name: "chevron.up.chevron.down", font: .footnote.weight(.semibold), scale: .medium),
+        Case(name: "chevron.up.chevron.down", font: .subheadline.weight(.semibold), scale: .small),
+        Case(name: "chevron.up.chevron.down", font: .body, scale: .small),
+        Case(name: "square.and.arrow.up", font: .body, scale: .medium),
     ]
 
     var body: some View {

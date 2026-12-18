@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TabViewStyle.tabBarOnly`
-#if !OpenSwiftUI
 struct Case_TabViewStyle_tabBarOnly: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_TabViewStyle_tabBarOnly: View {
         .padding(8)
     }
 }
-#endif

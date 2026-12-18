@@ -11,7 +11,7 @@ struct Case_ShapeView_stroke_lineWidth_antialiased: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Circle().stroke(Color.blue, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)
+                Circle().fill(Color.yellow).stroke(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)
                 Text("End")
             }
         }

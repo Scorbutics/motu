@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `GridRow.init(alignment:content:)`
-#if !OpenSwiftUI
 struct Case_GridRow_init_alignment_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_GridRow_init_alignment_content: View {
         .padding(8)
     }
 }
-#endif

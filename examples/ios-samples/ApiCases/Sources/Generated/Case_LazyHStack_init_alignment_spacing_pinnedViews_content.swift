@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `LazyHStack.init(alignment:spacing:pinnedViews:content:)`
-#if !OpenSwiftUI
 struct Case_LazyHStack_init_alignment_spacing_pinnedViews_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_LazyHStack_init_alignment_spacing_pinnedViews_content: View {
         .padding(8)
     }
 }
-#endif

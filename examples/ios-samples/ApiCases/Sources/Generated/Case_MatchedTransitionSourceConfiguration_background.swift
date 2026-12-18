@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `MatchedTransitionSourceConfiguration.background(_:)`
-#if !OpenSwiftUI
 struct Case_MatchedTransitionSourceConfiguration_background: View {
     @Namespace private var space
 
@@ -21,4 +20,3 @@ struct Case_MatchedTransitionSourceConfiguration_background: View {
         .padding(8)
     }
 }
-#endif

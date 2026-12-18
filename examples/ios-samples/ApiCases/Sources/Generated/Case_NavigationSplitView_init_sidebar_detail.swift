@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `NavigationSplitView.init(sidebar:detail:)`
-#if !OpenSwiftUI
 struct Case_NavigationSplitView_init_sidebar_detail: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_NavigationSplitView_init_sidebar_detail: View {
         .padding(8)
     }
 }
-#endif

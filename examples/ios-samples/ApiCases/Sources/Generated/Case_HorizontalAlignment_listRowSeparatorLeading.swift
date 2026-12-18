@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `HorizontalAlignment.listRowSeparatorLeading`
-#if !OpenSwiftUI
 struct Case_HorizontalAlignment_listRowSeparatorLeading: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_HorizontalAlignment_listRowSeparatorLeading: View {
         .padding(8)
     }
 }
-#endif

@@ -8,8 +8,8 @@ export const scenarios: Scenario[] = [
   { name: "Color.Resolved.linearGreen", seed: { name: "Color.Resolved.linearGreen" } },
   { name: "EnvironmentValues.accessibilitySwitchControlEnabled", seed: { name: "EnvironmentValues.accessibilitySwitchControlEnabled" } },
   { name: "ImagePaint.scale", seed: { name: "ImagePaint.scale" } },
-  { name: "RadialGradient.init(colors:center:startRadius:endRadius:)", seed: { name: "RadialGradient.init(colors:center:startRadius:endRadius:)" } },
-  { name: "StrokeStyle.miterLimit", seed: { name: "StrokeStyle.miterLimit" } },
-  { name: "View.animation(_:value:)", seed: { name: "View.animation(_:value:)" } },
-  { name: "View.menuOrder(_:)", seed: { name: "View.menuOrder(_:)" } },
+  { name: "ProjectionTransform.m33", seed: { name: "ProjectionTransform.m33" } },
+  { name: "StrokeStyle.lineWidth", seed: { name: "StrokeStyle.lineWidth" } },
+  { name: "View.allowsTightening(_:)", seed: { name: "View.allowsTightening(_:)" } },
+  { name: "View.menuIndicator(_:)", seed: { name: "View.menuIndicator(_:)" } },
 ];

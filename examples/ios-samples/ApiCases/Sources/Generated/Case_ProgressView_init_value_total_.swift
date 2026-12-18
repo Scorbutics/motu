@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ProgressView.init(value:total:)`
-#if !OpenSwiftUI
 struct Case_ProgressView_init_value_total_: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ProgressView_init_value_total_: View {
         .padding(8)
     }
 }
-#endif

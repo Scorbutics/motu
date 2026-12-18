@@ -1750,18 +1750,10 @@ enum ApiCatalog {
         case "ProgressViewStyle.automatic": AnyView(Case_ProgressViewStyle_automatic())
         case "ProgressViewStyle.circular": AnyView(Case_ProgressViewStyle_circular())
         case "ProgressViewStyle.linear": AnyView(Case_ProgressViewStyle_linear())
-        #if !OpenSwiftUI
         case "ProgressView.init(_:)": AnyView(Case_ProgressView_init())
-        #endif
-        #if !OpenSwiftUI
         case "ProgressView.init()": AnyView(Case_ProgressView_init_())
-        #endif
-        #if !OpenSwiftUI
         case "ProgressView.init(_:value:total:)": AnyView(Case_ProgressView_init_value_total())
-        #endif
-        #if !OpenSwiftUI
         case "ProgressView.init(value:total:)": AnyView(Case_ProgressView_init_value_total_())
-        #endif
         case "ProjectionTransform.isAffine": AnyView(Case_ProjectionTransform_isAffine())
         case "ProjectionTransform.isIdentity": AnyView(Case_ProjectionTransform_isIdentity())
         case "ProjectionTransform.m11": AnyView(Case_ProjectionTransform_m11())

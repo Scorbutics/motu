@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ProgressView.init(_:)`
-#if !OpenSwiftUI
 struct Case_ProgressView_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ProgressView_init: View {
         .padding(8)
     }
 }
-#endif

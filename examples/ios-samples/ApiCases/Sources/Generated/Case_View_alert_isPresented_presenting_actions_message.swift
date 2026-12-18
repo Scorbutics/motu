@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.alert(_:isPresented:presenting:actions:message:)`
-#if !OpenSwiftUI
 struct Case_View_alert_isPresented_presenting_actions_message: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_alert_isPresented_presenting_actions_message: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.hoverEffectDisabled(_:)`
-#if !OpenSwiftUI
 struct Case_View_hoverEffectDisabled: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_hoverEffectDisabled: View {
         .padding(8)
     }
 }
-#endif

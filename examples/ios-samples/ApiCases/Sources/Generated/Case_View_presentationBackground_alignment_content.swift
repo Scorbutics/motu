@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.presentationBackground(alignment:content:)`
-#if !OpenSwiftUI
 struct Case_View_presentationBackground_alignment_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_presentationBackground_alignment_content: View {
         .padding(8)
     }
 }
-#endif

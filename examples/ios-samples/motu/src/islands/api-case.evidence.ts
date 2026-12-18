@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
-  { name: "BlendMode.color", seed: { name: "BlendMode.color" } },
-  { name: "CoordinateSpace.isGlobal", seed: { name: "CoordinateSpace.isGlobal" } },
-  { name: "Font.body", seed: { name: "Font.body" } },
-  { name: "LongPressGesture.maximumDistance", seed: { name: "LongPressGesture.maximumDistance" } },
-  { name: "ShapeStyle.tertiary", seed: { name: "ShapeStyle.tertiary" } },
-  { name: "UnevenRoundedRectangle.init(cornerRadii:style:)", seed: { name: "UnevenRoundedRectangle.init(cornerRadii:style:)" } },
-  { name: "View.layoutPriority(_:)", seed: { name: "View.layoutPriority(_:)" } },
+  { name: "BlendMode.destinationOver", seed: { name: "BlendMode.destinationOver" } },
+  { name: "DefaultToggleStyle.init()", seed: { name: "DefaultToggleStyle.init()" } },
+  { name: "Font.system(_:design:weight:)", seed: { name: "Font.system(_:design:weight:)" } },
+  { name: "PickerStyle.automatic", seed: { name: "PickerStyle.automatic" } },
+  { name: "Slider.init(value:in:onEditingChanged:)", seed: { name: "Slider.init(value:in:onEditingChanged:)" } },
+  { name: "View.alert(_:isPresented:actions:message:)", seed: { name: "View.alert(_:isPresented:actions:message:)" } },
+  { name: "View.menuOrder(_:)", seed: { name: "View.menuOrder(_:)" } },
 ];

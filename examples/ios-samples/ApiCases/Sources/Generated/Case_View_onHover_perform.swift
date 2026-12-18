@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.onHover(perform:)`
-#if !OpenSwiftUI
 struct Case_View_onHover_perform: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_onHover_perform: View {
         .padding(8)
     }
 }
-#endif

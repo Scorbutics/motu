@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.confirmationDialog(_:isPresented:titleVisibility:actions:)`
-#if !OpenSwiftUI
 struct Case_View_confirmationDialog_isPresented_titleVisibility_actions: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_confirmationDialog_isPresented_titleVisibility_actions: View {
         .padding(8)
     }
 }
-#endif

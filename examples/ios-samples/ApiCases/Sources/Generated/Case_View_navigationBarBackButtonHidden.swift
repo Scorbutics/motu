@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.navigationBarBackButtonHidden(_:)`
-#if !OpenSwiftUI
 struct Case_View_navigationBarBackButtonHidden: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_navigationBarBackButtonHidden: View {
         .padding(8)
     }
 }
-#endif

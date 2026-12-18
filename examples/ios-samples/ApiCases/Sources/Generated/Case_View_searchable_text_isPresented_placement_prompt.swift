@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.searchable(text:isPresented:placement:prompt:)`
-#if !OpenSwiftUI
 struct Case_View_searchable_text_isPresented_placement_prompt: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_searchable_text_isPresented_placement_prompt: View {
         .padding(8)
     }
 }
-#endif

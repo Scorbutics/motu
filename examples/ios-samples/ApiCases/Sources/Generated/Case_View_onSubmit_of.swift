@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.onSubmit(of:_:)`
-#if !OpenSwiftUI
 struct Case_View_onSubmit_of: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_onSubmit_of: View {
         .padding(8)
     }
 }
-#endif

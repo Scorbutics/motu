@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.popover(isPresented:attachmentAnchor:arrowEdge:content:)`
-#if !OpenSwiftUI
 struct Case_View_popover_isPresented_attachmentAnchor_arrowEdge_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_popover_isPresented_attachmentAnchor_arrowEdge_content: View {
         .padding(8)
     }
 }
-#endif

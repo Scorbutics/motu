@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.accessibilityHint(_:isEnabled:)`
-#if !OpenSwiftUI
 struct Case_View_accessibilityHint_isEnabled: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_accessibilityHint_isEnabled: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.fullScreenCover(isPresented:onDismiss:content:)`
-#if !OpenSwiftUI
 struct Case_View_fullScreenCover_isPresented_onDismiss_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_fullScreenCover_isPresented_onDismiss_content: View {
         .padding(8)
     }
 }
-#endif

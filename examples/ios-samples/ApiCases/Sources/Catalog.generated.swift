@@ -2589,27 +2589,15 @@ enum ApiCatalog {
         #endif
         case "View.accessibilityHidden(_:)": AnyView(Case_View_accessibilityHidden())
         case "View.accessibilityHidden(_:isEnabled:)": AnyView(Case_View_accessibilityHidden_isEnabled())
-        #if !OpenSwiftUI
         case "View.accessibilityHint(_:)": AnyView(Case_View_accessibilityHint())
-        #endif
-        #if !OpenSwiftUI
         case "View.accessibilityHint(_:isEnabled:)": AnyView(Case_View_accessibilityHint_isEnabled())
-        #endif
-        #if !OpenSwiftUI
         case "View.accessibilityIdentifier(_:)": AnyView(Case_View_accessibilityIdentifier())
-        #endif
-        #if !OpenSwiftUI
         case "View.accessibilityIdentifier(_:isEnabled:)": AnyView(Case_View_accessibilityIdentifier_isEnabled())
-        #endif
         #if !OpenSwiftUI
         case "View.accessibilityIgnoresInvertColors(_:)": AnyView(Case_View_accessibilityIgnoresInvertColors())
         #endif
-        #if !OpenSwiftUI
         case "View.accessibilityInputLabels(_:)": AnyView(Case_View_accessibilityInputLabels())
-        #endif
-        #if !OpenSwiftUI
         case "View.accessibilityInputLabels(_:isEnabled:)": AnyView(Case_View_accessibilityInputLabels_isEnabled())
-        #endif
         case "View.accessibilityLabel(_:)": AnyView(Case_View_accessibilityLabel())
         #if !OpenSwiftUI
         case "View.accessibilityLabel(content:)": AnyView(Case_View_accessibilityLabel_content())
@@ -2645,18 +2633,10 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.accessibilityZoomAction(_:)": AnyView(Case_View_accessibilityZoomAction())
         #endif
-        #if !OpenSwiftUI
         case "View.alert(_:isPresented:actions:)": AnyView(Case_View_alert_isPresented_actions())
-        #endif
-        #if !OpenSwiftUI
         case "View.alert(_:isPresented:actions:message:)": AnyView(Case_View_alert_isPresented_actions_message())
-        #endif
-        #if !OpenSwiftUI
         case "View.alert(_:isPresented:presenting:actions:)": AnyView(Case_View_alert_isPresented_presenting_actions())
-        #endif
-        #if !OpenSwiftUI
         case "View.alert(_:isPresented:presenting:actions:message:)": AnyView(Case_View_alert_isPresented_presenting_actions_message())
-        #endif
         case "View.alignmentGuide(_:computeValue:)": AnyView(Case_View_alignmentGuide_computeValue())
         case "View.allowedDynamicRange(_:)": AnyView(Case_View_allowedDynamicRange())
         case "View.allowsHitTesting(_:)": AnyView(Case_View_allowsHitTesting())
@@ -2666,9 +2646,7 @@ enum ApiCatalog {
         case "View.animation(_:body:)": AnyView(Case_View_animation_body())
         case "View.animation(_:value:)": AnyView(Case_View_animation_value())
         case "View.aspectRatio(_:contentMode:)": AnyView(Case_View_aspectRatio_contentMode())
-        #if !OpenSwiftUI
         case "View.autocorrectionDisabled(_:)": AnyView(Case_View_autocorrectionDisabled())
-        #endif
         case "View.backgroundStyle(_:)": AnyView(Case_View_backgroundStyle())
         case "View.background(alignment:content:)": AnyView(Case_View_background_alignment_content())
         case "View.background(_:ignoresSafeAreaEdges:)": AnyView(Case_View_background_ignoresSafeAreaEdges())
@@ -2700,24 +2678,12 @@ enum ApiCatalog {
         case "View.colorMultiply(_:)": AnyView(Case_View_colorMultiply())
         #endif
         case "View.compositingGroup()": AnyView(Case_View_compositingGroup())
-        #if !OpenSwiftUI
         case "View.confirmationDialog(_:isPresented:titleVisibility:actions:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_actions())
-        #endif
-        #if !OpenSwiftUI
         case "View.confirmationDialog(_:isPresented:titleVisibility:actions:message:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_actions_message())
-        #endif
-        #if !OpenSwiftUI
         case "View.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_presenting_actions())
-        #endif
-        #if !OpenSwiftUI
         case "View.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:message:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_presenting_actions_message())
-        #endif
-        #if !OpenSwiftUI
         case "View.containerBackground(_:for:)": AnyView(Case_View_containerBackground_for())
-        #endif
-        #if !OpenSwiftUI
         case "View.containerBackground(for:alignment:content:)": AnyView(Case_View_containerBackground_for_alignment_content())
-        #endif
         #if !OpenSwiftUI
         case "View.containerRelativeFrame(_:alignment:_:)": AnyView(Case_View_containerRelativeFrame_alignment())
         #endif
@@ -2753,9 +2719,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.defaultHoverEffect(_:)": AnyView(Case_View_defaultHoverEffect())
         #endif
-        #if !OpenSwiftUI
         case "View.defaultScrollAnchor(_:)": AnyView(Case_View_defaultScrollAnchor())
-        #endif
         #if !OpenSwiftUI
         case "View.defaultScrollAnchor(_:for:)": AnyView(Case_View_defaultScrollAnchor_for())
         #endif
@@ -2836,9 +2800,7 @@ enum ApiCatalog {
         case "View.formStyle(_:)": AnyView(Case_View_formStyle())
         case "View.frame(minWidth:idealWidth:maxWidth:minHeight:idealHeight:maxHeight:alignment:)": AnyView(Case_View_frame_minWidth_idealWidth_maxWidth_minHeight_idealHeight_maxHeight_alignment())
         case "View.frame(width:height:alignment:)": AnyView(Case_View_frame_width_height_alignment())
-        #if !OpenSwiftUI
         case "View.fullScreenCover(isPresented:onDismiss:content:)": AnyView(Case_View_fullScreenCover_isPresented_onDismiss_content())
-        #endif
         case "View.gaugeStyle(_:)": AnyView(Case_View_gaugeStyle())
         case "View.geometryGroup()": AnyView(Case_View_geometryGroup())
         case "View.gesture(_:including:)": AnyView(Case_View_gesture_including())
@@ -2867,15 +2829,9 @@ enum ApiCatalog {
         case "View.highPriorityGesture(_:including:)": AnyView(Case_View_highPriorityGesture_including())
         case "View.highPriorityGesture(_:isEnabled:)": AnyView(Case_View_highPriorityGesture_isEnabled())
         case "View.highPriorityGesture(_:name:isEnabled:)": AnyView(Case_View_highPriorityGesture_name_isEnabled())
-        #if !OpenSwiftUI
         case "View.hoverEffect(_:)": AnyView(Case_View_hoverEffect())
-        #endif
-        #if !OpenSwiftUI
         case "View.hoverEffectDisabled(_:)": AnyView(Case_View_hoverEffectDisabled())
-        #endif
-        #if !OpenSwiftUI
         case "View.hoverEffect(_:isEnabled:)": AnyView(Case_View_hoverEffect_isEnabled())
-        #endif
         case "View.hueRotation(_:)": AnyView(Case_View_hueRotation())
         case "View.id(_:)": AnyView(Case_View_id())
         case "View.ignoresSafeArea(_:edges:)": AnyView(Case_View_ignoresSafeArea_edges())
@@ -2895,9 +2851,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.interactionActivityTrackingTag(_:)": AnyView(Case_View_interactionActivityTrackingTag())
         #endif
-        #if !OpenSwiftUI
         case "View.interactiveDismissDisabled(_:)": AnyView(Case_View_interactiveDismissDisabled())
-        #endif
         #if !OpenSwiftUI
         case "View.invalidatableContent(_:)": AnyView(Case_View_invalidatableContent())
         #endif
@@ -2940,18 +2894,14 @@ enum ApiCatalog {
         case "View.monospacedDigit()": AnyView(Case_View_monospacedDigit())
         case "View.moveDisabled(_:)": AnyView(Case_View_moveDisabled())
         case "View.multilineTextAlignment(_:)": AnyView(Case_View_multilineTextAlignment())
-        #if !OpenSwiftUI
         case "View.navigationBarBackButtonHidden(_:)": AnyView(Case_View_navigationBarBackButtonHidden())
-        #endif
         #if !OpenSwiftUI
         case "View.navigationBarTitle(_:)": AnyView(Case_View_navigationBarTitle())
         #endif
         #if !OpenSwiftUI
         case "View.navigationBarTitleDisplayMode(_:)": AnyView(Case_View_navigationBarTitleDisplayMode())
         #endif
-        #if !OpenSwiftUI
         case "View.navigationDestination(isPresented:destination:)": AnyView(Case_View_navigationDestination_isPresented_destination())
-        #endif
         #if !OpenSwiftUI
         case "View.navigationDocument(_:)": AnyView(Case_View_navigationDocument())
         #endif
@@ -2976,16 +2926,12 @@ enum ApiCatalog {
         case "View.onContinuousHover(coordinateSpace:perform:)": AnyView(Case_View_onContinuousHover_coordinateSpace_perform())
         #endif
         case "View.onDisappear(perform:)": AnyView(Case_View_onDisappear_perform())
-        #if !OpenSwiftUI
         case "View.onHover(perform:)": AnyView(Case_View_onHover_perform())
-        #endif
         case "View.onKeyPress(_:action:)": AnyView(Case_View_onKeyPress_action())
         case "View.onKeyPress(_:phases:action:)": AnyView(Case_View_onKeyPress_phases_action())
         case "View.onKeyPress(phases:action:)": AnyView(Case_View_onKeyPress_phases_action_())
         case "View.onLongPressGesture(minimumDuration:maximumDistance:perform:onPressingChanged:)": AnyView(Case_View_onLongPressGesture_minimumDuration_maximumDistance_perform_onPressingChanged())
-        #if !OpenSwiftUI
         case "View.onOpenURL(perform:)": AnyView(Case_View_onOpenURL_perform())
-        #endif
         #if !OpenSwiftUI
         case "View.onPencilDoubleTap(perform:)": AnyView(Case_View_onPencilDoubleTap_perform())
         #endif
@@ -2998,9 +2944,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.onScrollVisibilityChange(threshold:_:)": AnyView(Case_View_onScrollVisibilityChange_threshold())
         #endif
-        #if !OpenSwiftUI
         case "View.onSubmit(of:_:)": AnyView(Case_View_onSubmit_of())
-        #endif
         case "View.onTapGesture(count:coordinateSpace:perform:)": AnyView(Case_View_onTapGesture_count_coordinateSpace_perform())
         case "View.onTapGesture(count:perform:)": AnyView(Case_View_onTapGesture_count_perform())
         case "View.opacity(_:)": AnyView(Case_View_opacity())
@@ -3014,36 +2958,22 @@ enum ApiCatalog {
         case "View.persistentSystemOverlays(_:)": AnyView(Case_View_persistentSystemOverlays())
         #endif
         case "View.pickerStyle(_:)": AnyView(Case_View_pickerStyle())
-        #if !OpenSwiftUI
         case "View.popover(isPresented:attachmentAnchor:arrowEdge:content:)": AnyView(Case_View_popover_isPresented_attachmentAnchor_arrowEdge_content())
-        #endif
         case "View.position(_:)": AnyView(Case_View_position())
         case "View.position(x:y:)": AnyView(Case_View_position_x_y())
         case "View.preferredColorScheme(_:)": AnyView(Case_View_preferredColorScheme())
-        #if !OpenSwiftUI
         case "View.presentationBackground(_:)": AnyView(Case_View_presentationBackground())
-        #endif
         #if !OpenSwiftUI
         case "View.presentationBackgroundInteraction(_:)": AnyView(Case_View_presentationBackgroundInteraction())
         #endif
-        #if !OpenSwiftUI
         case "View.presentationBackground(alignment:content:)": AnyView(Case_View_presentationBackground_alignment_content())
-        #endif
-        #if !OpenSwiftUI
         case "View.presentationCompactAdaptation(_:)": AnyView(Case_View_presentationCompactAdaptation())
-        #endif
-        #if !OpenSwiftUI
         case "View.presentationCompactAdaptation(horizontal:vertical:)": AnyView(Case_View_presentationCompactAdaptation_horizontal_vertical())
-        #endif
         #if !OpenSwiftUI
         case "View.presentationContentInteraction(_:)": AnyView(Case_View_presentationContentInteraction())
         #endif
-        #if !OpenSwiftUI
         case "View.presentationCornerRadius(_:)": AnyView(Case_View_presentationCornerRadius())
-        #endif
-        #if !OpenSwiftUI
         case "View.presentationDragIndicator(_:)": AnyView(Case_View_presentationDragIndicator())
-        #endif
         case "View.previewDevice(_:)": AnyView(Case_View_previewDevice())
         case "View.previewDisplayName(_:)": AnyView(Case_View_previewDisplayName())
         case "View.previewInterfaceOrientation(_:)": AnyView(Case_View_previewInterfaceOrientation())
@@ -3051,9 +2981,7 @@ enum ApiCatalog {
         case "View.progressViewStyle(_:)": AnyView(Case_View_progressViewStyle())
         case "View.projectionEffect(_:)": AnyView(Case_View_projectionEffect())
         case "View.redacted(reason:)": AnyView(Case_View_redacted_reason())
-        #if !OpenSwiftUI
         case "View.refreshable(action:)": AnyView(Case_View_refreshable_action())
-        #endif
         #if !OpenSwiftUI
         case "View.renameAction(_:)": AnyView(Case_View_renameAction())
         #endif
@@ -3075,30 +3003,18 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.scenePadding(_:edges:)": AnyView(Case_View_scenePadding_edges())
         #endif
-        #if !OpenSwiftUI
         case "View.scrollBounceBehavior(_:axes:)": AnyView(Case_View_scrollBounceBehavior_axes())
-        #endif
-        #if !OpenSwiftUI
         case "View.scrollClipDisabled(_:)": AnyView(Case_View_scrollClipDisabled())
-        #endif
-        #if !OpenSwiftUI
         case "View.scrollContentBackground(_:)": AnyView(Case_View_scrollContentBackground())
-        #endif
-        #if !OpenSwiftUI
         case "View.scrollDisabled(_:)": AnyView(Case_View_scrollDisabled())
-        #endif
-        #if !OpenSwiftUI
         case "View.scrollDismissesKeyboard(_:)": AnyView(Case_View_scrollDismissesKeyboard())
-        #endif
         #if !OpenSwiftUI
         case "View.scrollIndicatorsFlash(onAppear:)": AnyView(Case_View_scrollIndicatorsFlash_onAppear())
         #endif
         #if !OpenSwiftUI
         case "View.scrollIndicatorsFlash(trigger:)": AnyView(Case_View_scrollIndicatorsFlash_trigger())
         #endif
-        #if !OpenSwiftUI
         case "View.scrollIndicators(_:axes:)": AnyView(Case_View_scrollIndicators_axes())
-        #endif
         #if !OpenSwiftUI
         case "View.scrollPosition(_:anchor:)": AnyView(Case_View_scrollPosition_anchor())
         #endif
@@ -3138,12 +3054,8 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.searchSuggestions(_:for:)": AnyView(Case_View_searchSuggestions_for())
         #endif
-        #if !OpenSwiftUI
         case "View.searchable(text:isPresented:placement:prompt:)": AnyView(Case_View_searchable_text_isPresented_placement_prompt())
-        #endif
-        #if !OpenSwiftUI
         case "View.searchable(text:placement:prompt:)": AnyView(Case_View_searchable_text_placement_prompt())
-        #endif
         case "View.sectionActions(content:)": AnyView(Case_View_sectionActions_content())
         case "View.selectionDisabled(_:)": AnyView(Case_View_selectionDisabled())
         case "View.sensoryFeedback(_:trigger:)": AnyView(Case_View_sensoryFeedback_trigger())
@@ -3171,15 +3083,11 @@ enum ApiCatalog {
         case "View.statusBarHidden(_:)": AnyView(Case_View_statusBarHidden())
         #endif
         case "View.strikethrough(_:pattern:color:)": AnyView(Case_View_strikethrough_pattern_color())
-        #if !OpenSwiftUI
         case "View.submitLabel(_:)": AnyView(Case_View_submitLabel())
-        #endif
         #if !OpenSwiftUI
         case "View.submitScope(_:)": AnyView(Case_View_submitScope())
         #endif
-        #if !OpenSwiftUI
         case "View.swipeActions(edge:allowsFullSwipe:content:)": AnyView(Case_View_swipeActions_edge_allowsFullSwipe_content())
-        #endif
         case "View.symbolEffectsRemoved(_:)": AnyView(Case_View_symbolEffectsRemoved())
         case "View.symbolRenderingMode(_:)": AnyView(Case_View_symbolRenderingMode())
         case "View.symbolVariant(_:)": AnyView(Case_View_symbolVariant())
@@ -3217,9 +3125,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.textFieldStyle(_:)": AnyView(Case_View_textFieldStyle())
         #endif
-        #if !OpenSwiftUI
         case "View.textInputAutocapitalization(_:)": AnyView(Case_View_textInputAutocapitalization())
-        #endif
         case "View.textScale(_:isEnabled:)": AnyView(Case_View_textScale_isEnabled())
         #if !OpenSwiftUI
         case "View.textSelectionAffinity(_:)": AnyView(Case_View_textSelectionAffinity())

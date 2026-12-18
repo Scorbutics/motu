@@ -25,6 +25,10 @@ config="${MOTU_LINUX_CONFIG:-debug}"
 # The registry reaches the apps' own (internal) views with `@testable import`: a release build allows it.
 testable=()
 if [ "$config" = release ]; then testable=(-Xswiftc -enable-testing); fi
+# A module the engine changes under is built again whole: the app's code inlines the engine's opaque
+# result types, and an incremental build across modules misses a change to one (an app object left
+# from before then reads a layout the engine no longer has, and crashes).
+testable+=(-Xswiftc -disable-incremental-imports)
 
 # The samples' sources (fetched at their pin), and their modules whose views can be islands.
 "$here/../../upstream.sh"

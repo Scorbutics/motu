@@ -14,6 +14,7 @@ import { element as helloWorldElement } from './hello-world.island';
 import { element as helloWorldAppElement } from './hello-world-app.island';
 import { element as layoutProbeElement } from './layout-probe.island';
 import { element as objectsProbeElement } from './objects-probe.island';
+import { element as redactionProbeElement } from './redaction-probe.island';
 import { element as sectionProbeElement } from './section-probe.island';
 import { element as segmentProbeElement } from './segment-probe.island';
 import { element as shapesProbeElement } from './shapes-probe.island';
@@ -36,7 +37,7 @@ import { element as weightProbeElement } from './weight-probe.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, boardElement, controlsProbeElement, cornerProbeElement, curvePlotElement, gameAppElement, helloWorldElement, helloWorldAppElement, layoutProbeElement, objectsProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, weightProbeElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, boardElement, controlsProbeElement, cornerProbeElement, curvePlotElement, gameAppElement, helloWorldElement, helloWorldAppElement, layoutProbeElement, objectsProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, weightProbeElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -54,6 +55,7 @@ export interface ElementTypes {
   'x-hello-world-app': typeof helloWorldAppElement;
   'x-layout-probe': typeof layoutProbeElement;
   'x-objects-probe': typeof objectsProbeElement;
+  'x-redaction-probe': typeof redactionProbeElement;
   'x-section-probe': typeof sectionProbeElement;
   'x-segment-probe': typeof segmentProbeElement;
   'x-shapes-probe': typeof shapesProbeElement;

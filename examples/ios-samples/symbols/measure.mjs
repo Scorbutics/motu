@@ -31,8 +31,9 @@ if (!recordings.length || !fontPath) {
 
 // The probe's cases, from its source: name, text style, weight, scale.
 const probe = readFileSync(join(here, '..', 'LabProbes', 'Sources', 'SymbolProbe.swift'), 'utf8');
-const cases = [...probe.matchAll(/Case\(name: "([^"]+)", font: \.(\w+)(?:\.weight\(\.(\w+)\))?, scale: \.(\w+)\)/g)]
-  .map(([, name, style, weight, scale]) => ({ name, style, weight, scale }));
+// A font is a text style (`.body`, `.headline.weight(.bold)`) or a size (`.system(size: 48)`).
+const cases = [...probe.matchAll(/Case\(name: "([^"]+)", font: \.(?:system\(size: ([\d.]+)\)|(\w+))(?:\.weight\(\.(\w+)\))?, scale: \.(\w+)\)/g)]
+  .map(([, name, size, style, weight, scale]) => ({ name, size: size && Number(size), style, weight, scale }));
 // iOS text styles at the default content size (Apple's Human Interface Guidelines: Typography).
 const styles = { largeTitle: [34, 'regular'], title: [28, 'regular'], title2: [22, 'regular'], title3: [20, 'regular'],
   headline: [17, 'semibold'], body: [17, 'regular'], callout: [16, 'regular'], subheadline: [15, 'regular'],
@@ -119,7 +120,7 @@ cases.forEach((c, i) => {
   const o = seen[i];
   if (!o.boxes.length) return;
   const at = (k) => mean(o.boxes.map((b) => b[k]));
-  const [pointSize, styleWeight] = styles[c.style];
+  const [pointSize, styleWeight] = c.size ? [c.size, 'regular'] : styles[c.style];
   const baseline = mean(o.baselines);
   (symbols[c.name] ??= []).push({
     pointSize,

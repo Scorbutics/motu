@@ -24,6 +24,7 @@ export const standIns = {
   star: 'star_border',
   'chevron.up.chevron.down': 'unfold_more',
   'square.and.arrow.up': 'ios_share',
+  magnifyingglass: 'search',
 };
 
 /** SVG path data (any commands but arcs) → absolute M/L/C/Z segments. */

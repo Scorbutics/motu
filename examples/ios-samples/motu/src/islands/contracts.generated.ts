@@ -61,6 +61,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-redaction-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-section-probe': {
     input: [],
     output: {  },

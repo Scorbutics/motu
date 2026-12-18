@@ -167,7 +167,8 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   const sources = Object.values(modules).flatMap((dir) => (existsSync(join(root, dir)) ? swiftFiles(join(root, dir)) : [])).sort();
   const tags = JSON.parse(cachedTool(['tags', '--inventory', inventoryPath, '--signatures', signaturesPath, ...moduleArgs, ...targets],
     [inventoryPath, signaturesPath, ...sources]).toString());
-  for (const c of scored) c.symbols = (tags[c.target] ?? []).filter((id) => ids.has(id));
+  // The API-case island with no case named shows none (its dispatcher names them all): it exercises nothing.
+  for (const c of scored) c.symbols = c.target === 'ApiCases.ApiCase' ? [] : (tags[c.target] ?? []).filter((id) => ids.has(id));
 }
 
 // 6. Coverage.

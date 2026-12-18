@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `AnyGradient.colorSpace(_:)`
-#if !OpenSwiftUI
 struct Case_AnyGradient_colorSpace: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_AnyGradient_colorSpace: View {
         .padding(8)
     }
 }
-#endif

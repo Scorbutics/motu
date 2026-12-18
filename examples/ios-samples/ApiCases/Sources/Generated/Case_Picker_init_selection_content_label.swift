@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Picker.init(selection:content:label:)`
-#if !OpenSwiftUI
 struct Case_Picker_init_selection_content_label: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Picker_init_selection_content_label: View {
         .padding(8)
     }
 }
-#endif

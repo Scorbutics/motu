@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShapeStyle.radialGradient(colors:center:startRadius:endRadius:)`
-#if !OpenSwiftUI
 struct Case_ShapeStyle_radialGradient_colors_center_startRadius_endRadius: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShapeStyle_radialGradient_colors_center_startRadius_endRadius: View 
         .padding(8)
     }
 }
-#endif

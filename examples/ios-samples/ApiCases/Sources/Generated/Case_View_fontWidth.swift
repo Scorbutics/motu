@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.fontWidth(_:)`
-#if !OpenSwiftUI
 struct Case_View_fontWidth: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_fontWidth: View {
         .padding(8)
     }
 }
-#endif

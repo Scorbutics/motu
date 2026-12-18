@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.onPreferenceChange(_:perform:)`
-#if !OpenSwiftUI
 private struct LabSumKey: PreferenceKey {
     static let defaultValue = 0
     static func reduce(value: inout Int, nextValue: () -> Int) { value += nextValue() }
@@ -24,4 +23,3 @@ struct Case_View_onPreferenceChange_perform: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Font.Width.condensed`
-#if !OpenSwiftUI
 struct Case_Font_Width_condensed: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Font_Width_condensed: View {
         .padding(8)
     }
 }
-#endif

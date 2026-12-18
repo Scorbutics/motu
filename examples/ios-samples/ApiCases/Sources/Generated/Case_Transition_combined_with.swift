@@ -7,13 +7,11 @@ import SwiftUI
 
 /// `Transition.combined(with:)`
 struct Case_Transition_combined_with: View {
-    private func moved<T: Transition>(_ transition: T) -> some View { Text("Lab").transition(transition) }
-
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                moved(MoveTransition(edge: Edge.leading).combined(with: OpacityTransition()))
+                Text("Lab").transition(.move(edge: Edge.leading).combined(with: .opacity))
                 Text("End")
             }
         }

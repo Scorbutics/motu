@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShapeStyle.linearGradient(stops:startPoint:endPoint:)`
-#if !OpenSwiftUI
 struct Case_ShapeStyle_linearGradient_stops_startPoint_endPoint: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShapeStyle_linearGradient_stops_startPoint_endPoint: View {
         .padding(8)
     }
 }
-#endif

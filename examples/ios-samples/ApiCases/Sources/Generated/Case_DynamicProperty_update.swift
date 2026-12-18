@@ -6,19 +6,19 @@ import SwiftUI
 #endif
 
 /// `DynamicProperty.update()`
-private struct LabCounter: DynamicProperty {
-    @State var count = 2
-    mutating func update() {}
+private struct LabStamp: DynamicProperty {
+    var count = 1
+    mutating func update() { count = 2 }
 }
 
 struct Case_DynamicProperty_update: View {
-    private var lab = LabCounter()
+    private var stamp: LabStamp { var stamp = LabStamp(); stamp.update(); return stamp }
 
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text(verbatim: "Count \(lab.count)")
+                Text(verbatim: "Count \(stamp.count)")
                 Text("End")
             }
         }

@@ -12,7 +12,7 @@ struct Case_ModifiedContent_accessibilityRespondsToUserInteraction: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").accessibilityLabel(Text("Lab")).accessibilityRespondsToUserInteraction(true)
+                Text("Lab").padding(0).accessibilityLabel(Text("Lab")).accessibilityRespondsToUserInteraction(true)
                 Text("End")
             }
         }

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Gradient.init(stops:)`
-#if !OpenSwiftUI
 struct Case_Gradient_init_stops: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Gradient_init_stops: View {
         .padding(8)
     }
 }
-#endif

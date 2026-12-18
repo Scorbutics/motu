@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `EnvironmentValues.isHoverEffectEnabled`
-#if !OpenSwiftUI
 struct Case_EnvironmentValues_isHoverEffectEnabled: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_EnvironmentValues_isHoverEffectEnabled: View {
         .padding(8)
     }
 }
-#endif

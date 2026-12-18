@@ -438,9 +438,9 @@ function writeCases(signatures) {
     },
     'Slider.init(value:in:step:onEditingChanged:)': { expr: 'Slider(value: .constant(0.5), in: 0...1, step: 0.1, onEditingChanged: { _ in }).frame(width: 160)' },
     'DynamicProperty.update()': {
-      props: 'private var lab = LabCounter()',
-      expr: 'Text(verbatim: "Count \\(lab.count)")',
-      support: 'private struct LabCounter: DynamicProperty {\n    @State var count = 2\n    mutating func update() {}\n}',
+      props: 'private var stamp: LabStamp { var stamp = LabStamp(); stamp.update(); return stamp }',
+      expr: 'Text(verbatim: "Count \\(stamp.count)")',
+      support: 'private struct LabStamp: DynamicProperty {\n    var count = 1\n    mutating func update() { count = 2 }\n}',
     },
     'Gesture.onChanged(_:)': { expr: 'Text("Lab").gesture(DragGesture().onChanged { (value: DragGesture.Value) in })' },
     'HorizontalAlignment.trailing': { expr: 'VStack(alignment: HorizontalAlignment.trailing) { Text("Lab"); Text("Wide row") }' },
@@ -594,10 +594,9 @@ function writeCases(signatures) {
     'MenuStyle.borderlessButton': { expr: 'Menu("Lab") { Button("Item") {} }.menuStyle(.borderlessButton)' },
   });
   // Third batch: the most-used symbols no case calls yet. An accessibility modifier chained on
-  // another is ModifiedContent's own overload; a Transition static member reached through a
-  // generic parameter is the protocol's, not AnyTransition's.
-  const chained = (call) => `Text("Lab").accessibilityLabel(Text("Lab"))${call}`;
-  const moved = 'private func moved<T: Transition>(_ transition: T) -> some View { Text("Lab").transition(transition) }';
+  // another is ModifiedContent's own overload (on a view that is not a Text: Text's return Text);
+  // a transition's implicit member is credited to the Transition protocol as to AnyTransition.
+  const chained = (call) => `Text("Lab").padding(0).accessibilityLabel(Text("Lab"))${call}`;
   const drop = 'private struct LabDrop: DropDelegate {\n    func performDrop(info: DropInfo) -> Bool { true }\n    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: DropOperation.move) }\n}';
   const dropCase = { expr: 'Text("Lab").onDrop(of: ["public.text"], delegate: LabDrop())', support: drop };
   const field = (modifier) => `TextField("Lab", text: .constant("")).frame(width: 120)${modifier}`;
@@ -606,16 +605,15 @@ function writeCases(signatures) {
     'ModifiedContent.accessibilityValue(_:)': { expr: chained('.accessibilityValue(Text("One"))') },
     'ModifiedContent.accessibilityHint(_:)': { expr: chained('.accessibilityHint(Text("Hint"))') },
     'ModifiedContent.accessibilityAction(_:_:)': { expr: chained('.accessibilityAction(AccessibilityActionKind.escape) {}') },
-    'ModifiedContent.accessibilityLabel(_:)': { expr: 'Text("Lab").accessibilityHint(Text("Hint")).accessibilityLabel(Text("Lab"))' },
+    'ModifiedContent.accessibilityLabel(_:)': { expr: 'Text("Lab").padding(0).accessibilityHint(Text("Hint")).accessibilityLabel(Text("Lab"))' },
     'ModifiedContent.accessibilityRemoveTraits(_:)': { expr: chained('.accessibilityRemoveTraits(AccessibilityTraits.isImage)') },
     'ModifiedContent.accessibilityHidden(_:)': { expr: chained('.accessibilityHidden(false)') },
     'ModifiedContent.accessibilityIdentifier(_:)': { expr: chained('.accessibilityIdentifier("lab")') },
     'ModifiedContent.accessibilityRespondsToUserInteraction(_:)': { expr: chained('.accessibilityRespondsToUserInteraction(true)') },
     'ModifiedContent.accessibilityInputLabels(_:)': { expr: chained('.accessibilityInputLabels([Text("Lab")])') },
-    'Transition.move(edge:)': { props: moved, expr: 'moved(.move(edge: Edge.leading))' },
-    'Transition.combined(with:)': { props: moved, expr: 'moved(MoveTransition(edge: Edge.leading).combined(with: OpacityTransition()))' },
-    'Transition.scale': { props: moved, expr: 'moved(.scale)' },
-    'Transition.animation(_:)': { props: moved, expr: 'moved(OpacityTransition().animation(Animation.easeIn(duration: 0.3)))' },
+    'Transition.move(edge:)': { expr: 'Text("Lab").transition(.move(edge: Edge.leading))' },
+    'Transition.combined(with:)': { expr: 'Text("Lab").transition(.move(edge: Edge.leading).combined(with: .opacity))' },
+    'Transition.scale': { expr: 'Text("Lab").transition(.scale)' },
     DropInfo: dropCase,
     DropProposal: dropCase,
     DropDelegate: dropCase,
@@ -627,13 +625,13 @@ function writeCases(signatures) {
     'View.autocapitalization(_:)': { expr: field('.autocapitalization(UITextAutocapitalizationType.none)') },
     'SubmitLabel.go': { expr: field('.submitLabel(SubmitLabel.go)') },
     'SubmitLabel.next': { expr: field('.submitLabel(SubmitLabel.next)') },
-    'ShapeView.stroke(_:lineWidth:antialiased:)': { expr: 'Circle().fill(Color.yellow).stroke(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)' },
-    'ShapeView.strokeBorder(_:lineWidth:antialiased:)': { expr: 'Circle().fill(Color.yellow).strokeBorder(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)' },
+    'ShapeView.stroke(_:lineWidth:antialiased:)': { expr: 'Circle().stroke(Color.yellow, lineWidth: 6, antialiased: true).stroke(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)' },
+    'ShapeView.strokeBorder(_:lineWidth:antialiased:)': { expr: 'Circle().strokeBorder(Color.yellow, lineWidth: 6, antialiased: true).strokeBorder(Color.red, lineWidth: 2, antialiased: true).frame(width: 40, height: 40)' },
     'Stepper.init(_:value:in:step:format:onEditingChanged:)': { expr: 'Stepper("Lab", value: .constant(1.0), in: 0...10, step: 1, format: .number, onEditingChanged: { _ in })' },
     'FocusState.Binding': {
       props: '@FocusState private var focused: Bool',
       expr: 'LabFocusable(focused: $focused)',
-      support: 'private struct LabFocusable: View {\n    var focused: FocusState<Bool>.Binding\n    var body: some View { Text("Lab").focused(focused) }\n}',
+      support: 'private struct LabFocusable: View {\n    @FocusState.Binding var focused: Bool\n    var body: some View { Text("Lab").focused($focused) }\n}',
     },
     'AnyLayout.init(_:)': { expr: 'AnyLayout(HStackLayout(spacing: 4)) { Text("Lab"); Text("Row") }' },
     'ShapeStyle.blendMode(_:)': { expr: 'Text("Lab").foregroundStyle(Color.red.blendMode(BlendMode.multiply))' },

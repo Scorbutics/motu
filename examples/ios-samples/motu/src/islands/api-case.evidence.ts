@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityChildBehavior.contain", seed: { name: "AccessibilityChildBehavior.contain" } },
-  { name: "BlendMode.sourceAtop", seed: { name: "BlendMode.sourceAtop" } },
-  { name: "Edge.trailing", seed: { name: "Edge.trailing" } },
-  { name: "HorizontalEdge.trailing", seed: { name: "HorizontalEdge.trailing" } },
-  { name: "PreviewDevice.rawValue", seed: { name: "PreviewDevice.rawValue" } },
-  { name: "Spring.mass", seed: { name: "Spring.mass" } },
-  { name: "ViewThatFits.init(in:content:)", seed: { name: "ViewThatFits.init(in:content:)" } },
+  { name: "ButtonBorderShape.circle", seed: { name: "ButtonBorderShape.circle" } },
+  { name: "EnvironmentValues.accessibilityAssistiveAccessEnabled", seed: { name: "EnvironmentValues.accessibilityAssistiveAccessEnabled" } },
+  { name: "Image.Scale.large", seed: { name: "Image.Scale.large" } },
+  { name: "PrimitiveButtonStyle.borderless", seed: { name: "PrimitiveButtonStyle.borderless" } },
+  { name: "Shape.trim(from:to:)", seed: { name: "Shape.trim(from:to:)" } },
+  { name: "ViewBuilder.buildBlock()", seed: { name: "ViewBuilder.buildBlock()" } },
   { name: "View.listSectionSeparatorTint(_:edges:)", seed: { name: "View.listSectionSeparatorTint(_:edges:)" } },
 ];

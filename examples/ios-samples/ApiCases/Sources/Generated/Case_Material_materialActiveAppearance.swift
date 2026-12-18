@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Material.materialActiveAppearance(_:)`
-#if !OpenSwiftUI
 struct Case_Material_materialActiveAppearance: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Material_materialActiveAppearance: View {
         .padding(8)
     }
 }
-#endif

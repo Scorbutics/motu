@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Shader.init(function:arguments:)`
-#if !OpenSwiftUI
 struct Case_Shader_init_function_arguments: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Shader_init_function_arguments: View {
         .padding(8)
     }
 }
-#endif

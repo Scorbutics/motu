@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShapeStyle.ellipticalGradient(colors:center:startRadiusFraction:endRadiusFraction:)`
-#if !OpenSwiftUI
 struct Case_ShapeStyle_ellipticalGradient_colors_center_startRadiusFraction_endRadiusFraction: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShapeStyle_ellipticalGradient_colors_center_startRadiusFraction_endR
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.layoutValue(key:value:)`
-#if !OpenSwiftUI
 private struct LabRank: LayoutValueKey { static let defaultValue = 0 }
 
 struct Case_View_layoutValue_key_value: View {
@@ -21,4 +20,3 @@ struct Case_View_layoutValue_key_value: View {
         .padding(8)
     }
 }
-#endif

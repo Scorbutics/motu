@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShapeStyle.angularGradient(stops:center:startAngle:endAngle:)`
-#if !OpenSwiftUI
 struct Case_ShapeStyle_angularGradient_stops_center_startAngle_endAngle: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShapeStyle_angularGradient_stops_center_startAngle_endAngle: View {
         .padding(8)
     }
 }
-#endif

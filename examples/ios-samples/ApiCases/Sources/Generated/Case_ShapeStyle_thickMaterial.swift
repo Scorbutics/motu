@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShapeStyle.thickMaterial`
-#if !OpenSwiftUI
 struct Case_ShapeStyle_thickMaterial: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShapeStyle_thickMaterial: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.sheet(item:onDismiss:content:)`
-#if !OpenSwiftUI
 private struct LabSheetItem: Identifiable { let id: String }
 
 struct Case_View_sheet_item_onDismiss_content: View {
@@ -21,4 +20,3 @@ struct Case_View_sheet_item_onDismiss_content: View {
         .padding(8)
     }
 }
-#endif

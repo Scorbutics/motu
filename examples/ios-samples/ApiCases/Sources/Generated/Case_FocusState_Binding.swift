@@ -7,8 +7,8 @@ import SwiftUI
 
 /// `FocusState.Binding`
 private struct LabFocusable: View {
-    var focused: FocusState<Bool>.Binding
-    var body: some View { Text("Lab").focused(focused) }
+    @FocusState.Binding var focused: Bool
+    var body: some View { Text("Lab").focused($focused) }
 }
 
 struct Case_FocusState_Binding: View {

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.navigationSplitViewColumnWidth(min:ideal:max:)`
-#if !OpenSwiftUI
 struct Case_View_navigationSplitViewColumnWidth_min_ideal_max: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_navigationSplitViewColumnWidth_min_ideal_max: View {
         .padding(8)
     }
 }
-#endif

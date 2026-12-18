@@ -491,7 +491,6 @@ enum ApiCatalog {
         "GraphicalDatePickerStyle.init()",
         "GridItem.Size.adaptive",
         "GridItem.Size.flexible",
-        "GridItem.alignment",
         "GridItem.init(_:spacing:alignment:)",
         "GridLayout.alignment",
         "GridRow.init(alignment:content:)",
@@ -585,14 +584,10 @@ enum ApiCatalog {
         "ListStyle.insetGrouped",
         "ListStyle.plain",
         "ListStyle.sidebar",
-        "List.init(_:children:selection:rowContent:)",
         "List.init(content:)",
-        "List.init(_:id:children:selection:rowContent:)",
         "List.init(_:id:rowContent:)",
-        "List.init(_:id:selection:rowContent:)",
         "List.init(_:rowContent:)",
         "List.init(selection:content:)",
-        "List.init(_:selection:rowContent:)",
         "LongPressGesture.maximumDistance",
         "LongPressGesture.minimumDuration",
         "MagnifyGesture.minimumScaleDelta",
@@ -1029,7 +1024,6 @@ enum ApiCatalog {
         "TransitionPhase.isIdentity",
         "TransitionPhase.value",
         "TransitionProperties.hasMotion",
-        "Transition.animation(_:)",
         "Transition.combined(with:)",
         "Transition.move(edge:)",
         "Transition.scale",
@@ -1374,7 +1368,6 @@ enum ApiCatalog {
         "View.scrollIndicatorsFlash(trigger:)",
         "View.scrollIndicators(_:axes:)",
         "View.scrollPosition(_:anchor:)",
-        "View.scrollPosition(id:anchor:)",
         "View.scrollTargetBehavior(_:)",
         "View.scrollTargetLayout(isEnabled:)",
         "View.scrollTransition(_:axis:transition:)",
@@ -1587,12 +1580,8 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Animation.timingCurve(_:duration:)": AnyView(Case_Animation_timingCurve_duration_())
         #endif
-        #if !OpenSwiftUI
         case "AnyGradient.colorSpace(_:)": AnyView(Case_AnyGradient_colorSpace())
-        #endif
-        #if !OpenSwiftUI
         case "AnyGradient.init(_:)": AnyView(Case_AnyGradient_init())
-        #endif
         case "AnyLayout.init(_:)": AnyView(Case_AnyLayout_init())
         case "AnyShapeStyle.init(_:)": AnyView(Case_AnyShapeStyle_init())
         #if !OpenSwiftUI
@@ -1719,9 +1708,7 @@ enum ApiCatalog {
         case "Color.clear": AnyView(Case_Color_clear())
         case "Color.cyan": AnyView(Case_Color_cyan())
         case "Color.description": AnyView(Case_Color_description())
-        #if !OpenSwiftUI
         case "Color.gradient": AnyView(Case_Color_gradient())
-        #endif
         case "Color.gray": AnyView(Case_Color_gray())
         case "Color.green": AnyView(Case_Color_green())
         case "Color.indigo": AnyView(Case_Color_indigo())
@@ -1932,9 +1919,7 @@ enum ApiCatalog {
         case "EnvironmentValues.accessibilityVoiceOverEnabled": AnyView(Case_EnvironmentValues_accessibilityVoiceOverEnabled())
         case "EnvironmentValues.allowsTightening": AnyView(Case_EnvironmentValues_allowsTightening())
         case "EnvironmentValues.appearsActive": AnyView(Case_EnvironmentValues_appearsActive())
-        #if !OpenSwiftUI
         case "EnvironmentValues.autocorrectionDisabled": AnyView(Case_EnvironmentValues_autocorrectionDisabled())
-        #endif
         case "EnvironmentValues.colorScheme": AnyView(Case_EnvironmentValues_colorScheme())
         case "EnvironmentValues.contentTransitionAddsDrawingGroup": AnyView(Case_EnvironmentValues_contentTransitionAddsDrawingGroup())
         case "EnvironmentValues.controlSize": AnyView(Case_EnvironmentValues_controlSize())
@@ -1950,9 +1935,7 @@ enum ApiCatalog {
         case "EnvironmentValues.isEnabled": AnyView(Case_EnvironmentValues_isEnabled())
         case "EnvironmentValues.isFocusEffectEnabled": AnyView(Case_EnvironmentValues_isFocusEffectEnabled())
         case "EnvironmentValues.isFocused": AnyView(Case_EnvironmentValues_isFocused())
-        #if !OpenSwiftUI
         case "EnvironmentValues.isHoverEffectEnabled": AnyView(Case_EnvironmentValues_isHoverEffectEnabled())
-        #endif
         case "EnvironmentValues.isLuminanceReduced": AnyView(Case_EnvironmentValues_isLuminanceReduced())
         #if !OpenSwiftUI
         case "EnvironmentValues.isPresented": AnyView(Case_EnvironmentValues_isPresented())
@@ -1960,9 +1943,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "EnvironmentValues.isSceneCaptured": AnyView(Case_EnvironmentValues_isSceneCaptured())
         #endif
-        #if !OpenSwiftUI
         case "EnvironmentValues.isScrollEnabled": AnyView(Case_EnvironmentValues_isScrollEnabled())
-        #endif
         #if !OpenSwiftUI
         case "EnvironmentValues.isSearching": AnyView(Case_EnvironmentValues_isSearching())
         #endif
@@ -2018,36 +1999,20 @@ enum ApiCatalog {
         case "Font.Weight.semibold": AnyView(Case_Font_Weight_semibold())
         case "Font.Weight.thin": AnyView(Case_Font_Weight_thin())
         case "Font.Weight.ultraLight": AnyView(Case_Font_Weight_ultraLight())
-        #if !OpenSwiftUI
         case "Font.Width.compressed": AnyView(Case_Font_Width_compressed())
-        #endif
-        #if !OpenSwiftUI
         case "Font.Width.condensed": AnyView(Case_Font_Width_condensed())
-        #endif
-        #if !OpenSwiftUI
         case "Font.Width.expanded": AnyView(Case_Font_Width_expanded())
-        #endif
         case "Font.Width.init(_:)": AnyView(Case_Font_Width_init())
-        #if !OpenSwiftUI
         case "Font.Width.standard": AnyView(Case_Font_Width_standard())
-        #endif
-        #if !OpenSwiftUI
         case "Font.Width.value": AnyView(Case_Font_Width_value())
-        #endif
         case "Font.body": AnyView(Case_Font_body())
         case "Font.bold()": AnyView(Case_Font_bold())
         case "Font.callout": AnyView(Case_Font_callout())
         case "Font.caption": AnyView(Case_Font_caption())
         case "Font.caption2": AnyView(Case_Font_caption2())
-        #if !OpenSwiftUI
         case "Font.custom(_:fixedSize:)": AnyView(Case_Font_custom_fixedSize())
-        #endif
-        #if !OpenSwiftUI
         case "Font.custom(_:size:)": AnyView(Case_Font_custom_size())
-        #endif
-        #if !OpenSwiftUI
         case "Font.custom(_:size:relativeTo:)": AnyView(Case_Font_custom_size_relativeTo())
-        #endif
         case "Font.footnote": AnyView(Case_Font_footnote())
         case "Font.headline": AnyView(Case_Font_headline())
         case "Font.italic()": AnyView(Case_Font_italic())
@@ -2065,9 +2030,7 @@ enum ApiCatalog {
         case "Font.title3": AnyView(Case_Font_title3())
         case "Font.uppercaseSmallCaps()": AnyView(Case_Font_uppercaseSmallCaps())
         case "Font.weight(_:)": AnyView(Case_Font_weight())
-        #if !OpenSwiftUI
         case "Font.width(_:)": AnyView(Case_Font_width())
-        #endif
         case "ForEach.init(_:id:content:)": AnyView(Case_ForEach_init_id_content())
         case "ForEach.init(sections:content:)": AnyView(Case_ForEach_init_sections_content())
         case "ForEach.init(subviews:content:)": AnyView(Case_ForEach_init_subviews_content())
@@ -2115,23 +2078,14 @@ enum ApiCatalog {
         case "Gesture.onChanged(_:)": AnyView(Case_Gesture_onChanged())
         case "Gradient.Stop.color": AnyView(Case_Gradient_Stop_color())
         case "Gradient.Stop.location": AnyView(Case_Gradient_Stop_location())
-        #if !OpenSwiftUI
         case "Gradient.colorSpace(_:)": AnyView(Case_Gradient_colorSpace())
-        #endif
-        #if !OpenSwiftUI
         case "Gradient.init(colors:)": AnyView(Case_Gradient_init_colors())
-        #endif
-        #if !OpenSwiftUI
         case "Gradient.init(stops:)": AnyView(Case_Gradient_init_stops())
-        #endif
         #if !OpenSwiftUI
         case "GraphicalDatePickerStyle.init()": AnyView(Case_GraphicalDatePickerStyle_init())
         #endif
         case "GridItem.Size.adaptive": AnyView(Case_GridItem_Size_adaptive())
         case "GridItem.Size.flexible": AnyView(Case_GridItem_Size_flexible())
-        #if !OpenSwiftUI
-        case "GridItem.alignment": AnyView(Case_GridItem_alignment())
-        #endif
         case "GridItem.init(_:spacing:alignment:)": AnyView(Case_GridItem_init_spacing_alignment())
         #if !OpenSwiftUI
         case "GridLayout.alignment": AnyView(Case_GridLayout_alignment())
@@ -2156,9 +2110,7 @@ enum ApiCatalog {
         case "HorizontalEdge.trailing": AnyView(Case_HorizontalEdge_trailing())
         case "IconOnlyLabelStyle.init()": AnyView(Case_IconOnlyLabelStyle_init())
         case "ImagePaint.image": AnyView(Case_ImagePaint_image())
-        #if !OpenSwiftUI
         case "ImagePaint.init(image:sourceRect:scale:)": AnyView(Case_ImagePaint_init_image_sourceRect_scale())
-        #endif
         case "ImagePaint.scale": AnyView(Case_ImagePaint_scale())
         case "Image.Interpolation.high": AnyView(Case_Image_Interpolation_high())
         case "Image.Scale.large": AnyView(Case_Image_Scale_large())
@@ -2233,22 +2185,10 @@ enum ApiCatalog {
         case "ListStyle.insetGrouped": AnyView(Case_ListStyle_insetGrouped())
         case "ListStyle.plain": AnyView(Case_ListStyle_plain())
         case "ListStyle.sidebar": AnyView(Case_ListStyle_sidebar())
-        #if !OpenSwiftUI
-        case "List.init(_:children:selection:rowContent:)": AnyView(Case_List_init_children_selection_rowContent())
-        #endif
         case "List.init(content:)": AnyView(Case_List_init_content())
-        #if !OpenSwiftUI
-        case "List.init(_:id:children:selection:rowContent:)": AnyView(Case_List_init_id_children_selection_rowContent())
-        #endif
         case "List.init(_:id:rowContent:)": AnyView(Case_List_init_id_rowContent())
-        #if !OpenSwiftUI
-        case "List.init(_:id:selection:rowContent:)": AnyView(Case_List_init_id_selection_rowContent())
-        #endif
         case "List.init(_:rowContent:)": AnyView(Case_List_init_rowContent())
         case "List.init(selection:content:)": AnyView(Case_List_init_selection_content())
-        #if !OpenSwiftUI
-        case "List.init(_:selection:rowContent:)": AnyView(Case_List_init_selection_rowContent())
-        #endif
         case "LongPressGesture.maximumDistance": AnyView(Case_LongPressGesture_maximumDistance())
         case "LongPressGesture.minimumDuration": AnyView(Case_LongPressGesture_minimumDuration())
         #if !OpenSwiftUI
@@ -2257,27 +2197,13 @@ enum ApiCatalog {
         case "MatchedTransitionSourceConfiguration.background(_:)": AnyView(Case_MatchedTransitionSourceConfiguration_background())
         case "MatchedTransitionSourceConfiguration.clipShape(_:)": AnyView(Case_MatchedTransitionSourceConfiguration_clipShape())
         case "MatchedTransitionSourceConfiguration.shadow(color:radius:x:y:)": AnyView(Case_MatchedTransitionSourceConfiguration_shadow_color_radius_x_y())
-        #if !OpenSwiftUI
         case "Material.bar": AnyView(Case_Material_bar())
-        #endif
-        #if !OpenSwiftUI
         case "Material.materialActiveAppearance(_:)": AnyView(Case_Material_materialActiveAppearance())
-        #endif
-        #if !OpenSwiftUI
         case "Material.regular": AnyView(Case_Material_regular())
-        #endif
-        #if !OpenSwiftUI
         case "Material.thick": AnyView(Case_Material_thick())
-        #endif
-        #if !OpenSwiftUI
         case "Material.thin": AnyView(Case_Material_thin())
-        #endif
-        #if !OpenSwiftUI
         case "Material.ultraThick": AnyView(Case_Material_ultraThick())
-        #endif
-        #if !OpenSwiftUI
         case "Material.ultraThin": AnyView(Case_Material_ultraThin())
-        #endif
         case "Menu": AnyView(Case_Menu())
         #if !OpenSwiftUI
         case "MenuControlGroupStyle.init()": AnyView(Case_MenuControlGroupStyle_init())
@@ -2380,12 +2306,8 @@ enum ApiCatalog {
         case "PickerStyle.palette": AnyView(Case_PickerStyle_palette())
         case "PickerStyle.segmented": AnyView(Case_PickerStyle_segmented())
         case "PickerStyle.wheel": AnyView(Case_PickerStyle_wheel())
-        #if !OpenSwiftUI
         case "Picker.init(selection:content:label:)": AnyView(Case_Picker_init_selection_content_label())
-        #endif
-        #if !OpenSwiftUI
         case "Picker.init(selection:label:content:)": AnyView(Case_Picker_init_selection_label_content())
-        #endif
         #if !OpenSwiftUI
         case "PlaceholderTextShapeStyle.init()": AnyView(Case_PlaceholderTextShapeStyle_init())
         #endif
@@ -2514,72 +2436,38 @@ enum ApiCatalog {
         case "SensoryFeedback.selection": AnyView(Case_SensoryFeedback_selection())
         case "SensoryFeedback.success": AnyView(Case_SensoryFeedback_success())
         case "SeparatorShapeStyle.init()": AnyView(Case_SeparatorShapeStyle_init())
-        #if !OpenSwiftUI
         case "ShaderFunction.dynamicallyCall(withArguments:)": AnyView(Case_ShaderFunction_dynamicallyCall_withArguments())
-        #endif
         case "ShaderFunction.name": AnyView(Case_ShaderFunction_name())
-        #if !OpenSwiftUI
         case "Shader.init(function:arguments:)": AnyView(Case_Shader_init_function_arguments())
-        #endif
         case "ShapeStyle": AnyView(Case_ShapeStyle())
-        #if !OpenSwiftUI
         case "ShapeStyle.angularGradient(_:center:startAngle:endAngle:)": AnyView(Case_ShapeStyle_angularGradient_center_startAngle_endAngle())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.angularGradient(colors:center:startAngle:endAngle:)": AnyView(Case_ShapeStyle_angularGradient_colors_center_startAngle_endAngle())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.angularGradient(stops:center:startAngle:endAngle:)": AnyView(Case_ShapeStyle_angularGradient_stops_center_startAngle_endAngle())
-        #endif
         case "ShapeStyle.background": AnyView(Case_ShapeStyle_background())
-        #if !OpenSwiftUI
         case "ShapeStyle.bar": AnyView(Case_ShapeStyle_bar())
-        #endif
         case "ShapeStyle.black": AnyView(Case_ShapeStyle_black())
-        #if !OpenSwiftUI
         case "ShapeStyle.blendMode(_:)": AnyView(Case_ShapeStyle_blendMode())
-        #endif
         case "ShapeStyle.blue": AnyView(Case_ShapeStyle_blue())
         case "ShapeStyle.brown": AnyView(Case_ShapeStyle_brown())
         case "ShapeStyle.clear": AnyView(Case_ShapeStyle_clear())
-        #if !OpenSwiftUI
         case "ShapeStyle.conicGradient(_:center:angle:)": AnyView(Case_ShapeStyle_conicGradient_center_angle())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.conicGradient(colors:center:angle:)": AnyView(Case_ShapeStyle_conicGradient_colors_center_angle())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.conicGradient(stops:center:angle:)": AnyView(Case_ShapeStyle_conicGradient_stops_center_angle())
-        #endif
         case "ShapeStyle.cyan": AnyView(Case_ShapeStyle_cyan())
-        #if !OpenSwiftUI
         case "ShapeStyle.ellipticalGradient(_:center:startRadiusFraction:endRadiusFraction:)": AnyView(Case_ShapeStyle_ellipticalGradient_center_startRadiusFraction_endRadiusFraction())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.ellipticalGradient(colors:center:startRadiusFraction:endRadiusFraction:)": AnyView(Case_ShapeStyle_ellipticalGradient_colors_center_startRadiusFraction_endRadiusFraction())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.ellipticalGradient(stops:center:startRadiusFraction:endRadiusFraction:)": AnyView(Case_ShapeStyle_ellipticalGradient_stops_center_startRadiusFraction_endRadiusFraction())
-        #endif
         #if !OpenSwiftUI
         case "ShapeStyle.fill": AnyView(Case_ShapeStyle_fill())
         #endif
         case "ShapeStyle.foreground": AnyView(Case_ShapeStyle_foreground())
         case "ShapeStyle.gray": AnyView(Case_ShapeStyle_gray())
         case "ShapeStyle.green": AnyView(Case_ShapeStyle_green())
-        #if !OpenSwiftUI
         case "ShapeStyle.image(_:sourceRect:scale:)": AnyView(Case_ShapeStyle_image_sourceRect_scale())
-        #endif
         case "ShapeStyle.indigo": AnyView(Case_ShapeStyle_indigo())
-        #if !OpenSwiftUI
         case "ShapeStyle.linearGradient(colors:startPoint:endPoint:)": AnyView(Case_ShapeStyle_linearGradient_colors_startPoint_endPoint())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.linearGradient(_:startPoint:endPoint:)": AnyView(Case_ShapeStyle_linearGradient_startPoint_endPoint())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.linearGradient(stops:startPoint:endPoint:)": AnyView(Case_ShapeStyle_linearGradient_stops_startPoint_endPoint())
-        #endif
         case "ShapeStyle.link": AnyView(Case_ShapeStyle_link())
         case "ShapeStyle.mint": AnyView(Case_ShapeStyle_mint())
         case "ShapeStyle.opacity(_:)": AnyView(Case_ShapeStyle_opacity())
@@ -2592,19 +2480,11 @@ enum ApiCatalog {
         case "ShapeStyle.purple": AnyView(Case_ShapeStyle_purple())
         case "ShapeStyle.quaternary": AnyView(Case_ShapeStyle_quaternary())
         case "ShapeStyle.quinary": AnyView(Case_ShapeStyle_quinary())
-        #if !OpenSwiftUI
         case "ShapeStyle.radialGradient(_:center:startRadius:endRadius:)": AnyView(Case_ShapeStyle_radialGradient_center_startRadius_endRadius())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.radialGradient(colors:center:startRadius:endRadius:)": AnyView(Case_ShapeStyle_radialGradient_colors_center_startRadius_endRadius())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.radialGradient(stops:center:startRadius:endRadius:)": AnyView(Case_ShapeStyle_radialGradient_stops_center_startRadius_endRadius())
-        #endif
         case "ShapeStyle.red": AnyView(Case_ShapeStyle_red())
-        #if !OpenSwiftUI
         case "ShapeStyle.regularMaterial": AnyView(Case_ShapeStyle_regularMaterial())
-        #endif
         case "ShapeStyle.secondary": AnyView(Case_ShapeStyle_secondary())
         #if !OpenSwiftUI
         case "ShapeStyle.selection": AnyView(Case_ShapeStyle_selection())
@@ -2612,19 +2492,11 @@ enum ApiCatalog {
         case "ShapeStyle.separator": AnyView(Case_ShapeStyle_separator())
         case "ShapeStyle.teal": AnyView(Case_ShapeStyle_teal())
         case "ShapeStyle.tertiary": AnyView(Case_ShapeStyle_tertiary())
-        #if !OpenSwiftUI
         case "ShapeStyle.thickMaterial": AnyView(Case_ShapeStyle_thickMaterial())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.thinMaterial": AnyView(Case_ShapeStyle_thinMaterial())
-        #endif
         case "ShapeStyle.tint": AnyView(Case_ShapeStyle_tint())
-        #if !OpenSwiftUI
         case "ShapeStyle.ultraThickMaterial": AnyView(Case_ShapeStyle_ultraThickMaterial())
-        #endif
-        #if !OpenSwiftUI
         case "ShapeStyle.ultraThinMaterial": AnyView(Case_ShapeStyle_ultraThinMaterial())
-        #endif
         case "ShapeStyle.white": AnyView(Case_ShapeStyle_white())
         #if !OpenSwiftUI
         case "ShapeStyle.windowBackground": AnyView(Case_ShapeStyle_windowBackground())
@@ -2689,12 +2561,8 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Shape.union(_:eoFill:)": AnyView(Case_Shape_union_eoFill())
         #endif
-        #if !OpenSwiftUI
         case "ShareLink.init(_:item:subject:message:)": AnyView(Case_ShareLink_init_item_subject_message())
-        #endif
-        #if !OpenSwiftUI
         case "ShareLink.init(item:subject:message:)": AnyView(Case_ShareLink_init_item_subject_message_())
-        #endif
         case "ShareLink.init(item:subject:message:label:)": AnyView(Case_ShareLink_init_item_subject_message_label())
         case "SidebarAdaptableTabViewStyle.init()": AnyView(Case_SidebarAdaptableTabViewStyle_init())
         case "SidebarListStyle.init()": AnyView(Case_SidebarListStyle_init())
@@ -2803,9 +2671,7 @@ enum ApiCatalog {
         case "Text.font(_:)": AnyView(Case_Text_font())
         case "Text.fontDesign(_:)": AnyView(Case_Text_fontDesign())
         case "Text.fontWeight(_:)": AnyView(Case_Text_fontWeight())
-        #if !OpenSwiftUI
         case "Text.fontWidth(_:)": AnyView(Case_Text_fontWidth())
-        #endif
         case "Text.foregroundStyle(_:)": AnyView(Case_Text_foregroundStyle())
         case "Text.init(_:)": AnyView(Case_Text_init())
         case "Text.init(_:format:)": AnyView(Case_Text_init_format())
@@ -2877,7 +2743,6 @@ enum ApiCatalog {
         case "TransitionPhase.isIdentity": AnyView(Case_TransitionPhase_isIdentity())
         case "TransitionPhase.value": AnyView(Case_TransitionPhase_value())
         case "TransitionProperties.hasMotion": AnyView(Case_TransitionProperties_hasMotion())
-        case "Transition.animation(_:)": AnyView(Case_Transition_animation())
         case "Transition.combined(with:)": AnyView(Case_Transition_combined_with())
         case "Transition.move(edge:)": AnyView(Case_Transition_move_edge())
         case "Transition.scale": AnyView(Case_Transition_scale())
@@ -2906,9 +2771,7 @@ enum ApiCatalog {
         case "ViewThatFits": AnyView(Case_ViewThatFits())
         case "ViewThatFits.init(in:content:)": AnyView(Case_ViewThatFits_init_in_content())
         case "View.accentColor(_:)": AnyView(Case_View_accentColor())
-        #if !OpenSwiftUI
         case "View.accessibilityAction(_:_:)": AnyView(Case_View_accessibilityAction())
-        #endif
         case "View.accessibilityAction(action:label:)": AnyView(Case_View_accessibilityAction_action_label())
         case "View.accessibilityAction(named:_:)": AnyView(Case_View_accessibilityAction_named())
         case "View.accessibilityActions(_:)": AnyView(Case_View_accessibilityActions())
@@ -3060,9 +2923,7 @@ enum ApiCatalog {
         case "View.contentToolbar(for:content:)": AnyView(Case_View_contentToolbar_for_content())
         #endif
         case "View.contentTransition(_:)": AnyView(Case_View_contentTransition())
-        #if !OpenSwiftUI
         case "View.contextMenu(forSelectionType:menu:primaryAction:)": AnyView(Case_View_contextMenu_forSelectionType_menu_primaryAction())
-        #endif
         case "View.contextMenu(menuItems:)": AnyView(Case_View_contextMenu_menuItems())
         case "View.contextMenu(menuItems:preview:)": AnyView(Case_View_contextMenu_menuItems_preview())
         case "View.contrast(_:)": AnyView(Case_View_contrast())
@@ -3155,9 +3016,7 @@ enum ApiCatalog {
         case "View.font(_:)": AnyView(Case_View_font())
         case "View.fontDesign(_:)": AnyView(Case_View_fontDesign())
         case "View.fontWeight(_:)": AnyView(Case_View_fontWeight())
-        #if !OpenSwiftUI
         case "View.fontWidth(_:)": AnyView(Case_View_fontWidth())
-        #endif
         case "View.foregroundStyle(_:_:_:)": AnyView(Case_View_foregroundStyle())
         case "View.foregroundStyle(_:_:)": AnyView(Case_View_foregroundStyle_())
         case "View.foregroundStyle(_:)": AnyView(Case_View_foregroundStyle__())
@@ -3234,9 +3093,7 @@ enum ApiCatalog {
         case "View.layerEffect(_:maxSampleOffset:isEnabled:)": AnyView(Case_View_layerEffect_maxSampleOffset_isEnabled())
         case "View.layoutDirectionBehavior(_:)": AnyView(Case_View_layoutDirectionBehavior())
         case "View.layoutPriority(_:)": AnyView(Case_View_layoutPriority())
-        #if !OpenSwiftUI
         case "View.layoutValue(key:value:)": AnyView(Case_View_layoutValue_key_value())
-        #endif
         case "View.lineLimit(_:)": AnyView(Case_View_lineLimit())
         case "View.lineLimit(_:reservesSpace:)": AnyView(Case_View_lineLimit_reservesSpace())
         case "View.lineSpacing(_:)": AnyView(Case_View_lineSpacing())
@@ -3272,22 +3129,14 @@ enum ApiCatalog {
         case "View.navigationBarTitle(_:)": AnyView(Case_View_navigationBarTitle())
         case "View.navigationBarTitleDisplayMode(_:)": AnyView(Case_View_navigationBarTitleDisplayMode())
         case "View.navigationBarTitle(_:displayMode:)": AnyView(Case_View_navigationBarTitle_displayMode())
-        #if !OpenSwiftUI
         case "View.navigationDestination(for:destination:)": AnyView(Case_View_navigationDestination_for_destination())
-        #endif
         case "View.navigationDestination(isPresented:destination:)": AnyView(Case_View_navigationDestination_isPresented_destination())
         #if !OpenSwiftUI
         case "View.navigationDocument(_:)": AnyView(Case_View_navigationDocument())
         #endif
-        #if !OpenSwiftUI
         case "View.navigationSplitViewColumnWidth(_:)": AnyView(Case_View_navigationSplitViewColumnWidth())
-        #endif
-        #if !OpenSwiftUI
         case "View.navigationSplitViewColumnWidth(min:ideal:max:)": AnyView(Case_View_navigationSplitViewColumnWidth_min_ideal_max())
-        #endif
-        #if !OpenSwiftUI
         case "View.navigationSplitViewStyle(_:)": AnyView(Case_View_navigationSplitViewStyle())
-        #endif
         case "View.navigationTitle(_:)": AnyView(Case_View_navigationTitle())
         case "View.offset(_:)": AnyView(Case_View_offset())
         case "View.offset(x:y:)": AnyView(Case_View_offset_x_y())
@@ -3315,9 +3164,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.onPencilSqueeze(perform:)": AnyView(Case_View_onPencilSqueeze_perform())
         #endif
-        #if !OpenSwiftUI
         case "View.onPreferenceChange(_:perform:)": AnyView(Case_View_onPreferenceChange_perform())
-        #endif
         case "View.onReceive(_:perform:)": AnyView(Case_View_onReceive_perform())
         #if !OpenSwiftUI
         case "View.onScrollPhaseChange(_:)": AnyView(Case_View_onScrollPhaseChange())
@@ -3340,9 +3187,7 @@ enum ApiCatalog {
         case "View.popover(isPresented:attachmentAnchor:arrowEdge:content:)": AnyView(Case_View_popover_isPresented_attachmentAnchor_arrowEdge_content())
         case "View.position(_:)": AnyView(Case_View_position())
         case "View.position(x:y:)": AnyView(Case_View_position_x_y())
-        #if !OpenSwiftUI
         case "View.preference(key:value:)": AnyView(Case_View_preference_key_value())
-        #endif
         case "View.preferredColorScheme(_:)": AnyView(Case_View_preferredColorScheme())
         case "View.presentationBackground(_:)": AnyView(Case_View_presentationBackground())
         #if !OpenSwiftUI
@@ -3403,9 +3248,6 @@ enum ApiCatalog {
         case "View.scrollPosition(_:anchor:)": AnyView(Case_View_scrollPosition_anchor())
         #endif
         #if !OpenSwiftUI
-        case "View.scrollPosition(id:anchor:)": AnyView(Case_View_scrollPosition_id_anchor())
-        #endif
-        #if !OpenSwiftUI
         case "View.scrollTargetBehavior(_:)": AnyView(Case_View_scrollTargetBehavior())
         #endif
         #if !OpenSwiftUI
@@ -3447,9 +3289,7 @@ enum ApiCatalog {
         case "View.sensoryFeedback(_:trigger:condition:)": AnyView(Case_View_sensoryFeedback_trigger_condition())
         case "View.shadow(color:radius:x:y:)": AnyView(Case_View_shadow_color_radius_x_y())
         case "View.sheet(isPresented:onDismiss:content:)": AnyView(Case_View_sheet_isPresented_onDismiss_content())
-        #if !OpenSwiftUI
         case "View.sheet(item:onDismiss:content:)": AnyView(Case_View_sheet_item_onDismiss_content())
-        #endif
         case "View.simultaneousGesture(_:including:)": AnyView(Case_View_simultaneousGesture_including())
         case "View.simultaneousGesture(_:isEnabled:)": AnyView(Case_View_simultaneousGesture_isEnabled())
         case "View.simultaneousGesture(_:name:isEnabled:)": AnyView(Case_View_simultaneousGesture_name_isEnabled())
@@ -3511,9 +3351,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.textEditorStyle(_:)": AnyView(Case_View_textEditorStyle())
         #endif
-        #if !OpenSwiftUI
         case "View.textFieldStyle(_:)": AnyView(Case_View_textFieldStyle())
-        #endif
         case "View.textInputAutocapitalization(_:)": AnyView(Case_View_textInputAutocapitalization())
         case "View.textScale(_:isEnabled:)": AnyView(Case_View_textScale_isEnabled())
         case "View.textSelection(_:)": AnyView(Case_View_textSelection())

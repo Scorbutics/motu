@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ImagePaint.init(image:sourceRect:scale:)`
-#if !OpenSwiftUI
 struct Case_ImagePaint_init_image_sourceRect_scale: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ImagePaint_init_image_sourceRect_scale: View {
         .padding(8)
     }
 }
-#endif

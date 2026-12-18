@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShareLink.init(_:item:subject:message:)`
-#if !OpenSwiftUI
 struct Case_ShareLink_init_item_subject_message: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShareLink_init_item_subject_message: View {
         .padding(8)
     }
 }
-#endif

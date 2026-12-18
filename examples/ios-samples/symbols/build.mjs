@@ -22,6 +22,8 @@ export const standIns = {
   'play.fill': 'play_arrow',
   'pause.fill': 'pause',
   star: 'star_border',
+  'chevron.up.chevron.down': 'unfold_more',
+  'square.and.arrow.up': 'ios_share',
 };
 
 /** SVG path data (any commands but arcs) → absolute M/L/C/Z segments. */

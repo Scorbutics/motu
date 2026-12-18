@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `EnvironmentValues.isScrollEnabled`
-#if !OpenSwiftUI
 struct Case_EnvironmentValues_isScrollEnabled: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_EnvironmentValues_isScrollEnabled: View {
         .padding(8)
     }
 }
-#endif

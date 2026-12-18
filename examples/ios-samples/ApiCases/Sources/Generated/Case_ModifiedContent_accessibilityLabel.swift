@@ -11,7 +11,7 @@ struct Case_ModifiedContent_accessibilityLabel: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").accessibilityHint(Text("Hint")).accessibilityLabel(Text("Lab"))
+                Text("Lab").padding(0).accessibilityHint(Text("Hint")).accessibilityLabel(Text("Lab"))
                 Text("End")
             }
         }

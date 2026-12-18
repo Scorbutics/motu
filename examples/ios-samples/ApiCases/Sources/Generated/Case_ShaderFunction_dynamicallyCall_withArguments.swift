@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ShaderFunction.dynamicallyCall(withArguments:)`
-#if !OpenSwiftUI
 struct Case_ShaderFunction_dynamicallyCall_withArguments: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ShaderFunction_dynamicallyCall_withArguments: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Font.custom(_:fixedSize:)`
-#if !OpenSwiftUI
 struct Case_Font_custom_fixedSize: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Font_custom_fixedSize: View {
         .padding(8)
     }
 }
-#endif

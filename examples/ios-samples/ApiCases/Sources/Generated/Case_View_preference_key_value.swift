@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.preference(key:value:)`
-#if !OpenSwiftUI
 private struct LabCountKey: PreferenceKey {
     static let defaultValue = 0
     static func reduce(value: inout Int, nextValue: () -> Int) { value += nextValue() }
@@ -24,4 +23,3 @@ struct Case_View_preference_key_value: View {
         .padding(8)
     }
 }
-#endif

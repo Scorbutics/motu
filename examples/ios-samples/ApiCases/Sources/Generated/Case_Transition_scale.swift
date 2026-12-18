@@ -7,13 +7,11 @@ import SwiftUI
 
 /// `Transition.scale`
 struct Case_Transition_scale: View {
-    private func moved<T: Transition>(_ transition: T) -> some View { Text("Lab").transition(transition) }
-
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                moved(.scale)
+                Text("Lab").transition(.scale)
                 Text("End")
             }
         }

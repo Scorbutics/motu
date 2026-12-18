@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.contextMenu(forSelectionType:menu:primaryAction:)`
-#if !OpenSwiftUI
 struct Case_View_contextMenu_forSelectionType_menu_primaryAction: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_contextMenu_forSelectionType_menu_primaryAction: View {
         .padding(8)
     }
 }
-#endif

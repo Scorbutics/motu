@@ -11,7 +11,7 @@ struct Case_Animation_repeatForever_autoreverses: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").animation(Animation.default.repeatForever(), value: 1)
+                Text("Lab").animation(Animation.easeIn(duration: 0.3).repeatForever(autoreverses: true), value: 1)
                 Text("End")
             }
         }

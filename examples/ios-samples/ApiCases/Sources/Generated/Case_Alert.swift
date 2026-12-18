@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Alert`
-#if !OpenSwiftUI
 struct Case_Alert: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Alert: View {
         .padding(8)
     }
 }
-#endif

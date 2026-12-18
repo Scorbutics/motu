@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityChildBehavior.contain", seed: { name: "AccessibilityChildBehavior.contain" } },
-  { name: "BlendMode.hardLight", seed: { name: "BlendMode.hardLight" } },
-  { name: "DynamicTypeSize.accessibility4", seed: { name: "DynamicTypeSize.accessibility4" } },
-  { name: "FormStyle.grouped", seed: { name: "FormStyle.grouped" } },
-  { name: "PickerStyle.segmented", seed: { name: "PickerStyle.segmented" } },
-  { name: "Spring.dampingRatio", seed: { name: "Spring.dampingRatio" } },
-  { name: "View.alert(_:isPresented:presenting:actions:)", seed: { name: "View.alert(_:isPresented:presenting:actions:)" } },
-  { name: "View.multilineTextAlignment(_:)", seed: { name: "View.multilineTextAlignment(_:)" } },
+  { name: "BlendMode.hue", seed: { name: "BlendMode.hue" } },
+  { name: "EdgeInsets.init(top:leading:bottom:trailing:)", seed: { name: "EdgeInsets.init(top:leading:bottom:trailing:)" } },
+  { name: "Gesture.onChanged(_:)", seed: { name: "Gesture.onChanged(_:)" } },
+  { name: "PlainButtonStyle.init()", seed: { name: "PlainButtonStyle.init()" } },
+  { name: "Slider.init(value:in:step:onEditingChanged:)", seed: { name: "Slider.init(value:in:step:onEditingChanged:)" } },
+  { name: "View.accessibilityDirectTouch(_:options:)", seed: { name: "View.accessibilityDirectTouch(_:options:)" } },
+  { name: "View.materialActiveAppearance(_:)", seed: { name: "View.materialActiveAppearance(_:)" } },
 ];

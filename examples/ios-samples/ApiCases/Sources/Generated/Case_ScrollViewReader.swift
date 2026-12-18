@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ScrollViewReader`
-#if !OpenSwiftUI
 struct Case_ScrollViewReader: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ScrollViewReader: View {
         .padding(8)
     }
 }
-#endif

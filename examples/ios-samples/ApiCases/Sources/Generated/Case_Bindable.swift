@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Bindable`
-#if !OpenSwiftUI
 @Observable final class LabNote { var text = "Lab" }
 
 struct Case_Bindable: View {
@@ -23,4 +22,3 @@ struct Case_Bindable: View {
         .padding(8)
     }
 }
-#endif

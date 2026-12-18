@@ -36,6 +36,7 @@ enum ApiCatalog {
         "AccessoryLinearCapacityGaugeStyle.init()",
         "AccessoryLinearGaugeStyle.init()",
         "ActionSheet",
+        "ActionSheet.init(title:message:buttons:)",
         "Alert",
         "Alert.Button.cancel(_:)",
         "Alert.init(title:message:dismissButton:)",
@@ -56,6 +57,7 @@ enum ApiCatalog {
         "Alignment.trailing",
         "Alignment.trailingFirstTextBaseline",
         "Alignment.trailingLastTextBaseline",
+        "Anchor",
         "Angle.animatableData",
         "Angle.degrees",
         "Angle.degrees(_:)",
@@ -71,6 +73,7 @@ enum ApiCatalog {
         "AngularGradient.init(gradient:center:startAngle:endAngle:)",
         "AngularGradient.init(stops:center:angle:)",
         "AngularGradient.init(stops:center:startAngle:endAngle:)",
+        "AnimationContext",
         "Animation.bouncy",
         "Animation.bouncy(duration:extraBounce:)",
         "Animation.debugDescription",
@@ -108,8 +111,12 @@ enum ApiCatalog {
         "Animation.timingCurve(_:duration:)",
         "AnyGradient.colorSpace(_:)",
         "AnyGradient.init(_:)",
+        "AnyLayout.init(_:)",
         "AnyShapeStyle.init(_:)",
         "AnyShape.init(_:)",
+        "AnyTransition.offset(x:y:)",
+        "AnyTransition.push(from:)",
+        "AnyTransition.scale",
         "AnyView.init(_:)",
         "AnyView.init(erasing:)",
         "AnyView.init(_fromValue:)",
@@ -117,11 +124,13 @@ enum ApiCatalog {
         "AsyncImagePhase.image",
         "AsyncImage.init(url:scale:)",
         "AsyncImage.init(url:scale:content:placeholder:)",
+        "AsyncImage.init(url:scale:transaction:content:)",
         "AutomaticDisclosureGroupStyle.init()",
         "AutomaticFormStyle.init()",
         "AutomaticLabeledContentStyle.init()",
         "AutomaticTextEditorStyle.init()",
         "Axis.description",
+        "Axis.vertical",
         "BackgroundStyle.init()",
         "Bindable",
         "BlendMode.color",
@@ -237,7 +246,10 @@ enum ApiCatalog {
         "ContainerRelativeShape.inset(by:)",
         "ContainerRelativeShape.path(in:)",
         "ContentShapeKinds.rawValue",
+        "ContentSizeCategory",
+        "ContentTransition.numericText(countsDown:)",
         "ContentUnavailableView.init(_:image:description:)",
+        "ContentUnavailableView.init(label:description:actions:)",
         "ContentUnavailableView.init(_:systemImage:description:)",
         "ContentUnavailableView.search",
         "ContentUnavailableView.search(text:)",
@@ -247,6 +259,7 @@ enum ApiCatalog {
         "ControlGroupStyle.navigation",
         "ControlGroupStyle.palette",
         "ControlGroup.init(_:content:)",
+        "ControlGroup.init(content:)",
         "ControlGroup.init(content:label:)",
         "ControlGroup.init(_:systemImage:content:)",
         "ControlSize.extraLarge",
@@ -254,6 +267,7 @@ enum ApiCatalog {
         "ControlSize.mini",
         "ControlSize.regular",
         "ControlSize.small",
+        "CoordinateSpaceProtocol.global",
         "CoordinateSpace.isGlobal",
         "CoordinateSpace.isLocal",
         "DatePickerStyle.automatic",
@@ -279,6 +293,7 @@ enum ApiCatalog {
         "DisclosureGroupStyle.automatic",
         "Divider.init()",
         "DragGesture.minimumDistance",
+        "DynamicProperty.update()",
         "DynamicTypeSize.accessibility1",
         "DynamicTypeSize.accessibility2",
         "DynamicTypeSize.accessibility3",
@@ -293,6 +308,7 @@ enum ApiCatalog {
         "DynamicTypeSize.xxLarge",
         "DynamicTypeSize.xxxLarge",
         "DynamicViewContent.onDelete(perform:)",
+        "DynamicViewContent.onMove(perform:)",
         "EdgeInsets.bottom",
         "EdgeInsets.init()",
         "EdgeInsets.init(top:leading:bottom:trailing:)",
@@ -307,8 +323,12 @@ enum ApiCatalog {
         "Edge.Set.top",
         "Edge.Set.trailing",
         "Edge.Set.vertical",
+        "Edge.leading",
+        "Edge.top",
+        "Edge.trailing",
         "EditButton.body",
         "EditButton.init()",
+        "EditMode.inactive",
         "EditMode.isEditing",
         "Ellipse.init()",
         "Ellipse.inset(by:)",
@@ -319,6 +339,7 @@ enum ApiCatalog {
         "EmptyAnimatableData.magnitudeSquared",
         "EmptyView.init()",
         "EnabledTextSelectability.allowsSelection",
+        "EnvironmentKey",
         "EnvironmentValues.accessibilityAssistiveAccessEnabled",
         "EnvironmentValues.accessibilityDifferentiateWithoutColor",
         "EnvironmentValues.accessibilityDimFlashingLights",
@@ -366,6 +387,8 @@ enum ApiCatalog {
         "EnvironmentValues.symbolVariants",
         "EnvironmentValues.textCase",
         "EnvironmentValues.truncationMode",
+        "EventModifiers.control",
+        "EventModifiers.option",
         "EventModifiers.rawValue",
         "EventModifiers.shift",
         "FileDialogBrowserOptions.rawValue",
@@ -373,10 +396,18 @@ enum ApiCatalog {
         "FillStyle.isAntialiased",
         "FillStyle.isEOFilled",
         "FocusInteractions.rawValue",
+        "FocusState.Binding",
         "Font.Design.`default`",
         "Font.Design.monospaced",
         "Font.Design.rounded",
         "Font.Design.serif",
+        "Font.TextStyle.caption",
+        "Font.TextStyle.caption2",
+        "Font.TextStyle.footnote",
+        "Font.TextStyle.headline",
+        "Font.TextStyle.subheadline",
+        "Font.TextStyle.title",
+        "Font.TextStyle.title3",
         "Font.Weight.black",
         "Font.Weight.bold",
         "Font.Weight.heavy",
@@ -435,13 +466,16 @@ enum ApiCatalog {
         "Foundation.AttributeScopes.SwiftUIAttributes.StrikethroughStyleAttribute.name",
         "Foundation.AttributeScopes.SwiftUIAttributes.TrackingAttribute.name",
         "Foundation.AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.name",
+        "Gauge",
         "GaugeStyle.accessoryCircular",
         "GaugeStyle.accessoryCircularCapacity",
         "GaugeStyle.accessoryLinear",
         "GaugeStyle.accessoryLinearCapacity",
         "GaugeStyle.automatic",
         "GaugeStyle.linearCapacity",
+        "GeometryProxy",
         "GestureState",
+        "Gesture.onChanged(_:)",
         "Gradient.Stop.color",
         "Gradient.Stop.location",
         "Gradient.colorSpace(_:)",
@@ -453,7 +487,10 @@ enum ApiCatalog {
         "GridItem.alignment",
         "GridItem.init(_:spacing:alignment:)",
         "GridLayout.alignment",
+        "GridRow.init(alignment:content:)",
+        "Grid.init(alignment:horizontalSpacing:verticalSpacing:content:)",
         "GroupBoxStyle.automatic",
+        "GroupBox.init(content:)",
         "Group.init(content:)",
         "Group.init(sections:transform:)",
         "Group.init(subviews:transform:)",
@@ -464,13 +501,19 @@ enum ApiCatalog {
         "HierarchicalShapeStyle.quinary",
         "HierarchicalShapeStyle.secondary",
         "HierarchicalShapeStyle.tertiary",
+        "HorizontalAlignment.listRowSeparatorLeading",
+        "HorizontalAlignment.trailing",
+        "HorizontalEdge.leading",
+        "HorizontalEdge.trailing",
         "IconOnlyLabelStyle.init()",
         "ImagePaint.image",
         "ImagePaint.init(image:sourceRect:scale:)",
         "ImagePaint.scale",
+        "Image.Interpolation.high",
         "Image.Scale.large",
         "Image.Scale.medium",
         "Image.Scale.small",
+        "Image.TemplateRenderingMode.template",
         "Image.allowedDynamicRange(_:)",
         "Image.antialiased(_:)",
         "Image.init(_:bundle:)",
@@ -493,13 +536,20 @@ enum ApiCatalog {
         "InlinePickerStyle.init()",
         "InsetGroupedListStyle.init()",
         "InsetListStyle.init()",
+        "InsettableShape.inset(by:)",
         "InsettableShape.strokeBorder(_:lineWidth:antialiased:)",
         "InsettableShape.strokeBorder(lineWidth:antialiased:)",
         "InsettableShape.strokeBorder(_:style:antialiased:)",
         "InsettableShape.strokeBorder(style:antialiased:)",
         "InterfaceOrientation.id",
+        "KeyEquivalent.delete",
+        "KeyEquivalent.init(_:)",
         "KeyPress.Phases.debugDescription",
         "KeyPress.Phases.rawValue",
+        "KeyboardShortcut.defaultAction",
+        "KeyboardShortcut.init(_:modifiers:)",
+        "LabelStyle",
+        "LabelStyle.Configuration",
         "LabelStyle.automatic",
         "LabelStyle.iconOnly",
         "LabelStyle.titleAndIcon",
@@ -510,6 +560,10 @@ enum ApiCatalog {
         "LabeledContent.init(_:content:)",
         "LabeledContent.init(content:label:)",
         "LabeledContent.init(_:value:)",
+        "LazyHStack",
+        "LazyHStack.init(alignment:spacing:pinnedViews:content:)",
+        "LazyVStack",
+        "LazyVStack.init(alignment:spacing:pinnedViews:content:)",
         "LinearCapacityGaugeStyle.init()",
         "LinearGradient.init(colors:startPoint:endPoint:)",
         "LinearGradient.init(gradient:startPoint:endPoint:)",
@@ -529,11 +583,14 @@ enum ApiCatalog {
         "List.init(_:id:children:selection:rowContent:)",
         "List.init(_:id:rowContent:)",
         "List.init(_:id:selection:rowContent:)",
+        "List.init(selection:content:)",
         "List.init(_:selection:rowContent:)",
         "LongPressGesture.maximumDistance",
         "LongPressGesture.minimumDuration",
         "MagnifyGesture.minimumScaleDelta",
         "MatchedTransitionSourceConfiguration.background(_:)",
+        "MatchedTransitionSourceConfiguration.clipShape(_:)",
+        "MatchedTransitionSourceConfiguration.shadow(color:radius:x:y:)",
         "Material.bar",
         "Material.materialActiveAppearance(_:)",
         "Material.regular",
@@ -545,20 +602,31 @@ enum ApiCatalog {
         "MenuControlGroupStyle.init()",
         "MenuPickerStyle.init()",
         "MenuStyle.automatic",
+        "MenuStyle.borderlessButton",
         "MenuStyle.button",
         "Menu.init(content:label:)",
+        "ModifiedContent.init(content:modifier:)",
         "Namespace",
+        "Namespace.ID",
+        "NavigationBarItem.TitleDisplayMode.automatic",
+        "NavigationBarItem.TitleDisplayMode.large",
         "NavigationControlGroupStyle.init()",
         "NavigationLinkPickerStyle.init()",
+        "NavigationLink.init(_:destination:)",
+        "NavigationLink.init(destination:isActive:label:)",
         "NavigationLink.init(destination:label:)",
         "NavigationLink.init(_:value:)",
         "NavigationLink.init(value:label:)",
         "NavigationPath.count",
         "NavigationPath.isEmpty",
+        "NavigationSplitView.init(sidebar:detail:)",
+        "NavigationStack.init(path:root:)",
         "NavigationStack.init(root:)",
+        "NavigationViewStyle.stack",
         "NavigationView.init(content:)",
         "NewDocumentButton.init(_:contentType:)",
         "NewDocumentButton.init(_:for:contentType:prepareDocument:)",
+        "OpenURLAction.init(handler:)",
         "PageIndexViewStyle.init(backgroundDisplayMode:)",
         "PageTabViewStyle.init(indexDisplayMode:)",
         "PaletteControlGroupStyle.init()",
@@ -592,13 +660,16 @@ enum ApiCatalog {
         "PickerStyle.segmented",
         "PickerStyle.wheel",
         "Picker.init(selection:content:label:)",
+        "Picker.init(selection:label:content:)",
         "PlaceholderTextShapeStyle.init()",
         "PlainButtonStyle.init()",
         "PlainListStyle.init()",
         "PlainTextEditorStyle.init()",
         "PlainTextFieldStyle.init()",
         "PreferenceKey",
+        "PresentationMode",
         "PreviewDevice.rawValue",
+        "PrimitiveButtonStyle",
         "PrimitiveButtonStyle.automatic",
         "PrimitiveButtonStyle.bordered",
         "PrimitiveButtonStyle.borderedProminent",
@@ -624,6 +695,7 @@ enum ApiCatalog {
         "ProjectionTransform.m33",
         "Prominence.increased",
         "Prominence.standard",
+        "ProposedViewSize.init(_:)",
         "RadialGradient.init(colors:center:startRadius:endRadius:)",
         "RadialGradient.init(gradient:center:startRadius:endRadius:)",
         "RadialGradient.init(stops:center:startRadius:endRadius:)",
@@ -643,20 +715,28 @@ enum ApiCatalog {
         "RoundedRectangle.init(cornerSize:style:)",
         "RoundedRectangle.inset(by:)",
         "RoundedRectangle.path(in:)",
+        "SafeAreaRegions.all",
+        "SafeAreaRegions.container",
+        "SafeAreaRegions.keyboard",
         "ScaleTransition.scale",
         "ScaledMetric",
         "ScrollBounceBehavior.basedOnSize",
+        "ScrollDismissesKeyboardMode.immediately",
+        "ScrollDismissesKeyboardMode.interactively",
         "ScrollGeometry.contentInsets",
         "ScrollGeometry.debugDescription",
+        "ScrollIndicatorVisibility.hidden",
         "ScrollPhase.debugDescription",
         "ScrollPhase.isScrolling",
         "ScrollPosition.isPositionedByUser",
         "ScrollTargetBehaviorProperties.limitsScrolls",
         "ScrollTransitionPhase.isIdentity",
         "ScrollTransitionPhase.value",
+        "ScrollViewProxy",
         "ScrollViewReader",
         "ScrollViewReader.init(content:)",
         "ScrollView.init(_:content:)",
+        "SearchFieldPlacement.navigationBarDrawer(displayMode:)",
         "SearchSuggestionsPlacement.Set.rawValue",
         "Section.init(_:content:)",
         "Section.init(content:)",
@@ -664,16 +744,20 @@ enum ApiCatalog {
         "Section.init(content:header:)",
         "Section.init(content:header:footer:)",
         "Section.init(header:content:)",
+        "Section.init(header:footer:content:)",
         "Section.init(_:isExpanded:content:)",
         "Section.init(isExpanded:content:header:)",
         "SecureField.init(_:text:)",
         "SecureField.init(_:text:prompt:)",
         "SegmentedPickerStyle.init()",
         "SelectionShapeStyle.init()",
+        "SensoryFeedback.impact(flexibility:intensity:)",
+        "SensoryFeedback.selection",
         "SeparatorShapeStyle.init()",
         "ShaderFunction.dynamicallyCall(withArguments:)",
         "ShaderFunction.name",
         "Shader.init(function:arguments:)",
+        "ShapeStyle",
         "ShapeStyle.angularGradient(_:center:startAngle:endAngle:)",
         "ShapeStyle.angularGradient(colors:center:startAngle:endAngle:)",
         "ShapeStyle.angularGradient(stops:center:startAngle:endAngle:)",
@@ -728,6 +812,8 @@ enum ApiCatalog {
         "ShapeStyle.white",
         "ShapeStyle.windowBackground",
         "ShapeStyle.yellow",
+        "ShapeView.strokeBorder(_:lineWidth:antialiased:)",
+        "ShapeView.stroke(_:lineWidth:antialiased:)",
         "Shape.buttonBorder",
         "Shape.capsule",
         "Shape.capsule(style:)",
@@ -767,9 +853,11 @@ enum ApiCatalog {
         "Shape.union(_:eoFill:)",
         "ShareLink.init(_:item:subject:message:)",
         "ShareLink.init(item:subject:message:)",
+        "ShareLink.init(item:subject:message:label:)",
         "SidebarAdaptableTabViewStyle.init()",
         "SidebarListStyle.init()",
         "Slider.init(value:in:onEditingChanged:)",
+        "Slider.init(value:in:step:onEditingChanged:)",
         "Spacer.init(minLength:)",
         "SpatialTapGesture.count",
         "Spring.bounce",
@@ -780,10 +868,13 @@ enum ApiCatalog {
         "Spring.stiffness",
         "StateObject.init(wrappedValue:)",
         "State.init(initialValue:)",
+        "State.init(wrappedValue:)",
+        "Stepper",
         "StrokeStyle.dashPhase",
         "StrokeStyle.lineWidth",
         "StrokeStyle.miterLimit",
         "SwitchToggleStyle.init()",
+        "SwitchToggleStyle.init(tint:)",
         "SymbolRenderingMode.hierarchical",
         "SymbolRenderingMode.monochrome",
         "SymbolRenderingMode.multicolor",
@@ -797,12 +888,19 @@ enum ApiCatalog {
         "SymbolVariants.square",
         "Tab",
         "TabBarOnlyTabViewStyle.init()",
+        "TabContent.accessibilityHint(_:isEnabled:)",
+        "TabContent.accessibilityIdentifier(_:isEnabled:)",
+        "TabContent.accessibilityLabel(_:isEnabled:)",
+        "TabContent.accessibilityValue(_:isEnabled:)",
+        "TabContent.contextMenu(menuItems:)",
         "TabContent.disabled(_:)",
         "TabViewStyle.automatic",
         "TabViewStyle.page",
         "TabViewStyle.page(indexDisplayMode:)",
         "TabViewStyle.sidebarAdaptable",
         "TabViewStyle.tabBarOnly",
+        "TabView.init(selection:content:)",
+        "Tab.init(value:content:label:)",
         "TapGesture.count",
         "TextAlignment.center",
         "TextAlignment.leading",
@@ -817,9 +915,12 @@ enum ApiCatalog {
         "TextFieldStyle.roundedBorder",
         "TextField.init(_:text:)",
         "TextField.init(_:text:axis:)",
+        "TextField.init(_:text:onEditingChanged:)",
         "TextField.init(_:text:prompt:)",
         "TextField.init(_:text:prompt:axis:)",
+        "TextField.init(text:prompt:label:)",
         "TextField.init(_:text:selection:prompt:axis:)",
+        "TextInputAutocapitalization.never",
         "TextSelectability.enabled",
         "Text.Case.lowercase",
         "Text.Case.uppercase",
@@ -842,6 +943,7 @@ enum ApiCatalog {
         "Text.fontWidth(_:)",
         "Text.foregroundStyle(_:)",
         "Text.init(_:)",
+        "Text.init(_:format:)",
         "Text.init(_:style:)",
         "Text.init(_:tableName:bundle:comment:)",
         "Text.init(verbatim:)",
@@ -861,20 +963,33 @@ enum ApiCatalog {
         "Text.typesettingLanguage(_:isEnabled:)",
         "Text.underline(_:color:)",
         "Text.underline(_:pattern:color:)",
+        "TimelineView.init(_:content:)",
         "TintShapeStyle.init()",
         "TitleAndIconLabelStyle.init()",
         "TitleOnlyLabelStyle.init()",
+        "ToggleStyle",
         "ToggleStyle.automatic",
         "ToggleStyle.button",
         "ToggleStyle.`switch`",
         "Toggle.init(_:isOn:)",
         "Toggle.init(isOn:label:)",
         "Toggle.init(_:systemImage:isOn:)",
+        "ToolbarContent",
+        "ToolbarContentBuilder",
         "ToolbarCustomizationOptions.rawValue",
+        "ToolbarItemGroup.init(placement:content:)",
+        "ToolbarItemPlacement.automatic",
+        "ToolbarItemPlacement.bottomBar",
+        "ToolbarItemPlacement.cancellationAction",
+        "ToolbarItemPlacement.confirmationAction",
+        "ToolbarItemPlacement.navigation",
+        "ToolbarItemPlacement.navigationBarLeading",
         "ToolbarItemPlacement.navigationBarTrailing",
+        "ToolbarItemPlacement.principal",
         "ToolbarItemPlacement.topBarLeading",
         "ToolbarItemPlacement.topBarTrailing",
         "ToolbarItem.init(placement:content:)",
+        "ToolbarPlacement.navigationBar",
         "Transaction.animation",
         "Transaction.disablesAnimations",
         "Transaction.isContinuous",
@@ -890,11 +1005,19 @@ enum ApiCatalog {
         "UnevenRoundedRectangle.path(in:)",
         "UnitCurve.value(at:)",
         "UnitCurve.velocity(at:)",
+        "UnitPoint.bottomLeading",
+        "UnitPoint.leading",
+        "UnitPoint.topTrailing",
+        "UnitPoint.trailing",
         "UnitPoint.x",
         "UnitPoint.y",
+        "VerticalAlignment.bottom",
+        "VerticalEdge.top",
         "ViewBuilder.buildBlock()",
         "ViewBuilder.buildLimitedAvailability(_:)",
         "ViewSpacing.distance(to:along:)",
+        "ViewThatFits",
+        "ViewThatFits.init(in:content:)",
         "View.accentColor(_:)",
         "View.accessibilityAction(action:label:)",
         "View.accessibilityAction(named:_:)",
@@ -937,11 +1060,14 @@ enum ApiCatalog {
         "View.accessibilityValue(_:)",
         "View.accessibilityValue(_:isEnabled:)",
         "View.accessibilityZoomAction(_:)",
+        "View.accessibility(hidden:)",
+        "View.accessibility(label:)",
         "View.alert(_:isPresented:actions:)",
         "View.alert(_:isPresented:actions:message:)",
         "View.alert(isPresented:content:)",
         "View.alert(_:isPresented:presenting:actions:)",
         "View.alert(_:isPresented:presenting:actions:message:)",
+        "View.alert(item:content:)",
         "View.alignmentGuide(_:computeValue:)",
         "View.allowedDynamicRange(_:)",
         "View.allowsHitTesting(_:)",
@@ -974,6 +1100,7 @@ enum ApiCatalog {
         "View.colorEffect(_:isEnabled:)",
         "View.colorInvert()",
         "View.colorMultiply(_:)",
+        "View.colorScheme(_:)",
         "View.compositingGroup()",
         "View.confirmationDialog(_:isPresented:titleVisibility:actions:)",
         "View.confirmationDialog(_:isPresented:titleVisibility:actions:message:)",
@@ -995,6 +1122,7 @@ enum ApiCatalog {
         "View.contrast(_:)",
         "View.controlGroupStyle(_:)",
         "View.controlSize(_:)",
+        "View.coordinateSpace(name:)",
         "View.datePickerStyle(_:)",
         "View.defaultAdaptableTabBarPlacement(_:)",
         "View.defaultHoverEffect(_:)",
@@ -1005,6 +1133,7 @@ enum ApiCatalog {
         "View.dialogIcon(_:)",
         "View.dialogSuppressionToggle(_:isSuppressed:)",
         "View.dialogSuppressionToggle(isSuppressed:)",
+        "View.disableAutocorrection(_:)",
         "View.disabled(_:)",
         "View.disclosureGroupStyle(_:)",
         "View.distortionEffect(_:maxSampleOffset:isEnabled:)",
@@ -1030,6 +1159,7 @@ enum ApiCatalog {
         "View.focusEffectDisabled(_:)",
         "View.focusable(_:)",
         "View.focusable(_:interactions:)",
+        "View.focused(_:equals:)",
         "View.font(_:)",
         "View.fontDesign(_:)",
         "View.fontWeight(_:)",
@@ -1111,6 +1241,10 @@ enum ApiCatalog {
         "View.moveDisabled(_:)",
         "View.multilineTextAlignment(_:)",
         "View.navigationBarBackButtonHidden(_:)",
+        "View.navigationBarHidden(_:)",
+        "View.navigationBarItems(leading:)",
+        "View.navigationBarItems(leading:trailing:)",
+        "View.navigationBarItems(trailing:)",
         "View.navigationBarTitle(_:)",
         "View.navigationBarTitleDisplayMode(_:)",
         "View.navigationBarTitle(_:displayMode:)",
@@ -1173,6 +1307,7 @@ enum ApiCatalog {
         "View.refreshable(action:)",
         "View.renameAction(_:)",
         "View.replaceDisabled(_:)",
+        "View.rotation3DEffect(_:axis:anchor:anchorZ:perspective:)",
         "View.rotationEffect(_:anchor:)",
         "View.safeAreaInset(edge:alignment:spacing:content:)",
         "View.safeAreaPadding(_:_:)",
@@ -1227,6 +1362,7 @@ enum ApiCatalog {
         "View.submitLabel(_:)",
         "View.submitScope(_:)",
         "View.swipeActions(edge:allowsFullSwipe:content:)",
+        "View.symbolEffect(_:options:value:)",
         "View.symbolEffectsRemoved(_:)",
         "View.symbolRenderingMode(_:)",
         "View.symbolVariant(_:)",
@@ -1281,6 +1417,9 @@ enum ApiCatalog {
         "Visibility.automatic",
         "Visibility.hidden",
         "Visibility.visible",
+        "VisualEffect.offset(_:)",
+        "VisualEffect.offset(x:y:)",
+        "VisualEffect.rotationEffect(_:anchor:)",
         "VisualEffect.scaleEffect(_:anchor:)",
         "WheelDatePickerStyle.init()",
         "WheelPickerStyle.init()",
@@ -1318,21 +1457,12 @@ enum ApiCatalog {
         case "AccessoryCircularGaugeStyle.init()": AnyView(Case_AccessoryCircularGaugeStyle_init())
         case "AccessoryLinearCapacityGaugeStyle.init()": AnyView(Case_AccessoryLinearCapacityGaugeStyle_init())
         case "AccessoryLinearGaugeStyle.init()": AnyView(Case_AccessoryLinearGaugeStyle_init())
-        #if !OpenSwiftUI
         case "ActionSheet": AnyView(Case_ActionSheet())
-        #endif
-        #if !OpenSwiftUI
+        case "ActionSheet.init(title:message:buttons:)": AnyView(Case_ActionSheet_init_title_message_buttons())
         case "Alert": AnyView(Case_Alert())
-        #endif
-        #if !OpenSwiftUI
         case "Alert.Button.cancel(_:)": AnyView(Case_Alert_Button_cancel())
-        #endif
-        #if !OpenSwiftUI
         case "Alert.init(title:message:dismissButton:)": AnyView(Case_Alert_init_title_message_dismissButton())
-        #endif
-        #if !OpenSwiftUI
         case "Alert.init(title:message:primaryButton:secondaryButton:)": AnyView(Case_Alert_init_title_message_primaryButton_secondaryButton())
-        #endif
         case "Alignment.bottom": AnyView(Case_Alignment_bottom())
         case "Alignment.bottomLeading": AnyView(Case_Alignment_bottomLeading())
         case "Alignment.bottomTrailing": AnyView(Case_Alignment_bottomTrailing())
@@ -1349,6 +1479,9 @@ enum ApiCatalog {
         case "Alignment.trailing": AnyView(Case_Alignment_trailing())
         case "Alignment.trailingFirstTextBaseline": AnyView(Case_Alignment_trailingFirstTextBaseline())
         case "Alignment.trailingLastTextBaseline": AnyView(Case_Alignment_trailingLastTextBaseline())
+        #if !OpenSwiftUI
+        case "Anchor": AnyView(Case_Anchor())
+        #endif
         case "Angle.animatableData": AnyView(Case_Angle_animatableData())
         case "Angle.degrees": AnyView(Case_Angle_degrees())
         case "Angle.degrees(_:)": AnyView(Case_Angle_degrees_())
@@ -1364,6 +1497,7 @@ enum ApiCatalog {
         case "AngularGradient.init(gradient:center:startAngle:endAngle:)": AnyView(Case_AngularGradient_init_gradient_center_startAngle_endAngle())
         case "AngularGradient.init(stops:center:angle:)": AnyView(Case_AngularGradient_init_stops_center_angle())
         case "AngularGradient.init(stops:center:startAngle:endAngle:)": AnyView(Case_AngularGradient_init_stops_center_startAngle_endAngle())
+        case "AnimationContext": AnyView(Case_AnimationContext())
         case "Animation.bouncy": AnyView(Case_Animation_bouncy())
         case "Animation.bouncy(duration:extraBounce:)": AnyView(Case_Animation_bouncy_duration_extraBounce())
         case "Animation.debugDescription": AnyView(Case_Animation_debugDescription())
@@ -1411,10 +1545,14 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "AnyGradient.init(_:)": AnyView(Case_AnyGradient_init())
         #endif
+        case "AnyLayout.init(_:)": AnyView(Case_AnyLayout_init())
         case "AnyShapeStyle.init(_:)": AnyView(Case_AnyShapeStyle_init())
         #if !OpenSwiftUI
         case "AnyShape.init(_:)": AnyView(Case_AnyShape_init())
         #endif
+        case "AnyTransition.offset(x:y:)": AnyView(Case_AnyTransition_offset_x_y())
+        case "AnyTransition.push(from:)": AnyView(Case_AnyTransition_push_from())
+        case "AnyTransition.scale": AnyView(Case_AnyTransition_scale())
         case "AnyView.init(_:)": AnyView(Case_AnyView_init())
         case "AnyView.init(erasing:)": AnyView(Case_AnyView_init_erasing())
         case "AnyView.init(_fromValue:)": AnyView(Case_AnyView_init_fromValue())
@@ -1426,6 +1564,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "AsyncImage.init(url:scale:content:placeholder:)": AnyView(Case_AsyncImage_init_url_scale_content_placeholder())
         #endif
+        case "AsyncImage.init(url:scale:transaction:content:)": AnyView(Case_AsyncImage_init_url_scale_transaction_content())
         #if !OpenSwiftUI
         case "AutomaticDisclosureGroupStyle.init()": AnyView(Case_AutomaticDisclosureGroupStyle_init())
         #endif
@@ -1435,10 +1574,9 @@ enum ApiCatalog {
         case "AutomaticTextEditorStyle.init()": AnyView(Case_AutomaticTextEditorStyle_init())
         #endif
         case "Axis.description": AnyView(Case_Axis_description())
+        case "Axis.vertical": AnyView(Case_Axis_vertical())
         case "BackgroundStyle.init()": AnyView(Case_BackgroundStyle_init())
-        #if !OpenSwiftUI
         case "Bindable": AnyView(Case_Bindable())
-        #endif
         case "BlendMode.color": AnyView(Case_BlendMode_color())
         case "BlendMode.colorBurn": AnyView(Case_BlendMode_colorBurn())
         case "BlendMode.colorDodge": AnyView(Case_BlendMode_colorDodge())
@@ -1570,8 +1708,13 @@ enum ApiCatalog {
         case "ContainerRelativeShape.inset(by:)": AnyView(Case_ContainerRelativeShape_inset_by())
         case "ContainerRelativeShape.path(in:)": AnyView(Case_ContainerRelativeShape_path_in())
         case "ContentShapeKinds.rawValue": AnyView(Case_ContentShapeKinds_rawValue())
+        case "ContentSizeCategory": AnyView(Case_ContentSizeCategory())
+        case "ContentTransition.numericText(countsDown:)": AnyView(Case_ContentTransition_numericText_countsDown())
         #if !OpenSwiftUI
         case "ContentUnavailableView.init(_:image:description:)": AnyView(Case_ContentUnavailableView_init_image_description())
+        #endif
+        #if !OpenSwiftUI
+        case "ContentUnavailableView.init(label:description:actions:)": AnyView(Case_ContentUnavailableView_init_label_description_actions())
         #endif
         #if !OpenSwiftUI
         case "ContentUnavailableView.init(_:systemImage:description:)": AnyView(Case_ContentUnavailableView_init_systemImage_description())
@@ -1601,6 +1744,9 @@ enum ApiCatalog {
         case "ControlGroup.init(_:content:)": AnyView(Case_ControlGroup_init_content())
         #endif
         #if !OpenSwiftUI
+        case "ControlGroup.init(content:)": AnyView(Case_ControlGroup_init_content_())
+        #endif
+        #if !OpenSwiftUI
         case "ControlGroup.init(content:label:)": AnyView(Case_ControlGroup_init_content_label())
         #endif
         #if !OpenSwiftUI
@@ -1611,6 +1757,7 @@ enum ApiCatalog {
         case "ControlSize.mini": AnyView(Case_ControlSize_mini())
         case "ControlSize.regular": AnyView(Case_ControlSize_regular())
         case "ControlSize.small": AnyView(Case_ControlSize_small())
+        case "CoordinateSpaceProtocol.global": AnyView(Case_CoordinateSpaceProtocol_global())
         case "CoordinateSpace.isGlobal": AnyView(Case_CoordinateSpace_isGlobal())
         case "CoordinateSpace.isLocal": AnyView(Case_CoordinateSpace_isLocal())
         #if !OpenSwiftUI
@@ -1656,6 +1803,7 @@ enum ApiCatalog {
         #endif
         case "Divider.init()": AnyView(Case_Divider_init())
         case "DragGesture.minimumDistance": AnyView(Case_DragGesture_minimumDistance())
+        case "DynamicProperty.update()": AnyView(Case_DynamicProperty_update())
         case "DynamicTypeSize.accessibility1": AnyView(Case_DynamicTypeSize_accessibility1())
         case "DynamicTypeSize.accessibility2": AnyView(Case_DynamicTypeSize_accessibility2())
         case "DynamicTypeSize.accessibility3": AnyView(Case_DynamicTypeSize_accessibility3())
@@ -1670,6 +1818,7 @@ enum ApiCatalog {
         case "DynamicTypeSize.xxLarge": AnyView(Case_DynamicTypeSize_xxLarge())
         case "DynamicTypeSize.xxxLarge": AnyView(Case_DynamicTypeSize_xxxLarge())
         case "DynamicViewContent.onDelete(perform:)": AnyView(Case_DynamicViewContent_onDelete_perform())
+        case "DynamicViewContent.onMove(perform:)": AnyView(Case_DynamicViewContent_onMove_perform())
         case "EdgeInsets.bottom": AnyView(Case_EdgeInsets_bottom())
         case "EdgeInsets.init()": AnyView(Case_EdgeInsets_init())
         case "EdgeInsets.init(top:leading:bottom:trailing:)": AnyView(Case_EdgeInsets_init_top_leading_bottom_trailing())
@@ -1684,12 +1833,16 @@ enum ApiCatalog {
         case "Edge.Set.top": AnyView(Case_Edge_Set_top())
         case "Edge.Set.trailing": AnyView(Case_Edge_Set_trailing())
         case "Edge.Set.vertical": AnyView(Case_Edge_Set_vertical())
+        case "Edge.leading": AnyView(Case_Edge_leading())
+        case "Edge.top": AnyView(Case_Edge_top())
+        case "Edge.trailing": AnyView(Case_Edge_trailing())
         #if !OpenSwiftUI
         case "EditButton.body": AnyView(Case_EditButton_body())
         #endif
         #if !OpenSwiftUI
         case "EditButton.init()": AnyView(Case_EditButton_init())
         #endif
+        case "EditMode.inactive": AnyView(Case_EditMode_inactive())
         case "EditMode.isEditing": AnyView(Case_EditMode_isEditing())
         case "Ellipse.init()": AnyView(Case_Ellipse_init())
         case "Ellipse.inset(by:)": AnyView(Case_Ellipse_inset_by())
@@ -1700,6 +1853,7 @@ enum ApiCatalog {
         case "EmptyAnimatableData.magnitudeSquared": AnyView(Case_EmptyAnimatableData_magnitudeSquared())
         case "EmptyView.init()": AnyView(Case_EmptyView_init())
         case "EnabledTextSelectability.allowsSelection": AnyView(Case_EnabledTextSelectability_allowsSelection())
+        case "EnvironmentKey": AnyView(Case_EnvironmentKey())
         case "EnvironmentValues.accessibilityAssistiveAccessEnabled": AnyView(Case_EnvironmentValues_accessibilityAssistiveAccessEnabled())
         case "EnvironmentValues.accessibilityDifferentiateWithoutColor": AnyView(Case_EnvironmentValues_accessibilityDifferentiateWithoutColor())
         case "EnvironmentValues.accessibilityDimFlashingLights": AnyView(Case_EnvironmentValues_accessibilityDimFlashingLights())
@@ -1767,6 +1921,8 @@ enum ApiCatalog {
         case "EnvironmentValues.symbolVariants": AnyView(Case_EnvironmentValues_symbolVariants())
         case "EnvironmentValues.textCase": AnyView(Case_EnvironmentValues_textCase())
         case "EnvironmentValues.truncationMode": AnyView(Case_EnvironmentValues_truncationMode())
+        case "EventModifiers.control": AnyView(Case_EventModifiers_control())
+        case "EventModifiers.option": AnyView(Case_EventModifiers_option())
         case "EventModifiers.rawValue": AnyView(Case_EventModifiers_rawValue())
         case "EventModifiers.shift": AnyView(Case_EventModifiers_shift())
         #if !OpenSwiftUI
@@ -1778,10 +1934,18 @@ enum ApiCatalog {
         case "FillStyle.isAntialiased": AnyView(Case_FillStyle_isAntialiased())
         case "FillStyle.isEOFilled": AnyView(Case_FillStyle_isEOFilled())
         case "FocusInteractions.rawValue": AnyView(Case_FocusInteractions_rawValue())
+        case "FocusState.Binding": AnyView(Case_FocusState_Binding())
         case "Font.Design.`default`": AnyView(Case_Font_Design_default())
         case "Font.Design.monospaced": AnyView(Case_Font_Design_monospaced())
         case "Font.Design.rounded": AnyView(Case_Font_Design_rounded())
         case "Font.Design.serif": AnyView(Case_Font_Design_serif())
+        case "Font.TextStyle.caption": AnyView(Case_Font_TextStyle_caption())
+        case "Font.TextStyle.caption2": AnyView(Case_Font_TextStyle_caption2())
+        case "Font.TextStyle.footnote": AnyView(Case_Font_TextStyle_footnote())
+        case "Font.TextStyle.headline": AnyView(Case_Font_TextStyle_headline())
+        case "Font.TextStyle.subheadline": AnyView(Case_Font_TextStyle_subheadline())
+        case "Font.TextStyle.title": AnyView(Case_Font_TextStyle_title())
+        case "Font.TextStyle.title3": AnyView(Case_Font_TextStyle_title3())
         case "Font.Weight.black": AnyView(Case_Font_Weight_black())
         case "Font.Weight.bold": AnyView(Case_Font_Weight_bold())
         case "Font.Weight.heavy": AnyView(Case_Font_Weight_heavy())
@@ -1876,13 +2040,16 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Foundation.AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.name": AnyView(Case_Foundation_AttributeScopes_SwiftUIAttributes_UnderlineStyleAttribute_name())
         #endif
+        case "Gauge": AnyView(Case_Gauge())
         case "GaugeStyle.accessoryCircular": AnyView(Case_GaugeStyle_accessoryCircular())
         case "GaugeStyle.accessoryCircularCapacity": AnyView(Case_GaugeStyle_accessoryCircularCapacity())
         case "GaugeStyle.accessoryLinear": AnyView(Case_GaugeStyle_accessoryLinear())
         case "GaugeStyle.accessoryLinearCapacity": AnyView(Case_GaugeStyle_accessoryLinearCapacity())
         case "GaugeStyle.automatic": AnyView(Case_GaugeStyle_automatic())
         case "GaugeStyle.linearCapacity": AnyView(Case_GaugeStyle_linearCapacity())
+        case "GeometryProxy": AnyView(Case_GeometryProxy())
         case "GestureState": AnyView(Case_GestureState())
+        case "Gesture.onChanged(_:)": AnyView(Case_Gesture_onChanged())
         case "Gradient.Stop.color": AnyView(Case_Gradient_Stop_color())
         case "Gradient.Stop.location": AnyView(Case_Gradient_Stop_location())
         #if !OpenSwiftUI
@@ -1906,7 +2073,14 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "GridLayout.alignment": AnyView(Case_GridLayout_alignment())
         #endif
+        #if !OpenSwiftUI
+        case "GridRow.init(alignment:content:)": AnyView(Case_GridRow_init_alignment_content())
+        #endif
+        #if !OpenSwiftUI
+        case "Grid.init(alignment:horizontalSpacing:verticalSpacing:content:)": AnyView(Case_Grid_init_alignment_horizontalSpacing_verticalSpacing_content())
+        #endif
         case "GroupBoxStyle.automatic": AnyView(Case_GroupBoxStyle_automatic())
+        case "GroupBox.init(content:)": AnyView(Case_GroupBox_init_content())
         case "Group.init(content:)": AnyView(Case_Group_init_content())
         case "Group.init(sections:transform:)": AnyView(Case_Group_init_sections_transform())
         case "Group.init(subviews:transform:)": AnyView(Case_Group_init_subviews_transform())
@@ -1917,15 +2091,23 @@ enum ApiCatalog {
         case "HierarchicalShapeStyle.quinary": AnyView(Case_HierarchicalShapeStyle_quinary())
         case "HierarchicalShapeStyle.secondary": AnyView(Case_HierarchicalShapeStyle_secondary())
         case "HierarchicalShapeStyle.tertiary": AnyView(Case_HierarchicalShapeStyle_tertiary())
+        #if !OpenSwiftUI
+        case "HorizontalAlignment.listRowSeparatorLeading": AnyView(Case_HorizontalAlignment_listRowSeparatorLeading())
+        #endif
+        case "HorizontalAlignment.trailing": AnyView(Case_HorizontalAlignment_trailing())
+        case "HorizontalEdge.leading": AnyView(Case_HorizontalEdge_leading())
+        case "HorizontalEdge.trailing": AnyView(Case_HorizontalEdge_trailing())
         case "IconOnlyLabelStyle.init()": AnyView(Case_IconOnlyLabelStyle_init())
         case "ImagePaint.image": AnyView(Case_ImagePaint_image())
         #if !OpenSwiftUI
         case "ImagePaint.init(image:sourceRect:scale:)": AnyView(Case_ImagePaint_init_image_sourceRect_scale())
         #endif
         case "ImagePaint.scale": AnyView(Case_ImagePaint_scale())
+        case "Image.Interpolation.high": AnyView(Case_Image_Interpolation_high())
         case "Image.Scale.large": AnyView(Case_Image_Scale_large())
         case "Image.Scale.medium": AnyView(Case_Image_Scale_medium())
         case "Image.Scale.small": AnyView(Case_Image_Scale_small())
+        case "Image.TemplateRenderingMode.template": AnyView(Case_Image_TemplateRenderingMode_template())
         case "Image.allowedDynamicRange(_:)": AnyView(Case_Image_allowedDynamicRange())
         case "Image.antialiased(_:)": AnyView(Case_Image_antialiased())
         case "Image.init(_:bundle:)": AnyView(Case_Image_init_bundle())
@@ -1952,13 +2134,20 @@ enum ApiCatalog {
         case "InlinePickerStyle.init()": AnyView(Case_InlinePickerStyle_init())
         case "InsetGroupedListStyle.init()": AnyView(Case_InsetGroupedListStyle_init())
         case "InsetListStyle.init()": AnyView(Case_InsetListStyle_init())
+        case "InsettableShape.inset(by:)": AnyView(Case_InsettableShape_inset_by())
         case "InsettableShape.strokeBorder(_:lineWidth:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_lineWidth_antialiased())
         case "InsettableShape.strokeBorder(lineWidth:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_lineWidth_antialiased_())
         case "InsettableShape.strokeBorder(_:style:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_style_antialiased())
         case "InsettableShape.strokeBorder(style:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_style_antialiased_())
         case "InterfaceOrientation.id": AnyView(Case_InterfaceOrientation_id())
+        case "KeyEquivalent.delete": AnyView(Case_KeyEquivalent_delete())
+        case "KeyEquivalent.init(_:)": AnyView(Case_KeyEquivalent_init())
         case "KeyPress.Phases.debugDescription": AnyView(Case_KeyPress_Phases_debugDescription())
         case "KeyPress.Phases.rawValue": AnyView(Case_KeyPress_Phases_rawValue())
+        case "KeyboardShortcut.defaultAction": AnyView(Case_KeyboardShortcut_defaultAction())
+        case "KeyboardShortcut.init(_:modifiers:)": AnyView(Case_KeyboardShortcut_init_modifiers())
+        case "LabelStyle": AnyView(Case_LabelStyle())
+        case "LabelStyle.Configuration": AnyView(Case_LabelStyle_Configuration())
         case "LabelStyle.automatic": AnyView(Case_LabelStyle_automatic())
         case "LabelStyle.iconOnly": AnyView(Case_LabelStyle_iconOnly())
         case "LabelStyle.titleAndIcon": AnyView(Case_LabelStyle_titleAndIcon())
@@ -1969,6 +2158,18 @@ enum ApiCatalog {
         case "LabeledContent.init(_:content:)": AnyView(Case_LabeledContent_init_content())
         case "LabeledContent.init(content:label:)": AnyView(Case_LabeledContent_init_content_label())
         case "LabeledContent.init(_:value:)": AnyView(Case_LabeledContent_init_value())
+        #if !OpenSwiftUI
+        case "LazyHStack": AnyView(Case_LazyHStack())
+        #endif
+        #if !OpenSwiftUI
+        case "LazyHStack.init(alignment:spacing:pinnedViews:content:)": AnyView(Case_LazyHStack_init_alignment_spacing_pinnedViews_content())
+        #endif
+        #if !OpenSwiftUI
+        case "LazyVStack": AnyView(Case_LazyVStack())
+        #endif
+        #if !OpenSwiftUI
+        case "LazyVStack.init(alignment:spacing:pinnedViews:content:)": AnyView(Case_LazyVStack_init_alignment_spacing_pinnedViews_content())
+        #endif
         case "LinearCapacityGaugeStyle.init()": AnyView(Case_LinearCapacityGaugeStyle_init())
         case "LinearGradient.init(colors:startPoint:endPoint:)": AnyView(Case_LinearGradient_init_colors_startPoint_endPoint())
         case "LinearGradient.init(gradient:startPoint:endPoint:)": AnyView(Case_LinearGradient_init_gradient_startPoint_endPoint())
@@ -1994,6 +2195,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "List.init(_:id:selection:rowContent:)": AnyView(Case_List_init_id_selection_rowContent())
         #endif
+        case "List.init(selection:content:)": AnyView(Case_List_init_selection_content())
         #if !OpenSwiftUI
         case "List.init(_:selection:rowContent:)": AnyView(Case_List_init_selection_rowContent())
         #endif
@@ -2004,6 +2206,12 @@ enum ApiCatalog {
         #endif
         #if !OpenSwiftUI
         case "MatchedTransitionSourceConfiguration.background(_:)": AnyView(Case_MatchedTransitionSourceConfiguration_background())
+        #endif
+        #if !OpenSwiftUI
+        case "MatchedTransitionSourceConfiguration.clipShape(_:)": AnyView(Case_MatchedTransitionSourceConfiguration_clipShape())
+        #endif
+        #if !OpenSwiftUI
+        case "MatchedTransitionSourceConfiguration.shadow(color:radius:x:y:)": AnyView(Case_MatchedTransitionSourceConfiguration_shadow_color_radius_x_y())
         #endif
         #if !OpenSwiftUI
         case "Material.bar": AnyView(Case_Material_bar())
@@ -2032,19 +2240,35 @@ enum ApiCatalog {
         #endif
         case "MenuPickerStyle.init()": AnyView(Case_MenuPickerStyle_init())
         case "MenuStyle.automatic": AnyView(Case_MenuStyle_automatic())
+        case "MenuStyle.borderlessButton": AnyView(Case_MenuStyle_borderlessButton())
         case "MenuStyle.button": AnyView(Case_MenuStyle_button())
         case "Menu.init(content:label:)": AnyView(Case_Menu_init_content_label())
+        case "ModifiedContent.init(content:modifier:)": AnyView(Case_ModifiedContent_init_content_modifier())
         case "Namespace": AnyView(Case_Namespace())
+        case "Namespace.ID": AnyView(Case_Namespace_ID())
+        case "NavigationBarItem.TitleDisplayMode.automatic": AnyView(Case_NavigationBarItem_TitleDisplayMode_automatic())
+        case "NavigationBarItem.TitleDisplayMode.large": AnyView(Case_NavigationBarItem_TitleDisplayMode_large())
         #if !OpenSwiftUI
         case "NavigationControlGroupStyle.init()": AnyView(Case_NavigationControlGroupStyle_init())
         #endif
         case "NavigationLinkPickerStyle.init()": AnyView(Case_NavigationLinkPickerStyle_init())
+        case "NavigationLink.init(_:destination:)": AnyView(Case_NavigationLink_init_destination())
+        #if !OpenSwiftUI
+        case "NavigationLink.init(destination:isActive:label:)": AnyView(Case_NavigationLink_init_destination_isActive_label())
+        #endif
         case "NavigationLink.init(destination:label:)": AnyView(Case_NavigationLink_init_destination_label())
         case "NavigationLink.init(_:value:)": AnyView(Case_NavigationLink_init_value())
         case "NavigationLink.init(value:label:)": AnyView(Case_NavigationLink_init_value_label())
         case "NavigationPath.count": AnyView(Case_NavigationPath_count())
         case "NavigationPath.isEmpty": AnyView(Case_NavigationPath_isEmpty())
+        #if !OpenSwiftUI
+        case "NavigationSplitView.init(sidebar:detail:)": AnyView(Case_NavigationSplitView_init_sidebar_detail())
+        #endif
+        #if !OpenSwiftUI
+        case "NavigationStack.init(path:root:)": AnyView(Case_NavigationStack_init_path_root())
+        #endif
         case "NavigationStack.init(root:)": AnyView(Case_NavigationStack_init_root())
+        case "NavigationViewStyle.stack": AnyView(Case_NavigationViewStyle_stack())
         case "NavigationView.init(content:)": AnyView(Case_NavigationView_init_content())
         #if !OpenSwiftUI
         case "NewDocumentButton.init(_:contentType:)": AnyView(Case_NewDocumentButton_init_contentType())
@@ -2052,6 +2276,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "NewDocumentButton.init(_:for:contentType:prepareDocument:)": AnyView(Case_NewDocumentButton_init_for_contentType_prepareDocument())
         #endif
+        case "OpenURLAction.init(handler:)": AnyView(Case_OpenURLAction_init_handler())
         #if !OpenSwiftUI
         case "PageIndexViewStyle.init(backgroundDisplayMode:)": AnyView(Case_PageIndexViewStyle_init_backgroundDisplayMode())
         #endif
@@ -2107,6 +2332,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Picker.init(selection:content:label:)": AnyView(Case_Picker_init_selection_content_label())
         #endif
+        case "Picker.init(selection:label:content:)": AnyView(Case_Picker_init_selection_label_content())
         #if !OpenSwiftUI
         case "PlaceholderTextShapeStyle.init()": AnyView(Case_PlaceholderTextShapeStyle_init())
         #endif
@@ -2117,7 +2343,9 @@ enum ApiCatalog {
         #endif
         case "PlainTextFieldStyle.init()": AnyView(Case_PlainTextFieldStyle_init())
         case "PreferenceKey": AnyView(Case_PreferenceKey())
+        case "PresentationMode": AnyView(Case_PresentationMode())
         case "PreviewDevice.rawValue": AnyView(Case_PreviewDevice_rawValue())
+        case "PrimitiveButtonStyle": AnyView(Case_PrimitiveButtonStyle())
         case "PrimitiveButtonStyle.automatic": AnyView(Case_PrimitiveButtonStyle_automatic())
         case "PrimitiveButtonStyle.bordered": AnyView(Case_PrimitiveButtonStyle_bordered())
         case "PrimitiveButtonStyle.borderedProminent": AnyView(Case_PrimitiveButtonStyle_borderedProminent())
@@ -2147,6 +2375,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Prominence.standard": AnyView(Case_Prominence_standard())
         #endif
+        case "ProposedViewSize.init(_:)": AnyView(Case_ProposedViewSize_init())
         case "RadialGradient.init(colors:center:startRadius:endRadius:)": AnyView(Case_RadialGradient_init_colors_center_startRadius_endRadius())
         case "RadialGradient.init(gradient:center:startRadius:endRadius:)": AnyView(Case_RadialGradient_init_gradient_center_startRadius_endRadius())
         case "RadialGradient.init(stops:center:startRadius:endRadius:)": AnyView(Case_RadialGradient_init_stops_center_startRadius_endRadius())
@@ -2170,11 +2399,17 @@ enum ApiCatalog {
         case "RoundedRectangle.init(cornerSize:style:)": AnyView(Case_RoundedRectangle_init_cornerSize_style())
         case "RoundedRectangle.inset(by:)": AnyView(Case_RoundedRectangle_inset_by())
         case "RoundedRectangle.path(in:)": AnyView(Case_RoundedRectangle_path_in())
+        case "SafeAreaRegions.all": AnyView(Case_SafeAreaRegions_all())
+        case "SafeAreaRegions.container": AnyView(Case_SafeAreaRegions_container())
+        case "SafeAreaRegions.keyboard": AnyView(Case_SafeAreaRegions_keyboard())
         case "ScaleTransition.scale": AnyView(Case_ScaleTransition_scale())
         case "ScaledMetric": AnyView(Case_ScaledMetric())
         case "ScrollBounceBehavior.basedOnSize": AnyView(Case_ScrollBounceBehavior_basedOnSize())
+        case "ScrollDismissesKeyboardMode.immediately": AnyView(Case_ScrollDismissesKeyboardMode_immediately())
+        case "ScrollDismissesKeyboardMode.interactively": AnyView(Case_ScrollDismissesKeyboardMode_interactively())
         case "ScrollGeometry.contentInsets": AnyView(Case_ScrollGeometry_contentInsets())
         case "ScrollGeometry.debugDescription": AnyView(Case_ScrollGeometry_debugDescription())
+        case "ScrollIndicatorVisibility.hidden": AnyView(Case_ScrollIndicatorVisibility_hidden())
         #if !OpenSwiftUI
         case "ScrollPhase.debugDescription": AnyView(Case_ScrollPhase_debugDescription())
         #endif
@@ -2193,13 +2428,11 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "ScrollTransitionPhase.value": AnyView(Case_ScrollTransitionPhase_value())
         #endif
-        #if !OpenSwiftUI
+        case "ScrollViewProxy": AnyView(Case_ScrollViewProxy())
         case "ScrollViewReader": AnyView(Case_ScrollViewReader())
-        #endif
-        #if !OpenSwiftUI
         case "ScrollViewReader.init(content:)": AnyView(Case_ScrollViewReader_init_content())
-        #endif
         case "ScrollView.init(_:content:)": AnyView(Case_ScrollView_init_content())
+        case "SearchFieldPlacement.navigationBarDrawer(displayMode:)": AnyView(Case_SearchFieldPlacement_navigationBarDrawer_displayMode())
         #if !OpenSwiftUI
         case "SearchSuggestionsPlacement.Set.rawValue": AnyView(Case_SearchSuggestionsPlacement_Set_rawValue())
         #endif
@@ -2209,6 +2442,7 @@ enum ApiCatalog {
         case "Section.init(content:header:)": AnyView(Case_Section_init_content_header())
         case "Section.init(content:header:footer:)": AnyView(Case_Section_init_content_header_footer())
         case "Section.init(header:content:)": AnyView(Case_Section_init_header_content())
+        case "Section.init(header:footer:content:)": AnyView(Case_Section_init_header_footer_content())
         case "Section.init(_:isExpanded:content:)": AnyView(Case_Section_init_isExpanded_content())
         case "Section.init(isExpanded:content:header:)": AnyView(Case_Section_init_isExpanded_content_header())
         #if !OpenSwiftUI
@@ -2221,6 +2455,8 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "SelectionShapeStyle.init()": AnyView(Case_SelectionShapeStyle_init())
         #endif
+        case "SensoryFeedback.impact(flexibility:intensity:)": AnyView(Case_SensoryFeedback_impact_flexibility_intensity())
+        case "SensoryFeedback.selection": AnyView(Case_SensoryFeedback_selection())
         case "SeparatorShapeStyle.init()": AnyView(Case_SeparatorShapeStyle_init())
         #if !OpenSwiftUI
         case "ShaderFunction.dynamicallyCall(withArguments:)": AnyView(Case_ShaderFunction_dynamicallyCall_withArguments())
@@ -2229,6 +2465,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Shader.init(function:arguments:)": AnyView(Case_Shader_init_function_arguments())
         #endif
+        case "ShapeStyle": AnyView(Case_ShapeStyle())
         #if !OpenSwiftUI
         case "ShapeStyle.angularGradient(_:center:startAngle:endAngle:)": AnyView(Case_ShapeStyle_angularGradient_center_startAngle_endAngle())
         #endif
@@ -2337,6 +2574,8 @@ enum ApiCatalog {
         case "ShapeStyle.windowBackground": AnyView(Case_ShapeStyle_windowBackground())
         #endif
         case "ShapeStyle.yellow": AnyView(Case_ShapeStyle_yellow())
+        case "ShapeView.strokeBorder(_:lineWidth:antialiased:)": AnyView(Case_ShapeView_strokeBorder_lineWidth_antialiased())
+        case "ShapeView.stroke(_:lineWidth:antialiased:)": AnyView(Case_ShapeView_stroke_lineWidth_antialiased())
         case "Shape.buttonBorder": AnyView(Case_Shape_buttonBorder())
         case "Shape.capsule": AnyView(Case_Shape_capsule())
         case "Shape.capsule(style:)": AnyView(Case_Shape_capsule_style())
@@ -2371,18 +2610,10 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Shape.scale(x:y:anchor:)": AnyView(Case_Shape_scale_x_y_anchor())
         #endif
-        #if !OpenSwiftUI
         case "Shape.size(_:)": AnyView(Case_Shape_size())
-        #endif
-        #if !OpenSwiftUI
         case "Shape.size(_:anchor:)": AnyView(Case_Shape_size_anchor())
-        #endif
-        #if !OpenSwiftUI
         case "Shape.size(width:height:)": AnyView(Case_Shape_size_width_height())
-        #endif
-        #if !OpenSwiftUI
         case "Shape.size(width:height:anchor:)": AnyView(Case_Shape_size_width_height_anchor())
-        #endif
         case "Shape.stroke(_:lineWidth:)": AnyView(Case_Shape_stroke_lineWidth())
         case "Shape.stroke(lineWidth:)": AnyView(Case_Shape_stroke_lineWidth_())
         case "Shape.stroke(_:lineWidth:antialiased:)": AnyView(Case_Shape_stroke_lineWidth_antialiased())
@@ -2408,11 +2639,13 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "ShareLink.init(item:subject:message:)": AnyView(Case_ShareLink_init_item_subject_message_())
         #endif
+        case "ShareLink.init(item:subject:message:label:)": AnyView(Case_ShareLink_init_item_subject_message_label())
         #if !OpenSwiftUI
         case "SidebarAdaptableTabViewStyle.init()": AnyView(Case_SidebarAdaptableTabViewStyle_init())
         #endif
         case "SidebarListStyle.init()": AnyView(Case_SidebarListStyle_init())
         case "Slider.init(value:in:onEditingChanged:)": AnyView(Case_Slider_init_value_in_onEditingChanged())
+        case "Slider.init(value:in:step:onEditingChanged:)": AnyView(Case_Slider_init_value_in_step_onEditingChanged())
         case "Spacer.init(minLength:)": AnyView(Case_Spacer_init_minLength())
         case "SpatialTapGesture.count": AnyView(Case_SpatialTapGesture_count())
         case "Spring.bounce": AnyView(Case_Spring_bounce())
@@ -2423,10 +2656,13 @@ enum ApiCatalog {
         case "Spring.stiffness": AnyView(Case_Spring_stiffness())
         case "StateObject.init(wrappedValue:)": AnyView(Case_StateObject_init_wrappedValue())
         case "State.init(initialValue:)": AnyView(Case_State_init_initialValue())
+        case "State.init(wrappedValue:)": AnyView(Case_State_init_wrappedValue())
+        case "Stepper": AnyView(Case_Stepper())
         case "StrokeStyle.dashPhase": AnyView(Case_StrokeStyle_dashPhase())
         case "StrokeStyle.lineWidth": AnyView(Case_StrokeStyle_lineWidth())
         case "StrokeStyle.miterLimit": AnyView(Case_StrokeStyle_miterLimit())
         case "SwitchToggleStyle.init()": AnyView(Case_SwitchToggleStyle_init())
+        case "SwitchToggleStyle.init(tint:)": AnyView(Case_SwitchToggleStyle_init_tint())
         case "SymbolRenderingMode.hierarchical": AnyView(Case_SymbolRenderingMode_hierarchical())
         case "SymbolRenderingMode.monochrome": AnyView(Case_SymbolRenderingMode_monochrome())
         case "SymbolRenderingMode.multicolor": AnyView(Case_SymbolRenderingMode_multicolor())
@@ -2445,6 +2681,21 @@ enum ApiCatalog {
         case "TabBarOnlyTabViewStyle.init()": AnyView(Case_TabBarOnlyTabViewStyle_init())
         #endif
         #if !OpenSwiftUI
+        case "TabContent.accessibilityHint(_:isEnabled:)": AnyView(Case_TabContent_accessibilityHint_isEnabled())
+        #endif
+        #if !OpenSwiftUI
+        case "TabContent.accessibilityIdentifier(_:isEnabled:)": AnyView(Case_TabContent_accessibilityIdentifier_isEnabled())
+        #endif
+        #if !OpenSwiftUI
+        case "TabContent.accessibilityLabel(_:isEnabled:)": AnyView(Case_TabContent_accessibilityLabel_isEnabled())
+        #endif
+        #if !OpenSwiftUI
+        case "TabContent.accessibilityValue(_:isEnabled:)": AnyView(Case_TabContent_accessibilityValue_isEnabled())
+        #endif
+        #if !OpenSwiftUI
+        case "TabContent.contextMenu(menuItems:)": AnyView(Case_TabContent_contextMenu_menuItems())
+        #endif
+        #if !OpenSwiftUI
         case "TabContent.disabled(_:)": AnyView(Case_TabContent_disabled())
         #endif
         #if !OpenSwiftUI
@@ -2461,6 +2712,12 @@ enum ApiCatalog {
         #endif
         #if !OpenSwiftUI
         case "TabViewStyle.tabBarOnly": AnyView(Case_TabViewStyle_tabBarOnly())
+        #endif
+        #if !OpenSwiftUI
+        case "TabView.init(selection:content:)": AnyView(Case_TabView_init_selection_content())
+        #endif
+        #if !OpenSwiftUI
+        case "Tab.init(value:content:label:)": AnyView(Case_Tab_init_value_content_label())
         #endif
         case "TapGesture.count": AnyView(Case_TapGesture_count())
         case "TextAlignment.center": AnyView(Case_TextAlignment_center())
@@ -2486,14 +2743,15 @@ enum ApiCatalog {
         case "TextFieldStyle.roundedBorder": AnyView(Case_TextFieldStyle_roundedBorder())
         case "TextField.init(_:text:)": AnyView(Case_TextField_init_text())
         case "TextField.init(_:text:axis:)": AnyView(Case_TextField_init_text_axis())
+        case "TextField.init(_:text:onEditingChanged:)": AnyView(Case_TextField_init_text_onEditingChanged())
         case "TextField.init(_:text:prompt:)": AnyView(Case_TextField_init_text_prompt())
         case "TextField.init(_:text:prompt:axis:)": AnyView(Case_TextField_init_text_prompt_axis())
+        case "TextField.init(text:prompt:label:)": AnyView(Case_TextField_init_text_prompt_label())
         #if !OpenSwiftUI
         case "TextField.init(_:text:selection:prompt:axis:)": AnyView(Case_TextField_init_text_selection_prompt_axis())
         #endif
-        #if !OpenSwiftUI
+        case "TextInputAutocapitalization.never": AnyView(Case_TextInputAutocapitalization_never())
         case "TextSelectability.enabled": AnyView(Case_TextSelectability_enabled())
-        #endif
         case "Text.Case.lowercase": AnyView(Case_Text_Case_lowercase())
         case "Text.Case.uppercase": AnyView(Case_Text_Case_uppercase())
         case "Text.Layout.TypographicBounds.ascent": AnyView(Case_Text_Layout_TypographicBounds_ascent())
@@ -2521,6 +2779,7 @@ enum ApiCatalog {
         #endif
         case "Text.foregroundStyle(_:)": AnyView(Case_Text_foregroundStyle())
         case "Text.init(_:)": AnyView(Case_Text_init())
+        case "Text.init(_:format:)": AnyView(Case_Text_init_format())
         case "Text.init(_:style:)": AnyView(Case_Text_init_style())
         case "Text.init(_:tableName:bundle:comment:)": AnyView(Case_Text_init_tableName_bundle_comment())
         case "Text.init(verbatim:)": AnyView(Case_Text_init_verbatim())
@@ -2548,20 +2807,33 @@ enum ApiCatalog {
         case "Text.typesettingLanguage(_:isEnabled:)": AnyView(Case_Text_typesettingLanguage_isEnabled())
         case "Text.underline(_:color:)": AnyView(Case_Text_underline_color())
         case "Text.underline(_:pattern:color:)": AnyView(Case_Text_underline_pattern_color())
+        case "TimelineView.init(_:content:)": AnyView(Case_TimelineView_init_content())
         case "TintShapeStyle.init()": AnyView(Case_TintShapeStyle_init())
         case "TitleAndIconLabelStyle.init()": AnyView(Case_TitleAndIconLabelStyle_init())
         case "TitleOnlyLabelStyle.init()": AnyView(Case_TitleOnlyLabelStyle_init())
+        case "ToggleStyle": AnyView(Case_ToggleStyle())
         case "ToggleStyle.automatic": AnyView(Case_ToggleStyle_automatic())
         case "ToggleStyle.button": AnyView(Case_ToggleStyle_button())
         case "ToggleStyle.`switch`": AnyView(Case_ToggleStyle_switch())
         case "Toggle.init(_:isOn:)": AnyView(Case_Toggle_init_isOn())
         case "Toggle.init(isOn:label:)": AnyView(Case_Toggle_init_isOn_label())
         case "Toggle.init(_:systemImage:isOn:)": AnyView(Case_Toggle_init_systemImage_isOn())
+        case "ToolbarContent": AnyView(Case_ToolbarContent())
+        case "ToolbarContentBuilder": AnyView(Case_ToolbarContentBuilder())
         case "ToolbarCustomizationOptions.rawValue": AnyView(Case_ToolbarCustomizationOptions_rawValue())
+        case "ToolbarItemGroup.init(placement:content:)": AnyView(Case_ToolbarItemGroup_init_placement_content())
+        case "ToolbarItemPlacement.automatic": AnyView(Case_ToolbarItemPlacement_automatic())
+        case "ToolbarItemPlacement.bottomBar": AnyView(Case_ToolbarItemPlacement_bottomBar())
+        case "ToolbarItemPlacement.cancellationAction": AnyView(Case_ToolbarItemPlacement_cancellationAction())
+        case "ToolbarItemPlacement.confirmationAction": AnyView(Case_ToolbarItemPlacement_confirmationAction())
+        case "ToolbarItemPlacement.navigation": AnyView(Case_ToolbarItemPlacement_navigation())
+        case "ToolbarItemPlacement.navigationBarLeading": AnyView(Case_ToolbarItemPlacement_navigationBarLeading())
         case "ToolbarItemPlacement.navigationBarTrailing": AnyView(Case_ToolbarItemPlacement_navigationBarTrailing())
+        case "ToolbarItemPlacement.principal": AnyView(Case_ToolbarItemPlacement_principal())
         case "ToolbarItemPlacement.topBarLeading": AnyView(Case_ToolbarItemPlacement_topBarLeading())
         case "ToolbarItemPlacement.topBarTrailing": AnyView(Case_ToolbarItemPlacement_topBarTrailing())
         case "ToolbarItem.init(placement:content:)": AnyView(Case_ToolbarItem_init_placement_content())
+        case "ToolbarPlacement.navigationBar": AnyView(Case_ToolbarPlacement_navigationBar())
         case "Transaction.animation": AnyView(Case_Transaction_animation())
         case "Transaction.disablesAnimations": AnyView(Case_Transaction_disablesAnimations())
         #if !OpenSwiftUI
@@ -2583,11 +2855,19 @@ enum ApiCatalog {
         case "UnevenRoundedRectangle.path(in:)": AnyView(Case_UnevenRoundedRectangle_path_in())
         case "UnitCurve.value(at:)": AnyView(Case_UnitCurve_value_at())
         case "UnitCurve.velocity(at:)": AnyView(Case_UnitCurve_velocity_at())
+        case "UnitPoint.bottomLeading": AnyView(Case_UnitPoint_bottomLeading())
+        case "UnitPoint.leading": AnyView(Case_UnitPoint_leading())
+        case "UnitPoint.topTrailing": AnyView(Case_UnitPoint_topTrailing())
+        case "UnitPoint.trailing": AnyView(Case_UnitPoint_trailing())
         case "UnitPoint.x": AnyView(Case_UnitPoint_x())
         case "UnitPoint.y": AnyView(Case_UnitPoint_y())
+        case "VerticalAlignment.bottom": AnyView(Case_VerticalAlignment_bottom())
+        case "VerticalEdge.top": AnyView(Case_VerticalEdge_top())
         case "ViewBuilder.buildBlock()": AnyView(Case_ViewBuilder_buildBlock())
         case "ViewBuilder.buildLimitedAvailability(_:)": AnyView(Case_ViewBuilder_buildLimitedAvailability())
         case "ViewSpacing.distance(to:along:)": AnyView(Case_ViewSpacing_distance_to_along())
+        case "ViewThatFits": AnyView(Case_ViewThatFits())
+        case "ViewThatFits.init(in:content:)": AnyView(Case_ViewThatFits_init_in_content())
         case "View.accentColor(_:)": AnyView(Case_View_accentColor())
         case "View.accessibilityAction(action:label:)": AnyView(Case_View_accessibilityAction_action_label())
         case "View.accessibilityAction(named:_:)": AnyView(Case_View_accessibilityAction_named())
@@ -2666,13 +2946,16 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.accessibilityZoomAction(_:)": AnyView(Case_View_accessibilityZoomAction())
         #endif
+        case "View.accessibility(hidden:)": AnyView(Case_View_accessibility_hidden())
+        #if !OpenSwiftUI
+        case "View.accessibility(label:)": AnyView(Case_View_accessibility_label())
+        #endif
         case "View.alert(_:isPresented:actions:)": AnyView(Case_View_alert_isPresented_actions())
         case "View.alert(_:isPresented:actions:message:)": AnyView(Case_View_alert_isPresented_actions_message())
-        #if !OpenSwiftUI
         case "View.alert(isPresented:content:)": AnyView(Case_View_alert_isPresented_content())
-        #endif
         case "View.alert(_:isPresented:presenting:actions:)": AnyView(Case_View_alert_isPresented_presenting_actions())
         case "View.alert(_:isPresented:presenting:actions:message:)": AnyView(Case_View_alert_isPresented_presenting_actions_message())
+        case "View.alert(item:content:)": AnyView(Case_View_alert_item_content())
         case "View.alignmentGuide(_:computeValue:)": AnyView(Case_View_alignmentGuide_computeValue())
         case "View.allowedDynamicRange(_:)": AnyView(Case_View_allowedDynamicRange())
         case "View.allowsHitTesting(_:)": AnyView(Case_View_allowsHitTesting())
@@ -2713,6 +2996,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.colorMultiply(_:)": AnyView(Case_View_colorMultiply())
         #endif
+        case "View.colorScheme(_:)": AnyView(Case_View_colorScheme())
         case "View.compositingGroup()": AnyView(Case_View_compositingGroup())
         case "View.confirmationDialog(_:isPresented:titleVisibility:actions:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_actions())
         case "View.confirmationDialog(_:isPresented:titleVisibility:actions:message:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_actions_message())
@@ -2746,6 +3030,7 @@ enum ApiCatalog {
         case "View.controlGroupStyle(_:)": AnyView(Case_View_controlGroupStyle())
         #endif
         case "View.controlSize(_:)": AnyView(Case_View_controlSize())
+        case "View.coordinateSpace(name:)": AnyView(Case_View_coordinateSpace_name())
         #if !OpenSwiftUI
         case "View.datePickerStyle(_:)": AnyView(Case_View_datePickerStyle())
         #endif
@@ -2771,6 +3056,9 @@ enum ApiCatalog {
         #endif
         #if !OpenSwiftUI
         case "View.dialogSuppressionToggle(isSuppressed:)": AnyView(Case_View_dialogSuppressionToggle_isSuppressed_())
+        #endif
+        #if !OpenSwiftUI
+        case "View.disableAutocorrection(_:)": AnyView(Case_View_disableAutocorrection())
         #endif
         case "View.disabled(_:)": AnyView(Case_View_disabled())
         #if !OpenSwiftUI
@@ -2825,6 +3113,7 @@ enum ApiCatalog {
         case "View.focusEffectDisabled(_:)": AnyView(Case_View_focusEffectDisabled())
         case "View.focusable(_:)": AnyView(Case_View_focusable())
         case "View.focusable(_:interactions:)": AnyView(Case_View_focusable_interactions())
+        case "View.focused(_:equals:)": AnyView(Case_View_focused_equals())
         case "View.font(_:)": AnyView(Case_View_font())
         case "View.fontDesign(_:)": AnyView(Case_View_fontDesign())
         case "View.fontWeight(_:)": AnyView(Case_View_fontWeight())
@@ -2932,6 +3221,12 @@ enum ApiCatalog {
         case "View.moveDisabled(_:)": AnyView(Case_View_moveDisabled())
         case "View.multilineTextAlignment(_:)": AnyView(Case_View_multilineTextAlignment())
         case "View.navigationBarBackButtonHidden(_:)": AnyView(Case_View_navigationBarBackButtonHidden())
+        #if !OpenSwiftUI
+        case "View.navigationBarHidden(_:)": AnyView(Case_View_navigationBarHidden())
+        #endif
+        case "View.navigationBarItems(leading:)": AnyView(Case_View_navigationBarItems_leading())
+        case "View.navigationBarItems(leading:trailing:)": AnyView(Case_View_navigationBarItems_leading_trailing())
+        case "View.navigationBarItems(trailing:)": AnyView(Case_View_navigationBarItems_trailing())
         case "View.navigationBarTitle(_:)": AnyView(Case_View_navigationBarTitle())
         case "View.navigationBarTitleDisplayMode(_:)": AnyView(Case_View_navigationBarTitleDisplayMode())
         case "View.navigationBarTitle(_:displayMode:)": AnyView(Case_View_navigationBarTitle_displayMode())
@@ -2972,9 +3267,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.onPencilSqueeze(perform:)": AnyView(Case_View_onPencilSqueeze_perform())
         #endif
-        #if !OpenSwiftUI
         case "View.onReceive(_:perform:)": AnyView(Case_View_onReceive_perform())
-        #endif
         #if !OpenSwiftUI
         case "View.onScrollPhaseChange(_:)": AnyView(Case_View_onScrollPhaseChange())
         #endif
@@ -3024,6 +3317,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "View.replaceDisabled(_:)": AnyView(Case_View_replaceDisabled())
         #endif
+        case "View.rotation3DEffect(_:axis:anchor:anchorZ:perspective:)": AnyView(Case_View_rotation3DEffect_axis_anchor_anchorZ_perspective())
         case "View.rotationEffect(_:anchor:)": AnyView(Case_View_rotationEffect_anchor())
         case "View.safeAreaInset(edge:alignment:spacing:content:)": AnyView(Case_View_safeAreaInset_edge_alignment_spacing_content())
         case "View.safeAreaPadding(_:_:)": AnyView(Case_View_safeAreaPadding())
@@ -3124,6 +3418,9 @@ enum ApiCatalog {
         case "View.submitScope(_:)": AnyView(Case_View_submitScope())
         #endif
         case "View.swipeActions(edge:allowsFullSwipe:content:)": AnyView(Case_View_swipeActions_edge_allowsFullSwipe_content())
+        #if !OpenSwiftUI
+        case "View.symbolEffect(_:options:value:)": AnyView(Case_View_symbolEffect_options_value())
+        #endif
         case "View.symbolEffectsRemoved(_:)": AnyView(Case_View_symbolEffectsRemoved())
         case "View.symbolRenderingMode(_:)": AnyView(Case_View_symbolRenderingMode())
         case "View.symbolVariant(_:)": AnyView(Case_View_symbolVariant())
@@ -3163,9 +3460,7 @@ enum ApiCatalog {
         #endif
         case "View.textInputAutocapitalization(_:)": AnyView(Case_View_textInputAutocapitalization())
         case "View.textScale(_:isEnabled:)": AnyView(Case_View_textScale_isEnabled())
-        #if !OpenSwiftUI
         case "View.textSelection(_:)": AnyView(Case_View_textSelection())
-        #endif
         #if !OpenSwiftUI
         case "View.textSelectionAffinity(_:)": AnyView(Case_View_textSelectionAffinity())
         #endif
@@ -3216,6 +3511,9 @@ enum ApiCatalog {
         case "Visibility.automatic": AnyView(Case_Visibility_automatic())
         case "Visibility.hidden": AnyView(Case_Visibility_hidden())
         case "Visibility.visible": AnyView(Case_Visibility_visible())
+        case "VisualEffect.offset(_:)": AnyView(Case_VisualEffect_offset())
+        case "VisualEffect.offset(x:y:)": AnyView(Case_VisualEffect_offset_x_y())
+        case "VisualEffect.rotationEffect(_:anchor:)": AnyView(Case_VisualEffect_rotationEffect_anchor())
         case "VisualEffect.scaleEffect(_:anchor:)": AnyView(Case_VisualEffect_scaleEffect_anchor())
         #if !OpenSwiftUI
         case "WheelDatePickerStyle.init()": AnyView(Case_WheelDatePickerStyle_init())

@@ -24,7 +24,8 @@ struct SymbolProbe: View {
 
     /// Where the samples use each: HelloWorld's globe (body, large); Game2048's restart button
     /// (headline bold), its footer (callout) and its 2048 banner (headline); TimingCurves' play and
-    /// pause button (body semibold); the generated API cases' star (body, as an image in a row).
+    /// pause button (body semibold); the generated API cases' star (body, as an image in a row; bold, in a
+    /// label made bold).
     static let cases: [Case] = [
         Case(name: "globe", font: .body, scale: .large),
         Case(name: "arrow.clockwise", font: .headline.weight(.bold), scale: .medium),
@@ -33,6 +34,7 @@ struct SymbolProbe: View {
         Case(name: "play.fill", font: .body.weight(.semibold), scale: .medium),
         Case(name: "pause.fill", font: .body.weight(.semibold), scale: .medium),
         Case(name: "star", font: .body, scale: .medium),
+        Case(name: "star", font: .body.weight(.bold), scale: .medium),
     ]
 
     var body: some View {

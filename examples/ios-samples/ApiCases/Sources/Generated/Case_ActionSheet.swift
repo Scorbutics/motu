@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ActionSheet`
-#if !OpenSwiftUI
 struct Case_ActionSheet: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ActionSheet: View {
         .padding(8)
     }
 }
-#endif

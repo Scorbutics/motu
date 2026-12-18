@@ -6,9 +6,10 @@ import SwiftUI
 #endif
 
 /// `View.onReceive(_:perform:)`
-#if !OpenSwiftUI
 #if canImport(Combine)
 import Combine
+#elseif canImport(OpenCombine)
+import OpenCombine
 #endif
 
 struct Case_View_onReceive_perform: View {
@@ -23,4 +24,3 @@ struct Case_View_onReceive_perform: View {
         .padding(8)
     }
 }
-#endif

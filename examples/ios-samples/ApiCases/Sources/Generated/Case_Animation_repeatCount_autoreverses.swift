@@ -11,7 +11,7 @@ struct Case_Animation_repeatCount_autoreverses: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").animation(Animation.default.repeatCount(2), value: 1)
+                Text("Lab").animation(Animation.easeIn(duration: 0.3).repeatCount(2, autoreverses: true), value: 1)
                 Text("End")
             }
         }

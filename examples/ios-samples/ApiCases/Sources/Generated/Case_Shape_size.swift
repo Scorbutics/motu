@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Shape.size(_:)`
-#if !OpenSwiftUI
 struct Case_Shape_size: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Shape_size: View {
         .padding(8)
     }
 }
-#endif

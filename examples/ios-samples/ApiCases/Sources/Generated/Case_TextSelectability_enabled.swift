@@ -6,17 +6,15 @@ import SwiftUI
 #endif
 
 /// `TextSelectability.enabled`
-#if !OpenSwiftUI
 struct Case_TextSelectability_enabled: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").textSelection(TextSelectability.enabled)
+                Text("Lab").textSelection(.enabled)
                 Text("End")
             }
         }
         .padding(8)
     }
 }
-#endif

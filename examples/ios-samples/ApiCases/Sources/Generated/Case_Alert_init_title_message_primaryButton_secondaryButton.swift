@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Alert.init(title:message:primaryButton:secondaryButton:)`
-#if !OpenSwiftUI
 struct Case_Alert_init_title_message_primaryButton_secondaryButton: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Alert_init_title_message_primaryButton_secondaryButton: View {
         .padding(8)
     }
 }
-#endif

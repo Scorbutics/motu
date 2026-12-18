@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Alert.Button.cancel(_:)`
-#if !OpenSwiftUI
 struct Case_Alert_Button_cancel: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Alert_Button_cancel: View {
         .padding(8)
     }
 }
-#endif

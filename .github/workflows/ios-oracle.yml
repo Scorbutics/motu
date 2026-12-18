@@ -18,13 +18,15 @@ name: ios-oracle
 
 on:
   # What the oracle sees: the apps, their islands and cases, the iOS host. Not the Linux engine
-  # (swift/linux-renderer, the examples' motu/linux): ios-engine.yml scores it against a capture.
+  # (swift/linux-renderer, the examples' motu/linux, the symbol table only Linux reads):
+  # ios-engine.yml scores it against a capture.
   push:
     branches: [main, ios-oracle]
     paths:
       - 'examples/ios-hello/**'
       - 'examples/ios-samples/**'
       - '!examples/*/motu/linux/**'
+      - '!examples/*/symbols/**'
       - 'swift/**'
       - '!swift/linux-renderer/**'
       - 'packages/native/**'

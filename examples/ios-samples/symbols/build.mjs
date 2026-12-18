@@ -21,6 +21,7 @@ export const standIns = {
   'trophy.fill': 'emoji_events',
   'play.fill': 'play_arrow',
   'pause.fill': 'pause',
+  star: 'star_border',
 };
 
 /** SVG path data (any commands but arcs) → absolute M/L/C/Z segments. */

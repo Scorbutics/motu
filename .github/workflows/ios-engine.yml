@@ -16,6 +16,7 @@ on:
     paths:
       - 'swift/linux-renderer/**'
       - 'examples/*/motu/linux/**'
+      - 'examples/*/symbols/**'
       - 'oracle/**'
       - '.github/workflows/ios-engine.yml'
   # Called by a capture once its release exists (ios-oracle.yml's score job): a completion trigger

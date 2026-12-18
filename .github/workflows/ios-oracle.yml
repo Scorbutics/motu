@@ -131,11 +131,12 @@ jobs:
         run: if [ -x upstream.sh ]; then ./upstream.sh; fi
 
       # The generated API cases (oracle/coverage/generate.mjs) the iOS SDK rejects (a value the generator
-      # chose wrong) are dropped before the build, and the list kept for the next commit.
+      # chose wrong) are dropped before the build, and the list kept for the next commit. Typechecked as
+      # the host builds them: the package's Swift 6 language mode, the host's deployment target.
       - name: API cases the SDK compiles
         if: matrix.example == 'ios-samples'
         run: |
-          node oracle/coverage/prune.mjs ios -- bash -c 'xcrun --sdk iphonesimulator swiftc -typecheck -continue-building-after-errors -j 8 -target arm64-apple-ios18.0-simulator -module-name ApiCases examples/ios-samples/ApiCases/Sources/*.swift examples/ios-samples/ApiCases/Sources/Generated/*.swift 2>&1'
+          node oracle/coverage/prune.mjs ios -- bash -c 'xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -continue-building-after-errors -j 8 -target arm64-apple-ios18.0-simulator -module-name ApiCases examples/ios-samples/ApiCases/Sources/*.swift examples/ios-samples/ApiCases/Sources/Generated/*.swift 2>&1'
           mkdir -p "$RUNNER_TEMP/api-cases" && cp examples/ios-samples/ApiCases/excluded.json "$RUNNER_TEMP/api-cases/"
       - if: matrix.example == 'ios-samples'
         uses: actions/upload-artifact@v4

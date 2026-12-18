@@ -1,6 +1,10 @@
 {
   "about": "The oracle capture every engine score is judged against (ios-engine.yml, oracle/local.sh): an ios-oracle run, kept as its release oracle-<run> (else its artifacts). Moved forward by hand once a newer capture has been looked at.",
-  "run": 50152070819,
-  "commit": "85e7f06f054768dcabb996089cf1791c48d286c2",
-  "pin": { "xcode": "Xcode 16.4", "system": "iOS 18.5", "device": "iPhone 16 Pro" }
+  "run": 50201208132,
+  "commit": "2fd2aadbce92cf0c396119cc418d6fcff845955f",
+  "pin": {
+    "xcode": "Xcode 16.4",
+    "system": "iOS 18.5",
+    "device": "iPhone 16 Pro"
+  }
 }

@@ -154,15 +154,18 @@ jobs:
           [ -s "$lab" ] && oracle="$lab" || oracle="$sf"
           MOTU_RENDER_BACKEND=raster linux/record.sh "$RUNNER_TEMP/linux-raster" "$oracle" > "$RUNNER_TEMP/linux-raster.log" 2>&1 || true
           grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
+          status=0
           node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
             --recordings "$RUNNER_TEMP/linux-raster/linux-recording.jsonl,$RUNNER_TEMP/linux/linux-recording.jsonl" \
-            --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt"
-          # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it).
+            --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt" || status=$?
+          # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it),
+          # and kept when Skia did worse: it is what shows where.
           cp "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/raster-compare.json"
           {
             echo "### ${{ matrix.example }}: MotuRaster and Skia"
             echo '```'; cat "$RUNNER_TEMP/linux/same-results.txt"; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       - name: Publish the Linux lagoon (<example>-linux)
         if: always()

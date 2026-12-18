@@ -72,6 +72,13 @@ SkPath polygons(const float *xy, const int *sizes, int count, bool even_odd) {
 SkPaint paint(const motu_sk_shading *s, float opacity) {
     SkPaint p;
     p.setAntiAlias(true);
+    // One stop is its colour everywhere, whatever the geometry (a gradient whose two ends meet included).
+    if (s->kind != 0 && s->count == 1) {
+        SkColor4f c = color4(s->colors);
+        c.fA *= opacity;
+        p.setColor(c);
+        return p;
+    }
     if (s->kind == 0 || s->count == 0) {
         SkColor4f c = color4(s->solid);
         c.fA *= opacity;
@@ -95,8 +102,9 @@ SkPaint paint(const motu_sk_shading *s, float opacity) {
         // An ellipse: a circle of the horizontal radius, its vertical axis scaled by `aspect`.
         SkMatrix m = SkMatrix::Scale(1, s->aspect > 0 ? s->aspect : 1);
         m.postTranslate(s->x0, s->y0);
+        // Equal radii are left equal: Skia draws that degenerate cone as the raster does (the first
+        // colour inside the radius, the last outside); a nudge apart is a thin cone it mis-draws.
         float r0 = s->r0, r1 = s->r1;
-        if (r0 == r1) r1 = r0 + 1e-4f;
         shader = SkGradientShader::MakeTwoPointConical({0, 0}, r0, {0, 0}, r1, colors.data(), nullptr,
                                                        positions.data(), s->count, SkTileMode::kClamp, unpremul, &m);
         break;

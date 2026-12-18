@@ -54,7 +54,8 @@ if (exact) {
 let moved = 0;
 for (let i = 0; i < Math.min(A.frames.length, B.frames.length); i++) {
   const x = A.frames[i], y = B.frames[i];
-  const name = `${x.target}${x.screen ? ` in ${x.screen}` : ''}`;
+  // The key, not the target alone: one target (a generated API case) can stand for many frames.
+  const name = `${x.key}${x.screen ? ` in ${x.screen}` : ''}`;
   if (x.key !== y.key) { problems.push(`frame ${i}: ${x.target} against ${y.target}`); continue; }
   const keys = [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => k !== 'diff');
   const differ = keys.filter((k) => show(x[k]) !== show(y[k]));

@@ -1261,7 +1261,7 @@ enum ApiCatalog {
         "ZStackLayout.alignment",
     ]
 
-    static func view(_ name: String) -> AnyView {
+    @MainActor static func view(_ name: String) -> AnyView {
         switch name {
         case "AccessibilityTechnologies.contains(_:)": AnyView(Case_AccessibilityTechnologies_contains())
         case "AccessibilityTraits.allowsDirectInteraction": AnyView(Case_AccessibilityTraits_allowsDirectInteraction())
@@ -1386,9 +1386,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "AutomaticDisclosureGroupStyle.init()": AnyView(Case_AutomaticDisclosureGroupStyle_init())
         #endif
-        #if !OpenSwiftUI
         case "AutomaticFormStyle.init()": AnyView(Case_AutomaticFormStyle_init())
-        #endif
         case "AutomaticLabeledContentStyle.init()": AnyView(Case_AutomaticLabeledContentStyle_init())
         #if !OpenSwiftUI
         case "AutomaticTextEditorStyle.init()": AnyView(Case_AutomaticTextEditorStyle_init())
@@ -1515,9 +1513,7 @@ enum ApiCatalog {
         case "Color.teal": AnyView(Case_Color_teal())
         case "Color.white": AnyView(Case_Color_white())
         case "Color.yellow": AnyView(Case_Color_yellow())
-        #if !OpenSwiftUI
         case "ColumnsFormStyle.init()": AnyView(Case_ColumnsFormStyle_init())
-        #endif
         #if !OpenSwiftUI
         case "CompactDatePickerStyle.init()": AnyView(Case_CompactDatePickerStyle_init())
         #endif
@@ -1599,9 +1595,7 @@ enum ApiCatalog {
         case "DefaultGaugeStyle.init()": AnyView(Case_DefaultGaugeStyle_init())
         case "DefaultGroupBoxStyle.init()": AnyView(Case_DefaultGroupBoxStyle_init())
         case "DefaultLabelStyle.init()": AnyView(Case_DefaultLabelStyle_init())
-        #if !OpenSwiftUI
         case "DefaultListStyle.init()": AnyView(Case_DefaultListStyle_init())
-        #endif
         case "DefaultMenuStyle.init()": AnyView(Case_DefaultMenuStyle_init())
         case "DefaultPickerStyle.init()": AnyView(Case_DefaultPickerStyle_init())
         case "DefaultProgressViewStyle.init()": AnyView(Case_DefaultProgressViewStyle_init())
@@ -1631,9 +1625,7 @@ enum ApiCatalog {
         case "DynamicTypeSize.xSmall": AnyView(Case_DynamicTypeSize_xSmall())
         case "DynamicTypeSize.xxLarge": AnyView(Case_DynamicTypeSize_xxLarge())
         case "DynamicTypeSize.xxxLarge": AnyView(Case_DynamicTypeSize_xxxLarge())
-        #if !OpenSwiftUI
         case "DynamicViewContent.onDelete(perform:)": AnyView(Case_DynamicViewContent_onDelete_perform())
-        #endif
         case "EdgeInsets.bottom": AnyView(Case_EdgeInsets_bottom())
         case "EdgeInsets.init()": AnyView(Case_EdgeInsets_init())
         case "EdgeInsets.init(top:leading:bottom:trailing:)": AnyView(Case_EdgeInsets_init_top_leading_bottom_trailing())
@@ -1685,9 +1677,7 @@ enum ApiCatalog {
         case "EnvironmentValues.colorScheme": AnyView(Case_EnvironmentValues_colorScheme())
         case "EnvironmentValues.contentTransitionAddsDrawingGroup": AnyView(Case_EnvironmentValues_contentTransitionAddsDrawingGroup())
         case "EnvironmentValues.controlSize": AnyView(Case_EnvironmentValues_controlSize())
-        #if !OpenSwiftUI
         case "EnvironmentValues.defaultMinListRowHeight": AnyView(Case_EnvironmentValues_defaultMinListRowHeight())
-        #endif
         case "EnvironmentValues.description": AnyView(Case_EnvironmentValues_description())
         case "EnvironmentValues.displayScale": AnyView(Case_EnvironmentValues_displayScale())
         case "EnvironmentValues.dynamicTypeSize": AnyView(Case_EnvironmentValues_dynamicTypeSize())
@@ -1810,18 +1800,10 @@ enum ApiCatalog {
         case "ForEach.init(sections:content:)": AnyView(Case_ForEach_init_sections_content())
         case "ForEach.init(subviews:content:)": AnyView(Case_ForEach_init_subviews_content())
         case "ForegroundStyle.init()": AnyView(Case_ForegroundStyle_init())
-        #if !OpenSwiftUI
         case "FormStyle.automatic": AnyView(Case_FormStyle_automatic())
-        #endif
-        #if !OpenSwiftUI
         case "FormStyle.columns": AnyView(Case_FormStyle_columns())
-        #endif
-        #if !OpenSwiftUI
         case "FormStyle.grouped": AnyView(Case_FormStyle_grouped())
-        #endif
-        #if !OpenSwiftUI
         case "Form.init(content:)": AnyView(Case_Form_init_content())
-        #endif
         #if !OpenSwiftUI
         case "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.name": AnyView(Case_Foundation_AttributeScopes_SwiftUIAttributes_AdaptiveImageGlyphAttribute_name())
         #endif
@@ -1889,12 +1871,8 @@ enum ApiCatalog {
         case "Group.init(content:)": AnyView(Case_Group_init_content())
         case "Group.init(sections:transform:)": AnyView(Case_Group_init_sections_transform())
         case "Group.init(subviews:transform:)": AnyView(Case_Group_init_subviews_transform())
-        #if !OpenSwiftUI
         case "GroupedFormStyle.init()": AnyView(Case_GroupedFormStyle_init())
-        #endif
-        #if !OpenSwiftUI
         case "GroupedListStyle.init()": AnyView(Case_GroupedListStyle_init())
-        #endif
         case "HierarchicalShapeStyle.primary": AnyView(Case_HierarchicalShapeStyle_primary())
         case "HierarchicalShapeStyle.quaternary": AnyView(Case_HierarchicalShapeStyle_quaternary())
         case "HierarchicalShapeStyle.quinary": AnyView(Case_HierarchicalShapeStyle_quinary())
@@ -1933,12 +1911,8 @@ enum ApiCatalog {
         case "IndexViewStyle.page(backgroundDisplayMode:)": AnyView(Case_IndexViewStyle_page_backgroundDisplayMode())
         #endif
         case "InlinePickerStyle.init()": AnyView(Case_InlinePickerStyle_init())
-        #if !OpenSwiftUI
         case "InsetGroupedListStyle.init()": AnyView(Case_InsetGroupedListStyle_init())
-        #endif
-        #if !OpenSwiftUI
         case "InsetListStyle.init()": AnyView(Case_InsetListStyle_init())
-        #endif
         case "InsettableShape.strokeBorder(_:lineWidth:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_lineWidth_antialiased())
         case "InsettableShape.strokeBorder(lineWidth:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_lineWidth_antialiased_())
         case "InsettableShape.strokeBorder(_:style:antialiased:)": AnyView(Case_InsettableShape_strokeBorder_style_antialiased())
@@ -1964,36 +1938,20 @@ enum ApiCatalog {
         case "LinkShapeStyle.init()": AnyView(Case_LinkShapeStyle_init())
         case "Link.init(_:destination:)": AnyView(Case_Link_init_destination())
         case "Link.init(destination:label:)": AnyView(Case_Link_init_destination_label())
-        #if !OpenSwiftUI
         case "ListStyle.automatic": AnyView(Case_ListStyle_automatic())
-        #endif
-        #if !OpenSwiftUI
         case "ListStyle.grouped": AnyView(Case_ListStyle_grouped())
-        #endif
-        #if !OpenSwiftUI
         case "ListStyle.inset": AnyView(Case_ListStyle_inset())
-        #endif
-        #if !OpenSwiftUI
         case "ListStyle.insetGrouped": AnyView(Case_ListStyle_insetGrouped())
-        #endif
-        #if !OpenSwiftUI
         case "ListStyle.plain": AnyView(Case_ListStyle_plain())
-        #endif
-        #if !OpenSwiftUI
         case "ListStyle.sidebar": AnyView(Case_ListStyle_sidebar())
-        #endif
         #if !OpenSwiftUI
         case "List.init(_:children:selection:rowContent:)": AnyView(Case_List_init_children_selection_rowContent())
         #endif
-        #if !OpenSwiftUI
         case "List.init(content:)": AnyView(Case_List_init_content())
-        #endif
         #if !OpenSwiftUI
         case "List.init(_:id:children:selection:rowContent:)": AnyView(Case_List_init_id_children_selection_rowContent())
         #endif
-        #if !OpenSwiftUI
         case "List.init(_:id:rowContent:)": AnyView(Case_List_init_id_rowContent())
-        #endif
         #if !OpenSwiftUI
         case "List.init(_:id:selection:rowContent:)": AnyView(Case_List_init_id_selection_rowContent())
         #endif
@@ -2026,14 +1984,18 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "Material.ultraThin": AnyView(Case_Material_ultraThin())
         #endif
+        #if !OpenSwiftUI
         case "Menu": AnyView(Case_Menu())
+        #endif
         #if !OpenSwiftUI
         case "MenuControlGroupStyle.init()": AnyView(Case_MenuControlGroupStyle_init())
         #endif
         case "MenuPickerStyle.init()": AnyView(Case_MenuPickerStyle_init())
         case "MenuStyle.automatic": AnyView(Case_MenuStyle_automatic())
         case "MenuStyle.button": AnyView(Case_MenuStyle_button())
+        #if !OpenSwiftUI
         case "Menu.init(content:label:)": AnyView(Case_Menu_init_content_label())
+        #endif
         case "Namespace": AnyView(Case_Namespace())
         #if !OpenSwiftUI
         case "NavigationControlGroupStyle.init()": AnyView(Case_NavigationControlGroupStyle_init())
@@ -2109,14 +2071,14 @@ enum ApiCatalog {
         case "PickerStyle.palette": AnyView(Case_PickerStyle_palette())
         case "PickerStyle.segmented": AnyView(Case_PickerStyle_segmented())
         case "PickerStyle.wheel": AnyView(Case_PickerStyle_wheel())
+        #if !OpenSwiftUI
         case "Picker.init(selection:content:label:)": AnyView(Case_Picker_init_selection_content_label())
+        #endif
         #if !OpenSwiftUI
         case "PlaceholderTextShapeStyle.init()": AnyView(Case_PlaceholderTextShapeStyle_init())
         #endif
         case "PlainButtonStyle.init()": AnyView(Case_PlainButtonStyle_init())
-        #if !OpenSwiftUI
         case "PlainListStyle.init()": AnyView(Case_PlainListStyle_init())
-        #endif
         #if !OpenSwiftUI
         case "PlainTextEditorStyle.init()": AnyView(Case_PlainTextEditorStyle_init())
         #endif
@@ -2208,9 +2170,7 @@ enum ApiCatalog {
         case "Section.init(content:footer:)": AnyView(Case_Section_init_content_footer())
         case "Section.init(content:header:)": AnyView(Case_Section_init_content_header())
         case "Section.init(content:header:footer:)": AnyView(Case_Section_init_content_header_footer())
-        #if !OpenSwiftUI
         case "Section.init(header:content:)": AnyView(Case_Section_init_header_content())
-        #endif
         case "Section.init(_:isExpanded:content:)": AnyView(Case_Section_init_isExpanded_content())
         case "Section.init(isExpanded:content:header:)": AnyView(Case_Section_init_isExpanded_content_header())
         #if !OpenSwiftUI
@@ -2413,9 +2373,7 @@ enum ApiCatalog {
         #if !OpenSwiftUI
         case "SidebarAdaptableTabViewStyle.init()": AnyView(Case_SidebarAdaptableTabViewStyle_init())
         #endif
-        #if !OpenSwiftUI
         case "SidebarListStyle.init()": AnyView(Case_SidebarListStyle_init())
-        #endif
         case "Slider.init(value:in:onEditingChanged:)": AnyView(Case_Slider_init_value_in_onEditingChanged())
         case "Spacer.init(minLength:)": AnyView(Case_Spacer_init_minLength())
         case "SpatialTapGesture.count": AnyView(Case_SpatialTapGesture_count())
@@ -2875,9 +2833,7 @@ enum ApiCatalog {
         case "View.foregroundStyle(_:_:_:)": AnyView(Case_View_foregroundStyle())
         case "View.foregroundStyle(_:_:)": AnyView(Case_View_foregroundStyle_())
         case "View.foregroundStyle(_:)": AnyView(Case_View_foregroundStyle__())
-        #if !OpenSwiftUI
         case "View.formStyle(_:)": AnyView(Case_View_formStyle())
-        #endif
         case "View.frame(minWidth:idealWidth:maxWidth:minHeight:idealHeight:maxHeight:alignment:)": AnyView(Case_View_frame_minWidth_idealWidth_maxWidth_minHeight_idealHeight_maxHeight_alignment())
         case "View.frame(width:height:alignment:)": AnyView(Case_View_frame_width_height_alignment())
         #if !OpenSwiftUI
@@ -2960,30 +2916,16 @@ enum ApiCatalog {
         case "View.lineLimit(_:)": AnyView(Case_View_lineLimit())
         case "View.lineLimit(_:reservesSpace:)": AnyView(Case_View_lineLimit_reservesSpace())
         case "View.lineSpacing(_:)": AnyView(Case_View_lineSpacing())
-        #if !OpenSwiftUI
         case "View.listItemTint(_:)": AnyView(Case_View_listItemTint())
-        #endif
-        #if !OpenSwiftUI
         case "View.listRowBackground(_:)": AnyView(Case_View_listRowBackground())
-        #endif
         case "View.listRowInsets(_:)": AnyView(Case_View_listRowInsets())
-        #if !OpenSwiftUI
         case "View.listRowSeparatorTint(_:edges:)": AnyView(Case_View_listRowSeparatorTint_edges())
-        #endif
-        #if !OpenSwiftUI
         case "View.listRowSeparator(_:edges:)": AnyView(Case_View_listRowSeparator_edges())
-        #endif
         case "View.listRowSpacing(_:)": AnyView(Case_View_listRowSpacing())
-        #if !OpenSwiftUI
         case "View.listSectionSeparatorTint(_:edges:)": AnyView(Case_View_listSectionSeparatorTint_edges())
-        #endif
-        #if !OpenSwiftUI
         case "View.listSectionSeparator(_:edges:)": AnyView(Case_View_listSectionSeparator_edges())
-        #endif
         case "View.listSectionSpacing(_:)": AnyView(Case_View_listSectionSpacing())
-        #if !OpenSwiftUI
         case "View.listStyle(_:)": AnyView(Case_View_listStyle())
-        #endif
         #if !OpenSwiftUI
         case "View.luminanceToAlpha()": AnyView(Case_View_luminanceToAlpha())
         #endif

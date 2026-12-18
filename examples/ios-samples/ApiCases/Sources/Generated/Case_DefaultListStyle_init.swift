@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `DefaultListStyle.init()`
-#if !OpenSwiftUI
 struct Case_DefaultListStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_DefaultListStyle_init: View {
         .padding(8)
     }
 }
-#endif

@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
-  { name: "AutomaticLabeledContentStyle.init()", seed: { name: "AutomaticLabeledContentStyle.init()" } },
-  { name: "ControlSize.extraLarge", seed: { name: "ControlSize.extraLarge" } },
-  { name: "Font.Weight.medium", seed: { name: "Font.Weight.medium" } },
-  { name: "Namespace", seed: { name: "Namespace" } },
-  { name: "ShapeStyle.white", seed: { name: "ShapeStyle.white" } },
-  { name: "TransitionProperties.hasMotion", seed: { name: "TransitionProperties.hasMotion" } },
-  { name: "View.labelsVisibility(_:)", seed: { name: "View.labelsVisibility(_:)" } },
+  { name: "BlendMode.color", seed: { name: "BlendMode.color" } },
+  { name: "CoordinateSpace.isGlobal", seed: { name: "CoordinateSpace.isGlobal" } },
+  { name: "Font.body", seed: { name: "Font.body" } },
+  { name: "LongPressGesture.maximumDistance", seed: { name: "LongPressGesture.maximumDistance" } },
+  { name: "ShapeStyle.tertiary", seed: { name: "ShapeStyle.tertiary" } },
+  { name: "UnevenRoundedRectangle.init(cornerRadii:style:)", seed: { name: "UnevenRoundedRectangle.init(cornerRadii:style:)" } },
+  { name: "View.layoutPriority(_:)", seed: { name: "View.layoutPriority(_:)" } },
 ];

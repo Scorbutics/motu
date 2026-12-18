@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Section.init(header:content:)`
-#if !OpenSwiftUI
 struct Case_Section_init_header_content: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Section_init_header_content: View {
         .padding(8)
     }
 }
-#endif

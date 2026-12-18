@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `List.init(_:id:rowContent:)`
-#if !OpenSwiftUI
 struct Case_List_init_id_rowContent: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_List_init_id_rowContent: View {
         .padding(8)
     }
 }
-#endif

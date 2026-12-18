@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `DynamicViewContent.onDelete(perform:)`
-#if !OpenSwiftUI
 struct Case_DynamicViewContent_onDelete_perform: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_DynamicViewContent_onDelete_perform: View {
         .padding(8)
     }
 }
-#endif

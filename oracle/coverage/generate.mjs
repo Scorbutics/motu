@@ -46,6 +46,7 @@ const heldOut = (id) => createHash('sha256').update(id).digest()[0] % 10 === 0;
 
 if (command === 'cases') writeCases(JSON.parse(readFileSync(signaturesPath, 'utf8')));
 else if (command === 'exclude') exclude(process.argv[3], process.argv.slice(4));
+else if (command === 'include') include(process.argv.slice(3));
 else if (command !== 'catalog') { console.error('usage: generate.mjs cases <signatures.json> | catalog'); process.exit(2); }
 writeCatalog();
 
@@ -370,6 +371,21 @@ function exclude(platform, ids) {
   console.error(`exclude ${platform}: ${ids.length} cases (${excluded[platform].length} in all)`);
 }
 
+/** Compiles cases on Linux again (the engine has gained their API); a regex as `/…/` names every match. */
+function include(ids) {
+  const names = existsSync(join(module, 'cases.json')) ? JSON.parse(readFileSync(join(module, 'cases.json'), 'utf8')) : {};
+  const chosen = new Set(ids.flatMap((id) => id.startsWith('/') && id.endsWith('/')
+    ? excluded.linux.filter((x) => new RegExp(id.slice(1, -1)).test(x)) : [id]));
+  for (const id of chosen) {
+    const file = join(casesDir, `${names[id] ?? structName(id)}.swift`);
+    if (existsSync(file)) writeFileSync(file, readFileSync(file, 'utf8').replace('#if !OpenSwiftUI\n', '').replace(/#endif\n$/, ''));
+  }
+  excluded.linux = excluded.linux.filter((x) => !chosen.has(x));
+  writeFileSync(excludedPath, JSON.stringify(excluded, null, 1) + '\n');
+  writeCatalog();
+  console.error(`include linux: ${chosen.size} cases (${excluded.linux.length} still excluded): ${[...chosen].join(' ')}`);
+}
+
 // MARK: - Catalog
 
 function writeCatalog() {
@@ -386,7 +402,7 @@ function writeCatalog() {
 enum ApiCatalog {
     static let names: [String] = ${cases.length ? `[\n${cases.map((c) => `        ${JSON.stringify(c.id)},`).join('\n')}\n    ]` : '[]'}
 
-    static func view(_ name: String) -> AnyView {
+    @MainActor static func view(_ name: String) -> AnyView {
         switch name {
 ${lines.join('\n')}
         default: AnyView(Text("no case \\(name)"))

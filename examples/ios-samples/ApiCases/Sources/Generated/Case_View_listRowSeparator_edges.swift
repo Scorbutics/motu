@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.listRowSeparator(_:edges:)`
-#if !OpenSwiftUI
 struct Case_View_listRowSeparator_edges: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_listRowSeparator_edges: View {
         .padding(8)
     }
 }
-#endif

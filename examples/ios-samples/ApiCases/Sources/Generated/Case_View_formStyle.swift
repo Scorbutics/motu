@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.formStyle(_:)`
-#if !OpenSwiftUI
 struct Case_View_formStyle: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_formStyle: View {
         .padding(8)
     }
 }
-#endif

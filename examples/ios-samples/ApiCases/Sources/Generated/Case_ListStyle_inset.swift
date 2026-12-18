@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ListStyle.inset`
-#if !OpenSwiftUI
 struct Case_ListStyle_inset: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ListStyle_inset: View {
         .padding(8)
     }
 }
-#endif

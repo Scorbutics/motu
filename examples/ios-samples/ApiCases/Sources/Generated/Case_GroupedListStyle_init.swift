@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `GroupedListStyle.init()`
-#if !OpenSwiftUI
 struct Case_GroupedListStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_GroupedListStyle_init: View {
         .padding(8)
     }
 }
-#endif

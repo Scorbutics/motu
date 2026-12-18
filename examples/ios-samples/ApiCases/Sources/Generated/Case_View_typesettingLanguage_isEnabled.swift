@@ -11,7 +11,7 @@ struct Case_View_typesettingLanguage_isEnabled: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").typesettingLanguage(TypesettingLanguage.automatic)
+                Label("Lab", systemImage: "star").typesettingLanguage(TypesettingLanguage.automatic)
                 Text("End")
             }
         }

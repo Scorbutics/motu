@@ -12,7 +12,7 @@ struct Case_View_speechSpellsOutCharacters: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").speechSpellsOutCharacters()
+                Label("Lab", systemImage: "star").speechSpellsOutCharacters()
                 Text("End")
             }
         }

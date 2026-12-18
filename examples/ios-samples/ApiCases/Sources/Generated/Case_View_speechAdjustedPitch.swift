@@ -12,7 +12,7 @@ struct Case_View_speechAdjustedPitch: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").speechAdjustedPitch(0.5)
+                Label("Lab", systemImage: "star").speechAdjustedPitch(0.5)
                 Text("End")
             }
         }

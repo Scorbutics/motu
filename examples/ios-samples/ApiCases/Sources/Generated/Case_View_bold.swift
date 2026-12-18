@@ -11,7 +11,7 @@ struct Case_View_bold: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").bold()
+                Label("Lab", systemImage: "star").bold()
                 Text("End")
             }
         }

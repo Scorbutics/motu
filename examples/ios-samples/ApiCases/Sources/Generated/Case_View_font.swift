@@ -11,7 +11,7 @@ struct Case_View_font: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").font(Font.body)
+                Label("Lab", systemImage: "star").font(Font.body)
                 Text("End")
             }
         }

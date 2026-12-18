@@ -12,7 +12,7 @@ struct Case_View_speechAlwaysIncludesPunctuation: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").speechAlwaysIncludesPunctuation()
+                Label("Lab", systemImage: "star").speechAlwaysIncludesPunctuation()
                 Text("End")
             }
         }

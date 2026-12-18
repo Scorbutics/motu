@@ -12,7 +12,7 @@ struct Case_View_accessibilityHeading: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").accessibilityHeading(AccessibilityHeadingLevel.h1)
+                Label("Lab", systemImage: "star").accessibilityHeading(AccessibilityHeadingLevel.h1)
                 Text("End")
             }
         }

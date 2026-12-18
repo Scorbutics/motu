@@ -12,7 +12,7 @@ struct Case_View_fontWidth: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").fontWidth(Font.Width.standard)
+                Label("Lab", systemImage: "star").fontWidth(Font.Width.standard)
                 Text("End")
             }
         }

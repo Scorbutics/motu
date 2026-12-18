@@ -11,7 +11,7 @@ struct Case_View_italic: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").italic()
+                Label("Lab", systemImage: "star").italic()
                 Text("End")
             }
         }

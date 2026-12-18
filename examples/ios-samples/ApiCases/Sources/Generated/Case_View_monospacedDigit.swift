@@ -11,7 +11,7 @@ struct Case_View_monospacedDigit: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").monospacedDigit()
+                Label("Lab", systemImage: "star").monospacedDigit()
                 Text("End")
             }
         }

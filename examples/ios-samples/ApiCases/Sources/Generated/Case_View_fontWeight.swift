@@ -11,7 +11,7 @@ struct Case_View_fontWeight: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").fontWeight(Font.Weight.bold)
+                Label("Lab", systemImage: "star").fontWeight(Font.Weight.bold)
                 Text("End")
             }
         }

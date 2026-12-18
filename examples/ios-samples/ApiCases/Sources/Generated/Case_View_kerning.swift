@@ -11,7 +11,7 @@ struct Case_View_kerning: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").kerning(8)
+                Label("Lab", systemImage: "star").kerning(8)
                 Text("End")
             }
         }

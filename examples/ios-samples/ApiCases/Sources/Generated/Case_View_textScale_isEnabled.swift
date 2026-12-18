@@ -11,7 +11,7 @@ struct Case_View_textScale_isEnabled: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").textScale(Text.Scale.`default`)
+                Label("Lab", systemImage: "star").textScale(Text.Scale.`default`)
                 Text("End")
             }
         }

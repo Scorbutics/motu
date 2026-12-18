@@ -11,7 +11,7 @@ struct Case_View_monospaced: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").monospaced()
+                Label("Lab", systemImage: "star").monospaced()
                 Text("End")
             }
         }

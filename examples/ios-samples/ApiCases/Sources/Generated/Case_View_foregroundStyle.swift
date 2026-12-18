@@ -11,7 +11,7 @@ struct Case_View_foregroundStyle: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").foregroundStyle(Color.blue, Color.blue, Color.blue)
+                Label("Lab", systemImage: "star").foregroundStyle(Color.blue, Color.blue, Color.blue)
                 Text("End")
             }
         }

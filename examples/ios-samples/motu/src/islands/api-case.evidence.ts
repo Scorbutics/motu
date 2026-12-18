@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
-  { name: "Color.Resolved.init(colorSpace:red:green:blue:opacity:)", seed: { name: "Color.Resolved.init(colorSpace:red:green:blue:opacity:)" } },
-  { name: "EnvironmentValues.accessibilityShowButtonShapes", seed: { name: "EnvironmentValues.accessibilityShowButtonShapes" } },
-  { name: "ImagePaint.image", seed: { name: "ImagePaint.image" } },
-  { name: "ProjectionTransform.m32", seed: { name: "ProjectionTransform.m32" } },
-  { name: "StrokeStyle.lineWidth", seed: { name: "StrokeStyle.lineWidth" } },
-  { name: "View.allowedDynamicRange(_:)", seed: { name: "View.allowedDynamicRange(_:)" } },
-  { name: "View.menuIndicator(_:)", seed: { name: "View.menuIndicator(_:)" } },
+  { name: "AutomaticLabeledContentStyle.init()", seed: { name: "AutomaticLabeledContentStyle.init()" } },
+  { name: "ControlSize.extraLarge", seed: { name: "ControlSize.extraLarge" } },
+  { name: "Font.Weight.medium", seed: { name: "Font.Weight.medium" } },
+  { name: "Namespace", seed: { name: "Namespace" } },
+  { name: "ShapeStyle.white", seed: { name: "ShapeStyle.white" } },
+  { name: "TransitionProperties.hasMotion", seed: { name: "TransitionProperties.hasMotion" } },
+  { name: "View.labelsVisibility(_:)", seed: { name: "View.labelsVisibility(_:)" } },
 ];

@@ -11,7 +11,7 @@ struct Case_View_tracking: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").tracking(8)
+                Label("Lab", systemImage: "star").tracking(8)
                 Text("End")
             }
         }

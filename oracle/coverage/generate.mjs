@@ -193,18 +193,25 @@ function writeCases(signatures) {
     if (['CGFloat', 'Double', 'Float'].includes(b)) return `Text(verbatim: String(format: "%.3f", Double(${expr})))`;
     if (['Int', 'Bool', 'String'].includes(b)) return `Text(verbatim: String(describing: ${expr}))`;
     const consumer = CONSUMERS[b] ?? (t.startsWith('some ShapeStyle') || conforms(b, 'ShapeStyle') ? 'foregroundStyle' : null);
-    if (consumer) return `Text("Lab").${consumer}(${expr})`;
+    // A consumer with a `$` is a whole expression, the value in its place.
+    if (consumer) return consumer.includes('$') ? consumer.replace('$', expr) : `Text("Lab").${consumer}(${expr})`;
+    // A style type (`InsetGroupedListStyle()`): through its protocol's modifier.
+    const style = Object.keys(PROTOCOL_CONSUMERS).find((p) => p !== 'Shape' && p !== 'InsettableShape' && conforms(b, p));
+    if (style) return `Text("Lab").${PROTOCOL_CONSUMERS[style]}(${expr})`;
     return null;
   }
-  const CONSUMERS = { Font: 'font', Color: 'foregroundColor', 'Font.Weight': 'fontWeight', Angle: 'rotationEffect', Animation: null,
+  const CONSUMERS = { Font: 'font', Color: 'foregroundColor', 'Font.Weight': 'fontWeight', Angle: 'rotationEffect', Animation: 'Text("Lab").animation($, value: 1)',
     'Font.Design': 'fontDesign', 'Font.Width': 'fontWidth', 'Text.Case': 'textCase', TextAlignment: 'multilineTextAlignment',
     'Edge.Set': 'padding', EdgeInsets: 'padding', BlendMode: 'blendMode', ColorScheme: 'preferredColorScheme',
-    'Image.Scale': 'imageScale', ContentMode: 'aspectRatio(contentMode:)', Visibility: 'scrollIndicators', ControlSize: 'controlSize',
+    'Image.Scale': 'imageScale', ContentMode: 'aspectRatio(contentMode:)', Visibility: 'persistentSystemOverlays', ControlSize: 'controlSize',
     'Text.TruncationMode': 'truncationMode', 'Font.Leading': null, DynamicTypeSize: 'dynamicTypeSize', SymbolRenderingMode: 'symbolRenderingMode',
-    SymbolVariants: 'symbolVariant', LayoutDirection: null, ButtonRole: null, Prominence: 'headerProminence', 'Image.Interpolation': null };
+    SymbolVariants: 'symbolVariant', LayoutDirection: null, ButtonRole: 'Button("Lab", role: $) {}',
+    Alignment: 'Text("Lab").frame(width: 80, height: 40, alignment: $)', AccessibilityTraits: 'accessibilityAddTraits',
+    TextSelectability: 'textSelection', Prominence: 'headerProminence', 'Image.Interpolation': null };
   for (const k of Object.keys(CONSUMERS)) if (CONSUMERS[k] === null) delete CONSUMERS[k];
   CONSUMERS.ContentMode = undefined;
 
+  const textFuncs = new Set((membersOf.get('Text') ?? []).filter((x) => x.kind === 'func').map((x) => x.name));
   function caseFor(id, ds) {
     for (const d of ds) {
       if (!usable(d)) continue;
@@ -212,7 +219,12 @@ function writeCases(signatures) {
       if (d.kind === 'func' && owner && !d.isStatic && !d.mutating) {
         const args = argsFor(d);
         if (args === null) continue;
-        if (owner === 'View') { const e = render(`Text("Lab").${d.name}(${args})`, d.type ?? '', d); if (e) return e; continue; }
+        if (owner === 'View') {
+          // Text declares some of View's modifiers too (fontWeight, baselineOffset…): on a Text, its own
+          // would be called; a Label is a view that is not one.
+          const receiver = textFuncs.has(d.name) ? 'Label("Lab", systemImage: "star")' : 'Text("Lab")';
+          const e = render(`${receiver}.${d.name}(${args})`, d.type ?? '', d); if (e) return e; continue;
+        }
         if (owner === 'Text') { const e = render(`Text("Lab").${d.name}(${args})`, d.type ?? '', d); if (e) return e; continue; }
         if (owner === 'Shape' || owner === 'InsettableShape') { const e = render(`Rectangle().${d.name}(${args})`, d.type ?? '', d); if (e) return e + '.frame(width: 60, height: 30)'; continue; }
         const self = value(owner, d, 1);
@@ -279,7 +291,29 @@ function writeCases(signatures) {
     'Animation.spring(response:dampingFraction:blendDuration:)': {
       expr: 'Text("Lab").animation(Animation.spring(response: 0.3, dampingFraction: 0.7, blendDuration: 0), value: 1)',
     },
-    'Visibility.hidden': { expr: 'ScrollView { Text("Lab") }.scrollIndicators(Visibility.hidden).frame(width: 120, height: 40)' },
+    'State.init(initialValue:)': { props: '@State private var count: Int\n\n    init() { _count = State(initialValue: 2) }', expr: 'Text(verbatim: "Count \\(count)")' },
+    'StateObject.init(wrappedValue:)': { props: '@StateObject private var model = LabModel()', expr: 'Text(verbatim: "Count \\(model.count)")', support: 'final class LabModel: ObservableObject { @Published var count = 2 }' },
+    ScaledMetric: { props: '@ScaledMetric private var size: CGFloat = 20', expr: 'Text("Lab").frame(width: size * 3, height: size)' },
+    Namespace: { props: '@Namespace private var space', expr: 'Text("Lab").matchedGeometryEffect(id: "lab", in: space)' },
+    GestureState: { props: '@GestureState private var pressed = false', expr: 'Text(pressed ? "Pressed" : "Lab").gesture(LongPressGesture().updating($pressed) { value, state, _ in state = value })' },
+    'Toggle.init(isOn:label:)': { expr: 'Toggle(isOn: .constant(true)) { Text("Lab") }.frame(width: 200)' },
+    'Button.init(_:role:action:)': { expr: 'Button("Lab", role: ButtonRole.destructive) {}' },
+    'Button.init(role:action:label:)': { expr: 'Button(role: ButtonRole.cancel) {} label: { Text("Lab") }' },
+    Menu: { expr: 'Menu("Lab") { Button("Item") {} }' },
+    'Menu.init(content:label:)': { expr: 'Menu { Button("Item") {} } label: { Text("Lab") }' },
+    'ScrollView.init(_:content:)': { expr: 'ScrollView(Axis.Set.vertical) { Text("Lab") }.frame(width: 120, height: 40)' },
+    'Picker.init(selection:content:label:)': { expr: 'Picker(selection: .constant(1)) { Text("One").tag(1); Text("Two").tag(2) } label: { Text("Lab") }' },
+    'Link.init(destination:label:)': { expr: 'Link(destination: URL(string: "https://example.com")!) { Text("Lab") }' },
+    'GridItem.Size.adaptive': { expr: 'LazyVGrid(columns: [GridItem(GridItem.Size.adaptive(minimum: 40))]) { Text("A"); Text("B"); Text("C") }.frame(width: 160)' },
+    'GridItem.Size.flexible': { expr: 'LazyVGrid(columns: [GridItem(GridItem.Size.flexible()), GridItem(GridItem.Size.flexible())]) { Text("A"); Text("B") }.frame(width: 160)' },
+    'View.tabItem(_:)': { expr: 'TabView { Text("Lab").tabItem { Label("Tab", systemImage: "star") } }.frame(width: 240, height: 140)' },
+    'View.navigationBarTitle(_:)': { expr: 'NavigationView { Text("Lab").navigationBarTitle("Title") }.navigationViewStyle(StackNavigationViewStyle()).frame(width: 240, height: 160)' },
+    'View.navigationBarTitleDisplayMode(_:)': { expr: 'NavigationStack { Text("Lab").navigationTitle("Title").navigationBarTitleDisplayMode(NavigationBarItem.TitleDisplayMode.inline) }.frame(width: 240, height: 140)' },
+    'ToolbarItemPlacement.topBarTrailing': { expr: 'NavigationStack { Text("Lab").toolbar { ToolbarItem(placement: ToolbarItemPlacement.topBarTrailing) { Text("Item") } } }.frame(width: 240, height: 140)' },
+    'ToolbarItemPlacement.topBarLeading': { expr: 'NavigationStack { Text("Lab").toolbar { ToolbarItem(placement: ToolbarItemPlacement.topBarLeading) { Text("Item") } } }.frame(width: 240, height: 140)' },
+    'NavigationView.init(content:)': { expr: 'NavigationView { Text("Lab") }.navigationViewStyle(StackNavigationViewStyle()).frame(width: 240, height: 140)' },
+    'Section.init(header:content:)': { expr: 'List { Section(header: Text("Header")) { Text("Lab") } }.frame(width: 240, height: 140)' },
+    'DynamicViewContent.onDelete(perform:)': { expr: 'List { ForEach(["Lab", "Row"], id: \\.self) { Text($0) }.onDelete { _ in } }.frame(width: 240, height: 140)' },
     'GridItem.init(_:spacing:alignment:)': {
       expr: 'LazyVGrid(columns: [GridItem(GridItem.Size.fixed(40)), GridItem(GridItem.Size.fixed(40))]) { Text("A"); Text("B"); Text("C") }',
     },
@@ -307,7 +341,8 @@ function writeCases(signatures) {
     while (names.has(name)) name += '_';
     names.set(name, id);
     const props = template?.props ? `    ${template.props}\n\n` : '';
-    const body = `struct ${name}: View {\n${props}    var body: some View {\n        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {\n            Text("Start")\n            HStack(spacing: 4) {\n                ${expr}\n                Text("End")\n            }\n        }\n        .padding(8)\n    }\n}\n`;
+    const support = template?.support ? `${template.support}\n\n` : '';
+    const body = `${support}struct ${name}: View {\n${props}    var body: some View {\n        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {\n            Text("Start")\n            HStack(spacing: 4) {\n                ${expr}\n                Text("End")\n            }\n        }\n        .padding(8)\n    }\n}\n`;
     const guarded = excluded.linux.includes(id) ? `#if !OpenSwiftUI\n${body}#endif\n` : body;
     writeFileSync(join(casesDir, `${name}.swift`), `${header(id)}${imports}\n/// \`${id}\`\n${guarded}`);
     written++;

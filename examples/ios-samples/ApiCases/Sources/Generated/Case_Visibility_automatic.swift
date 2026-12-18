@@ -12,7 +12,7 @@ struct Case_Visibility_automatic: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").scrollIndicators(Visibility.automatic)
+                Text("Lab").persistentSystemOverlays(Visibility.automatic)
                 Text("End")
             }
         }

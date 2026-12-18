@@ -12,7 +12,7 @@ struct Case_View_navigationBarTitleDisplayMode: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").navigationBarTitleDisplayMode(NavigationBarItem.TitleDisplayMode.automatic)
+                NavigationStack { Text("Lab").navigationTitle("Title").navigationBarTitleDisplayMode(NavigationBarItem.TitleDisplayMode.inline) }.frame(width: 240, height: 140)
                 Text("End")
             }
         }

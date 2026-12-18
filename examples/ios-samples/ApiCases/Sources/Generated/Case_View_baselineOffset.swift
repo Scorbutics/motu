@@ -11,7 +11,7 @@ struct Case_View_baselineOffset: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").baselineOffset(8)
+                Label("Lab", systemImage: "star").baselineOffset(8)
                 Text("End")
             }
         }

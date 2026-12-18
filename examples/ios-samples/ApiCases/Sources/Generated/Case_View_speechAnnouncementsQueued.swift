@@ -12,7 +12,7 @@ struct Case_View_speechAnnouncementsQueued: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").speechAnnouncementsQueued()
+                Label("Lab", systemImage: "star").speechAnnouncementsQueued()
                 Text("End")
             }
         }

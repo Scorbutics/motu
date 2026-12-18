@@ -12,7 +12,7 @@ struct Case_Visibility_hidden: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                ScrollView { Text("Lab") }.scrollIndicators(Visibility.hidden).frame(width: 120, height: 40)
+                Text("Lab").persistentSystemOverlays(Visibility.hidden)
                 Text("End")
             }
         }

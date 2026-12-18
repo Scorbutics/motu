@@ -11,7 +11,7 @@ struct Case_View_strikethrough_pattern_color: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").strikethrough()
+                Label("Lab", systemImage: "star").strikethrough()
                 Text("End")
             }
         }

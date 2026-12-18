@@ -11,7 +11,7 @@ struct Case_View_underline_pattern_color: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").underline()
+                Label("Lab", systemImage: "star").underline()
                 Text("End")
             }
         }

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `PlainTextFieldStyle.init()`
-#if !OpenSwiftUI
 struct Case_PlainTextFieldStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_PlainTextFieldStyle_init: View {
         .padding(8)
     }
 }
-#endif

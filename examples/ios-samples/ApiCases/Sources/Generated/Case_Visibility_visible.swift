@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Visibility.visible`
-#if !OpenSwiftUI
 struct Case_Visibility_visible: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Visibility_visible: View {
         .padding(8)
     }
 }
-#endif

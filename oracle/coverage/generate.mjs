@@ -317,7 +317,49 @@ function writeCases(signatures) {
     'DynamicViewContent.onDelete(perform:)': { expr: 'List { ForEach(["Lab", "Row"], id: \\.self) { Text($0) }.onDelete { _ in } }.frame(width: 240, height: 140)' },
     'GridItem.init(_:spacing:alignment:)': {
       expr: 'LazyVGrid(columns: [GridItem(GridItem.Size.fixed(40)), GridItem(GridItem.Size.fixed(40))]) { Text("A"); Text("B"); Text("C") }',
+    },    'Animation.delay(_:)': { expr: 'Text("Lab").animation(Animation.easeIn(duration: 0.3).delay(0.1), value: 1)' },
+    'StateObject.init(wrappedValue:)': {
+      props: '@StateObject private var model: LabModel\n\n    init() { _model = StateObject(wrappedValue: LabModel()) }',
+      expr: 'Text(verbatim: "Count \\(model.count)")', support: 'final class LabModel: ObservableObject { @Published var count = 2 }',
     },
+    'View.onReceive(_:perform:)': { expr: 'Text("Lab").onReceive(Just(1)) { _ in }', support: '#if canImport(Combine)\nimport Combine\n#endif' },
+    Alert: { expr: 'Text("Lab").alert(isPresented: .constant(false)) { Alert(title: Text("Title")) }' },
+    'View.alert(isPresented:content:)': { expr: 'Text("Lab").alert(isPresented: .constant(false)) { Alert(title: Text("Title")) }' },
+    'Alert.init(title:message:primaryButton:secondaryButton:)': {
+      expr: 'Text("Lab").alert(isPresented: .constant(false)) { Alert(title: Text("Title"), message: Text("Message"), primaryButton: Alert.Button.destructive(Text("Delete")) {}, secondaryButton: Alert.Button.cancel()) }',
+    },
+    'Alert.Button.cancel(_:)': { expr: 'Text("Lab").alert(isPresented: .constant(false)) { Alert(title: Text("Title"), message: nil, dismissButton: Alert.Button.cancel(Text("Close"))) }' },
+    'Alert.init(title:message:dismissButton:)': { expr: 'Text("Lab").alert(isPresented: .constant(false)) { Alert(title: Text("Title"), message: Text("Message"), dismissButton: Alert.Button.default(Text("OK"))) }' },
+    ActionSheet: { expr: 'Text("Lab").actionSheet(isPresented: .constant(false)) { ActionSheet(title: Text("Title")) }' },
+    'MatchedTransitionSourceConfiguration.background(_:)': {
+      props: '@Namespace private var space', expr: 'Text("Lab").matchedTransitionSource(id: "lab", in: space) { source in source.background(Color.yellow) }',
+    },
+    Bindable: { props: '@Bindable var model = LabNote()', expr: 'TextField("Lab", text: $model.text)', support: '@Observable final class LabNote { var text = "Lab" }' },
+    Tab: { expr: 'TabView { Tab("Lab", systemImage: "star") { Text("Lab") } }.frame(width: 240, height: 140)' },
+    'TabContent.disabled(_:)': { expr: 'TabView { Tab("Lab", systemImage: "star") { Text("Lab") }.disabled(true) }.frame(width: 240, height: 140)' },
+    'View.edgesIgnoringSafeArea(_:)': { expr: 'Color.yellow.frame(width: 40, height: 20).edgesIgnoringSafeArea(Edge.Set.all)' },
+    'NavigationLink.init(value:label:)': { expr: 'NavigationStack { NavigationLink(value: 1) { Text("Lab") } }.frame(width: 240, height: 140)' },
+    'View.accentColor(_:)': { expr: 'Button("Lab") {}.accentColor(Color.red)' },
+    'View.contextMenu(forSelectionType:menu:primaryAction:)': {
+      expr: 'List { Text("Lab") }.contextMenu(forSelectionType: Int.self) { _ in Button("Item") {} }.frame(width: 240, height: 140)',
+    },
+    'View.textSelection(_:)': { expr: 'Text("Lab").textSelection(TextSelectability.enabled)' },
+    'TextSelectability.enabled': { expr: 'Text("Lab").textSelection(TextSelectability.enabled)' },
+    'View.navigationBarTitle(_:displayMode:)': {
+      expr: 'NavigationView { Text("Lab").navigationBarTitle("Title", displayMode: NavigationBarItem.TitleDisplayMode.inline) }.navigationViewStyle(StackNavigationViewStyle()).frame(width: 240, height: 140)',
+    },
+    'View.presentationDetents(_:)': { expr: 'Text("Lab").sheet(isPresented: .constant(false)) { Text("Sheet").presentationDetents([PresentationDetent.medium]) }' },
+    'RedactionReasons.placeholder': { expr: 'Text("Lab").redacted(reason: RedactionReasons.placeholder)' },
+    'ToolbarItemPlacement.navigationBarTrailing': {
+      expr: 'NavigationStack { Text("Lab").toolbar { ToolbarItem(placement: ToolbarItemPlacement.navigationBarTrailing) { Text("Item") } } }.frame(width: 240, height: 140)',
+    },
+    ScrollViewReader: { expr: 'ScrollViewReader { proxy in ScrollView { Text("Lab") } }.frame(width: 120, height: 40)' },
+    'ScrollViewReader.init(content:)': { expr: 'ScrollViewReader { proxy in ScrollView { Text("Lab") } }.frame(width: 120, height: 40)' },
+    'ScrollBounceBehavior.basedOnSize': { expr: 'ScrollView { Text("Lab") }.scrollBounceBehavior(ScrollBounceBehavior.basedOnSize).frame(width: 120, height: 40)' },
+    'VisualEffect.scaleEffect(_:anchor:)': { expr: 'Text("Lab").visualEffect { content, _ in content.scaleEffect(1.5, anchor: UnitPoint.center) }' },
+    PreferenceKey: { expr: 'Text("Lab").preference(key: LabWidthKey.self, value: 1)', support: 'struct LabWidthKey: PreferenceKey {\n    static let defaultValue: CGFloat = 0\n    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }\n}' },
+    'AccessibilityChildBehavior.contain': { expr: 'VStack { Text("Lab") }.accessibilityElement(children: AccessibilityChildBehavior.contain)' },
+    'EventModifiers.shift': { expr: 'Button("Lab") {}.keyboardShortcut("s", modifiers: EventModifiers.shift)' },
   };
   for (const id of Object.keys(TEMPLATES)) if (!decls.has(id)) { console.error(`generate: template ${id} is not in the inventory`); process.exit(2); }
 
@@ -363,7 +405,8 @@ function exclude(platform, ids) {
     if (platform === 'ios') rmSync(file);
     else {
       const text = readFileSync(file, 'utf8');
-      if (!text.includes('#if !OpenSwiftUI')) writeFileSync(file, text.replace(/^(struct [\s\S]*)$/m, '#if !OpenSwiftUI\n$1#endif\n'));
+      // Everything after the case's doc line: its support (a model, an import) as well as its view.
+      if (!text.includes('#if !OpenSwiftUI')) writeFileSync(file, text.replace(/^(\/\/\/ `[^\n]*\n)([\s\S]*)$/m, '$1#if !OpenSwiftUI\n$2#endif\n'));
     }
   }
   excluded[platform] = [...new Set([...excluded[platform], ...ids])].sort();

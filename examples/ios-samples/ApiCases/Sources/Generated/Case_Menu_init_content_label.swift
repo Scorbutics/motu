@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Menu.init(content:label:)`
-#if !OpenSwiftUI
 struct Case_Menu_init_content_label: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Menu_init_content_label: View {
         .padding(8)
     }
 }
-#endif

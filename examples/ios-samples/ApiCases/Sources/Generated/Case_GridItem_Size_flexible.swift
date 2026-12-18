@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `GridItem.Size.flexible`
-#if !OpenSwiftUI
 struct Case_GridItem_Size_flexible: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_GridItem_Size_flexible: View {
         .padding(8)
     }
 }
-#endif

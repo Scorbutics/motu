@@ -11,7 +11,7 @@ struct Case_Animation_delay: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").animation(Animation.default.delay(0.3), value: 1)
+                Text("Lab").animation(Animation.easeIn(duration: 0.3).delay(0.1), value: 1)
                 Text("End")
             }
         }

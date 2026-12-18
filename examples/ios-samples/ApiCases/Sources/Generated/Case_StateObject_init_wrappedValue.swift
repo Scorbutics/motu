@@ -9,7 +9,9 @@ import SwiftUI
 final class LabModel: ObservableObject { @Published var count = 2 }
 
 struct Case_StateObject_init_wrappedValue: View {
-    @StateObject private var model = LabModel()
+    @StateObject private var model: LabModel
+
+    init() { _model = StateObject(wrappedValue: LabModel()) }
 
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {

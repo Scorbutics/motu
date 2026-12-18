@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TextField.init(_:text:axis:)`
-#if !OpenSwiftUI
 struct Case_TextField_init_text_axis: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_TextField_init_text_axis: View {
         .padding(8)
     }
 }
-#endif

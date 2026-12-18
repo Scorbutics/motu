@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `RoundedBorderTextFieldStyle.init()`
-#if !OpenSwiftUI
 struct Case_RoundedBorderTextFieldStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_RoundedBorderTextFieldStyle_init: View {
         .padding(8)
     }
 }
-#endif

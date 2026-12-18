@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Menu`
-#if !OpenSwiftUI
 struct Case_Menu: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Menu: View {
         .padding(8)
     }
 }
-#endif

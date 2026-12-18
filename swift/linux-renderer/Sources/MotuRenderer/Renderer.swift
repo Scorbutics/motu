@@ -12,6 +12,9 @@ enum Device {
     static let scale: CGFloat = 3
     /// What the status bar and the home indicator keep clear on that phone.
     static let safeArea = EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)
+    /// The phone's region, as the oracle's simulator records it (its `locale`). Not the process's:
+    /// Foundation on Linux reads no locale from the environment (`Locale.current` is en_001).
+    static let locale = Locale(identifier: "en_US")
 }
 
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
@@ -286,7 +289,7 @@ final class Renderer {
             "font": fonts.path(italic: false).map { ($0 as NSString).lastPathComponent } ?? "none",
             "contentSize": "UICTContentSizeCategoryL",
             "style": "light",
-            "locale": Locale.current.identifier,
+            "locale": Device.locale.identifier,
             "sizeClass": ["compact", "regular"],
             "simulator": false,
         ]
@@ -304,6 +307,8 @@ struct Frame {
 
 /// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
 private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets()) -> _HeadlessRenderer {
+    // The phone's settings, as a platform host puts them in its environment.
+    let view = AnyView(view.environment(\.locale, Device.locale))
     let renderer = _HeadlessRenderer(rootView: view, width: width, height: height, scale: Device.scale, safeArea: safeArea)
     renderer.enableAccessibility()
     return renderer

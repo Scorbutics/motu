@@ -8,7 +8,7 @@ import SwiftUI
 /// `RoundedRectangle.inset(by:)`
 struct Case_RoundedRectangle_inset_by: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 RoundedRectangle(cornerSize: CGSize(width: 20, height: 10)).inset(by: 8)

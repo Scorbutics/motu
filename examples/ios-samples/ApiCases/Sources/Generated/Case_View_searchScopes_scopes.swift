@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_View_searchScopes_scopes: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").searchScopes(.constant(2), scopes: { Text("Lab") })

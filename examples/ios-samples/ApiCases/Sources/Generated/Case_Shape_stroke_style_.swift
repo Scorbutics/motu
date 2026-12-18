@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.stroke(style:)`
 struct Case_Shape_stroke_style_: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Rectangle().stroke(style: StrokeStyle()).frame(width: 60, height: 30)

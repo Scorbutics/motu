@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.offset(x:y:)`
 struct Case_View_offset_x_y: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").offset()

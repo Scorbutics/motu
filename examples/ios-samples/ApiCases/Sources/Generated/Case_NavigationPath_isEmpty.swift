@@ -8,7 +8,7 @@ import SwiftUI
 /// `NavigationPath.isEmpty`
 struct Case_NavigationPath_isEmpty: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: NavigationPath().isEmpty))

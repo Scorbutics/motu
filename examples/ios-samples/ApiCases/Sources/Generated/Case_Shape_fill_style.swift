@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.fill(_:style:)`
 struct Case_Shape_fill_style: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Rectangle().fill(Color.blue).frame(width: 60, height: 30)

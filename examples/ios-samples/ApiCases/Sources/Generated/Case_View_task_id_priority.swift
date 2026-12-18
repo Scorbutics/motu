@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.task(id:priority:_:)`
 struct Case_View_task_id_priority: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").task(id: 2, { })

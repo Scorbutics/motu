@@ -8,7 +8,7 @@ import SwiftUI
 /// `PickerStyle.palette`
 struct Case_PickerStyle_palette: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").pickerStyle(.palette)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.visualEffect(_:)`
 struct Case_View_visualEffect: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").visualEffect({ _, _ in EmptyVisualEffect() })

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.windowToolbarFullScreenVisibility(_:)`
 struct Case_View_windowToolbarFullScreenVisibility: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").windowToolbarFullScreenVisibility(WindowToolbarFullScreenVisibility.automatic)

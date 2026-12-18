@@ -1,7 +1,7 @@
 # The Linux ENGINE scored against the iOS oracle: the same islands drawn by OpenSwiftUI on Linux (the
 # fork's linux/text branch), recorded like the oracle and scored against one CAPTURE of it
-# (ios-oracle.yml's release oracle-<run>): the one a capture that just finished made, else the one
-# oracle/bundle.json names. The oracle is not recorded again: it changes only when what it sees changes.
+# (ios-oracle.yml's release oracle-<run>): the one a capture that just made it names (it calls this
+# workflow), else the one oracle/bundle.json names. The oracle is not recorded again: it changes only when what it sees changes.
 #
 #   engine    (Linux)  every declared state and every API case on Linux, scored (compare.mjs)
 #   coverage  (Linux)  the dashboard on those recordings against the capture
@@ -18,10 +18,13 @@ on:
       - 'examples/*/motu/linux/**'
       - 'oracle/**'
       - '.github/workflows/ios-engine.yml'
-  workflow_run:
-    workflows: [ios-oracle]
-    types: [completed]
-    branches: [main, ios-oracle]
+  # Called by a capture once its release exists (ios-oracle.yml's score job): a completion trigger
+  # would fire only for workflows on the default branch.
+  workflow_call:
+    inputs:
+      oracle_run:
+        type: string
+        required: false
   workflow_dispatch:
     inputs:
       oracle_run:
@@ -33,15 +36,13 @@ permissions:
   actions: read
 
 concurrency:
-  group: ios-engine-${{ github.ref }}-${{ github.event.workflow_run.id || 'push' }}
+  group: ios-engine-${{ github.ref }}-${{ inputs.oracle_run || 'bundle' }}
   cancel-in-progress: true
 
 jobs:
   # Step 2 of "motu for iOS without a Mac": the same islands drawn by OpenSwiftUI on Linux (the fork's
   # linux/text branch), recorded like the oracle and scored against it (swift/linux-renderer/compare.mjs).
   engine:
-    # After a capture: only one that recorded (its release exists).
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -55,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - run: corepack enable
       - uses: actions/setup-node@v4
@@ -105,7 +106,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run="${{ github.event.workflow_run.id || inputs.oracle_run }}"
+          run="${{ inputs.oracle_run }}"
           [ -n "$run" ] || run="$(node -e 'console.log(require("./oracle/bundle.json").run)')"
           echo "run=$run" >> "$GITHUB_OUTPUT"
           dir="$(node oracle/coverage/fetch-oracle.mjs "$run" --repo "${{ github.repository }}")"
@@ -208,7 +209,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -228,7 +229,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          capture="${{ github.event.workflow_run.id || inputs.oracle_run }}"
+          capture="${{ inputs.oracle_run }}"
           [ -n "$capture" ] || capture="$(node -e 'console.log(require("./oracle/bundle.json").run)')"
           node oracle/coverage/dashboard.mjs "${{ github.run_id }}" --oracle "$capture" --repo "${{ github.repository }}" --json > "$RUNNER_TEMP/coverage.json"
           {

@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_TextEditor_body: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 TextEditor(text: .constant("Lab")).body

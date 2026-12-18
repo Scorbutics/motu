@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_NavigationLink_init_value: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 NavigationLink("Lab", value: 2)

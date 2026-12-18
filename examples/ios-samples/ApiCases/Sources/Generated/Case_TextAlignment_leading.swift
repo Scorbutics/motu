@@ -8,7 +8,7 @@ import SwiftUI
 /// `TextAlignment.leading`
 struct Case_TextAlignment_leading: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").multilineTextAlignment(TextAlignment.leading)

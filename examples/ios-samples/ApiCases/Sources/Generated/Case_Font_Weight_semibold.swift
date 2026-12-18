@@ -8,7 +8,7 @@ import SwiftUI
 /// `Font.Weight.semibold`
 struct Case_Font_Weight_semibold: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").fontWeight(Font.Weight.semibold)

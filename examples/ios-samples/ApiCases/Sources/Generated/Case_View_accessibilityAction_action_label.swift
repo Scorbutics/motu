@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.accessibilityAction(action:label:)`
 struct Case_View_accessibilityAction_action_label: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").accessibilityAction(action: { }, label: { Text("Lab") })

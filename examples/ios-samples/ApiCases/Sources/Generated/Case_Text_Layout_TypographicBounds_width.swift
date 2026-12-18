@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.Layout.TypographicBounds.width`
 struct Case_Text_Layout_TypographicBounds_width: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(Text.Layout.TypographicBounds().width)))

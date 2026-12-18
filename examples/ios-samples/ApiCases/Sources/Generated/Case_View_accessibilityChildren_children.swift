@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.accessibilityChildren(children:)`
 struct Case_View_accessibilityChildren_children: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").accessibilityChildren(children: { Text("Lab") })

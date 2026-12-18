@@ -8,7 +8,7 @@ import SwiftUI
 /// `Path.applying(_:)`
 struct Case_Path_applying: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Path().applying(CGAffineTransform(rotationAngle: 0.1))

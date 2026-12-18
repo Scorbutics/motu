@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.aspectRatio(_:contentMode:)`
 struct Case_View_aspectRatio_contentMode: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").aspectRatio(contentMode: ContentMode.fill)

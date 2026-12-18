@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.tag(_:includeOptional:)`
 struct Case_View_tag_includeOptional: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").tag(2)

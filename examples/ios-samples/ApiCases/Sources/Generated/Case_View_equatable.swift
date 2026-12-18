@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.equatable()`
 struct Case_View_equatable: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").equatable()

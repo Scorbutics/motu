@@ -8,7 +8,7 @@ import SwiftUI
 /// `AnyView.init(_fromValue:)`
 struct Case_AnyView_init_fromValue: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 AnyView(_fromValue: 2)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.overlay(_:in:fillStyle:)`
 struct Case_View_overlay_in_fillStyle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").overlay(Color.blue, in: Rectangle())

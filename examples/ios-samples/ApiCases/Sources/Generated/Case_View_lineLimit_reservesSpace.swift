@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.lineLimit(_:reservesSpace:)`
 struct Case_View_lineLimit_reservesSpace: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").lineLimit(2, reservesSpace: true)

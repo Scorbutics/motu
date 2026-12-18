@@ -296,4 +296,5 @@ if (asJson) {
   console.log(`text agreement ${summary.textAgreement}% · mean |Δ| bounds ${summary.meanBoundsPx} px, text y ${summary.meanTextYPx} px, height ${summary.meanHeightPx} px, place y ${summary.meanPlaceYPx} px · role mismatches ${summary.roleMismatches} · pixels differing ${summary.meanPixelsDifferingPct}%, outside the text band (${textBand} px) ${summary.meanPixelsOutsideTextPct}% (worst frame ${summary.maxPixelsOutsideTextPct}%)`);
   console.log(`pixel-perfect within tolerance (≤ ${pixelTolerancePct}% outside the text band): ${summary.framesPixelPerfect}/${summary.framesWithPixels} frames`);
 }
-process.exit(rows.length ? 0 : 2);
+// exitCode, not exit(): a piped stdout is written asynchronously, and exit() would cut a long --json short.
+process.exitCode = rows.length ? 0 : 2;

@@ -8,7 +8,7 @@ import SwiftUI
 /// `EllipticalGradient.init(stops:center:startRadiusFraction:endRadiusFraction:)`
 struct Case_EllipticalGradient_init_stops_center_startRadiusFraction_endRadiusFraction: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 EllipticalGradient(stops: [Gradient.Stop(color: Color.blue, location: 8)])

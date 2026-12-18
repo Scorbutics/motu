@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.redacted(reason:)`
 struct Case_View_redacted_reason: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").redacted(reason: RedactionReasons.invalidated)

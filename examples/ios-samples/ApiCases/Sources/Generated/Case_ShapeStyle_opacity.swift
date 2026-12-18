@@ -8,7 +8,7 @@ import SwiftUI
 /// `ShapeStyle.opacity(_:)`
 struct Case_ShapeStyle_opacity: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(.opacity(0.5))

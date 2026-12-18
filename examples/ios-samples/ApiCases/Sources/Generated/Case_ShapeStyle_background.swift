@@ -8,7 +8,7 @@ import SwiftUI
 /// `ShapeStyle.background`
 struct Case_ShapeStyle_background: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(.background)

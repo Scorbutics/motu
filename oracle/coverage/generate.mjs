@@ -11,7 +11,8 @@
 // A CASE is a view that calls its symbol once, as an app would, with plain values (a value table for
 // the common types, else a member or initialiser the type declares), framed by two labels: "Start"
 // above it and "End" after it, so where the labels land says how the case was laid out. Each case is
-// its own file and names only what it calls, so the dashboard tags it with its own symbol.
+// its own file and names only what it calls, so the dashboard tags it with its own symbol; the frame
+// spells its members whole (`HorizontalAlignment.leading`, never `.leading`), which credits one symbol.
 //
 // Cases live in examples/ios-samples/ApiCases/Sources/Generated; one island (x-api-case, the view
 // ApiCases.ApiCase) shows any case by name, one lagoon state per case. Exclusions (ApiCases/excluded.json):
@@ -279,7 +280,7 @@ function writeCases(signatures) {
     let name = structName(id);
     while (names.has(name)) name += '_';
     names.set(name, id);
-    const body = `struct ${name}: View {\n    var body: some View {\n        VStack(alignment: .leading, spacing: 4) {\n            Text("Start")\n            HStack(spacing: 4) {\n                ${expr}\n                Text("End")\n            }\n        }\n        .padding(8)\n    }\n}\n`;
+    const body = `struct ${name}: View {\n    var body: some View {\n        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {\n            Text("Start")\n            HStack(spacing: 4) {\n                ${expr}\n                Text("End")\n            }\n        }\n        .padding(8)\n    }\n}\n`;
     const guarded = excluded.linux.includes(id) ? `#if !OpenSwiftUI\n${body}#endif\n` : body;
     writeFileSync(join(casesDir, `${name}.swift`), `${header(id)}${imports}\n/// \`${id}\`\n${guarded}`);
     written++;

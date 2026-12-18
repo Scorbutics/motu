@@ -8,7 +8,7 @@ import SwiftUI
 /// `SpatialTapGesture.count`
 struct Case_SpatialTapGesture_count: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: SpatialTapGesture().count))

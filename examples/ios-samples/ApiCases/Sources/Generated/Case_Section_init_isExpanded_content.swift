@@ -8,7 +8,7 @@ import SwiftUI
 /// `Section.init(_:isExpanded:content:)`
 struct Case_Section_init_isExpanded_content: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Section("Lab", isExpanded: .constant(true), content: { Text("Lab") })

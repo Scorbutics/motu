@@ -8,7 +8,7 @@ import SwiftUI
 /// `Label.init(_:systemImage:)`
 struct Case_Label_init_systemImage: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Label("Lab", systemImage: "Lab")

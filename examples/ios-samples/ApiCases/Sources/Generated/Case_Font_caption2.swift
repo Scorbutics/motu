@@ -8,7 +8,7 @@ import SwiftUI
 /// `Font.caption2`
 struct Case_Font_caption2: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").font(Font.caption2)

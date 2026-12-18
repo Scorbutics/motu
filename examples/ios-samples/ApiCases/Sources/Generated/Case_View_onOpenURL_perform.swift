@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_View_onOpenURL_perform: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").onOpenURL(perform: { _ in })

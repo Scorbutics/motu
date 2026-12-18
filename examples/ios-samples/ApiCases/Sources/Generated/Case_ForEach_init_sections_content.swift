@@ -8,7 +8,7 @@ import SwiftUI
 /// `ForEach.init(sections:content:)`
 struct Case_ForEach_init_sections_content: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 ForEach(sections: Text("Lab"), content: { _ in Text("Lab") })

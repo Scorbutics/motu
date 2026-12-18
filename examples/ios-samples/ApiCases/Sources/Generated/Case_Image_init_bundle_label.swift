@@ -8,7 +8,7 @@ import SwiftUI
 /// `Image.init(_:bundle:label:)`
 struct Case_Image_init_bundle_label: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Image("Lab", label: Text("Lab"))

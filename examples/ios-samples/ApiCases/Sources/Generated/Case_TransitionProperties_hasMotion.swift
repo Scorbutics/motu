@@ -8,7 +8,7 @@ import SwiftUI
 /// `TransitionProperties.hasMotion`
 struct Case_TransitionProperties_hasMotion: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: TransitionProperties().hasMotion))

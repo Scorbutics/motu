@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_DatePicker_init_selection_displayedComponents: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 DatePicker("Lab", selection: .constant(Date(timeIntervalSince1970: 0)))

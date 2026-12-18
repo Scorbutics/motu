@@ -8,7 +8,7 @@ import SwiftUI
 /// `InsettableShape.strokeBorder(lineWidth:antialiased:)`
 struct Case_InsettableShape_strokeBorder_lineWidth_antialiased_: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Rectangle().strokeBorder().frame(width: 60, height: 30)

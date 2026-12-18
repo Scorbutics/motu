@@ -8,7 +8,7 @@ import SwiftUI
 /// `ScaleTransition.scale`
 struct Case_ScaleTransition_scale: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(ScaleTransition(0.5).scale)))

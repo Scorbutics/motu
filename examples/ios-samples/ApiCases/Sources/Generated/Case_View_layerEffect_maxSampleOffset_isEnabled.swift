@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.layerEffect(_:maxSampleOffset:isEnabled:)`
 struct Case_View_layerEffect_maxSampleOffset_isEnabled: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").layerEffect(Shader(function: ShaderFunction(library: ShaderLibrary.`default`, name: "Lab"), arguments: [Shader.Argument.boundingRect]), maxSampleOffset: CGSize(width: 20, height: 10))

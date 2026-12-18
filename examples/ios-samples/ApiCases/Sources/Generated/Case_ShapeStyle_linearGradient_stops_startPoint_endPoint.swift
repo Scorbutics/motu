@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_ShapeStyle_linearGradient_stops_startPoint_endPoint: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(.linearGradient(stops: [Gradient.Stop(color: Color.blue, location: 8)], startPoint: UnitPoint.center, endPoint: UnitPoint.center))

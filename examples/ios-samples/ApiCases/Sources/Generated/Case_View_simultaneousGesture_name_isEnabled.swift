@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.simultaneousGesture(_:name:isEnabled:)`
 struct Case_View_simultaneousGesture_name_isEnabled: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").simultaneousGesture(TapGesture(), name: "Lab")

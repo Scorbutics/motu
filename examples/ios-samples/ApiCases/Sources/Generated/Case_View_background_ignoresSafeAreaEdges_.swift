@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.background(ignoresSafeAreaEdges:)`
 struct Case_View_background_ignoresSafeAreaEdges_: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").background()

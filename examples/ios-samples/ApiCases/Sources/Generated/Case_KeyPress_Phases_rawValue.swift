@@ -8,7 +8,7 @@ import SwiftUI
 /// `KeyPress.Phases.rawValue`
 struct Case_KeyPress_Phases_rawValue: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: KeyPress.Phases.all.rawValue))

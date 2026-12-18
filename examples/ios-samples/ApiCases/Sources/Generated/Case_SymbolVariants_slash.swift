@@ -8,7 +8,7 @@ import SwiftUI
 /// `SymbolVariants.slash`
 struct Case_SymbolVariants_slash: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").symbolVariant(SymbolVariants.slash)

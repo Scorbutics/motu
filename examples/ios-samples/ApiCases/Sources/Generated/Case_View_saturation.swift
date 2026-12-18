@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.saturation(_:)`
 struct Case_View_saturation: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").saturation(0.5)

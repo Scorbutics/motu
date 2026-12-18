@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.stroke(_:lineWidth:antialiased:)`
 struct Case_Shape_stroke_lineWidth_antialiased: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Rectangle().stroke(Color.blue).frame(width: 60, height: 30)

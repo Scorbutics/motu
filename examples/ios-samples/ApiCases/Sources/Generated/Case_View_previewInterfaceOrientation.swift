@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.previewInterfaceOrientation(_:)`
 struct Case_View_previewInterfaceOrientation: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").previewInterfaceOrientation(InterfaceOrientation.landscapeLeft)

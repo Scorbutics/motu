@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.Resolved.opacity`
 struct Case_Color_Resolved_opacity: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(Color.Resolved(red: 0.5, green: 0.5, blue: 0.5).opacity)))

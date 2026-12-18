@@ -8,7 +8,7 @@ import SwiftUI
 /// `Section.init(content:footer:)`
 struct Case_Section_init_content_footer: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Section(content: { Text("Lab") }, footer: { Text("Lab") })

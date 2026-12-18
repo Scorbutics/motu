@@ -8,7 +8,7 @@ import SwiftUI
 /// `ViewBuilder.buildLimitedAvailability(_:)`
 struct Case_ViewBuilder_buildLimitedAvailability: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 ViewBuilder.buildLimitedAvailability(Text("Lab"))

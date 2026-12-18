@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.underline(_:color:)`
 struct Case_Text_underline_color: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").underline()

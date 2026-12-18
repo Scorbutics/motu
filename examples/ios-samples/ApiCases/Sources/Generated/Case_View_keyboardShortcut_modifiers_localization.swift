@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.keyboardShortcut(_:modifiers:localization:)`
 struct Case_View_keyboardShortcut_modifiers_localization: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").keyboardShortcut(KeyEquivalent.`return`, localization: KeyboardShortcut.Localization.automatic)

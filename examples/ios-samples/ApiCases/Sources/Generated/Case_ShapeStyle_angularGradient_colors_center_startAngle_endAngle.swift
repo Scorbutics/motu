@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_ShapeStyle_angularGradient_colors_center_startAngle_endAngle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(.angularGradient(colors: [Color.blue], center: UnitPoint.center, startAngle: Angle.degrees(15), endAngle: Angle.degrees(15)))

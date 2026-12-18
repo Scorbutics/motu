@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.toolbarColorScheme(_:for:)`
 struct Case_View_toolbarColorScheme_for: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").toolbarColorScheme(ColorScheme.dark, for: ToolbarPlacement.automatic)

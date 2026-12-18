@@ -8,7 +8,7 @@ import SwiftUI
 /// `Font.footnote`
 struct Case_Font_footnote: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").font(Font.footnote)

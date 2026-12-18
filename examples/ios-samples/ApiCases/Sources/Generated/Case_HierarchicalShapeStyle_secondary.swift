@@ -8,7 +8,7 @@ import SwiftUI
 /// `HierarchicalShapeStyle.secondary`
 struct Case_HierarchicalShapeStyle_secondary: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(HierarchicalShapeStyle.secondary)

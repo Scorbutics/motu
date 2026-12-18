@@ -8,7 +8,7 @@ import SwiftUI
 /// `ViewSpacing.distance(to:along:)`
 struct Case_ViewSpacing_distance_to_along: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(ViewSpacing.zero.distance(to: ViewSpacing.zero, along: Axis.horizontal))))

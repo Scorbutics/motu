@@ -8,7 +8,7 @@ import SwiftUI
 /// `ProjectionTransform.m11`
 struct Case_ProjectionTransform_m11: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(ProjectionTransform().m11)))

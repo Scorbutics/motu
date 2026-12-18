@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.safeAreaInset(edge:alignment:spacing:content:)`
 struct Case_View_safeAreaInset_edge_alignment_spacing_content: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").safeAreaInset(edge: VerticalEdge.bottom, content: { Text("Lab") })

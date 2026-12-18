@@ -8,7 +8,7 @@ import SwiftUI
 /// `LabeledContent.init(content:label:)`
 struct Case_LabeledContent_init_content_label: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 LabeledContent(content: { Text("Lab") }, label: { Text("Lab") })

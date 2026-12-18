@@ -8,7 +8,7 @@ import SwiftUI
 /// `ButtonBorderShape.roundedRectangle(radius:)`
 struct Case_ButtonBorderShape_roundedRectangle_radius: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 ButtonBorderShape.roundedRectangle(radius: 8)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `RadialGradient.init(colors:center:startRadius:endRadius:)`
 struct Case_RadialGradient_init_colors_center_startRadius_endRadius: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 RadialGradient(colors: [Color.blue], center: UnitPoint.center, startRadius: 8, endRadius: 8)

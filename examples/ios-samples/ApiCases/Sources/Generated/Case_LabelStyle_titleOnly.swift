@@ -8,7 +8,7 @@ import SwiftUI
 /// `LabelStyle.titleOnly`
 struct Case_LabelStyle_titleOnly: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").labelStyle(.titleOnly)

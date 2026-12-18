@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.resolve(in:)`
 struct Case_Color_resolve_in: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(Color.blue.resolve(in: EnvironmentValues()))

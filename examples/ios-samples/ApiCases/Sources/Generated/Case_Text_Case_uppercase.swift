@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.Case.uppercase`
 struct Case_Text_Case_uppercase: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").textCase(Text.Case.uppercase)

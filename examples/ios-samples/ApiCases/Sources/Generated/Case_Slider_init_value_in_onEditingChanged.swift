@@ -8,7 +8,7 @@ import SwiftUI
 /// `Slider.init(value:in:onEditingChanged:)`
 struct Case_Slider_init_value_in_onEditingChanged: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Slider(value: .constant(0.5))

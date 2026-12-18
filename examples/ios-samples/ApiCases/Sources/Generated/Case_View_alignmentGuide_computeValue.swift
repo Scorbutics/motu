@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.alignmentGuide(_:computeValue:)`
 struct Case_View_alignmentGuide_computeValue: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").alignmentGuide(HorizontalAlignment.center, computeValue: { _ in 8 })

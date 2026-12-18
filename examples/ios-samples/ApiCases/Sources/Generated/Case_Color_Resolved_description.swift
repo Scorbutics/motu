@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.Resolved.description`
 struct Case_Color_Resolved_description: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: Color.Resolved(red: 0.5, green: 0.5, blue: 0.5).description))

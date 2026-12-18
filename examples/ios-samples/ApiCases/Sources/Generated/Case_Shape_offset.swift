@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.offset(_:)`
 struct Case_Shape_offset: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Rectangle().offset(CGSize(width: 20, height: 10)).frame(width: 60, height: 30)

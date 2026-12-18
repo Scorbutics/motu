@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.listSectionSpacing(_:)`
 struct Case_View_listSectionSpacing: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").listSectionSpacing(ListSectionSpacing.`default`)

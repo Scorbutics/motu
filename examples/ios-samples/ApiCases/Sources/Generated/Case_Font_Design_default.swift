@@ -8,7 +8,7 @@ import SwiftUI
 /// `Font.Design.`default``
 struct Case_Font_Design_default: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").fontDesign(Font.Design.`default`)

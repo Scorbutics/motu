@@ -8,7 +8,7 @@ import SwiftUI
 /// `EnvironmentValues.symbolVariants`
 struct Case_EnvironmentValues_symbolVariants: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").symbolVariant(EnvironmentValues().symbolVariants)

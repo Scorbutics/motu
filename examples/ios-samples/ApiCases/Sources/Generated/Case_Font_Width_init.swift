@@ -8,7 +8,7 @@ import SwiftUI
 /// `Font.Width.init(_:)`
 struct Case_Font_Width_init: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").fontWidth(Font.Width(8))

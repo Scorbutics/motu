@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_View_scrollTransition_topLeading_bottomTrailing_axis_transition: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").scrollTransition(topLeading: ScrollTransitionConfiguration.animated, bottomTrailing: ScrollTransitionConfiguration.animated, transition: { _, _ in EmptyVisualEffect() })

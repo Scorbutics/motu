@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.groupBoxStyle(_:)`
 struct Case_View_groupBoxStyle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").groupBoxStyle(DefaultGroupBoxStyle())

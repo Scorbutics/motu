@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.circle`
 struct Case_Shape_circle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").clipShape(.circle)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `Ellipse.init()`
 struct Case_Ellipse_init: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Ellipse().frame(width: 60, height: 30)

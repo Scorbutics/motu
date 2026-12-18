@@ -8,7 +8,7 @@ import SwiftUI
 /// `InterfaceOrientation.id`
 struct Case_InterfaceOrientation_id: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: InterfaceOrientation.landscapeLeft.id))

@@ -8,7 +8,7 @@ import SwiftUI
 /// `UnitCurve.velocity(at:)`
 struct Case_UnitCurve_velocity_at: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(UnitCurve.circularEaseIn.velocity(at: 0.5))))

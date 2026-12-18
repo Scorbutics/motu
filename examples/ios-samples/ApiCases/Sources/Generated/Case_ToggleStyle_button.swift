@@ -8,7 +8,7 @@ import SwiftUI
 /// `ToggleStyle.button`
 struct Case_ToggleStyle_button: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").toggleStyle(.button)

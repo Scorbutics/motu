@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.accentColor`
 struct Case_Color_accentColor: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Color.accentColor

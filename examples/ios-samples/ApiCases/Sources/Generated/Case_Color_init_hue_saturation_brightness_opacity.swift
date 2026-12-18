@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.init(hue:saturation:brightness:opacity:)`
 struct Case_Color_init_hue_saturation_brightness_opacity: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Color(hue: 0.5, saturation: 0.5, brightness: 0.5)

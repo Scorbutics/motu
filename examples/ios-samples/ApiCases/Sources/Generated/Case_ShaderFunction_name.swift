@@ -8,7 +8,7 @@ import SwiftUI
 /// `ShaderFunction.name`
 struct Case_ShaderFunction_name: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: ShaderFunction(library: ShaderLibrary.`default`, name: "Lab").name))

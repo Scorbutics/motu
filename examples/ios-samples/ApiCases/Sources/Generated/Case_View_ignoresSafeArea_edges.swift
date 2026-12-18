@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.ignoresSafeArea(_:edges:)`
 struct Case_View_ignoresSafeArea_edges: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").ignoresSafeArea()

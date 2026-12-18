@@ -8,7 +8,7 @@ import SwiftUI
 /// `ButtonBorderShape.inset(by:)`
 struct Case_ButtonBorderShape_inset_by: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 ButtonBorderShape.automatic.inset(by: 8)

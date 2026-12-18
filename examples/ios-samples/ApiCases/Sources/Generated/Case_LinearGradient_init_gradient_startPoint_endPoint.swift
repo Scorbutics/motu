@@ -8,7 +8,7 @@ import SwiftUI
 /// `LinearGradient.init(gradient:startPoint:endPoint:)`
 struct Case_LinearGradient_init_gradient_startPoint_endPoint: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 LinearGradient(gradient: Gradient(stops: [Gradient.Stop(color: Color.blue, location: 8)]), startPoint: UnitPoint.center, endPoint: UnitPoint.center)

@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_ShaderFunction_dynamicallyCall_withArguments: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(ShaderFunction(library: ShaderLibrary.`default`, name: "Lab").dynamicallyCall(withArguments: [Shader.Argument.boundingRect]))

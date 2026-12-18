@@ -8,7 +8,7 @@ import SwiftUI
 /// `Capsule.path(in:)`
 struct Case_Capsule_path_in: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Capsule().path(in: CGRect(x: 0, y: 0, width: 20, height: 10))

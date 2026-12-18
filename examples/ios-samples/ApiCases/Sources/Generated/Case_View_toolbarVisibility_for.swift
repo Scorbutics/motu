@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.toolbarVisibility(_:for:)`
 struct Case_View_toolbarVisibility_for: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").toolbarVisibility(Visibility.automatic, for: ToolbarPlacement.automatic)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.onKeyPress(phases:action:)`
 struct Case_View_onKeyPress_phases_action_: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").onKeyPress(action: { _ in KeyPress.Result.handled })

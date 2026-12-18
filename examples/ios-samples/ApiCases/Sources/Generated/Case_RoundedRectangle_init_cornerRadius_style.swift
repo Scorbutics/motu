@@ -8,7 +8,7 @@ import SwiftUI
 /// `RoundedRectangle.init(cornerRadius:style:)`
 struct Case_RoundedRectangle_init_cornerRadius_style: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 RoundedRectangle(cornerRadius: 8).frame(width: 60, height: 30)

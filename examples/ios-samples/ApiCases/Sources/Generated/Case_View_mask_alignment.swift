@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.mask(alignment:_:)`
 struct Case_View_mask_alignment: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").mask({ Text("Lab") })

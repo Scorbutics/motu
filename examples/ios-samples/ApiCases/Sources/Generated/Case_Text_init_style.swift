@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.init(_:style:)`
 struct Case_Text_init_style: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(Date(timeIntervalSince1970: 0), style: Text.DateStyle.date)

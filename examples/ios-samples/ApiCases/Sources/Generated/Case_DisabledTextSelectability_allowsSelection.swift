@@ -8,7 +8,7 @@ import SwiftUI
 /// `DisabledTextSelectability.allowsSelection`
 struct Case_DisabledTextSelectability_allowsSelection: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: DisabledTextSelectability.allowsSelection))

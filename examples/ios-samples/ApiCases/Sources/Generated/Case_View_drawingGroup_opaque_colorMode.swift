@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.drawingGroup(opaque:colorMode:)`
 struct Case_View_drawingGroup_opaque_colorMode: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").drawingGroup()

@@ -8,7 +8,7 @@ import SwiftUI
 /// `UnevenRoundedRectangle.inset(by:)`
 struct Case_UnevenRoundedRectangle_inset_by: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 UnevenRoundedRectangle().inset(by: 8)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.Resolved.init(colorSpace:red:green:blue:opacity:)`
 struct Case_Color_Resolved_init_colorSpace_red_green_blue_opacity: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(Color.Resolved(red: 0.5, green: 0.5, blue: 0.5))

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.strikethrough(_:pattern:color:)`
 struct Case_View_strikethrough_pattern_color: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").strikethrough()

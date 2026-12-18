@@ -8,7 +8,7 @@ import SwiftUI
 /// `ScrollGeometry.debugDescription`
 struct Case_ScrollGeometry_debugDescription: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: ScrollGeometry(contentOffset: CGPoint(x: 5, y: 5), contentSize: CGSize(width: 20, height: 10), contentInsets: EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4), containerSize: CGSize(width: 20, height: 10)).debugDescription))

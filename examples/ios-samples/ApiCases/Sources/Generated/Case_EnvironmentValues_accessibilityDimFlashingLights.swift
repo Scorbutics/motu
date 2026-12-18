@@ -8,7 +8,7 @@ import SwiftUI
 /// `EnvironmentValues.accessibilityDimFlashingLights`
 struct Case_EnvironmentValues_accessibilityDimFlashingLights: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: EnvironmentValues().accessibilityDimFlashingLights))

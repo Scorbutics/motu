@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.layoutDirectionBehavior(_:)`
 struct Case_View_layoutDirectionBehavior: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").layoutDirectionBehavior(LayoutDirectionBehavior.fixed)

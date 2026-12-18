@@ -12,6 +12,7 @@
 #                    oracle-<run>, what the engine is scored against (ios-engine.yml, oracle/local.sh)
 #                    until oracle/bundle.json names a newer one. The oracle changes only when what it
 #                    sees changes: an engine fix never needs a capture.
+#   score            the engine scored against this capture at once (ios-engine.yml, called)
 
 name: ios-oracle
 
@@ -275,3 +276,13 @@ jobs:
           gh release create "oracle-${{ github.run_id }}" *.tar.gz -R "${{ github.repository }}" --target "${{ github.sha }}" \
             --prerelease --title "Oracle capture ${{ github.run_id }}" \
             --notes "What the iOS oracle recorded at ${{ github.sha }} on the pinned image (run ${{ github.run_id }}). Engine scores name it in oracle/bundle.json."
+
+  # The engine scored against this capture at once (ios-engine.yml); oracle/bundle.json moves to it by hand.
+  score:
+    needs: release
+    uses: ./.github/workflows/ios-engine.yml
+    with:
+      oracle_run: ${{ github.run_id }}
+    permissions:
+      contents: read
+      actions: read

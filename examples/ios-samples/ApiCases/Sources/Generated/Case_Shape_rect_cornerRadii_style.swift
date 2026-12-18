@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.rect(cornerRadii:style:)`
 struct Case_Shape_rect_cornerRadii_style: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").clipShape(.rect(cornerRadii: RectangleCornerRadii()))

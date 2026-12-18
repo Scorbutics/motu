@@ -8,7 +8,7 @@ import SwiftUI
 /// `PickerStyle.menu`
 struct Case_PickerStyle_menu: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").pickerStyle(.menu)

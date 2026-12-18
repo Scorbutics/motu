@@ -8,7 +8,7 @@ import SwiftUI
 /// `Link.init(_:destination:)`
 struct Case_Link_init_destination: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Link("Lab", destination: URL(string: "https://example.com")!)

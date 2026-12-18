@@ -8,7 +8,7 @@ import SwiftUI
 /// `Image.init(size:label:opaque:colorMode:renderer:)`
 struct Case_Image_init_size_label_opaque_colorMode_renderer: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Image(size: CGSize(width: 20, height: 10), renderer: { _ in })

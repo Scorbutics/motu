@@ -8,7 +8,7 @@ import SwiftUI
 /// `Image.Scale.medium`
 struct Case_Image_Scale_medium: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").imageScale(Image.Scale.medium)

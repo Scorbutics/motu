@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.previewDevice(_:)`
 struct Case_View_previewDevice: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").previewDevice(PreviewDevice(rawValue: "Lab"))

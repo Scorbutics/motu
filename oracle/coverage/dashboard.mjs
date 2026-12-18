@@ -182,24 +182,27 @@ const result = {
     uses: [...new Set(c.symbols)].filter((id) => !covered.has(id)).reduce((a, id) => a + weightOf(id), 0),
   })).sort((a, b) => b.uses - a.uses),
 };
-if (asJson) { console.log(JSON.stringify(result, null, 2)); process.exit(0); }
+// No exit() after a long write: a piped stdout is written asynchronously, and exit() would cut it short.
+if (asJson) console.log(JSON.stringify(result, null, 2));
+else {
 
-console.log(`Coverage dashboard — engine: ${result.run}`);
-console.log(`  oracle: ${result.oracle}`);
-console.log(`  pin: ${pin.xcode.trim()} · ${PIN.system} · ${PIN.device} · image ${pin.image} ${pin.imageVersion}`);
-console.log(`  corpus: ${cases.length} cases (${Object.entries(result.corpus.byExample).map(([e, n]) => `${e} ${n}`).join(', ')})`);
-console.log('');
-console.log(`  API symbols covered:     ${covered.size} / ${inventory.length} (${result.symbols.pct}%)   [exercised by any case: ${exercised.size}]`);
-console.log(`  usage-weighted coverage: ${result.usageWeighted.pct}%   (${coveredWeight} of ${totalWeight} uses in ${weights.apps.length} open-source apps)`);
-console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
-console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
-if (result.failing.length) {
+  console.log(`Coverage dashboard — engine: ${result.run}`);
+  console.log(`  oracle: ${result.oracle}`);
+  console.log(`  pin: ${pin.xcode.trim()} · ${PIN.system} · ${PIN.device} · image ${pin.image} ${pin.imageVersion}`);
+  console.log(`  corpus: ${cases.length} cases (${Object.entries(result.corpus.byExample).map(([e, n]) => `${e} ${n}`).join(', ')})`);
   console.log('');
-  const shown = result.failing.filter((f) => !f.startsWith('ApiCases.'));
-  for (const f of shown) console.log(`  ✗ ${f}`);
-  const api = result.failing.length - shown.length;
-  if (api) console.log(`  ✗ ${api} generated API cases (--json: failing)`);
+  console.log(`  API symbols covered:     ${covered.size} / ${inventory.length} (${result.symbols.pct}%)   [exercised by any case: ${exercised.size}]`);
+  console.log(`  usage-weighted coverage: ${result.usageWeighted.pct}%   (${coveredWeight} of ${totalWeight} uses in ${weights.apps.length} open-source apps)`);
+  console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
+  console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
+  if (result.failing.length) {
+    console.log('');
+    const shown = result.failing.filter((f) => !f.startsWith('ApiCases.'));
+    for (const f of shown) console.log(`  ✗ ${f}`);
+    const api = result.failing.length - shown.length;
+    if (api) console.log(`  ✗ ${api} generated API cases (--json: failing)`);
+  }
+  console.log('');
+  console.log('  Top 20 APIs by usage (✓ covered at stage 3, · exercised only, blank: no case):');
+  for (const s of top.slice(0, 20)) console.log(`    ${s.covered ? '✓' : s.exercised ? '·' : ' '} ${String(s.uses).padStart(6)}  ${s.id}`);
 }
-console.log('');
-console.log('  Top 20 APIs by usage (✓ covered at stage 3, · exercised only, blank: no case):');
-for (const s of top.slice(0, 20)) console.log(`    ${s.covered ? '✓' : s.exercised ? '·' : ' '} ${String(s.uses).padStart(6)}  ${s.id}`);

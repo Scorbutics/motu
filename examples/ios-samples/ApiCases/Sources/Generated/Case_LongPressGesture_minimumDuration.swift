@@ -8,7 +8,7 @@ import SwiftUI
 /// `LongPressGesture.minimumDuration`
 struct Case_LongPressGesture_minimumDuration: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(LongPressGesture().minimumDuration)))

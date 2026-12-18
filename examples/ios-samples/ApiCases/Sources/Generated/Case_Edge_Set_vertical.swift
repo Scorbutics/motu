@@ -8,7 +8,7 @@ import SwiftUI
 /// `Edge.Set.vertical`
 struct Case_Edge_Set_vertical: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").padding(Edge.Set.vertical)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `AngularGradient.init(gradient:center:angle:)`
 struct Case_AngularGradient_init_gradient_center_angle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 AngularGradient(gradient: Gradient(stops: [Gradient.Stop(color: Color.blue, location: 8)]), center: UnitPoint.center)

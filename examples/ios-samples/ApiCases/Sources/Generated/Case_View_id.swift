@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.id(_:)`
 struct Case_View_id: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").id(2)

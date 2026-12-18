@@ -8,7 +8,7 @@ import SwiftUI
 /// `SymbolRenderingMode.monochrome`
 struct Case_SymbolRenderingMode_monochrome: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").symbolRenderingMode(SymbolRenderingMode.monochrome)

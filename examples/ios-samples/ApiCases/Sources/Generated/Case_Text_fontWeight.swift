@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.fontWeight(_:)`
 struct Case_Text_fontWeight: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").fontWeight(Font.Weight.bold)

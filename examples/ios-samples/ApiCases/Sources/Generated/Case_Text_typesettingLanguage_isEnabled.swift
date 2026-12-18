@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.typesettingLanguage(_:isEnabled:)`
 struct Case_Text_typesettingLanguage_isEnabled: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").typesettingLanguage(TypesettingLanguage.automatic)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.transaction(_:body:)`
 struct Case_View_transaction_body: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").transaction({ _ in }, body: { _ in Text("Lab") })

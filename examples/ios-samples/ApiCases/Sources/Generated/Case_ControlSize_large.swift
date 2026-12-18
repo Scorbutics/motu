@@ -8,7 +8,7 @@ import SwiftUI
 /// `ControlSize.large`
 struct Case_ControlSize_large: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").controlSize(ControlSize.large)

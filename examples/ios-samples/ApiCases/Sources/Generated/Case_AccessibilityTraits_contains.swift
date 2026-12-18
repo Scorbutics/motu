@@ -8,7 +8,7 @@ import SwiftUI
 /// `AccessibilityTraits.contains(_:)`
 struct Case_AccessibilityTraits_contains: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: AccessibilityTraits.allowsDirectInteraction.contains(AccessibilityTraits.allowsDirectInteraction)))

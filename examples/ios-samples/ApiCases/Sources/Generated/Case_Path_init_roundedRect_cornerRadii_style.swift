@@ -8,7 +8,7 @@ import SwiftUI
 /// `Path.init(roundedRect:cornerRadii:style:)`
 struct Case_Path_init_roundedRect_cornerRadii_style: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Path(roundedRect: CGRect(x: 0, y: 0, width: 20, height: 10), cornerRadii: RectangleCornerRadii()).frame(width: 60, height: 30)

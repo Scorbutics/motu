@@ -8,7 +8,7 @@ import SwiftUI
 /// `Path.offsetBy(dx:dy:)`
 struct Case_Path_offsetBy_dx_dy: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Path().offsetBy(dx: 8, dy: 8)

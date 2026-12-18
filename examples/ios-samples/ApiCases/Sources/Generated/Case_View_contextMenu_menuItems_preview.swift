@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.contextMenu(menuItems:preview:)`
 struct Case_View_contextMenu_menuItems_preview: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").contextMenu(menuItems: { Text("Lab") }, preview: { Text("Lab") })

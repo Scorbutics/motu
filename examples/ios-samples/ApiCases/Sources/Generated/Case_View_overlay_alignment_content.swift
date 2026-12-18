@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.overlay(alignment:content:)`
 struct Case_View_overlay_alignment_content: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").overlay(content: { Text("Lab") })

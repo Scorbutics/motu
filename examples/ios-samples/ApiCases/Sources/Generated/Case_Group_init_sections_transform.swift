@@ -8,7 +8,7 @@ import SwiftUI
 /// `Group.init(sections:transform:)`
 struct Case_Group_init_sections_transform: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Group(sections: Text("Lab"), transform: { _ in Text("Lab") })

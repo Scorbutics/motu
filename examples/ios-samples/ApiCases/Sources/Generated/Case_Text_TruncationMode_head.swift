@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.TruncationMode.head`
 struct Case_Text_TruncationMode_head: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").truncationMode(Text.TruncationMode.head)

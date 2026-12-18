@@ -8,7 +8,7 @@ import SwiftUI
 /// `DynamicTypeSize.isAccessibilitySize`
 struct Case_DynamicTypeSize_isAccessibilitySize: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: DynamicTypeSize.medium.isAccessibilitySize))

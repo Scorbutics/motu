@@ -8,7 +8,7 @@ import SwiftUI
 /// `Image.renderingMode(_:)`
 struct Case_Image_renderingMode: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Image(systemName: "star").renderingMode(Image.TemplateRenderingMode.original)

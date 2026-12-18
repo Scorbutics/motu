@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.scaleEffect(_:anchor:)`
 struct Case_View_scaleEffect_anchor: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").scaleEffect(CGSize(width: 20, height: 10))

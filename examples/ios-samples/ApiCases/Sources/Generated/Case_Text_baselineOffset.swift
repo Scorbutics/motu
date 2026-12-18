@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.baselineOffset(_:)`
 struct Case_Text_baselineOffset: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").baselineOffset(8)

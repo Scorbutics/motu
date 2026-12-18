@@ -8,7 +8,7 @@ import SwiftUI
 /// `Font.system(size:weight:design:)`
 struct Case_Font_system_size_weight_design: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").font(Font.system(size: 8))

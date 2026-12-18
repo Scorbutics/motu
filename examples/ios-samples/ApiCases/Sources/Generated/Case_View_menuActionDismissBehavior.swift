@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.menuActionDismissBehavior(_:)`
 struct Case_View_menuActionDismissBehavior: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").menuActionDismissBehavior(MenuActionDismissBehavior.automatic)

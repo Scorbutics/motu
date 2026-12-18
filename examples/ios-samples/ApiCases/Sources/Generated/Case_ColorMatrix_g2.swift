@@ -8,7 +8,7 @@ import SwiftUI
 /// `ColorMatrix.g2`
 struct Case_ColorMatrix_g2: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(ColorMatrix().g2)))

@@ -8,7 +8,7 @@ import SwiftUI
 /// `Path.trimmedPath(from:to:)`
 struct Case_Path_trimmedPath_from_to: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Path().trimmedPath(from: 8, to: 8)

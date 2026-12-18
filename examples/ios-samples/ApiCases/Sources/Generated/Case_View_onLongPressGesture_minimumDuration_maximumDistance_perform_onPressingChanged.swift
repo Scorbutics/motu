@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.onLongPressGesture(minimumDuration:maximumDistance:perform:onPressingChanged:)`
 struct Case_View_onLongPressGesture_minimumDuration_maximumDistance_perform_onPressingChanged: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").onLongPressGesture(perform: { })

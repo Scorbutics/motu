@@ -8,7 +8,7 @@ import SwiftUI
 /// `Group.init(subviews:transform:)`
 struct Case_Group_init_subviews_transform: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Group(subviews: Text("Lab"), transform: { _ in Text("Lab") })

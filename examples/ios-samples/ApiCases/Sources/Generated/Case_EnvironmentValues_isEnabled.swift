@@ -8,7 +8,7 @@ import SwiftUI
 /// `EnvironmentValues.isEnabled`
 struct Case_EnvironmentValues_isEnabled: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: EnvironmentValues().isEnabled))

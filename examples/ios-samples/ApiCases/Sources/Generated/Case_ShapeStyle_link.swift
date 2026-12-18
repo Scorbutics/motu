@@ -8,7 +8,7 @@ import SwiftUI
 /// `ShapeStyle.link`
 struct Case_ShapeStyle_link: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(.link)

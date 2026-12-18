@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.onChange(of:initial:_:)`
 struct Case_View_onChange_of_initial: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").onChange(of: 2, { _, _ in })

@@ -8,7 +8,7 @@ import SwiftUI
 /// `MenuStyle.button`
 struct Case_MenuStyle_button: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").menuStyle(.button)

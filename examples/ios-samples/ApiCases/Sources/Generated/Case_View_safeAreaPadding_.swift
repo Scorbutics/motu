@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.safeAreaPadding(_:)`
 struct Case_View_safeAreaPadding_: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").safeAreaPadding(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))

@@ -8,7 +8,7 @@ import SwiftUI
 /// `SymbolVariants.none`
 struct Case_SymbolVariants_none: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").symbolVariant(SymbolVariants.none)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.sensoryFeedback(_:trigger:condition:)`
 struct Case_View_sensoryFeedback_trigger_condition: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").sensoryFeedback(SensoryFeedback.alignment, trigger: 2, condition: { _, _ in true })

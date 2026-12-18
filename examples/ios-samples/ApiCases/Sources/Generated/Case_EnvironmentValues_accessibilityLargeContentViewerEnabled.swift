@@ -8,7 +8,7 @@ import SwiftUI
 /// `EnvironmentValues.accessibilityLargeContentViewerEnabled`
 struct Case_EnvironmentValues_accessibilityLargeContentViewerEnabled: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: EnvironmentValues().accessibilityLargeContentViewerEnabled))

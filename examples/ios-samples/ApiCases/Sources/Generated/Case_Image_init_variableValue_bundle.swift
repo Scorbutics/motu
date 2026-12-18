@@ -8,7 +8,7 @@ import SwiftUI
 /// `Image.init(_:variableValue:bundle:)`
 struct Case_Image_init_variableValue_bundle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Image("Lab", variableValue: 0.5)

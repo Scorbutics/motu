@@ -8,7 +8,7 @@ import SwiftUI
 /// `BlendMode.darken`
 struct Case_BlendMode_darken: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").blendMode(BlendMode.darken)

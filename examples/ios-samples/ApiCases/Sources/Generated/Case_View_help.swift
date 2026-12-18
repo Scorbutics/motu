@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.help(_:)`
 struct Case_View_help: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").help("Lab")

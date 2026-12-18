@@ -8,7 +8,7 @@ import SwiftUI
 /// `Text.init(_:tableName:bundle:comment:)`
 struct Case_Text_init_tableName_bundle_comment: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab")

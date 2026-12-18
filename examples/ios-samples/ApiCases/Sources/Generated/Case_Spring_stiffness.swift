@@ -8,7 +8,7 @@ import SwiftUI
 /// `Spring.stiffness`
 struct Case_Spring_stiffness: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(Spring.bouncy.stiffness)))

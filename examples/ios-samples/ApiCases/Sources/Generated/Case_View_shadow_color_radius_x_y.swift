@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.shadow(color:radius:x:y:)`
 struct Case_View_shadow_color_radius_x_y: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").shadow(radius: 8)

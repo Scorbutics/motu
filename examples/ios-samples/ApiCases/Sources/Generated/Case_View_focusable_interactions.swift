@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.focusable(_:interactions:)`
 struct Case_View_focusable_interactions: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").focusable(interactions: FocusInteractions.automatic)

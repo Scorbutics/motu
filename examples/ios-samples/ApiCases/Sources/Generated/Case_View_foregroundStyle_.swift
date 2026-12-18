@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.foregroundStyle(_:_:)`
 struct Case_View_foregroundStyle_: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(Color.blue, Color.blue)

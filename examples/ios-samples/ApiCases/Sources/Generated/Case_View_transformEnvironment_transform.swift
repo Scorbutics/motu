@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.transformEnvironment(_:transform:)`
 struct Case_View_transformEnvironment_transform: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").transformEnvironment(\.self, transform: { _ in })

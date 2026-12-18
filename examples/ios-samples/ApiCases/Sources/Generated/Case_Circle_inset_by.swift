@@ -8,7 +8,7 @@ import SwiftUI
 /// `Circle.inset(by:)`
 struct Case_Circle_inset_by: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Circle().inset(by: 8)

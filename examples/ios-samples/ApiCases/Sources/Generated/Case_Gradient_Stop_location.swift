@@ -8,7 +8,7 @@ import SwiftUI
 /// `Gradient.Stop.location`
 struct Case_Gradient_Stop_location: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(Gradient.Stop(color: Color.blue, location: 8).location)))

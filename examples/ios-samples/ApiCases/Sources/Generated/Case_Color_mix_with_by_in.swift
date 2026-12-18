@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.mix(with:by:in:)`
 struct Case_Color_mix_with_by_in: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Color.blue.mix(with: Color.blue, by: 0.5)

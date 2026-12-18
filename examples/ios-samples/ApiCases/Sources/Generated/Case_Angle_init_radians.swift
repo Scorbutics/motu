@@ -8,7 +8,7 @@ import SwiftUI
 /// `Angle.init(radians:)`
 struct Case_Angle_init_radians: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").rotationEffect(Angle(radians: 0.5))

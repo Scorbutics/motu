@@ -8,7 +8,7 @@ import SwiftUI
 /// `ImagePaint.image`
 struct Case_ImagePaint_image: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 ImagePaint(image: Image(systemName: "star")).image

@@ -8,7 +8,7 @@ import SwiftUI
 /// `ImagePaint.scale`
 struct Case_ImagePaint_scale: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(format: "%.3f", Double(ImagePaint(image: Image(systemName: "star")).scale)))

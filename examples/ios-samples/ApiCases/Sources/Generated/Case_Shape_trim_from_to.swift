@@ -8,7 +8,7 @@ import SwiftUI
 /// `Shape.trim(from:to:)`
 struct Case_Shape_trim_from_to: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Rectangle().trim().frame(width: 60, height: 30)

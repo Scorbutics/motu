@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.gesture(_:isEnabled:)`
 struct Case_View_gesture_isEnabled: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").gesture(TapGesture(), isEnabled: true)

@@ -8,7 +8,7 @@ import SwiftUI
 /// `Gradient.Stop.color`
 struct Case_Gradient_Stop_color: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Gradient.Stop(color: Color.blue, location: 8).color

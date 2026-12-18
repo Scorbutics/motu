@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_ShapeStyle_conicGradient_center_angle: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(.conicGradient(Gradient(stops: [Gradient.Stop(color: Color.blue, location: 8)]), center: UnitPoint.center))

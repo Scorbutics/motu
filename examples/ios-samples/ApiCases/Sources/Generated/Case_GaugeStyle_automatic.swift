@@ -8,7 +8,7 @@ import SwiftUI
 /// `GaugeStyle.automatic`
 struct Case_GaugeStyle_automatic: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").gaugeStyle(.automatic)

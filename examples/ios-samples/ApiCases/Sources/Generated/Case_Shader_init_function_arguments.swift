@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_Shader_init_function_arguments: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").foregroundStyle(Shader(function: ShaderFunction(library: ShaderLibrary.`default`, name: "Lab"), arguments: [Shader.Argument.boundingRect]))

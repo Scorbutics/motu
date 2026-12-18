@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.sectionActions(content:)`
 struct Case_View_sectionActions_content: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").sectionActions(content: { Text("Lab") })

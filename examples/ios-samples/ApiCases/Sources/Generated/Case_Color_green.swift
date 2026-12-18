@@ -8,7 +8,7 @@ import SwiftUI
 /// `Color.green`
 struct Case_Color_green: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Color.green

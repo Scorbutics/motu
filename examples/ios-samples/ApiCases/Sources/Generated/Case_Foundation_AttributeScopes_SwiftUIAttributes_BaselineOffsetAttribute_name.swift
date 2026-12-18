@@ -9,7 +9,7 @@ import SwiftUI
 #if !OpenSwiftUI
 struct Case_Foundation_AttributeScopes_SwiftUIAttributes_BaselineOffsetAttribute_name: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: Foundation.AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.name))

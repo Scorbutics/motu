@@ -8,7 +8,7 @@ import SwiftUI
 /// `BlendMode.colorDodge`
 struct Case_BlendMode_colorDodge: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").blendMode(BlendMode.colorDodge)

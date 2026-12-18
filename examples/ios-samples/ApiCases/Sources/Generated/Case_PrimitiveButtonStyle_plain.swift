@@ -8,7 +8,7 @@ import SwiftUI
 /// `PrimitiveButtonStyle.plain`
 struct Case_PrimitiveButtonStyle_plain: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").buttonStyle(.plain)

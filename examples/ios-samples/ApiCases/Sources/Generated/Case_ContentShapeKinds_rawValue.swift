@@ -8,7 +8,7 @@ import SwiftUI
 /// `ContentShapeKinds.rawValue`
 struct Case_ContentShapeKinds_rawValue: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text(verbatim: String(describing: ContentShapeKinds.accessibility.rawValue))

@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.fixedSize(horizontal:vertical:)`
 struct Case_View_fixedSize_horizontal_vertical: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").fixedSize(horizontal: true, vertical: true)

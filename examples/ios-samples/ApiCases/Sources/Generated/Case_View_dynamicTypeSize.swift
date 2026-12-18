@@ -8,7 +8,7 @@ import SwiftUI
 /// `View.dynamicTypeSize(_:)`
 struct Case_View_dynamicTypeSize: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
                 Text("Lab").dynamicTypeSize(DynamicTypeSize.medium)

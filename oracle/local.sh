@@ -6,6 +6,7 @@
 #   oracle/local.sh            record both examples, score, compare with the baseline
 #   oracle/local.sh --keep     … and make this score the baseline (a fix that was kept)
 #   oracle/local.sh --score    score the last recordings again, without recording
+#   oracle/local.sh --oracle <run>   against another capture than the bundle's (a preview: not kept)
 #
 # A fix is kept only if the stage-3 pass count rises, no case that passed a stage now fails it, and the
 # held-out cases do not lose a stage: the comparison lists each, and exits 1 when something regressed.
@@ -21,16 +22,18 @@ repo="$(cd "$here/.." && pwd)"
 runs="$here/coverage/.runs"
 out="$runs/local"
 port="${MOTU_LOCAL_PORT:-18941}"
-keep=""; score_only=""
-for arg in "$@"; do
-  case "$arg" in
+keep=""; score_only=""; capture=""
+while [ $# -gt 0 ]; do
+  case "$1" in
     --keep) keep=1 ;;
     --score) score_only=1 ;;
-    *) echo "usage: oracle/local.sh [--keep] [--score]" >&2; exit 2 ;;
+    --oracle) capture="$2"; shift ;;
+    *) echo "usage: oracle/local.sh [--keep] [--score] [--oracle <run>]" >&2; exit 2 ;;
   esac
+  shift
 done
-
-capture="$(node -e 'console.log(require(process.argv[1]).run)' "$here/bundle.json")"
+if [ -n "$capture" ] && [ -n "$keep" ]; then echo "local: a score against another capture than the bundle's is not kept" >&2; exit 2; fi
+[ -n "$capture" ] || capture="$(node -e 'console.log(require(process.argv[1]).run)' "$here/bundle.json")"
 oracle="$(node "$here/coverage/fetch-oracle.mjs" "$capture")"
 
 if [ -z "$score_only" ]; then

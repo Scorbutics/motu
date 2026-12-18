@@ -32,6 +32,17 @@ struct RedactionProbe: View {
         Case(text: "Lab", font: .title2.bold()),
         Case(text: "Lab", font: .largeTitle),
         Case(text: "Hamburgefonstiv", font: .largeTitle),
+        Case(text: "Hamburgefonstiv", font: .caption2),
+        Case(text: "Hamburgefonstiv", font: .subheadline),
+        Case(text: "Hamburgefonstiv", font: .callout),
+        Case(text: "Hamburgefonstiv", font: .title3),
+        Case(text: "Hamburgefonstiv", font: .title),
+        Case(text: "Hamburgefonstiv", font: .system(size: 10)),
+        Case(text: "Hamburgefonstiv", font: .system(size: 14)),
+        Case(text: "Hamburgefonstiv", font: .system(size: 19)),
+        Case(text: "Hamburgefonstiv", font: .system(size: 24)),
+        Case(text: "Hamburgefonstiv", font: .system(size: 40)),
+        Case(text: "Hamburgefonstiv", font: .system(size: 17, weight: .bold)),
     ]
 
     var body: some View {

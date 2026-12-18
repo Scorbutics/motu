@@ -34,11 +34,20 @@ let motuRegistry: [String: MotuIsland] = [
         AnyView(ContentView())
     },
     "HelloWorld.HelloWorld": MotuIsland(app: { HelloWorld() }),
+    "LabProbes.ColorNameProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(ColorNameProbe())
+    },
+    "LabProbes.ContentUnavailableProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(ContentUnavailableProbe())
+    },
     "LabProbes.ControlsProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ControlsProbe())
     },
     "LabProbes.CornerProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(CornerProbe())
+    },
+    "LabProbes.FontFallbackProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(FontFallbackProbe())
     },
     "LabProbes.LayoutProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(LayoutProbe())

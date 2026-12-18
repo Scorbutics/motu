@@ -21,6 +21,16 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-color-name-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-content-unavailable-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-controls-probe': {
     input: [],
     output: {  },
@@ -32,6 +42,11 @@ export const CONTRACTS = {
     effects: [],
   },
   'x-curve-plot': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-font-fallback-probe': {
     input: [],
     output: {  },
     effects: [],

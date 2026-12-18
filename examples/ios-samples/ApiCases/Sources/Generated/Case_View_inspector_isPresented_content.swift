@@ -12,7 +12,7 @@ struct Case_View_inspector_isPresented_content: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").inspector(isPresented: .constant(true), content: { Text("Lab") })
+                Text("Lab").inspector(isPresented: .constant(false), content: { Text("Lab") })
                 Text("End")
             }
         }

@@ -205,8 +205,14 @@ jobs:
           done
           [ -n "$ready" ] || { echo "::error::the lab renderer did not become ready"; tail -80 "$RUNNER_TEMP/renderer-lab.log"; exit 2; }
           node ios/crawl.mjs "$RUNNER_TEMP/live.html"
-          # Every generated API case, straight over the protocol (oracle/coverage/record-cases.mjs).
-          if [ "${{ matrix.example }}" = ios-samples ]; then node ../../../oracle/coverage/record-cases.mjs 8787; fi
+          # Every generated API case, straight over the protocol (oracle/coverage/record-cases.mjs). A case
+          # that stops the app is reported (`stopped by`: one to exclude) and the renderer started again.
+          if [ "${{ matrix.example }}" = ios-samples ]; then
+            node ../../../oracle/coverage/record-cases.mjs 8787 \
+              --restart 'pkill -f "cli.mjs renderer" || true; nohup node ../../../packages/cli/src/cli.mjs renderer --verbose >> "$RUNNER_TEMP/renderer-lab.log" 2>&1 &' \
+              | tee "$RUNNER_TEMP/record-cases.log"
+            grep '^stopped by' "$RUNNER_TEMP/record-cases.log" | sed 's/^/::warning::/' || true
+          fi
           grep motu-lab-font "$RUNNER_TEMP/renderer-lab.log" || { echo "::error::the lab font was not loaded"; exit 1; }
           test -s "$MOTU_RECORD"
 

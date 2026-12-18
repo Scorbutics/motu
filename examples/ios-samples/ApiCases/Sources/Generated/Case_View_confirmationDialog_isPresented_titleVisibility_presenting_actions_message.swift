@@ -12,7 +12,7 @@ struct Case_View_confirmationDialog_isPresented_titleVisibility_presenting_actio
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").confirmationDialog("Lab", isPresented: .constant(true), presenting: 2, actions: { _ in Text("Lab") }, message: { _ in Text("Lab") })
+                Text("Lab").confirmationDialog("Lab", isPresented: .constant(false), presenting: 2, actions: { _ in Text("Lab") }, message: { _ in Text("Lab") })
                 Text("End")
             }
         }

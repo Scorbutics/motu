@@ -12,7 +12,7 @@ struct Case_View_fileMover_isPresented_file_onCompletion_onCancellation: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").fileMover(isPresented: .constant(true), file: URL(string: "https://example.com")!, onCompletion: { _ in }, onCancellation: { })
+                Text("Lab").fileMover(isPresented: .constant(false), file: URL(string: "https://example.com")!, onCompletion: { _ in }, onCancellation: { })
                 Text("End")
             }
         }

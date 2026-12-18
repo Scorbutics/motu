@@ -12,7 +12,7 @@ struct Case_View_navigationDestination_isPresented_destination: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").navigationDestination(isPresented: .constant(true), destination: { Text("Lab") })
+                Text("Lab").navigationDestination(isPresented: .constant(false), destination: { Text("Lab") })
                 Text("End")
             }
         }

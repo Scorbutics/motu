@@ -12,7 +12,7 @@ struct Case_View_searchable_text_isPresented_placement_prompt: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").searchable(text: .constant("Lab"), isPresented: .constant(true))
+                Text("Lab").searchable(text: .constant("Lab"), isPresented: .constant(false))
                 Text("End")
             }
         }

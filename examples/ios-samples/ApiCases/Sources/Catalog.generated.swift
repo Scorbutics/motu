@@ -312,7 +312,6 @@ enum ApiCatalog {
         "FormStyle.automatic",
         "FormStyle.columns",
         "FormStyle.grouped",
-        "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.inheritedByAddedText",
         "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.name",
         "Foundation.AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.name",
         "Foundation.AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.name",
@@ -395,7 +394,11 @@ enum ApiCatalog {
         "ListStyle.insetGrouped",
         "ListStyle.plain",
         "ListStyle.sidebar",
+        "List.init(_:children:selection:rowContent:)",
+        "List.init(_:id:children:selection:rowContent:)",
         "List.init(_:id:rowContent:)",
+        "List.init(_:id:selection:rowContent:)",
+        "List.init(_:selection:rowContent:)",
         "LongPressGesture.maximumDistance",
         "LongPressGesture.minimumDuration",
         "MagnifyGesture.minimumScaleDelta",
@@ -638,6 +641,7 @@ enum ApiCatalog {
         "TextEditorStyle.plain",
         "TextEditor.body",
         "TextEditor.init(text:)",
+        "TextEditor.init(text:selection:)",
         "TextFieldStyle.automatic",
         "TextFieldStyle.plain",
         "TextFieldStyle.roundedBorder",
@@ -645,6 +649,7 @@ enum ApiCatalog {
         "TextField.init(_:text:axis:)",
         "TextField.init(_:text:prompt:)",
         "TextField.init(_:text:prompt:axis:)",
+        "TextField.init(_:text:selection:prompt:axis:)",
         "Text.Case.lowercase",
         "Text.Case.uppercase",
         "Text.Layout.TypographicBounds.ascent",
@@ -1514,9 +1519,6 @@ enum ApiCatalog {
         case "FormStyle.grouped": AnyView(Case_FormStyle_grouped())
         #endif
         #if !OpenSwiftUI
-        case "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.inheritedByAddedText": AnyView(Case_Foundation_AttributeScopes_SwiftUIAttributes_AdaptiveImageGlyphAttribute_inheritedByAddedText())
-        #endif
-        #if !OpenSwiftUI
         case "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.name": AnyView(Case_Foundation_AttributeScopes_SwiftUIAttributes_AdaptiveImageGlyphAttribute_name())
         #endif
         #if !OpenSwiftUI
@@ -1641,7 +1643,19 @@ enum ApiCatalog {
         case "ListStyle.sidebar": AnyView(Case_ListStyle_sidebar())
         #endif
         #if !OpenSwiftUI
+        case "List.init(_:children:selection:rowContent:)": AnyView(Case_List_init_children_selection_rowContent())
+        #endif
+        #if !OpenSwiftUI
+        case "List.init(_:id:children:selection:rowContent:)": AnyView(Case_List_init_id_children_selection_rowContent())
+        #endif
+        #if !OpenSwiftUI
         case "List.init(_:id:rowContent:)": AnyView(Case_List_init_id_rowContent())
+        #endif
+        #if !OpenSwiftUI
+        case "List.init(_:id:selection:rowContent:)": AnyView(Case_List_init_id_selection_rowContent())
+        #endif
+        #if !OpenSwiftUI
+        case "List.init(_:selection:rowContent:)": AnyView(Case_List_init_selection_rowContent())
         #endif
         case "LongPressGesture.maximumDistance": AnyView(Case_LongPressGesture_maximumDistance())
         case "LongPressGesture.minimumDuration": AnyView(Case_LongPressGesture_minimumDuration())
@@ -2068,6 +2082,9 @@ enum ApiCatalog {
         case "TextEditor.init(text:)": AnyView(Case_TextEditor_init_text())
         #endif
         #if !OpenSwiftUI
+        case "TextEditor.init(text:selection:)": AnyView(Case_TextEditor_init_text_selection())
+        #endif
+        #if !OpenSwiftUI
         case "TextFieldStyle.automatic": AnyView(Case_TextFieldStyle_automatic())
         #endif
         #if !OpenSwiftUI
@@ -2087,6 +2104,9 @@ enum ApiCatalog {
         #endif
         #if !OpenSwiftUI
         case "TextField.init(_:text:prompt:axis:)": AnyView(Case_TextField_init_text_prompt_axis())
+        #endif
+        #if !OpenSwiftUI
+        case "TextField.init(_:text:selection:prompt:axis:)": AnyView(Case_TextField_init_text_selection_prompt_axis())
         #endif
         case "Text.Case.lowercase": AnyView(Case_Text_Case_lowercase())
         case "Text.Case.uppercase": AnyView(Case_Text_Case_uppercase())

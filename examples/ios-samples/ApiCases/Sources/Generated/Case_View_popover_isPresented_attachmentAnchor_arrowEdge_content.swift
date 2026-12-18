@@ -12,7 +12,7 @@ struct Case_View_popover_isPresented_attachmentAnchor_arrowEdge_content: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").popover(isPresented: .constant(true), content: { Text("Lab") })
+                Text("Lab").popover(isPresented: .constant(false), content: { Text("Lab") })
                 Text("End")
             }
         }

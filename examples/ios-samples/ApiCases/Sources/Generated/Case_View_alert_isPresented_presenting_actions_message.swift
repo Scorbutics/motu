@@ -12,7 +12,7 @@ struct Case_View_alert_isPresented_presenting_actions_message: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").alert("Lab", isPresented: .constant(true), presenting: 2, actions: { _ in Text("Lab") }, message: { _ in Text("Lab") })
+                Text("Lab").alert("Lab", isPresented: .constant(false), presenting: 2, actions: { _ in Text("Lab") }, message: { _ in Text("Lab") })
                 Text("End")
             }
         }

@@ -12,7 +12,7 @@ struct Case_View_fullScreenCover_isPresented_onDismiss_content: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").fullScreenCover(isPresented: .constant(true), content: { Text("Lab") })
+                Text("Lab").fullScreenCover(isPresented: .constant(false), content: { Text("Lab") })
                 Text("End")
             }
         }

@@ -12,7 +12,7 @@ struct Case_View_scrollPosition_id_anchor: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").scrollPosition(id: .constant(2))
+                Text("Lab").scrollPosition(id: .constant(nil))
                 Text("End")
             }
         }

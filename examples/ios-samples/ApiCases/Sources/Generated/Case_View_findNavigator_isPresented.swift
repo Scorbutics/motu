@@ -12,7 +12,7 @@ struct Case_View_findNavigator_isPresented: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").findNavigator(isPresented: .constant(true))
+                Text("Lab").findNavigator(isPresented: .constant(false))
                 Text("End")
             }
         }

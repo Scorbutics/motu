@@ -111,7 +111,7 @@ function writeCases(signatures) {
     return bounds;
   }
 
-  function value(type, d, depth = 0) {
+  function value(type, d, depth = 0, name = null) {
     let t = strip(type);
     if (t.endsWith('...')) t = t.slice(0, -3);
     if (t.endsWith('?') || t.endsWith('!')) t = t.slice(0, -1);
@@ -133,7 +133,14 @@ function writeCases(signatures) {
       return protos.length ? null : '2';
     }
     let m = t.match(/^Binding<(.+)>$/);
-    if (m) { const v = value(m[1], d, depth + 1); return v === null ? null : `.constant(${v})`; }
+    if (m) {
+      // What a binding presents stays down: a presented sheet, alert or file panel is the system's
+      // window, not the case's frame (and one given made-up content can stop the app).
+      if (/[?!]$/.test(m[1].trim())) return '.constant(nil)';
+      if (m[1].trim() === 'Bool' && name === 'isPresented') return '.constant(false)';
+      const v = value(m[1], d, depth + 1);
+      return v === null ? null : `.constant(${v})`;
+    }
     m = t.match(/^\[(.+)\]$/);
     if (m && !m[1].includes(':')) { const v = value(m[1], d, depth + 1); return v === null ? null : `[${v}]`; }
     if (/^KeyPath<|^WritableKeyPath</.test(t)) return '\\.self';
@@ -171,7 +178,7 @@ function writeCases(signatures) {
     // A trailing closure that is the view's content keeps its label (no trailing-closure syntax: one rule).
     for (const p of params) {
       if (p.hasDefault) continue;
-      const v = value(p.type, d, depth);
+      const v = value(p.type, d, depth, p.name);
       if (v === null) return null;
       out.push(p.label ? `${p.label}: ${v}` : v);
     }

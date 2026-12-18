@@ -11,7 +11,7 @@ struct Case_View_sheet_isPresented_onDismiss_content: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").sheet(isPresented: .constant(true), content: { Text("Lab") })
+                Text("Lab").sheet(isPresented: .constant(false), content: { Text("Lab") })
                 Text("End")
             }
         }

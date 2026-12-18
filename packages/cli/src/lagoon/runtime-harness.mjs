@@ -28,6 +28,18 @@ async function main() {
   // 'scenarios' mode: print the fixtures' declared scenarios as JSON and exit BEFORE importing the DOM
   // or the element registry (which may pull in vite-only `?raw` imports). Lets the plain-node verify
   // CLI read scenarios without a happy-dom mount.
+  // 'recipes' mode: the native states' RECIPES (screens.evidence.ts `recipes`): how each snapshot is reached.
+  if (mode === 'recipes') {
+    let recipes = {};
+    try {
+      recipes = (await import(fixturesPath)).recipes ?? {};
+    } catch (err) {
+      process.stderr.write(`harness: could not load recipes ${fixturesPath}: ${err?.message}\n`);
+      process.exit(3);
+    }
+    process.stdout.write(JSON.stringify({ recipes }) + '\n');
+    process.exit(0);
+  }
   if (mode === 'scenarios') {
     let scenarios = [];
     if (fixturesPath) {

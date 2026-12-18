@@ -113,6 +113,9 @@ ${color.bold('Usage:')}
   motu renderer status | stop [<id>]                what the hub on this computer runs; stop one app's renderer
   motu renderer snapshot <name> [--from <snapshot>] keep the running app's data as a starting state: a page opens
                                                     the app from it with nativeApp({ snapshot: '<name>' })
+  motu renderer snapshot <name> --recipe           make it by its recipe (screens.evidence.ts \`recipes\`, in the app's lab verbs)
+  motu renderer reach [<state>…] [--json]          replay every recipe from a fresh install; compare each with its snapshot
+  motu renderer states [--live] [--json]           each state: how it is set, how it is reached, which verbs are wired
   motu removal-check [--force]                      prove motu is removable from the host app (C2)
   motu codegen [manifest] [outDir]                  regenerate @motujs/contract from motu-manifest.json
   motu codegen --openapi <file> [--out <file>]      a typed contract + RestTransport routes from an OpenAPI document

@@ -10,7 +10,7 @@
 # (app/build/motu/renderer-launch, motu.gradle). While no file of the app or of this package is newer than
 # that record, every classpath entry is still there, and no Gradle argument is given (but the hub's
 # -Pmotu.renderer.public=…), the renderer's JVM is started directly with it. MOTU_RENDERER_GRADLE=1 always
-# goes through Gradle.
+# goes through Gradle. One that serves the app's lab (MOTU_LAB) needs the last build to have compiled it in.
 [ -n "$MOTU_APP_ROOT" ] || { echo "run-renderer.sh: set MOTU_APP_ROOT to the app's Gradle root" >&2; exit 2; }
 cd "$MOTU_APP_ROOT" || exit 2
 # The port, host and origins reach the renderer through the environment, read when it starts (motu.gradle),
@@ -31,6 +31,8 @@ for a in "$@"; do
   esac
 done
 for f in args env java classpath dir; do [ -f "$launch/$f" ] || direct=; done
+# A start that serves the app's lab (MOTU_LAB) needs a build that compiled it in.
+[ -n "${MOTU_LAB:-}" ] && ! [ -s "$launch/lab" ] && direct=
 if [ -n "$direct" ]; then
   # Anything the build reads, changed since: the app's tree (not what builds write, nor the lagoon's own
   # motu/ project but its android/ part) and this package (the renderer, the native layer, motu.gradle).

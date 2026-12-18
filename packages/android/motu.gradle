@@ -78,19 +78,25 @@ android {
                     task.systemProperty 'motu.snapshot', env.MOTU_RENDERER_SNAPSHOT ?: ''
                     // MOTU_RENDERER_SPARE=1: a spare, started ahead and told its state by the hub (Spare.kt).
                     task.systemProperty 'motu.spare', env.MOTU_RENDERER_SPARE ? 'true' : ''
+                    // The lab's port and where to announce it, to the renderer's JVM: per start, so read here.
+                    if (motuLab) ['MOTU_LAB', 'MOTU_LAB_PORT', 'MOTU_LAB_PORT_FILE'].each { k ->
+                        if (env[k] != null) task.environment k, env[k]
+                    }
                     if (isRenderer) {
                         // Its JVM's arguments but what each start sets (run-renderer.sh adds those) and the
                         // Gradle worker's own; its classpath; what the task adds to the environment.
                         def perStart = ~/^-D(motu\.(renderer|renderer\.host|renderer\.origins|renderer\.token|renderer\.public|snapshot|snapshots|spare)|org\.gradle\.[^=]*)(=.*)?$/
                         def quote = { String a -> '"' + a.replace('\\', '\\\\').replace('"', '\\"') + '"' }
                         def args = task.allJvmArgs.findAll { !(it ==~ perStart) } + ['-cp', task.classpath.files*.absolutePath.join(File.pathSeparator)]
-                        def added = task.environment.findAll { k, v -> System.getenv(k) != v?.toString() }
+                        def added = task.environment.findAll { k, v -> System.getenv(k) != v?.toString() && !k.startsWith('MOTU_LAB') }
                         launchDir.mkdirs()
                         new File(launchDir, 'args').text = args.collect(quote).join('\n') + '\n'
                         new File(launchDir, 'env').text = added.collect { k, v -> "export ${k}='${v.toString().replace("'", "'\\''")}'" }.join('\n') + '\n'
                         new File(launchDir, 'java').text = task.javaLauncher.get().executablePath.asFile.absolutePath + '\n'
                         // Where it runs: the test config names the app's files relative to it.
                         new File(launchDir, 'dir').text = task.workingDir.absolutePath + '\n'
+                        // Whether the app's lab is compiled in: a start that wants it goes through Gradle otherwise.
+                        new File(launchDir, 'lab').text = motuLab ? 'yes\n' : ''
                         // What must still be there for the record to hold: the entries that are (a classpath may
                         // name a folder nothing generated).
                         new File(launchDir, 'classpath').text = task.classpath.files.findAll { it.exists() }*.absolutePath.join('\n') + '\n'
@@ -109,10 +115,6 @@ android {
                 testLogging {
                     showStandardStreams = true
                     events 'started', 'skipped', 'failed'
-                }
-                // The lab's port and where to announce it, to the renderer's JVM (not the build's).
-                if (motuLab) ['MOTU_LAB', 'MOTU_LAB_PORT', 'MOTU_LAB_PORT_FILE'].each { k ->
-                    if (System.getenv(k) != null) environment k, System.getenv(k)
                 }
                 if (rendererPort) {
                     // A renderer run is a server, never a cached test result.

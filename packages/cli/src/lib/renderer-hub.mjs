@@ -37,15 +37,28 @@
 // after idleMs, as a renderer is). A renderer script that does not know spares (it prints
 // MOTU_RENDERER_READY where a spare would wait) is stopped and not asked again.
 //
+// THE APP'S LAB: an app whose renderer script has a `lab/` beside it (the app's MotuAppLab, packages/android
+// AppLab) gets its renderers started with it (MOTU_LAB), each on a port of its own, announced in the
+// hub's status (`lab`). That is what a recipe drives (motu renderer reach), and what a page's lab panel
+// reaches through its own connection (NRP `lab`).
+//
 // Which apps it serves: the registry (~/.config/motu/renderers.json, written by `motu renderer` in each
 // project) plus the projects named when it starts. An app is a renderer SCRIPT (lagoon.config.json's
 // `native.renderer`) and the app id that script's renderer answers `hello` with.
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, connect } from 'node:net';
 import { homedir } from 'node:os';
 import { basename, dirname, resolve } from 'node:path';
+import { LAB_ADAPTERS } from '@motujs/lab/node';
+import { fileURLToPath } from 'node:url';
+
+/** This CLI: what the hub runs in an app's project to read what that project declares. */
+const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url));
+
+/** Whether an app has a lab: a `lab/` beside its renderer script (the app's MotuAppLab). */
+const hasLab = (entry) => existsSync(resolve(dirname(entry.script), 'lab'));
 
 const configHome = () => process.env.XDG_CONFIG_HOME || resolve(homedir(), '.config');
 const cacheHome = () => process.env.XDG_CACHE_HOME || resolve(homedir(), '.cache');
@@ -226,7 +239,7 @@ export function startHub({
     clearTimeout(spareIdle.get(s.entry.id));
     Object.assign(s, {
       status: 'starting', error: undefined, said: spare.said, line: spare.line, child: spare.child, port: spare.port,
-      token: spare.token, startedAt: Date.now(), ctx: spare.ctx, steps: [...spare.steps], waitingSpare: spare.waitingSpare,
+      token: spare.token, startedAt: Date.now(), ctx: spare.ctx, steps: [...spare.steps], waitingSpare: spare.waitingSpare, labFile: spare.labFile,
     });
     s.ctx.s = s;
     appendFileSync(s.ctx.log, `--- ${new Date().toISOString()} this spare becomes ${s.key}\n`);
@@ -307,6 +320,10 @@ export function startHub({
     s.startedAt = Date.now();
     // What reads the process's output follows the state it serves: a spare's becomes the state's that takes it.
     const ctx = (s.ctx = { s, log: resolve(logDir, `${s.key}.log`) });
+    // The app's lab, when it has one: on a port of its own, announced in a file the status reads.
+    const lab = hasLab(entry);
+    s.labFile = lab ? resolve(logDir, `lab-${s.port}.port`) : undefined;
+    if (s.labFile) rmSync(s.labFile, { force: true });
     appendFileSync(ctx.log, `\n--- ${new Date().toISOString()} started by the hub on port ${s.port}${s.snapshot ? ` from snapshot ${s.snapshot}` : ''}${s.spare ? ' as a spare' : ''}\n`);
     onEvent({ app: s.key, event: 'starting', port: s.port, log: ctx.log });
     const child = spawn(entry.script, publicMode ? ['-Pmotu.renderer.public=true'] : [], {
@@ -314,6 +331,7 @@ export function startHub({
         ...process.env, ...env, MOTU_RENDERER_PORT: String(s.port), MOTU_RENDERER_HOST: '127.0.0.1',
         MOTU_RENDERER_ORIGINS: origins.join(','), MOTU_RENDERER_TOKEN: s.token,
         MOTU_SNAPSHOTS: snapshots, MOTU_RENDERER_SNAPSHOT: s.snapshot ?? '', MOTU_RENDERER_SPARE: s.spare ? '1' : '',
+        ...(lab ? { MOTU_LAB: '1', MOTU_LAB_PORT: '0', MOTU_LAB_PORT_FILE: s.labFile, MOTU_LAB_ADAPTERS: LAB_ADAPTERS } : {}),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       // Its own process group: stopping the hub's renderer stops what it started (a Gradle client).
@@ -413,7 +431,8 @@ export function startHub({
     clearTimeout(s.idleTimer);
     if (!s.spare) wantSpare(s.entry);
     if (!idleMs || s.connections > 0 || warm.includes(s.key) || s.status !== 'ready') return;
-    s.idleTimer = setTimeout(() => void stop(s.key, 'idle'), idleMs);
+    // HELD by a run with no page (a recipe, `/__hub/start?…&hold=1`): kept until it stops it, at most 10 min.
+    s.idleTimer = setTimeout(() => void stop(s.key, s.held ? 'held too long' : 'idle'), s.held ? Math.max(idleMs, 600_000) : idleMs);
     s.idleTimer.unref?.();
   }
 
@@ -449,24 +468,33 @@ export function startHub({
     return true;
   }
 
-  /** Asks a running renderer to keep its app's data as snapshot [name] (with its token). */
-  function saveSnapshot(s, name) {
+  /** One NRP request to a running renderer, with the hub's token: resolves with its settled answer. */
+  function askRenderer(s, msg, what) {
     return new Promise((done, fail) => {
       const ws = new WebSocket(`ws://127.0.0.1:${s.port}`);
-      const timer = setTimeout(() => { ws.close(); fail(new Error('the renderer did not answer the snapshot in 5 minutes')); }, 300_000);
-      ws.onopen = () => ws.send(JSON.stringify({ type: 'snapshot', name, token: s.token, seq: 1 }));
+      const timer = setTimeout(() => { ws.close(); fail(new Error(`the renderer did not answer the ${what} in 5 minutes`)); }, 300_000);
+      ws.onopen = () => ws.send(JSON.stringify({ ...msg, token: s.token, seq: 1 }));
       ws.onmessage = (e) => {
         let m;
         try { m = JSON.parse(String(e.data)); } catch { return; }
         if (m.seq !== 1) return;
         clearTimeout(timer);
         ws.close();
-        if (m.type === 'settled' && m.snapshot) done(m.snapshot);
+        if (m.type === 'settled') done(m);
         else fail(new Error(m.message ?? `the renderer answered ${m.type}`));
       };
       ws.onerror = () => { clearTimeout(timer); fail(new Error('could not reach the renderer')); };
     });
   }
+
+  /** Asks a running renderer to keep its app's data as snapshot [name] (with its token). */
+  const saveSnapshot = (s, name) => askRenderer(s, { type: 'snapshot', name }, 'snapshot').then((m) => m.snapshot);
+
+  /** The lab port a renderer announced, or null (no lab, or not listening yet). */
+  const labPort = (s) => {
+    if (!s.labFile || s.status !== 'ready') return null;
+    try { return Number(readFileSync(s.labFile, 'utf8').trim()) || null; } catch { return null; }
+  };
 
   /** Every app, with its snapshots; then a row per renderer (an app's, or an app's from a snapshot). */
   const status = () => {
@@ -477,20 +505,44 @@ export function startHub({
       return {
         id: a.id, aliases: a.aliases ?? [], script: a.script, status: plain?.status ?? 'stopped', port: plain?.status === 'ready' ? plain.port : null,
         connections: plain?.connections ?? 0, restarts: plain?.restarts ?? 0, error: plain?.error ?? null, warm: warm.includes(a.id),
-        snapshots: snapshotsOf(a.id, snapshots),
+        snapshots: snapshotsOf(a.id, snapshots), lab: hasLab(a),
         renderers: instances.map((s) => ({
-          key: s.key, snapshot: s.snapshot ?? null, spare: !!s.spare, session: s.session ?? null, status: s.spare && s.waitingSpare ? 'waiting' : s.status, port: s.status === 'ready' || s.waitingSpare ? s.port : null,
+          key: s.key, snapshot: s.snapshot ?? null, spare: !!s.spare, session: s.session ?? null, lab: labPort(s), status: s.spare && s.waitingSpare ? 'waiting' : s.status, port: s.status === 'ready' || s.waitingSpare ? s.port : null,
           connections: s.connections, restarts: s.restarts, error: s.error ?? null,
         })),
       };
     });
   };
 
-  const httpAnswer = (sock, code, body) => {
+  const httpAnswer = (sock, code, body, headers = '') => {
     const text = typeof body === 'string' ? body : JSON.stringify(body);
     const type = typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json';
-    sock.end(`HTTP/1.1 ${code} ${code === 200 ? 'OK' : code === 404 ? 'Not Found' : code === 403 ? 'Forbidden' : code === 400 ? 'Bad Request' : 'Service Unavailable'}\r\ncontent-type: ${type}\r\ncontent-length: ${Buffer.byteLength(text)}\r\nconnection: close\r\n\r\n${text}`);
+    sock.end(`HTTP/1.1 ${code} ${code === 200 ? 'OK' : code === 404 ? 'Not Found' : code === 403 ? 'Forbidden' : code === 400 ? 'Bad Request' : 'Service Unavailable'}\r\ncontent-type: ${type}\r\ncontent-length: ${Buffer.byteLength(text)}\r\n${headers}connection: close\r\n\r\n${text}`);
   };
+
+  // An app's RECIPES, as its project declares them (`motu renderer recipes`, run there: the project's own
+  // config), for a page's Lab panel — which verbs each relies on, never their params. Kept a few seconds.
+  const recipesSeen = new Map();
+  const recipesOf = (entry) => {
+    const had = recipesSeen.get(entry.id);
+    if (had && Date.now() - had.at < 5000) return had.answer;
+    const answer = new Promise((done) => {
+      const child = spawn(process.execPath, [CLI, 'renderer', 'recipes', '--json'], { cwd: entry.project, stdio: ['ignore', 'pipe', 'pipe'] });
+      let out = '';
+      let err = '';
+      child.stdout.on('data', (d) => (out += d));
+      child.stderr.on('data', (d) => (err += d));
+      child.on('close', (code) => {
+        try { done(code === 0 ? JSON.parse(out.trim().split('\n').pop()) : { error: err.trim().split('\n').pop() || `exit ${code}` }); }
+        catch { done({ error: 'the project answered no recipes' }); }
+      });
+    });
+    recipesSeen.set(entry.id, { at: Date.now(), answer });
+    return answer;
+  };
+  /** CORS for a page's own reads (its Lab panel): the origins its renderers accept, and this computer's. */
+  const corsFor = (origin) => origin && (origins.includes(origin) || origins.includes('*') || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
+    ? `access-control-allow-origin: ${origin}\r\nvary: origin\r\n` : '';
 
   /** The page's socket and its renderer's, ended together; the renderer's count of pages kept. */
   function join(client, upstream, s) {
@@ -598,17 +650,38 @@ export function startHub({
         const entry = resolveApp(url.searchParams.get('app'));
         if (!entry) return httpAnswer(client, 404, { error: `no app ${url.searchParams.get('app') ?? '(none named)'}; serves: ${[...known().keys()].join(', ') || 'nothing'}` });
         const snapshot = url.searchParams.get('snapshot') || undefined;
+        const session = url.searchParams.get('session') || undefined;
         if (method === 'POST' && url.pathname === '/__hub/start') {
-          try { return httpAnswer(client, 200, { ok: true, app: entry.id, snapshot: snapshot ?? null, port: await ensure(entry, snapshot) }); }
-          catch (err) { return httpAnswer(client, err.notFound ? 404 : 503, { error: err.message }); }
+          // With `session`: a renderer of that session's own (a recipe's run), as a page's would be.
+          const problem = snapshotProblem(entry, snapshot);
+          if (problem) return httpAnswer(client, 404, { error: problem });
+          const s = instanceFor(entry, snapshot, session);
+          if (url.searchParams.get('hold')) s.held = true;
+          try {
+            const port = await ensureState(s);
+            // The lab listens a moment after the renderer is ready (its first loop turn): waited for, briefly.
+            for (let i = 0; s.labFile && !labPort(s) && i < 50; i++) await new Promise((r) => setTimeout(r, 100));
+            return httpAnswer(client, 200, { ok: true, app: entry.id, snapshot: snapshot ?? null, port, key: s.key, lab: labPort(s) });
+          } catch (err) { return httpAnswer(client, err.notFound ? 404 : 503, { error: err.message }); }
+        }
+        if (method === 'GET' && url.pathname === '/__hub/recipes') {
+          const origin = lines.find((l) => /^origin:/i.test(l))?.replace(/^origin:\s*/i, '');
+          const answer = await recipesOf(entry);
+          return httpAnswer(client, answer.error ? 503 : 200, { app: entry.id, ...answer }, corsFor(origin));
+        }
+        if (method === 'POST' && url.pathname === '/__hub/fingerprint') {
+          const s = instancesOf(entry.id, snapshot).find((r) => r.status === 'ready' && (!session || r.session === session));
+          if (!s) return httpAnswer(client, 404, { error: `${keyOf(entry.id, snapshot)}${session ? ` (session ${session})` : ''} is not running` });
+          try { return httpAnswer(client, 200, { ok: true, app: entry.id, fingerprint: (await askRenderer(s, { type: 'fingerprint' }, 'fingerprint')).fingerprint }); }
+          catch (err) { return httpAnswer(client, 400, { error: err.message }); }
         }
         if (method === 'POST' && url.pathname === '/__hub/stop') {
-          const stopped = await Promise.all(instancesOf(entry.id, snapshot).map((r) => stop(r.key)));
+          const stopped = await Promise.all(instancesOf(entry.id, snapshot).filter((r) => !session || r.session === session).map((r) => stop(r.key)));
           return httpAnswer(client, 200, { ok: true, app: entry.id, stopped: stopped.some(Boolean) });
         }
         if (method === 'POST' && url.pathname === '/__hub/snapshot') {
-          // The one a page is on (the latest started), else any running.
-          const s = instancesOf(entry.id, snapshot).filter((r) => r.status === 'ready')
+          // The session's, when named; else the one a page is on (the latest started), else any running.
+          const s = instancesOf(entry.id, snapshot).filter((r) => r.status === 'ready' && (!session || r.session === session))
             .sort((a, b) => (b.connections > 0) - (a.connections > 0) || b.startedAt - a.startedAt)[0];
           const name = url.searchParams.get('name') ?? '';
           if (!SNAPSHOT_NAME.test(name)) return httpAnswer(client, 400, { error: `a snapshot name is lower-case letters, digits, '.', '-' or '_' (got "${name}")` });
@@ -755,4 +828,37 @@ export async function hubSnapshot(port, app, name, from) {
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body.error ?? `the hub answered ${r.status}`);
   return body.snapshot;
+}
+
+/**
+ * Asks the hub on [port] for a renderer of [app] from [snapshot] of the [session]'s own; resolves with
+ * { port, key, lab } once it is ready (`lab`: its lab's port, or null when the app has none).
+ */
+export async function hubStartSession(port, app, { snapshot, session, hold = false, timeoutMs = 20 * 60_000 } = {}) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/start?${query(app, snapshot)}${session ? `&session=${encodeURIComponent(session)}` : ''}${hold ? '&hold=1' : ''}`, { method: 'POST', signal: AbortSignal.timeout(timeoutMs) });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(body.error ?? `the hub answered ${r.status}`), { status: r.status });
+  return body;
+}
+
+/** What the app's data of a running renderer is now (AppData.fingerprint), by snapshot and session. */
+export async function hubFingerprint(port, app, { snapshot, session } = {}) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/fingerprint?${query(app, snapshot)}${session ? `&session=${encodeURIComponent(session)}` : ''}`, { method: 'POST', signal: AbortSignal.timeout(6 * 60_000) });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error ?? `the hub answered ${r.status}`);
+  return body.fingerprint;
+}
+
+/** Keeps the data of a session's renderer as snapshot [name]. */
+export async function hubSnapshotSession(port, app, name, { from, session } = {}) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/snapshot?${query(app, from)}&name=${encodeURIComponent(name)}${session ? `&session=${encodeURIComponent(session)}` : ''}`, { method: 'POST', signal: AbortSignal.timeout(6 * 60_000) });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error ?? `the hub answered ${r.status}`);
+  return body.snapshot;
+}
+
+/** Stops a session's renderer of [app] (from [snapshot]). */
+export async function hubStopSession(port, app, { snapshot, session } = {}) {
+  const r = await fetch(`http://127.0.0.1:${port}/__hub/stop?${query(app, snapshot)}${session ? `&session=${encodeURIComponent(session)}` : ''}`, { method: 'POST', signal: AbortSignal.timeout(60_000) });
+  return r.ok;
 }

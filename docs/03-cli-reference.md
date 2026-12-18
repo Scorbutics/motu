@@ -1050,6 +1050,23 @@ motu lagoon serve --watch --host
 
 ---
 
+## `motu renderer`
+
+A native app's renderer, its hub, and its states. The detail is in
+[16 — Android](16-android.md#one-port-for-every-app-the-renderer-hub).
+
+| Command | What it does |
+|---|---|
+| `motu renderer` | joins the hub on `MOTU_RENDERER_PORT` (8787), or starts one, with this project's app kept warm |
+| `motu renderer hub <project>…` | the hub in the foreground (`--idle <s>`, `--warm <id,…>`, `--default <id>`, `--no-spare`, `--verbose`) |
+| `motu renderer status` | which apps it serves, which run, on which port, with their snapshots and labs |
+| `motu renderer stop [<id>]` | stops a renderer (the next connection starts it again) |
+| `motu renderer snapshot <name> [--from <s>]` | keeps the data of the running app as a starting state |
+| `motu renderer snapshot <name> --recipe` | makes it by its recipe instead (the parent first, if missing) |
+| `motu renderer reach [<state>…] [--json]` | replays the recipes from a fresh install and compares each result with its snapshot: 0 reached, 1 a recipe failed, 2 could not run; a stale snapshot warns |
+| `motu renderer states [--live] [--json]` | each state: how it is set, the recipe that reaches it, whether its verbs are wired, and the app's own verbs |
+| `motu renderer recipes --json` | each recipe's parent and the verbs it uses (what the hub gives a page's Lab panel) |
+
 ## `motu check`
 
 Every island, every region, integration and removal — one verdict. Static by default (~1.4s), because

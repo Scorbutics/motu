@@ -1,5 +1,6 @@
 // @motujs/native-islands — The phone SCREEN: the app's own screens on a device bezel, its knobs and the system's UI over it.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { LAB_CSS, LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
@@ -1144,7 +1145,7 @@ function defineScreen(): void {
 .boot-why { color: #c9d1d9; margin-top: 2px; }
 .boot-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes boot-pulse { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }` + DEVICE_CSS;
+@media (prefers-reduced-motion: reduce) { .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }` + DEVICE_CSS + LAB_CSS;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -1338,17 +1339,42 @@ function defineScreen(): void {
           pane.hidden = true;
           pane.append(panel.el);
           events.append(pane);
+          // The LAB: the app's own states, actions and facts, live, and what the recipes rely on (lab-ui.ts).
+          const labTab = document.createElement('button');
+          labTab.type = 'button';
+          labTab.className = 'events-tab';
+          labTab.setAttribute('role', 'tab');
+          labTab.setAttribute('aria-selected', 'false');
+          labTab.textContent = 'Lab';
+          labTab.title = 'The app\'s lab: its states, actions and facts, entered, fired and read live — and which verbs the recipes rely on';
+          tabs.append(labTab);
+          const lab = new LabPanel(
+            (request) => this.#labRequest(request),
+            () => this.#labRecipes(),
+            () => void this.#appRequest({ action: 'state' }).then(() => this.frames()),
+          );
+          const labPane = document.createElement('div');
+          labPane.className = 'events-pane';
+          labPane.setAttribute('part', 'lab');
+          labPane.hidden = true;
+          labPane.append(lab.el);
+          events.append(labPane);
+          let labRead = false;
           const list = events.querySelector('.events-pane') as HTMLElement;
           const clear = events.querySelector('.events-clear') as HTMLElement;
-          const pick = (onPhone: boolean) => {
-            happened.setAttribute('aria-selected', String(!onPhone));
-            phone.setAttribute('aria-selected', String(onPhone));
-            list.hidden = onPhone;
-            pane.hidden = !onPhone;
-            clear.hidden = onPhone;
+          const pick = (on: 'happened' | 'phone' | 'lab') => {
+            happened.setAttribute('aria-selected', String(on === 'happened'));
+            phone.setAttribute('aria-selected', String(on === 'phone'));
+            labTab.setAttribute('aria-selected', String(on === 'lab'));
+            list.hidden = on !== 'happened';
+            pane.hidden = on !== 'phone';
+            labPane.hidden = on !== 'lab';
+            clear.hidden = on !== 'happened';
+            if (on === 'lab' && !labRead) { labRead = true; void lab.load(); }
           };
-          happened.addEventListener('click', () => pick(false));
-          phone.addEventListener('click', () => pick(true));
+          happened.addEventListener('click', () => pick('happened'));
+          phone.addEventListener('click', () => pick('phone'));
+          labTab.addEventListener('click', () => pick('lab'));
         }
         this.#eventsList = events.querySelector('.events-list') as HTMLOListElement;
         this.#renderEvents();
@@ -1452,6 +1478,36 @@ function defineScreen(): void {
         const activity = this.getAttribute('app') || undefined;
         const fresh = this.getAttribute('app-data') !== 'kept';
         return this.#appRequest({ action: 'launch', fresh, ...(activity ? { activity } : {}) }).then(() => this.frames());
+      }
+
+      /** A request to the app's own lab, through this page's renderer (NRP `lab`). */
+      async #labRequest(request: Record<string, unknown>): Promise<LabAnswer> {
+        const r = (await this.#send({ type: 'lab', request: { id: ++this.#labSeq, ...request } })) as unknown as
+          { type: string; answer?: LabAnswer & { error?: { message: string } }; message?: string } | null;
+        if (!r) return { ok: false, error: { message: 'the renderer did not answer' } };
+        if (r.type === 'error') return { ok: false, error: { message: r.message ?? 'refused' } };
+        const a = r.answer;
+        if (!a) return { ok: false, error: { message: 'the lab answered nothing' } };
+        return a.ok ? a : { ok: false, error: { message: a.error?.message ?? 'refused' } };
+      }
+      #labSeq = 0;
+
+      /** The project's recipes, from the renderer hub serving this app (null: no hub answers here). */
+      async #labRecipes(): Promise<LabRecipe[] | { error: string } | null> {
+        const ws = this.#rendererUrl();
+        if (!/^wss?:/i.test(ws)) return null;
+        const u = new URL(ws);
+        const app = u.searchParams.get('app');
+        u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
+        u.pathname = '/__hub/recipes';
+        u.search = app ? `?app=${encodeURIComponent(app)}` : '';
+        try {
+          const r = await fetch(u.toString());
+          const body = (await r.json()) as { recipes?: LabRecipe[]; error?: string };
+          return body.recipes ?? { error: body.error ?? `HTTP ${r.status}` };
+        } catch {
+          return null;
+        }
       }
 
       async #appRequest(msg: Record<string, unknown>, pictured = true): Promise<AppReply | null> {

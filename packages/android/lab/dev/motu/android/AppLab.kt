@@ -27,7 +27,13 @@ import org.json.JSONObject
  * - `type {text, into?}`: typed text into the focused field — or into the field labelled `into`, tapped
  *   first — then settled, so the next fact reads what the app made of it.
  * - `back`: the system's Back.
+ * - `pick {file, with?}`: what a person does when the app asked for a file: in the "Open with" or share
+ *   sheet, the picker app (`with`: its label, else the first), then the file at that path on this computer.
+ *   The app gets it as from a phone's picker: a content:// Uri it reads through its ContentResolver.
  * - facts `screen` (the Activity on top) and `toast` (the last one shown).
+ * - the state `open {fresh?}`: the app opened as a person opens it, on the data it has (a snapshot's, with
+ *   the screen it was left on); `fresh` clears that data first, as after an install. A recipe (how a
+ *   snapshot is REACHED from its parent, motu renderer reach) starts there.
  * A request the app cannot honour (no such node, nothing focused, the app not running) is refused with
  * the renderer's reason, never failed.
  */
@@ -47,9 +53,58 @@ abstract class AppLab(private val host: LabHost, product: String) : RendererLab 
         }
         lab.action("type", mapOf("text" to "string", "into" to "string?")) { p, _ -> type(p["text"] as String, p["into"] as String?) }
         lab.action("back") { _, _ -> app("back") }
-        lab.fact("screen", "string?") { screen }
+        lab.action("pick", mapOf("file" to "string", "with" to "string?")) { p, _ -> pick(p["file"] as String, p["with"] as String?) }
+        lab.state("open", mapOf("fresh" to "bool?")) { p, _ -> launch(fresh = p["fresh"] == true) }
+        // Asked of the renderer: the app may have moved by other hands than the lab's (a page's finger).
+        lab.fact("screen", "string?") { app("state"); screen }
         lab.fact("toast", "string?") { toast }
     }
+
+    override fun request(line: String, reply: (String) -> Unit) = lab.submit(line, reply)
+
+    /** Answers the app's request for a file (a picker, or a sheet that opens one) with [file] from this computer. */
+    protected fun pick(file: String, with: String? = null) {
+        val f = java.io.File(file)
+        if (!f.isFile) throw Refuse("no file at $file on this computer", "file")
+        var pending = app("state").optJSONObject("pending")
+            ?: throw Refuse("nothing is asking the app for a file: tap what opens the picker first")
+        if (pending.optString("kind") in setOf("share", "resolver")) {
+            val targets = pending.optJSONArray("targets") ?: org.json.JSONArray()
+            val all = (0 until targets.length()).map { targets.getJSONObject(it) }
+            val target = all.firstOrNull { with == null || it.optString("label") == with || it.optString("id") == with }
+                ?: throw Refuse("no app ${with?.let { "'$it' " } ?: ""}in the sheet (${all.joinToString { it.optString("label") }})", "with")
+            app("answer", JSONObject().put("id", pending.getInt("id")).put("choice", target.getString("id")))
+            pending = app("state").optJSONObject("pending") ?: throw Refuse("${target.optString("label")} opened no picker")
+        }
+        if (pending.optString("kind") != "pick") throw Refuse("the app is asking for ${pending.optString("kind")}, not a file")
+        val data = java.util.Base64.getEncoder().encodeToString(f.readBytes())
+        app("answer", JSONObject().put("id", pending.getInt("id")).put("choice", "pick")
+            .put("files", org.json.JSONArray().put(JSONObject().put("name", f.name).put("data", data))))
+    }
+
+    /**
+     * Waits for work the app does on its own threads (an import, a download) until [done] holds, the app
+     * settled between looks so what those threads post to the main thread runs. Refused after [timeoutMs],
+     * naming [what] was awaited.
+     */
+    protected fun waitFor(what: String, timeoutMs: Long = 120_000, done: () -> Boolean) {
+        val until = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            app("state")
+            if (done()) return
+            if (System.currentTimeMillis() > until) throw Refuse("$what: not after ${timeoutMs / 1000} s")
+            Thread.sleep(100)
+        }
+    }
+
+    /** What a person can tap on screen now — each clickable node's label — as the renderer's semantics report it. */
+    protected fun labels(): List<String> {
+        val nodes = app("state").optJSONObject("semantics")?.optJSONArray("nodes") ?: return emptyList()
+        return (0 until nodes.length()).map { nodes.getJSONObject(it) }.filter { it.optBoolean("clickable") }.map { it.optString("text") }
+    }
+
+    /** Whether a clickable node labelled [text] is on screen now. */
+    protected fun onScreen(text: String): Boolean = text in labels()
 
     /** Starts the app's launcher Activity; `fresh` clears its data first, as after an install. */
     protected fun launch(fresh: Boolean) {

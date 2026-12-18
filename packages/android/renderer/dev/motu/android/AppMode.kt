@@ -47,6 +47,9 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
 
     private val stack = ArrayList<Entry>()
 
+    /** The Activities running, bottom to top (their class names as the app declares them). */
+    fun activityNames(): List<String> = stack.map { it.activity.localClassName }
+
     /**
      * The composables a page asks to be told about (`observe`: `pkg.FileKt.Function` targets — a region's
      * root, its islands): each reply says which the top Activity composed, with the arguments the APP
@@ -108,7 +111,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             }
             else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, answer, device, state (the display: NRP display)")
         }
-        follow()
+        follow(lenient = m.optBoolean("lenient"))
         return reply(seq)
     }
 
@@ -359,8 +362,12 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     /** Settle, then do what the app asked for, until it asks for nothing more; then the top window has the focus. */
-    private fun follow(settleFirst: Boolean = true, live: Boolean = false) {
-        try { followSteps(settleFirst, live) } finally { syncFocus() }
+    /**
+     * [lenient] (a lab's request, Lab.kt): settled as a check's is, except that an endless animation — a
+     * button that breathes, a spinner — does not refuse it: a person's next tap does not wait for one either.
+     */
+    private fun follow(settleFirst: Boolean = true, live: Boolean = false, lenient: Boolean = false) {
+        try { followSteps(settleFirst, live, lenient) } finally { syncFocus() }
     }
 
     private var focused: java.lang.ref.WeakReference<View>? = null
@@ -383,12 +390,12 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         focused = want?.let { java.lang.ref.WeakReference(it) }
     }
 
-    private fun followSteps(settleFirst: Boolean, live: Boolean) {
+    private fun followSteps(settleFirst: Boolean, live: Boolean, lenient: Boolean = false) {
         repeat(20) { i ->
             // LIVE, an animation still running when the next Activity opens is the live frames' to show, not
             // a reason to refuse the finger: only a settled tap (a check's) must end on a state at rest.
             if (settleFirst || i > 0) {
-                if (live) try { settle() } catch (e: Contradicted) { println("motu renderer: live tap, not at rest yet: ${e.message}") }
+                if (live || lenient) try { settle() } catch (e: Contradicted) { if (live) println("motu renderer: live tap, not at rest yet: ${e.message}") }
                 else settle()
             }
             // Settled (not live): what the UI put off by a moment runs, as a device's next moment runs it —

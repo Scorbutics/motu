@@ -147,8 +147,12 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
   may not match.
 - **Output:** each app's renderer writes to `~/.cache/motu/renderers/<id>.log`; `hub --verbose` also
   prints it.
-- **Questions:** `GET /__hub`, `POST /__hub/start?app=<id>` (answers once ready) and
-  `POST /__hub/stop?app=<id>`, from this computer only.
+- **Questions:** `GET /__hub`, `POST /__hub/start?app=<id>` (answers once ready, with its lab's port
+  when it has one), `POST /__hub/stop?app=<id>`, `POST /__hub/snapshot?app=<id>&name=<name>` and
+  `POST /__hub/fingerprint?app=<id>` (what the running app's data is now), from this computer only.
+  `&session=<id>` names a run's own renderer, and `&hold=1` keeps it with no page (at most 10 min), as a
+  recipe's run does. `GET /__hub/recipes?app=<id>` gives a page's Lab panel which verbs each recipe uses
+  (never their params), with CORS for the renderers' origins.
 
 | Environment / property | Effect |
 |---|---|
@@ -167,6 +171,68 @@ all, exits 2 and names what it found. Behind a hub, the check starts this projec
 
 In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh`, `native.server` is
 the path the lagoon host proxies to a public renderer, and `native.web` is the staged in-browser build.
+
+### How a state is reached: recipes, and the reachability check
+
+A snapshot SETS a state: a page opens there in seconds, which is what the lagoon is for. But a
+snapshot taken by hand proves nothing about whether the app can still get there. So each state also
+declares its RECIPE: the state it starts from and the steps that lead from there, written in the
+app's own lab verbs (below). Recipes go in `src/screens/screens.evidence.ts`, beside the screens' flows:
+
+```ts
+export const recipes = {
+  // A fresh install, the demo imported, back on the project list.
+  demo: {
+    steps: [
+      { fire: { action: 'importArchive', params: { file: demoArchive } }, expect: { projects: ['Project'], page: 'CompileWizardFragment' } },
+      { fire: { action: 'back' }, expect: { page: 'ProjectHubFragment' } },
+    ],
+  },
+  'project-open': {
+    from: 'demo',
+    steps: [{ fire: { action: 'openProject', params: { name: 'Project' } }, expect: { page: 'CompileWizardFragment' } }],
+  },
+};
+```
+
+A recipe is a lab flow. Its `enter` defaults to the built-in state `open`: `open {fresh: true}` (a
+fresh install) at the root, and the parent's data with no `fresh` when there is a `from`. Its steps
+`fire` actions and `expect` facts, judged by the lab's judge without mutation (a recipe proves a path).
+
+```sh
+motu renderer snapshot <name> --recipe   # make the snapshot by its recipe (its parent first, if missing)
+motu renderer reach [<state>…]           # replay the recipes from a fresh install, compare each result
+motu renderer states [--live]            # each state: how it is set, how it is reached, what is wired
+```
+
+- **`reach`** runs the recipes parent first, each on a renderer of its own (a held hub session, so
+  pages are not disturbed). The root starts from a fresh install. Each child starts from what its
+  parent's recipe reached in this run, kept as `<name>.reached`. What each recipe reached is compared
+  with the stored snapshot by FINGERPRINT (`AppData.fingerprint`): the app's version, the data's file
+  paths, each database's schema version and row count per table, and the Activities it opens on (no
+  content, no caches). Exit codes: 0, every recipe reached its state; 1, a recipe failed (the step and
+  the fact it read are named), or depends on a parent that failed; 2, a recipe could not run (no lab,
+  the app did not start, a parent with no recipe and no snapshot). A stored snapshot that differs from
+  what its recipe reaches is STALE: a warning naming each difference (for PSDK, "3 file(s) the snapshot
+  holds and the recipe did not reach: loader_assets/game.png, …"), with the command that makes it again.
+  A snapshot no recipe reaches is reported as set and never proved reachable. Run `reach` on a schedule,
+  as with `motu check --runtime`: day to day the states are SET, and this proves they stay reachable.
+  If no hub is running on the port, `reach` starts one for itself.
+- **`snapshot <name> --recipe`** makes the snapshot from its recipe, starting from the parent's stored
+  snapshot (made first by its own recipe if it is missing). The snapshot's record
+  (`.motu-snapshot.json`) keeps its fingerprint and the recipe that made it, with a hash, so `states`
+  can tell a snapshot made by today's recipe from one made by an older version, or by hand.
+- **`states`** prints each declared state (the screens' `snapshot`s and the recipes): how it is set (a
+  fresh install, a snapshot made by its recipe or by hand, or no snapshot yet), the recipe that reaches
+  it, and whether every verb that recipe uses is WIRED, meaning the app's lab declares it. It then
+  lists the app's verbs with the recipes that use each, and the verbs the recipes use that the app does
+  not serve. The app's manifest comes from the cache (`<product>.manifest.generated.json` beside
+  `screens.evidence.ts`, as `motu lab` names it, refreshed by every run that reaches the app), or from
+  the running app with `--live`.
+- **What it found, the first time:** PSDK's project list was empty after the app's process died. Its
+  hub loaded the project root only on a first creation, and its ViewModel is gone after process death.
+  A snapshot made by hand had no saved Activity state, so it hid this. The recipe-made snapshot keeps
+  the state the app saved, and the next recipe could not find the project.
 
 ## A recorded lagoon
 
@@ -276,8 +342,20 @@ the app:
   say which as a person sees it: its role, its state (`selected` true/false, `checked` "on"/"off"), or
   the text it follows in reading order (`after: "Paid by"`), read from the screen's semantics;
 - `type {text, into?}` (typed into the field labelled `into`, then settled) and `back`;
-- the facts `screen` and `toast`;
-- `launch(fresh)` and `app(action, params)` for the app's own states.
+- `pick {file, with?}`: answers the app's request for a file with a file from this computer, as a
+  person does on a phone: in the "Open with" or share sheet it picks the picker app (`with`, else the
+  first), then the file. The app receives a `content://` Uri and reads it through its ContentResolver;
+- the state `open {fresh?}`: the app opened as a person opens it, on the data it has (a snapshot's, on
+  the screen it was left on); `fresh` clears that data first. A recipe starts there;
+- the facts `screen` (asked of the renderer, so it follows a page's finger too) and `toast`;
+- for the app's own verbs: `launch(fresh)`, `app(action, params)`, `tap(…)`, `pick(…)`, `labels()` (what
+  can be tapped on screen now), `onScreen(text)`, and `waitFor(what, timeoutMs) { … }`, which waits for
+  work the app does on its own threads (an import, a download). The app is settled between looks, so
+  what those threads post to the main thread runs.
+
+A lab's requests are settled LENIENTLY: an endless animation (PSDK's breathing "+" button) does not
+refuse them, as a person's next tap does not wait for one. A check's settled tap still refuses, since it
+must end on a state at rest.
 
 The app adds its states and the facts its own code computes:
 
@@ -296,5 +374,22 @@ class MotuAppLab(host: LabHost) : AppLab(host, product = "settle") {
 ```sh
 motu lab check motu/android/lab/settle.evidence.mjs --spawn "./motu/android/run-renderer.sh" --tcp --timeout 900
 ```
+
+**Behind the hub**, an app whose motu home has a `lab/` folder gets its renderers started with
+`MOTU_LAB` (each with its own lab port, given by `/__hub/start`), so a recipe and a page both reach it.
+A page reaches it through its own renderer, with NRP `{type:'lab', request:{id, verb, …}}`, answered
+with `{type:'lab', seq, answer}`. With no lab, the error says why: the renderer was started without
+`MOTU_LAB`, or the app declares no `MotuAppLab`.
+
+**The Lab tab** beside an app's screen, next to "What happened" and "Phone", shows the running app's lab:
+- its states, actions and facts, each with a form for its params, entered, fired or read LIVE on the
+  page's own app (the screen follows);
+- the project's recipes, each marked ✓ when every verb it uses is declared and ✗ otherwise;
+- "Not wired": the verbs a recipe uses that the app does not declare.
+
+PSDK's lab (`motu/android/lab/MotuAppLab.kt` in its project) is the example of an app that declares its
+own verbs: `importArchive {file}` (the project list's "Import archive", the file picked, done when the
+app's DAO holds the new project), `openProject {name}`, and the facts `projects` (from the app's DAO)
+and `page` (the fragment `RootActivity` shows).
 
 The lab protocol, its evidence and its judge are in [17 — The lab](17-lab.md).

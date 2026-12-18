@@ -72,6 +72,8 @@ export function stdioChannel() {
  * fresh process per run. Closing the channel stops the product.
  */
 const ADAPTERS = fileURLToPath(new URL('../adapters', import.meta.url)).replace(/\/$/, '');
+/** Where motu's product adapters live (MOTU_LAB_ADAPTERS), for whatever starts a product to serve its lab. */
+export const LAB_ADAPTERS = ADAPTERS;
 
 export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs = 60000 } = {}) {
   const { mkdtempSync, readFileSync, existsSync, rmSync } = await import('node:fs');

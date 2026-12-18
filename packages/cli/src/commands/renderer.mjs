@@ -154,7 +154,8 @@ async function hubStatusCommand() {
   console.log(`${color.bold('renderer hub')} on port ${hub.port}${color.dim(` · snapshots in ${snapshotRoot()}`)}`);
   for (const a of hub.apps) {
     console.log(`  ${color.bold(a.id)}${a.aliases.length ? color.dim(` (${a.aliases.join(', ')})`) : ''}${a.warm ? color.dim(' · warm') : ''}`
-      + color.dim(` · snapshots: ${a.snapshots.length ? a.snapshots.join(', ') : 'none'}`));
+      // What `reach` kept (<name>.reached) is its proof, not a state of its own: counted, not listed.
+      + color.dim(` · snapshots: ${a.snapshots.filter((n) => !n.endsWith('.reached')).join(', ') || 'none'}${a.snapshots.some((n) => n.endsWith('.reached')) ? ` (+ ${a.snapshots.filter((n) => n.endsWith('.reached')).length} reached by \`reach\`)` : ''}`));
     if (!a.renderers.length) console.log(color.dim('    no renderer running'));
     for (const r of a.renderers) {
       const where = r.status === 'ready' ? `ready on :${r.port}, ${r.connections} connection(s)` : r.status;
@@ -198,6 +199,13 @@ export async function rendererCommand(argv) {
   const verb = argv._[0];
   if (verb === 'hub') return hubCommand(argv);
   if (verb === 'status') return hubStatusCommand();
+  if (verb === 'reach') return (await import('./renderer-states.mjs')).reachCommand(argv);
+  if (verb === 'states') return (await import('./renderer-states.mjs')).statesCommand(argv);
+  if (verb === 'recipes') return (await import('./renderer-states.mjs')).recipesCommand(argv);
+  if (verb === 'snapshot' && argv.recipe) {
+    if (!argv._[1]) { console.error(color.red('✗ usage: motu renderer snapshot <name> --recipe')); process.exit(1); }
+    return (await import('./renderer-states.mjs')).snapshotByRecipe(String(argv._[1]));
+  }
   if (verb === 'snapshot') {
     // The app data of the renderer running this project's app (or --app's; --from: the one started from
     // that snapshot), kept as a starting state: a page asks for it with nativeApp({ snapshot }).

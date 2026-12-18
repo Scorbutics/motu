@@ -383,6 +383,16 @@ class MotuRenderer {
                 if (!finger.held) try { settle() } catch (e: Contradicted) { println("motu renderer: after a page left: ${e.message}") }
                 continue
             }
+            if (type == "lab") {
+                // A page's lab request (its lab panel): handed to the app's lab, answered once the lab has
+                // handled it, in its frame at the top of this loop. No lab: said why.
+                val conn = req.conn
+                if (lab == null) { reply(conn, Nrp.error(seq, 1, RendererLab.absent)); continue }
+                lab.request((req.msg.optJSONObject("request") ?: JSONObject()).toString()) { answer ->
+                    reply(conn, JSONObject().put("type", "lab").put("seq", seq).put("answer", JSONObject(answer)))
+                }
+                continue
+            }
             if (type == "ack") {
                 // A pushed frame arrived: room for the next. No answer.
                 stream?.takeIf { it.conn === req.conn }?.ack(req.msg.optInt("frame"))
@@ -466,6 +476,13 @@ class MotuRenderer {
                 val activities = if (appMode.isInitialized()) app.savedActivities() else null
                 val saved = AppData.save(org.robolectric.RuntimeEnvironment.getApplication(), m.optString("name"), activities)
                 JSONObject().put("type", "settled").put("seq", seq).put("snapshot", saved)
+            }
+            "fingerprint" -> {
+                // What the app's data is now, without its bytes (AppData.fingerprint): what a recipe reached,
+                // compared with what its snapshot holds.
+                val context = org.robolectric.RuntimeEnvironment.getApplication()
+                val names = if (appMode.isInitialized()) app.activityNames() else emptyList()
+                JSONObject().put("type", "settled").put("seq", seq).put("fingerprint", AppData.fingerprint(context, activities = names))
             }
             "mount" -> {
                 if (name.isEmpty()) throw Contradicted("mount needs a slot")

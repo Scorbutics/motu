@@ -164,8 +164,10 @@ object AppData {
         // Where this data was written: the earlier folders it came from, and this one.
         val all = (origins + context.dataDir.toPath().toAbsolutePath().toString()).distinct()
         if (screens != null && screens.length() > 0) File(staging, ACTIVITIES).writeText(screens.toString())
+        val names = (0 until (screens?.length() ?: 0)).map { screens!!.getJSONObject(it).optString("activity") }
         File(staging, META).writeText(JSONObject().put("package", context.packageName)
-            .put("origins", org.json.JSONArray(all)).put("saved", java.time.Instant.now().toString()).toString(2))
+            .put("origins", org.json.JSONArray(all)).put("saved", java.time.Instant.now().toString())
+            .put("fingerprint", fingerprint(context, staging, names)).toString(2))
         val old = File(dir.parentFile, ".$name.old")
         old.deleteRecursively()
         if (dir.exists()) Files.move(dir.toPath(), old.toPath(), StandardCopyOption.ATOMIC_MOVE)
@@ -173,6 +175,52 @@ object AppData {
         old.deleteRecursively()
         return JSONObject().put("name", name).put("path", dir.path).put("files", files).put("bytes", bytes)
             .put("activities", JSONArray((0 until (screens?.length() ?: 0)).map { screens!!.getJSONObject(it).optString("activity") }))
+    }
+
+    /**
+     * What this data IS, without its bytes: the files it holds (their paths), each database's schema
+     * version, tables and row counts, the Activities it opens on, and the app version that wrote it. Two
+     * runs that reach the same state agree on it even when timestamps and ids differ; a recipe that no
+     * longer reaches what a snapshot holds (a migration, a changed import, another screen) does not.
+     * Stored with every snapshot ([META] `fingerprint`), and read from a running app (NRP `fingerprint`).
+     */
+    fun fingerprint(context: Context, dir: File = context.dataDir, activities: List<String> = emptyList()): JSONObject {
+        val files = ArrayList<String>()
+        val databases = JSONObject()
+        val companion = Regex("-(journal|wal|shm)$")
+        dir.walkTopDown().onEnter { it == dir || it.relativeTo(dir).path.substringBefore('/') !in SKIP }.filter { it.isFile }.forEach { f ->
+            val rel = f.relativeTo(dir).path
+            if (rel == META || rel == ACTIVITIES || companion.containsMatchIn(rel)) return@forEach
+            if (rel.startsWith("databases/")) databases.put(rel.removePrefix("databases/"), database(f)) else files += rel
+        }
+        val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+        return JSONObject()
+            .put("app", JSONObject().put("version", info?.versionName ?: JSONObject.NULL).put("code", info?.longVersionCode ?: JSONObject.NULL))
+            .put("files", JSONArray(files.sorted()))
+            .put("databases", databases)
+            .put("activities", JSONArray(activities))
+    }
+
+    /** A database's schema version, and each table with its row count — read from a copy, never in place. */
+    private fun database(file: File): JSONObject {
+        val tmp = Files.createTempDirectory("motu-db").toFile()
+        return try {
+            val copy = File(tmp, file.name)
+            for (part in listOf("", "-wal", "-shm", "-journal")) File(file.path + part).takeIf { it.exists() }?.copyTo(File(copy.path + part))
+            val db = android.database.sqlite.SQLiteDatabase.openDatabase(copy.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)
+            try {
+                val tables = JSONObject()
+                db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name", null).use { c ->
+                    while (c.moveToNext()) {
+                        val t = c.getString(0)
+                        db.rawQuery("SELECT COUNT(*) FROM \"${t.replace("\"", "\"\"")}\"", null).use { n -> if (n.moveToFirst()) tables.put(t, n.getLong(0)) }
+                    }
+                }
+                JSONObject().put("version", db.version).put("tables", tables)
+            } finally { db.close() }
+        } catch (e: Exception) {
+            JSONObject().put("unreadable", "${e.javaClass.simpleName}: ${e.message}")
+        } finally { tmp.deleteRecursively() }
     }
 
     private fun dirOf(context: Context, name: String): File {

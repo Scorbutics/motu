@@ -47,7 +47,7 @@ class MotuLab(
 ) {
     private class Entry(val params: Map<String, Any?>, val run: (Map<String, Any?>, Settle) -> Unit)
     private class Fact(val type: Any, val read: () -> Any?)
-    private class Peer(val socket: Socket, val out: Writer)
+    private class Peer(val socket: Socket?, val out: Writer)
     private class Settling(val peer: Peer, val id: Any?, val what: String, val until: () -> Boolean, val deadline: Long)
 
     private val states = LinkedHashMap<String, Entry>()
@@ -101,6 +101,24 @@ class MotuLab(
         }, "motu-lab-accept").apply { isDaemon = true }.start()
     }
 
+    /**
+     * A request from INSIDE the product's process — a host that already has its own channel to motu (the
+     * Android renderer's page connection) — handled in frame() like a socket's, its answer handed to
+     * [reply] as one line. Pushed facts are for socket peers only: an in-process asker reads.
+     */
+    fun submit(line: String, reply: (String) -> Unit) {
+        @Suppress("UNCHECKED_CAST")
+        val msg = try { Json.parse(line) as? Map<String, Any?> } catch (e: Exception) { null }
+            ?: return reply(Json.write(mapOf("id" to null, "ok" to false, "error" to mapOf("code" to "bad-request", "message" to "not a JSON object"))))
+        val out = object : Writer() {
+            private val text = StringBuilder()
+            override fun write(cbuf: CharArray, off: Int, len: Int) { text.append(cbuf, off, len) }
+            override fun flush() { val l = text.toString().trim(); text.setLength(0); if (l.isNotEmpty()) reply(l) }
+            override fun close() {}
+        }
+        queue.add(Peer(null, out) to msg)
+    }
+
     /** Once per frame, on the product's thread: handle what arrived, answer what settled, push what moved. */
     fun frame() {
         while (true) { val (peer, msg) = queue.poll() ?: break; handle(peer, msg) }
@@ -110,7 +128,7 @@ class MotuLab(
 
     private fun readPeer(peer: Peer) {
         try {
-            val reader = BufferedReader(InputStreamReader(peer.socket.getInputStream(), Charsets.UTF_8))
+            val reader = BufferedReader(InputStreamReader(peer.socket!!.getInputStream(), Charsets.UTF_8))
             while (true) {
                 val line = reader.readLine() ?: break
                 @Suppress("UNCHECKED_CAST")
@@ -120,7 +138,7 @@ class MotuLab(
         } catch (_: Exception) {
         } finally {
             peers -= peer
-            try { peer.socket.close() } catch (_: Exception) {}
+            try { peer.socket?.close() } catch (_: Exception) {}
         }
     }
 

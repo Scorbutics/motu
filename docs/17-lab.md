@@ -82,6 +82,12 @@ JSON messages, one per line, each with an `id` the answer echoes:
   adapter listens on `MOTU_LAB_PORT` (0: any port) and writes the port it got to `MOTU_LAB_PORT_FILE`.
   `--timeout <s>` bounds the start; a Gradle-started renderer needs several minutes the first time.
 - `--connect host:port`: a product already listening. Runs reuse it, so it must declare `reset`.
+- In-process: the Kotlin adapter's `submit(line, reply)` queues a request as if it came over a socket,
+  answered in the product's frame. The Android renderer uses it to pass on a page's lab requests (NRP
+  `lab`, [16 — Android](16-android.md#the-lab-on-android)) without a second connection.
+
+A native app's RECIPES (how each snapshot is reached, `motu renderer reach`) are flows in these verbs:
+see [16 — Android](16-android.md#how-a-state-is-reached-recipes-and-the-reachability-check).
 
 ## Evidence
 

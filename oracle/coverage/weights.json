@@ -9,14 +9,14 @@
   {
    "repo": "Dimillian/MovieSwiftUI",
    "commit": "72eb4ae7117fbf893be533c9a277c47a7287d87e",
-   "symbols": 275,
-   "uses": 2947
+   "symbols": 277,
+   "uses": 2952
   },
   {
    "repo": "Dimillian/ACHNBrowserUI",
    "commit": "7bcb4e383a740fd81ae3ef6498a3f1757de24460",
-   "symbols": 404,
-   "uses": 7633
+   "symbols": 406,
+   "uses": 7645
   },
   {
    "repo": "aheze/OpenFind",
@@ -39,8 +39,8 @@
   {
    "repo": "sameersyd/Expenso-iOS",
    "commit": "3117e0457355ee18f5ec1ccec8f22760b29e144b",
-   "symbols": 150,
-   "uses": 1480
+   "symbols": 152,
+   "uses": 1485
   },
   {
    "repo": "latelunchapps/github-contributions-ios",
@@ -87,8 +87,8 @@
   {
    "repo": "eggerco/cronica",
    "commit": "e6ec943383c7e1d41567eff03f4a960cc12b0990",
-   "symbols": 543,
-   "uses": 14001
+   "symbols": 544,
+   "uses": 14003
   },
   {
    "repo": "AnthonyH93/GoCycling",
@@ -123,8 +123,8 @@
   {
    "repo": "rafsoh/dimeApp",
    "commit": "735df241958fdcbae080025692145341ae1a50a8",
-   "symbols": 637,
-   "uses": 18770
+   "symbols": 638,
+   "uses": 18786
   },
   {
    "repo": "rrroyal/Harbour",
@@ -147,8 +147,8 @@
   {
    "repo": "CodeEditApp/CodeEdit",
    "commit": "fa2aebd86373211c78626074b53ab75010767575",
-   "symbols": 661,
-   "uses": 12073
+   "symbols": 662,
+   "uses": 12079
   },
   {
    "repo": "sindresorhus/Gifski",
@@ -198,12 +198,12 @@
   "AccessibilityTraits.startsMediaSession": 2,
   "AccessibilityTraits.updatesFrequently": 5,
   "ActionSheet": 31,
-  "ActionSheet.Button": 6,
+  "ActionSheet.Button": 7,
   "ActionSheet.init(title:message:buttons:)": 11,
   "Alert": 105,
-  "Alert.Button": 16,
-  "Alert.Button.cancel(_:)": 34,
-  "Alert.Button.cancel(_:action:)": 11,
+  "Alert.Button": 20,
+  "Alert.Button.cancel(_:)": 36,
+  "Alert.Button.cancel(_:action:)": 14,
   "Alert.Button.destructive(_:action:)": 29,
   "Alert.init(title:message:dismissButton:)": 29,
   "Alert.init(title:message:primaryButton:secondaryButton:)": 39,
@@ -526,9 +526,9 @@
   "FocusedValueKey": 2,
   "FocusedValues": 2,
   "Font": 233,
-  "Font.Design": 9,
+  "Font.Design": 12,
   "Font.Design.monospaced": 67,
-  "Font.Design.rounded": 128,
+  "Font.Design.rounded": 131,
   "Font.TextStyle": 4,
   "Font.TextStyle.body": 21,
   "Font.TextStyle.callout": 2,
@@ -541,14 +541,14 @@
   "Font.TextStyle.title": 6,
   "Font.TextStyle.title2": 3,
   "Font.TextStyle.title3": 9,
-  "Font.Weight": 13,
+  "Font.Weight": 23,
   "Font.Weight.black": 3,
-  "Font.Weight.bold": 173,
+  "Font.Weight.bold": 174,
   "Font.Weight.heavy": 1,
   "Font.Weight.light": 8,
-  "Font.Weight.medium": 161,
-  "Font.Weight.regular": 57,
-  "Font.Weight.semibold": 297,
+  "Font.Weight.medium": 162,
+  "Font.Weight.regular": 59,
+  "Font.Weight.semibold": 303,
   "Font.Weight.ultraLight": 1,
   "Font.Width.expanded": 9,
   "Font.body": 69,
@@ -600,7 +600,8 @@
   "GestureMask.subviews": 1,
   "GestureState": 37,
   "Gradient": 33,
-  "Gradient.Stop.init(color:location:)": 48,
+  "Gradient.Stop": 5,
+  "Gradient.Stop.init(color:location:)": 53,
   "Gradient.init(colors:)": 14,
   "Gradient.init(stops:)": 4,
   "GraphicsContext": 1,

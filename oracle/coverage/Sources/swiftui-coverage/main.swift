@@ -472,6 +472,10 @@ final class UsageReader: SyntaxVisitor {
         if let ref = base?.as(DeclReferenceExprSyntax.self), !types(named: ref.baseName.text, at: Syntax(ref)).isEmpty {
             return members(name, owner: ref.baseName.text, called: args)
         }
+        // A nested type written whole as the base (`Edge.Set.top`): that type's member.
+        if let base, base.is(MemberAccessExprSyntax.self), let owner = nestedType(base) {
+            return members(name, owner: owner, called: args)
+        }
         let candidates = members(name, owner: nil, called: args)
         if base == nil {
             // An implicit member (`.title`, `.none`) is a static member or case of the type its context
@@ -494,6 +498,22 @@ final class UsageReader: SyntaxVisitor {
         // A base the source does not type (a variable, a parameter): a modifier some protocol declares
         // (View's, Shape's…) is taken as that protocol's, not as every concrete type's of that name.
         return candidates.filter { !$0.isStatic && $0.owner.map { protocols.contains($0) } ?? false }
+    }
+
+    /// The nested SwiftUI type an expression names (`Edge.Set`, `DragGesture.Value`), when it names one.
+    func nestedType(_ expr: ExprSyntax) -> String? {
+        guard let member = expr.as(MemberAccessExprSyntax.self), let base = member.base else { return nil }
+        let outer: String
+        if let ref = base.as(DeclReferenceExprSyntax.self) {
+            guard let found = types(named: ref.baseName.text, at: Syntax(ref)).first else { return nil }
+            outer = found.id
+        } else if let inner = nestedType(base) {
+            outer = inner
+        } else {
+            return nil
+        }
+        let id = "\(outer).\(member.declName.baseName.text)"
+        return typeIDs.contains(id) ? id : nil
     }
 
     // MARK: The type an expression has, when the source shows it
@@ -544,6 +564,7 @@ final class UsageReader: SyntaxVisitor {
                 let owners = types(named: ref.baseName.text, at: Syntax(ref))
                 return owners.isEmpty ? nil : Set(owners.map(\.id))
             }
+            if let nested = nestedType(call.calledExpression) { return [nested] }
             guard let member = call.calledExpression.as(MemberAccessExprSyntax.self) else { return nil }
             return returned(by: callees(call), base: member.base)
         }
@@ -752,6 +773,10 @@ final class UsageReader: SyntaxVisitor {
             } else {
                 credit((byName[name] ?? []).filter { $0.owner == nil && $0.params.map { matches($0, args) } ?? false }.map(\.id))
             }
+        } else if let nested = nestedType(node.calledExpression) {
+            // `Edge.Set(.top)`: the nested type and its initializer.
+            credit([nested])
+            credit(members("init", owner: nested, called: args).map(\.id))
         } else if let member = node.calledExpression.as(MemberAccessExprSyntax.self) {
             credit(resolve(member.declName.baseName.text, base: member.base, called: args, at: member).map(\.id))
         }
@@ -761,6 +786,8 @@ final class UsageReader: SyntaxVisitor {
     override func visit(_ node: MemberAccessExprSyntax) -> SyntaxVisitorContinueKind {
         // Called members are credited by their call; here, properties and cases.
         if node.parent?.as(FunctionCallExprSyntax.self)?.calledExpression.id == node.id { return .visitChildren }
+        // A nested type named as a value or a base (`Edge.Set` in `Edge.Set.top`): that type.
+        if let nested = nestedType(ExprSyntax(node)) { credit([nested]); return .visitChildren }
         credit(resolve(node.declName.baseName.text, base: node.base, called: nil, at: node).map(\.id))
         return .visitChildren
     }

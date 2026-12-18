@@ -73,14 +73,34 @@ node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture" --json > 
 
 status=0
 if [ -f "$runs/local-baseline.json" ]; then
-  node - "$runs/local-baseline.json" "$out/dashboard.json" <<'JS' || status=$?
-const [before, after] = process.argv.slice(2).map((f) => JSON.parse(require('fs').readFileSync(f, 'utf8')));
+  # The capture the baseline was scored against, when it is another: a case whose oracle answer
+  # changed between the two (a probe given a row, a case written anew) is a new case, judged afresh.
+  then_run="$(node -e 'console.log(String(require(process.argv[1]).oracle).match(/(\d+)$/)?.[1] ?? "")' "$runs/local-baseline.json")"
+  then_oracle=""
+  if [ -n "$then_run" ] && [ "$then_run" != "$capture" ]; then then_oracle="$(node "$here/coverage/fetch-oracle.mjs" "$then_run")"; fi
+  node --input-type=module - "$runs/local-baseline.json" "$out/dashboard.json" "$then_oracle" "$oracle" "$repo" <<'JS' || status=$?
+import { readFileSync, existsSync } from 'node:fs';
+const [beforePath, afterPath, thenOracle, nowOracle, repo] = process.argv.slice(2);
+const [before, after] = [beforePath, afterPath].map((f) => JSON.parse(readFileSync(f, 'utf8')));
 const names = ['renders', 'structure', 'layout', 'pixels'];
 const was = new Map(before.cases.map((c) => [c.key, c]));
-const lost = [], gained = [];
+// What the score reads of an oracle answer (compare.mjs): two alike are the same case.
+const { frames } = await import(`${repo}/swift/linux-renderer/recording.mjs`);
+const stable = (r) => JSON.stringify([r.png, r.semantics, r.inspect, r.at, r.width, r.height, r.density]);
+const changed = new Set();
+if (thenOracle) {
+  for (const example of ['ios-samples', 'ios-hello']) {
+    const file = (dir) => `${dir}/ios-oracle-${example}/ios-lab-recording.jsonl`;
+    if (!existsSync(file(thenOracle)) || !existsSync(file(nowOracle))) continue;
+    const [a, b] = [frames(file(thenOracle)), frames(file(nowOracle))];
+    for (const [key, f] of b) if (a.has(key) && stable(a.get(key).reply) !== stable(f.reply)) changed.add(`${example} ${key}`);
+  }
+}
+const lost = [], gained = [], anew = [];
 for (const c of after.cases) {
   const b = was.get(c.key);
   if (!b) continue;
+  if (changed.has(c.key)) { anew.push(`${c.key}: ${c.stages.filter(Boolean).length ? names[c.stages.lastIndexOf(true)] : 'nothing'} passed`); continue; }
   for (let k = 0; k < 4; k++) {
     if (b.stages[k] && !c.stages[k]) lost.push(`${c.heldOut ? '[held out] ' : ''}${c.key}: no longer passes ${names[k]}`);
     if (!b.stages[k] && c.stages[k] && k === 2) gained.push(c.key);
@@ -91,6 +111,8 @@ console.log(`\nagainst the baseline: stage 3 ${s3(before)} → ${s3(after)} · u
 for (const g of gained.slice(0, 40)) console.log(`  + ${g}`);
 if (gained.length > 40) console.log(`  + … ${gained.length - 40} more`);
 for (const l of lost) console.log(`  ✗ ${l}`);
+if (anew.length) console.log(`  oracle answer changed since the baseline's capture (judged anew, not compared):`);
+for (const a of anew) console.log(`    ~ ${a}`);
 process.exit(lost.length ? 1 : 0);
 JS
 fi

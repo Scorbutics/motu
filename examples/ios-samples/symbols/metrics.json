@@ -1,5 +1,5 @@
 {
- "about": "Measured by measure.mjs from the iOS oracle's LabProbes.SymbolProbe and SymbolPhaseProbe (50201208132/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50221144867/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50234120029/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50301027168/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50315739045/ios-oracle-ios-samples/ios-lab-recording.jsonl).",
+ "about": "Measured by measure.mjs from the iOS oracle's LabProbes.SymbolProbe and SymbolPhaseProbe (50201208132/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50221144867/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50234120029/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50301027168/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50315739045/ios-oracle-ios-samples/ios-lab-recording.jsonl); sizes first observed in 50366031579 (the 48-point rows) measured from 50301027168, 50315739045, 50331892333 and 50366031579/ios-oracle-ios-samples/ios-lab-recording.jsonl.",
  "symbols": {
   "globe": [
    {
@@ -141,6 +141,22 @@
      18.67
     ],
     "observed": 26
+   },
+   {
+    "pointSize": 48,
+    "weight": 0,
+    "scale": "medium",
+    "width": 61.69,
+    "height": 57,
+    "baseline": 47,
+    "capHeight": 33.92,
+    "drawn": [
+     4.33,
+     3.33,
+     52.67,
+     50.33
+    ],
+    "observed": 13
    }
   ],
   "chevron.up.chevron.down": [
@@ -210,6 +226,24 @@
     ],
     "observed": 3
    }
+  ],
+  "magnifyingglass": [
+   {
+    "pointSize": 48,
+    "weight": 0,
+    "scale": "medium",
+    "width": 56.67,
+    "height": 53,
+    "baseline": 43.33,
+    "capHeight": 33.92,
+    "drawn": [
+     5.33,
+     3.33,
+     46,
+     46.33
+    ],
+    "observed": 13
+   }
   ]
  },
  "labels": {
@@ -221,6 +255,7 @@
   "pause.fill": "Pause",
   "star": "Favorite",
   "chevron.up.chevron.down": "Up And Down Chevrons",
-  "square.and.arrow.up": "Share"
+  "square.and.arrow.up": "Share",
+  "magnifyingglass": "Search"
  }
 }

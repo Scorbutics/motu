@@ -2,8 +2,11 @@
 // Compares what the Linux engine answered with what the iOS oracle answered, frame by frame: the
 // score the engine is improved against (step 3 of "motu for iOS without a Mac").
 //
-//   node compare.mjs <oracle.jsonl> <linux.jsonl> [--json] [--diffs <dir>]
+//   node compare.mjs <oracle.jsonl> <linux.jsonl> [--json] [--diffs <dir>] [--cache <file>]
 //
+// --cache keeps each frame's score in <file>, keyed by what both answers hold (and this script's own
+// text): a frame neither side changed is not decoded again. The local loop's (oracle/local.sh); a
+// score with a cache is the score without one.
 // --diffs writes, per matched frame, <dir>/<n>-<island>.png: the oracle, the Linux frame, and where
 // they differ (red over the oracle, faded), side by side.
 //
@@ -28,14 +31,19 @@
 // most 0.05% of its pixels differ: CoreText and FreeType antialias one glyph differently, and a
 // nearly level edge a tenth of a pixel off tips a run of pixels past the threshold.
 // Exits 0 when it could compare (a score, good or bad), 2 when it could not (nothing matched).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 import { frames } from './recording.mjs';
 
 const argv = process.argv.slice(2);
 const diffsAt = argv.indexOf('--diffs');
 const diffsDir = diffsAt >= 0 ? argv[diffsAt + 1] : null;
-const [oraclePath, linuxPath] = argv.filter((a, i) => !a.startsWith('--') && (diffsAt < 0 || i !== diffsAt + 1) && (argv.indexOf('--text-band') < 0 || i !== argv.indexOf('--text-band') + 1));
+const cacheAt = argv.indexOf('--cache');
+const cachePath = cacheAt >= 0 ? argv[cacheAt + 1] : null;
+const valued = new Set(['--diffs', '--text-band', '--cache'].map((f) => argv.indexOf(f) + 1).filter((i) => i > 0));
+const [oraclePath, linuxPath] = argv.filter((a, i) => !a.startsWith('--') && !valued.has(i));
 const asJson = argv.includes('--json');
 const bandAt = argv.indexOf('--text-band');
 /** Device pixels the text band reaches past a text node's bounds. */
@@ -72,31 +80,38 @@ export function decodePng(buf) {
   if (depth !== 8 || !channels || interlace) return null;
   const raw = inflateSync(Buffer.concat(idat));
   const stride = width * channels;
-  const px = Buffer.alloc(stride * height);
+  const px = new Uint8Array(stride * height);
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)];
-    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const src = y * (stride + 1) + 1, row = y * stride, up = row - stride;
     for (let x = 0; x < stride; x++) {
-      const a = x >= channels ? px[y * stride + x - channels] : 0;
-      const b = y > 0 ? px[(y - 1) * stride + x] : 0;
-      const c = x >= channels && y > 0 ? px[(y - 1) * stride + x - channels] : 0;
-      let v = line[x];
-      if (filter === 1) v += a;
-      else if (filter === 2) v += b;
-      else if (filter === 3) v += (a + b) >> 1;
-      else if (filter === 4) {
-        const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
-        v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      let v = raw[src + x];
+      if (filter !== 0) {
+        const a = x >= channels ? px[row + x - channels] : 0;
+        const b = y > 0 ? px[up + x] : 0;
+        if (filter === 1) v += a;
+        else if (filter === 2) v += b;
+        else if (filter === 3) v += (a + b) >> 1;
+        else if (filter === 4) {
+          const c = x >= channels && y > 0 ? px[up + x - channels] : 0;
+          const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+          v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        }
       }
-      px[y * stride + x] = v & 0xff;
+      px[row + x] = v & 0xff;
     }
   }
   const rgb = Buffer.alloc(width * height * 3);
-  for (let i = 0; i < width * height; i++) {
-    const s = px.subarray(i * channels, (i + 1) * channels);
-    const [r, g, b, al] = channels >= 3 ? [s[0], s[1], s[2], channels === 4 ? s[3] : 255] : [s[0], s[0], s[0], channels === 2 ? s[1] : 255];
-    const over = (v) => Math.round((v * al + 255 * (255 - al)) / 255);
-    rgb[i * 3] = over(r); rgb[i * 3 + 1] = over(g); rgb[i * 3 + 2] = over(b);
+  const over = (v, al) => Math.round((v * al + 255 * (255 - al)) / 255);
+  for (let i = 0, j = 0; i < width * height; i++, j += channels) {
+    if (channels >= 3) {
+      const al = channels === 4 ? px[j + 3] : 255;
+      if (al === 255) { rgb[i * 3] = px[j]; rgb[i * 3 + 1] = px[j + 1]; rgb[i * 3 + 2] = px[j + 2]; }
+      else { rgb[i * 3] = over(px[j], al); rgb[i * 3 + 1] = over(px[j + 1], al); rgb[i * 3 + 2] = over(px[j + 2], al); }
+    } else {
+      const g = over(px[j], channels === 2 ? px[j + 1] : 255);
+      rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
+    }
   }
   return { width, height, rgb };
 }
@@ -109,11 +124,14 @@ export function pixelDiff(a, b, zones = []) {
   if (!a || !b) return null;
   const w = Math.min(a.width, b.width), h = Math.min(a.height, b.height);
   if (!w || !h) return null;
-  const inZone = (x, y) => zones.some(([zx, zy, zw, zh]) => x >= zx && x < zx + zw && y >= zy && y < zy + zh);
+  const masked = new Uint8Array(w * h);
+  for (const [zx, zy, zw, zh] of zones) {
+    for (let y = Math.max(0, zy); y < Math.min(h, zy + zh); y++) masked.fill(1, y * w + Math.max(0, zx), y * w + Math.max(0, Math.min(w, zx + zw)));
+  }
   let differ = 0, counted = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (zones.length && inZone(x, y)) continue;
+      if (masked[y * w + x]) continue;
       counted++;
       const i = (y * a.width + x) * 3, j = (y * b.width + x) * 3;
       if (Math.abs(a.rgb[i] - b.rgb[j]) > 32 || Math.abs(a.rgb[i + 1] - b.rgb[j + 1]) > 32 || Math.abs(a.rgb[i + 2] - b.rgb[j + 2]) > 32) differ++;
@@ -248,6 +266,14 @@ function compare(o, l, diffName) {
   };
 }
 
+// What compare() reads of an answer: two answers alike in these score alike.
+const stable = (r) => JSON.stringify([r.png, r.semantics, r.inspect, r.at, r.width, r.height, r.density]);
+const self = readFileSync(fileURLToPath(import.meta.url));
+let cache = null;
+const fresh = new Map();
+if (cachePath) {
+  try { cache = new Map(Object.entries(JSON.parse(readFileSync(cachePath, 'utf8')))); } catch { cache = new Map(); }
+}
 const oracle = frames(oraclePath);
 const linux = frames(linuxPath);
 const rows = [];
@@ -258,8 +284,15 @@ for (const [key, o] of oracle) {
   const name = diffsDir
     ? `${diffsDir}/${String(rows.length + 1).padStart(2, '0')}-${o.target.split('.').pop()}${o.screen ? `-in-${o.screen.split('#')[1]}` : ''}.png`
     : null;
-  rows.push({ key, target: o.target, screen: o.screen, ...(name ? { diff: name } : {}), ...compare(o.reply, l.reply, name) });
+  const id = cache && createHash('sha1').update(self).update(String(textBand))
+    .update(stable(o.reply)).update('\0').update(stable(l.reply)).digest('hex');
+  let score = id && cache.get(id);
+  if (!score || (name && !existsSync(name))) score = compare(o.reply, l.reply, name);
+  if (id) fresh.set(id, score);
+  rows.push({ key, target: o.target, screen: o.screen, ...(name ? { diff: name } : {}), ...score });
 }
+// The cache keeps this run's frames only: it cannot grow past one recording.
+if (cachePath) writeFileSync(cachePath, JSON.stringify(Object.fromEntries(fresh)));
 const onlyOracle = [...oracle.keys()].filter((k) => !linux.has(k));
 const onlyLinux = [...linux.keys()].filter((k) => !oracle.has(k));
 

@@ -37,7 +37,10 @@ const port = server.address().port;
 const settleMs = Number(process.env.MOTU_CRAWL_TIMEOUT) || 90_000;
 const browser = await chromium.launch();
 let failed = 0;
-for (const url of [...new Set(urls)]) {
+// MOTU_ONLY (the local loop's --only): only the states whose address it matches (a regular
+// expression, any case).
+const only = process.env.MOTU_ONLY ? new RegExp(process.env.MOTU_ONLY, 'i') : null;
+for (const url of [...new Set(urls)].filter((u) => !only || only.test(decodeURIComponent(u)))) {
   const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   if (process.env.MOTU_RENDERER_URL) await tab.addInitScript((u) => { window.__MOTU_NATIVE_SERVER__ = u; }, process.env.MOTU_RENDERER_URL);
   await tab.goto(`http://127.0.0.1:${port}${url}`);

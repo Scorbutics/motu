@@ -28,7 +28,9 @@ const port = Number(argv.find((a, k) => /^\d+$/.test(a) && !flagged.has(k)) ?? p
 const cases = Object.keys(JSON.parse(readFileSync(join(module, 'cases.json'), 'utf8')));
 const excluded = existsSync(join(module, 'excluded.json')) ? JSON.parse(readFileSync(join(module, 'excluded.json'), 'utf8')).ios : [];
 const all = cases.filter((c) => !excluded.includes(c));
-const names = from ? all.slice(Math.max(0, all.indexOf(from))) : all;
+// MOTU_ONLY (the local loop's --only): only the cases whose name it matches (a regular expression, any case).
+const only = process.env.MOTU_ONLY ? new RegExp(process.env.MOTU_ONLY, 'i') : null;
+const names = (from ? all.slice(Math.max(0, all.indexOf(from))) : all).filter((c) => !only || only.test(c));
 
 /** A connection to the renderer: request() answers each message, or {type: 'closed'} once it is gone. */
 function connect() {

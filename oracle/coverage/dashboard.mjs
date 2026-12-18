@@ -29,6 +29,7 @@
 // --json also lists every case with the stages it passes, for local.sh to compare two scores.
 // Exits 0 with the numbers, 2 when it could not compute them (a download, the pin, a build).
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,19 +117,37 @@ try {
 } catch { fail('could not build swiftui-coverage'); }
 const interfaces = readdirSync(join(runDir, 'sdk-interfaces')).filter((f) => f.endsWith('.swiftinterface')).map((f) => join(runDir, 'sdk-interfaces', f));
 if (!interfaces.length) fail(`run ${runId} has no .swiftinterface in sdk-interfaces`);
+// What swiftui-coverage answers depends only on the tool and the files it reads: an answer is kept
+// under the hash of both (.runs/tool-cache), so a score whose sources did not change asks again for
+// nothing (the local loop's engine fixes change no Swift source the tags read).
+const cacheDir = join(here, '.runs', 'tool-cache');
+const swiftFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? swiftFiles(join(dir, e.name)) : e.name.endsWith('.swift') ? [join(dir, e.name)] : []);
+function cachedTool(args, files) {
+  const hash = createHash('sha1').update(readFileSync(tool)).update(JSON.stringify(args));
+  for (const f of files) hash.update(f).update(readFileSync(f));
+  const path = join(cacheDir, `${hash.digest('hex')}.out`);
+  if (existsSync(path)) return readFileSync(path);
+  const out = execFileSync(tool, args, { maxBuffer: 1 << 28 });
+  mkdirSync(cacheDir, { recursive: true });
+  writeFileSync(path, out);
+  return out;
+}
+
 const inventoryPath = join(runDir, 'inventory.json');
-writeFileSync(inventoryPath, execFileSync(tool, ['inventory', ...interfaces], { maxBuffer: 1 << 28 }));
+writeFileSync(inventoryPath, cachedTool(['inventory', ...interfaces], interfaces));
 const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
 const ids = new Set(inventory.map((s) => s.id));
 // Each symbol's declarations: the parameter and return types that type an implicit member (`.title`
 // passed to `font(_:)` is Font's) and a modifier's base, when the tags read a case.
 const signaturesPath = join(runDir, 'signatures.json');
-writeFileSync(signaturesPath, execFileSync(tool, ['signatures', '--inventory', inventoryPath, ...interfaces], { maxBuffer: 1 << 28 }));
+writeFileSync(signaturesPath, cachedTool(['signatures', '--inventory', inventoryPath, ...interfaces], [inventoryPath, ...interfaces]));
 
 // 4. The corpus, scored by stage.
 const cases = [];
 for (const [example, { modules }] of Object.entries(EXAMPLES)) {
-  const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json'], { maxBuffer: 1 << 28 }).toString());
+  const cache = process.env.MOTU_COMPARE_CACHE_DIR ? ['--cache', join(process.env.MOTU_COMPARE_CACHE_DIR, `${example}.json`)] : [];
+  const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json', ...cache], { maxBuffer: 1 << 28 }).toString());
   const density = 3;
   const layoutPx = STAGE_LAYOUT_PT * density;
   const scored = out.frames.map((f) => {
@@ -145,7 +164,9 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   for (const c of scored) { const name = apiCase(c.key); if (name && API_CASES[name]) c.target = `ApiCases.${API_CASES[name]}`; }
   const targets = [...new Set(scored.map((c) => c.target))];
   const moduleArgs = Object.entries(modules).flatMap(([m, dir]) => ['--module', `${m}=${join(root, dir)}`]);
-  const tags = JSON.parse(execFileSync(tool, ['tags', '--inventory', inventoryPath, '--signatures', signaturesPath, ...moduleArgs, ...targets], { maxBuffer: 1 << 28 }).toString());
+  const sources = Object.values(modules).flatMap((dir) => (existsSync(join(root, dir)) ? swiftFiles(join(root, dir)) : [])).sort();
+  const tags = JSON.parse(cachedTool(['tags', '--inventory', inventoryPath, '--signatures', signaturesPath, ...moduleArgs, ...targets],
+    [inventoryPath, signaturesPath, ...sources]).toString());
   for (const c of scored) c.symbols = (tags[c.target] ?? []).filter((id) => ids.has(id));
 }
 

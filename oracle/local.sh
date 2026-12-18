@@ -7,6 +7,11 @@
 #   oracle/local.sh --keep     … and make this score the baseline (a fix that was kept)
 #   oracle/local.sh --score    score the last recordings again, without recording
 #   oracle/local.sh --oracle <run>   against another capture than the bundle's (a preview: not kept)
+#   oracle/local.sh --only <regex>   record again only the cases and states it matches (any case), over
+#                              the last full recording: a fix's quick look (a preview: not kept)
+#
+# Each frame's score is kept between runs (compare.mjs --cache): only frames whose answer changed are
+# scored again. Both examples record at once.
 #
 # A fix is kept only if the stage-3 pass count rises, no case that passed a stage now fails it, and the
 # held-out cases do not lose a stage: the comparison lists each, and exits 1 when something regressed.
@@ -28,22 +33,36 @@ while [ $# -gt 0 ]; do
     --keep) keep=1 ;;
     --score) score_only=1 ;;
     --oracle) capture="$2"; shift ;;
-    *) echo "usage: oracle/local.sh [--keep] [--score] [--oracle <run>]" >&2; exit 2 ;;
+    --only) export MOTU_ONLY="$2"; shift ;;
+    *) echo "usage: oracle/local.sh [--keep] [--score] [--oracle <run>] [--only <regex>]" >&2; exit 2 ;;
   esac
   shift
 done
 if [ -n "$capture" ] && [ -n "$keep" ]; then echo "local: a score against another capture than the bundle's is not kept" >&2; exit 2; fi
+if [ -n "${MOTU_ONLY:-}" ] && [ -n "$keep" ]; then echo "local: a partial recording (--only) is not kept: run the whole loop" >&2; exit 2; fi
+if [ -n "${MOTU_ONLY:-}" ] && [ ! -s "$out/ios-engine-ios-samples/linux-recording.jsonl" ]; then echo "local: --only records over the last full recording: run the whole loop once first" >&2; exit 2; fi
 [ -n "$capture" ] || capture="$(node -e 'console.log(require(process.argv[1]).run)' "$here/bundle.json")"
 oracle="$(node "$here/coverage/fetch-oracle.mjs" "$capture")"
 
+# Each frame's score is kept (compare.mjs --cache): a frame neither side changed is not scored again.
+export MOTU_COMPARE_CACHE_DIR="$runs/compare-cache"
+mkdir -p "$MOTU_COMPARE_CACHE_DIR"
+
 if [ -z "$score_only" ]; then
   mkdir -p "$out"
-  n=0
+  # Both examples at once, each on its own renderer and port.
+  pids=() n=0
+  trap 'kill "${pids[@]}" 2>/dev/null || true' EXIT
   for example in ios-samples ios-hello; do
     echo "local: recording $example on Linux against capture $capture" >&2
     MOTU_RENDERER_PORT=$((port + n)) "$repo/examples/$example/motu/linux/record.sh" "$out/ios-engine-$example" \
-      "$oracle/ios-oracle-$example/ios-lab-recording.jsonl" > "$out/$example.log" 2>&1 \
-      || { tail -20 "$out/$example.log"; echo "local: recording $example could not run" >&2; exit 2; }
+      "$oracle/ios-oracle-$example/ios-lab-recording.jsonl" > "$out/$example.log" 2>&1 &
+    pids+=($!)
+    n=$((n + 1))
+  done
+  n=0
+  for example in ios-samples ios-hello; do
+    wait "${pids[$n]}" || { tail -20 "$out/$example.log"; echo "local: recording $example could not run" >&2; exit 2; }
     tail -1 "$out/$example.log" >&2
     n=$((n + 1))
   done

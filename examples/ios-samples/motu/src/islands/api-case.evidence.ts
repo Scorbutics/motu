@@ -6,10 +6,10 @@ import type { Scenario } from '@motujs/runtime/mock';
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
   { name: "BlendMode.destinationOver", seed: { name: "BlendMode.destinationOver" } },
-  { name: "DefaultToggleStyle.init()", seed: { name: "DefaultToggleStyle.init()" } },
-  { name: "Font.system(_:design:weight:)", seed: { name: "Font.system(_:design:weight:)" } },
-  { name: "PickerStyle.automatic", seed: { name: "PickerStyle.automatic" } },
+  { name: "DisabledTextSelectability.allowsSelection", seed: { name: "DisabledTextSelectability.allowsSelection" } },
+  { name: "Font.title", seed: { name: "Font.title" } },
+  { name: "Path.trimmedPath(from:to:)", seed: { name: "Path.trimmedPath(from:to:)" } },
   { name: "Slider.init(value:in:onEditingChanged:)", seed: { name: "Slider.init(value:in:onEditingChanged:)" } },
-  { name: "View.alert(_:isPresented:actions:message:)", seed: { name: "View.alert(_:isPresented:actions:message:)" } },
-  { name: "View.menuOrder(_:)", seed: { name: "View.menuOrder(_:)" } },
+  { name: "View.alert(_:isPresented:presenting:actions:)", seed: { name: "View.alert(_:isPresented:presenting:actions:)" } },
+  { name: "View.monospacedDigit()", seed: { name: "View.monospacedDigit()" } },
 ];

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `NavigationLink.init(_:value:)`
-#if !OpenSwiftUI
 struct Case_NavigationLink_init_value: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_NavigationLink_init_value: View {
         .padding(8)
     }
 }
-#endif

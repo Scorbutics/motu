@@ -2001,18 +2001,12 @@ enum ApiCatalog {
         case "NavigationControlGroupStyle.init()": AnyView(Case_NavigationControlGroupStyle_init())
         #endif
         case "NavigationLinkPickerStyle.init()": AnyView(Case_NavigationLinkPickerStyle_init())
-        #if !OpenSwiftUI
         case "NavigationLink.init(destination:label:)": AnyView(Case_NavigationLink_init_destination_label())
-        #endif
-        #if !OpenSwiftUI
         case "NavigationLink.init(_:value:)": AnyView(Case_NavigationLink_init_value())
-        #endif
         case "NavigationPath.count": AnyView(Case_NavigationPath_count())
         case "NavigationPath.isEmpty": AnyView(Case_NavigationPath_isEmpty())
         case "NavigationStack.init(root:)": AnyView(Case_NavigationStack_init_root())
-        #if !OpenSwiftUI
         case "NavigationView.init(content:)": AnyView(Case_NavigationView_init_content())
-        #endif
         #if !OpenSwiftUI
         case "NewDocumentButton.init(_:contentType:)": AnyView(Case_NewDocumentButton_init_contentType())
         #endif
@@ -2895,12 +2889,8 @@ enum ApiCatalog {
         case "View.moveDisabled(_:)": AnyView(Case_View_moveDisabled())
         case "View.multilineTextAlignment(_:)": AnyView(Case_View_multilineTextAlignment())
         case "View.navigationBarBackButtonHidden(_:)": AnyView(Case_View_navigationBarBackButtonHidden())
-        #if !OpenSwiftUI
         case "View.navigationBarTitle(_:)": AnyView(Case_View_navigationBarTitle())
-        #endif
-        #if !OpenSwiftUI
         case "View.navigationBarTitleDisplayMode(_:)": AnyView(Case_View_navigationBarTitleDisplayMode())
-        #endif
         case "View.navigationDestination(isPresented:destination:)": AnyView(Case_View_navigationDestination_isPresented_destination())
         #if !OpenSwiftUI
         case "View.navigationDocument(_:)": AnyView(Case_View_navigationDocument())

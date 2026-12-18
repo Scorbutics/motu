@@ -12,6 +12,13 @@ enum Device {
     static let scale: CGFloat = 3
     /// What the status bar and the home indicator keep clear on that phone.
     static let safeArea = EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)
+    /// Where the status bar ends: where a navigation bar begins (the oracle: a navigation stack's bar
+    /// at 56.33 in the window, whether the stack fills the screen or begins lower).
+    static let statusBarHeight: CGFloat = 56 + 1.0 / 3
+    /// The window every view is drawn in, an island in its own frame too: the iOS host puts that
+    /// frame at the window's top and gives its content no safe area, but a navigation stack inside
+    /// still lays out its bar and content in the window (as UIKit's navigation controller does).
+    static let window = _HeadlessWindow(size: CGSize(width: width, height: height), safeArea: safeArea, statusBarHeight: statusBarHeight)
     /// The phone's region, as the oracle's simulator records it (its `locale`). Not the process's:
     /// Foundation on Linux reads no locale from the environment (`Locale.current` is en_001).
     static let locale = Locale(identifier: "en_US")
@@ -305,11 +312,16 @@ struct Frame {
     var places: [String: CGRect] = [:]
 }
 
+/// The view with the phone's settings, as a platform host puts them in its environment: the root a
+/// renderer is made with, and every root it is updated to (a root without them is another view, and
+/// would lose the phone's locale and window at its first update).
+func onPhone(_ view: AnyView) -> AnyView {
+    AnyView(view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window))
+}
+
 /// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
 private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets()) -> _HeadlessRenderer {
-    // The phone's settings, as a platform host puts them in its environment.
-    let view = AnyView(view.environment(\.locale, Device.locale))
-    let renderer = _HeadlessRenderer(rootView: view, width: width, height: height, scale: Device.scale, safeArea: safeArea)
+    let renderer = _HeadlessRenderer(rootView: onPhone(view), width: width, height: height, scale: Device.scale, safeArea: safeArea)
     renderer.enableAccessibility()
     return renderer
 }
@@ -373,7 +385,7 @@ final class Screen {
             )
         }
         if let renderer {
-            renderer.update(rootView: view)
+            renderer.update(rootView: onPhone(view))
         } else {
             renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
         }
@@ -451,7 +463,7 @@ final class Slot {
     /// The view as it is now, handed to the engine (made the first time): rendered by whoever renders next.
     func compose() {
         if let renderer {
-            renderer.update(rootView: view)
+            renderer.update(rootView: onPhone(view))
         } else if island.fillsScreen {
             renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
         } else {

@@ -19,3 +19,12 @@ edge through the switch's frame, the switch's 31-point height).
 Still open: `Toggle("Lab", systemImage: "Lab", isOn:)` frames that node from the label's text
 (16 pt), where the oracle frames it from the Label's empty icon (a zero-size item at 8 pt): the
 engine's accessibility geometry skips shapes with an empty bounding rect.
+
+## The element is the whole control (capture 50234120029)
+
+`Toggle("Lab", systemImage: "Lab", isOn: .constant(true))`: no symbol has that name, so the label's
+icon is laid out at zero by zero, at (8, 38), its title at (16, 38). The toggle's one element, `Lab, 1`,
+is [24, 99, 1053, 93] px: from x 8 (the control's leading edge, where the empty icon is), not from the
+title. `Toggle("Lab", isOn:)` reads the same bounds. A Label alone (`Label("Lab", systemImage: "Lab")`)
+is framed by its title only: the empty icon is in the toggle's element because the element is the
+control, not because an empty icon counts.

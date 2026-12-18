@@ -379,11 +379,17 @@ final class SignatureReader: SyntaxVisitor {
 final class UsageReader: SyntaxVisitor {
     let byName: [String: [Symbol]]
     let typesBySimpleName: [String: [Symbol]]
+    /// Each symbol's declarations (overloads share an id): the parameter types an implicit member
+    /// passed to it is typed by. Empty: implicit members are typed by no call (`--signatures` absent).
+    let signatures: [String: [Signature]]
+    let typeIDs: Set<String>
     var counts: [String: Int] = [:]
 
-    init(inventory: [Symbol]) {
+    init(inventory: [Symbol], signatures: [Signature] = []) {
         byName = Dictionary(grouping: inventory.filter { $0.kind != "type" && $0.kind != "protocol" }, by: \.name)
         typesBySimpleName = Dictionary(grouping: inventory.filter { $0.kind == "type" || $0.kind == "protocol" }, by: { String($0.id.split(separator: ".").last ?? "") })
+        self.signatures = Dictionary(grouping: signatures, by: \.id)
+        typeIDs = Set(inventory.filter { $0.kind == "type" || $0.kind == "protocol" }.map(\.id))
         super.init(viewMode: .sourceAccurate)
     }
 
@@ -415,10 +421,41 @@ final class UsageReader: SyntaxVisitor {
     }
 
     /// A type named in source: the top-level one when there is one (`Button`, not `Alert.Button`).
-    private func types(named name: String) -> [Symbol] {
+    /// A nested type named bare (`Context`, `Value`) is only in scope inside its owner or a type
+    /// conforming to it, as Swift resolves it: `Context` in a UIViewRepresentable is
+    /// UIViewRepresentable.Context, and in a type conforming to none of them it names none of them.
+    private func types(named name: String, at node: Syntax? = nil) -> [Symbol] {
         let all = typesBySimpleName[name] ?? []
         let top = all.filter { $0.owner == nil }
-        return top.isEmpty ? all : top
+        if !top.isEmpty { return top }
+        guard let node else { return all }
+        let scope = enclosingTypeNames(node)
+        return all.filter { symbol in
+            guard let owner = symbol.owner else { return false }
+            return scope.contains(owner) || scope.contains(String(owner.split(separator: ".").last ?? ""))
+        }
+    }
+
+    /// The types a node is declared in, and what they (and the extensions it is in) conform to.
+    private func enclosingTypeNames(_ node: Syntax) -> Set<String> {
+        var out: Set<String> = []
+        func add(_ type: String) {
+            let t = simpleName(type)
+            out.insert(t)
+            if let last = t.split(separator: ".").last { out.insert(String(last)) }
+        }
+        func add(_ clause: InheritanceClauseSyntax?) { for inherited in clause?.inheritedTypes ?? [] { add(inherited.type.trimmedDescription) } }
+        var current = node.parent
+        while let n = current {
+            if let d = n.as(StructDeclSyntax.self) { add(d.name.text); add(d.inheritanceClause) }
+            else if let d = n.as(ClassDeclSyntax.self) { add(d.name.text); add(d.inheritanceClause) }
+            else if let d = n.as(EnumDeclSyntax.self) { add(d.name.text); add(d.inheritanceClause) }
+            else if let d = n.as(ActorDeclSyntax.self) { add(d.name.text); add(d.inheritanceClause) }
+            else if let d = n.as(ExtensionDeclSyntax.self) { add(d.extendedType.trimmedDescription); add(d.inheritanceClause) }
+            else if let d = n.as(ProtocolDeclSyntax.self) { add(d.name.text); add(d.inheritanceClause) }
+            current = n.parent
+        }
+        return out
     }
 
     /// Names the standard library's collections and optionals use, which a SwiftUI protocol declares
@@ -431,15 +468,109 @@ final class UsageReader: SyntaxVisitor {
     /// leading dot (no base) is a static member or case of the contextual type; any other expression
     /// is an instance of an unknown type, credited only for modifier-like members, those that some
     /// protocol (View, Shape, Scene…) declares: `x.id` or `x.count` is most often not SwiftUI's.
-    private func resolve(_ name: String, base: ExprSyntax?, called args: [String?]?) -> [Symbol] {
-        if let ref = base?.as(DeclReferenceExprSyntax.self), !types(named: ref.baseName.text).isEmpty {
+    private func resolve(_ name: String, base: ExprSyntax?, called args: [String?]?, at node: MemberAccessExprSyntax? = nil) -> [Symbol] {
+        if let ref = base?.as(DeclReferenceExprSyntax.self), !types(named: ref.baseName.text, at: Syntax(ref)).isEmpty {
             return members(name, owner: ref.baseName.text, called: args)
         }
         let candidates = members(name, owner: nil, called: args)
-        if base == nil { return candidates.filter { $0.isStatic || $0.kind == "case" } }
+        if base == nil {
+            // An implicit member (`.title`, `.none`) is a static member or case of the type its context
+            // expects: only that type's is credited, and none when no context says which type (Swift's
+            // own `Optional.none`, a `switch` over a type not SwiftUI's).
+            guard let node, let owners = expectedTypes(of: node) else { return [] }
+            return candidates.filter { ($0.isStatic || $0.kind == "case") && $0.owner.map(owners.contains) ?? false }
+        }
         if Self.standardLibraryNames.contains(name) { return [] }
-        guard candidates.contains(where: { $0.owner.map { protocols.contains($0) } ?? false }) else { return [] }
-        return candidates.filter { !$0.isStatic }
+        // A base whose type the source shows (`Image("x")`, `Text("a").bold()`): the member on that
+        // type, else on the nearest protocol it conforms to that declares it (`Image("x").frame` is
+        // View's). A typed base reaching no SwiftUI member reached the app's own.
+        if let base, let typed = typeOf(base) {
+            for level in lineage(typed) {
+                let owned = candidates.filter { !$0.isStatic && $0.owner.map(level.contains) ?? false }
+                if !owned.isEmpty { return owned }
+            }
+            return []
+        }
+        // A base the source does not type (a variable, a parameter): a modifier some protocol declares
+        // (View's, Shape's…) is taken as that protocol's, not as every concrete type's of that name.
+        return candidates.filter { !$0.isStatic && $0.owner.map { protocols.contains($0) } ?? false }
+    }
+
+    // MARK: The type an expression has, when the source shows it
+
+    /// What each type or protocol conforms to (its declaration's and its extensions' `inherits`).
+    lazy var conformances: [String: Set<String>] = {
+        var out: [String: Set<String>] = [:]
+        for (id, declarations) in signatures where typeIDs.contains(id) {
+            for d in declarations { for inherited in d.inherits ?? [] { out[id, default: []].formUnion(owners(of: inherited, in: nil)) } }
+        }
+        return out
+    }()
+
+    /// The types, then what they conform to, level by level (nearest first).
+    func lineage(_ types: Set<String>) -> [Set<String>] {
+        var levels = [types]
+        var seen = types
+        while let last = levels.last {
+            let next = Set(last.flatMap { conformances[$0] ?? [] }).subtracting(seen)
+            if next.isEmpty { break }
+            seen.formUnion(next)
+            levels.append(next)
+        }
+        return levels
+    }
+
+    private var typeCache: [SyntaxIdentifier: Set<String>?] = [:]
+
+    /// The SwiftUI types an expression has, when its source shows them: a type's initializer, a call
+    /// or property of SwiftUI's (what its declaration returns: `some View` is a View; `Self` the base's
+    /// type), an implicit member (the type its context expects). Nil when it does not.
+    func typeOf(_ expr: ExprSyntax) -> Set<String>? {
+        if let known = typeCache[expr.id] { return known }
+        typeCache[expr.id] = .some(nil)
+        let found = computeType(expr)
+        typeCache[expr.id] = .some(found)
+        return found
+    }
+
+    private func computeType(_ expr: ExprSyntax) -> Set<String>? {
+        if let paren = expr.as(TupleExprSyntax.self), paren.elements.count == 1, let inner = paren.elements.first {
+            return typeOf(inner.expression)
+        }
+        if let chained = expr.as(OptionalChainingExprSyntax.self) { return typeOf(chained.expression) }
+        if let forced = expr.as(ForceUnwrapExprSyntax.self) { return typeOf(forced.expression) }
+        if let call = expr.as(FunctionCallExprSyntax.self) {
+            if let ref = call.calledExpression.as(DeclReferenceExprSyntax.self) {
+                let owners = types(named: ref.baseName.text, at: Syntax(ref))
+                return owners.isEmpty ? nil : Set(owners.map(\.id))
+            }
+            guard let member = call.calledExpression.as(MemberAccessExprSyntax.self) else { return nil }
+            return returned(by: callees(call), base: member.base)
+        }
+        if let member = expr.as(MemberAccessExprSyntax.self) {
+            if member.declName.baseName.text == "self", let base = member.base { return typeOf(base) }
+            let symbols = resolve(member.declName.baseName.text, base: member.base, called: nil, at: member)
+            return returned(by: symbols, base: member.base)
+        }
+        return nil
+    }
+
+    /// What the symbols give: an initializer its owner; a func what it returns; a var its type;
+    /// a case its enum.
+    private func returned(by symbols: [Symbol], base: ExprSyntax?) -> Set<String>? {
+        var out: Set<String> = []
+        for symbol in symbols {
+            if symbol.kind == "init" || symbol.kind == "case" { if let owner = symbol.owner { out.insert(owner) }; continue }
+            for signature in signatures[symbol.id] ?? [] {
+                guard let type = signature.type else { continue }
+                if type == "Self" || type == "Self?" {
+                    if let base, let typed = typeOf(base) { out.formUnion(typed) } else if let owner = symbol.owner { out.insert(owner) }
+                    continue
+                }
+                out.formUnion(owners(of: type, in: signature))
+            }
+        }
+        return out.isEmpty ? nil : out
     }
 
     /// Candidates named `name`, on `owner` when the base names a type that has some.
@@ -458,11 +589,163 @@ final class UsageReader: SyntaxVisitor {
         return candidates
     }
 
+    // MARK: The type an implicit member's context expects
+
+    /// The symbols a call can be, as its visit credits them.
+    private func callees(_ call: FunctionCallExprSyntax) -> [Symbol] {
+        let args = labels(call)
+        if let ref = call.calledExpression.as(DeclReferenceExprSyntax.self) {
+            let owners = types(named: ref.baseName.text, at: Syntax(ref))
+            if !owners.isEmpty { return owners.flatMap { members("init", owner: $0.id, called: args) } }
+            return (byName[ref.baseName.text] ?? []).filter { $0.owner == nil && $0.params.map { matches($0, args) } ?? false }
+        }
+        if let member = call.calledExpression.as(MemberAccessExprSyntax.self) {
+            return resolve(member.declName.baseName.text, base: member.base, called: args, at: member)
+        }
+        return []
+    }
+
+    /// The type ids an implicit member's chain is expected to be (`.title` and `.title.bold()` alike:
+    /// Swift types an implicit member chain by its whole). Nil when its context names no type.
+    func expectedTypes(of node: MemberAccessExprSyntax) -> Set<String>? {
+        // The chain's outermost expression: members and calls on it, optional chaining, `!`.
+        var chain = Syntax(node)
+        while let parent = chain.parent {
+            if let m = parent.as(MemberAccessExprSyntax.self), m.base.map(Syntax.init)?.id == chain.id { chain = parent; continue }
+            if let c = parent.as(FunctionCallExprSyntax.self), Syntax(c.calledExpression).id == chain.id { chain = parent; continue }
+            if parent.is(OptionalChainingExprSyntax.self) || parent.is(ForceUnwrapExprSyntax.self) { chain = parent; continue }
+            break
+        }
+        return expected(at: chain)
+    }
+
+    private func expected(at expr: Syntax) -> Set<String>? {
+        guard let parent = expr.parent else { return nil }
+        // An argument: the type of the parameter it is passed to, in each overload the call can be.
+        if let argument = parent.as(LabeledExprSyntax.self), let list = argument.parent?.as(LabeledExprListSyntax.self),
+           let call = list.parent?.as(FunctionCallExprSyntax.self) {
+            let index = list.firstIndex(where: { $0.id == argument.id }).map { list.distance(from: list.startIndex, to: $0) } ?? 0
+            let args = labels(call)
+            var out: Set<String> = []
+            for symbol in callees(call) {
+                for signature in signatures[symbol.id] ?? [] {
+                    guard let params = signature.params, let slot = assign(params, args), let p = slot[index] else { continue }
+                    out.formUnion(owners(of: params[p].type, in: signature))
+                }
+            }
+            return out.isEmpty ? nil : out
+        }
+        // Either branch of a ternary (`isLarge ? .title : .body`): the type the ternary is expected to be.
+        // Unfolded, as the parser leaves it: `cond ? then : else` is a sequence whose ternary holds the
+        // then branch and is followed by the else branch.
+        if let ternary = parent.as(UnresolvedTernaryExprSyntax.self), ternary.thenExpression.id == expr.id,
+           let sequence = ternary.parent?.parent?.as(SequenceExprSyntax.self) {
+            return expected(at: Syntax(sequence))
+        }
+        if let list = parent.as(ExprListSyntax.self), let sequence = list.parent?.as(SequenceExprSyntax.self),
+           let index = list.firstIndex(where: { $0.id == expr.id }), index != list.startIndex,
+           list[list.index(before: index)].is(UnresolvedTernaryExprSyntax.self) {
+            return expected(at: Syntax(sequence))
+        }
+        if let ternary = parent.as(TernaryExprSyntax.self),
+           ternary.thenExpression.id == expr.id || ternary.elseExpression.id == expr.id {
+            return expected(at: Syntax(ternary))
+        }
+        // An attribute's argument (`@ScaledMetric(relativeTo: .title)`): the attribute type's initializer.
+        if let argument = parent.as(LabeledExprSyntax.self), let list = argument.parent?.as(LabeledExprListSyntax.self),
+           let attribute = list.parent?.as(AttributeSyntax.self) {
+            let index = list.firstIndex(where: { $0.id == argument.id }).map { list.distance(from: list.startIndex, to: $0) } ?? 0
+            var args: [String?] = list.map { $0.label?.text }
+            // A property wrapper's initializer takes the wrapped value first, from the declaration.
+            var offset = 0
+            if attribute.parent?.parent?.as(VariableDeclSyntax.self) != nil { args.insert("wrappedValue", at: 0); offset = 1 }
+            var out: Set<String> = []
+            for owner in types(named: attribute.attributeName.trimmedDescription) {
+                for symbol in members("init", owner: owner.id, called: args) {
+                    for signature in signatures[symbol.id] ?? [] {
+                        guard let params = signature.params, let slot = assign(params, args), let p = slot[index + offset] else { continue }
+                        out.formUnion(owners(of: params[p].type, in: signature))
+                    }
+                }
+            }
+            return out.isEmpty ? nil : out
+        }
+        // An element of an array literal: the type its context expects, its brackets read away below.
+        if let element = parent.as(ArrayElementSyntax.self), let array = element.parent?.parent?.as(ArrayExprSyntax.self) {
+            return expected(at: Syntax(array))
+        }
+        // A declared type: `let x: Font = .title`, a parameter's default value.
+        if let initializer = parent.as(InitializerClauseSyntax.self) {
+            if let binding = initializer.parent?.as(PatternBindingSyntax.self), let annotation = binding.typeAnnotation {
+                return nonEmpty(owners(of: annotation.type.trimmedDescription, in: nil))
+            }
+            if let param = initializer.parent?.as(FunctionParameterSyntax.self) {
+                return nonEmpty(owners(of: param.type.trimmedDescription, in: nil))
+            }
+        }
+        return nil
+    }
+
+    private func nonEmpty(_ s: Set<String>) -> Set<String>? { s.isEmpty ? nil : s }
+
+    /// Which parameter each argument fills (`labels` order), as `matches` aligns them; nil if they
+    /// do not fit. A trailing closure fills a parameter of function type.
+    private func assign(_ ps: [SigParam], _ args: [String?]) -> [Int: Int]? {
+        var out: [Int: Int] = [:]
+        var i = 0
+        for (k, p) in ps.enumerated() {
+            let variadic = p.type.hasSuffix("...")
+            if i < args.count {
+                let a = args[i]
+                let fits = a == "{" ? p.type.contains("->") : a == p.label
+                if fits {
+                    out[i] = k; i += 1
+                    if variadic { while i < args.count, args[i] == nil { out[i] = k; i += 1 } }
+                    continue
+                }
+            }
+            if !p.hasDefault, !variadic { return nil }
+        }
+        return i == args.count ? out : nil
+    }
+
+    /// The SwiftUI types a declared type names, for its implicit members: optionality, `some`/`any`,
+    /// an array's brackets and a variadic's dots read away; a generic parameter read as what its
+    /// constraints require (`S : ShapeStyle` → ShapeStyle); a protocol composition as each of its parts.
+    func owners(of type: String, in signature: Signature?) -> Set<String> {
+        var t = clean(type).trimmingCharacters(in: .whitespaces)
+        for prefix in ["inout ", "__owned ", "borrowing ", "consuming ", "@escaping ", "@autoclosure ", "some ", "any "] where t.hasPrefix(prefix) {
+            t = String(t.dropFirst(prefix.count))
+        }
+        while t.hasSuffix("?") || t.hasSuffix("!") { t.removeLast() }
+        if t.hasSuffix("...") { t.removeLast(3) }
+        if t.hasPrefix("["), t.hasSuffix("]"), !t.contains(":") { t = String(t.dropFirst().dropLast()) }
+        if t.hasPrefix("("), t.hasSuffix(")"), !t.contains("->") { t = String(t.dropFirst().dropLast()) }
+        if t.contains("->") { return [] }
+        var names = t.split(separator: "&").map { $0.trimmingCharacters(in: .whitespaces) }
+        if let signature, names.count == 1 {
+            let generic = names[0]
+            let required = signature.constraints.compactMap { c -> [String]? in
+                let parts = c.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+                guard parts.count == 2, parts[0] == generic else { return nil }
+                return parts[1].split(separator: "&").map { $0.trimmingCharacters(in: .whitespaces) }
+            }.flatMap { $0 }
+            if !required.isEmpty { names = required }
+        }
+        var out: Set<String> = []
+        for name in names {
+            let base = name.split(separator: "<").first.map(String.init) ?? name
+            if typeIDs.contains(base) { out.insert(base); continue }
+            for symbol in types(named: String(base.split(separator: ".").last ?? "")) where symbol.id.hasSuffix(base) { out.insert(symbol.id) }
+        }
+        return out
+    }
+
     override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
         let args = labels(node)
         if let ref = node.calledExpression.as(DeclReferenceExprSyntax.self) {
             let name = ref.baseName.text
-            let owners = types(named: name)
+            let owners = types(named: name, at: Syntax(ref))
             if !owners.isEmpty {
                 credit(owners.map(\.id))
                 credit(owners.flatMap { members("init", owner: $0.id, called: args) }.map(\.id))
@@ -470,7 +753,7 @@ final class UsageReader: SyntaxVisitor {
                 credit((byName[name] ?? []).filter { $0.owner == nil && $0.params.map { matches($0, args) } ?? false }.map(\.id))
             }
         } else if let member = node.calledExpression.as(MemberAccessExprSyntax.self) {
-            credit(resolve(member.declName.baseName.text, base: member.base, called: args).map(\.id))
+            credit(resolve(member.declName.baseName.text, base: member.base, called: args, at: member).map(\.id))
         }
         return .visitChildren
     }
@@ -478,23 +761,30 @@ final class UsageReader: SyntaxVisitor {
     override func visit(_ node: MemberAccessExprSyntax) -> SyntaxVisitorContinueKind {
         // Called members are credited by their call; here, properties and cases.
         if node.parent?.as(FunctionCallExprSyntax.self)?.calledExpression.id == node.id { return .visitChildren }
-        credit(resolve(node.declName.baseName.text, base: node.base, called: nil).map(\.id))
+        credit(resolve(node.declName.baseName.text, base: node.base, called: nil, at: node).map(\.id))
         return .visitChildren
     }
 
     override func visit(_ node: DeclReferenceExprSyntax) -> SyntaxVisitorContinueKind {
         // A type used as a value or a base (`Color.red`, `Text.self`); its calls are credited above.
-        if node.parent?.as(FunctionCallExprSyntax.self) == nil { credit(types(named: node.baseName.text).map(\.id)) }
+        if node.parent?.as(FunctionCallExprSyntax.self) == nil { credit(types(named: node.baseName.text, at: Syntax(node)).map(\.id)) }
         return .visitChildren
     }
 
     override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
-        credit(types(named: node.name.text).map(\.id))
+        credit(types(named: node.name.text, at: Syntax(node)).map(\.id))
+        return .visitChildren
+    }
+
+    /// A nested type named whole (`Edge.Set`, `DragGesture.Value`): that type.
+    override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
+        let id = simpleName(node.trimmedDescription.replacingOccurrences(of: " ", with: ""))
+        if typeIDs.contains(id) { credit([id]) }
         return .visitChildren
     }
 
     override func visit(_ node: AttributeSyntax) -> SyntaxVisitorContinueKind {
-        credit(types(named: node.attributeName.trimmedDescription).map(\.id))
+        credit(types(named: node.attributeName.trimmedDescription, at: Syntax(node)).map(\.id))
         return .visitChildren
     }
 }
@@ -535,6 +825,12 @@ func parse(_ path: String) -> SourceFileSyntax? {
 
 func loadInventory(_ path: String) throws -> [Symbol] {
     try JSONDecoder().decode([Symbol].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+}
+
+/// `--signatures <signatures.json>` (the `signatures` command's output): what types implicit members.
+func loadSignatures(_ args: inout [String]) throws -> [Signature] {
+    guard let path = option(&args, "--signatures").first else { return [] }
+    return try JSONDecoder().decode([Signature].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
 }
 
 func printJSON<T: Encodable>(_ value: T) throws {
@@ -582,7 +878,7 @@ case "signatures":
 
 case "usage":
     let inventory = try loadInventory(option(&args, "--inventory").first ?? "")
-    let reader = UsageReader(inventory: inventory)
+    let reader = UsageReader(inventory: inventory, signatures: try loadSignatures(&args))
     var files = 0
     for dir in args { for file in swiftFiles(in: dir) { if let tree = parse(file) { reader.walk(tree); files += 1 } } }
     FileHandle.standardError.write("\(files) Swift files read\n".data(using: .utf8)!)
@@ -590,6 +886,7 @@ case "usage":
 
 case "tags":
     let inventory = try loadInventory(option(&args, "--inventory").first ?? "")
+    let signatures = try loadSignatures(&args)
     var modules: [String: [String]] = [:]
     for spec in option(&args, "--module") {
         let parts = spec.split(separator: "=", maxSplits: 1).map(String.init)
@@ -618,7 +915,7 @@ case "tags":
                 }
             }
         }
-        let usage = UsageReader(inventory: inventory)
+        let usage = UsageReader(inventory: inventory, signatures: signatures)
         for file in reached.sorted() { if let tree = trees[file] { usage.walk(tree) } }
         tags[target] = usage.counts.keys.sorted()
     }

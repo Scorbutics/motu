@@ -120,6 +120,10 @@ const inventoryPath = join(runDir, 'inventory.json');
 writeFileSync(inventoryPath, execFileSync(tool, ['inventory', ...interfaces], { maxBuffer: 1 << 28 }));
 const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
 const ids = new Set(inventory.map((s) => s.id));
+// Each symbol's declarations: the parameter and return types that type an implicit member (`.title`
+// passed to `font(_:)` is Font's) and a modifier's base, when the tags read a case.
+const signaturesPath = join(runDir, 'signatures.json');
+writeFileSync(signaturesPath, execFileSync(tool, ['signatures', '--inventory', inventoryPath, ...interfaces], { maxBuffer: 1 << 28 }));
 
 // 4. The corpus, scored by stage.
 const cases = [];
@@ -141,7 +145,7 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   for (const c of scored) { const name = apiCase(c.key); if (name && API_CASES[name]) c.target = `ApiCases.${API_CASES[name]}`; }
   const targets = [...new Set(scored.map((c) => c.target))];
   const moduleArgs = Object.entries(modules).flatMap(([m, dir]) => ['--module', `${m}=${join(root, dir)}`]);
-  const tags = JSON.parse(execFileSync(tool, ['tags', '--inventory', inventoryPath, ...moduleArgs, ...targets], { maxBuffer: 1 << 28 }).toString());
+  const tags = JSON.parse(execFileSync(tool, ['tags', '--inventory', inventoryPath, '--signatures', signaturesPath, ...moduleArgs, ...targets], { maxBuffer: 1 << 28 }).toString());
   for (const c of scored) c.symbols = (tags[c.target] ?? []).filter((id) => ids.has(id));
 }
 

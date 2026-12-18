@@ -1,4 +1,4 @@
-// node measure.mjs <ios-lab-recording.jsonl> <font.ttf> → metrics.json: each SF Symbol's metrics as the
+// node measure.mjs <ios-lab-recording.jsonl>… <font.ttf> → metrics.json: each SF Symbol's metrics as the
 // iOS oracle lays it out, read from the lab probe LabProbes.SymbolProbe (../LabProbes/Sources).
 //
 // The probe draws each case (symbol, font, scale) in a row: a 3×3 marker and the symbol in a
@@ -12,15 +12,20 @@
 //             `_firstTextLineCenter`: baseline − capHeight/2): from the title's line centre, which
 //             the lab's font gives (the oracle draws text in it too: <font.ttf>, Inter)
 //   label     how the oracle reads the symbol (its image element)
-// Positions are on the oracle's 3× pixel grid: a third of a point is the measure's precision.
+// Positions are on the oracle's 3× pixel grid, each edge snapped on its own: one box reads a third of a
+// point more or less by where it lands (a row's play.fill boxes: 17.33 and 17.67 tall). Every instance
+// is measured (the row's three boxes, in each recording given: a capture with other rows lands them at
+// other phases) and the mean kept, which approaches the size before snapping.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const [recording, fontPath] = process.argv.slice(2);
-if (!recording || !fontPath) {
-  console.error('usage: measure.mjs <ios-lab-recording.jsonl> <font.ttf>');
+const args = process.argv.slice(2);
+const fontPath = args.pop();
+const recordings = args;
+if (!recordings.length || !fontPath) {
+  console.error('usage: measure.mjs <ios-lab-recording.jsonl>… <font.ttf>');
   process.exit(2);
 }
 
@@ -50,41 +55,58 @@ function fontMetrics(path) {
 }
 const font = fontMetrics(fontPath);
 
-const reply = readFileSync(recording, 'utf8').trim().split('\n').map((l) => JSON.parse(l))
-  .filter((l) => l.request?.target === 'LabProbes.SymbolProbe')
-  .flatMap((l) => l.replies ?? []).find((r) => r.inspect?.views);
-if (!reply) {
-  console.error(`measure: ${recording} has no settled LabProbes.SymbolProbe`);
-  process.exit(2);
-}
-const layers = reply.inspect.views.children;
-const images = reply.semantics.nodes.filter((n) => n.role === 'image');
 const third = (v) => Math.round(v * 3) / 3;
 const r2 = (v) => Math.round(v * 100) / 100;
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+// Per case, every observation: [width, height, baseline, capHeight, drawn x, y, w, h].
+const seen = cases.map(() => []);
+const labels = {};
+for (const recording of recordings) {
+  const reply = readFileSync(recording, 'utf8').trim().split('\n').map((l) => JSON.parse(l))
+    .filter((l) => l.request?.target === 'LabProbes.SymbolProbe')
+    .flatMap((l) => l.replies ?? []).find((r) => r.inspect?.views);
+  if (!reply) {
+    console.error(`measure: ${recording} has no settled LabProbes.SymbolProbe`);
+    process.exit(2);
+  }
+  const layers = reply.inspect.views.children;
+  const images = reply.semantics.nodes.filter((n) => n.role === 'image');
+  // The probe's rows as that capture's source had them: its cases are the current ones' first rows.
+  const rows = Math.floor(layers.length / 11);
+  cases.slice(0, rows).forEach((c, i) => {
+    const [marker, box, glyph, box2, glyph2, , title, box3, glyph3] =
+      layers.slice(i * 11, i * 11 + 11).map((l) => l.frame);
+    const [pointSize] = styles[c.style];
+    const baseline = third(marker[1] + marker[3] - box[1]);
+    const capHeight = 2 * (box2[1] + baseline - (title[1] + font.lineCentre(pointSize)));
+    for (const [b, g, first] of [[box, glyph, true], [box2, glyph2], [box3, glyph3]]) {
+      seen[i].push([b[2], b[3], first ? baseline : null, first ? capHeight : null, g[0] - b[0], g[1] - b[1], g[2], g[3]]);
+    }
+    // Two image elements a row: the HStack's and the VStack's (the Label is one element, its title).
+    labels[c.name] = images[i * 2]?.text;
+  });
+}
 
 const symbols = {};
-const labels = {};
 cases.forEach((c, i) => {
-  const [marker, box, glyph, labelBox, , , title] = layers.slice(i * 11, i * 11 + 11).map((l) => l.frame);
-  const [pointSize, styleWeight] = styles[c.style];
-  const baseline = third(marker[1] + marker[3] - box[1]);
-  const capHeight = r2(2 * (labelBox[1] + baseline - (title[1] + font.lineCentre(pointSize))));
+  if (!seen[i].length) return;
+  const at = (k) => r2(mean(seen[i].map((o) => o[k]).filter((v) => v != null)));
+  const [, styleWeight] = styles[c.style];
   (symbols[c.name] ??= []).push({
-    pointSize,
+    pointSize: styles[c.style][0],
     weight: weights[c.weight ?? styleWeight],
     scale: c.scale,
-    width: r2(box[2]),
-    height: r2(box[3]),
-    baseline: r2(baseline),
-    capHeight,
-    drawn: [glyph[0] - box[0], glyph[1] - box[1], glyph[2], glyph[3]].map(r2),
+    width: at(0),
+    height: at(1),
+    baseline: at(2),
+    capHeight: at(3),
+    drawn: [at(4), at(5), at(6), at(7)],
   });
-  // Two image elements a row: the HStack's and the VStack's (the Label is one element, its title).
-  labels[c.name] = images[i * 2]?.text;
 });
 writeFileSync(join(here, 'metrics.json'), JSON.stringify({
-  about: `Measured by measure.mjs from the iOS oracle's LabProbes.SymbolProbe (${recording.split('/').slice(-2).join('/')}).`,
+  about: `Measured by measure.mjs from the iOS oracle's LabProbes.SymbolProbe (${recordings.map((r) => r.split('/').slice(-3).join('/')).join(', ')}).`,
   symbols,
   labels,
 }, null, 1) + '\n');
-console.error(`measure: ${cases.length} cases → metrics.json`);
+console.error(`measure: ${Object.keys(symbols).length} cases, ${recordings.length} recordings → metrics.json`);

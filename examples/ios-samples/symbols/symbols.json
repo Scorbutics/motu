@@ -18,7 +18,7 @@
      "width": 25.67,
      "height": 25.67,
      "baseline": 19,
-     "capHeight": 11.43,
+     "capHeight": 11.76,
      "drawn": [
       2,
       2,
@@ -45,7 +45,7 @@
      "width": 18,
      "height": 21.33,
      "baseline": 18,
-     "capHeight": 11.43,
+     "capHeight": 11.76,
      "drawn": [
       1.33,
       1.33,
@@ -99,7 +99,7 @@
      "width": 21,
      "height": 21.67,
      "baseline": 17,
-     "capHeight": 11.43,
+     "capHeight": 11.76,
      "drawn": [
       2,
       1.33,
@@ -123,8 +123,8 @@
      "pointSize": 17,
      "weight": 0.3,
      "scale": "medium",
-     "width": 15.67,
-     "height": 17.67,
+     "width": 15.56,
+     "height": 17.56,
      "baseline": 15,
      "capHeight": 11.43,
      "drawn": [
@@ -151,7 +151,7 @@
      "weight": 0.3,
      "scale": "medium",
      "width": 15,
-     "height": 17.33,
+     "height": 17.22,
      "baseline": 14.67,
      "capHeight": 11.43,
      "drawn": [
@@ -159,6 +159,33 @@
       1.33,
       11,
       14.67
+     ]
+    }
+   ]
+  },
+  "star": {
+   "label": "Favorite",
+   "viewBox": [
+    2,
+    2,
+    20,
+    19
+   ],
+   "path": "M22 9.24 L14.81 8.62 L12 2 L9.19 8.63 L2 9.24 L7.46 13.97 L5.82 21 L12 17.27 L18.18 21 L16.55 13.97 L22 9.24 Z M12 15.4 L8.24 17.67 L9.24 13.39 L5.92 10.51 L10.3 10.13 L12 6.1 L13.71 10.14 L18.09 10.52 L14.77 13.4 L15.77 17.68 L12 15.4 Z",
+   "sizes": [
+    {
+     "pointSize": 17,
+     "weight": 0,
+     "scale": "medium",
+     "width": 22,
+     "height": 20,
+     "baseline": 16.67,
+     "capHeight": 12.1,
+     "drawn": [
+      1.67,
+      1,
+      18.67,
+      18
      ]
     }
    ]

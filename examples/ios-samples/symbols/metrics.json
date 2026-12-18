@@ -1,5 +1,5 @@
 {
- "about": "Measured by measure.mjs from the iOS oracle's LabProbes.SymbolProbe (oracle-5/ios-lab-recording.jsonl).",
+ "about": "Measured by measure.mjs from the iOS oracle's LabProbes.SymbolProbe (50201208132/ios-oracle-ios-samples/ios-lab-recording.jsonl, 50221144867/ios-oracle-ios-samples/ios-lab-recording.jsonl).",
  "symbols": {
   "globe": [
    {
@@ -9,7 +9,7 @@
     "width": 25.67,
     "height": 25.67,
     "baseline": 19,
-    "capHeight": 11.43,
+    "capHeight": 11.76,
     "drawn": [
      2,
      2,
@@ -26,7 +26,7 @@
     "width": 18,
     "height": 21.33,
     "baseline": 18,
-    "capHeight": 11.43,
+    "capHeight": 11.76,
     "drawn": [
      1.33,
      1.33,
@@ -60,7 +60,7 @@
     "width": 21,
     "height": 21.67,
     "baseline": 17,
-    "capHeight": 11.43,
+    "capHeight": 11.76,
     "drawn": [
      2,
      1.33,
@@ -74,8 +74,8 @@
     "pointSize": 17,
     "weight": 0.3,
     "scale": "medium",
-    "width": 15.67,
-    "height": 17.67,
+    "width": 15.56,
+    "height": 17.56,
     "baseline": 15,
     "capHeight": 11.43,
     "drawn": [
@@ -92,7 +92,7 @@
     "weight": 0.3,
     "scale": "medium",
     "width": 15,
-    "height": 17.33,
+    "height": 17.22,
     "baseline": 14.67,
     "capHeight": 11.43,
     "drawn": [
@@ -100,6 +100,23 @@
      1.33,
      11,
      14.67
+    ]
+   }
+  ],
+  "star": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 22,
+    "height": 20,
+    "baseline": 16.67,
+    "capHeight": 12.1,
+    "drawn": [
+     1.67,
+     1,
+     18.67,
+     18
     ]
    }
   ]
@@ -110,6 +127,7 @@
   "arrow.up.and.down.and.arrow.left.and.right": "arrow.up.and.down.and.arrow.left.and.right",
   "trophy.fill": "trophy.fill",
   "play.fill": "Play",
-  "pause.fill": "Pause"
+  "pause.fill": "Pause",
+  "star": "Favorite"
  }
 }

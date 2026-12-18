@@ -1,5 +1,5 @@
 // The lab's font-fallback probe: not a sample. Text set in a custom font the app does not have
-// (Font.custom with a name no font carries), beside the same text in the system font at that size,
+// (Font.custom with a name no font carries), over the same text in the system font at that size,
 // each over a colour fill whose frame the oracle's view tree reports: the widths and heights say
 // which font, size and line height the platform falls back to, for a fixed size and for sizes that
 // follow Dynamic Type relative to a text style.
@@ -33,7 +33,7 @@ struct FontFallbackProbe: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(0 ..< Self.cases.count, id: \.self) { index in
-                HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text("Hamburgefonstiv 0123")
                         .font(Self.cases[index].custom)
                         .fixedSize()

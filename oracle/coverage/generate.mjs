@@ -199,7 +199,7 @@ function writeCases(signatures) {
   const CONSUMERS = { Font: 'font', Color: 'foregroundColor', 'Font.Weight': 'fontWeight', Angle: 'rotationEffect', Animation: null,
     'Font.Design': 'fontDesign', 'Font.Width': 'fontWidth', 'Text.Case': 'textCase', TextAlignment: 'multilineTextAlignment',
     'Edge.Set': 'padding', EdgeInsets: 'padding', BlendMode: 'blendMode', ColorScheme: 'preferredColorScheme',
-    'Image.Scale': 'imageScale', ContentMode: 'aspectRatio(contentMode:)', Visibility: 'statusBarHidden', ControlSize: 'controlSize',
+    'Image.Scale': 'imageScale', ContentMode: 'aspectRatio(contentMode:)', Visibility: 'scrollIndicators', ControlSize: 'controlSize',
     'Text.TruncationMode': 'truncationMode', 'Font.Leading': null, DynamicTypeSize: 'dynamicTypeSize', SymbolRenderingMode: 'symbolRenderingMode',
     SymbolVariants: 'symbolVariant', LayoutDirection: null, ButtonRole: null, Prominence: 'headerProminence', 'Image.Interpolation': null };
   for (const k of Object.keys(CONSUMERS)) if (CONSUMERS[k] === null) delete CONSUMERS[k];
@@ -261,6 +261,31 @@ function writeCases(signatures) {
     GaugeStyle: 'gaugeStyle', ControlGroupStyle: 'controlGroupStyle', DisclosureGroupStyle: 'disclosureGroupStyle', FormStyle: 'formStyle',
     TextEditorStyle: 'textEditorStyle', IndexViewStyle: 'indexViewStyle' };
 
+  // Symbols the grammar cannot reach, written as an app writes them: a property wrapper is a declared
+  // property; a container takes its content in a builder; a modifier sits on the view it is for (a
+  // row's background on a List's row). Each is a symbol the apps use most among those with no case
+  // (the dashboard's uncovered list); `props` are declared on the case's view.
+  const TEMPLATES = {
+    AppStorage: { props: '@AppStorage("lab.count") var count = 2', expr: 'Text(verbatim: "Count \\(count)")' },
+    'List.init(content:)': { expr: 'List { Text("Lab"); Text("Row") }.frame(width: 240, height: 140)' },
+    'View.listRowBackground(_:)': { expr: 'List { Text("Lab").listRowBackground(Color.yellow) }.frame(width: 240, height: 100)' },
+    'Form.init(content:)': { expr: 'Form { Text("Lab") }.frame(width: 240, height: 140)' },
+    'NavigationStack.init(root:)': { expr: 'NavigationStack { Text("Lab") }.frame(width: 240, height: 140)' },
+    'View.navigationTitle(_:)': { expr: 'NavigationStack { Text("Lab").navigationTitle("Title") }.frame(width: 240, height: 160)' },
+    'ToolbarItem.init(placement:content:)': {
+      expr: 'NavigationStack { Text("Lab").toolbar { ToolbarItem(placement: ToolbarItemPlacement.primaryAction) { Text("Item") } } }.frame(width: 240, height: 140)',
+    },
+    'NavigationLink.init(destination:label:)': { expr: 'NavigationStack { NavigationLink(destination: Text("Next")) { Text("Lab") } }.frame(width: 240, height: 140)' },
+    'Animation.spring(response:dampingFraction:blendDuration:)': {
+      expr: 'Text("Lab").animation(Animation.spring(response: 0.3, dampingFraction: 0.7, blendDuration: 0), value: 1)',
+    },
+    'Visibility.hidden': { expr: 'ScrollView { Text("Lab") }.scrollIndicators(Visibility.hidden).frame(width: 120, height: 40)' },
+    'GridItem.init(_:spacing:alignment:)': {
+      expr: 'LazyVGrid(columns: [GridItem(GridItem.Size.fixed(40)), GridItem(GridItem.Size.fixed(40))]) { Text("A"); Text("B"); Text("C") }',
+    },
+  };
+  for (const id of Object.keys(TEMPLATES)) if (!decls.has(id)) { console.error(`generate: template ${id} is not in the inventory`); process.exit(2); }
+
   rmSync(casesDir, { recursive: true, force: true });
   mkdirSync(casesDir, { recursive: true });
   const skippedIOS = new Set(excluded.ios);
@@ -268,10 +293,11 @@ function writeCases(signatures) {
   const names = new Map();
   for (const [id, ds] of [...decls].sort((a, b) => a[0].localeCompare(b[0]))) {
     if (skippedIOS.has(id)) continue;
-    if (!ds.some((d) => ['func', 'init', 'var', 'case'].includes(d.kind))) continue;
+    const template = TEMPLATES[id];
+    if (!template && !ds.some((d) => ['func', 'init', 'var', 'case'].includes(d.kind))) continue;
     // What Hashable gives every type: a hash Swift seeds at random per process, never the same twice.
     if (/\.(hashValue|hash\(into:\))$/.test(id)) continue;
-    const found = caseFor(id, ds);
+    const found = template ? template.expr : caseFor(id, ds);
     if (found === null) { unknown++; continue; }
     const introduced = ds.map((d) => d.introduced).filter(Boolean).sort((a, b) => (versionAtMost(a, b) ? 1 : -1))[0];
     const expr = introduced && !versionAtMost(introduced, DEPLOYMENT_IOS)
@@ -280,7 +306,8 @@ function writeCases(signatures) {
     let name = structName(id);
     while (names.has(name)) name += '_';
     names.set(name, id);
-    const body = `struct ${name}: View {\n    var body: some View {\n        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {\n            Text("Start")\n            HStack(spacing: 4) {\n                ${expr}\n                Text("End")\n            }\n        }\n        .padding(8)\n    }\n}\n`;
+    const props = template?.props ? `    ${template.props}\n\n` : '';
+    const body = `struct ${name}: View {\n${props}    var body: some View {\n        VStack(alignment: HorizontalAlignment.leading, spacing: 4) {\n            Text("Start")\n            HStack(spacing: 4) {\n                ${expr}\n                Text("End")\n            }\n        }\n        .padding(8)\n    }\n}\n`;
     const guarded = excluded.linux.includes(id) ? `#if !OpenSwiftUI\n${body}#endif\n` : body;
     writeFileSync(join(casesDir, `${name}.swift`), `${header(id)}${imports}\n/// \`${id}\`\n${guarded}`);
     written++;

@@ -31,6 +31,7 @@
  "LabeledContent.init(content:label:)",
  "LinkShapeStyle.init()",
  "MenuStyle.button",
+ "NavigationStack.init(root:)",
  "Path.init(_:)",
  "Path.init(ellipseIn:)",
  "ProgressViewStyle.linear",

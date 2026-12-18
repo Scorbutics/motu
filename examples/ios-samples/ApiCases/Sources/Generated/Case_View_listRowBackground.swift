@@ -12,7 +12,7 @@ struct Case_View_listRowBackground: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").listRowBackground(Text("Lab"))
+                List { Text("Lab").listRowBackground(Color.yellow) }.frame(width: 240, height: 100)
                 Text("End")
             }
         }

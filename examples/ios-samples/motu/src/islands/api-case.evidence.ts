@@ -5,7 +5,7 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
-  { name: "Color.Resolved.linearGreen", seed: { name: "Color.Resolved.linearGreen" } },
+  { name: "Color.Resolved.linearBlue", seed: { name: "Color.Resolved.linearBlue" } },
   { name: "EnvironmentValues.accessibilitySwitchControlEnabled", seed: { name: "EnvironmentValues.accessibilitySwitchControlEnabled" } },
   { name: "ImagePaint.scale", seed: { name: "ImagePaint.scale" } },
   { name: "ProjectionTransform.m33", seed: { name: "ProjectionTransform.m33" } },

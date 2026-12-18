@@ -26,6 +26,7 @@ enum ApiCatalog {
         "AngularGradient.init(stops:center:startAngle:endAngle:)",
         "Animation.debugDescription",
         "Animation.description",
+        "Animation.spring(response:dampingFraction:blendDuration:)",
         "AnyGradient.colorSpace(_:)",
         "AnyGradient.init(_:)",
         "AnyShapeStyle.init(_:)",
@@ -33,6 +34,7 @@ enum ApiCatalog {
         "AnyView.init(_:)",
         "AnyView.init(erasing:)",
         "AnyView.init(_fromValue:)",
+        "AppStorage",
         "AsyncImagePhase.image",
         "AsyncImage.init(url:scale:)",
         "AsyncImage.init(url:scale:content:placeholder:)",
@@ -312,6 +314,7 @@ enum ApiCatalog {
         "FormStyle.automatic",
         "FormStyle.columns",
         "FormStyle.grouped",
+        "Form.init(content:)",
         "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.name",
         "Foundation.AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.name",
         "Foundation.AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.name",
@@ -332,6 +335,7 @@ enum ApiCatalog {
         "Gradient.colorSpace(_:)",
         "Gradient.init(colors:)",
         "Gradient.init(stops:)",
+        "GridItem.init(_:spacing:alignment:)",
         "GroupBoxStyle.automatic",
         "Group.init(content:)",
         "Group.init(sections:transform:)",
@@ -395,6 +399,7 @@ enum ApiCatalog {
         "ListStyle.plain",
         "ListStyle.sidebar",
         "List.init(_:children:selection:rowContent:)",
+        "List.init(content:)",
         "List.init(_:id:children:selection:rowContent:)",
         "List.init(_:id:rowContent:)",
         "List.init(_:id:selection:rowContent:)",
@@ -411,9 +416,11 @@ enum ApiCatalog {
         "Material.ultraThin",
         "MenuStyle.automatic",
         "MenuStyle.button",
+        "NavigationLink.init(destination:label:)",
         "NavigationLink.init(_:value:)",
         "NavigationPath.count",
         "NavigationPath.isEmpty",
+        "NavigationStack.init(root:)",
         "NewDocumentButton.init(_:contentType:)",
         "NewDocumentButton.init(_:for:contentType:prepareDocument:)",
         "Path.applying(_:)",
@@ -697,6 +704,7 @@ enum ApiCatalog {
         "Toggle.init(_:isOn:)",
         "Toggle.init(_:systemImage:isOn:)",
         "ToolbarCustomizationOptions.rawValue",
+        "ToolbarItem.init(placement:content:)",
         "Transaction.disablesAnimations",
         "Transaction.isContinuous",
         "Transaction.scrollPositionUpdatePreservesVelocity",
@@ -1090,6 +1098,9 @@ enum ApiCatalog {
         "View.writingToolsAffordanceVisibility(_:)",
         "View.writingToolsBehavior(_:)",
         "View.zIndex(_:)",
+        "Visibility.automatic",
+        "Visibility.hidden",
+        "Visibility.visible",
         "WindowBackgroundShapeStyle.init()",
     ]
 
@@ -1114,6 +1125,7 @@ enum ApiCatalog {
         case "AngularGradient.init(stops:center:startAngle:endAngle:)": AnyView(Case_AngularGradient_init_stops_center_startAngle_endAngle())
         case "Animation.debugDescription": AnyView(Case_Animation_debugDescription())
         case "Animation.description": AnyView(Case_Animation_description())
+        case "Animation.spring(response:dampingFraction:blendDuration:)": AnyView(Case_Animation_spring_response_dampingFraction_blendDuration())
         #if !OpenSwiftUI
         case "AnyGradient.colorSpace(_:)": AnyView(Case_AnyGradient_colorSpace())
         #endif
@@ -1127,6 +1139,9 @@ enum ApiCatalog {
         case "AnyView.init(_:)": AnyView(Case_AnyView_init())
         case "AnyView.init(erasing:)": AnyView(Case_AnyView_init_erasing())
         case "AnyView.init(_fromValue:)": AnyView(Case_AnyView_init_fromValue())
+        #if !OpenSwiftUI
+        case "AppStorage": AnyView(Case_AppStorage())
+        #endif
         case "AsyncImagePhase.image": AnyView(Case_AsyncImagePhase_image())
         #if !OpenSwiftUI
         case "AsyncImage.init(url:scale:)": AnyView(Case_AsyncImage_init_url_scale())
@@ -1519,6 +1534,9 @@ enum ApiCatalog {
         case "FormStyle.grouped": AnyView(Case_FormStyle_grouped())
         #endif
         #if !OpenSwiftUI
+        case "Form.init(content:)": AnyView(Case_Form_init_content())
+        #endif
+        #if !OpenSwiftUI
         case "Foundation.AttributeScopes.SwiftUIAttributes.AdaptiveImageGlyphAttribute.name": AnyView(Case_Foundation_AttributeScopes_SwiftUIAttributes_AdaptiveImageGlyphAttribute_name())
         #endif
         #if !OpenSwiftUI
@@ -1561,6 +1579,9 @@ enum ApiCatalog {
         #endif
         #if !OpenSwiftUI
         case "Gradient.init(stops:)": AnyView(Case_Gradient_init_stops())
+        #endif
+        #if !OpenSwiftUI
+        case "GridItem.init(_:spacing:alignment:)": AnyView(Case_GridItem_init_spacing_alignment())
         #endif
         case "GroupBoxStyle.automatic": AnyView(Case_GroupBoxStyle_automatic())
         case "Group.init(content:)": AnyView(Case_Group_init_content())
@@ -1646,6 +1667,9 @@ enum ApiCatalog {
         case "List.init(_:children:selection:rowContent:)": AnyView(Case_List_init_children_selection_rowContent())
         #endif
         #if !OpenSwiftUI
+        case "List.init(content:)": AnyView(Case_List_init_content())
+        #endif
+        #if !OpenSwiftUI
         case "List.init(_:id:children:selection:rowContent:)": AnyView(Case_List_init_id_children_selection_rowContent())
         #endif
         #if !OpenSwiftUI
@@ -1686,10 +1710,14 @@ enum ApiCatalog {
         case "MenuStyle.automatic": AnyView(Case_MenuStyle_automatic())
         case "MenuStyle.button": AnyView(Case_MenuStyle_button())
         #if !OpenSwiftUI
+        case "NavigationLink.init(destination:label:)": AnyView(Case_NavigationLink_init_destination_label())
+        #endif
+        #if !OpenSwiftUI
         case "NavigationLink.init(_:value:)": AnyView(Case_NavigationLink_init_value())
         #endif
         case "NavigationPath.count": AnyView(Case_NavigationPath_count())
         case "NavigationPath.isEmpty": AnyView(Case_NavigationPath_isEmpty())
+        case "NavigationStack.init(root:)": AnyView(Case_NavigationStack_init_root())
         #if !OpenSwiftUI
         case "NewDocumentButton.init(_:contentType:)": AnyView(Case_NewDocumentButton_init_contentType())
         #endif
@@ -2161,6 +2189,7 @@ enum ApiCatalog {
         case "Toggle.init(_:isOn:)": AnyView(Case_Toggle_init_isOn())
         case "Toggle.init(_:systemImage:isOn:)": AnyView(Case_Toggle_init_systemImage_isOn())
         case "ToolbarCustomizationOptions.rawValue": AnyView(Case_ToolbarCustomizationOptions_rawValue())
+        case "ToolbarItem.init(placement:content:)": AnyView(Case_ToolbarItem_init_placement_content())
         case "Transaction.disablesAnimations": AnyView(Case_Transaction_disablesAnimations())
         #if !OpenSwiftUI
         case "Transaction.isContinuous": AnyView(Case_Transaction_isContinuous())
@@ -2910,6 +2939,15 @@ enum ApiCatalog {
         case "View.writingToolsBehavior(_:)": AnyView(Case_View_writingToolsBehavior())
         #endif
         case "View.zIndex(_:)": AnyView(Case_View_zIndex())
+        #if !OpenSwiftUI
+        case "Visibility.automatic": AnyView(Case_Visibility_automatic())
+        #endif
+        #if !OpenSwiftUI
+        case "Visibility.hidden": AnyView(Case_Visibility_hidden())
+        #endif
+        #if !OpenSwiftUI
+        case "Visibility.visible": AnyView(Case_Visibility_visible())
+        #endif
         #if !OpenSwiftUI
         case "WindowBackgroundShapeStyle.init()": AnyView(Case_WindowBackgroundShapeStyle_init())
         #endif

@@ -11,7 +11,7 @@ struct Case_View_navigationTitle: View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").navigationTitle(Text("Lab"))
+                NavigationStack { Text("Lab").navigationTitle("Title") }.frame(width: 240, height: 160)
                 Text("End")
             }
         }

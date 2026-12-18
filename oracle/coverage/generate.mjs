@@ -31,6 +31,9 @@ const casesDir = join(module, 'Sources/Generated');
 const islands = join(root, 'examples/ios-samples/motu/src/islands');
 const excludedPath = join(module, 'excluded.json');
 const PIN_IOS = '18.5';
+// The lagoon host's deployment target (motu/ios/project.yml): a symbol introduced after it is called
+// behind `if #available`, as an app targeting it must; the pinned Simulator runs it.
+const DEPLOYMENT_IOS = '18.0';
 
 const [command, signaturesPath] = process.argv.slice(2);
 const excluded = existsSync(excludedPath) ? JSON.parse(readFileSync(excludedPath, 'utf8')) : { ios: [], linux: [] };
@@ -260,8 +263,12 @@ function writeCases(signatures) {
     if (!ds.some((d) => ['func', 'init', 'var', 'case'].includes(d.kind))) continue;
     // What Hashable gives every type: a hash Swift seeds at random per process, never the same twice.
     if (/\.(hashValue|hash\(into:\))$/.test(id)) continue;
-    const expr = caseFor(id, ds);
-    if (expr === null) { unknown++; continue; }
+    const found = caseFor(id, ds);
+    if (found === null) { unknown++; continue; }
+    const introduced = ds.map((d) => d.introduced).filter(Boolean).sort((a, b) => (versionAtMost(a, b) ? 1 : -1))[0];
+    const expr = introduced && !versionAtMost(introduced, DEPLOYMENT_IOS)
+      ? `if #available(iOS ${introduced}, *) {\n                    ${found}\n                }`
+      : found;
     let name = structName(id);
     while (names.has(name)) name += '_';
     names.set(name, id);

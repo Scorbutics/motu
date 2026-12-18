@@ -236,8 +236,11 @@ final class SignatureReader: SyntaxVisitor {
                   let args = attribute.arguments?.trimmedDescription else { continue }
             let parts = args.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
             guard let platform = parts.first else { continue }
-            if platform == "iOS" || platform.hasPrefix("iOS ") {
-                if platform.hasPrefix("iOS ") { introduced = String(platform.dropFirst(4)) }
+            // The short form names each platform with its version, iOS anywhere in the list:
+            // `@available(macOS 15.4, iOS 18.4, *)`.
+            if let short = parts.first(where: { $0.hasPrefix("iOS ") }) {
+                introduced = String(short.dropFirst(4))
+            } else if platform == "iOS" {
                 for part in parts {
                     if part.hasPrefix("introduced:") { introduced = part.dropFirst("introduced:".count).trimmingCharacters(in: .whitespaces) }
                     if part.hasPrefix("deprecated") { deprecated = true }

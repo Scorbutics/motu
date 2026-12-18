@@ -12,7 +12,9 @@ struct Case_ScrollTargetBehaviorProperties_limitsScrolls: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text(verbatim: String(describing: ScrollTargetBehaviorProperties().limitsScrolls))
+                if #available(iOS 18.4, *) {
+                    Text(verbatim: String(describing: ScrollTargetBehaviorProperties().limitsScrolls))
+                }
                 Text("End")
             }
         }

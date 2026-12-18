@@ -12,7 +12,9 @@ struct Case_View_documentBrowserContextMenu: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").documentBrowserContextMenu({ _ in Text("Lab") })
+                if #available(iOS 18.1, *) {
+                    Text("Lab").documentBrowserContextMenu({ _ in Text("Lab") })
+                }
                 Text("End")
             }
         }

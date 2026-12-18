@@ -12,7 +12,9 @@ struct Case_View_contentToolbar_for_content: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").contentToolbar(for: ContentToolbarPlacement.tabViewSidebar, content: { Text("Lab") })
+                if #available(iOS 18.4, *) {
+                    Text("Lab").contentToolbar(for: ContentToolbarPlacement.tabViewSidebar, content: { Text("Lab") })
+                }
                 Text("End")
             }
         }

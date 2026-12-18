@@ -12,7 +12,9 @@ struct Case_View_writingToolsAffordanceVisibility: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Start")
             HStack(spacing: 4) {
-                Text("Lab").writingToolsAffordanceVisibility(Visibility.automatic)
+                if #available(iOS 18.4, *) {
+                    Text("Lab").writingToolsAffordanceVisibility(Visibility.automatic)
+                }
                 Text("End")
             }
         }

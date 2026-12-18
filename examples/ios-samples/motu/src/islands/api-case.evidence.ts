@@ -12,4 +12,8 @@ export const scenarios: Scenario[] = [
   { name: "Shape.trim(from:to:)", seed: { name: "Shape.trim(from:to:)" } },
   { name: "ViewBuilder.buildBlock()", seed: { name: "ViewBuilder.buildBlock()" } },
   { name: "View.listSectionSeparatorTint(_:edges:)", seed: { name: "View.listSectionSeparatorTint(_:edges:)" } },
+  { name: "Picker.init(selection:label:content:)", seed: { name: "Picker.init(selection:label:content:)" } },
+  { name: "ShareLink.init(item:subject:message:)", seed: { name: "ShareLink.init(item:subject:message:)" } },
+  { name: "View.textSelection(_:)", seed: { name: "View.textSelection(_:)" } },
+  { name: "Tab", seed: { name: "Tab" } },
 ];

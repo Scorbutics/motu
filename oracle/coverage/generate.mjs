@@ -751,7 +751,11 @@ ${lines.join('\n')}
 `);
   // A few cases as lagoon states (a page each); every case is recorded by record-cases.mjs, without pages.
   const open = cases.filter((c) => !heldOut(c.id) && !excluded.linux.includes(c.id));
-  const sample = Array.from({ length: Math.min(8, open.length) }, (_, k) => open[Math.floor((k * open.length) / 8)]);
+  const spread = Array.from({ length: Math.min(8, open.length) }, (_, k) => open[Math.floor((k * open.length) / 8)]);
+  // And the controls the engine draws headless, to look at: the menu picker, the share link, a tab bar.
+  const featured = ['Picker.init(selection:label:content:)', 'ShareLink.init(item:subject:message:)', 'View.textSelection(_:)', 'Tab']
+    .map((id) => open.find((c) => c.id === id)).filter(Boolean);
+  const sample = [...new Set([...spread, ...featured])];
   writeFileSync(join(islands, 'api-case.evidence.ts'), `${header('a few API cases as lagoon states')}// Lagoon EVIDENCE for api-case: a sample of the generated cases of ApiCases, by the symbol each calls
 // (every case is recorded without a page: oracle/coverage/record-cases.mjs).
 import type { Scenario } from '@motujs/runtime/mock';

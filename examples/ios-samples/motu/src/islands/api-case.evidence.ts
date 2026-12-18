@@ -5,11 +5,11 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityTechnologies.contains(_:)", seed: { name: "AccessibilityTechnologies.contains(_:)" } },
-  { name: "Color.Resolved.linearBlue", seed: { name: "Color.Resolved.linearBlue" } },
-  { name: "EnvironmentValues.accessibilitySwitchControlEnabled", seed: { name: "EnvironmentValues.accessibilitySwitchControlEnabled" } },
-  { name: "ImagePaint.scale", seed: { name: "ImagePaint.scale" } },
-  { name: "ProjectionTransform.m33", seed: { name: "ProjectionTransform.m33" } },
+  { name: "Color.Resolved.init(colorSpace:red:green:blue:opacity:)", seed: { name: "Color.Resolved.init(colorSpace:red:green:blue:opacity:)" } },
+  { name: "EnvironmentValues.accessibilityShowButtonShapes", seed: { name: "EnvironmentValues.accessibilityShowButtonShapes" } },
+  { name: "ImagePaint.image", seed: { name: "ImagePaint.image" } },
+  { name: "ProjectionTransform.m32", seed: { name: "ProjectionTransform.m32" } },
   { name: "StrokeStyle.lineWidth", seed: { name: "StrokeStyle.lineWidth" } },
-  { name: "View.allowsTightening(_:)", seed: { name: "View.allowsTightening(_:)" } },
+  { name: "View.allowedDynamicRange(_:)", seed: { name: "View.allowedDynamicRange(_:)" } },
   { name: "View.menuIndicator(_:)", seed: { name: "View.menuIndicator(_:)" } },
 ];

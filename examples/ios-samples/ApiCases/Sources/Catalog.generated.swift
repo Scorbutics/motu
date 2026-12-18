@@ -1139,9 +1139,7 @@ enum ApiCatalog {
         case "AnyView.init(_:)": AnyView(Case_AnyView_init())
         case "AnyView.init(erasing:)": AnyView(Case_AnyView_init_erasing())
         case "AnyView.init(_fromValue:)": AnyView(Case_AnyView_init_fromValue())
-        #if !OpenSwiftUI
         case "AppStorage": AnyView(Case_AppStorage())
-        #endif
         case "AsyncImagePhase.image": AnyView(Case_AsyncImagePhase_image())
         #if !OpenSwiftUI
         case "AsyncImage.init(url:scale:)": AnyView(Case_AsyncImage_init_url_scale())

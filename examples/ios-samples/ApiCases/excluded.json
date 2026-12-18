@@ -73,7 +73,6 @@
   "AnyGradient.colorSpace(_:)",
   "AnyGradient.init(_:)",
   "AnyShape.init(_:)",
-  "AppStorage",
   "AsyncImage.init(url:scale:)",
   "AsyncImage.init(url:scale:content:placeholder:)",
   "BadgeProminence.hashValue",

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `AppStorage`
-#if !OpenSwiftUI
 struct Case_AppStorage: View {
     @AppStorage("lab.count") var count = 2
 
@@ -21,4 +20,3 @@ struct Case_AppStorage: View {
         .padding(8)
     }
 }
-#endif

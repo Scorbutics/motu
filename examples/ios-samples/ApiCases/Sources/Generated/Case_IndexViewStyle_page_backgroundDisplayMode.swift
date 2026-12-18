@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `IndexViewStyle.page(backgroundDisplayMode:)`
-#if !OpenSwiftUI
 struct Case_IndexViewStyle_page_backgroundDisplayMode: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_IndexViewStyle_page_backgroundDisplayMode: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `DropOperation.move`
-#if !OpenSwiftUI
 private struct LabDrop: DropDelegate {
     func performDrop(info: DropInfo) -> Bool { true }
     func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: DropOperation.move) }
@@ -24,4 +23,3 @@ struct Case_DropOperation_move: View {
         .padding(8)
     }
 }
-#endif

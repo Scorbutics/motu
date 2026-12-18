@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Path.lineIntersection(_:eoFill:)`
-#if !OpenSwiftUI
 struct Case_Path_lineIntersection_eoFill: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Path_lineIntersection_eoFill: View {
         .padding(8)
     }
 }
-#endif

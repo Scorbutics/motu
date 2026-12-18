@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ContentUnavailableView.search`
-#if !OpenSwiftUI
 struct Case_ContentUnavailableView_search: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ContentUnavailableView_search: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `EditButton.body`
-#if !OpenSwiftUI
 struct Case_EditButton_body: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_EditButton_body: View {
         .padding(8)
     }
 }
-#endif

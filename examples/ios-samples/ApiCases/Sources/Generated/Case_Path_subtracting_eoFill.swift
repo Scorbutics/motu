@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Path.subtracting(_:eoFill:)`
-#if !OpenSwiftUI
 struct Case_Path_subtracting_eoFill: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Path_subtracting_eoFill: View {
         .padding(8)
     }
 }
-#endif

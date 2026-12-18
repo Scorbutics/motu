@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ControlGroup.init(content:)`
-#if !OpenSwiftUI
 struct Case_ControlGroup_init_content_: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ControlGroup_init_content_: View {
         .padding(8)
     }
 }
-#endif

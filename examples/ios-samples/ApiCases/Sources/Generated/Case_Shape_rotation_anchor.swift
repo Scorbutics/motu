@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Shape.rotation(_:anchor:)`
-#if !OpenSwiftUI
 struct Case_Shape_rotation_anchor: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_Shape_rotation_anchor: View {
         .padding(8)
     }
 }
-#endif

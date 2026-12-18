@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `MenuControlGroupStyle.init()`
-#if !OpenSwiftUI
 struct Case_MenuControlGroupStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_MenuControlGroupStyle_init: View {
         .padding(8)
     }
 }
-#endif

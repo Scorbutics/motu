@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `EnvironmentValues.isSearching`
-#if !OpenSwiftUI
 struct Case_EnvironmentValues_isSearching: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_EnvironmentValues_isSearching: View {
         .padding(8)
     }
 }
-#endif

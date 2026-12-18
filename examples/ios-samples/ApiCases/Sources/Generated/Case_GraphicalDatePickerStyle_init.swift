@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `GraphicalDatePickerStyle.init()`
-#if !OpenSwiftUI
 struct Case_GraphicalDatePickerStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_GraphicalDatePickerStyle_init: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ControlGroupStyle.automatic`
-#if !OpenSwiftUI
 struct Case_ControlGroupStyle_automatic: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ControlGroupStyle_automatic: View {
         .padding(8)
     }
 }
-#endif

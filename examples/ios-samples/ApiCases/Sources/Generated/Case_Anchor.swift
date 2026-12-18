@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `Anchor`
-#if !OpenSwiftUI
 private struct LabBoundsKey: PreferenceKey {
     static var defaultValue: Anchor<CGRect>? { nil }
     static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
@@ -24,4 +23,3 @@ struct Case_Anchor: View {
         .padding(8)
     }
 }
-#endif

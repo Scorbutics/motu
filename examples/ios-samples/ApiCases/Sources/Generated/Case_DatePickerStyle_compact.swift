@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `DatePickerStyle.compact`
-#if !OpenSwiftUI
 struct Case_DatePickerStyle_compact: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_DatePickerStyle_compact: View {
         .padding(8)
     }
 }
-#endif

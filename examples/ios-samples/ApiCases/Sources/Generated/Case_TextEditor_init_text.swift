@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `TextEditor.init(text:)`
-#if !OpenSwiftUI
 struct Case_TextEditor_init_text: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_TextEditor_init_text: View {
         .padding(8)
     }
 }
-#endif

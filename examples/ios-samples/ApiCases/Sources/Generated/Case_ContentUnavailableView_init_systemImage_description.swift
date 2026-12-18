@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ContentUnavailableView.init(_:systemImage:description:)`
-#if !OpenSwiftUI
 struct Case_ContentUnavailableView_init_systemImage_description: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ContentUnavailableView_init_systemImage_description: View {
         .padding(8)
     }
 }
-#endif

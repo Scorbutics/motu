@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.autocapitalization(_:)`
-#if !OpenSwiftUI
 struct Case_View_autocapitalization: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_autocapitalization: View {
         .padding(8)
     }
 }
-#endif

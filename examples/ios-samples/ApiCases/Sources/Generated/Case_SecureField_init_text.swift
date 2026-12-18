@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `SecureField.init(_:text:)`
-#if !OpenSwiftUI
 struct Case_SecureField_init_text: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_SecureField_init_text: View {
         .padding(8)
     }
 }
-#endif

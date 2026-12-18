@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `DefaultDatePickerStyle.init()`
-#if !OpenSwiftUI
 struct Case_DefaultDatePickerStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_DefaultDatePickerStyle_init: View {
         .padding(8)
     }
 }
-#endif

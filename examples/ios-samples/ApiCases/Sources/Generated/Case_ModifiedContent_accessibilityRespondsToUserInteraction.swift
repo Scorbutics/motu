@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ModifiedContent.accessibilityRespondsToUserInteraction(_:)`
-#if !OpenSwiftUI
 struct Case_ModifiedContent_accessibilityRespondsToUserInteraction: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ModifiedContent_accessibilityRespondsToUserInteraction: View {
         .padding(8)
     }
 }
-#endif

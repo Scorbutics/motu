@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `PaletteControlGroupStyle.init()`
-#if !OpenSwiftUI
 struct Case_PaletteControlGroupStyle_init: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_PaletteControlGroupStyle_init: View {
         .padding(8)
     }
 }
-#endif

@@ -182,6 +182,7 @@ enum Semantics {
     private static func role(_ t: Set<String>) -> String? {
         if t.contains("button") { return "button" }
         if t.contains("link") { return "link" }
+        if t.contains("searchField") { return "search" }
         if t.contains("header") { return "heading" }
         if t.contains("image") { return "image" }
         if t.contains("adjustable") { return "adjustable" }

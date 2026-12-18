@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.symbolEffect(_:options:value:)`
-#if !OpenSwiftUI
 struct Case_View_symbolEffect_options_value: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_symbolEffect_options_value: View {
         .padding(8)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `DatePickerStyle.wheel`
-#if !OpenSwiftUI
 struct Case_DatePickerStyle_wheel: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_DatePickerStyle_wheel: View {
         .padding(8)
     }
 }
-#endif

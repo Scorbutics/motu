@@ -157,8 +157,10 @@ No project draws UIKit views as oracle-sized boxes. That part is ours to write.
   - the protocol and `DeviceState` keys, shared with Android, in `@motujs/native-islands`;
   - the bezel, panel and system sheets, shared;
   - the iOS renderer's `simctl` knobs.
-- **Kind A** (boxes, then views) is engine work, on the OpenSwiftUI side (the `linux/uikit` worktree).
-  motu consumes it.
+- **Kind A** (boxes, then views) lives in motu's `SwiftUI` shim (`UIKitHosting.swift`), not in the
+  fork: UIKit exists on Linux only as motu's stub, so the engine cannot name it. The fork guards its
+  Apple-only paths with `canImport(Darwin)` as well, so a stub module in the same build does not turn
+  them on.
 - **Kind C:** a small additions module beside the stubs, upstreamed where it fits (swift-corelibs,
   OpenSwiftUI).
 
@@ -183,3 +185,24 @@ No project draws UIKit views as oracle-sized boxes. That part is ours to write.
    - UniformTypeIdentifiers, ListFormatter, asset-catalog colours;
    - CoreData and SwiftData planned on their own.
 5. **The first UIKit views drawn**, by usage: UILabel, UIImageView, UIActivityIndicatorView.
+
+## Status (2026-12-19)
+
+| Step | State |
+|---|---|
+| 1. Combine, Observation | Done. OpenCombine is the `Combine` product, built as module `MotuCombine`; app targets say `-module-alias Combine=MotuCombine`, so OpenCombine's own `#if !canImport(Combine)` parts stay on. Linux hosts import Observation implicitly, as iOS's Foundation does (capture 50452086569 compiled `FoundationObservation` on iOS). |
+| 2. Generator | Done. Job `interfaces` writes `sdk-frameworks` (the pinned Xcode's synthesizer); `oracle/stubs/generate.mjs` generates, compiles and drops what does not compile, a report per framework in `oracle/stubs/<F>.json`. Rules: whole under 120 types; a used method's overloads; whole protocols, an Objective-C requirement with a default; a kept type's own constants; Objective-C main actor as `@preconcurrency`. UIKit: 378 types, 1589 members. |
+| 3. B stubs | GameKit, CoreHaptics, Speech, UserNotifications generated whole; StoreKit, AppIntents, AVFAudio cut to use plus `keep`. Behaviour and witnesses for Game Center, haptics, notifications, speech recognition, the audio session, player and speech synthesis, the clipboard (`AppleStubsTests`, 6 tests). Knobs: `MotuProtocol.DeviceKnobs`, the Android keys plus the iOS ones. The oracle's side: `oracle/knobs.json`, a device probe recorded under each knob setting; the iOS renderer applies the clipboard in the app and names the rest unapplied, scored **unverified**. No `simctl` knob yet. |
+| 4. Kind C | UniformTypeIdentifiers generated; ListFormatter (`AppleAdditions`); asset-catalog colours read by the fork from `.xcassets`. CoreData and SwiftData not started. |
+| 5. UIKit drawn | UILabel, UIImageView, UIActivityIndicatorView drawn through `UIViewRepresentable`; any other view an oracle-sized box. SwiftUI re-exports UIKit, with `Image(uiImage:)` and `Color(uiColor:)`. |
+
+### Against the oracle (capture 50465953533, local loop on `1d8237c`)
+
+- **UIKitProbe** — the label takes the width it is offered and a system symbol takes the tint, as the oracle draws them (`6a7ef40`).
+- **DeviceProbe** — the stubs' defaults (signed out of Game Center, no haptics, speech permission not determined) are the Simulator's. The clipboard knob is applied on both sides and verified at structure (`device knobs: 1 of 4 verified`); its layout still differs. Game Center, haptics and speech permission are unapplied on the oracle, so they are scored unverified until a `simctl` knob exists.
+- **ListFormatterProbe, AssetColorProbe** — the oracle's frames show the CLDR list patterns and the catalog's light and dark colours, which the Linux side reproduces.
+- **Whole corpus** — stage 3 1326 → 1343, usage-weighted 98.2% → 98.4%, nothing that passed fails.
+
+### Held-out apps (counts only)
+
+They now build against the stubs: ios-hello all islands; ios-scrumdinger 11 of 13 islands, the root builds; ios-sudoku 5 of 10 islands, the root does not. What still stops them, deliberately not stubbed because only held-out apps use it: `AVAudioEngine`, `AVAudioApplication`, `AVAudioPlayer.currentTime`, `UINavigationBar.titleTextAttributes`, `NSAttributedString.Key.foregroundColor`. Also an engine gap, not a stub: `keyframeAnimator` and `LinearKeyframe`.

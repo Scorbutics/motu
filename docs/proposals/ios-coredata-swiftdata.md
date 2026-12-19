@@ -84,3 +84,16 @@ as OpenCombine serves Combine.
 3. **Core Data:** the store, `.xcdatamodeld` reading, `@FetchRequest`, and the probe.
 4. **Measure:** the dashboard's "Core Data" line moves from "not renderable" into the scored corpus. Re-measure
    the held-out apps by counts only.
+
+## Status (2026-12-19)
+
+| Step | State |
+|---|---|
+| 1. Spike | Done. `@NSManaged` accessors supplied at link time work in debug and optimized builds, for values and relationships: `swift/linux-renderer/managed-accessors.mjs` reads a module's object files for its own undefined symbols and writes each accessor as a method of `NSManagedObject` under the symbol's name. The samples' Linux host runs it before linking. |
+| 2. SwiftData | Done. `Sources/Device/SwiftData`: `@Model` (its own macro, the engine's Observation), `ModelContainer`, `ModelContext`, `FetchDescriptor` over Foundation's `Predicate` and `SortDescriptor`, `@Query`, `.modelContainer`. `SwiftDataTests` 3/3; `LabProbes.SwiftDataProbe`. |
+| 3. Core Data | Done. `Sources/Device/CoreData`: the model from the app's `.xcdatamodeld`; objects, inverses, cascade; context fetch, count, save, rollback; `NSPredicate(format:)` and `NSSortDescriptor(key:)` as inits of Foundation's own classes; `@FetchRequest`. The `CoreDataModels` build plugin generates Xcode's codegen classes and the `<Name>.momd` resource. `CoreDataTests` 3/3; `LabProbes.CoreDataProbe`, with generated and hand-written entities. |
+| 4. Measure | The probes are recorded by the oracle (capture after `5368a70`). |
+
+Not done, and why:
+- **`@objc(Name)` on a managed class** does not compile on Linux ("Objective-C interoperability is disabled"). Two of the eight mined Core Data apps (GoCycling, cronica) write it. Compiling them needs a build-time rewrite of the app's sources, which is the project owner's decision.
+- **`NSFetchedResultsController`** (2 of 8 apps), persistent history, CloudKit and migrations are not implemented. The store is in memory.

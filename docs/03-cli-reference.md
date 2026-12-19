@@ -1065,7 +1065,7 @@ A native app's renderer, its hub, and its states. The detail is in
 | `motu renderer snapshot <name> --recipe` | makes it by its recipe instead (the parent first, if missing) |
 | `motu renderer reach [<state>…] [--json]` | replays the recipes from a fresh install and compares each result with its snapshot: 0 reached, 1 a recipe failed, 2 could not run; a stale snapshot warns |
 | `motu renderer states [--live] [--json]` | each state: how it is set, the recipe that reaches it, whether its verbs are wired, and the app's own verbs |
-| `motu renderer recipes --json` | each recipe's parent and the verbs it uses (what the hub gives a page's Lab panel) |
+| `motu renderer recipes --json [--full]` | each recipe's parent and the verbs it uses (what the hub gives a page's Lab panel); `--full` prints the whole recipes, params included, for the hub's `/__hub/play` only |
 
 ## `motu check`
 

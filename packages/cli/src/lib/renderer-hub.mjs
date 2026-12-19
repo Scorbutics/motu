@@ -669,6 +669,31 @@ export function startHub({
           const answer = await recipesOf(entry);
           return httpAnswer(client, answer.error ? 503 : 200, { app: entry.id, ...answer }, corsFor(origin));
         }
+        if (method === 'POST' && url.pathname === '/__hub/play') {
+          // PLAY A RECIPE ON A PAGE'S PHONE: its session's renderer, through that renderer's lab. The params
+          // are read here, in the app's project, and never sent to the page (they can be local paths).
+          const origin = lines.find((l) => /^origin:/i.test(l))?.replace(/^origin:\s*/i, '');
+          const cors = corsFor(origin);
+          const name = url.searchParams.get('recipe') ?? '';
+          const s = session ? instancesOf(entry.id, snapshot).find((r) => r.status === 'ready' && r.session === session) : null;
+          if (!s) return httpAnswer(client, 404, { ok: false, error: `no phone of this page is running (${keyOf(entry.id, snapshot)}${session ? `, session ${session}` : ', no session named'})` }, cors);
+          const lab = labPort(s);
+          if (!lab) return httpAnswer(client, 409, { ok: false, error: hasLab(entry) ? 'its renderer has no lab yet: it was started before the app had one — Relaunch' : `${entry.id} declares no lab: a recipe is played through the app's lab (motu/android/lab/MotuAppLab.kt)` }, cors);
+          const full = await new Promise((done) => {
+            const child = spawn(process.execPath, [CLI, 'renderer', 'recipes', '--json', '--full'], { cwd: entry.project, stdio: ['ignore', 'pipe', 'pipe'] });
+            let out = '';
+            child.stdout.on('data', (d) => (out += d));
+            child.on('close', () => { try { done(JSON.parse(out.trim().split('\n').pop()).recipes ?? []); } catch { done([]); } });
+          });
+          const recipe = full.find((r) => r.name === name);
+          if (!recipe) return httpAnswer(client, 404, { ok: false, error: `no recipe "${name}" in ${entry.id}'s project (recipes: ${full.map((r) => r.name).join(', ') || 'none'})` }, cors);
+          try {
+            const { playOnLab, recipeFailure } = await import('./recipes.mjs');
+            const report = await playOnLab(lab, recipe);
+            const failed = recipeFailure({ report });
+            return httpAnswer(client, 200, { ok: !failed, ...(failed ? { error: failed.why } : {}) }, cors);
+          } catch (err) { return httpAnswer(client, 200, { ok: false, error: err.message }, cors); }
+        }
         if (method === 'POST' && url.pathname === '/__hub/fingerprint') {
           const s = instancesOf(entry.id, snapshot).find((r) => r.status === 'ready' && (!session || r.session === session));
           if (!s) return httpAnswer(client, 404, { error: `${keyOf(entry.id, snapshot)}${session ? ` (session ${session})` : ''} is not running` });

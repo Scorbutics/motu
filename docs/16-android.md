@@ -152,7 +152,9 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
   `POST /__hub/fingerprint?app=<id>` (what the running app's data is now), from this computer only.
   `&session=<id>` names a run's own renderer, and `&hold=1` keeps it with no page (at most 10 min), as a
   recipe's run does. `GET /__hub/recipes?app=<id>` gives a page's Lab panel which verbs each recipe uses
-  (never their params), with CORS for the renderers' origins.
+  (never their params), with CORS for the renderers' origins. `POST /__hub/play?app=<id>&session=<id>&recipe=<name>`
+  plays a recipe on that page's own renderer through its lab, reading the recipe in the app's project
+  (`renderer recipes --json --full`), and answers `{ok}` or `{ok: false, error}` naming the step.
 
 | Environment / property | Effect |
 |---|---|

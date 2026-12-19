@@ -155,3 +155,34 @@ test('the hub tells a page which verbs each recipe of its app relies on — neve
     await hub.close();
   }
 });
+
+test('a page plays a recipe on its own phone: the hub reads it in the project, and answers held or why not', async () => {
+  const project = join(dir, 'project-play');
+  mkdirSync(join(project, 'src', 'screens'), { recursive: true });
+  writeFileSync(join(project, 'motu.config.json'), '{}\n');
+  writeFileSync(join(project, 'src', 'screens', 'screens.evidence.ts'),
+    "export const recipes = {\n  one: { steps: [{ fire: { action: 'add' }, expect: { count: 1 } }] },\n" +
+    "  wrong: { steps: [{ fire: { action: 'add' }, expect: { count: 9 } }] },\n};\n");
+  const hub = startHub({ port: 0, registry: join(dir, 'none4.json'), logDir: join(dir, 'logs4'), snapshots, origins: ['https://lagoon.example'], apps: [{ ...app('com.example.p'), project }] });
+  const port = await hub.listening;
+  const play = (recipe, session = 'page1') => fetch(`http://127.0.0.1:${port}/__hub/play?app=com.example.p&session=${session}&recipe=${recipe}`,
+    { method: 'POST', headers: { origin: 'https://lagoon.example' } });
+  try {
+    const none = await play('one');
+    assert.equal(none.status, 404, 'no phone of this page yet');
+    assert.match((await none.json()).error, /no phone of this page is running/);
+    await hubStartSession(port, 'com.example.p', { session: 'page1', hold: true });
+    const held = await play('one');
+    assert.equal(held.headers.get('access-control-allow-origin'), 'https://lagoon.example');
+    assert.deepEqual(await held.json(), { ok: true });
+    // A recipe with no `from` enters as a fresh install, on the same phone: its add reads 1, and the answer
+    // says which step and what it read.
+    assert.deepEqual(await (await play('wrong')).json(), { ok: false, error: 'step 1: count read 1, expected 9' });
+    const unknown = await play('nope');
+    assert.equal(unknown.status, 404);
+    assert.match((await unknown.json()).error, /no recipe "nope".*recipes: one, wrong/);
+    assert.equal((await play('one', 'other')).status, 404, 'another page\'s session is not this one');
+  } finally {
+    await hub.close();
+  }
+});

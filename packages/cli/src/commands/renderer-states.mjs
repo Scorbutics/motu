@@ -211,9 +211,14 @@ export async function statesCommand(argv) {
   }
 }
 
-/** `motu renderer recipes --json`: each recipe's name, parent and the lab verbs it relies on — never its params. */
-export function recipesCommand() {
+/**
+ * `motu renderer recipes --json`: each recipe's name, parent and the lab verbs it relies on — never its
+ * params. `--full`: the recipes whole, params included — for the hub, which plays one on a page's phone
+ * (`/__hub/play`) and never hands them to the page.
+ */
+export function recipesCommand(argv = {}) {
   const recipes = readRecipes(screenFlowsFile());
+  if (argv.full) return void console.log(JSON.stringify({ recipes }));
   const uses = (r) => {
     const seen = new Map();
     const add = (kind, name) => seen.set(`${kind} ${name}`, { kind, name });

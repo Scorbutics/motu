@@ -115,19 +115,7 @@ export async function runRecipe({ hub, app, recipe, start, keepAs = null, onStep
   }
   try {
     if (!started.lab) return { couldNotRun: `${app} serves no lab: a recipe is written in the app's lab verbs (add <motuHome>/android/lab/MotuAppLab.kt — the lab-build skill writes one)` };
-    let client;
-    const report = await runLabFlows({
-      open: async () => {
-        client = new LabClient(await connectChannel('127.0.0.1', started.lab), { timeoutMs: 120_000 });
-        await client.describe();
-        return client;
-      },
-      flows: { [recipe.name]: { enter: recipe.enter, steps: recipe.steps } },
-      // A recipe proves a path, it is not judged by mutation; and an app's verb waits for its own work (an
-      // import, a page opening) before it answers, so a fact is given a moment, not a minute, to settle.
-      mutate: false,
-      budgetMs: 5000,
-    });
+    const report = await playOnLab(started.lab, recipe);
     const out = { report, manifest: report.manifest ? plainManifest(report.manifest) : null };
     const flow = report.flows[0];
     if (report.exit !== 0 || flow?.status !== 'held') return out;
@@ -141,6 +129,30 @@ export async function runRecipe({ hub, app, recipe, start, keepAs = null, onStep
     return out;
   } finally {
     await hubStopSession(hub, app, { snapshot: start ?? undefined, session }).catch(() => {});
+  }
+}
+
+/**
+ * Plays [recipe] through the lab listening on [labPort] — a recipe's own renderer, or a page's phone
+ * (`/__hub/play`). The lab judge's report.
+ */
+export async function playOnLab(labPort, recipe) {
+  let client;
+  try {
+    return await runLabFlows({
+      open: async () => {
+        client = new LabClient(await connectChannel('127.0.0.1', labPort), { timeoutMs: 120_000 });
+        await client.describe();
+        return client;
+      },
+      flows: { [recipe.name]: { enter: recipe.enter, steps: recipe.steps } },
+      // A recipe proves a path, it is not judged by mutation; and an app's verb waits for its own work (an
+      // import, a page opening) before it answers, so a fact is given a moment, not a minute, to settle.
+      mutate: false,
+      budgetMs: 5000,
+    });
+  } finally {
+    client?.close?.();
   }
 }
 

@@ -1557,6 +1557,32 @@ function defineScreen(): void {
       }
       #labSeq = 0;
 
+      /**
+       * PLAY A RECIPE on this page's own app: the renderer hub runs it, params and all, through the app's
+       * lab on this page's renderer (`/__hub/play`), and the screen shows the app walking there.
+       */
+      async playRecipe(name: string): Promise<{ ok: boolean; error?: string }> {
+        const ws = this.#rendererUrl();
+        if (!/^wss?:/i.test(ws)) return { ok: false, error: 'this screen has no renderer process to play a recipe on (a recording, or the in-browser renderer)' };
+        const u = new URL(ws);
+        u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
+        u.pathname = '/__hub/play';
+        u.searchParams.set('recipe', name);
+        const played = (async () => {
+          try {
+            const r = await fetch(u.toString(), { method: 'POST' });
+            const body = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+            return body.ok ? { ok: true } : { ok: false, error: body.error ?? `the hub answered ${r.status}` };
+          } catch (e) {
+            return { ok: false, error: `no renderer hub answers here: ${(e as Error).message}` };
+          }
+        })();
+        const result = await this.#whileWorking(played);
+        await this.#appRequest({ action: 'state' });
+        this.frames();
+        return result;
+      }
+
       /** The project's recipes, from the renderer hub serving this app (null: no hub answers here). */
       async #labRecipes(): Promise<LabRecipe[] | { error: string } | null> {
         const ws = this.#rendererUrl();

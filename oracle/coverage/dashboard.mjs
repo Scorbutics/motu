@@ -30,7 +30,7 @@
 // Exits 0 with the numbers, 2 when it could not compute them (a download, the pin, a build).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -89,9 +89,13 @@ const runDir = join(here, '.runs', oracleRun);
 try { execFileSync('node', [join(here, 'fetch-oracle.mjs'), oracleRun, '--repo', repo], { stdio: ['ignore', 'ignore', 'inherit'] }); }
 catch { fail(`could not fetch the oracle of capture ${oracleRun} (${repo})`); }
 // An example the capture predates is not scored against it (it is said so).
+// Nor one its job recorded nothing of (it failed before the lab build): said so, as local.sh does.
 for (const e of Object.keys(EXAMPLES)) {
-  if (existsSync(join(runDir, `ios-oracle-${e}`))) continue;
-  console.error(`dashboard: capture ${oracleRun} predates ${e}: not scored`);
+  const lab = join(runDir, `ios-oracle-${e}`, 'ios-lab-recording.jsonl');
+  if (existsSync(lab) && statSync(lab).size > 0) continue;
+  console.error(existsSync(join(runDir, `ios-oracle-${e}`))
+    ? `dashboard: capture ${oracleRun} recorded nothing of ${e} (its job failed?): not scored`
+    : `dashboard: capture ${oracleRun} predates ${e}: not scored`);
   delete EXAMPLES[e];
 }
 const engineDir = localDir ?? join(here, '.runs', runId);

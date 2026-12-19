@@ -1,18 +1,20 @@
-// motu-coredata-codegen <model.xcdatamodeld> <out.swift> [<out.momd>]: the Swift Xcode generates for a Core Data
+// motu-coredata-codegen <model.xcdatamodeld> <out.swift> [<out.momd> [<module>]]: the Swift Xcode generates for a Core Data
 // model's entities whose codegen is "Class Definition" (the class and its properties) or
 // "Category/Extension" (the properties; the app writes the class). Xcode declares the properties
 // @NSManaged; on Linux they are computed, reading and writing the object's values by key, so nothing
 // is left to the Objective-C runtime. The types are Xcode's: object types optional, scalars when the
 // model says so, to-many relationships NSSet (NSOrderedSet when ordered), with add/remove accessors.
-// With a third path, the model itself as its compiled name: a resource <Name>.momd.
+// With a third path, the model itself as its compiled name: a resource <Name>.momd. With the target's
+// module too, the model's unqualified class names are qualified with it: on iOS such a name is the
+// Objective-C name a class declares (`@objc(Trip)`), which Linux has no runtime for (objc-free.mjs).
 import Foundation
 #if canImport(FoundationXML)
 import FoundationXML
 #endif
 
 let arguments = CommandLine.arguments
-guard arguments.count == 3 || arguments.count == 4 else {
-    FileHandle.standardError.write("usage: motu-coredata-codegen <model.xcdatamodeld> <out.swift> [<out.momd>]\n".data(using: .utf8)!)
+guard (3...5).contains(arguments.count) else {
+    FileHandle.standardError.write("usage: motu-coredata-codegen <model.xcdatamodeld> <out.swift> [<out.momd> [<module>]]\n".data(using: .utf8)!)
     exit(2)
 }
 let model = URL(fileURLWithPath: arguments[1])
@@ -124,4 +126,14 @@ for entity in reader.entities where entity.codegen == "class" || entity.codegen 
 try out.write(to: output, atomically: true, encoding: .utf8)
 // The compiled model's place, as Xcode's momc writes it (<Name>.momd among the target's resources): here
 // the current version's contents, which CoreData's NSManagedObjectModel(contentsOf:) reads.
-if arguments.count == 4 { try data.write(to: URL(fileURLWithPath: arguments[3])) }
+if arguments.count >= 4 {
+    var compiled = data
+    if arguments.count == 5, var text = String(data: data, encoding: .utf8) {
+        let module = arguments[4]
+        let pattern = try NSRegularExpression(pattern: #"representedClassName="([^".]+)""#)
+        text = pattern.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text),
+                                                withTemplate: "representedClassName=\"\(module).$1\"")
+        compiled = Data(text.utf8)
+    }
+    try compiled.write(to: URL(fileURLWithPath: arguments[3]))
+}

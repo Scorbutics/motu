@@ -14,7 +14,8 @@ struct CoreDataModels: BuildToolPlugin {
         var models: [URL] = []
         if let items = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) {
             for case let url as URL in items where url.pathExtension == "xcdatamodeld" {
-                models.append(url)
+                // A model linked into a mirror (objc-free.mjs) is read where it is.
+                models.append(url.resolvingSymlinksInPath())
                 items.skipDescendants()
             }
         }
@@ -30,7 +31,8 @@ struct CoreDataModels: BuildToolPlugin {
             return .buildCommand(
                 displayName: "Core Data classes of \(model.lastPathComponent)",
                 executable: tool.path,
-                arguments: [model.path, output.string, compiled.string],
+                // The module qualifies the model's unqualified class names (Objective-C names on iOS).
+                arguments: [model.path, output.string, compiled.string, target.moduleName],
                 inputFiles: inputs,
                 outputFiles: [output, compiled]
             )

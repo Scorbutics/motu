@@ -42,6 +42,13 @@ node "$here/../ios/targets.mjs" > "$build/targets.txt"
 swift run --quiet --package-path "$repo/swift" --scratch-path "$build/registry" motu-ios-registry \
   "${modules[@]}" --targets-from "$build/targets.txt" --out "$here/../ios/Generated/Registry.generated.swift" >&2
 
+# A target whose sources declare Objective-C names, which Swift on Linux cannot compile: its mirror
+# without them (ObjCFree/<target>), which Package.swift compiles in its place.
+for target in "$here"/Sources/*; do
+  [ -L "$target" ] || continue
+  node "$repo/swift/linux-renderer/objc-free.mjs" "$target" "$here/ObjCFree/$(basename "$target")" > /dev/null
+done
+
 say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch}"
 # shellcheck source=../../../../swift/linux-renderer/engine-env.sh
 source "$repo/swift/linux-renderer/engine-env.sh"

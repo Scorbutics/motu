@@ -21,6 +21,15 @@ let sampleDependencies: [Target.Dependency] = [
 // With the lab's probes (../../LabProbes) and its generated API cases (../../ApiCases), built the same way.
 let samples = ["HelloWorld", "Game2048", "TimingCurves", "LabProbes", "ApiCases"]
 
+// A target whose sources declare Objective-C names (`@objc(Trip)`), which Swift on Linux cannot compile,
+// is compiled from its mirror: ObjCFree/<target>, the same files with those attributes taken out, written
+// by run-renderer.sh (swift/linux-renderer/objc-free.mjs). The app's own files are never changed.
+func sources(_ target: String) -> String {
+    let mirror = "ObjCFree/\(target)"
+    let here = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    return FileManager.default.fileExists(atPath: here.appendingPathComponent(mirror).path) ? mirror : "Sources/\(target)"
+}
+
 // On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
 // (the oracle compiles one: LabProbes/Sources/FoundationObservation.swift). And it has what Linux's
 // Foundation lacks (ListFormatter: AppleAdditions). So an app's files import both implicitly, as they
@@ -61,6 +70,7 @@ let package = Package(
                 // CoreDataProbe: motu's Core Data store (its model's classes: the CoreDataModels plugin).
                 .product(name: "CoreData", package: "linux-renderer"),
             ] : []),
+            path: sources($0),
             // CoreDataProbe's model: the CoreDataModels plugin reads it (its classes, its ProbeModel.momd).
             exclude: $0 == "LabProbes" ? ["ProbeModel.xcdatamodeld"] : [],
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).

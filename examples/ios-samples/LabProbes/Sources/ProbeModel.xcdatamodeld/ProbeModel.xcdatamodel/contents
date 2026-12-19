@@ -5,7 +5,7 @@
         <relationship name="tasks" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ProbeTask" inverseName="list" inverseEntity="ProbeTask"/>
         <relationship name="memos" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ProbeMemo" inverseName="list" inverseEntity="ProbeMemo"/>
     </entity>
-    <entity name="ProbeMemo" representedClassName="LabProbes.ProbeMemo" syncable="YES">
+    <entity name="ProbeMemo" representedClassName="ProbeMemo" syncable="YES">
         <attribute name="text" optional="YES" attributeType="String"/>
         <attribute name="pinned" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <relationship name="list" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ProbeList" inverseName="memos" inverseEntity="ProbeList"/>

@@ -11,6 +11,7 @@
       "Views/ModeSelectionView.swift"
     ],
     "SudokuIslands": [
+      "Board.swift",
       "Game.swift",
       "GameScreen.swift"
     ]
@@ -20,7 +21,6 @@
     "SudoSudoku.ContentView",
     "SudoSudoku.ModeSelectionView",
     "SudokuIslands.Board",
-    "SudokuIslands.ControlPanel",
     "SudokuIslands.Game",
     "root SudokuIslands.GameScreen"
   ]

@@ -15,7 +15,7 @@ import PackageDescription
 // BEGIN excluded.json
 let excluded: [String: [String]] = [
     "SudoSudoku": ["Views/ArchiveView.swift", "Views/BoardView.swift", "Views/Components/CellView.swift", "Views/ContentView.swift", "Views/GameView.swift", "Views/LandingView.swift", "Views/ModeSelectionView.swift"],
-    "SudokuIslands": ["Game.swift", "GameScreen.swift"],
+    "SudokuIslands": ["Board.swift", "Game.swift", "GameScreen.swift"],
 ]
 // END excluded.json
 

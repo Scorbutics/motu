@@ -3,9 +3,11 @@
 // Each island the lagoon declares (its `target`), mounted by name: values decoded from the seed by the
 // type the view declares (the app's own default when the seed leaves one out), closures reported as
 // events named after their parameter.
+import Combine
 import MotuRenderer
 import SwiftUI
 @testable import SudoSudoku
+@testable import SudokuIslands
 
 let motuRegistry: [String: MotuIsland] = [
     "SudoSudoku.MatrixVictoryOverlay": MotuIsland(inputs: ["ratingGained", "newRating", "unlockedAchievements"], outputs: ["onDismiss"]) { seed, emit in
@@ -30,6 +32,14 @@ let motuRegistry: [String: MotuIsland] = [
     "SudoSudoku.UserProfileView": MotuIsland(inputs: ["commandPrefix"], outputs: []) { seed, emit in
         AnyView(UserProfileView(
             commandPrefix: try seed.value("commandPrefix", or: "sudo sudoku whoami" as String)
+        ))
+    },
+    "SudokuIslands.ControlPanel": MotuIsland(inputs: ["record", "selectedCell", "noteMode"], outputs: ["onPlay"]) { seed, emit in
+        AnyView(ControlPanel(
+            record: try seed.value("record") as GameRecord,
+            selectedCell: try seed.value("selectedCell", or: nil as Int?),
+            noteMode: try seed.value("noteMode", or: false as Bool),
+            onPlay: { a0 in emit("onPlay", [a0]) }
         ))
     },
 ]

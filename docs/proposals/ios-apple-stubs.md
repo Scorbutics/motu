@@ -199,7 +199,7 @@ No project draws UIKit views as oracle-sized boxes. That part is ours to write.
 ### Against the oracle (capture 50465953533, local loop on `1d8237c`)
 
 - **UIKitProbe** — the label takes the width it is offered and a system symbol takes the tint, as the oracle draws them (`6a7ef40`).
-- **DeviceProbe** — the stubs' defaults (signed out of Game Center, no haptics, speech permission not determined) are the Simulator's. The clipboard knob is applied on both sides and verified at structure (`device knobs: 1 of 4 verified`); its layout still differs. Game Center, haptics and speech permission are unapplied on the oracle, so they are scored unverified until a `simctl` knob exists.
+- **DeviceProbe** (capture 50474500631) — the stubs' defaults (signed out of Game Center, no haptics, speech and microphone permission not determined) are the Simulator's. Two knobs are applied on both sides and verified: the clipboard (in the app) and the microphone (`simctl privacy grant`, and the device then answers "granted"): `device knobs: 2 of 5 verified`, both passing structure. Their layout, like the probe's own frame, differs by bold text alone: a bold label measures 1–1.4 pt wider on Linux than iOS ("clipboard" 78.7 against 77.3), an engine text gap, not a stub's. Game Center, haptics and speech permission have no `simctl` setting and stay unverified.
 - **ListFormatterProbe, AssetColorProbe** — the oracle's frames show the CLDR list patterns and the catalog's light and dark colours, which the Linux side reproduces.
 - **Whole corpus** — stage 3 1326 → 1343, usage-weighted 98.2% → 98.4%, nothing that passed fails.
 

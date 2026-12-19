@@ -254,18 +254,19 @@ final class FetchedResultsCore {
         guard !removedSections.isEmpty || !addedSections.isEmpty || !deleted.isEmpty || !inserted.isEmpty
               || !moved.isEmpty || !updated.isEmpty else { return }
 
+        // In the oracle's order: deletions, the sections that went and came, insertions, updates, moves.
         delegate.controllerWillChangeContent(controller)
+        for object in deleted { delegate.controller(controller, didChange: object, at: oldPaths[ObjectIdentifier(object)], for: .delete, newIndexPath: nil) }
         for (index, section) in removedSections { delegate.controller(controller, didChange: section, atSectionIndex: index, for: .delete) }
         for (index, section) in addedSections { delegate.controller(controller, didChange: section, atSectionIndex: index, for: .insert) }
-        for object in deleted { delegate.controller(controller, didChange: object, at: oldPaths[ObjectIdentifier(object)], for: .delete, newIndexPath: nil) }
         for object in inserted { delegate.controller(controller, didChange: object, at: nil, for: .insert, newIndexPath: newPaths[ObjectIdentifier(object)]) }
-        for object in moved {
-            let id = ObjectIdentifier(object)
-            delegate.controller(controller, didChange: object, at: oldPaths[id], for: .move, newIndexPath: newPaths[id])
-        }
         for object in updated {
             let id = ObjectIdentifier(object)
             delegate.controller(controller, didChange: object, at: oldPaths[id], for: .update, newIndexPath: newPaths[id])
+        }
+        for object in moved {
+            let id = ObjectIdentifier(object)
+            delegate.controller(controller, didChange: object, at: oldPaths[id], for: .move, newIndexPath: newPaths[id])
         }
         let ids = { (objects: [AnyObject]) in objects.compactMap { ($0 as? NSManagedObject)?.objectID } }
         delegate.controller(controller, didChangeContentWith: ids(fresh).difference(from: ids(old)))

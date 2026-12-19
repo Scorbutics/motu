@@ -192,7 +192,9 @@ enum ModelFile {
                 attribute.attributeType = Self.type(a["attributeType"])
                 attribute.attributeValueClassName = a["customClassName"]
                 attribute.defaultValue = Self.value(a["defaultValueString"], attribute.attributeType)
-                    ?? (attribute.usesScalarValueType || !attribute.isOptional ? Self.zero(attribute.attributeType) : nil)
+                    // An optional attribute with no default stays nil, a scalar one too (its accessor reads 0):
+                    // the oracle's NSFetchedResultsController puts such an object in a section named "".
+                    ?? (!attribute.isOptional ? Self.zero(attribute.attributeType) : nil)
                 entity.attributesByName[key] = attribute
             case "relationship":
                 guard let entity = entities.last, let key = a["name"] else { return }

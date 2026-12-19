@@ -1,0 +1,185 @@
+# Apple frameworks beyond SwiftUI on Linux
+
+**Status:** proposal, 2026-12-19. Decisions taken with the project owner are marked **Decided**.
+
+## Why
+
+The engine renders SwiftUI: 99.5% of renderable SwiftUI usage passes stage 3. Real apps, though, also
+import other Apple frameworks, and those do not exist on Linux. Two held-out apps were added on
+2026-12-19. Only 2 of sudo sudoku's 10 islands compile on Linux, and only 4 of Scrumdinger's 13. They
+fail on GameKit, UIKit, CoreHaptics, AVFoundation, Speech, asset-catalog colours, ListFormatter and
+Observation, not on SwiftUI. "The port runs real apps" is blocked here, not in rendering.
+
+## What apps import
+
+These are counts only, from the 30 open-source apps of `oracle/coverage/apps.txt`, cloned shallowly on
+2026-12-19 (no code is stored).
+
+**Per app** (out of 30):
+
+| Framework | Apps |
+|---|---|
+| UIKit | 20 |
+| Combine | 19 |
+| WidgetKit | 12 |
+| UniformTypeIdentifiers | 12 |
+| UserNotifications | 11 |
+| CoreGraphics | 10 |
+| AppIntents | 10 |
+| StoreKit | 9 |
+| AVFoundation | 9 |
+| CoreData | 8 |
+| WebKit | 7 |
+| CryptoKit | 7 |
+| Charts | 7 |
+| Observation | 5 |
+| AVKit | 5 |
+| SwiftData | 4 |
+
+Only 3 apps need nothing beyond SwiftUI and Foundation. The tail is long: with 25 frameworks, 13 apps
+have every import met.
+
+**Per view file.** An island needs only the files it reaches, and the Linux host leaves out what does not
+compile (`prune-linux.mjs`). Of 1,974 view files (`import SwiftUI`, not tests, previews or widgets), 78%
+import no other Apple framework. Adding frameworks one at a time, greedily:
+
+| Added | View files covered |
+|---|---|
+| Combine | 82% |
+| UIKit | 85% |
+| SwiftData | 87% |
+| CoreData | 89% |
+| (AppKit, Cocoa: macOS) | 92% |
+| UniformTypeIdentifiers, Charts, OSLog, AppIntents, AVFoundation, UserNotifications, AVKit, PhotosUI | 95% |
+
+The count reads each file's own imports, so it is optimistic: a view can reach UIKit through a model
+defined in another file. The held-out apps' own counts are the honest measure, below.
+
+## Three kinds, three treatments
+
+**Decided.** An Apple API is one of three kinds, and each is treated differently.
+
+**A. It draws in the app's frame**
+- What: UIKit views through `UIViewRepresentable` and `UIViewControllerRepresentable`, CoreGraphics,
+  QuartzCore, and Charts, MapKit or WebKit when shown.
+- How: this is engine work, scored against the oracle like SwiftUI. It lives with OpenSwiftUI.
+- **Decided:** start with an **oracle-sized box**. A UIKit view takes the place and size the oracle
+  measured for it, as SF Symbols do today, and its content is not drawn. The most used views (UILabel,
+  UIImageView, UIActivityIndicatorView) are drawn later, as usage decides.
+
+**B. It is a device or a service**
+- What: GameKit, CoreHaptics, AVFoundation's sessions and players, Speech, CoreLocation,
+  UserNotifications, StoreKit, Photos, LocalAuthentication, CoreMotion.
+- How: a THIN stub, below. motu controls it through knobs, the same as the Android device.
+
+**C. It is pure computation**
+- What: ListFormatter, formatters, asset-catalog colours, UniformTypeIdentifiers, CryptoKit, Observation
+  re-exported through SwiftUI.
+- How: implemented for real. The output is text or values, so the oracle checks it as API cases.
+
+### B in detail: a stub copies nothing it does not have to
+
+Android runs the real platform in the sandbox, and motu only drives it
+(`no second copy`). Linux has no iOS, so a stub is a copy by necessity, and the rule keeps it thin. A
+stub may only do three things:
+
+1. **Answer what a knob says.** That covers an authorization state, the Game Center player, a location,
+   a recognised transcript, or whether haptics are supported. Whatever the app's behaviour depends on is
+   a knob, never an invented answer. Defaults are the Simulator's out-of-the-box answers, measured by
+   the oracle (for example haptics unsupported, Game Center signed out).
+2. **Record what it was asked**, as a witness: a haptic pattern played, an utterance spoken, a score
+   submitted, an audio session category set.
+3. **Call back in the order and on the thread iOS documents.** Where the Simulator can do the same
+   thing, the oracle checks that order.
+
+## Control: the Android vocabulary, shared
+
+The Android lagoon already has the whole loop:
+- `DeviceState` knobs on the bezel;
+- `NativeWitness` on every answer;
+- the "What happened" panel;
+- system sheets drawn by the page, whose answer goes back as the system's answer;
+- recordings that replay all of it.
+
+iOS plugs into that loop:
+- **Keys:**
+  - permissions, location, notifications and clipboard keep Android's names;
+  - iOS-only keys sit beside them: `gameCenter`, `haptics`, `audioSession`, `speech`, `storeKit`.
+- **Evidence:** a scenario sets device knobs and a flow asserts witnesses with the same keys on both
+  platforms. A region's evidence does not depend on which phone it runs on.
+- **On the oracle side:** the iOS renderer applies the same knobs through `xcrun simctl` wherever it
+  can: location, privacy grant and revoke, push notifications, pasteboard. The stub's behaviour is
+  then measured against iOS. Where the Simulator cannot (Game Center sign-in, haptics), the stub is
+  marked **unverified** in the score.
+
+## Declarations
+
+**Decided:** stub declarations are **generated** from the pinned SDK, or taken from an open-source
+equivalent where one exists. Apple's files themselves are never committed.
+
+- **Swift frameworks** (Combine, SwiftData, Charts, AppIntents) ship a `.swiftinterface`, as SwiftUI does.
+- **Objective-C frameworks** (UIKit, AVFoundation, CoreData, GameKit…) get theirs from
+  `swift-synthesize-interface`, the Swift interface the compiler synthesizes for a Clang module (Swift
+  6.1 and later).
+- **Generation runs in the oracle's macOS job:**
+  1. The interfaces become an artifact, as `sdk-interfaces` is today.
+  2. A generator keeps only the symbols the mined apps use, weighted as for SwiftUI (extending the `tags`
+     tool to other modules).
+  3. It writes Swift stub sources whose bodies follow the B rule. For kind A, a box.
+  4. Those generated sources are committed. They are motu's, MIT.
+
+## Open-source equivalents
+
+Checked 2026-12-19.
+
+| Framework | Equivalent | Licence | State | Use |
+|---|---|---|---|---|
+| Combine | [OpenCombine](https://github.com/OpenSwiftUIProject/OpenCombine) | MIT | active | Use as Combine on Linux. It covers the top framework by view files. |
+| Observation | the Swift toolchain's own, and [OpenObservation](https://github.com/OpenSwiftUIProject/OpenObservation) | — / MIT | already a dependency of the fork | Re-export it through the `SwiftUI` module (kind C), as SwiftUI does. |
+| CoreGraphics, QuartzCore | [OpenCoreGraphics](https://github.com/OpenSwiftUIProject/OpenCoreGraphics) (shims) and [Silica](https://github.com/PureSwift/Silica) (Cairo) | MIT | already a dependency of the fork | Extend it where apps need it. |
+| UIKit | [UIKit-cross-platform](https://github.com/OpenSwiftUIProject/UIKit-cross-platform) (the OpenSwiftUI project's fork of flowkey's) | MIT | last change 2026-10 | It draws through SDL2/GL on Android and macOS, not headless on Linux. It is a source for UIView, CALayer and UIFont semantics (UIFont metrics landed 2026-10). It does not do the box. |
+| UIKit | [Cacao](https://github.com/PureSwift/Cacao) `uikit-legacy` tag | MIT | Cacao is now a SwiftUI implementation | Reference only. |
+| AVFoundation | [PureSwift/Media](https://github.com/PureSwift/Media) | MIT | active, FFmpeg-backed | Playback APIs for kind A and C. The device side (audio session, recording) stays a B stub. |
+| Foundation gaps | [SwiftCross](https://github.com/Cocoanetics/SwiftCross) | MIT | active, small | Check it against ListFormatter and similar before writing our own. |
+| SwiftData, CoreData | none found | — | — | `@Model` is a macro whose plugin is Apple's. This is the largest kind C item: plan it separately. |
+| GameKit, CoreHaptics, Speech, StoreKit, UserNotifications | none found | — | — | B stubs, generated. |
+
+No project draws UIKit views as oracle-sized boxes. That part is ours to write.
+
+## Where it lands
+
+**Decided.** Everything lives in the motu repository: no new repository for now. It can be split one day.
+
+- **Stub modules:** `swift/linux-renderer/Sources/Device/<Framework>/`, one module per framework, named
+  as the framework, so `import GameKit` compiles on Linux. Generated sources, plus the knob and witness
+  wiring by hand.
+- **Control:**
+  - the protocol and `DeviceState` keys, shared with Android, in `@motujs/native-islands`;
+  - the bezel, panel and system sheets, shared;
+  - the iOS renderer's `simctl` knobs.
+- **Kind A** (boxes, then views) is engine work, on the OpenSwiftUI side (the `linux/uikit` worktree).
+  motu consumes it.
+- **Kind C:** a small additions module beside the stubs, upstreamed where it fits (swift-corelibs,
+  OpenSwiftUI).
+
+## How it is measured
+
+- **Held-out apps whose islands all compile on Linux.**
+  - Today: sudo sudoku 2 of 10, Scrumdinger 4 of 13 (`prune-linux.mjs --why` lists each cause).
+  - This is the headline number for this work, reported by the dashboard beside the stages.
+- **The usual stages for what then renders**, and behaviour (frames reached by taps) for what then plays.
+- **Per stub:** verified against the Simulator, or unverified.
+
+## Order of work
+
+1. **Combine through OpenCombine; Observation re-exported.**
+   - Cheap, and it covers the top two view-file gaps.
+   - It also fixes Scrumdinger's Observation cause.
+2. **The declaration generator in the oracle job**, with UIKit as boxes.
+   - Then measure the held-out apps again.
+3. **B stubs, in the held-out apps' order:** GameKit, CoreHaptics, AVFoundation (session), Speech.
+   - Then the mined apps' order: UserNotifications, StoreKit, AppIntents.
+4. **Kind C:**
+   - UniformTypeIdentifiers, ListFormatter, asset-catalog colours;
+   - CoreData and SwiftData planned on their own.
+5. **The first UIKit views drawn**, by usage: UILabel, UIImageView, UIActivityIndicatorView.

@@ -68,7 +68,12 @@ if [ -z "$score_only" ]; then
   done
   n=0
   for example in "${examples[@]}"; do
-    wait "${pids[$n]}" || { tail -20 "$out/$example.log"; echo "local: recording $example could not run" >&2; exit 2; }
+    # 1: it recorded, but some state never settled on Linux (crawl.mjs): those frames are the
+    # oracle's only and fail every stage, as they should. Anything else: it could not run.
+    rc=0; wait "${pids[$n]}" || rc=$?
+    if [ "$rc" = 1 ] && [ -s "$out/ios-engine-$example/linux-recording.jsonl" ]; then
+      echo "local: $example: $(grep -c '^✗' "$out/$example.log") state(s) never settled on Linux: scored as failing" >&2
+    elif [ "$rc" != 0 ]; then tail -20 "$out/$example.log"; echo "local: recording $example could not run" >&2; exit 2; fi
     tail -1 "$out/$example.log" >&2
     n=$((n + 1))
   done
@@ -80,7 +85,8 @@ if [ -z "$score_only" ]; then
       || { echo "local: $device is not measured yet (devices.json, from its capture's display and environment): not recorded" >&2; continue; }
     echo "local: recording ios-samples on Linux for $device against capture $capture" >&2
     MOTU_DEVICE="$device" MOTU_ENVIRONMENTS=0 MOTU_RENDERER_PORT="$port" "$repo/examples/ios-samples/motu/linux/record.sh" "$out/ios-engine-ios-samples-$device" \
-      > "$out/ios-samples-$device.log" 2>&1 || { tail -20 "$out/ios-samples-$device.log"; echo "local: recording ios-samples for $device could not run" >&2; exit 2; }
+      > "$out/ios-samples-$device.log" 2>&1 || { rc=$?; [ "$rc" = 1 ] && [ -s "$out/ios-engine-ios-samples-$device/linux-recording.jsonl" ] \
+        || { tail -20 "$out/ios-samples-$device.log"; echo "local: recording ios-samples for $device could not run" >&2; exit 2; }; }
   done
 fi
 

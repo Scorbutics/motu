@@ -14,8 +14,8 @@ import PackageDescription
 // manifest evaluates to, and would not see the file change).
 // BEGIN excluded.json
 let excluded: [String: [String]] = [
-    "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
     "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
+    "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
     "Scrum": ["Detail/DetailScreen.swift", "Meeting/MeetingScreen+View.swift", "Meeting/MeetingScreen.swift", "ScrumRoute.swift", "ScrumScreen.swift"],
     "ScrumIslands": ["Screens.swift"],
 ]
@@ -29,7 +29,8 @@ let swiftUI: Target.Dependency = .product(name: "SwiftUI", package: "linux-rende
 let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation", "-Xfrontend", "-import-module", "-Xfrontend", "AppleAdditions"])]
 
 /// What the app imports of Apple's frameworks, as the engine has them on Linux.
-let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation", "AppleAdditions"].map { .product(name: $0, package: "linux-renderer") }
+/// (AVFoundation and Speech: the engine's generated stubs, declarations of iOS's API.)
+let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation", "AppleAdditions", "AVFoundation", "Speech"].map { .product(name: $0, package: "linux-renderer") }
 
 /// One of the app's modules, as its package declares it (dependencies, resources), less what excluded.json names.
 /// Swift 5 mode on Linux for all of them (the app's packages are tools 6.0, Swift 6 mode, on iOS): built in Swift 6

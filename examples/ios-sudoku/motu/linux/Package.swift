@@ -29,7 +29,8 @@ let notCode = ["SudoSudokuApp.swift", "Assets.xcassets", "AppIcon_V3.png", "Sudo
 let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation", "-Xfrontend", "-import-module", "-Xfrontend", "AppleAdditions"])]
 
 // What the app imports of Apple's frameworks, as the engine has them on Linux.
-let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation", "AppleAdditions"].map { .product(name: $0, package: "linux-renderer") }
+// (GameKit, CoreHaptics and UIKit: the engine's generated stubs, declarations of iOS's API.)
+let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation", "AppleAdditions", "GameKit", "CoreHaptics", "UIKit"].map { .product(name: $0, package: "linux-renderer") }
 
 let package = Package(
     name: "SudokuLagoonLinux",

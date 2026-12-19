@@ -28,6 +28,7 @@ import { mountFitToggle } from './fit-toggle';
 import type { TideFlow, TideLens, TideView } from './tideline';
 import { mountReactLagoon, regionAddress, type DockGuest, type ReactLagoonOptions, type RegionRefOptions } from './lagoon-react-mount';
 import { mountScreen, unmountScreen } from './lagoon-screen';
+import { runScreenStep, type ScreenStep } from './lagoon-screen-flow';
 import { matchScreen, type ScreenConfig } from './screens';
 import { regionOverrides, type RegionOverrideMaps } from './lagoon-overrides';
 import { currentWorld, declaredWorlds, describeWorld, installWorlds, onWorldChange, setWorld, worldExists, DEFAULT_WORLD, type Worlds } from './lagoon-worlds';
@@ -1346,6 +1347,8 @@ markSandbox();
             : ['region', 'mountpoints'],
       setView: (next: TideView) => onView(next),
       runFlow: (name: string | null) => onFlow(name),
+      /** One screen flow step, played in this page — what `motu screen verify` drives. */
+      screenStep: (st: ScreenStep) => runScreenStep(st, (path) => openScreen(path)),
       /**
        * The mounted ISLAND's declared scenarios, and how to open one. Empty for a region target,
        * which has no scenarios — the dock hides the list rather than showing an empty one.

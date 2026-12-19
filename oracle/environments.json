@@ -1,0 +1,12 @@
+{
+  "about": "The environment matrix (oracle role): the phone's settings the API cases are drawn under besides the device's own (light, Dynamic Type large, left to right, en_US). record-cases.mjs mounts the sampled cases once per environment, the settings in the seed's _environment (swift/Sources/MotuProtocol/Settings.swift); the dashboard scores each environment apart. The iPad is a device, not a setting: a capture of its own (ios-oracle.yml).",
+  "sample": "one API case in five, by the second byte of the SHA-256 of its id (the held-out draw uses the first); never the agreement corpus",
+  "environments": {
+    "dark": { "colorScheme": "dark" },
+    "type-xSmall": { "dynamicTypeSize": "xSmall" },
+    "type-xxxLarge": { "dynamicTypeSize": "xxxLarge" },
+    "type-accessibility3": { "dynamicTypeSize": "accessibility3" },
+    "rtl": { "layoutDirection": "rightToLeft" },
+    "fr": { "locale": "fr_FR" }
+  }
+}

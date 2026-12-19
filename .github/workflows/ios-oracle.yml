@@ -79,13 +79,23 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       MOTU_IOS_DEVICE: motu-oracle
       MOTU_IOS_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-18-5
-      MOTU_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro
+      # The iPad job (the environment matrix's device, oracle/devices.json) names its own.
+      MOTU_IOS_DEVICE_TYPE: ${{ matrix.device_type || 'com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro' }}
       # Each settled frame carries SwiftUI's display list as SWIFTUI_PRINT_TREE prints it (printTree).
       MOTU_IOS_PRINT_TREE: "1"
     strategy:
       fail-fast: false
       matrix:
         example: [ios-hello, ios-samples, ios-sudoku, ios-scrumdinger]
+        # The phone ('', the pin). Named so the include below is a job of its own: an include matching
+        # every original value would extend the phone's ios-samples job instead.
+        device: ['']
+        # The environment matrix's device: ios-samples' lab frames and API cases again on an iPad
+        # (oracle/devices.json), as the artifact ios-oracle-ios-samples-ipad; scored by device.mjs.
+        include:
+          - example: ios-samples
+            device: ipad
+            device_type: iPad Pro 11-inch (M4)
     steps:
       - uses: actions/checkout@v4
 
@@ -110,7 +120,7 @@ jobs:
       # The coverage denominator (oracle/coverage): SwiftUI's public interface as the pinned SDK ships
       # it. Apple's file: kept as an artifact, never committed; only the symbols read from it are.
       - name: The SDK's SwiftUI interfaces
-        if: matrix.example == 'ios-samples'
+        if: matrix.example == 'ios-samples' && !matrix.device
         run: |
           sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
           mkdir -p "$RUNNER_TEMP/sdk-interfaces"
@@ -119,7 +129,7 @@ jobs:
           done
           cp "$RUNNER_TEMP/pin/pin.json" "$RUNNER_TEMP/sdk-interfaces/"
           ls -la "$RUNNER_TEMP/sdk-interfaces"
-      - if: matrix.example == 'ios-samples'
+      - if: matrix.example == 'ios-samples' && !matrix.device
         uses: actions/upload-artifact@v4
         with:
           name: sdk-interfaces
@@ -146,7 +156,7 @@ jobs:
         run: |
           node oracle/coverage/prune.mjs ios -- bash -c 'xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -continue-building-after-errors -j 8 -target arm64-apple-ios18.0-simulator -module-name ApiCases examples/ios-samples/ApiCases/Sources/*.swift examples/ios-samples/ApiCases/Sources/Generated/*.swift examples/ios-samples/ApiCases/Sources/Agreement/*.swift 2>&1'
           mkdir -p "$RUNNER_TEMP/api-cases" && cp examples/ios-samples/ApiCases/excluded.json "$RUNNER_TEMP/api-cases/"
-      - if: matrix.example == 'ios-samples'
+      - if: matrix.example == 'ios-samples' && !matrix.device
         uses: actions/upload-artifact@v4
         with:
           name: api-cases-ios
@@ -180,6 +190,7 @@ jobs:
         working-directory: packages/cli
 
       - name: The oracle — every island and region in the browser, against the Simulator
+        if: ${{ !matrix.device }}
         working-directory: examples/${{ matrix.example }}/motu
         run: node ../../../packages/cli/src/cli.mjs check --runtime
 
@@ -216,6 +227,8 @@ jobs:
           # Every generated API case, straight over the protocol (oracle/coverage/record-cases.mjs). A case
           # that stops the app is reported (`stopped by`: one to exclude) and the renderer started again.
           if [ "${{ matrix.example }}" = ios-samples ]; then
+            # The iPad is itself an environment: its cases are drawn under the device's own settings only.
+            if [ -n "${{ matrix.device }}" ]; then export MOTU_ENVIRONMENTS=0; fi
             node ../../../oracle/coverage/record-cases.mjs 8787 \
               --restart 'pkill -f "cli.mjs renderer" || true; nohup node ../../../packages/cli/src/cli.mjs renderer --verbose >> "$RUNNER_TEMP/renderer-lab.log" 2>&1 &' \
               | tee "$RUNNER_TEMP/record-cases.log"
@@ -225,7 +238,7 @@ jobs:
           test -s "$MOTU_RECORD"
 
       - name: Publish the recorded lagoon
-        if: always()
+        if: ${{ always() && !matrix.device }}
         working-directory: examples/${{ matrix.example }}/motu
         env:
           MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
@@ -251,7 +264,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-oracle-${{ matrix.example }}
+          name: ios-oracle-${{ matrix.example }}${{ matrix.device && format('-{0}', matrix.device) || '' }}
           path: |
             ${{ runner.temp }}/ios-lagoon
             ${{ runner.temp }}/ios-recording.jsonl

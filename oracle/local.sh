@@ -72,12 +72,26 @@ if [ -z "$score_only" ]; then
     tail -1 "$out/$example.log" >&2
     n=$((n + 1))
   done
+  # The other devices the capture has (devices.json: the iPad), ios-samples drawn for each
+  # (MOTU_DEVICE), one after the other: they build in ios-samples' own folder. Scored by device.mjs.
+  for device in $(node -e 'console.log(Object.keys(require(process.argv[1]).devices).join(" "))' "$here/devices.json"); do
+    [ -s "$oracle/ios-oracle-ios-samples-$device/ios-lab-recording.jsonl" ] || continue
+    node -e 'process.exit(require(process.argv[1]).devices[process.argv[2]].width ? 0 : 1)' "$here/devices.json" "$device" \
+      || { echo "local: $device is not measured yet (devices.json, from its capture's display and environment): not recorded" >&2; continue; }
+    echo "local: recording ios-samples on Linux for $device against capture $capture" >&2
+    MOTU_DEVICE="$device" MOTU_ENVIRONMENTS=0 MOTU_RENDERER_PORT="$port" "$repo/examples/ios-samples/motu/linux/record.sh" "$out/ios-engine-ios-samples-$device" \
+      > "$out/ios-samples-$device.log" 2>&1 || { tail -20 "$out/ios-samples-$device.log"; echo "local: recording ios-samples for $device could not run" >&2; exit 2; }
+  done
 fi
 
 node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture"
 node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture" --json > "$out/dashboard.json"
 # The agreement corpus (oracle/agreement): does Linux show an edit as iOS does? Totals only, held out;
 # a capture that predates the corpus has none (exit 2), and says so.
+for device in $(node -e 'console.log(Object.keys(require(process.argv[1]).devices).join(" "))' "$here/devices.json"); do
+  [ -s "$out/ios-engine-ios-samples-$device/linux-recording.jsonl" ] && [ -s "$oracle/ios-oracle-ios-samples-$device/ios-lab-recording.jsonl" ] \
+    && node "$here/coverage/device.mjs" "$device" --local "$out" --oracle "$capture"
+done
 node "$here/agreement/score.mjs" --local "$out" --oracle "$capture" || echo "local: no agreement score (the capture predates the corpus?)" >&2
 
 status=0
@@ -115,7 +129,7 @@ for (const c of after.cases) {
     if (!b.stages[k] && c.stages[k] && k === 2) gained.push(c.key);
   }
 }
-const s3 = (d) => d.cases.filter((c) => c.stages[2]).length;
+const s3 = (d) => d.cases.filter((c) => !c.environment && c.stages[2]).length;
 console.log(`\nagainst the baseline: stage 3 ${s3(before)} → ${s3(after)} · usage-weighted ${before.usageWeighted.pct}% → ${after.usageWeighted.pct}%`);
 for (const g of gained.slice(0, 40)) console.log(`  + ${g}`);
 if (gained.length > 40) console.log(`  + … ${gained.length - 40} more`);

@@ -1,0 +1,9 @@
+{
+  "about": "Devices the oracle captures besides the pinned iPhone 16 Pro (the environment matrix's iPad). Each profile's values are the device's capture's own answers (display: width, height, density; environment: safeArea, sizeClass); statusBarHeight where its navigation bar begins. The Linux renderer draws for one under MOTU_DEVICE=<name> and refuses a profile with a value not measured yet.",
+  "devices": {
+    "ipad": {
+      "name": "iPad Pro 11-inch (M4)",
+      "deviceType": "iPad Pro 11-inch (M4)"
+    }
+  }
+}

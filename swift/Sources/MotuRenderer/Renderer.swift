@@ -80,12 +80,14 @@ final class Renderer {
                 throw Contradicted("no island '\(target)' in the lagoon host's registry: the target is misspelt, or the registry is stale (run-renderer.sh generates it from the islands' targets)")
             }
             if let old = slots.removeValue(forKey: key) { remove(old) }
-            let seed = msg["seed"] as? [String: Any] ?? [:]
+            // The phone's settings, when the seed asks for others (the environment matrix): the island never sees them.
+            let (settings, seed) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
             let slot = Slot(name: name, target: target, island: island, seed: seed)
+            slot.settings = settings
             // In the lab build, the lab's random stream from its seed (lab_random.c): what the app
             // draws at random is what the Linux engine draws.
             LabRandom.reset()
-            slot.view = try island.make(Seed(seed), emitter(for: name))
+            slot.view = Self.under(settings, try island.make(Seed(seed), emitter(for: name)))
             if let spec = msg["screen"] as? [String: Any] {
                 let screen = try screenFor(spec, conn: conn, placing: key)
                 slot.screen = screen
@@ -98,8 +100,8 @@ final class Renderer {
             return try await settled(slot, seq: seq)
         case "keys":
             guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
-            for (k, v) in msg["values"] as? [String: Any] ?? [:] { slot.seed[k] = v }
-            slot.view = try slot.island.make(Seed(slot.seed), emitter(for: name))
+            for (k, v) in msg["values"] as? [String: Any] ?? [:] where k != Settings.key { slot.seed[k] = v }
+            slot.view = Self.under(slot.settings, try slot.island.make(Seed(slot.seed), emitter(for: name)))
             slot.show()
             return try await settled(slot, seq: seq)
         case "input":
@@ -118,6 +120,18 @@ final class Renderer {
         default:
             throw Contradicted("the iOS renderer does not answer '\(type)': it renders settled frames of islands and screens (display, mount, keys, input tap, unmount)")
         }
+    }
+
+    /// The view under the phone's settings, as SwiftUI reads them from the device (the slot's traits,
+    /// `Slot.attach`, say the same to UIKit): nothing changes without settings.
+    static func under(_ settings: Settings?, _ view: AnyView) -> AnyView {
+        guard let settings else { return view }
+        var out = view
+        if let scheme = settings.colorScheme { out = AnyView(out.environment(\.colorScheme, scheme == "dark" ? .dark : .light)) }
+        if let size = settings.dynamicTypeSize, let i = Settings.sizes.firstIndex(of: size) { out = AnyView(out.dynamicTypeSize(DynamicTypeSize.allCases[i])) }
+        if let direction = settings.layoutDirection { out = AnyView(out.environment(\.layoutDirection, direction == "rightToLeft" ? .rightToLeft : .leftToRight)) }
+        if let locale = settings.locale { out = AnyView(out.environment(\.locale, Locale(identifier: locale))) }
+        return out
     }
 
     /// The page's screen for `spec.root`, composed on first use; `spec.param` must be one of its places,
@@ -311,6 +325,8 @@ final class Slot {
     let target: String
     let island: MotuIsland
     var seed: [String: Any]
+    /// The phone's settings it is drawn under, when not the device's own (the environment matrix).
+    var settings: Settings?
     var view = AnyView(EmptyView())
     /// In its own frame: its own hosting controller. In a screen: the screen, and the place it fills.
     var host: UIHostingController<AnyView>!
@@ -343,6 +359,13 @@ final class Slot {
         // An island in its own frame is drawn as itself, not under the status bar: no safe area around
         // it. A whole app is its window: the screen's safe areas are its own.
         if !island.fillsScreen { host.safeAreaRegions = [] }
+        // Other settings than the device's: its traits, as Settings would set them (UIKit's backgrounds
+        // and controls read these; SwiftUI the environment `Renderer.under` gives the view too).
+        if let settings {
+            if let scheme = settings.colorScheme { host.overrideUserInterfaceStyle = scheme == "dark" ? .dark : .light }
+            if let category = settings.contentSizeCategory { host.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(rawValue: category) }
+            if let direction = settings.layoutDirection { host.traitOverrides.layoutDirection = direction == "rightToLeft" ? .rightToLeft : .leftToRight }
+        }
         host.view.backgroundColor = .systemBackground
         stage.addChild(host)
         stage.view.addSubview(host.view)

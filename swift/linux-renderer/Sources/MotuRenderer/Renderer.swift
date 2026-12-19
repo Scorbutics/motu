@@ -6,15 +6,49 @@ import MotuRaster
 
 /// The device the Linux frames are drawn for: the iOS oracle's (an iPhone 16 Pro in the Simulator, as
 /// its `display` answer records), so a frame from either can be laid over the other.
+///
+/// Another device (the iPad of the environment matrix) is MOTU_DEVICE: a profile of oracle/devices.json,
+/// each value as the oracle's capture on that device answered it (`display`, `environment.safeArea`).
 enum Device {
-    static let width: CGFloat = 402
-    static let height: CGFloat = 874
-    static let scale: CGFloat = 3
+    /// The profile MOTU_DEVICE names (MOTU_DEVICES: the file, else oracle/devices.json beside the
+    /// repo's swift/), or nil for the phone.
+    private static let profile: [String: Any]? = {
+        guard let name = ProcessInfo.processInfo.environment["MOTU_DEVICE"], !name.isEmpty, name != "iphone" else { return nil }
+        let path = ProcessInfo.processInfo.environment["MOTU_DEVICES"]
+            ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../oracle/devices.json").path
+        guard let data = FileManager.default.contents(atPath: path),
+              let all = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let devices = all["devices"] as? [String: Any], let profile = devices[name] as? [String: Any] else {
+            fatalError("MOTU_DEVICE=\(name): no such device in \(path)")
+        }
+        // Measured, never guessed: a profile the oracle has not answered for yet cannot be drawn.
+        for key in ["width", "height", "density", "safeArea", "statusBarHeight", "sizeClass"] where profile[key] == nil {
+            fatalError("MOTU_DEVICE=\(name): \(key) is not measured yet (\(path): from the device's capture)")
+        }
+        return profile
+    }()
+    private static func value(_ key: String, _ phone: CGFloat) -> CGFloat {
+        (profile?[key] as? Double).map { CGFloat($0) } ?? phone
+    }
+    static let isProfiled = profile != nil
+    static let name = (profile?["name"] as? String) ?? "iPhone 16 Pro"
+    static let width: CGFloat = value("width", 402)
+    static let height: CGFloat = value("height", 874)
+    static let scale: CGFloat = value("density", 3)
     /// What the status bar and the home indicator keep clear on that phone.
-    static let safeArea = EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)
+    static let safeArea: EdgeInsets = {
+        guard let a = profile?["safeArea"] as? [Double], a.count == 4 else { return EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0) }
+        return EdgeInsets(top: a[0], leading: a[1], bottom: a[2], trailing: a[3])
+    }()
     /// Where the status bar ends: where a navigation bar begins (the oracle: a navigation stack's bar
     /// at 56.33 in the window, whether the stack fills the screen or begins lower).
-    static let statusBarHeight: CGFloat = 56 + 1.0 / 3
+    static let statusBarHeight: CGFloat = value("statusBarHeight", 56 + 1.0 / 3)
+    /// Horizontal and vertical size classes, as the oracle's traits say (a phone in portrait: compact, regular).
+    static let sizeClasses: (UserInterfaceSizeClass, UserInterfaceSizeClass) = {
+        let named = (profile?["sizeClass"] as? [String]) ?? ["compact", "regular"]
+        let of = { (s: String) -> UserInterfaceSizeClass in s == "regular" ? .regular : .compact }
+        return (of(named.first ?? "compact"), of(named.last ?? "regular"))
+    }()
     /// The window every view is drawn in, an island in its own frame too: the iOS host puts that
     /// frame at the window's top and gives its content no safe area, but a navigation stack inside
     /// still lays out its bar and content in the window (as UIKit's navigation controller does).
@@ -100,11 +134,13 @@ final class Renderer {
                 throw Contradicted("no island '\(target)' in the lagoon host's registry: the target is misspelt, or the registry is stale (run-renderer.sh generates it from the islands' targets)")
             }
             if let old = slots.removeValue(forKey: key) { remove(old) }
-            let seed = msg["seed"] as? [String: Any] ?? [:]
+            // The phone's settings, when the seed asks for others (the environment matrix): the island never sees them.
+            let (settings, seed) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
             let slot = Slot(name: name, target: target, island: island, seed: seed)
+            slot.settings = settings
             // The lab's random stream from its seed: what the app draws at random is the oracle's.
             motu_lab_random_reset()
-            slot.view = try island.make(Seed(seed), emitter(for: name))
+            slot.view = Self.under(settings, try island.make(Seed(seed), emitter(for: name)))
             if let spec = msg["screen"] as? [String: Any] {
                 let screen = try screenFor(spec, conn: conn, placing: key)
                 slot.screen = screen
@@ -116,11 +152,11 @@ final class Renderer {
         case "keys":
             guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
             let values = msg["values"] as? [String: Any] ?? [:]
-            for (k, v) in values { slot.seed[k] = v }
+            for (k, v) in values where k != Settings.key { slot.seed[k] = v }
             // Live and with nothing to change (a page reading its islands again once the stream went
             // still), the view is left as it is: re-making it would restart what it runs.
             if !(values.isEmpty && live != nil) {
-                slot.view = try slot.island.make(Seed(slot.seed), emitter(for: name))
+                slot.view = Self.under(slot.settings, try slot.island.make(Seed(slot.seed), emitter(for: name)))
                 if let screen = slot.screen, let place = slot.place { screen.views[place] = slot.view }
             }
             // `live`: no settled frame (it would end what is animating first). The engine takes the
@@ -187,6 +223,18 @@ final class Renderer {
         if !slots.values.contains(where: { $0.screen === screen }) { screens[screen.id] = nil }
     }
 
+    /// The view under the phone's settings, in the engine's environment as a platform host puts the
+    /// device's there (the iOS renderer's `under`): nothing changes without settings.
+    static func under(_ settings: Settings?, _ view: AnyView) -> AnyView {
+        guard let settings else { return view }
+        var out = view
+        if let scheme = settings.colorScheme { out = AnyView(out.environment(\.colorScheme, scheme == "dark" ? .dark : .light)) }
+        if let size = settings.dynamicTypeSize, let i = Settings.sizes.firstIndex(of: size) { out = AnyView(out.dynamicTypeSize(DynamicTypeSize.allCases[i])) }
+        if let direction = settings.layoutDirection { out = AnyView(out.environment(\.layoutDirection, direction == "rightToLeft" ? .rightToLeft : .leftToRight)) }
+        if let locale = settings.locale { out = AnyView(out.environment(\.locale, Locale(identifier: locale))) }
+        return out
+    }
+
     private func emitter(for slot: String) -> MotuEmit {
         { [weak self] name, args in
             guard let self, let current = self.current else { return } // called outside a request: nobody to tell
@@ -218,6 +266,10 @@ final class Renderer {
         var drawn = laidOut
         if pictured {
             let canvas = Backend.current.surface(width: width, height: height, scale: Double(Device.scale))
+            // Dark: the host's backdrop is the dark system background (the oracle's: black), not white.
+            if slot.settings?.colorScheme == "dark" {
+                canvas.fill(.rect, x: 0, y: 0, width: Double(frame.size.width), height: Double(frame.size.height), shading: .solid(RGBA(red: 0, green: 0, blue: 0)), opacity: 1)
+            }
             Paint.draw(frame.items, on: canvas, fonts: fonts)
             drawn = Date()
             png = canvas.png()
@@ -292,12 +344,12 @@ final class Renderer {
             "platform": "ios",
             "engine": "openswiftui",
             "system": "OpenSwiftUI on Linux (\(machine))",
-            "device": "iPhone 16 Pro (headless)",
+            "device": "\(Device.name) (headless)",
             "font": fonts.path(italic: false).map { ($0 as NSString).lastPathComponent } ?? "none",
             "contentSize": "UICTContentSizeCategoryL",
             "style": "light",
             "locale": Device.locale.identifier,
-            "sizeClass": ["compact", "regular"],
+            "sizeClass": [Device.sizeClasses.0 == .regular ? "regular" : "compact", Device.sizeClasses.1 == .regular ? "regular" : "compact"],
             "simulator": false,
         ]
     }
@@ -316,7 +368,10 @@ struct Frame {
 /// renderer is made with, and every root it is updated to (a root without them is another view, and
 /// would lose the phone's locale and window at its first update).
 func onPhone(_ view: AnyView) -> AnyView {
-    AnyView(view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window))
+    let phone = view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window)
+    // Another device: its size classes (the phone's are left as the engine has them, as they always were).
+    guard Device.isProfiled else { return AnyView(phone) }
+    return AnyView(phone.environment(\.horizontalSizeClass, Device.sizeClasses.0).environment(\.verticalSizeClass, Device.sizeClasses.1))
 }
 
 /// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
@@ -429,6 +484,8 @@ final class Slot {
     let target: String
     let island: MotuIsland
     var seed: [String: Any]
+    /// The phone's settings it is drawn under, when not the device's own (the environment matrix).
+    var settings: Settings?
     var view = AnyView(EmptyView())
     var screen: Screen?
     var place: String?

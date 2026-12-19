@@ -60,6 +60,20 @@ const API = join(root, 'examples/ios-samples/ApiCases');
 const API_CASES = existsSync(join(API, 'cases.json')) ? JSON.parse(readFileSync(join(API, 'cases.json'), 'utf8')) : {};
 // The agreement corpus's ids are held out too, but scored apart (oracle/agreement/score.mjs).
 const API_HELD_OUT = new Set((existsSync(join(API, 'heldout.json')) ? JSON.parse(readFileSync(join(API, 'heldout.json'), 'utf8')) : []).filter((id) => !id.startsWith('Agreement.')));
+// The environment matrix (../environments.json): a frame drawn under other settings is scored apart, by
+// environment, beside the same cases under the device's own.
+const ENVIRONMENTS = JSON.parse(readFileSync(join(here, '..', 'environments.json'), 'utf8')).environments;
+const canonical = (v) => (v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v));
+const ENV_BY_SETTINGS = new Map(Object.entries(ENVIRONMENTS).map(([name, settings]) => [canonical(settings), name]));
+/** The environment a frame was drawn under (its seed's `_environment`), or null for the device's own. */
+const environmentOf = (key) => {
+  const m = String(key).match(/^ApiCases\.ApiCase (\{.*\})$/);
+  if (!m) return null;
+  try {
+    const settings = JSON.parse(m[1])._environment;
+    return settings ? ENV_BY_SETTINGS.get(canonical(settings)) ?? `unlisted ${canonical(settings)}` : null;
+  } catch { return null; }
+};
 /** The API case a frame shows (its seed's name), or null. */
 const apiCase = (key) => {
   const m = String(key).match(/^ApiCases\.ApiCase (\{.*\})$/);
@@ -142,6 +156,7 @@ writeFileSync(signaturesPath, cachedTool(['signatures', '--inventory', inventory
 
 // 4. The corpus, scored by stage.
 const cases = [];
+const environmentCases = [];
 for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   const cache = process.env.MOTU_COMPARE_CACHE_DIR ? ['--cache', join(process.env.MOTU_COMPARE_CACHE_DIR, `${example}.json`)] : [];
   const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json', ...cache], { maxBuffer: 1 << 28 }).toString());
@@ -158,6 +173,10 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   });
   // Frames only the oracle recorded did not render on Linux: they fail every stage.
   for (const key of out.oracleOnly.filter((k) => !agreement(k))) scored.push({ example, target: String(key).split(' ')[0], key, stages: [false, false, false, false] });
+  // Frames under another environment: scored apart (coverage is the device's own settings').
+  for (const c of scored) c.environment = environmentOf(c.key);
+  environmentCases.push(...scored.filter((c) => c.environment));
+  scored.splice(0, scored.length, ...scored.filter((c) => !c.environment));
   cases.push(...scored);
   // 5. Tags, per target, from the example's modules; an API case's from its own view.
   for (const c of scored) { const name = apiCase(c.key); if (name && API_CASES[name]) c.target = `ApiCases.${API_CASES[name]}`; }
@@ -204,11 +223,24 @@ const result = {
     const held = cases.filter(isHeldOut);
     return { stage: k + 1, name, passed: held.filter((c) => c.stages[k]).length, of: held.length };
   }) },
+  // Per environment: the sampled cases' stages under it, and the same cases' under the device's own.
+  environments: Object.keys(ENVIRONMENTS).map((name) => {
+    const under = environmentCases.filter((c) => c.environment === name);
+    const names = new Set(under.map((c) => apiCase(c.key)));
+    const own = cases.filter((c) => c.example === 'ios-samples' && names.has(apiCase(c.key)));
+    return { name, of: under.length, stages: [0, 1, 2, 3].map((k) => under.filter((c) => c.stages[k]).length), own: [0, 1, 2, 3].map((k) => own.filter((c) => c.stages[k]).length), ownOf: own.length };
+  }).filter((e) => e.of),
+  // BEHAVIOUR: the frames a tap led to (a flow's steps, a state reached by clicks), per example: what the
+  // app does when used, not only how it looks when told what to show.
+  behaviour: Object.keys(EXAMPLES).map((example) => {
+    const tapped = cases.filter((c) => c.example === example && /"taps":\[[^\]]/.test(String(c.key)));
+    return { example, heldOut: HELD_OUT.has(example), of: tapped.length, stages: [0, 1, 2, 3].map((k) => tapped.filter((c) => c.stages[k]).length) };
+  }).filter((b) => b.of),
   corpus: { cases: cases.length, byExample: Object.fromEntries(Object.keys(EXAMPLES).map((e) => [e, cases.filter((c) => c.example === e).length])) },
   failing: cases.filter((c) => !c.stages[3]).map((c) => `${c.target}: fails ${stageNames[c.stages.indexOf(false)]}`),
   top100: top.slice(0, 100),
   // Every case and the stages it passes, for comparing two scores (local.sh).
-  cases: cases.map((c) => ({ key: `${c.example} ${c.key}`, heldOut: isHeldOut(c), stages: c.stages })),
+  cases: [...cases, ...environmentCases].map((c) => ({ key: `${c.example} ${c.key}`, heldOut: isHeldOut(c), ...(c.environment ? { environment: c.environment } : {}), stages: c.stages })),
   // What is not covered yet, most used first: `exercised` when a case reaches it but fails stage 3.
   uncovered: top.filter((s) => !s.covered && !groupOf(s.id)).slice(0, 300),
   // Each case failing stage 3, and the uses it alone would add were it to pass.
@@ -231,6 +263,13 @@ else {
   console.log(`    of renderable usage:   ${result.renderable.pct}%   (${renderableCovered} of ${totalWeight - apartWeight}; apart, not renderable: ${Object.entries(apart).map(([g, n]) => `${g} ${n}`).join(', ')})`);
   console.log(`  pass rate per stage:     ${stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
   console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
+  if (result.behaviour.length) {
+    console.log(`  behaviour (frames a tap led to, stages 1 · 2 · 3 · 4): ${result.behaviour.map((b) => `${b.example}${b.heldOut ? ' [held out]' : ''} ${b.stages.join(' · ')} of ${b.of}`).join(' — ')}`);
+  }
+  if (result.environments.length) {
+    console.log(`  environments (stage 3 · 4 of the sampled cases, beside the device's own):`);
+    for (const e of result.environments) console.log(`    ${e.name.padEnd(20)} ${e.stages[2]}/${e.of} · ${e.stages[3]}/${e.of}   (own ${e.own[2]}/${e.ownOf} · ${e.own[3]}/${e.ownOf})`);
+  }
   if (result.failing.length) {
     console.log('');
     const shown = result.failing.filter((f) => !f.startsWith('ApiCases.'));

@@ -21,7 +21,9 @@ const dir = join(here, '.runs', run);
 // What every capture has; an example added since (../examples.json) is fetched when the capture has it.
 const parts = ['sdk-interfaces', 'ios-oracle-ios-hello', 'ios-oracle-ios-samples'];
 const examples = Object.keys(JSON.parse(readFileSync(join(here, '..', 'examples.json'), 'utf8')).examples);
-const optional = examples.map((e) => `ios-oracle-${e}`).filter((p) => !parts.includes(p));
+// And the other devices' captures (../devices.json: the iPad's ios-oracle-ios-samples-ipad).
+const devices = Object.keys(JSON.parse(readFileSync(join(here, '..', 'devices.json'), 'utf8')).devices);
+const optional = [...examples.map((e) => `ios-oracle-${e}`), ...devices.map((d) => `ios-oracle-ios-samples-${d}`)].filter((p) => !parts.includes(p));
 const have = () => parts.every((p) => existsSync(join(dir, p))) && optional.every((p) => existsSync(join(dir, p)) || existsSync(join(dir, `.absent-${p}`)));
 if (!have()) {
   mkdirSync(dir, { recursive: true });

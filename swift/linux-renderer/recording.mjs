@@ -58,13 +58,22 @@ export function frames(path) {
         seed: { ...(q.seed ?? {}) },
         screen: q.screen ? `${q.screen.root}#${q.screen.param}` : '',
         root: q.screen?.root ?? '',
+        taps: [],
       });
     } else if (q.type === 'keys' && conn.slots.has(id)) {
       Object.assign(conn.slots.get(id).seed, q.values ?? {});
     } else {
-      if (q.type === 'input' && conn.slots.get(id)?.root) {
+      // A tap is behaviour: the state it leads to is a frame of its own, keyed by the taps so far (in
+      // a screen, every island's; alone, the island's own), whatever is asked next.
+      const tapped = conn.slots.get(id);
+      const answer = (r.replies ?? []).find((m) => m.type === 'settled');
+      if (q.type === 'input' && tapped?.root) {
         flushed(conn);
-        conn.taps.push(`${conn.slots.get(id).target}:${q.action}:${q.node}`);
+        conn.taps.push(`${tapped.target}:${q.action}:${q.node ?? q.text}`);
+        if (answer) { conn.pending = answer; conn.own.set(id, answer); }
+      } else if (q.type === 'input' && tapped) {
+        tapped.taps.push(`${q.action}:${q.node ?? q.text}`);
+        if (answer) out.set(keyOf(tapped.target, tapped.screen, tapped.seed, canon({ taps: tapped.taps })), { target: tapped.target, screen: tapped.screen, reply: answer });
       }
       continue;
     }
@@ -72,7 +81,7 @@ export function frames(path) {
     const settled = (r.replies ?? []).find((m) => m.type === 'settled');
     if (!slot || !settled) continue;
     if (slot.root) { conn.pending = settled; conn.own.set(id, settled); }
-    else out.set(keyOf(slot.target, slot.screen, slot.seed, ''), { target: slot.target, screen: slot.screen, reply: settled });
+    else out.set(keyOf(slot.target, slot.screen, slot.seed, slot.taps.length ? canon({ taps: slot.taps }) : ''), { target: slot.target, screen: slot.screen, reply: settled });
   }
   for (const conn of conns.values()) flushed(conn);
   return out;

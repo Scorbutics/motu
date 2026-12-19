@@ -168,6 +168,10 @@ enum Environment {
             "sizeClass": [traits.horizontalSizeClass == .compact ? "compact" : "regular",
                           traits.verticalSizeClass == .compact ? "compact" : "regular"],
             "simulator": env["SIMULATOR_UDID"] != nil,
+            // What the status bar and the home indicator keep clear (top, leading, bottom, trailing):
+            // a device the Linux renderer draws for takes its insets from here (Device, linux-renderer).
+            "safeArea": window.map { [Double($0.safeAreaInsets.top), Double($0.safeAreaInsets.left), Double($0.safeAreaInsets.bottom), Double($0.safeAreaInsets.right)] } ?? [],
+            "idiom": UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "phone",
         ]
     }
 }

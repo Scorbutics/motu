@@ -7,12 +7,15 @@
 // over a thousand cases at a page each would take an hour), waits for each settled frame, unmounts.
 // The renderer records each answer (MOTU_RECORD), keyed by target and seed as a page's would be, so
 // compare.mjs pairs them with the other side's. Cases the platform excluded are skipped.
+// Then the ENVIRONMENT MATRIX (../environments.json): one case in five again under each environment's
+// settings (the seed's `_environment`), each answer keyed by them; MOTU_ENVIRONMENTS=0 leaves it out.
 // Exits 0 once every case was asked (a case that errors is reported, not fatal), 2 if it cannot connect,
 // 3 if the renderer stopped answering (it crashed or hung): the case it was showing is printed last,
 // as `stopped at <case>`, and --from the case after it resumes. With --restart, the command (a shell
 // line that starts the renderer again, in the background) is run instead, and the cases go on after
 // the one that stopped it: each such case is printed as `stopped by <case>`, a case to exclude.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +33,14 @@ const excluded = existsSync(join(module, 'excluded.json')) ? JSON.parse(readFile
 const all = cases.filter((c) => !excluded.includes(c));
 // MOTU_ONLY (the local loop's --only): only the cases whose name it matches (a regular expression, any case).
 const only = process.env.MOTU_ONLY ? new RegExp(process.env.MOTU_ONLY, 'i') : null;
-const names = (from ? all.slice(Math.max(0, all.indexOf(from))) : all).filter((c) => !only || only.test(c));
+// Each run: a case, under the device's settings or an environment's (`label` names both).
+const matrix = process.env.MOTU_ENVIRONMENTS === '0' ? {} : JSON.parse(readFileSync(join(here, '../environments.json'), 'utf8')).environments;
+const sampled = all.filter((c) => !c.startsWith('Agreement.') && createHash('sha256').update(c).digest()[1] % 5 === 0);
+const runs = [
+  ...all.map((name) => ({ label: name, seed: { name } })),
+  ...Object.entries(matrix).flatMap(([env, settings]) => sampled.map((name) => ({ label: `${name} @${env}`, seed: { name, _environment: settings } }))),
+];
+const names = (from ? runs.slice(Math.max(0, runs.findIndex((r) => r.label === from))) : runs).filter((r) => !only || only.test(r.label));
 
 /** A connection to the renderer: request() answers each message, or {type: 'closed'} once it is gone. */
 function connect() {
@@ -74,8 +84,8 @@ await renderer.request({ type: 'display', reset: true });
 let failed = 0;
 const stoppedBy = [];
 const started = Date.now();
-for (const [i, name] of names.entries()) {
-  const answer = await renderer.request({ type: 'mount', slot: 'x-api-case#cases', target: 'ApiCases.ApiCase', seed: { name } });
+for (const [i, { label: name, seed }] of names.entries()) {
+  const answer = await renderer.request({ type: 'mount', slot: 'x-api-case#cases', target: 'ApiCases.ApiCase', seed });
   if (answer.type === 'closed' || /no answer/.test(answer.message ?? '')) {
     if (!restart) { console.log(`stopped at ${name}`); process.exit(3); }
     console.log(`stopped by ${name}: starting the renderer again`);

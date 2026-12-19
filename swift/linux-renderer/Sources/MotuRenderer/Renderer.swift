@@ -1,3 +1,4 @@
+import AppleStubs
 import Foundation
 import MotuLab
 import MotuProtocol
@@ -135,7 +136,12 @@ final class Renderer {
             }
             if let old = slots.removeValue(forKey: key) { remove(old) }
             // The phone's settings, when the seed asks for others (the environment matrix): the island never sees them.
-            let (settings, seed) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
+            let (settings, withKnobs) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
+            // The device's knobs (MotuProtocol.DeviceKnobs): what the app's service stubs answer.
+            let (knobs, seed) = try DeviceKnobs.take(from: withKnobs)
+            Knobs.reset()
+            if let knobs { Knobs.set(knobs) }
+            _ = Witnesses.take()
             let slot = Slot(name: name, target: target, island: island, seed: seed)
             slot.settings = settings
             // The lab's random stream from its seed: what the app draws at random is the oracle's.
@@ -152,7 +158,8 @@ final class Renderer {
         case "keys":
             guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
             let values = msg["values"] as? [String: Any] ?? [:]
-            for (k, v) in values where k != Settings.key { slot.seed[k] = v }
+            for (k, v) in values where k != Settings.key && k != DeviceKnobs.key { slot.seed[k] = v }
+            if let knobs = values[DeviceKnobs.key] as? [String: Any] { Knobs.set(knobs) }
             // Live and with nothing to change (a page reading its islands again once the stream went
             // still), the view is left as it is: re-making it would restart what it runs.
             if !(values.isEmpty && live != nil) {
@@ -301,6 +308,12 @@ final class Renderer {
             out["at"] = rect(at)
             out["places"] = places.mapValues(rect)
         }
+        // What the app asked its device's services since the last answer, and the knobs they answered by
+        // (Android's `happened` device events and `device`): the What-happened panel's lines.
+        let happened = Witnesses.take()
+        if !happened.isEmpty { out["happened"] = happened }
+        let knobs = Knobs.state
+        if !knobs.isEmpty { out["device"] = knobs }
         return out
     }
 

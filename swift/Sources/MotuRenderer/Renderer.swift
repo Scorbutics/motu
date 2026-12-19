@@ -81,9 +81,14 @@ final class Renderer {
             }
             if let old = slots.removeValue(forKey: key) { remove(old) }
             // The phone's settings, when the seed asks for others (the environment matrix): the island never sees them.
-            let (settings, seed) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
+            let (settings, withKnobs) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
+            // The device's knobs (MotuProtocol.DeviceKnobs): the Simulator's are set from outside the
+            // app (simctl), never by it, so the answer says which it did not apply: such a frame is not
+            // the oracle's for those knobs (scored unverified).
+            let (knobs, seed) = try DeviceKnobs.take(from: withKnobs)
             let slot = Slot(name: name, target: target, island: island, seed: seed)
             slot.settings = settings
+            slot.unappliedKnobs = knobs.map { Array($0.keys).sorted() } ?? []
             // In the lab build, the lab's random stream from its seed (lab_random.c): what the app
             // draws at random is what the Linux engine draws.
             LabRandom.reset()
@@ -100,7 +105,10 @@ final class Renderer {
             return try await settled(slot, seq: seq)
         case "keys":
             guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
-            for (k, v) in msg["values"] as? [String: Any] ?? [:] where k != Settings.key { slot.seed[k] = v }
+            for (k, v) in msg["values"] as? [String: Any] ?? [:] where k != Settings.key && k != DeviceKnobs.key { slot.seed[k] = v }
+            if let knobs = (msg["values"] as? [String: Any])?[DeviceKnobs.key] as? [String: Any] {
+                slot.unappliedKnobs = Array(Set(slot.unappliedKnobs).union(knobs.keys)).sorted()
+            }
             slot.view = Self.under(slot.settings, try slot.island.make(Seed(slot.seed), emitter(for: name)))
             slot.show()
             return try await settled(slot, seq: seq)
@@ -254,6 +262,7 @@ final class Renderer {
             for (key, other) in slots where other.screen === screen { places[String(key.split(separator: "/", maxSplits: 1).last ?? "")] = rect(other.frame) }
             out["places"] = places
         }
+        if !slot.unappliedKnobs.isEmpty { out["unappliedKnobs"] = slot.unappliedKnobs }
         return out
     }
 }
@@ -327,6 +336,8 @@ final class Slot {
     var seed: [String: Any]
     /// The phone's settings it is drawn under, when not the device's own (the environment matrix).
     var settings: Settings?
+    /// The `_device` knobs a request set, which this renderer did not apply (see DeviceKnobs).
+    var unappliedKnobs: [String] = []
     var view = AnyView(EmptyView())
     /// In its own frame: its own hosting controller. In a screen: the screen, and the place it fills.
     var host: UIHostingController<AnyView>!

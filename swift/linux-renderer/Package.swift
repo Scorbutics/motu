@@ -92,6 +92,7 @@ let package = Package(
             "MotuProtocol",
             "MotuRaster",
             "MotuLab",
+            "AppleStubs",
             "SwiftUI",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
         ]),

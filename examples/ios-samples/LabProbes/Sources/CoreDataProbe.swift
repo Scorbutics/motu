@@ -1,0 +1,69 @@
+// The lab's Core Data probe: not a sample. A container of the probe's own model (ProbeModel.xcdatamodeld,
+// its classes generated as Xcode generates them), filled with two lists and five tasks, then what a view
+// reads of it: a @FetchRequest sorted by a key path, one filtered by a format predicate and sorted by two
+// keys, and counts through the environment's context over a relationship and a string operator. On
+// Linux the store is motu's (docs/proposals/ios-coredata-swiftdata.md); the frame says whether it
+// answers as Core Data does.
+import CoreData
+import SwiftUI
+
+struct CoreDataProbe: View {
+    @State private var container = CoreDataProbe.filled()
+
+    static func filled() -> NSPersistentContainer {
+        // The model as the package's compiled resource, as an app in a package loads its own.
+        let url = Bundle.module.url(forResource: "ProbeModel", withExtension: "momd")!
+        let container = NSPersistentContainer(name: "ProbeModel", managedObjectModel: NSManagedObjectModel(contentsOf: url)!)
+        container.persistentStoreDescriptions.first?.url = URL(fileURLWithPath: "/dev/null")
+        container.loadPersistentStores { _, _ in }
+        let context = container.viewContext
+        let home = ProbeList(context: context)
+        home.name = "Home"
+        let work = ProbeList(context: context)
+        work.name = "Work"
+        for (title, priority, done, list) in [("Water plants", 1, false, home), ("Send report", 3, false, work),
+                                              ("Call Ana", 2, true, home), ("Fix bike", 2, false, home), ("Book room", 1, true, work)] {
+            let task = ProbeTask(context: context)
+            task.title = title
+            task.priority = Int16(priority)
+            task.done = done
+            task.list = list
+        }
+        try? context.save()
+        return container
+    }
+
+    var body: some View {
+        CoreDataProbeTasks().environment(\.managedObjectContext, container.viewContext)
+    }
+}
+
+struct CoreDataProbeTasks: View {
+    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \ProbeTask.title, ascending: true)])
+    private var tasks: FetchedResults<ProbeTask>
+    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "priority", ascending: false), NSSortDescriptor(key: "title", ascending: true)],
+                  predicate: NSPredicate(format: "done == NO"))
+    private var open: FetchedResults<ProbeTask>
+    @Environment(\.managedObjectContext) private var context
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("\(open.count) of \(tasks.count) open").bold()
+            ForEach(tasks) { task in
+                Text("\(task.title ?? "") - \(task.list?.name ?? "")\(task.done ? " (done)" : "")")
+            }
+            Text("By priority").bold()
+            ForEach(open) { task in
+                Text("\(task.priority) \(task.title ?? "")")
+            }
+            Text("Home: \(count("list.name == %@", "Home")), with an i: \(count("title CONTAINS[c] %@", "i"))")
+        }
+        .padding()
+    }
+
+    private func count(_ format: String, _ argument: String) -> Int {
+        let request: NSFetchRequest<ProbeTask> = ProbeTask.fetchRequest()
+        request.predicate = NSPredicate(format: format, argument)
+        return (try? context.count(for: request)) ?? -1
+    }
+}

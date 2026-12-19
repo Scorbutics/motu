@@ -21,7 +21,8 @@ let package = Package(
         + [.library(name: "ApiCases", targets: ["ApiCases"])],
     targets: samples.map { .target(name: $0, path: "upstream/Samples/\($0)/Sources") }
         // AssetColorProbe's colour sets: compiled into the bundle's catalog, as an app's are.
-        + [.target(name: "LabProbes", path: "LabProbes/Sources", resources: [.process("Probe.xcassets")])]
+        // CoreDataProbe's model: compiled (ProbeModel.momd) and its classes generated, as an app's are.
+        + [.target(name: "LabProbes", path: "LabProbes/Sources", resources: [.process("Probe.xcassets"), .process("ProbeModel.xcdatamodeld")])]
         // One case per SwiftUI symbol, generated from its declaration (oracle/coverage/generate.mjs).
         + [.target(name: "ApiCases", path: "ApiCases/Sources", exclude: ["../excluded.json", "../heldout.json", "../cases.json"])]
 )

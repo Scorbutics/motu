@@ -143,6 +143,15 @@ package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
 package.targets.append(.target(name: "SwiftData", dependencies: ["SwiftDataMacros", "SwiftUI", "Observation"], path: "Sources/Device/SwiftData"))
 package.products.append(.library(name: "SwiftData", targets: ["SwiftData"]))
 package.targets.append(.testTarget(name: "SwiftDataTests", dependencies: ["SwiftData"]))
+// Core Data, done for real (kind C, the same proposal): an in-memory store behind Core Data's API, the
+// app's own model read from its .xcdatamodeld, and @FetchRequest over SwiftUI. The CoreDataModels build
+// plugin generates the classes Xcode generates for the model's entities, into the target holding it.
+package.targets.append(.target(name: "CoreData", dependencies: ["SwiftUI", "Observation", "MotuCombine"], path: "Sources/Device/CoreData"))
+package.products.append(.library(name: "CoreData", targets: ["CoreData"]))
+package.targets.append(.executableTarget(name: "motu-coredata-codegen", path: "Sources/Device/CoreDataCodegen"))
+package.targets.append(.plugin(name: "CoreDataModels", capability: .buildTool(), dependencies: ["motu-coredata-codegen"]))
+package.products.append(.plugin(name: "CoreDataModels", targets: ["CoreDataModels"]))
+package.targets.append(.testTarget(name: "CoreDataTests", dependencies: ["CoreData"], resources: [.copy("Trips.xcdatamodeld")], plugins: ["CoreDataModels"]))
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
     package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))

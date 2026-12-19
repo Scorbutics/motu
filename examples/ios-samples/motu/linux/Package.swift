@@ -58,10 +58,15 @@ let package = Package(
                 .product(name: "AVFAudio", package: "linux-renderer"),
                 // SwiftDataProbe: motu's SwiftData store.
                 .product(name: "SwiftData", package: "linux-renderer"),
+                // CoreDataProbe: motu's Core Data store (its model's classes: the CoreDataModels plugin).
+                .product(name: "CoreData", package: "linux-renderer"),
             ] : []),
+            // CoreDataProbe's model: the CoreDataModels plugin reads it (its classes, its ProbeModel.momd).
+            exclude: $0 == "LabProbes" ? ["ProbeModel.xcdatamodeld"] : [],
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
             resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,
-            swiftSettings: [.define("OpenSwiftUI")]
+            swiftSettings: [.define("OpenSwiftUI")],
+            plugins: $0 == "LabProbes" ? [.plugin(name: "CoreDataModels", package: "linux-renderer")] : []
         )
     } + [
         // An app's imports as apps write them (no OpenSwiftUI define): what the Linux host gives an app

@@ -4,6 +4,7 @@
 // type the view declares (the app's own default when the seed leaves one out), closures reported as
 // events named after their parameter.
 import AVFAudio
+import CoreData
 import CoreHaptics
 import Foundation
 import GameKit
@@ -57,6 +58,9 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.ControlsProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ControlsProbe())
+    },
+    "LabProbes.CoreDataProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(CoreDataProbe())
     },
     "LabProbes.CornerProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(CornerProbe())

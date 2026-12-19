@@ -51,6 +51,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-core-data-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-corner-probe': {
     input: [],
     output: {  },

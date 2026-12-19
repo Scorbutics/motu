@@ -1,7 +1,8 @@
 // swift-tools-version:6.0
 // sudo sudoku's lagoon host on LINUX: the same islands as motu/ios, the app's own sources (links into
 // ../../upstream) drawn by OpenSwiftUI instead of the iOS Simulator. `import SwiftUI` is OpenSwiftUI here
-// (swift/linux-renderer's SwiftUI), `import Combine` OpenCombine (Sources/Combine), as the engine has them.
+// (swift/linux-renderer's SwiftUI); `import Combine` and `import Observation` are the engine's (its Combine and
+// Observation products), as `import SwiftUI` brings them on iOS.
 //
 // What does not compile against the engine is left out of this build only, by excluded.json: its files
 // out of their module, its islands out of the Linux registry (run-renderer.sh). iOS keeps everything.
@@ -21,30 +22,24 @@ let excluded: [String: [String]] = [
 // The files the app's Xcode target does not compile into its code, or that only its app bundle uses.
 let notCode = ["SudoSudokuApp.swift", "Assets.xcassets", "AppIcon_V3.png", "SudoSudoku.entitlements"]
 
+// What the app imports of Apple's frameworks, as the engine has them on Linux.
+let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation"].map { .product(name: $0, package: "linux-renderer") }
+
 let package = Package(
     name: "SudokuLagoonLinux",
     dependencies: [
         .package(path: "../../../../swift/linux-renderer"),
-        // The engine's Combine on Linux (OpenSwiftUI's Package.swift).
-        .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
     ],
     targets: [
-        .target(
-            name: "Combine",
-            dependencies: [
-                .product(name: "OpenCombine", package: "OpenCombine"),
-                .product(name: "OpenCombineFoundation", package: "OpenCombine"),
-            ]
-        ),
         // The app's module, as its Xcode project builds it (Swift 5 mode).
         .target(
             name: "SudoSudoku",
-            dependencies: ["Combine", .product(name: "SwiftUI", package: "linux-renderer")],
+            dependencies: engine,
             exclude: notCode + (excluded["SudoSudoku"] ?? [])
         ),
         .target(
             name: "SudokuIslands",
-            dependencies: ["SudoSudoku", "Combine", .product(name: "SwiftUI", package: "linux-renderer")],
+            dependencies: ["SudoSudoku"] + engine,
             exclude: excluded["SudokuIslands"] ?? []
         ),
         .executableTarget(

@@ -25,6 +25,8 @@ let excluded: [String: [String]] = [
 // END excluded.json
 
 let swiftUI: Target.Dependency = .product(name: "SwiftUI", package: "linux-renderer")
+/// What the app imports of Apple's frameworks, as the engine has them on Linux.
+let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation"].map { .product(name: $0, package: "linux-renderer") }
 
 /// One of the app's modules, as its package declares it (dependencies, resources), less what excluded.json names.
 /// Swift 5 mode on Linux for all of them (the app's packages are tools 6.0, Swift 6 mode, on iOS): built in Swift 6
@@ -32,7 +34,7 @@ let swiftUI: Target.Dependency = .product(name: "SwiftUI", package: "linux-rende
 /// The language mode changes diagnostics, not what is drawn.
 func module(_ name: String, _ dependencies: [Target.Dependency], resources: [Resource]? = nil, mode: SwiftLanguageMode = .v5) -> Target {
     .target(
-        name: name, dependencies: dependencies + [swiftUI], exclude: excluded[name] ?? [], resources: resources,
+        name: name, dependencies: dependencies + engine, exclude: excluded[name] ?? [], resources: resources,
         swiftSettings: [.swiftLanguageMode(mode)]
     )
 }

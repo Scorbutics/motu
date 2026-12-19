@@ -19,6 +19,8 @@ let package = Package(
             dependencies: [
                 .product(name: "SettleLedger", package: "ios-hello"),
                 .product(name: "SwiftUI", package: "linux-renderer"),
+                .product(name: "Combine", package: "linux-renderer"),
+                .product(name: "Observation", package: "linux-renderer"),
             ],
             resources: [.copy("Resources/sample_group.json")]
         ),

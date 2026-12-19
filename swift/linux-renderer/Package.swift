@@ -3,7 +3,13 @@
 // app's SwiftUI views drawn by OpenSwiftUI instead of an iOS Simulator. No Apple hardware involved.
 //
 //   SwiftUI       `@_exported import OpenSwiftUI`: the app's own `import SwiftUI` sources compile
-//                 unchanged against the engine.
+//                 unchanged against the engine. It brings Combine too, as SwiftUI's public import does.
+//   Combine       the Apple framework the most app views import after SwiftUI (docs/proposals/
+//                 ios-apple-stubs.md): the engine's own OpenCombine under Combine's name, so an app's
+//                 ObservableObject is the one the engine observes.
+//   Observation   the same for Observation: the engine's OpenObservation under Observation's name (the
+//                 toolchain's own is another module, which the engine does not observe), so an app's
+//                 @Observable and the @Observable SwiftUI brings are one.
 //   MotuProtocol  ../Sources/MotuProtocol, linked rather than depended on: ../ pins a swift-syntax the
 //                 engine's own dependencies do not allow.
 //   MotuRaster    a settled frame as pixels: fills, rounded rects, ellipses, text (HarfBuzz shapes,
@@ -42,12 +48,25 @@ let package = Package(
     name: "MotuLinux",
     products: [
         .library(name: "SwiftUI", targets: ["SwiftUI"]),
+        .library(name: "Combine", targets: ["Combine"]),
+        .library(name: "Observation", targets: ["Observation"]),
         .library(name: "MotuRenderer", targets: ["MotuRenderer"]),
     ],
-    dependencies: [engine],
+    // OpenCombine at the engine's own requirement (its Package.swift): one Combine for both.
+    dependencies: [
+        engine,
+        .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
+        .package(url: "https://github.com/OpenSwiftUIProject/OpenObservation", branch: "main"),
+    ],
     targets: [
         .target(name: "MotuProtocol"),
-        .target(name: "SwiftUI", dependencies: [.product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "Combine", dependencies: [
+            .product(name: "OpenCombine", package: "OpenCombine"),
+            .product(name: "OpenCombineFoundation", package: "OpenCombine"),
+            .product(name: "OpenCombineDispatch", package: "OpenCombine"),
+        ]),
+        .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
+        .target(name: "SwiftUI", dependencies: ["Combine", "Observation", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",

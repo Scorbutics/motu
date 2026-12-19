@@ -1,0 +1,23 @@
+// An app's view file as apps write it: `import SwiftUI` alone, and the Combine and Observation names
+// SwiftUI's public imports make visible on iOS. It builds on Linux, or the Linux host has a gap
+// (docs/proposals/ios-apple-stubs.md, step 1).
+import SwiftUI
+
+final class OnlySwiftUIStore: ObservableObject {
+    @Published var count = 0
+}
+
+@Observable final class OnlySwiftUIModel {
+    var count = 0
+}
+
+struct OnlySwiftUIView: View {
+    @StateObject private var store = OnlySwiftUIStore()
+    @State private var model = OnlySwiftUIModel()
+    var body: some View {
+        Button("\(store.count) · \(model.count)") {
+            store.count += 1
+            model.count += 1
+        }
+    }
+}

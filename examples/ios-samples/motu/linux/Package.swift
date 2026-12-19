@@ -39,9 +39,17 @@ let package = Package(
             swiftSettings: [.define("OpenSwiftUI")]
         )
     } + [
+        // An app's imports as apps write them (no OpenSwiftUI define): what the Linux host gives an app
+        // beyond SwiftUI builds, or shows where it does not (docs/proposals/ios-apple-stubs.md).
+        .target(name: "AppImports", dependencies: [
+            .product(name: "SwiftUI", package: "linux-renderer"),
+            .product(name: "Combine", package: "linux-renderer"),
+            .product(name: "Observation", package: "linux-renderer"),
+        ]),
         .executableTarget(
             name: "motu-lagoon-linux",
-            dependencies: samples.map { .target(name: $0) } + [
+            // AppImports too, so every build of the host checks it.
+            dependencies: samples.map { .target(name: $0) } + ["AppImports"] + [
                 .product(name: "SwiftUI", package: "linux-renderer"),
                 .product(name: "MotuRenderer", package: "linux-renderer"),
             ],

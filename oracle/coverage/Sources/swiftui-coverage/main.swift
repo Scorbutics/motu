@@ -6,6 +6,10 @@
 //                                                                    → the symbols each case reaches
 //   swiftui-coverage signatures <SwiftUI.swiftinterface>...          → each symbol's declarations in
 //                                       full (types, generics, availability), for the case generator
+//   swiftui-coverage stubs --framework <Name> --used <usage.json> <interface>...
+//                                    → a framework's Linux stub, Swift (Stubs.swift)
+// `--framework <Name>` reads that framework's interface instead of SwiftUI's (inventory, usage, stubs);
+// `--imports <Name>` makes `usage` read only the files importing it.
 //
 // A SYMBOL is a public declaration of the interface: a type (`Text`), an initializer or method by
 // its argument labels (`Text.init(_:)`, `View.padding(_:_:)`), a property or case (`Color.red`).
@@ -33,12 +37,14 @@ struct Symbol: Codable {
     var isStatic: Bool
 }
 
+/// The modules whose name a symbol id leaves out: SwiftUI's, or the framework `--framework` names.
+var moduleNames: Set<String> = ["SwiftUI", "SwiftUICore"]
+
 func simpleName(_ type: String) -> String {
     var t = type
     if let lt = t.firstIndex(of: "<") { t = String(t[..<lt]) }
     t = t.trimmingCharacters(in: .whitespaces)
-    if t.hasPrefix("SwiftUI.") { t = String(t.dropFirst("SwiftUI.".count)) }
-    if t.hasPrefix("SwiftUICore.") { t = String(t.dropFirst("SwiftUICore.".count)) }
+    if let dot = t.firstIndex(of: "."), moduleNames.contains(String(t[..<dot])) { t = String(t[t.index(after: dot)...]) }
     return t
 }
 
@@ -852,6 +858,14 @@ func parse(_ path: String) -> SourceFileSyntax? {
     return Parser.parse(source: text)
 }
 
+/// Whether a file imports the module (`import UIKit`, `@preconcurrency import UIKit`, `import UIKit.UIView`).
+func imports(_ tree: SourceFileSyntax, _ module: String) -> Bool {
+    tree.statements.contains { item in
+        guard let decl = item.item.as(ImportDeclSyntax.self) else { return false }
+        return decl.path.first?.name.text == module
+    }
+}
+
 func loadInventory(_ path: String) throws -> [Symbol] {
     try JSONDecoder().decode([Symbol].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
 }
@@ -881,6 +895,10 @@ func option(_ args: inout [String], _ name: String) -> [String] {
 // MARK: - Main
 
 var args = Array(CommandLine.arguments.dropFirst())
+// `--framework Name`: ids of that framework's interface, not SwiftUI's (oracle/stubs/generate.mjs).
+for name in option(&args, "--framework") { moduleNames = [name] }
+// `--imports Name` (usage): only the files that import it are read.
+let importsFilter = option(&args, "--imports").first
 guard let command = args.first else {
     FileHandle.standardError.write("usage: swiftui-coverage inventory|usage|tags …\n".data(using: .utf8)!)
     exit(2)
@@ -909,7 +927,13 @@ case "usage":
     let inventory = try loadInventory(option(&args, "--inventory").first ?? "")
     let reader = UsageReader(inventory: inventory, signatures: try loadSignatures(&args))
     var files = 0
-    for dir in args { for file in swiftFiles(in: dir) { if let tree = parse(file) { reader.walk(tree); files += 1 } } }
+    for dir in args {
+        for file in swiftFiles(in: dir) {
+            guard let tree = parse(file) else { continue }
+            if let module = importsFilter, !imports(tree, module) { continue }
+            reader.walk(tree); files += 1
+        }
+    }
     FileHandle.standardError.write("\(files) Swift files read\n".data(using: .utf8)!)
     try printJSON(reader.counts)
 
@@ -949,6 +973,9 @@ case "tags":
         tags[target] = usage.counts.keys.sorted()
     }
     try printJSON(tags)
+
+case "stubs":
+    try runStubs(&args)
 
 default:
     FileHandle.standardError.write("unknown command \(command)\n".data(using: .utf8)!)

@@ -1,0 +1,543 @@
+// `stubs`: a framework's Linux stub, generated from its public interface (docs/proposals/ios-apple-stubs.md).
+//
+//   swiftui-coverage stubs --framework UIKit --used <usage.json> [--drop <ids.json>] [--map <map.json>]
+//                          <UIKit.synthesized.swift | UIKit.swiftinterface>...      → Swift source
+//
+// The interface is the pinned SDK's (the oracle's interfaces job), Swift text whether Swift printed it
+// from a module or synthesized it from Objective-C headers. What is written is motu's: the
+// DECLARATIONS an app reaches (a symbol `usage` counted in the mined apps, by the inventory's ids), the
+// types they name, and bodies that hold no behaviour of Apple's:
+// - a method does nothing; a value comes from AppleStubs' `Stub.value` (0, "", nil, [], a default
+//   object), and a property set on an object keeps its value on that object;
+// - knobs and witnesses (kind B) and drawing (kind A) are added by hand, beside the generated file.
+// `--drop`: the ids a previous round could not compile on Linux (generate.mjs's loop); `--map`: the
+// lines each id was written on, for that loop.
+import Foundation
+import SwiftSyntax
+
+/// A declaration of the interface, by the inventory's id.
+final class StubDecl {
+    let id: String
+    let node: DeclSyntax
+    /// The type this declaration is a member of (an id), nil at the top level.
+    let owner: String?
+    /// For types: their members, in the interface's order (several declarations may share an id).
+    var members: [StubDecl] = []
+    /// For extensions: the extended type (the id, without the module's name).
+    var extended: String?
+    init(id: String, node: DeclSyntax, owner: String?) { self.id = id; self.node = node; self.owner = owner }
+
+    var isType: Bool { [.classDecl, .structDecl, .enumDecl, .protocolDecl, .actorDecl].contains(node.kind) }
+    var isExtension: Bool { node.kind == .extensionDecl }
+}
+
+/// Elements of a member block or file, `#if` blocks flattened to their first clause: the interface's
+/// newest form, which the Linux compiler (6.3) reads.
+func flatten(_ items: [DeclSyntax]) -> [DeclSyntax] {
+    items.flatMap { item -> [DeclSyntax] in
+        guard let config = item.as(IfConfigDeclSyntax.self) else { return [item] }
+        guard let first = config.clauses.first, let elements = first.elements else { return [] }
+        switch elements {
+        case let .decls(list): return flatten(list.map(\.decl))
+        case let .statements(list): return flatten(list.compactMap { $0.item.as(DeclSyntax.self) })
+        default: return []
+        }
+    }
+}
+
+final class StubIndex {
+    var types: [String: StubDecl] = [:]
+    var typeOrder: [String] = []
+    var extensions: [StubDecl] = []
+    /// Top-level and nested type ids by their last component, to resolve a name a signature uses.
+    var bySimpleName: [String: [String]] = [:]
+
+    func add(file: SourceFileSyntax) {
+        for decl in flatten(file.statements.compactMap { $0.item.as(DeclSyntax.self) }) { add(decl, owner: nil) }
+    }
+
+    private func name(of decl: DeclSyntax) -> String? {
+        if let d = decl.as(ClassDeclSyntax.self) { return d.name.text }
+        if let d = decl.as(StructDeclSyntax.self) { return d.name.text }
+        if let d = decl.as(EnumDeclSyntax.self) { return d.name.text }
+        if let d = decl.as(ProtocolDeclSyntax.self) { return d.name.text }
+        if let d = decl.as(ActorDeclSyntax.self) { return d.name.text }
+        return nil
+    }
+
+    private func memberBlock(of decl: DeclSyntax) -> MemberBlockSyntax? {
+        if let d = decl.as(ClassDeclSyntax.self) { return d.memberBlock }
+        if let d = decl.as(StructDeclSyntax.self) { return d.memberBlock }
+        if let d = decl.as(EnumDeclSyntax.self) { return d.memberBlock }
+        if let d = decl.as(ProtocolDeclSyntax.self) { return d.memberBlock }
+        if let d = decl.as(ActorDeclSyntax.self) { return d.memberBlock }
+        if let d = decl.as(ExtensionDeclSyntax.self) { return d.memberBlock }
+        return nil
+    }
+
+    /// The ids a member declares (a variable or a case list may declare several).
+    func memberIDs(_ decl: DeclSyntax, owner: String?) -> [String] {
+        let prefix = owner.map { "\($0)." } ?? ""
+        if let f = decl.as(FunctionDeclSyntax.self) { return [prefix + selector(f.name.text, params(f.signature.parameterClause))] }
+        if let i = decl.as(InitializerDeclSyntax.self) { return [prefix + selector("init", params(i.signature.parameterClause))] }
+        if let s = decl.as(SubscriptDeclSyntax.self) { return [prefix + selector("subscript", params(s.parameterClause))] }
+        if let v = decl.as(VariableDeclSyntax.self) {
+            return v.bindings.compactMap { $0.pattern.as(IdentifierPatternSyntax.self).map { prefix + $0.identifier.text } }
+        }
+        if let c = decl.as(EnumCaseDeclSyntax.self) { return c.elements.map { prefix + $0.name.text } }
+        if let t = decl.as(TypeAliasDeclSyntax.self) { return [prefix + t.name.text] }
+        if let a = decl.as(AssociatedTypeDeclSyntax.self) { return [prefix + a.name.text] }
+        return []
+    }
+
+    private func add(_ decl: DeclSyntax, owner: String?) {
+        if let ext = decl.as(ExtensionDeclSyntax.self) {
+            let extended = simpleName(ext.extendedType.trimmedDescription)
+            let entry = StubDecl(id: extended, node: decl, owner: nil)
+            entry.extended = extended
+            for member in flatten(ext.memberBlock.members.map(\.decl)) {
+                if let n = name(of: member) { add(member, owner: extended); _ = n; continue }
+                for id in memberIDs(member, owner: extended) { entry.members.append(StubDecl(id: id, node: member, owner: extended)) }
+            }
+            extensions.append(entry)
+            return
+        }
+        if let n = name(of: decl), let block = memberBlock(of: decl) {
+            let id = owner.map { "\($0).\(n)" } ?? n
+            let entry = StubDecl(id: id, node: decl, owner: owner)
+            if types[id] == nil { typeOrder.append(id) }
+            types[id] = entry
+            bySimpleName[n, default: []].append(id)
+            for member in flatten(block.members.map(\.decl)) {
+                if name(of: member) != nil { add(member, owner: id); continue }
+                for mid in memberIDs(member, owner: id) { entry.members.append(StubDecl(id: mid, node: member, owner: id)) }
+            }
+            return
+        }
+        // A top-level function, variable or typealias.
+        if owner == nil, let id = memberIDs(decl, owner: nil).first {
+            let entry = StubDecl(id: "", node: decl, owner: nil)
+            entry.extended = nil
+            entry.members = [StubDecl(id: id, node: decl, owner: nil)]
+            extensions.append(entry)
+        }
+    }
+
+    /// The type a name resolves to, seen from inside `scope` (nested names first, as Swift resolves).
+    func resolve(_ name: String, from scope: String?) -> String? {
+        var s = scope
+        while let current = s {
+            if types["\(current).\(name)"] != nil { return "\(current).\(name)" }
+            s = current.contains(".") ? String(current[..<current.lastIndex(of: ".")!]) : nil
+        }
+        if types[name] != nil { return name }
+        return nil
+    }
+}
+
+/// Every type name a piece of syntax mentions (`UIFont.TextStyle` gives both components joined).
+final class TypeNames: SyntaxVisitor {
+    var names: [String] = []
+    init() { super.init(viewMode: .sourceAccurate) }
+    override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind { names.append(node.name.text); return .visitChildren }
+    override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind { names.append(simpleName(node.trimmedDescription)); return .visitChildren }
+    override func visit(_ node: CodeBlockSyntax) -> SyntaxVisitorContinueKind { .skipChildren }
+}
+
+/// The stdlib's and Foundation's protocols and base classes a stub type may keep in its inheritance
+/// clause on Linux; anything else Apple's that is not generated is left out (NSCoding, NSCopying…).
+let portableInheritance: Set<String> = [
+    "NSObject", "Equatable", "Hashable", "Comparable", "RawRepresentable", "OptionSet", "SetAlgebra", "Sendable",
+    "CaseIterable", "Codable", "Encodable", "Decodable", "Error", "Identifiable", "CustomStringConvertible",
+    "CustomDebugStringConvertible", "Sequence", "Collection", "BidirectionalCollection", "RandomAccessCollection",
+    "IteratorProtocol", "ExpressibleByStringLiteral", "ExpressibleByIntegerLiteral", "ExpressibleByArrayLiteral",
+    "ExpressibleByDictionaryLiteral", "ExpressibleByFloatLiteral", "ExpressibleByBooleanLiteral", "AnyObject",
+    "Int", "Int8", "Int16", "Int32", "Int64", "UInt", "UInt8", "UInt16", "UInt32", "UInt64", "String", "Double",
+    "Float", "Character", "Actor", "LocalizedError", "BitwiseCopyable", "Copyable", "Escapable",
+]
+
+/// The attributes a stub keeps; the rest are Objective-C's, ABI's or optimisation's (@objc,
+/// @_originallyDefinedIn, @inlinable…) and mean nothing to a stub on Linux.
+let keptAttributes: Set<String> = [
+    "available", "MainActor", "discardableResult", "propertyWrapper", "resultBuilder", "dynamicMemberLookup",
+    "dynamicCallable", "preconcurrency", "Sendable", "escaping", "autoclosure", "unchecked", "frozen",
+]
+
+final class StubWriter {
+    let index: StubIndex
+    let framework: String
+    var kept: Set<String> = []
+    var keptTypes: Set<String> = []
+    let dropped: Set<String>
+    var lines: [String] = []
+    /// id → the lines (1-based, inclusive) it was written on, for generate.mjs's loop.
+    var map: [[String: AnyCodable]] = []
+
+    init(index: StubIndex, framework: String, used: Set<String>, dropped: Set<String>) {
+        self.index = index
+        self.framework = framework
+        self.dropped = dropped
+        select(used)
+    }
+
+    // MARK: Selection
+
+    private func members(of typeID: String) -> [StubDecl] {
+        (index.types[typeID]?.members ?? []) + index.extensions.filter { $0.extended == typeID }.flatMap(\.members)
+    }
+
+    private func superclass(of typeID: String) -> String? {
+        guard let c = index.types[typeID]?.node.as(ClassDeclSyntax.self), let first = c.inheritanceClause?.inheritedTypes.first else { return nil }
+        let name = simpleName(first.type.trimmedDescription)
+        guard let id = index.resolve(name, from: index.types[typeID]?.owner), index.types[id]?.node.kind == .classDecl else { return nil }
+        return id
+    }
+
+    private func referenced(_ node: some SyntaxProtocol, scope: String?) -> [String] {
+        let names = TypeNames(); names.walk(node)
+        return names.names.compactMap { index.resolve($0, from: scope) }
+    }
+
+    private func keepType(_ id: String) {
+        guard !dropped.contains(id), keptTypes.insert(id).inserted else { return }
+        let entry = index.types[id]
+        if let owner = entry?.owner { keepType(owner) }
+        // An enum is all its cases: a switch over it must be able to be exhaustive. Associated types, too.
+        for member in entry?.members ?? [] where member.node.kind == .enumCaseDecl || member.node.kind == .associatedTypeDecl {
+            keep(member.id)
+        }
+        if let node = entry?.node {
+            for header in inheritance(of: node) { for t in referenced(header, scope: entry?.owner) { keepType(t) } }
+            if let c = node.as(ClassDeclSyntax.self), let g = c.genericWhereClause { for t in referenced(g, scope: id) { keepType(t) } }
+        }
+    }
+
+    private func keep(_ id: String) { if !dropped.contains(id) { kept.insert(id) } }
+
+    private func inheritance(of node: DeclSyntax) -> [InheritanceClauseSyntax] {
+        [node.as(ClassDeclSyntax.self)?.inheritanceClause, node.as(StructDeclSyntax.self)?.inheritanceClause,
+         node.as(EnumDeclSyntax.self)?.inheritanceClause, node.as(ProtocolDeclSyntax.self)?.inheritanceClause,
+         node.as(ActorDeclSyntax.self)?.inheritanceClause].compactMap { $0 }
+    }
+
+    private func select(_ used: Set<String>) {
+        for id in used where index.types[id] != nil { keepType(id) }
+        for entry in index.types.values { for m in entry.members where used.contains(m.id) { keep(m.id) } }
+        for entry in index.extensions { for m in entry.members where used.contains(m.id) { keep(m.id) } }
+        // To a fixed point: the types a kept declaration names, the owners of kept members, superclasses,
+        // and the members a kept `override` overrides.
+        var before = -1
+        while before != kept.count + keptTypes.count {
+            before = kept.count + keptTypes.count
+            for entry in index.types.values + index.extensions {
+                for m in entry.members where kept.contains(m.id) {
+                    if let owner = m.owner, index.types[owner] != nil { keepType(owner) }
+                    for t in referenced(m.node, scope: m.owner) { keepType(t) }
+                }
+            }
+            for id in keptTypes { if let s = superclass(of: id) { keepType(s) } }
+            for id in keptTypes {
+                for m in members(of: id) where kept.contains(m.id) && hasModifier(m.node, "override") {
+                    var s = superclass(of: id)
+                    let suffix = String(m.id.dropFirst(id.count))
+                    while let sup = s { if members(of: sup).contains(where: { $0.id == sup + suffix }) { keep(sup + suffix); break }; s = superclass(of: sup) }
+                }
+            }
+        }
+    }
+
+    // MARK: Writing
+
+    private func hasModifier(_ node: DeclSyntax, _ name: String) -> Bool {
+        modifiers(node)?.contains { $0.name.text == name } ?? false
+    }
+
+    private func modifiers(_ node: DeclSyntax) -> DeclModifierListSyntax? {
+        if let d = node.as(FunctionDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(InitializerDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(VariableDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(SubscriptDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(ClassDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(StructDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(EnumDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(ProtocolDeclSyntax.self) { return d.modifiers }
+        if let d = node.as(TypeAliasDeclSyntax.self) { return d.modifiers }
+        return nil
+    }
+
+    private func attributes(_ list: AttributeListSyntax?) -> String {
+        guard let list else { return "" }
+        var out: [String] = []
+        for element in list {
+            guard case let .attribute(a) = element else { continue }
+            let name = a.attributeName.trimmedDescription
+            if keptAttributes.contains(name) { out.append(a.trimmedDescription) }
+        }
+        return out.isEmpty ? "" : out.joined(separator: " ") + " "
+    }
+
+    /// The modifiers kept, `drop` left out (`optional`, `dynamic`, `@objc`'s kin always are).
+    /// Writing a protocol's default implementation: it is public, as the protocol is.
+    private var publicDefault = false
+
+    private func modifierText(_ list: DeclModifierListSyntax?, drop: Set<String> = [], add: [String] = []) -> String {
+        var add = add
+        if publicDefault, !(list ?? []).contains(where: { ["public", "open"].contains($0.name.text) }) { add.insert("public", at: 0) }
+        let always: Set<String> = ["optional", "dynamic", "required" /* re-added where it must */]
+        var out = (list ?? []).filter { !always.contains($0.name.text) && !drop.contains($0.name.text) }.map(\.trimmedDescription)
+        for a in add where !out.contains(a) { out.insert(a, at: a == "override" || a == "convenience" ? out.count : 0) }
+        // `required` back where the interface said it (inits only call this with it kept).
+        if let list, list.contains(where: { $0.name.text == "required" }), !drop.contains("required") { out.append("required") }
+        return out.isEmpty ? "" : out.joined(separator: " ") + " "
+    }
+
+    private func emit(_ line: String, _ depth: Int) { lines.append(String(repeating: "    ", count: depth) + line) }
+
+    private func record(_ id: String, from: Int) { map.append(["id": .string(id), "from": .int(from), "to": .int(lines.count)]) }
+
+    private func storedValues(_ typeID: String) -> Bool {
+        // The root of the generated classes holds the values set on an object; its subclasses inherit them.
+        index.types[typeID]?.node.kind == .classDecl
+    }
+
+    private func isRootClass(_ typeID: String) -> Bool { storedValues(typeID) && superclass(of: typeID) == nil }
+
+    private func ownerKind(_ owner: String?) -> SyntaxKind? { owner.flatMap { index.types[$0]?.node.kind } }
+
+    /// A member, written with a stub body. `inExtension`: written in an extension of `owner`.
+    private func write(member m: StubDecl, depth: Int, inProtocol: Bool, inExtension: Bool, defaultImplementation: Bool = false) {
+        let start = lines.count + 1
+        publicDefault = defaultImplementation
+        defer { publicDefault = false }
+        let symbol = "\"\(framework).\(m.id)\""
+        let ownerIsClass = ownerKind(m.owner) == .classDecl || (m.owner != nil && index.types[m.owner!] == nil && inExtension && isLikelyClass(m.owner!))
+        if let f = m.node.as(FunctionDeclSyntax.self) {
+            let header = "\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(f.signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            if inProtocol && !defaultImplementation { emit(header, depth) } else {
+                let returns = f.signature.returnClause?.type.trimmedDescription
+                let body: String
+                switch returns {
+                case nil, "Void", "()": body = "{}"
+                case "Never": body = "{ Stub.unanswered(\(symbol)) }"
+                default: body = "{ Stub.value(\(symbol)) }"
+                }
+                emit("\(header) \(body)", depth)
+            }
+        } else if let i = m.node.as(InitializerDeclSyntax.self) {
+            let isConvenience = i.modifiers.contains { $0.name.text == "convenience" } || (ownerIsClass && inExtension)
+            let header = "\(attributes(i.attributes))\(modifierText(i.modifiers, add: isConvenience && ownerIsClass ? ["convenience"] : []))init\(i.optionalMark?.text ?? "")\(i.genericParameterClause?.trimmedDescription ?? "")\(i.signature.trimmedDescription)\(i.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            if inProtocol && !defaultImplementation { emit(header, depth) } else {
+                let body: String
+                if ownerIsClass { body = isConvenience ? "{ self.init() }" : (superclassText(m.owner!) != nil ? "{ super.init() }" : "{}") }
+                else if ownerKind(m.owner) == .structDecl && !inExtension { body = "{}" }
+                else { body = "{ self = Stub.value(\(symbol)) }" }
+                emit("\(header) \(body)", depth)
+            }
+        } else if let v = m.node.as(VariableDeclSyntax.self) {
+            guard let binding = v.bindings.first, let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text,
+                  let type = binding.typeAnnotation?.type.trimmedDescription else { return }
+            let isStatic = v.modifiers.contains { ["static", "class"].contains($0.name.text) }
+            let accessors = binding.accessorBlock?.trimmedDescription ?? ""
+            let settable = (accessors.isEmpty && v.bindingSpecifier.text == "var") || accessors.contains("set")
+            if inProtocol && !defaultImplementation {
+                emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) { get\(settable ? " set" : "") }", depth)
+            } else if let owner = m.owner, let raw = rawType(owner), let value = constant(m, typeID: owner, raw: raw) {
+                emit("\(attributes(v.attributes))\(modifierText(v.modifiers, drop: ["final"]))var \(name): \(type) { \(value) }", depth)
+            } else if ownerKind(m.owner) == .structDecl && !inExtension && !isStatic && accessors.isEmpty {
+                // A C struct's field: stored, as it is on iOS.
+                emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) = Stub.value(\(symbol))", depth)
+            } else {
+                let mods = modifierText(v.modifiers, drop: ["weak", "unowned", "lazy", "final"].reduce(into: Set<String>()) { $0.insert($1) })
+                let key = "\"\(m.id)\""
+                let store: String? = isStatic ? "Stub.statics" : (ownerKind(m.owner) == .classDecl ? "_stubValues" : nil)
+                let get = store.map { "\($0).get(\(key), \(symbol))" } ?? "Stub.value(\(symbol))"
+                let set = store.map { " set { \($0).set(\(key), newValue) }" } ?? " set {}"
+                emit("\(attributes(v.attributes))\(mods)var \(name): \(type) { get { \(get) }\(settable ? set : "") }", depth)
+            }
+        } else if let s = m.node.as(SubscriptDeclSyntax.self) {
+            let header = "\(attributes(s.attributes))\(modifierText(s.modifiers))subscript\(s.genericParameterClause?.trimmedDescription ?? "")\(s.parameterClause.trimmedDescription) \(s.returnClause.trimmedDescription)\(s.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            let settable = s.accessorBlock?.trimmedDescription.contains("set") ?? false
+            if inProtocol && !defaultImplementation { emit("\(header) { get\(settable ? " set" : "") }", depth) }
+            else { emit("\(header) { get { Stub.value(\(symbol)) }\(settable ? " set {}" : "") }", depth) }
+        } else if let c = m.node.as(EnumCaseDeclSyntax.self) {
+            // One element of a case list per id: the list is written once, for its first element.
+            guard c.elements.first.map({ "\(m.owner.map { "\($0)." } ?? "")\($0.name.text)" }) == m.id else { return }
+            emit("\(attributes(c.attributes))case \(c.elements.trimmedDescription)", depth)
+        } else if let t = m.node.as(TypeAliasDeclSyntax.self) {
+            emit("\(attributes(t.attributes))\(modifierText(t.modifiers))typealias \(t.name.text)\(t.genericParameterClause?.trimmedDescription ?? "") \(t.initializer.trimmedDescription)", depth)
+        } else if let a = m.node.as(AssociatedTypeDeclSyntax.self) {
+            emit(a.trimmedDescription, depth)
+        } else { return }
+        record(m.id, from: start)
+    }
+
+    /// An extended type that is not generated: a class if it is named as Foundation's classes are.
+    private func isLikelyClass(_ id: String) -> Bool { id.hasPrefix("NS") && !id.contains(".") }
+
+    /// A struct's raw value type, when it is RawRepresentable (an option set, a typed constant).
+    func rawType(_ typeID: String) -> String? {
+        guard let node = index.types[typeID]?.node, node.kind == .structDecl,
+              let clause = inheritance(of: node).first else { return nil }
+        let names = clause.inheritedTypes.map { simpleName($0.type.trimmedDescription.replacingOccurrences(of: "Swift.", with: "")) }
+        guard names.contains("RawRepresentable") || names.contains("OptionSet") else { return nil }
+        for m in members(of: typeID) where m.id == "\(typeID).init(rawValue:)" {
+            if let i = m.node.as(InitializerDeclSyntax.self), let p = i.signature.parameterClause.parameters.first { return p.type.trimmedDescription }
+        }
+        return nil
+    }
+
+    func isStoredField(_ m: StubDecl) -> Bool {
+        guard let v = m.node.as(VariableDeclSyntax.self) else { return false }
+        return !v.modifiers.contains { ["static", "class"].contains($0.name.text) } && v.bindings.allSatisfy { $0.accessorBlock == nil }
+    }
+
+    /// A raw-value type's constant: distinct for each, in the interface's order (option sets one bit
+    /// each, strings their name, numbers their rank). Not Apple's values: a stub has none.
+    func constant(_ m: StubDecl, typeID: String, raw: String) -> String? {
+        guard let v = m.node.as(VariableDeclSyntax.self), v.modifiers.contains(where: { $0.name.text == "static" }),
+              let type = v.bindings.first?.typeAnnotation?.type.trimmedDescription,
+              type == "Self" || simpleName(type) == typeID || simpleName(type) == String(typeID.split(separator: ".").last!),
+              let name = v.bindings.first?.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
+        let constants = members(of: typeID).filter { c in
+            guard let cv = c.node.as(VariableDeclSyntax.self), cv.modifiers.contains(where: { $0.name.text == "static" }) else { return false }
+            let t = cv.bindings.first?.typeAnnotation?.type.trimmedDescription ?? ""
+            return t == "Self" || simpleName(t) == typeID || simpleName(t) == String(typeID.split(separator: ".").last!)
+        }
+        let rank = constants.firstIndex { $0.id == m.id } ?? 0
+        let isOptionSet = inheritance(of: index.types[typeID]!.node).first?.inheritedTypes.contains { $0.type.trimmedDescription.hasSuffix("OptionSet") } ?? false
+        if raw == "String" { return "\(typeID)(rawValue: \"\(name)\")" }
+        return isOptionSet ? "\(typeID)(rawValue: 1 << \(rank))" : "\(typeID)(rawValue: \(rank + 1))"
+    }
+
+    private func superclassText(_ typeID: String) -> String? {
+        guard let c = index.types[typeID]?.node.as(ClassDeclSyntax.self), let first = c.inheritanceClause?.inheritedTypes.first else { return nil }
+        let name = simpleName(first.type.trimmedDescription)
+        if superclass(of: typeID) != nil || name == "NSObject" { return name }
+        return nil
+    }
+
+    private func inheritanceText(_ node: DeclSyntax, scope: String?, typeID: String) -> String {
+        guard let clause = inheritance(of: node).first else { return "" }
+        var out: [String] = []
+        for (i, inherited) in clause.inheritedTypes.enumerated() {
+            let text = inherited.type.trimmedDescription.replacingOccurrences(of: "\(framework).", with: "")
+            let name = simpleName(text.replacingOccurrences(of: "@unchecked ", with: "").replacingOccurrences(of: "Swift.", with: ""))
+            if let id = index.resolve(name, from: scope), keptTypes.contains(id), !dropped.contains(id) { out.append(text); continue }
+            if portableInheritance.contains(name) || (i == 0 && node.kind == .enumDecl) { out.append(text) }
+        }
+        return out.isEmpty ? "" : ": " + out.joined(separator: ", ")
+    }
+
+    private func writeType(_ id: String, depth: Int) {
+        guard let entry = index.types[id], keptTypes.contains(id) else { return }
+        let node = entry.node
+        let start = lines.count + 1
+        let keyword: String
+        var generics = "", whereClause = ""
+        if let c = node.as(ClassDeclSyntax.self) { keyword = "class"; generics = c.genericParameterClause?.trimmedDescription ?? ""; whereClause = c.genericWhereClause.map { " " + $0.trimmedDescription } ?? "" }
+        else if let s = node.as(StructDeclSyntax.self) { keyword = "struct"; generics = s.genericParameterClause?.trimmedDescription ?? ""; whereClause = s.genericWhereClause.map { " " + $0.trimmedDescription } ?? "" }
+        else if let e = node.as(EnumDeclSyntax.self) { keyword = "enum"; generics = e.genericParameterClause?.trimmedDescription ?? ""; whereClause = e.genericWhereClause.map { " " + $0.trimmedDescription } ?? "" }
+        else if node.is(ProtocolDeclSyntax.self) { keyword = "protocol" }
+        else if let a = node.as(ActorDeclSyntax.self) { keyword = "actor"; generics = a.genericParameterClause?.trimmedDescription ?? "" }
+        else { return }
+        let attrs = attributes(node.as(ClassDeclSyntax.self)?.attributes ?? node.as(StructDeclSyntax.self)?.attributes ?? node.as(EnumDeclSyntax.self)?.attributes ?? node.as(ProtocolDeclSyntax.self)?.attributes ?? node.as(ActorDeclSyntax.self)?.attributes)
+        let name = String(id.split(separator: ".").last!)
+        emit("\(attrs)\(modifierText(modifiers(node)))\(keyword) \(name)\(generics)\(inheritanceText(node, scope: entry.owner, typeID: id))\(whereClause) {", depth)
+        let isProtocol = keyword == "protocol"
+        if keyword == "class" {
+            let sup = superclassText(id)
+            if isRootClass(id) { emit("public let _stubValues = StubValues()", depth + 1) }
+            emit("\(sup != nil ? "public override init()" : "public init()") \(sup != nil ? "{ super.init() }" : "{}")", depth + 1)
+            emit("nonisolated \(superclass(of: id) != nil ? "public override class" : "public class") func _stubMake() -> Any { MainActor.assumeIsolated { \(name)() } }", depth + 1)
+        }
+        var skip: Set<String> = []
+        if keyword == "struct", let raw = rawType(id) {
+            // A raw-value struct (an option set, a string-typed constant): its value is its raw value.
+            emit("public let rawValue: \(raw)", depth + 1)
+            emit("public init(rawValue: \(raw)) { self.rawValue = rawValue }", depth + 1)
+            skip = ["\(id).rawValue", "\(id).init(rawValue:)"]
+        } else if keyword == "struct" {
+            // A C struct: all its fields, and its empty value (`init()`).
+            for m in entry.members where isStoredField(m) { keep(m.id) }
+            if !entry.members.contains(where: { $0.id == "\(id).init()" && kept.contains($0.id) }) { emit("public init() {}", depth + 1) }
+        }
+        for m in entry.members where kept.contains(m.id) && !skip.contains(m.id) {
+            // `init()` is the stub's own, above, for classes.
+            if keyword == "class", m.id == "\(id).init()" { continue }
+            write(member: m, depth: depth + 1, inProtocol: isProtocol, inExtension: false)
+        }
+        for nested in index.typeOrder where index.types[nested]?.owner == id { writeType(nested, depth: depth + 1) }
+        emit("}", depth)
+        if keyword == "class", isRootClass(id) { emit("extension \(id): _StubMakeable {}", depth) }
+        if keyword == "struct", rawType(id) == nil { emit("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }", depth) }
+        record(id, from: start)
+        // A protocol's optional requirements: required here, with a default that does nothing.
+        if isProtocol {
+            let optional = entry.members.filter { kept.contains($0.id) && hasModifier($0.node, "optional") }
+            if !optional.isEmpty {
+                let s = lines.count + 1
+                emit("extension \(id) {", depth)
+                for m in optional { write(member: m, depth: depth + 1, inProtocol: true, inExtension: true, defaultImplementation: true) }
+                emit("}", depth)
+                record(id, from: s)
+            }
+        }
+    }
+
+    func write() -> String {
+        emit("// Generated by oracle/coverage `swiftui-coverage stubs` from the pinned SDK's \(framework) interface", 0)
+        emit("// (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.", 0)
+        emit("// Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).", 0)
+        emit("import AppleStubs", 0)
+        emit("import Foundation", 0)
+        emit("", 0)
+        for id in index.typeOrder where index.types[id]?.owner == nil { writeType(id, depth: 0) }
+        for ext in index.extensions {
+            let members = ext.members.filter { kept.contains($0.id) }
+            guard !members.isEmpty else { continue }
+            if let extended = ext.extended {
+                if index.types[extended] != nil && !keptTypes.contains(extended) { continue }
+                let node = ext.node.as(ExtensionDeclSyntax.self)!
+                let start = lines.count + 1
+                emit("\(attributes(node.attributes))extension \(node.extendedType.trimmedDescription.replacingOccurrences(of: "\(framework).", with: ""))\(node.genericWhereClause.map { " " + $0.trimmedDescription } ?? "") {", 0)
+                let isProtocol = index.types[extended]?.node.kind == .protocolDecl
+                for m in members { write(member: m, depth: 1, inProtocol: false, inExtension: true, defaultImplementation: isProtocol) }
+                emit("}", 0)
+                record("extension \(extended)", from: start)
+            } else {
+                for m in members { write(member: m, depth: 0, inProtocol: false, inExtension: false) }
+            }
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+}
+
+enum AnyCodable: Encodable {
+    case string(String), int(Int)
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self { case let .string(s): try c.encode(s); case let .int(i): try c.encode(i) }
+    }
+}
+
+func runStubs(_ args: inout [String]) throws {
+    guard let framework = moduleNames.first, moduleNames.count == 1 else {
+        FileHandle.standardError.write("stubs: --framework <Name> is required\n".data(using: .utf8)!); exit(2)
+    }
+    let usedPath = option(&args, "--used").first ?? ""
+    let used = try JSONDecoder().decode([String: Int].self, from: Data(contentsOf: URL(fileURLWithPath: usedPath)))
+    let dropped = try option(&args, "--drop").first.map { try JSONDecoder().decode([String].self, from: Data(contentsOf: URL(fileURLWithPath: $0))) } ?? []
+    let mapPath = option(&args, "--map").first
+    let index = StubIndex()
+    for path in args {
+        guard let tree = parse(path) else { FileHandle.standardError.write("cannot read \(path)\n".data(using: .utf8)!); exit(2) }
+        index.add(file: tree)
+    }
+    let writer = StubWriter(index: index, framework: framework, used: Set(used.filter { $0.value > 0 }.keys), dropped: Set(dropped))
+    FileHandle.standardOutput.write(writer.write().data(using: .utf8)!)
+    if let mapPath {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        try encoder.encode(writer.map).write(to: URL(fileURLWithPath: mapPath))
+    }
+    FileHandle.standardError.write("\(framework): \(writer.keptTypes.count) types, \(writer.kept.count) members kept of \(index.types.count) types\n".data(using: .utf8)!)
+}

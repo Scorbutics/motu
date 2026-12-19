@@ -10,6 +10,11 @@
 //   Observation   the same for Observation: the engine's OpenObservation under Observation's name (the
 //                 toolchain's own is another module, which the engine does not observe), so an app's
 //                 @Observable and the @Observable SwiftUI brings are one.
+//   AppleStubs    what every generated Apple stub stands on (Sources/Device/AppleStubs): the answers a
+//                 stub gives when nothing more is known.
+//   <Framework>   the Apple frameworks beside SwiftUI an app imports (UIKit, GameKit…), one module each,
+//                 named as the framework: generated from the pinned SDK's interface by
+//                 oracle/stubs/generate.mjs, which lists them in Sources/Device/frameworks.json.
 //   MotuProtocol  ../Sources/MotuProtocol, linked rather than depended on: ../ pins a swift-syntax the
 //                 engine's own dependencies do not allow.
 //   MotuRaster    a settled frame as pixels: fills, rounded rects, ellipses, text (HarfBuzz shapes,
@@ -43,6 +48,14 @@ let skia: (include: String, lib: String)? = ProcessInfo.processInfo.environment[
             .first { FileManager.default.fileExists(atPath: "\(out)/\($0)/libskia.a") }
         return config.map { (root, "\(out)/\($0)") }
     }
+
+// The generated Apple stubs (oracle/stubs/generate.mjs): each a module and a product, named as the framework.
+struct Stubbed: Decodable { var name: String; var dependencies: [String] }
+let stubbed: [Stubbed] = {
+    let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Sources/Device/frameworks.json")
+    guard let data = try? Data(contentsOf: path) else { return [] }
+    return (try? JSONDecoder().decode([Stubbed].self, from: data)) ?? []
+}()
 
 let package = Package(
     name: "MotuLinux",
@@ -86,6 +99,16 @@ let package = Package(
     ],
     cxxLanguageStandard: .cxx20
 )
+
+package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleStubs"))
+for framework in stubbed {
+    package.targets.append(.target(
+        name: framework.name,
+        dependencies: ["AppleStubs"] + framework.dependencies.map { .target(name: $0) },
+        path: "Sources/Device/\(framework.name)"
+    ))
+    package.products.append(.library(name: framework.name, targets: [framework.name]))
+}
 
 if let skia {
     package.targets.append(contentsOf: [

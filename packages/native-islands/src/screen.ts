@@ -682,7 +682,10 @@ function defineScreen(): void {
         const waiting = this.#moved.size > 0;
         this.#moved.set(id, { id, x: at.x, y: at.y });
         this.#moveT = at.t;
-        if (waiting) return;
+        // A renderer this page ticks (in the browser, one request at a time) takes the move with the next
+        // frame (#run): a move sent at once had another queued behind it while the first was handled, two
+        // requests a frame where one does, and on a phone each costs as much as half a frame.
+        if (waiting || (this.#looping && !this.#streaming)) return;
         void this.#send(() => {
           const pointers = [...this.#moved.values()];
           this.#moved.clear();
@@ -895,6 +898,12 @@ function defineScreen(): void {
         let still = 0;
         while (this.#live && (this.#fingers.size > 0 || still < 10)) {
           await new Promise(requestAnimationFrame);
+          // Where the fingers went since the last frame, in one move ahead of it (see #queueMove).
+          if (this.#moved.size) {
+            const pointers = [...this.#moved.values()];
+            this.#moved.clear();
+            void this.#send({ type: 'input', action: 'pointer', phase: 'move', pointers, t: this.#moveT });
+          }
           const now = performance.now();
           const r = await this.#send({ type: 'tick', ...(wake ? { dtMs: Math.round(now - last), wake: true } : { dtMs: Math.min(100, Math.round(now - last)) }) });
           wake = false;
@@ -919,6 +928,12 @@ function defineScreen(): void {
         // at a time (in the browser): a 150 px scroll arrived as one 15 px move and a release, and did not
         // scroll. A cancel drops it: nothing it moved should land.
         if (phase === 'cancel') this.#moved.delete(id);
+        // A move held for the next frame (#queueMove) goes now, ahead of the lift.
+        if (this.#moved.size && this.#looping && !this.#streaming) {
+          const pointers = [...this.#moved.values()];
+          this.#moved.clear();
+          void this.#send({ type: 'input', action: 'pointer', phase: 'move', pointers, t: this.#moveT });
+        }
         void this.#finger(phase, { id, ...at });
         this.frames();
       }

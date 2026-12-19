@@ -305,6 +305,13 @@ function readBody(req, limit = MAX_WIRE, decompressedLimit = MAX_DECOMPRESSED) {
  */
 const IMMUTABLE = { 'cache-control': 'public, max-age=31536000, immutable' };
 const NO_STORE = { 'cache-control': 'no-store' };
+// A page in a cross-origin isolated shell must itself require that what it embeds agrees to be
+// embedded: `credentialless` asks nothing of other origins' images and fonts (they come without
+// cookies), so every frame and tree file says it, isolated shell or not.
+const EMBEDDABLE = { 'cross-origin-embedder-policy': 'credentialless', 'cross-origin-resource-policy': 'same-origin' };
+const ISOLATED_SHELL = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' };
+/** Whether a lagoon's page runs its app in the viewer's browser (the CLI names its renderer so: lagoon.mjs). */
+const runsInBrowser = (page) => String(page).includes('window.__MOTU_NATIVE_URL__=');
 
 export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DEFAULT_MAX_BYTES, token = null } = {}) {
   const store = openStore({ dir, maxRecords, maxBytes });
@@ -788,11 +795,15 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       const file = tree?.files[name];
       if (!file) return json(res, 404, { error: 'no such file' });
       // A file stored compressed goes whole, with its encoding (a range of compressed bytes means nothing
-      // to the reader); a page marked `isolate` isolates itself (manifest.mjs).
-      const head = { 'content-type': contentTypeOf(name), ...IMMUTABLE };
+      // to the reader); a page marked `isolate` isolates itself (manifest.mjs), unless the page that
+      // embeds it says it is cross-origin isolated already (`motu-coi=1`, native-islands' FrameSocket):
+      // a frame with a Document-Isolation-Policy always gets a process of its own, which Chrome on
+      // Android runs as background work on the slow cores, while one under an isolated parent shares
+      // the parent's foreground process. The flag is in the URL, so each answer is cached apart.
+      const head = { 'content-type': contentTypeOf(name), ...IMMUTABLE, ...EMBEDDABLE };
       if (file.encoding) head['content-encoding'] = file.encoding;
       else head['accept-ranges'] = 'bytes';
-      if (file.isolate) head['document-isolation-policy'] = 'isolate-and-require-corp';
+      if (file.isolate && url.searchParams.get('motu-coi') !== '1') head['document-isolation-policy'] = 'isolate-and-require-corp';
       const range = file.encoding ? null : parseRange(req.headers.range, file.size);
       if (range === false) {
         res.writeHead(416, { ...head, 'content-range': `bytes */${file.size}` });
@@ -1018,12 +1029,18 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
           };
           const rest = members.filter((m) => !(m.repo === repo && m.slug === slug));
           const all = [self, ...rest];
-          return html(res, 200, lagoonPage({ members: all, focus: 0, live: true, docTitle: self.title }), NO_STORE);
+          // A lagoon that runs its app IN the viewer's browser (a native web build) gets a shell that is
+          // cross-origin isolated: its renderer then runs in this page's own process. Isolated only by its
+          // frame's Document-Isolation-Policy, the renderer had a process of its own, which Chrome on
+          // Android schedules as background work, on the slow cores: 5 s a frame where 50 ms was possible.
+          const own = store.read(repo, rec.id, rec.hash);
+          const isolated = own && runsInBrowser(pageOf(own, rec.hash));
+          return html(res, 200, lagoonPage({ members: all, focus: 0, live: true, docTitle: self.title }), isolated ? { ...NO_STORE, ...ISOLATED_SHELL } : NO_STORE);
         }
 
         const bytes = store.read(repo, rec.id, rec.hash);
         if (!bytes) return html(res, 410, errorPage(410, 'the object behind this URL has been swept'), NO_STORE);
-        return html(res, 200, withRepoMeta(wrapFragment(pageOf(bytes, rec.hash), { title: rec.title }), repo), rec.mutable ? NO_STORE : IMMUTABLE);
+        return html(res, 200, withRepoMeta(wrapFragment(pageOf(bytes, rec.hash), { title: rec.title }), repo), { ...(rec.mutable ? NO_STORE : IMMUTABLE), ...EMBEDDABLE });
       }
     }
 

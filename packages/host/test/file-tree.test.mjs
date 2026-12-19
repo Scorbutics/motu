@@ -30,7 +30,7 @@ const parts = ['0123', '4567', '89'].map((s) => Buffer.from(s)); // copies: fetc
 const small = Buffer.from('<b>'); // one part (parts are 4 bytes here)
 const tree = { motu: 'file-tree/1', part: PART, files: {
   'cp/app.jar': { size: big.length, parts: parts.map(sha) },
-  'index.html': { size: small.length, parts: [sha(small)] },
+  'index.html': { size: small.length, parts: [sha(small)], isolate: true },
 } };
 const treeBytes = Buffer.from(JSON.stringify(tree));
 for (const b of [...parts, small, treeBytes]) { const r = await put(b); if (r.status !== 200) console.log("put", r.status, await r.text()); }
@@ -56,6 +56,10 @@ const at = (p) => `${B}/__motu_tree/${sha(treeBytes)}/${p}`;
 {
   const r = await fetch(at('index.html'));
   t('a page in a tree is served as html', r.status === 200 && /text\/html/.test(r.headers.get('content-type')) && (await r.text()) === '<b>');
+  t('…a page marked isolate isolates itself', r.headers.get('document-isolation-policy') === 'isolate-and-require-corp' && r.headers.get('cross-origin-embedder-policy') === 'credentialless');
+  const under = await fetch(at('index.html?motu-coi=1'));
+  t('…but not under a parent that is isolated already (it would get a process of its own)', under.status === 200 && !under.headers.get('document-isolation-policy') && under.headers.get('cross-origin-embedder-policy') === 'credentialless');
+  t('a file that is not marked does not isolate itself', !(await fetch(at('cp/app.jar'))).headers.get('document-isolation-policy'));
   const h = await fetch(at('cp/app.jar'), { method: 'HEAD', headers: { range: 'bytes=0-1' } });
   t('HEAD answers the length of the range, no body', h.status === 206 && h.headers.get('content-length') === '2');
 }

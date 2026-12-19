@@ -45,6 +45,10 @@ export class FrameSocket implements NrpSocket {
   constructor(url: string) {
     const at = new URL(url, location.href);
     this.#origin = at.origin;
+    // An isolated page says so, and a renderer on its own origin then skips the isolation it would give
+    // itself (the motu host drops its Document-Isolation-Policy): such a frame shares this page's
+    // process instead of getting one of its own, which Chrome on Android schedules on the slow cores.
+    if (self.crossOriginIsolated && at.origin === location.origin) at.searchParams.set('motu-coi', '1');
     const frame = (this.#frame = document.createElement('iframe'));
     frame.src = at.href;
     frame.title = 'Android renderer (runs in this browser)';

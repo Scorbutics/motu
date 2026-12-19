@@ -10,9 +10,10 @@ import SwiftUI
 
 /// The app's ThemeRow: a theme's name on its colour.
 struct ThemeSwatch: View {
-    let theme: Theme
+    /// The scrum's theme (`theme` is the name of the lagoon element's own skin, so not an input's).
+    let scrumTheme: Theme
 
     var body: some View {
-        ThemeRow(theme: theme)
+        ThemeRow(theme: scrumTheme)
     }
 }

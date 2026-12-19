@@ -11,10 +11,11 @@ import SwiftUI
 struct MeetingTimer: View {
     var activeSpeaker: DailyScrum.Attendee? = nil
     var speakers: [DailyScrum.Attendee] = []
-    var theme: Theme = .yellow
+    /// The scrum's theme (`theme` is the name of the lagoon element's own skin, so not an input's).
+    var scrumTheme: Theme = .yellow
     var isRecording: Bool = false
 
     var body: some View {
-        MeetingTimerView(activeSpeaker: activeSpeaker, speakers: speakers, theme: theme, isRecording: isRecording)
+        MeetingTimerView(activeSpeaker: activeSpeaker, speakers: speakers, theme: scrumTheme, isRecording: isRecording)
     }
 }

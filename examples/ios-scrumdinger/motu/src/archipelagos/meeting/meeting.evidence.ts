@@ -4,8 +4,8 @@
 import type { RegionScenario } from '@motujs/runtime/mock';
 import { bob, designMeeting, jane, john, mockHistory } from '../../shared/scrums';
 
-const starting = (speakers: typeof designMeeting.attendees, theme: string, length: number) => ({
-  speakers, theme, secondsElapsed: 0, secondsRemaining: length, activeSpeaker: speakers[0],
+const starting = (speakers: typeof designMeeting.attendees, scrumTheme: string, length: number) => ({
+  speakers, scrumTheme, secondsElapsed: 0, secondsRemaining: length, activeSpeaker: speakers[0],
 });
 
 export const scenarios: RegionScenario[] = [

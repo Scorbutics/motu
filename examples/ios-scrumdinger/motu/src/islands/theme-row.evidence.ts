@@ -3,8 +3,8 @@ import type { Scenario } from '@motujs/runtime/mock';
 import { designMeeting, testScrum } from '../shared/scrums';
 
 export const scenarios: Scenario[] = [
-  { name: 'orange', seed: { theme: designMeeting.theme } },
-  { name: 'seafoam', seed: { theme: testScrum.theme } },
+  { name: 'orange', seed: { scrumTheme: designMeeting.theme } },
+  { name: 'seafoam', seed: { scrumTheme: testScrum.theme } },
   // AddScrumRobot's other theme button.
-  { name: 'oxblood', seed: { theme: 'oxblood' } },
+  { name: 'oxblood', seed: { scrumTheme: 'oxblood' } },
 ];

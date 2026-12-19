@@ -8,7 +8,7 @@
 //              ../../../../Islands/MeetingRegion.swift: MeetingScreen takes no views, so its arrangement is
 //              restated with places; its timer, speech recording and sounds are not part of this region).
 //              MeetingHost composes it as MeetingScreen does.
-//   speakers, theme, secondsElapsed, secondsRemaining
+//   speakers, scrumTheme, secondsElapsed, secondsRemaining
 //              HOST-FED: the scrum MeetingScreen runs, and its clock.                                     stated
 //   activeSpeaker
 //              OWNED by footer: in the app the skip moves MeetingScreen's clock to the next speaker's     inferred
@@ -25,8 +25,8 @@ export const meetingArchipelago = archipelago<MeetingRegion, ElementTypes, Produ
     root: nativeRoot({ platform: 'ios', target: 'ScrumIslands.MeetingLayout' }),
     slots: { header: 'header', timer: 'timer', footer: 'footer' },
     islands: [
-      { slot: 'header', element: 'x-meeting-header', bind: ['secondsElapsed', 'secondsRemaining', 'theme'] },
-      { slot: 'timer', element: 'x-meeting-timer', bind: ['activeSpeaker', 'speakers', 'theme'] },
+      { slot: 'header', element: 'x-meeting-header', bind: ['secondsElapsed', 'secondsRemaining', 'scrumTheme'] },
+      { slot: 'timer', element: 'x-meeting-timer', bind: ['activeSpeaker', 'speakers', 'scrumTheme'] },
       { slot: 'footer', element: 'x-meeting-footer', bind: ['activeSpeaker', 'speakers'], writes: { skip: 'activeSpeaker' } },
     ],
   } as const,

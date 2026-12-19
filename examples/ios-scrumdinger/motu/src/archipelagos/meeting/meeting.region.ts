@@ -5,7 +5,7 @@ export interface MeetingRegion {
   /** HOST-FED: the scrum's attendees, in order (MeetingScreen's `scrum.attendees`). */
   speakers: Attendee[];
   /** HOST-FED: the scrum's theme, a Theme's raw value. */
-  theme: string;
+  scrumTheme: string;
   /** HOST-FED: MeetingScreen's clock, which its timer moves. */
   secondsElapsed: number;
   secondsRemaining: number;

@@ -54,11 +54,11 @@ let motuRegistry: [String: MotuIsland] = [
             onSkip: { a0 in emit("onSkip", [a0]) }
         ))
     },
-    "ScrumIslands.MeetingHeader": MotuIsland(inputs: ["secondsElapsed", "secondsRemaining", "theme"], outputs: []) { seed, emit in
+    "ScrumIslands.MeetingHeader": MotuIsland(inputs: ["secondsElapsed", "secondsRemaining", "scrumTheme"], outputs: []) { seed, emit in
         AnyView(MeetingHeader(
             secondsElapsed: try seed.value("secondsElapsed", or: 0 as TimeInterval),
             secondsRemaining: try seed.value("secondsRemaining", or: 0 as TimeInterval),
-            theme: try seed.value("theme", or: .bubblegum as Theme)
+            scrumTheme: try seed.value("scrumTheme", or: .bubblegum as Theme)
         ))
     },
     "ScrumIslands.MeetingInfo": MotuIsland(inputs: ["scrum"], outputs: ["startMeetingAction"]) { seed, emit in
@@ -67,11 +67,11 @@ let motuRegistry: [String: MotuIsland] = [
             startMeetingAction: { emit("startMeetingAction", []) }
         ))
     },
-    "ScrumIslands.MeetingTimer": MotuIsland(inputs: ["activeSpeaker", "speakers", "theme", "isRecording"], outputs: []) { seed, emit in
+    "ScrumIslands.MeetingTimer": MotuIsland(inputs: ["activeSpeaker", "speakers", "scrumTheme", "isRecording"], outputs: []) { seed, emit in
         AnyView(MeetingTimer(
             activeSpeaker: try seed.value("activeSpeaker", or: nil as DailyScrum.Attendee?),
             speakers: try seed.value("speakers", or: [] as [DailyScrum.Attendee]),
-            theme: try seed.value("theme", or: .yellow as Theme),
+            scrumTheme: try seed.value("scrumTheme", or: .yellow as Theme),
             isRecording: try seed.value("isRecording", or: false as Bool)
         ))
     },
@@ -80,9 +80,9 @@ let motuRegistry: [String: MotuIsland] = [
             scrums: try seed.value("scrums", or: [] as [DailyScrum])
         ))
     },
-    "ScrumIslands.ThemeSwatch": MotuIsland(inputs: ["theme"], outputs: []) { seed, emit in
+    "ScrumIslands.ThemeSwatch": MotuIsland(inputs: ["scrumTheme"], outputs: []) { seed, emit in
         AnyView(ThemeSwatch(
-            theme: try seed.value("theme") as Theme
+            scrumTheme: try seed.value("scrumTheme") as Theme
         ))
     },
 ]

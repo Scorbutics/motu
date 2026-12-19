@@ -7,7 +7,7 @@ export const element = nativeElement({
   platform: 'ios',
   target: 'ScrumIslands.MeetingHeader',
   contract: {
-    input: ['secondsElapsed', 'secondsRemaining', 'theme'],
+    input: ['secondsElapsed', 'secondsRemaining', 'scrumTheme'],
     output: {},
   },
 });

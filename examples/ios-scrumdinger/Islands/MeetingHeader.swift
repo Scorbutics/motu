@@ -11,9 +11,10 @@ import SwiftUI
 struct MeetingHeader: View {
     var secondsElapsed: TimeInterval = 0
     var secondsRemaining: TimeInterval = 0
-    var theme: Theme = .bubblegum
+    /// The scrum's theme (`theme` is the name of the lagoon element's own skin, so not an input's).
+    var scrumTheme: Theme = .bubblegum
 
     var body: some View {
-        MeetingHeaderView(secondsElapsed: secondsElapsed, secondsRemaining: secondsRemaining, theme: theme)
+        MeetingHeaderView(secondsElapsed: secondsElapsed, secondsRemaining: secondsRemaining, theme: scrumTheme)
     }
 }

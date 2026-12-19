@@ -4,6 +4,6 @@ import type { Scenario } from '@motujs/runtime/mock';
 import { designMeeting } from '../shared/scrums';
 
 export const scenarios: Scenario[] = [
-  { name: 'a minute in', seed: { secondsElapsed: 60, secondsRemaining: 180, theme: 'bubblegum' } },
-  { name: 'design meeting starting', seed: { secondsElapsed: 0, secondsRemaining: designMeeting.length, theme: designMeeting.theme } },
+  { name: 'a minute in', seed: { secondsElapsed: 60, secondsRemaining: 180, scrumTheme: 'bubblegum' } },
+  { name: 'design meeting starting', seed: { secondsElapsed: 0, secondsRemaining: designMeeting.length, scrumTheme: designMeeting.theme } },
 ];

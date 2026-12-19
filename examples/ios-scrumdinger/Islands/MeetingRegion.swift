@@ -54,9 +54,9 @@ struct MeetingHost: View {
 
     var body: some View {
         MeetingLayout(theme: scrum.theme) {
-            MeetingHeader(secondsElapsed: 0, secondsRemaining: scrum.length, theme: scrum.theme)
+            MeetingHeader(secondsElapsed: 0, secondsRemaining: scrum.length, scrumTheme: scrum.theme)
         } timer: {
-            MeetingTimer(activeSpeaker: activeSpeaker, speakers: scrum.attendees, theme: scrum.theme)
+            MeetingTimer(activeSpeaker: activeSpeaker, speakers: scrum.attendees, scrumTheme: scrum.theme)
         } footer: {
             MeetingFooter(activeSpeaker: activeSpeaker, speakers: scrum.attendees, onSkip: { activeSpeaker = $0 })
         }

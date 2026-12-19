@@ -28,8 +28,29 @@ public enum Nrp {
     }
 
     public static func text(_ message: Message) -> String {
-        let data = (try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data("{}".utf8)
+        // JSON has no NaN nor infinity, and Foundation's writer raises (an exception `try?` does not
+        // catch: the renderer would stop) on one. Each becomes null, and the message says where
+        // (`nonFinite`, the paths): a measure the platform answered with no number is still a finding.
+        var paths: [String] = []
+        var clean = finite(message, at: "", into: &paths) as? Message ?? message
+        if !paths.isEmpty { clean["nonFinite"] = paths }
+        let data = (try? JSONSerialization.data(withJSONObject: clean, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data("{}".utf8)
         return String(decoding: data, as: UTF8.self)
+    }
+
+    /// `value` with every NaN and infinity replaced by null, their paths collected.
+    static func finite(_ value: Any, at path: String, into paths: inout [String]) -> Any {
+        switch value {
+        case let d as Double where !d.isFinite: paths.append(path); return NSNull()
+        case let f as Float where !f.isFinite: paths.append(path); return NSNull()
+        case let m as [String: Any]:
+            var out: [String: Any] = [:]
+            for (k, v) in m { out[k] = finite(v, at: path.isEmpty ? k : "\(path).\(k)", into: &paths) }
+            return out
+        case let a as [Any]:
+            return a.enumerated().map { finite($0.element, at: "\(path)[\($0.offset)]", into: &paths) }
+        default: return value
+        }
     }
 
     public static func event(seq: Int, slot: String, name: String, detail: [Any]) -> Message {

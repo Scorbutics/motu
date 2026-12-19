@@ -787,8 +787,13 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       const name = segments.slice(2).join('/');
       const file = tree?.files[name];
       if (!file) return json(res, 404, { error: 'no such file' });
-      const head = { 'content-type': contentTypeOf(name), 'accept-ranges': 'bytes', ...IMMUTABLE };
-      const range = parseRange(req.headers.range, file.size);
+      // A file stored compressed goes whole, with its encoding (a range of compressed bytes means nothing
+      // to the reader); a page marked `isolate` isolates itself (manifest.mjs).
+      const head = { 'content-type': contentTypeOf(name), ...IMMUTABLE };
+      if (file.encoding) head['content-encoding'] = file.encoding;
+      else head['accept-ranges'] = 'bytes';
+      if (file.isolate) head['document-isolation-policy'] = 'isolate-and-require-corp';
+      const range = file.encoding ? null : parseRange(req.headers.range, file.size);
       if (range === false) {
         res.writeHead(416, { ...head, 'content-range': `bytes */${file.size}` });
         return res.end();

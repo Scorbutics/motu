@@ -75,9 +75,16 @@ export const contentTypeOf = (name) => TYPES[String(name).split('.').pop().toLow
 //
 //   { "motu": "file-tree/1", "part": 16777216, "files": { "cp/x.jar": { "size": 123, "parts": ["<sha256>", …] } } }
 //
+// Two optional marks on a file, for a renderer published as one directory (cli lib/native-web.mjs):
+//   "encoding": "br" | "gzip"   its parts hold the file COMPRESSED: served whole with Content-Encoding,
+//                               so the browser decodes it (a 363 MB snapshot travels as 64 MB)
+//   "isolate": true             a page that runs threads: served with Document-Isolation-Policy, so it
+//                               gets SharedArrayBuffer inside a lagoon that is not cross-origin isolated
+//
 // Every part but a file's last is exactly `part` bytes. The tree is itself a chunk, so its address is
 // its content: a tree that did not change keeps its URL across publishes, and a browser its cache.
 export const TREE_FORMAT = 'file-tree/1';
+const ENCODINGS = new Set(['br', 'gzip']);
 
 /** The tree in these bytes, or null. */
 export function parseTree(bytes) {
@@ -92,6 +99,8 @@ export function parseTree(bytes) {
     if (!NAME.test(name) || name.includes('..')) return null;
     if (!f || !Number.isInteger(f.size) || f.size < 0 || !Array.isArray(f.parts)) return null;
     if (f.parts.length !== Math.max(1, Math.ceil(f.size / t.part)) || !f.parts.every((h) => typeof h === 'string' && HASH.test(h))) return null;
+    if (f.encoding !== undefined && !ENCODINGS.has(f.encoding)) return null;
+    if (f.isolate !== undefined && typeof f.isolate !== 'boolean') return null;
   }
   return t;
 }

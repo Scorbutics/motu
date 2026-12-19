@@ -73,6 +73,10 @@ const at = (p) => `${B}/__motu_tree/${sha(treeBytes)}/${p}`;
 {
   t('a tree whose part count does not fit its size is refused', parseTree(JSON.stringify({ ...tree, files: { a: { size: 9, parts: [sha('x')] } } })) === null);
   t('several ranges fall back to the whole file', parseRange('bytes=0-1,4-5', 10) === null);
+  const one = { size: 1, parts: [sha('x')] };
+  t('a file marked with an encoding the host does not serve is refused', parseTree(JSON.stringify({ ...tree, files: { a: { ...one, encoding: 'zip' } } })) === null);
+  t('an isolate mark that is not a boolean is refused', parseTree(JSON.stringify({ ...tree, files: { a: { ...one, isolate: 'yes' } } })) === null);
+  t('br and isolate marks are kept', parseTree(JSON.stringify({ ...tree, files: { a: { ...one, encoding: 'br', isolate: true } } }))?.files.a.encoding === 'br');
 }
 
 server.close();

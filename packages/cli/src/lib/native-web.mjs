@@ -11,6 +11,15 @@
 // each native runtime directory — so a republish that changed one jar keeps every other URL, and the
 // viewer's cache with it; and one tree for the page itself, whose classpath.json names the others.
 // Each file is stored as parts of PART bytes: the framework jar is far over what one upload may be.
+//
+// A build may instead be ONE DIRECTORY served as it is (WjASM's tools/stage-web.js): a `motu-web.json`
+// beside its files names the renderer page by its relative path, the files it serves compressed from
+// their `.br` copies, and the page that needs its own isolation:
+//
+//   { "motu": "native-web-tree/1", "renderer": "snap/web/index.html?…&bridge",
+//     "encoded": ["snap/app.snap", …], "isolate": ["snap/web/index.html"] }
+//
+// It becomes one tree, its relative paths kept, so the page finds what it reads beside itself.
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -74,9 +83,42 @@ export function bakeUnavailable(html, reason) {
  * The trees of a staged web build. Returns the page's URL on a host, every blob to send (parts and the
  * trees themselves), and how many bytes the build holds.
  */
+export const WHOLE_FORMAT = 'native-web-tree/1';
+
+/** A build staged as one directory (`motu-web.json`): one tree, served under its own paths. */
+function wholeTree(dir, spec) {
+  if (spec.motu !== WHOLE_FORMAT) throw new Error(`${join(dir, 'motu-web.json')}: not ${WHOLE_FORMAT}`);
+  const page = String(spec.renderer ?? '').split('?')[0];
+  const inside = (name) => typeof name === 'string' && name !== '' && !name.startsWith('/') && !name.split('/').includes('..');
+  if (!inside(page)) throw new Error(`${join(dir, 'motu-web.json')}: renderer must be a path inside the build`);
+  const encoded = new Set(spec.encoded ?? []);
+  const isolate = new Set(spec.isolate ?? []);
+  for (const name of [...encoded, ...isolate]) {
+    if (!inside(name) || !existsSync(join(dir, name))) throw new Error(`${join(dir, 'motu-web.json')}: ${name} is not a file of the build`);
+    if (encoded.has(name) && !existsSync(join(dir, `${name}.br`))) throw new Error(`${join(dir, name)}: marked encoded, no ${name}.br beside it`);
+  }
+  const blobs = new Map();
+  let bytes = 0;
+  const files = {};
+  for (const name of filesUnder(dir)) {
+    if (name === 'motu-web.json' || (name.endsWith('.br') && encoded.has(name.slice(0, -3)))) continue;
+    // An encoded file travels and is stored compressed: its .br copy IS the file, marked as such.
+    const { size, parts } = partsOf(realpathSync(join(dir, encoded.has(name) ? `${name}.br` : name)));
+    for (const p of parts) blobs.set(p.hash, p);
+    files[name] = { size, parts: parts.map((p) => p.hash), ...(encoded.has(name) ? { encoding: 'br' } : {}), ...(isolate.has(name) ? { isolate: true } : {}) };
+    bytes += size;
+  }
+  if (!files[page]) throw new Error(`${join(dir, page)}: the renderer page is not in the build`);
+  const json = Buffer.from(JSON.stringify({ motu: TREE_FORMAT, part: PART, files }));
+  const h = sha256(json);
+  blobs.set(h, { bytes: json });
+  return { rendererUrl: `/__motu_tree/${h}/${spec.renderer}`, blobs, bytes };
+}
+
 export function nativeWebTrees(dir) {
+  if (existsSync(join(dir, 'motu-web.json'))) return wholeTree(dir, JSON.parse(readFileSync(join(dir, 'motu-web.json'), 'utf8')));
   if (!existsSync(join(dir, 'classpath.json')) || !existsSync(join(dir, 'index.html'))) {
-    throw new Error(`${dir} is not a staged native web build (no classpath.json / index.html) — stage it first`);
+    throw new Error(`${dir} is not a staged native web build (no motu-web.json, nor classpath.json / index.html) — stage it first`);
   }
   const cp = JSON.parse(readFileSync(join(dir, 'classpath.json'), 'utf8'));
   const blobs = new Map(); // hash -> { bytes } | { file, start, end }

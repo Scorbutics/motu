@@ -61,6 +61,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-device-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-font-fallback-probe': {
     input: [],
     output: {  },
@@ -136,17 +141,12 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
-  'x-device-probe': {
+  'x-timing-curves-app': {
     input: [],
     output: {  },
     effects: [],
   },
   'x-uikit-probe': {
-    input: [],
-    output: {  },
-    effects: [],
-  },
-  'x-timing-curves-app': {
     input: [],
     output: {  },
     effects: [],

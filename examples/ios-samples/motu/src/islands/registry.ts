@@ -14,6 +14,7 @@ import { element as contentUnavailableProbeElement } from './content-unavailable
 import { element as controlsProbeElement } from './controls-probe.island';
 import { element as cornerProbeElement } from './corner-probe.island';
 import { element as curvePlotElement } from './curve-plot.island';
+import { element as deviceProbeElement } from './device-probe.island';
 import { element as fontFallbackProbeElement } from './font-fallback-probe.island';
 import { element as gameAppElement } from './game-app.island';
 import { element as helloWorldElement } from './hello-world.island';
@@ -29,9 +30,8 @@ import { element as styleProbeElement } from './style-probe.island';
 import { element as symbolPhaseProbeElement } from './symbol-phase-probe.island';
 import { element as symbolProbeElement } from './symbol-probe.island';
 import { element as tileElement } from './tile.island';
-import { element as deviceProbeElement } from './device-probe.island';
-import { element as uikitProbeElement } from './uikit-probe.island';
 import { element as timingCurvesAppElement } from './timing-curves-app.island';
+import { element as uikitProbeElement } from './uikit-probe.island';
 import { element as weightProbeElement } from './weight-probe.island';
 
 // ISOLATION, from motu.config.json, applied by IMPORTING this file.
@@ -64,6 +64,7 @@ export interface ElementTypes {
   'x-controls-probe': typeof controlsProbeElement;
   'x-corner-probe': typeof cornerProbeElement;
   'x-curve-plot': typeof curvePlotElement;
+  'x-device-probe': typeof deviceProbeElement;
   'x-font-fallback-probe': typeof fontFallbackProbeElement;
   'x-game-app': typeof gameAppElement;
   'x-hello-world': typeof helloWorldElement;
@@ -79,8 +80,7 @@ export interface ElementTypes {
   'x-symbol-phase-probe': typeof symbolPhaseProbeElement;
   'x-symbol-probe': typeof symbolProbeElement;
   'x-tile': typeof tileElement;
-  'x-device-probe': typeof deviceProbeElement;
-  'x-uikit-probe': typeof uikitProbeElement;
   'x-timing-curves-app': typeof timingCurvesAppElement;
+  'x-uikit-probe': typeof uikitProbeElement;
   'x-weight-probe': typeof weightProbeElement;
 }

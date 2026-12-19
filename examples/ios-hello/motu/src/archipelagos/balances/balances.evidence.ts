@@ -17,6 +17,14 @@ export const scenarios: RegionScenario[] = [
     ],
   },
   {
+    name: 'each member of the sample group can be you',
+    steps: [
+      { click: 'Ana', expect: { me: 'ana' }, expectRender: { balances: 'Ana (you) is owed' } },
+      { click: 'Chloé', expect: { me: 'chloe' }, expectRender: { balances: { text: 'Chloé (you)', notText: 'Ana (you)' } } },
+      { click: 'Dev', expect: { me: 'dev' }, expectRender: { balances: { text: 'Dev (you)', notText: 'Chloé (you)' } } },
+    ],
+  },
+  {
     name: 'a recorded repayment evens the one who paid',
     steps: [
       {

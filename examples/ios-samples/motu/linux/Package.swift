@@ -46,6 +46,8 @@ let package = Package(
                 // ListFormatterProbe: ListFormatter, Foundation's on iOS.
                 .product(name: "AppleAdditions", package: "linux-renderer"),
             ] : []),
+            // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
+            resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,
             swiftSettings: [.define("OpenSwiftUI")]
         )
     } + [

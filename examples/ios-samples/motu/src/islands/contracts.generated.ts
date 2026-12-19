@@ -16,6 +16,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-asset-color-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-board': {
     input: [],
     output: {  },

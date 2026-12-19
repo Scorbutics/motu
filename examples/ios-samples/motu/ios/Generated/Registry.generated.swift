@@ -34,6 +34,9 @@ let motuRegistry: [String: MotuIsland] = [
         AnyView(ContentView())
     },
     "HelloWorld.HelloWorld": MotuIsland(app: { HelloWorld() }),
+    "LabProbes.AssetColorProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(AssetColorProbe())
+    },
     "LabProbes.CanvasGradientProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(CanvasGradientProbe())
     },

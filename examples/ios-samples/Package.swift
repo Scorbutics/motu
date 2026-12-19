@@ -20,7 +20,8 @@ let package = Package(
     products: samples.map { .library(name: $0, targets: [$0]) } + [.library(name: "LabProbes", targets: ["LabProbes"])]
         + [.library(name: "ApiCases", targets: ["ApiCases"])],
     targets: samples.map { .target(name: $0, path: "upstream/Samples/\($0)/Sources") }
-        + [.target(name: "LabProbes", path: "LabProbes/Sources")]
+        // AssetColorProbe's colour sets: compiled into the bundle's catalog, as an app's are.
+        + [.target(name: "LabProbes", path: "LabProbes/Sources", resources: [.process("Probe.xcassets")])]
         // One case per SwiftUI symbol, generated from its declaration (oracle/coverage/generate.mjs).
         + [.target(name: "ApiCases", path: "ApiCases/Sources", exclude: ["../excluded.json", "../heldout.json", "../cases.json"])]
 )

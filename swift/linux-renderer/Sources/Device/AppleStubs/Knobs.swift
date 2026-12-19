@@ -9,8 +9,12 @@ public enum Knobs {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var values: [String: Any] = [:]
 
-    /// Every knob back to the device's own (a new mount).
-    public static func reset() { lock.lock(); values = [:]; lock.unlock() }
+    /// Every knob back to the device's own (a new mount), and the services' shared objects with them
+    /// (UIPasteboard.general, GKLocalPlayer.local): a new mount is a fresh device.
+    public static func reset() {
+        lock.lock(); values = [:]; lock.unlock()
+        Stub.statics.reset()
+    }
 
     /// Knobs set, merged into those set before (an object's keys one by one).
     public static func set(_ knobs: [String: Any]) {

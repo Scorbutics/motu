@@ -1758,6 +1758,7 @@ extension UIPasteConfigurationSupporting {
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPasteboard() } }
     open class var general: UIPasteboard { get { Stub.statics.get("UIPasteboard.general", "UIKit.UIPasteboard.general", Behaviour.value("UIKit.UIPasteboard.general", [])) } }
+    open var string: String? { get { _stubValues.get("UIPasteboard.string", "UIKit.UIPasteboard.string", Behaviour.value("UIKit.UIPasteboard.string", [self])) } set { _stubValues.set("UIPasteboard.string", newValue); Behaviour.call("UIKit.UIPasteboard.string=", [self, newValue]) } }
 }
 extension UIPasteboard: _StubMakeable {}
 @available(iOS 13.4, *) @preconcurrency @MainActor public protocol UIPointerInteractionAnimating {

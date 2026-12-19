@@ -11,9 +11,9 @@
   "UIKit.swiftinterface",
   "UIKit.synthesized.swift"
  ],
- "summary": "UIKit: 378 types, 1286 members kept of 1149 types",
+ "summary": "UIKit: 378 types, 1287 members kept of 1149 types",
  "whole": false,
- "used": 536,
+ "used": 537,
  "dropped": {
   "NSDirectionalEdgeInsets.init(top:leading:bottom:trailing:)": "invalid redeclaration of 'init(top:leading:bottom:trailing:)'",
   "NSTextAttachmentLayout.image(for:attributes:location:textContainer:)": "default argument not permitted in a protocol method",

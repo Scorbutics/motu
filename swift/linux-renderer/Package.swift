@@ -132,7 +132,7 @@ for framework in stubbed {
 }
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
-    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications"]))
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit"]))
 }
 
 if let skia {

@@ -4,7 +4,9 @@
 //   UIActivityIndicatorView animates from startAnimating() to stopAnimating(), and hides when stopped;
 //   UILabel shows one line unless told otherwise;
 //   a UIColor keeps what it was made from (components, a catalog name, a system colour's name, an alpha
-//   applied after), which SwiftUI's Color(uiColor:) draws.
+//   applied after), which SwiftUI's Color(uiColor:) draws;
+//   the general pasteboard holds the clipboard knob (Android's name; absent: empty, as a fresh Simulator's),
+//   and what the app copies, as a witness.
 import AppleStubs
 import Foundation
 
@@ -13,6 +15,8 @@ enum Behaviour {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
+        case "UIKit.UIPasteboard.string":
+            return Knobs.value("clipboard") as? String
         case "UIKit.UIColor.withAlphaComponent(_:)":
             guard let base = Arguments.get(arguments, 0, UIColor.self), let alpha = Arguments.get(arguments, 1, CGFloat.self) else { return nil }
             let color = UIColor()
@@ -55,6 +59,10 @@ enum Behaviour {
             if let color = Arguments.get(arguments, 0, UIColor.self), let name = Arguments.get(arguments, 1, String.self) {
                 color._stubValues.set("UIColor.named", name)
             }
+        case "UIKit.UIPasteboard.string=":
+            let text = Arguments.get(arguments, 1, String.self)
+            Knobs.set(["clipboard": text as Any])
+            Witnesses.record("clipboard", text.map { "Copied “\($0)”" } ?? "Cleared the clipboard")
         case "UIKit.UIActivityIndicatorView.startAnimating()":
             Arguments.get(arguments, 0, UIActivityIndicatorView.self)?._stubValues.set("UIActivityIndicatorView.isAnimating", true)
         case "UIKit.UIActivityIndicatorView.stopAnimating()":

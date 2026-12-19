@@ -78,8 +78,10 @@ public final class StubValues: @unchecked Sendable {
     /// object is kept: asked again, the property gives the same object (`GKLocalPlayer.local`).
     public func get<T>(_ key: String, _ symbol: String, _ answered: Any? = nil) -> T {
         lock.lock(); let stored = values[key]; lock.unlock()
-        if let stored = stored as? T { return stored }
-        if let answered = answered as? T { return answered }
+        // Unwrapped before the cast: `nil as? T` succeeds when T is optional, which would answer nil for
+        // every optional property before Behaviour was asked. A nil the app set is stored as a value.
+        if let stored, let value = stored as? T { return value }
+        if let answered, let value = answered as? T { return value }
         let made: T = Stub.value(symbol)
         if type(of: made as Any) is AnyClass { set(key, made) }
         return made
@@ -87,6 +89,11 @@ public final class StubValues: @unchecked Sendable {
 
     public func set<T>(_ key: String, _ value: T) {
         lock.lock(); values[key] = value; lock.unlock()
+    }
+
+    /// Nothing set any more.
+    public func reset() {
+        lock.lock(); values = [:]; lock.unlock()
     }
 
     /// What was set for the key, nothing made up.

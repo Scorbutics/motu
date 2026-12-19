@@ -5,6 +5,7 @@ import CoreHaptics
 import Foundation
 import GameKit
 import Speech
+import UIKit
 import UserNotifications
 import XCTest
 
@@ -73,5 +74,17 @@ final class BehaviourTests: XCTestCase {
         }
         drain { heard != nil }
         XCTAssertEqual(heard, "hello there")
+    }
+
+    @MainActor func testClipboardHoldsTheKnobThenWhatTheAppCopies() {
+        XCTAssertNil(UIPasteboard.general.string, "a fresh Simulator's pasteboard is empty")
+        Knobs.reset()
+        Knobs.set(["clipboard": "Copied in another app"])
+        XCTAssertEqual(UIPasteboard.general.string, "Copied in another app")
+        UIPasteboard.general.string = "Mine"
+        XCTAssertEqual(UIPasteboard.general.string, "Mine")
+        XCTAssertEqual(Witnesses.take().map { $0["text"] as? String }, ["Copied “Mine”"])
+        Knobs.reset()
+        XCTAssertNil(UIPasteboard.general.string, "a new mount is a fresh device")
     }
 }

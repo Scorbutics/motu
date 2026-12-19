@@ -4,7 +4,7 @@
     { "name": "UIKit", "kind": "A", "apps": 20, "keep": [
       "UILabel", "UILabel.text", "UILabel.numberOfLines", "UILabel.textAlignment", "UILabel.font", "UILabel.textColor",
       "UIImageView", "UIImageView.init(image:)", "UIImageView.image", "UIView.contentMode",
-      "UIImage", "UIImage.init(systemName:)", "UIImage.init(named:)",
+      "UIImage", "UIImage.init(systemName:)", "UIImage.init(named:)", "UIPasteboard.string",
       "UIActivityIndicatorView", "UIActivityIndicatorView.init(style:)", "UIActivityIndicatorView.isAnimating",
       "UIActivityIndicatorView.hidesWhenStopped", "UIActivityIndicatorView.startAnimating()", "UIActivityIndicatorView.stopAnimating()",
       "UIView.intrinsicContentSize", "UIViewController", "UIViewController.init(nibName:bundle:)"

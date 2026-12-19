@@ -1382,6 +1382,7 @@ export async function lagoonStatesCommand(argv) {
   const { listIslands } = await import('../lib/islands.mjs');
   const { readRegions } = await import('../lib/eject.mjs');
   const { declaredScreens } = await import('../lib/screens.mjs');
+  const { screenEvidence } = await import('../lib/screen-evidence.mjs');
 
   const base = typeof argv.base === 'string' ? argv.base.replace(/\/$/, '') : '';
   const only = argv._[0];
@@ -1530,10 +1531,13 @@ export async function lagoonStatesCommand(argv) {
   // SCREENS — a route, the app's layout, a region per slot. The bare address opens the first one, so
   // these are the addresses a person lands on before they pick anything.
   const declared = only ? null : declaredScreens();
+  // A screen's declared flows (screens.evidence.ts) are addresses too: the dock plays them.
+  const screenFlows = declared?.screens?.length ? screenEvidence()?.flows ?? {} : {};
   const screens = (declared?.screens ?? []).map((sc) => ({
     id: sc.id,
     path: sc.path,
     url: `${base}/?${q({ screen: sc.id })}`,
+    flows: (screenFlows[sc.id] ?? []).map((f) => ({ name: f.name, url: `${base}/?${q({ screen: sc.id, flow: f.name })}` })),
   }));
 
   if (argv.json) {
@@ -1550,6 +1554,7 @@ export async function lagoonStatesCommand(argv) {
     for (const sc of screens) {
       console.log(`  ${sc.id}${color.dim(` · ${sc.path}`)}`);
       console.log(color.dim(`    ${sc.url}`));
+      for (const f of sc.flows) console.log(`    flow ${f.name}${color.dim(` · ${f.url}`)}`);
     }
   }
   if (declared?.unread)

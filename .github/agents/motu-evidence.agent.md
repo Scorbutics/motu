@@ -95,7 +95,7 @@ The rules for evidence and for looking at what you built — the detail behind t
    `/?region=<id>&flow=<name>&step=<n>`, with `step` stopping the replay early so the states BETWEEN
    the steps are reachable too. A WHAT-IF — an island's scenario played INSIDE its region, the rest
    live — is `/?region=<id>&state=<id>.scenario.<tag>.<slug>`, the same string the dock's Share
-   copies, and a screen is `/?screen=<id>`. ALL are the gallery — the entry `serve` and `publish`
+   copies, a screen is `/?screen=<id>` and its declared flow `/?screen=<id>&flow=<name>`. ALL are the gallery — the entry `serve` and `publish`
    build and the one a person opens. An island opens ALONE there, through the same one-slot mount `island verify`
    drives, so a standalone island (in no region) is addressable too. That is how you
    look at the state you are about to change, and how you hand someone a link to it. A name that

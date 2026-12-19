@@ -9,6 +9,7 @@
 //
 // A project declares its posture in motu.config.json and its lagoon in lagoon.config.json. That is all.
 // `motu lagoon eject` writes the old files back out for a project that genuinely needs to fork.
+import { screenEvidence } from './screen-evidence.mjs';
 import { createRequire } from 'node:module';
 import { injectDock } from './dock-inject.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -622,6 +623,10 @@ export async function buildLagoonViteConfig(paths, env = process.env) {
       // WHERE THIS COMPUTER'S RENDERER LISTENS: the port `motu renderer` takes from MOTU_RENDERER_PORT,
       // so the same one variable points the page at it (a check against a second renderer, beside 8787).
       __MOTU_RENDERER_PORT__: JSON.stringify(Number(env.MOTU_RENDERER_PORT) || 8787),
+      // THE SCREENS' FLOWS AND RECIPES (src/screens/screens.evidence.ts), read here in node — the file may
+      // use what only node has — so the dock lists each screen's flows and what reaches its state. A
+      // recipe's params stay out: they can be paths on this computer (lib/screen-evidence.mjs).
+      __MOTU_SCREEN_EVIDENCE__: JSON.stringify(screenEvidence()),
       ...(host.define ?? {}),
     },
     resolve: {

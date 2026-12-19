@@ -521,6 +521,18 @@ html[data-motu-dock-pin="1"] body { transform: translateZ(0); }
   background: linear-gradient(170deg, var(--w-deep), color-mix(in srgb, var(--w-deep) 70%, #06202a));
   box-shadow: 0 10px 26px color-mix(in srgb, var(--w-deep) 30%, transparent);
 }
+#tide .now__run { display: block; margin-top: 6px; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+#tide .now__run[data-ok="false"] { color: #b91c1c; }
+#tide .now__run[data-ok="true"] { color: #047857; }
+#tide .now .now__run[data-ok="false"] { color: #fecaca; }
+#tide .now .now__run[data-ok="true"] { color: #a7f3d0; }
+#tide .recipe { margin: 0; padding: 6px 10px; font-size: 12px; line-height: 1.4; }
+#tide .recipe small, #tide .recipe__play small { display: block; opacity: .75; font-size: 11px; }
+#tide .recipe--none { opacity: .7; }
+#tide .recipe__row { display: grid; gap: 4px; }
+#tide .recipe__play { display: block; text-align: left; }
+#tide .recipe__play .lamp { display: none; }
+#tide .recipe__open { justify-self: start; font: 600 12px/1 inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
 #tide .now__kicker { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: color-mix(in srgb, var(--w-shallow) 70%, #fff); }
 #tide .now__title { font-size: 15.5px; font-weight: 800; line-height: 1.3; color: #fff; }
 #tide .voy__route { margin: 0; font-size: 12.5px; line-height: 1.4; color: rgba(255, 255, 255, .82); }
@@ -2490,8 +2502,20 @@ function motuMountDock(opts) {
   // NOW PLAYING FIRST: it is what you are watching. The atoll is how you browse, so it follows.
   scroll.append(aimRow, nowBox, atoll);
   var flowsSect = section('Flows');
+  // A NATIVE APP SCREEN'S STATE has a past and a future: the recipe that makes the snapshot it opens on,
+  // and the recipes that start from it (`motu renderer reach`). Shown only on such a screen.
+  var reachedSect = section('Reached by');
+  var leadsSect = section('Leads to');
+  reachedSect.box.hidden = true;
+  leadsSect.box.hidden = true;
   var shelves = el('div', { class: 'shelves' });
   scroll.appendChild(shelves);
+
+  /** A recipe in one line: where it starts, then what it does. */
+  var recipeLine = function (r) {
+    var verbs = (r.steps || []).filter(function (st) { return st.verb === 'fire'; }).map(function (st) { return st.name; });
+    return (r.from ? 'from ' + r.from : 'from a fresh install') + ' \u00b7 ' + [r.enter].concat(verbs).join(' \u2192 ');
+  };
 
   /**
    * WHAT THE PAGE RESERVES HAS TO BE WHAT THE BAR OCCUPIES.
@@ -3334,6 +3358,9 @@ function motuMountDock(opts) {
       return r ? r.label : id;
     };
     var onScreen = screenEntries(ctl).filter(function (r) { return r.id === now.region; })[0];
+    // Shown again below, on a native app screen only.
+    reachedSect.box.hidden = true;
+    leadsSect.box.hidden = true;
     var scopedTag = now.island && now.island.tag;
     var decisions = 0;
     try {
@@ -3444,26 +3471,71 @@ function motuMountDock(opts) {
       atoll.hidden = true;
       shelves.replaceChildren();
       var scenarios = onIsland && ctl.scenarios ? ctl.scenarios() : [];
-      var flows = onIsland ? [] : (cat.flows && cat.flows[now.region]) || [];
+      // A SCREEN's flows are its own (`screens.evidence.ts`), published beside the regions'.
+      var screenStates = !onIsland && onScreen && cat.screens ? cat.screens[now.region] || null : null;
+      var flows = onIsland ? [] : screenStates ? screenStates.flows : (cat.flows && cat.flows[now.region]) || [];
       var entries = onIsland
         ? scenarios.map(function (sc) { return sc.name; })
         : flows.map(function (f) { return f.name; });
-      var baseLabel = onIsland ? 'Default mount' : 'As seeded';
+      var baseLabel = onIsland ? 'Default mount' : screenStates ? 'As it opens' : 'As seeded';
       var showing = onIsland ? now.scenario || null : now.flow || null;
       var go = function (name) {
         return drive(function (c) { onIsland ? c.openScenario(name) : c.runFlow(name); });
       };
+      // WHAT THE SCREEN FLOW, OR THE RECIPE, DID: playing, held, or the step that did not. A recipe played
+      // here moves the app off the state this screen's address names: the dock says what it is now.
+      var runs = screenStates && ctl.screenRun ? ctl.screenRun() : null;
+      var played = runs && runs.recipe && !showing ? runs.recipe : null;
       nowBox.replaceChildren(
         el('small', { class: 'now__kicker' }, [onIsland ? scopedTag + ' · alone' : now.region || '']),
-        el('b', { class: 'now__title' }, [showing || baseLabel]),
+        el('b', { class: 'now__title' }, [showing || (played ? 'After \u25B6 ' + played.name : baseLabel)]),
       );
+      var fr = runs && runs.flow && runs.flow.flow === showing ? runs.flow : null;
+      if (fr) {
+        nowBox.appendChild(el('small', { class: 'now__run', 'data-ok': String(fr.ok) }, [
+          fr.ok === null ? 'playing step ' + fr.step + ' of ' + fr.of + '\u2026' : fr.ok ? '\u2713 held, ' + fr.of + ' step' + (fr.of === 1 ? '' : 's') : '\u2717 ' + fr.error,
+        ]));
+      }
+      reachedSect.box.hidden = !screenStates;
+      leadsSect.box.hidden = !screenStates;
+      if (screenStates) {
+        var by = screenStates.reachedBy;
+        reachedSect.count.textContent = by ? '1' : '0';
+        reachedSect.list.replaceChildren(by
+          ? el('p', { class: 'recipe' }, [el('b', {}, [by.name]), ' ', el('small', {}, [recipeLine(by)])])
+          : el('p', { class: 'recipe recipe--none' }, [screenStates.snapshot
+            ? 'Opens on the snapshot \u201C' + screenStates.snapshot + '\u201D, kept by hand: no recipe proves it can be reached.'
+            : 'Opens on the app\u2019s own data, as it was last left: no snapshot, so nothing to reach.']));
+        var rr = runs ? runs.recipe : null;
+        leadsSect.count.textContent = String(screenStates.leadsTo.length);
+        leadsSect.list.replaceChildren.apply(leadsSect.list, screenStates.leadsTo.length ? screenStates.leadsTo.map(function (r) {
+          var mine = rr && rr.name === r.name ? rr : null;
+          var play = el('button', { class: 'motu-opt recipe__play', type: 'button', title: 'Play this recipe on the app on view: the hub runs it through the app\'s lab' }, [
+            el('span', { class: 'lamp' }), el('b', {}, ['\u25B6 ' + r.name]), ' ', el('small', {}, [recipeLine(r)]),
+          ]);
+          play.addEventListener('click', drive(function (c) { c.playRecipe(r.name); }));
+          var kids = [play];
+          if (mine) {
+            kids.push(el('small', { class: 'now__run', 'data-ok': String(mine.ok) }, [
+              mine.ok === null ? 'playing on this phone\u2026' : mine.ok ? '\u2713 reached ' + r.name : '\u2717 ' + mine.error,
+            ]));
+            if (mine.ok && (r.screens || []).length) {
+              var open = el('button', { class: 'recipe__open', type: 'button' }, ['Open screen ' + r.screens[0] + ' \u2192']);
+              open.addEventListener('click', drive(function (c) { c.show('screen:' + r.screens[0]); }));
+              kids.push(open);
+            }
+          }
+          return el('div', { class: 'recipe__row' }, kids);
+        }) : [el('p', { class: 'recipe recipe--none' }, ['No recipe starts from this state.'])]);
+      }
       flowsSect.cap.textContent = onIsland ? 'Scenarios' : 'Flows';
-      flowsSect.count.textContent = String(entries.length);
-      flowsSect.list.replaceChildren.apply(flowsSect.list, [row(baseLabel, showing === null, go(null))].concat(entries.map(function (n) {
+      // The count is the rows: the state as it opens is one of them.
+      flowsSect.count.textContent = String(entries.length + 1);
+      flowsSect.list.replaceChildren.apply(flowsSect.list, [row(baseLabel, showing === null && !played, go(null))].concat(entries.map(function (n) {
         return row(n, showing === n, go(n));
       })));
-      nStates = entries.length;
-      showingName = showing || baseLabel;
+      nStates = entries.length + (screenStates ? 1 : 0);
+      showingName = showing || (played ? 'After \u25B6 ' + played.name : baseLabel);
       where = onIsland ? scopedTag + ' · alone' : (onScreen ? onScreen.label : now.region || 'lagoon');
       stepPrev.hidden = true;
       stepNext.hidden = true;
@@ -4047,7 +4119,7 @@ function motuMountDock(opts) {
       // A screen is named by its label — its id is `screen:<id>`, an address rather than a name.
       bayTitle.textContent = onScreen ? onScreen.label : now.region || '—';
       var nRegions = info ? (info.regions || []).length : 1;
-      baySub.textContent = (onScreen ? 'screen · ' : '') + nStates + (nStates === 1 ? ' declared state' : ' declared states') + (nRegions > 1 ? ' across ' + nRegions + ' regions' : '');
+      baySub.textContent = (onScreen ? 'screen · ' + nStates + (nStates === 1 ? ' state' : ' states') : nStates + (nStates === 1 ? ' declared state' : ' declared states')) + (nRegions > 1 ? ' across ' + nRegions + ' regions' : '');
       // AN APP SCREEN says which region the running app is showing, and its keys as the app holds them.
       if (onScreen && now.follows) {
         var held = heldKeys(now.follows);

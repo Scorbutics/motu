@@ -236,6 +236,19 @@ motu renderer states [--live]            # each state: how it is set, how it is 
   A snapshot made by hand had no saved Activity state, so it hid this. The recipe-made snapshot keeps
   the state the app saved, and the next recipe could not find the project.
 
+**In the lagoon's dock.** A screen's dock lists what its evidence declares, read from
+`screens.evidence.ts` when the lagoon is built (the recipes' params are left out of the page):
+- **Flows**: "As it opens", then each screen flow (`flows: { <screen>: [...] }`). Choosing one opens the
+  screen on a new phone and plays the steps, through the same runner `motu screen verify` uses; the
+  address is `?screen=<id>&flow=<name>`, and `window.__motuLagoonState` says `{kind: 'flow', applied,
+  of}` or the error.
+- **Reached by**: the recipe that makes this screen's snapshot, its parent and its steps (`from a fresh
+  install · open → importArchive → back`).
+- **Leads to**: the recipes that start from this screen's snapshot. "▶ <recipe>" plays it LIVE on the
+  page's phone (`/__hub/play`), shows ✓ or the failing step, and then offers "Open screen <id> →", the
+  screen whose snapshot that recipe makes. PSDK: the fresh install leads to `demo`, `demo` leads to
+  `project-open`.
+
 ## A recorded lagoon
 
 A native lagoon needs its renderer; a RECORDED one does not. While the renderer runs with

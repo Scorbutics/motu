@@ -10,7 +10,8 @@ struct Game: View {
     let record: GameRecord
 
     var body: some View {
-        GameView(record: record)
+        // GameView makes its game once (a @StateObject): another record is another screen.
+        GameView(record: record).id(record)
     }
 }
 
@@ -37,26 +38,53 @@ struct Board: View {
 /// `noteMode` (SudokuGame.isNoteMode), on the app's TerminalBackground. Its game is its own state, as GameView's
 /// is: the app's buttons play on it (inputNumber, undo, redo, clear). `onPlay` reports each position they
 /// leave, as the record the app would save of it (SudokuGame.saveCurrentState), so the board can show it.
+/// A game is made once per record, selection and mode: other values are another panel (`.id`), so values
+/// handed over after the island is mounted are the ones played on.
 struct ControlPanel: View {
     let record: GameRecord
+    var selectedCell: Int? = nil
+    var noteMode: Bool = false
     var onPlay: (GameRecord) -> Void = { _ in }
-    @StateObject private var game: SudokuGame
 
     init(record: GameRecord, selectedCell: Int? = nil, noteMode: Bool = false, onPlay: @escaping (GameRecord) -> Void = { _ in }) {
         self.record = record
+        self.selectedCell = selectedCell
+        self.noteMode = noteMode
         self.onPlay = onPlay
-        let game = SudokuGame.loaded(from: record, selectedCell: selectedCell)
-        game.isNoteMode = noteMode
-        _game = StateObject(wrappedValue: game)
     }
 
     var body: some View {
-        ZStack {
-            TerminalBackground()
-            ControlPanelView(game: game)
+        Panel(record: record, selectedCell: selectedCell, noteMode: noteMode, onPlay: onPlay)
+            .id(Setup(record: record, selectedCell: selectedCell, noteMode: noteMode))
+    }
+
+    private struct Setup: Hashable {
+        let record: GameRecord
+        let selectedCell: Int?
+        let noteMode: Bool
+    }
+
+    private struct Panel: View {
+        let record: GameRecord
+        let onPlay: (GameRecord) -> Void
+        @StateObject private var game: SudokuGame
+
+        init(record: GameRecord, selectedCell: Int?, noteMode: Bool, onPlay: @escaping (GameRecord) -> Void) {
+            self.record = record
+            self.onPlay = onPlay
+            let game = SudokuGame.loaded(from: record, selectedCell: selectedCell)
+            game.isNoteMode = noteMode
+            _game = StateObject(wrappedValue: game)
         }
-        // @Published sends the new board before it is stored: the record is made of the board it sends.
-        .onReceive(game.$board.dropFirst()) { board in onPlay(record.playing(board)) }
+
+        var body: some View {
+            ZStack {
+                TerminalBackground()
+                ControlPanelView(game: game)
+            }
+            // @Published sends the new board before it is stored: the record is made of the board it sends.
+            .onReceive(game.$board.dropFirst()) { board in onPlay(record.playing(board)) }
+        }
     }
 }
 

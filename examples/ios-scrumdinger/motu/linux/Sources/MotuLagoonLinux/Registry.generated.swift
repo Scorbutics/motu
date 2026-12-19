@@ -11,20 +11,20 @@ import SwiftUI
 @testable import ScrumIslands
 
 let motuRegistry: [String: MotuIsland] = [
-    "Scrum.AttendeeSection": MotuIsland(inputs: ["attendees"], outputs: []) { seed, emit in
-        AnyView(AttendeeSection(
+    "ScrumIslands.Attendees": MotuIsland(inputs: ["attendees"], outputs: []) { seed, emit in
+        AnyView(Attendees(
             attendees: try seed.value("attendees") as [DailyScrum.Attendee]
-        ))
-    },
-    "Scrum.HistorySection": MotuIsland(inputs: ["history"], outputs: ["onHistoryTap"]) { seed, emit in
-        AnyView(HistorySection(
-            history: try seed.value("history") as [History],
-            onHistoryTap: { a0 in emit("onHistoryTap", [a0]) }
         ))
     },
     "ScrumIslands.Card": MotuIsland(inputs: ["scrum"], outputs: []) { seed, emit in
         AnyView(Card(
             scrum: try seed.value("scrum") as DailyScrum
+        ))
+    },
+    "ScrumIslands.HistoryList": MotuIsland(inputs: ["history"], outputs: ["onHistoryTap"]) { seed, emit in
+        AnyView(HistoryList(
+            history: try seed.value("history") as [History],
+            onHistoryTap: { a0 in emit("onHistoryTap", [a0]) }
         ))
     },
     "ScrumIslands.MeetingFooter": MotuIsland(inputs: ["activeSpeaker", "speakers"], outputs: ["onSkip"]) { seed, emit in

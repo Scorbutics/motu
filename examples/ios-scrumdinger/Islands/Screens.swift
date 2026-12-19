@@ -11,6 +11,8 @@ import SwiftUI
 @testable import Scrum
 
 /// The app's environment, as AppScene sets it on a simulator, holding `scrums`.
+/// Its state is made from `scrums` once, as the app makes its store once; a screen given other scrums is
+/// another screen (`.id`), so a lagoon that hands an island its values after mounting it shows them.
 struct AppEnvironment: ViewModifier {
     let scrums: [DailyScrum]
     @State private var storage: DataStorage<DailyScrum>
@@ -38,7 +40,7 @@ struct Scrums: View {
     var scrums: [DailyScrum] = []
 
     var body: some View {
-        ScrumScreen().modifier(AppEnvironment(scrums: scrums))
+        ScrumScreen().modifier(AppEnvironment(scrums: scrums)).id(scrums)
     }
 }
 
@@ -47,7 +49,7 @@ struct Detail: View {
     let scrum: DailyScrum
 
     var body: some View {
-        NavigationStack { DetailScreen(scrum) }.modifier(AppEnvironment(scrums: [scrum]))
+        NavigationStack { DetailScreen(scrum) }.modifier(AppEnvironment(scrums: [scrum])).id(scrum)
     }
 }
 
@@ -56,7 +58,7 @@ struct HistoryDetail: View {
     let history: History
 
     var body: some View {
-        NavigationStack { HistoryScreen(history) }
+        NavigationStack { HistoryScreen(history) }.id(history)
     }
 }
 
@@ -65,7 +67,7 @@ struct Edit: View {
     let scrum: DailyScrum
 
     var body: some View {
-        EditScreen(scrum).modifier(AppEnvironment(scrums: [scrum]))
+        EditScreen(scrum).modifier(AppEnvironment(scrums: [scrum])).id(scrum)
     }
 }
 

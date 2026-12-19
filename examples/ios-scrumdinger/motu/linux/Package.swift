@@ -14,13 +14,13 @@ import PackageDescription
 // manifest evaluates to, and would not see the file change).
 // BEGIN excluded.json
 let excluded: [String: [String]] = [
-    "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
     "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
+    "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
     "Models": ["DataStorage/DataStorage.swift", "DataStorage/DataStore.swift", "DataStorage/StoredData.swift"],
     "Extensions": ["History+AttendeeString.swift"],
     "Resources": ["Colors/Color+Theme.swift"],
     "Scrum": ["Add+Edit/AddScreen.swift", "Add+Edit/EditScreen.swift", "Detail/DetailScreen.swift", "Detail/Subviews/MeetingInfoSection.swift", "Detail/Subviews/ThemeRow.swift", "History/HistoryScreen.swift", "Meeting/MeetingScreen+View.swift", "Meeting/MeetingScreen.swift", "Meeting/Subviews/MeetingHeaderView.swift", "Meeting/Subviews/MeetingTimerView.swift", "ScrumRoute.swift", "ScrumScreen.swift", "Subviews/ScrumList.swift"],
-    "ScrumIslands": ["MeetingHeader.swift", "MeetingRegion.swift", "MeetingTimer.swift", "Screens.swift"],
+    "ScrumIslands": ["MeetingHeader.swift", "MeetingInfo.swift", "MeetingRegion.swift", "MeetingTimer.swift", "Screens.swift", "ThemeSwatch.swift"],
 ]
 // END excluded.json
 

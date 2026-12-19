@@ -13,30 +13,13 @@ import SwiftUI
 @testable import ScrumIslands
 
 let motuRegistry: [String: MotuIsland] = [
-    "Scrum.AttendeeSection": MotuIsland(inputs: ["attendees"], outputs: []) { seed, emit in
-        AnyView(AttendeeSection(
-            attendees: try seed.value("attendees") as [DailyScrum.Attendee]
-        ))
-    },
-    "Scrum.HistorySection": MotuIsland(inputs: ["history"], outputs: ["onHistoryTap"]) { seed, emit in
-        AnyView(HistorySection(
-            history: try seed.value("history") as [History],
-            onHistoryTap: { a0 in emit("onHistoryTap", [a0]) }
-        ))
-    },
-    "Scrum.MeetingInfoSection": MotuIsland(inputs: ["scrum"], outputs: ["startMeetingAction"]) { seed, emit in
-        AnyView(MeetingInfoSection(
-            scrum: try seed.value("scrum") as DailyScrum,
-            startMeetingAction: { emit("startMeetingAction", []) }
-        ))
-    },
-    "Scrum.ThemeRow": MotuIsland(inputs: ["theme"], outputs: []) { seed, emit in
-        AnyView(ThemeRow(
-            theme: try seed.value("theme") as Theme
-        ))
-    },
     "ScrumIslands.Add": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(Add())
+    },
+    "ScrumIslands.Attendees": MotuIsland(inputs: ["attendees"], outputs: []) { seed, emit in
+        AnyView(Attendees(
+            attendees: try seed.value("attendees") as [DailyScrum.Attendee]
+        ))
     },
     "ScrumIslands.Card": MotuIsland(inputs: ["scrum"], outputs: []) { seed, emit in
         AnyView(Card(
@@ -58,6 +41,12 @@ let motuRegistry: [String: MotuIsland] = [
             history: try seed.value("history") as History
         ))
     },
+    "ScrumIslands.HistoryList": MotuIsland(inputs: ["history"], outputs: ["onHistoryTap"]) { seed, emit in
+        AnyView(HistoryList(
+            history: try seed.value("history") as [History],
+            onHistoryTap: { a0 in emit("onHistoryTap", [a0]) }
+        ))
+    },
     "ScrumIslands.MeetingFooter": MotuIsland(inputs: ["activeSpeaker", "speakers"], outputs: ["onSkip"]) { seed, emit in
         AnyView(MeetingFooter(
             activeSpeaker: try seed.value("activeSpeaker", or: nil as DailyScrum.Attendee?),
@@ -72,6 +61,12 @@ let motuRegistry: [String: MotuIsland] = [
             theme: try seed.value("theme", or: .bubblegum as Theme)
         ))
     },
+    "ScrumIslands.MeetingInfo": MotuIsland(inputs: ["scrum"], outputs: ["startMeetingAction"]) { seed, emit in
+        AnyView(MeetingInfo(
+            scrum: try seed.value("scrum") as DailyScrum,
+            startMeetingAction: { emit("startMeetingAction", []) }
+        ))
+    },
     "ScrumIslands.MeetingTimer": MotuIsland(inputs: ["activeSpeaker", "speakers", "theme", "isRecording"], outputs: []) { seed, emit in
         AnyView(MeetingTimer(
             activeSpeaker: try seed.value("activeSpeaker", or: nil as DailyScrum.Attendee?),
@@ -83,6 +78,11 @@ let motuRegistry: [String: MotuIsland] = [
     "ScrumIslands.Scrums": MotuIsland(inputs: ["scrums"], outputs: []) { seed, emit in
         AnyView(Scrums(
             scrums: try seed.value("scrums", or: [] as [DailyScrum])
+        ))
+    },
+    "ScrumIslands.ThemeSwatch": MotuIsland(inputs: ["theme"], outputs: []) { seed, emit in
+        AnyView(ThemeSwatch(
+            theme: try seed.value("theme") as Theme
         ))
     },
 ]

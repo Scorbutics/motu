@@ -8,6 +8,14 @@ import SwiftUI
 @testable import SudoSudoku
 
 let motuRegistry: [String: MotuIsland] = [
+    "SudoSudoku.MatrixVictoryOverlay": MotuIsland(inputs: ["ratingGained", "newRating", "unlockedAchievements"], outputs: ["onDismiss"]) { seed, emit in
+        AnyView(MatrixVictoryOverlay(
+            ratingGained: try seed.value("ratingGained") as Int,
+            newRating: try seed.value("newRating") as Int,
+            unlockedAchievements: try seed.value("unlockedAchievements") as [Achievement],
+            onDismiss: { emit("onDismiss", []) }
+        ))
+    },
     "SudoSudoku.NoteGridView": MotuIsland(inputs: ["notes", "size"], outputs: []) { seed, emit in
         AnyView(NoteGridView(
             notes: try seed.value("notes") as Set<Int>,
@@ -17,6 +25,11 @@ let motuRegistry: [String: MotuIsland] = [
     "SudoSudoku.StatsView": MotuIsland(inputs: ["commandPrefix"], outputs: []) { seed, emit in
         AnyView(StatsView(
             commandPrefix: try seed.value("commandPrefix", or: "sudo sudoku stats" as String)
+        ))
+    },
+    "SudoSudoku.UserProfileView": MotuIsland(inputs: ["commandPrefix"], outputs: []) { seed, emit in
+        AnyView(UserProfileView(
+            commandPrefix: try seed.value("commandPrefix", or: "sudo sudoku whoami" as String)
         ))
     },
 ]

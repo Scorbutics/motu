@@ -14,7 +14,7 @@ import PackageDescription
 // manifest evaluates to, and would not see the file change).
 // BEGIN excluded.json
 let excluded: [String: [String]] = [
-    "SudoSudoku": ["Managers/AchievementManager.swift", "Managers/GameCenterManager.swift", "Managers/HapticManager.swift", "ViewModels/SudokuGame.swift", "Views/ArchiveView.swift", "Views/BoardView.swift", "Views/Components/CellView.swift", "Views/Components/MatrixVictoryOverlay.swift", "Views/Components/SudoersInterstitial.swift", "Views/Components/TerminalCommandComposer.swift", "Views/ContentView.swift", "Views/ControlPanelView.swift", "Views/GameView.swift", "Views/LandingView.swift", "Views/LeaderboardView.swift", "Views/ModeSelectionView.swift", "Views/UserProfileView.swift"],
+    "SudoSudoku": ["Views/ArchiveView.swift", "Views/BoardView.swift", "Views/Components/CellView.swift", "Views/ContentView.swift", "Views/GameView.swift", "Views/LandingView.swift", "Views/ModeSelectionView.swift"],
     "SudokuIslands": ["Game.swift", "GameScreen.swift"],
 ]
 // END excluded.json

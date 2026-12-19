@@ -2,23 +2,13 @@
   "about": "What does not compile on Linux against OpenSwiftUI (the engine lacks an API the app uses), kept out of the LINUX build only: files are sources left out of their module (per module, paths under its sources), islands the targets left out of the Linux registry, so the lagoon asks for them and the Linux renderer has no such island (stage 1 fails, as it should). iOS builds and mounts everything. Found by building (run-renderer.sh), never by editing the engine.",
   "files": {
     "SudoSudoku": [
-      "Managers/AchievementManager.swift",
-      "Managers/GameCenterManager.swift",
-      "Managers/HapticManager.swift",
-      "ViewModels/SudokuGame.swift",
       "Views/ArchiveView.swift",
       "Views/BoardView.swift",
       "Views/Components/CellView.swift",
-      "Views/Components/MatrixVictoryOverlay.swift",
-      "Views/Components/SudoersInterstitial.swift",
-      "Views/Components/TerminalCommandComposer.swift",
       "Views/ContentView.swift",
-      "Views/ControlPanelView.swift",
       "Views/GameView.swift",
       "Views/LandingView.swift",
-      "Views/LeaderboardView.swift",
-      "Views/ModeSelectionView.swift",
-      "Views/UserProfileView.swift"
+      "Views/ModeSelectionView.swift"
     ],
     "SudokuIslands": [
       "Game.swift",
@@ -28,9 +18,7 @@
   "islands": [
     "SudoSudoku.ArchiveView",
     "SudoSudoku.ContentView",
-    "SudoSudoku.MatrixVictoryOverlay",
     "SudoSudoku.ModeSelectionView",
-    "SudoSudoku.UserProfileView",
     "SudokuIslands.Board",
     "SudokuIslands.ControlPanel",
     "SudokuIslands.Game",

@@ -3,7 +3,22 @@
   "devices": {
     "ipad": {
       "name": "iPad Pro 11-inch (M4)",
-      "deviceType": "iPad Pro 11-inch (M4)"
+      "deviceType": "iPad Pro 11-inch (M4)",
+      "width": 834,
+      "height": 1210,
+      "density": 2,
+      "safeArea": [
+        24,
+        0,
+        25,
+        0
+      ],
+      "sizeClass": [
+        "regular",
+        "regular"
+      ],
+      "statusBarHeight": 24,
+      "measured": "capture 50443338598 (iPadOS 18.5, iPad16,4): display and environment answers; statusBarHeight is the safe area's top, provisional until a navigation probe measures where its bar begins"
     }
   }
 }

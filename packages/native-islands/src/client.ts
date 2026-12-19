@@ -38,6 +38,8 @@ export class FrameSocket implements NrpSocket {
   onbytes: ((bytes: number) => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
   onload: ((load: { cpu: number; heap?: number }) => void) | null = null;
+  /** A tick's picture, sent after its answer (`frame: "follows"`) once the renderer has drawn it. */
+  onpicture: ((p: LivePicture) => void) | null = null;
   failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
@@ -58,7 +60,7 @@ export class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
+      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -75,7 +77,9 @@ export class FrameSocket implements NrpSocket {
         // Pictures as decoded pixels, moved to this page, not as a PNG: a page in this browser has its
         // pixels already, and encoding them only for this page to decode them again is most of a frame.
         // A page that does not know this message keeps sending PNG.
-        frame.contentWindow?.postMessage({ motuNrpBitmaps: true }, this.#origin);
+        // And a tick's picture apart from its answer: the answer comes as soon as the app has made the
+        // frame, and the next request goes while the renderer still draws this one (see `onpicture`).
+        frame.contentWindow?.postMessage({ motuNrpBitmaps: true, motuNrpPictures: true }, this.#origin);
         this.readyState = OPEN;
         this.onopen?.();
       } else if (d?.motuNrpFailed) {
@@ -85,6 +89,9 @@ export class FrameSocket implements NrpSocket {
         removeEventListener('message', onMessage);
         this.onerror?.();
         this.onclose?.();
+      } else if (d?.motuNrpPicture && d.motuNrpBitmap instanceof ImageBitmap) {
+        const { seq, width, height } = d.motuNrpPicture;
+        if (typeof seq === 'number' && typeof width === 'number' && typeof height === 'number') this.onpicture?.({ seq, width, height, bitmap: d.motuNrpBitmap });
       } else if (typeof d?.motuNrp === 'string') {
         this.onmessage?.({ data: d.motuNrp, ...(d.motuNrpBitmap instanceof ImageBitmap ? { bitmap: d.motuNrpBitmap } : {}) });
       }
@@ -113,6 +120,9 @@ function openSocket(url: string): NrpSocket {
  * `codedHeight` the encoder padded to). Wire: `MOTF`, a u32 (big-endian) JSON length, the JSON, the
  * picture (`png` holds it either way).
  */
+/** A live tick's picture, decoded, that came after its answer (an in-browser renderer: FrameSocket). */
+export interface LivePicture { seq: number; width: number; height: number; bitmap: ImageBitmap }
+
 export interface StreamFrame {
   frame: number;
   x: number; y: number; w: number; h: number;
@@ -315,6 +325,11 @@ export class NrpClient {
   #onAudio: ((c: AudioChunk) => void) | null = null;
   onAudio(play: ((c: AudioChunk) => void) | null): void {
     this.#onAudio = play;
+  }
+  /** Who paints a tick's picture that comes after its answer (`frame: "follows"`). */
+  #onPicture: ((p: LivePicture) => void) | null = null;
+  onPicture(paint: ((p: LivePicture) => void) | null): void {
+    this.#onPicture = paint;
   }
 
   #opened = false;
@@ -601,6 +616,8 @@ export class NrpClient {
         for (const [seq, done] of this.#waiting) done({ type: 'error', seq, code: 2, message: 'the native renderer closed the connection' });
         this.#waiting.clear();
       };
+      const framed: FrameSocket | null = ws instanceof FrameSocket ? ws : null;
+      if (framed) framed.onpicture = (p) => { if (this.#onPicture) this.#onPicture(p); else p.bitmap.close(); };
       ws.onmessage = (e) => {
         this.#heard = Date.now();
         if (e.data instanceof ArrayBuffer) {

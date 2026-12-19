@@ -558,6 +558,12 @@ function defineScreen(): void {
       /** This page's own app process, for as long as the page lives (withSession). */
       #session = Math.random().toString(36).slice(2, 10);
       #canvas?: HTMLCanvasElement;
+      /**
+       * A live picture from a renderer in this browser (see `#showPicture`): the GPU's own bitmap, handed
+       * to this canvas as it is — no copy, and nothing drawn on the thread the renderer also needs.
+       */
+      #picture?: HTMLCanvasElement;
+      #pictureSize = '';
       #drawn: Promise<void> = Promise.resolve();
 
       #setLive(on: boolean) {
@@ -592,7 +598,7 @@ function defineScreen(): void {
        * One request after the last, in order. A function is called when its turn comes, so what was
        * coalesced while it waited (moves, wheel turns) goes in it; null sends nothing.
        */
-      #send(msg: Record<string, unknown> | (() => Record<string, unknown> | null)): Promise<Terminal | null> {
+      #send(msg: Record<string, unknown> | (() => Record<string, unknown> | null), unanswered = false): Promise<Terminal | null> {
         this.#client ??= clientFor(this.#rendererUrl());
         const client = this.#client;
         let answer: Promise<Terminal | null> = Promise.resolve(null);
@@ -615,8 +621,10 @@ function defineScreen(): void {
           answer = client.request({ ...m, slot });
           // A renderer PROCESS takes one connection's requests in order: the next goes as soon as this one
           // is SENT, not answered — a tap's release must not wait a round trip for its press's answer. The
-          // in-browser renderer is ticked from this page, one request at a time, as before.
-          if (!client.canStream) return answer;
+          // in-browser renderer is ticked from this page, one request at a time, as before — but for a
+          // request the caller lets go `unanswered` (a move ahead of its tick): the renderer still takes
+          // them in order, and the next need not wait a round trip.
+          if (!client.canStream && !unanswered) return answer;
         });
         this.#chain = turn.catch(() => null);
         return turn.then(() => answer);
@@ -846,6 +854,8 @@ function defineScreen(): void {
         // Decoded in parallel, drawn in order: each rectangle is relative to the one before.
         this.#drawn = this.#drawn.then(async () => {
           const bmp = await bitmap;
+          this.#hidePicture();
+          this.#pictureSize = '';
           const canvas = (this.#canvas ??= this.#makeCanvas());
           if (f.full || canvas.width !== f.width || canvas.height !== f.height) {
             canvas.width = f.width;
@@ -867,10 +877,34 @@ function defineScreen(): void {
         });
       }
 
-      #makeCanvas() {
+      #showPicture(bitmap: ImageBitmap, width: number, height: number) {
+        if (this.#boot) this.#endBoot();
+        const canvas = (this.#picture ??= this.#makeCanvas('bitmaprenderer'));
+        const shown = canvas.getContext('bitmaprenderer');
+        if (!shown) { this.paintFrame(bitmap, width, height, this.#density); return; }
+        // The canvas takes the bitmap's size: the element's own size is the screen's, in CSS pixels.
+        shown.transferFromImageBitmap(bitmap);
+        const size = `${width}x${height}@${this.#density}`;
+        if (size !== this.#pictureSize) {
+          this.#pictureSize = size;
+          this.#screen!.style.width = `${width / this.#density}px`;
+          this.#screen!.style.height = `${height / this.#density}px`;
+        }
+        this.removeAttribute('data-motu-redrawing');
+        canvas.hidden = false;
+      }
+
+      /** Any other picture shown (a settled one, a pushed frame): the live picture is not the screen any more. */
+      #hidePicture() {
+        if (this.#picture) this.#picture.hidden = true;
+      }
+
+      #makeCanvas(kind = '2d') {
         const canvas = document.createElement('canvas');
         canvas.className = 'frame';
-        this.#img!.after(canvas);
+        // The live picture's canvas over the others; the 2D one between it and the settled picture.
+        if (kind === 'bitmaprenderer') (this.#canvas ?? this.#img!).after(canvas);
+        else this.#img!.after(canvas);
         return canvas;
       }
 
@@ -896,13 +930,23 @@ function defineScreen(): void {
         let last = waking && this.#lastTick ? this.#lastTick : performance.now();
         let wake = waking;
         let still = 0;
+        // A tick's picture that comes after its answer (an in-browser renderer drawing it while this page
+        // already sent the next): painted when it comes. A later frame's picture never comes first.
+        this.#client ??= clientFor(this.#rendererUrl());
+        this.#client.onPicture((p) => {
+          if (!this.#live) { p.bitmap.close(); return; }
+          this.#showPicture(p.bitmap, p.width, p.height);
+        });
         while (this.#live && (this.#fingers.size > 0 || still < 10)) {
-          await new Promise(requestAnimationFrame);
-          // Where the fingers went since the last frame, in one move ahead of it (see #queueMove).
+          // In step with the display, unless this frame is late already: a tick answered in more than a
+          // display frame (a renderer in this browser, on a phone) goes again at once, not one frame later.
+          if (document.hidden || performance.now() - last < 16) await new Promise(requestAnimationFrame);
+          // Where the fingers went since the last frame, in one move ahead of it (see #queueMove), sent
+          // without waiting for its answer: the tick behind it is taken in order all the same.
           if (this.#moved.size) {
             const pointers = [...this.#moved.values()];
             this.#moved.clear();
-            void this.#send({ type: 'input', action: 'pointer', phase: 'move', pointers, t: this.#moveT });
+            void this.#send({ type: 'input', action: 'pointer', phase: 'move', pointers, t: this.#moveT }, true);
           }
           const now = performance.now();
           const r = await this.#send({ type: 'tick', ...(wake ? { dtMs: Math.round(now - last), wake: true } : { dtMs: Math.min(100, Math.round(now - last)) }) });
@@ -1651,6 +1695,8 @@ function defineScreen(): void {
 
       #paint({ png, width, height, density }: { png: string | ImageBitmap; width: number; height: number; density: number }) {
         this.#density = density;
+        this.#hidePicture();
+        this.#pictureSize = '';
         if (this.#boot) this.#endBoot();
         this.#screen!.style.width = `${width / density}px`;
         this.#screen!.style.height = `${height / density}px`;

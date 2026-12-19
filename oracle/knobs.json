@@ -1,0 +1,25 @@
+{
+  "about": "The knob matrix (oracle role): the knobs (swift/Sources/MotuProtocol/DeviceKnobs.swift, Android's names) a device probe is drawn under besides the device's own. record-cases.mjs mounts the probe once per device, the knobs in the seed's _device. The iOS renderer applies those it can in the app (the clipboard) and names the rest in its answer (unappliedKnobs): a frame drawn under a knob the oracle did not apply is not the oracle's for it, and the dashboard counts it unverified, not passed or failed. The device's own answers are the probe's scenario, a frame of the corpus.",
+  "probe": "LabProbes.DeviceProbe",
+  "knobs": {
+    "clipboard": {
+      "clipboard": "Copied in another app"
+    },
+    "game-center": {
+      "gameCenter": {
+        "signedIn": true,
+        "player": "Ana"
+      }
+    },
+    "haptics": {
+      "haptics": {
+        "supported": true
+      }
+    },
+    "speech-authorized": {
+      "permissions": {
+        "speech": "granted"
+      }
+    }
+  }
+}

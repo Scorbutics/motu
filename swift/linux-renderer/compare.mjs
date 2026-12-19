@@ -294,7 +294,9 @@ for (const [key, o] of oracle) {
   let score = id && cache.get(id);
   if (!score || (name && !existsSync(name))) score = compare(o.reply, l.reply, name);
   if (id) fresh.set(id, score);
-  rows.push({ key, target: o.target, screen: o.screen, ...(name ? { diff: name } : {}), ...score });
+  // Knobs the oracle did not apply (oracle/knobs.json): the frame is not the oracle's for them.
+  const unapplied = o.reply.unappliedKnobs?.length ? { unappliedKnobs: o.reply.unappliedKnobs } : {};
+  rows.push({ key, target: o.target, screen: o.screen, ...(name ? { diff: name } : {}), ...unapplied, ...score });
 }
 // The cache keeps this run's frames only: it cannot grow past one recording.
 if (cachePath) writeFileSync(cachePath, JSON.stringify(Object.fromEntries(fresh)));

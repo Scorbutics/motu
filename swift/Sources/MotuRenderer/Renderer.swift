@@ -84,11 +84,12 @@ final class Renderer {
             let (settings, withKnobs) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
             // The device's knobs (MotuProtocol.DeviceKnobs): the Simulator's are set from outside the
             // app (simctl), never by it, so the answer says which it did not apply: such a frame is not
-            // the oracle's for those knobs (scored unverified).
+            // the oracle's for those knobs (scored unverified). The clipboard is applied here: the system's
+            // pasteboard, which the app reads whoever wrote it.
             let (knobs, seed) = try DeviceKnobs.take(from: withKnobs)
             let slot = Slot(name: name, target: target, island: island, seed: seed)
             slot.settings = settings
-            slot.unappliedKnobs = knobs.map { Array($0.keys).sorted() } ?? []
+            slot.unappliedKnobs = Self.apply(knobs, mount: true)
             // In the lab build, the lab's random stream from its seed (lab_random.c): what the app
             // draws at random is what the Linux engine draws.
             LabRandom.reset()
@@ -107,7 +108,7 @@ final class Renderer {
             guard let slot = slots[key] else { throw Contradicted("keys for '\(name)', which is not mounted") }
             for (k, v) in msg["values"] as? [String: Any] ?? [:] where k != Settings.key && k != DeviceKnobs.key { slot.seed[k] = v }
             if let knobs = (msg["values"] as? [String: Any])?[DeviceKnobs.key] as? [String: Any] {
-                slot.unappliedKnobs = Array(Set(slot.unappliedKnobs).union(knobs.keys)).sorted()
+                slot.unappliedKnobs = Array(Set(slot.unappliedKnobs).union(Self.apply(knobs, mount: false))).sorted()
             }
             slot.view = Self.under(slot.settings, try slot.island.make(Seed(slot.seed), emitter(for: name)))
             slot.show()
@@ -128,6 +129,18 @@ final class Renderer {
         default:
             throw Contradicted("the iOS renderer does not answer '\(type)': it renders settled frames of islands and screens (display, mount, keys, input tap, unmount)")
         }
+    }
+
+    /// The knobs applied in the app, and those it leaves unapplied. The clipboard knob (Android's name, a
+    /// string or null) is the general pasteboard's text; a mount without it finds the pasteboard empty, as
+    /// a fresh Simulator's, whatever an earlier mount left there.
+    static func apply(_ knobs: [String: Any]?, mount: Bool) -> [String] {
+        if let knobs, knobs.keys.contains("clipboard") {
+            if let text = knobs["clipboard"] as? String { UIPasteboard.general.string = text } else { UIPasteboard.general.items = [] }
+        } else if mount {
+            UIPasteboard.general.items = []
+        }
+        return (knobs ?? [:]).keys.filter { $0 != "clipboard" }.sorted()
     }
 
     /// The view under the phone's settings, as SwiftUI reads them from the device (the slot's traits,

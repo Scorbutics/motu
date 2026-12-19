@@ -3,8 +3,11 @@
 // Each island the lagoon declares (its `target`), mounted by name: values decoded from the seed by the
 // type the view declares (the app's own default when the seed leaves one out), closures reported as
 // events named after their parameter.
+import CoreHaptics
 import Foundation
+import GameKit
 import MotuRenderer
+import Speech
 import SwiftUI
 import UIKit
 @testable import ApiCases
@@ -55,6 +58,9 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.CornerProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(CornerProbe())
+    },
+    "LabProbes.DeviceProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(DeviceProbe())
     },
     "LabProbes.FontFallbackProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(FontFallbackProbe())

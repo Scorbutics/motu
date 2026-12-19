@@ -9,6 +9,8 @@
 // compare.mjs pairs them with the other side's. Cases the platform excluded are skipped.
 // Then the ENVIRONMENT MATRIX (../environments.json): one case in five again under each environment's
 // settings (the seed's `_environment`), each answer keyed by them; MOTU_ENVIRONMENTS=0 leaves it out.
+// Then the KNOB MATRIX (../knobs.json): the device probe under each of its knob settings (the seed's
+// `_device`); MOTU_KNOBS=0 leaves it out.
 // Exits 0 once every case was asked (a case that errors is reported, not fatal), 2 if it cannot connect,
 // 3 if the renderer stopped answering (it crashed or hung): the case it was showing is printed last,
 // as `stopped at <case>`, and --from the case after it resumes. With --restart, the command (a shell
@@ -36,9 +38,11 @@ const only = process.env.MOTU_ONLY ? new RegExp(process.env.MOTU_ONLY, 'i') : nu
 // Each run: a case, under the device's settings or an environment's (`label` names both).
 const matrix = process.env.MOTU_ENVIRONMENTS === '0' ? {} : JSON.parse(readFileSync(join(here, '../environments.json'), 'utf8')).environments;
 const sampled = all.filter((c) => !c.startsWith('Agreement.') && createHash('sha256').update(c).digest()[1] % 5 === 0);
+const knobs = process.env.MOTU_KNOBS === '0' ? { knobs: {} } : JSON.parse(readFileSync(join(here, '../knobs.json'), 'utf8'));
 const runs = [
   ...all.map((name) => ({ label: name, seed: { name } })),
   ...Object.entries(matrix).flatMap(([env, settings]) => sampled.map((name) => ({ label: `${name} @${env}`, seed: { name, _environment: settings } }))),
+  ...Object.entries(knobs.knobs).map(([name, set]) => ({ label: `${knobs.probe} @${name}`, target: knobs.probe, seed: { _device: set } })),
 ];
 const names = (from ? runs.slice(Math.max(0, runs.findIndex((r) => r.label === from))) : runs).filter((r) => !only || only.test(r.label));
 
@@ -84,8 +88,8 @@ await renderer.request({ type: 'display', reset: true });
 let failed = 0;
 const stoppedBy = [];
 const started = Date.now();
-for (const [i, { label: name, seed }] of names.entries()) {
-  const answer = await renderer.request({ type: 'mount', slot: 'x-api-case#cases', target: 'ApiCases.ApiCase', seed });
+for (const [i, { label: name, seed, target = 'ApiCases.ApiCase' }] of names.entries()) {
+  const answer = await renderer.request({ type: 'mount', slot: 'x-api-case#cases', target, seed });
   if (answer.type === 'closed' || /no answer/.test(answer.message ?? '')) {
     if (!restart) { console.log(`stopped at ${name}`); process.exit(3); }
     console.log(`stopped by ${name}: starting the renderer again`);

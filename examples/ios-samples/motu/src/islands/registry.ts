@@ -29,6 +29,7 @@ import { element as styleProbeElement } from './style-probe.island';
 import { element as symbolPhaseProbeElement } from './symbol-phase-probe.island';
 import { element as symbolProbeElement } from './symbol-probe.island';
 import { element as tileElement } from './tile.island';
+import { element as deviceProbeElement } from './device-probe.island';
 import { element as uikitProbeElement } from './uikit-probe.island';
 import { element as timingCurvesAppElement } from './timing-curves-app.island';
 import { element as weightProbeElement } from './weight-probe.island';
@@ -45,7 +46,7 @@ import { element as weightProbeElement } from './weight-probe.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, cornerProbeElement, curvePlotElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, layoutProbeElement, listFormatterProbeElement, objectsProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, layoutProbeElement, listFormatterProbeElement, objectsProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -78,6 +79,7 @@ export interface ElementTypes {
   'x-symbol-phase-probe': typeof symbolPhaseProbeElement;
   'x-symbol-probe': typeof symbolProbeElement;
   'x-tile': typeof tileElement;
+  'x-device-probe': typeof deviceProbeElement;
   'x-uikit-probe': typeof uikitProbeElement;
   'x-timing-curves-app': typeof timingCurvesAppElement;
   'x-weight-probe': typeof weightProbeElement;

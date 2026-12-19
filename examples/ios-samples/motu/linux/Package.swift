@@ -51,6 +51,10 @@ let package = Package(
                 // UIKitProbe: imports SwiftUI and UIKit as an app does.
                 .product(name: "SwiftUI", package: "linux-renderer"),
                 .product(name: "UIKit", package: "linux-renderer"),
+                // DeviceProbe: what the device's services answer, the generated stubs on Linux.
+                .product(name: "GameKit", package: "linux-renderer"),
+                .product(name: "CoreHaptics", package: "linux-renderer"),
+                .product(name: "Speech", package: "linux-renderer"),
             ] : []),
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
             resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,

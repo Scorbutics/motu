@@ -74,6 +74,19 @@ const environmentOf = (key) => {
     return settings ? ENV_BY_SETTINGS.get(canonical(settings)) ?? `unlisted ${canonical(settings)}` : null;
   } catch { return null; }
 };
+// The knob matrix (../knobs.json): the device probe under knobs, scored apart, each frame verified
+// only where the oracle applied every knob.
+const KNOBS = JSON.parse(readFileSync(join(here, '..', 'knobs.json'), 'utf8'));
+const KNOBS_BY_VALUE = new Map(Object.entries(KNOBS.knobs).map(([name, knobs]) => [canonical(knobs), name]));
+/** The knobs a frame was drawn under (its seed's `_device`, by knobs.json's name), or null for the device's own. */
+const knobsOf = (key) => {
+  const m = String(key).match(/^[\w.]+ (\{.*\})$/);
+  if (!m) return null;
+  try {
+    const knobs = JSON.parse(m[1])._device;
+    return knobs ? KNOBS_BY_VALUE.get(canonical(knobs)) ?? `unlisted ${canonical(knobs)}` : null;
+  } catch { return null; }
+};
 /** The API case a frame shows (its seed's name), or null. */
 const apiCase = (key) => {
   const m = String(key).match(/^ApiCases\.ApiCase (\{.*\})$/);
@@ -161,6 +174,7 @@ writeFileSync(signaturesPath, cachedTool(['signatures', '--inventory', inventory
 // 4. The corpus, scored by stage.
 const cases = [];
 const environmentCases = [];
+const knobCases = [];
 for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   const cache = process.env.MOTU_COMPARE_CACHE_DIR ? ['--cache', join(process.env.MOTU_COMPARE_CACHE_DIR, `${example}.json`)] : [];
   const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json', ...cache], { maxBuffer: 1 << 28 }).toString());
@@ -177,6 +191,11 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   });
   // Frames only the oracle recorded did not render on Linux: they fail every stage.
   for (const key of out.oracleOnly.filter((k) => !agreement(k))) scored.push({ example, target: String(key).split(' ')[0], key, stages: [false, false, false, false] });
+  // Frames under knobs: scored apart, verified or not.
+  const unapplied = new Map(out.frames.filter((f) => f.unappliedKnobs).map((f) => [f.key, f.unappliedKnobs]));
+  for (const c of scored) { c.knobs = knobsOf(c.key); if (c.knobs) c.unappliedKnobs = unapplied.get(c.key) ?? []; }
+  knobCases.push(...scored.filter((c) => c.knobs));
+  scored.splice(0, scored.length, ...scored.filter((c) => !c.knobs));
   // Frames under another environment: scored apart (coverage is the device's own settings').
   for (const c of scored) c.environment = environmentOf(c.key);
   environmentCases.push(...scored.filter((c) => c.environment));
@@ -234,6 +253,9 @@ const result = {
     const own = cases.filter((c) => c.example === 'ios-samples' && names.has(apiCase(c.key)));
     return { name, of: under.length, stages: [0, 1, 2, 3].map((k) => under.filter((c) => c.stages[k]).length), own: [0, 1, 2, 3].map((k) => own.filter((c) => c.stages[k]).length), ownOf: own.length };
   }).filter((e) => e.of),
+  // Per knob setting: the probe frame's stages where the oracle applied every knob (verified), else
+  // the knobs it left unapplied: the Linux stub's answer then has nothing to be compared with.
+  knobs: knobCases.map((c) => ({ name: c.knobs, verified: c.unappliedKnobs.length === 0, stages: c.stages, ...(c.unappliedKnobs.length ? { unapplied: c.unappliedKnobs } : {}) })),
   // BEHAVIOUR: the frames a tap led to (a flow's steps, a state reached by clicks), per example: what the
   // app does when used, not only how it looks when told what to show.
   behaviour: Object.keys(EXAMPLES).map((example) => {
@@ -269,6 +291,11 @@ else {
   console.log(`  held out (${result.heldOut.examples.join(', ')}):${' '.repeat(Math.max(1, 8 - result.heldOut.examples.join(', ').length))}${result.heldOut.stages.map((s) => `${s.stage} ${s.name} ${s.passed}/${s.of} (${pct(s.passed, s.of)}%)`).join(' · ')}`);
   if (result.behaviour.length) {
     console.log(`  behaviour (frames a tap led to, stages 1 · 2 · 3 · 4): ${result.behaviour.map((b) => `${b.example}${b.heldOut ? ' [held out]' : ''} ${b.stages.join(' · ')} of ${b.of}`).join(' — ')}`);
+  }
+  if (result.knobs.length) {
+    const verified = result.knobs.filter((d) => d.verified);
+    console.log(`  device knobs (oracle/knobs.json): ${verified.length} of ${result.knobs.length} verified on the oracle`);
+    for (const d of result.knobs) console.log(`    ${d.name.padEnd(20)} ${d.verified ? `stages ${d.stages.map((p) => (p ? '✓' : '✗')).join('')}` : `unverified (the oracle did not apply ${d.unapplied.join(', ')})`}`);
   }
   if (result.environments.length) {
     console.log(`  environments (stage 3 · 4 of the sampled cases, beside the device's own):`);

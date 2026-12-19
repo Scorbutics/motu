@@ -36,6 +36,7 @@
 //
 // The engine: MOTU_OPENSWIFTUI=<a checkout of the fork> builds against that checkout; otherwise the
 // fork's linux/text branch. The engine's build reads OPENSWIFTUI_* settings: run-renderer.sh sets them.
+import CompilerPluginSupport
 import Foundation
 import PackageDescription
 
@@ -85,6 +86,8 @@ let package = Package(
         engine,
         .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
         .package(url: "https://github.com/OpenSwiftUIProject/OpenObservation", branch: "main"),
+        // SwiftData's @Model (Sources/Device/SwiftDataMacros), at the engine's own swift-syntax.
+        .package(url: "https://github.com/swiftlang/swift-syntax", "603.0.0"..<"604.0.0"),
     ],
     targets: [
         .target(name: "MotuProtocol"),
@@ -131,6 +134,15 @@ for framework in stubbed {
     ))
     package.products.append(.library(name: framework.name, targets: [framework.name]))
 }
+// SwiftData, done for real (kind C: docs/proposals/ios-coredata-swiftdata.md): an in-memory store behind
+// SwiftData's API, its @Model a macro of its own, its views' parts (@Query, .modelContainer) over SwiftUI.
+package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
+    .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+    .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+], path: "Sources/Device/SwiftDataMacros"))
+package.targets.append(.target(name: "SwiftData", dependencies: ["SwiftDataMacros", "SwiftUI", "Observation"], path: "Sources/Device/SwiftData"))
+package.products.append(.library(name: "SwiftData", targets: ["SwiftData"]))
+package.targets.append(.testTarget(name: "SwiftDataTests", dependencies: ["SwiftData"]))
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
     package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))

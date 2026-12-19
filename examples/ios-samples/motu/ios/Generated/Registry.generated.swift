@@ -9,6 +9,7 @@ import Foundation
 import GameKit
 import MotuRenderer
 import Speech
+import SwiftData
 import SwiftUI
 import UIKit
 @testable import ApiCases
@@ -89,6 +90,9 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.StyleProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(StyleProbe())
+    },
+    "LabProbes.SwiftDataProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(SwiftDataProbe())
     },
     "LabProbes.SymbolPhaseProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(SymbolPhaseProbe())

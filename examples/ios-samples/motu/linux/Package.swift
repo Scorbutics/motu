@@ -56,6 +56,8 @@ let package = Package(
                 .product(name: "CoreHaptics", package: "linux-renderer"),
                 .product(name: "Speech", package: "linux-renderer"),
                 .product(name: "AVFAudio", package: "linux-renderer"),
+                // SwiftDataProbe: motu's SwiftData store.
+                .product(name: "SwiftData", package: "linux-renderer"),
             ] : []),
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
             resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,

@@ -2341,6 +2341,8 @@ function mountNative(
   };
 
   const retried = new WeakSet<object>();
+  // Seeds are compared by value: update() builds a new object each time, an equal one included.
+  const same = (a: Record<string, unknown> | null, b: Record<string, unknown>) => a !== null && JSON.stringify(a) === JSON.stringify(b);
   const pump = async () => {
     if (busy || disposed) return;
     busy = true;
@@ -2364,7 +2366,7 @@ function mountNative(
           // so "not pending" never means "settled on the state before the tap".
           await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
         }
-        else if (!sent || JSON.stringify(sent) !== JSON.stringify(wanted)) {
+        else if (!same(sent, wanted) && !same(failed, wanted)) {
           const values = wanted;
           // Live: the change goes in without a settled frame (that would end what is animating — a released
           // ripple); the screen's frames show it, and the island is read again once they go still.
@@ -2384,8 +2386,15 @@ function mountNative(
       }
     } finally {
       busy = false;
-      if (!disposed) pending(work.length > 0 || (failed !== wanted && (!sent || JSON.stringify(sent) !== JSON.stringify(wanted))));
-      if (!disposed && work.length) void pump();
+      if (!disposed) {
+        // Refused, and nothing mounted: nothing to tap or read again.
+        if (!sent && failed) work.length = 0;
+        // Answered: settled on the wanted seed, or refused it. A seed that came while the request was
+        // out goes now.
+        const answered = same(sent, wanted) || same(failed, wanted);
+        pending(work.length > 0 || !answered);
+        if (work.length > 0 || !answered) void pump();
+      }
     }
   };
 
@@ -2468,7 +2477,7 @@ function mountNative(
     update(next) {
       props = next;
       wanted = seedOf(spec, next);
-      if (!sent || JSON.stringify(sent) !== JSON.stringify(wanted)) {
+      if (!same(sent, wanted) && !same(failed, wanted)) {
         pending(true);
         void pump();
       }

@@ -149,6 +149,9 @@ struct UIKitDrawn: View {
                 .multilineTextAlignment(alignment)
                 .frame(maxWidth: fits?.width ?? .infinity, maxHeight: fits?.height,
                        alignment: alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)
+                // One accessibility element (capture 50498880821). iOS bounds it by the label's whole frame;
+                // the engine bounds an element by the shapes it draws, the text here.
+                .accessibilityElement(children: .combine)
         } else if let image = object as? UIImageView, let name = UIKitImages.name(of: image.image) {
             // A symbol image is a template: UIImageView draws it in its tint colour (the probe's star is
             // the accent blue); a named image keeps its own colours.
@@ -157,9 +160,13 @@ struct UIKitDrawn: View {
                 .aspectRatio(contentMode: image.contentMode == .scaleAspectFill ? .fill : .fit)
                 .foregroundStyle(name.system ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .frame(width: fits?.width, height: fits?.height)
+                // A UIImageView is not an accessibility element, UIKit's default (capture
+                // 50498880821: the probe's star has no element on iOS).
+                .accessibilityHidden(true)
         } else if let spinner = object as? UIActivityIndicatorView {
             if spinner.isAnimating || !spinner.hidesWhenStopped {
-                ProgressView()
+                // UIKit labels a spinning indicator "In progress" (capture 50498880821: "In progress, 1").
+                ProgressView().accessibilityLabel(Text("In progress"))
             } else {
                 Color.clear.frame(width: 20, height: 20)
             }
@@ -188,7 +195,8 @@ enum UIKitImages {
 extension Image {
     public init(uiImage: UIImage) {
         if let name = UIKitImages.name(of: uiImage) {
-            self = name.system ? Image(systemName: name.name) : Image(name.name)
+            // A symbol UIImage is labelled as UIKit labels it: its description in lowercase.
+            self = name.system ? Image(_uiImageSystemName: name.name) : Image(name.name)
         } else {
             // Made from data or a CGImage, which the stub does not hold: nothing to draw.
             self = Image(decorative: "")

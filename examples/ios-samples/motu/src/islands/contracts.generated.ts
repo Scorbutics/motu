@@ -21,6 +21,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-canvas-gradient-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-canvas-probe': {
     input: [],
     output: {  },

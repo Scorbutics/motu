@@ -72,7 +72,9 @@ for (const name of names) {
     if (inventory.status !== 0) { console.error(`${name}: inventory failed\n${inventory.stderr}`); process.exit(2); }
     writeFileSync(join(work, 'inventory.json'), inventory.stdout);
     const apps = readdirSync(appsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join(appsDir, d.name));
-    const usage = run(tool, ['--framework', name, '--imports', name, 'usage', '--inventory', join(work, 'inventory.json'), ...apps]);
+    // An app that imports a framework re-exporting this one uses it too (AVFoundation brings AVFAudio).
+    const importers = [name, ...catalog.filter((f) => (f.exports ?? []).includes(name)).map((f) => f.name)];
+    const usage = run(tool, ['--framework', name, ...importers.flatMap((m) => ['--imports', m]), 'usage', '--inventory', join(work, 'inventory.json'), ...apps]);
     if (usage.status !== 0) { console.error(`${name}: usage failed\n${usage.stderr}`); process.exit(2); }
     used = JSON.parse(usage.stdout);
   }
@@ -85,6 +87,8 @@ for (const name of names) {
   const imported = new Set(files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^(?:@\w+\s+)*import\s+(?:class\s+|struct\s+|enum\s+|protocol\s+)?(\w+)/gm)].map((m) => m[1])));
   const exports = catalog.find((f) => f.name === name)?.exports ?? [];
   for (const e of exports) imported.add(e);
+  // An import the interface leaves out (frameworks.json `imports`: Speech's API names AVFAudio's types).
+  for (const i of catalog.find((f) => f.name === name)?.imports ?? []) imported.add(i);
   const entry = { name, dependencies: list.filter((f) => f.name !== name && imported.has(f.name)).map((f) => f.name) };
   const at = list.findIndex((f) => f.name === name);
   if (at >= 0) list[at] = entry; else list.push(entry);

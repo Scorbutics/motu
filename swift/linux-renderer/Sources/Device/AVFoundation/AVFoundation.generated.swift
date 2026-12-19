@@ -3,6 +3,7 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import Foundation
+@_exported import AVFAudio
 
 @available(iOS 4.0, *) open class AVAsset: NSObject, AVAsynchronousKeyValueLoading {
     public let _stubValues = StubValues()
@@ -454,16 +455,77 @@ public struct AVVideoCodecType: Hashable, Equatable, RawRepresentable, @unchecke
     open class func allExportPresets() -> [String] { Stub.answer(Behaviour.value("AVFoundation.AVAssetExportSession.allExportPresets()", []), "AVFoundation.AVAssetExportSession.allExportPresets()") }
     @available(iOS 6.0, *) open class func compatibility(ofExportPreset presetName: String, with asset: AVAsset, outputFileType: AVFileType?) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetExportSession.compatibility(ofExportPreset:with:outputFileType:)", [presetName, asset, outputFileType]), "AVFoundation.AVAssetExportSession.compatibility(ofExportPreset:with:outputFileType:)") }
 }
+extension AVCaptureDevice.DeviceType {
+    @available(iOS 17.0, *) public static var external: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "external") }
+    @available(iOS 17.0, *) public static var microphone: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "microphone") }
+    @available(iOS 10.0, *) public static var builtInWideAngleCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInWideAngleCamera") }
+    @available(iOS 10.0, *) public static var builtInTelephotoCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTelephotoCamera") }
+    @available(iOS 13.0, *) public static var builtInUltraWideCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInUltraWideCamera") }
+    @available(iOS 10.2, *) public static var builtInDualCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDualCamera") }
+    @available(iOS 13.0, *) public static var builtInDualWideCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDualWideCamera") }
+    @available(iOS 13.0, *) public static var builtInTripleCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTripleCamera") }
+    @available(iOS 11.1, *) public static var builtInTrueDepthCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTrueDepthCamera") }
+    @available(iOS 15.4, *) public static var builtInLiDARDepthCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInLiDARDepthCamera") }
+    @available(iOS 17.0, *) public static var continuityCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "continuityCamera") }
+    @available(iOS, introduced: 10.0, deprecated: 10.2, message: "Use AVCaptureDeviceTypeBuiltInDualCamera instead.") public static var builtInDuoCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDuoCamera") }
+    @available(iOS, introduced: 10.0, deprecated: 17.0, renamed: "AVCaptureDevice.DeviceType.microphone") public static var builtInMicrophone: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInMicrophone") }
+}
 @available(iOS 4.0, *) extension AVCaptureDevice {
     @available(iOS 7.0, *) open class func authorizationStatus(for mediaType: AVMediaType) -> AVAuthorizationStatus { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.authorizationStatus(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.authorizationStatus(for:)") }
     @available(iOS 7.0, *) open class func requestAccess(for mediaType: AVMediaType, completionHandler handler: @escaping (Bool) -> Void) { Behaviour.call("AVFoundation.AVCaptureDevice.requestAccess(for:completionHandler:)", [mediaType, handler]) }
     @available(iOS 7.0, *) open class func requestAccess(for mediaType: AVMediaType) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.requestAccess(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.requestAccess(for:)") }
 }
 @available(iOS 4.0, *) public func AVMakeRect(aspectRatio: CGSize, insideRect boundingRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("AVFoundation.AVMakeRect(aspectRatio:insideRect:)", [aspectRatio, boundingRect]), "AVFoundation.AVMakeRect(aspectRatio:insideRect:)") }
+extension AVMediaType {
+    @available(iOS 4.0, *) public static var video: AVMediaType { AVMediaType(rawValue: "video") }
+    @available(iOS 4.0, *) public static var audio: AVMediaType { AVMediaType(rawValue: "audio") }
+    @available(iOS 4.0, *) public static var text: AVMediaType { AVMediaType(rawValue: "text") }
+    @available(iOS 4.0, *) public static var closedCaption: AVMediaType { AVMediaType(rawValue: "closedCaption") }
+    @available(iOS 4.0, *) public static var subtitle: AVMediaType { AVMediaType(rawValue: "subtitle") }
+    @available(iOS 4.0, *) public static var timecode: AVMediaType { AVMediaType(rawValue: "timecode") }
+    @available(iOS 6.0, *) public static var metadata: AVMediaType { AVMediaType(rawValue: "metadata") }
+    @available(iOS 4.0, *) public static var muxed: AVMediaType { AVMediaType(rawValue: "muxed") }
+    @available(iOS 10.0, *) public static var haptic: AVMediaType { AVMediaType(rawValue: "haptic") }
+    @available(iOS 9.0, *) public static var metadataObject: AVMediaType { AVMediaType(rawValue: "metadataObject") }
+    @available(iOS 11.0, *) public static var depthData: AVMediaType { AVMediaType(rawValue: "depthData") }
+    @available(iOS 14.0, *) public static var auxiliaryPicture: AVMediaType { AVMediaType(rawValue: "auxiliaryPicture") }
+}
 extension AVFileType {
     @available(iOS 4.0, *) public static var mov: AVFileType { AVFileType(rawValue: "mov") }
     @available(iOS 4.0, *) public static var mp4: AVFileType { AVFileType(rawValue: "mp4") }
+    @available(iOS 4.0, *) public static var m4v: AVFileType { AVFileType(rawValue: "m4v") }
+    @available(iOS 4.0, *) public static var m4a: AVFileType { AVFileType(rawValue: "m4a") }
+    @available(iOS 4.0, *) public static var mobile3GPP: AVFileType { AVFileType(rawValue: "mobile3GPP") }
+    @available(iOS 4.0, *) public static var mobile3GPP2: AVFileType { AVFileType(rawValue: "mobile3GPP2") }
+    @available(iOS 4.0, *) public static var caf: AVFileType { AVFileType(rawValue: "caf") }
+    @available(iOS 4.0, *) public static var wav: AVFileType { AVFileType(rawValue: "wav") }
+    @available(iOS 4.0, *) public static var aiff: AVFileType { AVFileType(rawValue: "aiff") }
+    @available(iOS 4.0, *) public static var aifc: AVFileType { AVFileType(rawValue: "aifc") }
+    @available(iOS 4.0, *) public static var amr: AVFileType { AVFileType(rawValue: "amr") }
+    @available(iOS 7.0, *) public static var mp3: AVFileType { AVFileType(rawValue: "mp3") }
+    @available(iOS 7.0, *) public static var au: AVFileType { AVFileType(rawValue: "au") }
+    @available(iOS 7.0, *) public static var ac3: AVFileType { AVFileType(rawValue: "ac3") }
+    @available(iOS 9.0, *) public static var eac3: AVFileType { AVFileType(rawValue: "eac3") }
+    @available(iOS 11.0, *) public static var jpg: AVFileType { AVFileType(rawValue: "jpg") }
+    @available(iOS 11.0, *) public static var dng: AVFileType { AVFileType(rawValue: "dng") }
+    @available(iOS 11.0, *) public static var heic: AVFileType { AVFileType(rawValue: "heic") }
+    @available(iOS 11.0, *) public static var avci: AVFileType { AVFileType(rawValue: "avci") }
+    @available(iOS 11.0, *) public static var heif: AVFileType { AVFileType(rawValue: "heif") }
+    @available(iOS 11.0, *) public static var tif: AVFileType { AVFileType(rawValue: "tif") }
+    @available(iOS 18.0, *) public static var appleiTT: AVFileType { AVFileType(rawValue: "appleiTT") }
+    @available(iOS 18.0, *) public static var SCC: AVFileType { AVFileType(rawValue: "SCC") }
+    @available(iOS 17.0, *) public static var AHAP: AVFileType { AVFileType(rawValue: "AHAP") }
 }
 extension AVVideoCodecType {
+    @available(iOS 11.0, *) public static var hevc: AVVideoCodecType { AVVideoCodecType(rawValue: "hevc") }
     @available(iOS 11.0, *) public static var h264: AVVideoCodecType { AVVideoCodecType(rawValue: "h264") }
+    @available(iOS 11.0, *) public static var jpeg: AVVideoCodecType { AVVideoCodecType(rawValue: "jpeg") }
+    @available(iOS 18.0, *) public static var JPEGXL: AVVideoCodecType { AVVideoCodecType(rawValue: "JPEGXL") }
+    @available(iOS 11.0, *) public static var proRes4444: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes4444") }
+    @available(iOS 18.0, *) public static var appleProRes4444XQ: AVVideoCodecType { AVVideoCodecType(rawValue: "appleProRes4444XQ") }
+    @available(iOS 11.0, *) public static var proRes422: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422") }
+    @available(iOS 13.0, *) public static var proRes422HQ: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422HQ") }
+    @available(iOS 13.0, *) public static var proRes422LT: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422LT") }
+    @available(iOS 13.0, *) public static var proRes422Proxy: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422Proxy") }
+    @available(iOS 13.0, *) public static var hevcWithAlpha: AVVideoCodecType { AVVideoCodecType(rawValue: "hevcWithAlpha") }
 }

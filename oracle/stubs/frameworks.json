@@ -1,5 +1,5 @@
 {
-  "about": "The Apple frameworks beside SwiftUI that motu stubs on Linux (docs/proposals/ios-apple-stubs.md). The oracle's interfaces job exports each one's public interface from the pinned SDK (an artifact, never committed); generate.mjs keeps what the mined apps use. Kind A draws in a frame, B is a device or service (knobs and witnesses), C is computation done for real. `apps`: how many of the 30 mined apps import it (oracle/coverage/apps.txt); the held-out apps' causes are listed whatever their count. `equivalent`: an open-source module used instead of a generated stub. `exports`: frameworks it re-exports (an app importing it sees theirs). `keep`: symbols motu's own code reads, generated whatever their use.",
+  "about": "The Apple frameworks beside SwiftUI that motu stubs on Linux (docs/proposals/ios-apple-stubs.md). The oracle's interfaces job exports each one's public interface from the pinned SDK (an artifact, never committed); generate.mjs keeps what the mined apps use. Kind A draws in a frame, B is a device or service (knobs and witnesses), C is computation done for real. `apps`: how many of the 30 mined apps import it (oracle/coverage/apps.txt); the held-out apps' causes are listed whatever their count. `equivalent`: an open-source module used instead of a generated stub. `exports`: frameworks it re-exports (an app importing it sees theirs). `keep`: symbols motu's own code reads or another stub's API names, generated whatever their use. `imports`: frameworks its declarations name though its interface does not import them.",
   "frameworks": [
     { "name": "UIKit", "kind": "A", "apps": 20, "keep": [
       "UILabel", "UILabel.text", "UILabel.numberOfLines", "UILabel.textAlignment", "UILabel.font", "UILabel.textColor",
@@ -16,7 +16,14 @@
     { "name": "CoreGraphics", "kind": "C", "apps": 10, "equivalent": "OpenCoreGraphics" },
     { "name": "AppIntents", "kind": "B", "apps": 10 },
     { "name": "StoreKit", "kind": "B", "apps": 9 },
-    { "name": "AVFAudio", "kind": "B", "apps": 0, "about": "AVFoundation's audio (AVAudioSession, AVAudioPlayer, AVSpeechSynthesizer), which AVFoundation re-exports" },
+    { "name": "AVFAudio", "kind": "B", "apps": 0, "about": "AVFoundation's audio (AVAudioSession, AVAudioPlayer, AVSpeechSynthesizer), which AVFoundation re-exports; keep: the session, the player and the speech synthesizer, whose behaviour the stub has (the mined apps credit their types, not their members)", "keep": [
+      "AVAudioSession.sharedInstance()", "AVAudioSession.setCategory(_:mode:options:)", "AVAudioSession.setActive(_:options:)", "AVAudioSession.category",
+      "AVAudioPlayer.init(contentsOf:)", "AVAudioPlayer.play()", "AVAudioPlayer.pause()", "AVAudioPlayer.stop()", "AVAudioPlayer.isPlaying",
+      "AVAudioPlayer.prepareToPlay()", "AVAudioPlayer.volume", "AVAudioPlayer.numberOfLoops", "AVAudioPlayer.delegate",
+      "AVSpeechSynthesizer.init()", "AVSpeechSynthesizer.speak(_:)", "AVSpeechSynthesizer.stopSpeaking(at:)", "AVSpeechSynthesizer.isSpeaking",
+      "AVSpeechUtterance.init(string:)", "AVSpeechUtterance.rate", "AVSpeechUtterance.voice", "AVSpeechSynthesisVoice.init(language:)",
+      "AVAudioPCMBuffer", "AVAudioFormat"
+    ] },
     { "name": "AVFoundation", "kind": "B", "apps": 9, "exports": ["AVFAudio"] },
     { "name": "CoreData", "kind": "C", "apps": 8 },
     { "name": "WebKit", "kind": "A", "apps": 7 },
@@ -54,6 +61,6 @@
     { "name": "Network", "kind": "B", "apps": 2 },
     { "name": "QuickLook", "kind": "A", "apps": 2 },
     { "name": "GameKit", "kind": "B", "apps": 0, "heldOut": true },
-    { "name": "Speech", "kind": "B", "apps": 0, "heldOut": true }
+    { "name": "Speech", "kind": "B", "apps": 0, "heldOut": true, "imports": ["AVFAudio"], "importsWhy": "its API names AVFAudio's AVAudioPCMBuffer and AVAudioFormat, which its synthesized interface does not import" }
   ]
 }

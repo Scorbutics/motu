@@ -897,8 +897,9 @@ func option(_ args: inout [String], _ name: String) -> [String] {
 var args = Array(CommandLine.arguments.dropFirst())
 // `--framework Name`: ids of that framework's interface, not SwiftUI's (oracle/stubs/generate.mjs).
 for name in option(&args, "--framework") { moduleNames = [name] }
-// `--imports Name` (usage): only the files that import it are read.
-let importsFilter = option(&args, "--imports").first
+// `--imports Name` (usage): only the files that import it are read; given again, those that import any
+// (a framework another re-exports: AVFAudio, through AVFoundation).
+let importsFilter = option(&args, "--imports")
 guard let command = args.first else {
     FileHandle.standardError.write("usage: swiftui-coverage inventory|usage|tags …\n".data(using: .utf8)!)
     exit(2)
@@ -930,7 +931,7 @@ case "usage":
     for dir in args {
         for file in swiftFiles(in: dir) {
             guard let tree = parse(file) else { continue }
-            if let module = importsFilter, !imports(tree, module) { continue }
+            if !importsFilter.isEmpty, !importsFilter.contains(where: { imports(tree, $0) }) { continue }
             reader.walk(tree); files += 1
         }
     }

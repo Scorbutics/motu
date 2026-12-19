@@ -11,14 +11,12 @@
   "Speech.swiftinterface",
   "Speech.synthesized.swift"
  ],
- "summary": "Speech (whole): 34 types, 177 members kept of 34 types",
+ "summary": "Speech (whole): 34 types, 179 members kept of 34 types",
  "whole": true,
  "used": 0,
  "dropped": {
   "SFAcousticFeature.acousticFeatureValuePerFrame": "invalid redeclaration of 'acousticFeatureValuePerFrame'",
   "SFCustomLanguageModelData.TemplatePhraseCountGenerator.==(lhs:rhs:)": "method does not override any method from its superclass",
-  "SFSpeechAudioBufferRecognitionRequest.append(_:)": "cannot find type 'AVAudioPCMBuffer' in scope",
-  "SFSpeechAudioBufferRecognitionRequest.appendAudioSampleBuffer(_:)": "cannot find type 'CMSampleBuffer' in scope",
-  "SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat": "cannot find type 'AVAudioFormat' in scope"
+  "SFSpeechAudioBufferRecognitionRequest.appendAudioSampleBuffer(_:)": "cannot find type 'CMSampleBuffer' in scope"
  }
 }

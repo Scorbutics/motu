@@ -3,6 +3,7 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import Foundation
+import AVFAudio
 
 @available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public protocol DataInsertable {
     func insert(data: SFCustomLanguageModelData)
@@ -218,6 +219,8 @@ extension SFSpeechRecognitionRequest: _StubMakeable {}
 @available(iOS 10.0, *) open class SFSpeechAudioBufferRecognitionRequest: SFSpeechRecognitionRequest {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechAudioBufferRecognitionRequest() } }
+    open var nativeAudioFormat: AVAudioFormat { get { _stubValues.get("SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", "Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", Behaviour.value("Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", [self])) } }
+    open func append(_ audioPCMBuffer: AVAudioPCMBuffer) { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.append(_:)", [self, audioPCMBuffer]) }
     open func endAudio() { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.endAudio()", [self]) }
 }
 @available(iOS 10.0, *) open class SFSpeechRecognitionResult: NSObject {

@@ -1,5 +1,6 @@
 // The kind-B stubs as an app uses them: defaults (the Simulator's own answers), knobs, witnesses, and
 // callbacks delivered later on the main queue (docs/proposals/ios-apple-stubs.md).
+import AVFAudio
 import AppleStubs
 import CoreHaptics
 import Foundation
@@ -86,5 +87,25 @@ final class BehaviourTests: XCTestCase {
         XCTAssertEqual(Witnesses.take().map { $0["text"] as? String }, ["Copied “Mine”"])
         Knobs.reset()
         XCTAssertNil(UIPasteboard.general.string, "a new mount is a fresh device")
+    }
+
+    func testAudioSessionPlayerAndSpeechAreWitnessed() throws {
+        let session = AVAudioSession.sharedInstance()
+        XCTAssertTrue(session === AVAudioSession.sharedInstance(), "one session per app")
+        XCTAssertEqual(session.category, .soloAmbient, "AVAudioSession's documented default")
+        try session.setCategory(.playback, mode: .default, options: [.duckOthers])
+        try session.setActive(true)
+        XCTAssertEqual(session.category, .playback)
+
+        let player = try AVAudioPlayer(contentsOf: URL(fileURLWithPath: "/sounds/ding.wav"))
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertTrue(player.play())
+        XCTAssertTrue(player.isPlaying)
+        player.stop()
+        XCTAssertFalse(player.isPlaying)
+
+        AVSpeechSynthesizer().speak(AVSpeechUtterance(string: "Hello"))
+        XCTAssertEqual(Witnesses.take().map { $0["text"] as? String },
+                       ["Category playback, mode default", "Session activated", "Played ding.wav", "Stopped ding.wav", "Spoke “Hello”"])
     }
 }

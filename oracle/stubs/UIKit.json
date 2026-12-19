@@ -11,7 +11,7 @@
   "UIKit.swiftinterface",
   "UIKit.synthesized.swift"
  ],
- "summary": "UIKit: 378 types, 1287 members kept of 1149 types",
+ "summary": "UIKit: 378 types, 1589 members kept of 1149 types",
  "whole": false,
  "used": 537,
  "dropped": {
@@ -78,6 +78,10 @@
   "UIUserActivityRestoring.restoreUserActivityState(_:)": "cannot find type 'NSUserActivity' in scope",
   "UIView.animate(springDuration:bounce:initialSpringVelocity:delay:options:animations:completion:)": "cannot find type 'CoreFoundation' in scope",
   "UIView.transform": "cannot find type 'CGAffineTransform' in scope",
+  "UIViewController.Transition.coverVertical": "invalid redeclaration of 'coverVertical'",
+  "UIViewController.Transition.crossDissolve": "invalid redeclaration of 'crossDissolve'",
+  "UIViewController.Transition.flipHorizontal": "invalid redeclaration of 'flipHorizontal'",
+  "UIViewController.Transition.partialCurl": "invalid redeclaration of 'partialCurl'",
   "UIViewControllerContextTransitioning.targetTransform": "cannot find type 'CGAffineTransform' in scope",
   "UIViewControllerTransitionCoordinator.animate(alongsideTransition:completion:)": "default argument not permitted in a protocol method",
   "UIViewControllerTransitionCoordinator.animateAlongsideTransition(in:animation:completion:)": "default argument not permitted in a protocol method",

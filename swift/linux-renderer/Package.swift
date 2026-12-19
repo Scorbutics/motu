@@ -60,10 +60,11 @@ struct Stubbed { var name: String; var dependencies: [String] }
 let stubbed: [Stubbed] = [
 // BEGIN generated stubs
     Stubbed(name: "AppIntents", dependencies: ["UIKit", "UniformTypeIdentifiers"]),
-    Stubbed(name: "AVFoundation", dependencies: []),
+    Stubbed(name: "AVFAudio", dependencies: []),
+    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio"]),
     Stubbed(name: "CoreHaptics", dependencies: []),
     Stubbed(name: "GameKit", dependencies: ["UIKit"]),
-    Stubbed(name: "Speech", dependencies: []),
+    Stubbed(name: "Speech", dependencies: ["AVFAudio"]),
     Stubbed(name: "StoreKit", dependencies: ["UIKit"]),
     Stubbed(name: "UIKit", dependencies: []),
     Stubbed(name: "UniformTypeIdentifiers", dependencies: []),
@@ -132,7 +133,7 @@ for framework in stubbed {
 }
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
-    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit"]))
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))
 }
 
 if let skia {

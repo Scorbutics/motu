@@ -250,6 +250,17 @@ final class StubWriter {
                 }
             }
             for id in keptTypes { if let s = superclass(of: id) { keepType(s) } }
+            // A kept type's constants of its own type (AVAudioSession.Category.playback, an option set's
+            // options): the values an app passes where the type is asked for.
+            for id in keptTypes {
+                let simple = id.split(separator: ".").last.map(String.init) ?? id
+                for m in members(of: id) {
+                    guard let v = m.node.as(VariableDeclSyntax.self), hasModifier(m.node, "static") || hasModifier(m.node, "class"),
+                          let type = v.bindings.first?.typeAnnotation?.type.trimmedDescription,
+                          type == simple || type == id || type == "Self" else { continue }
+                    keep(m.id)
+                }
+            }
             // A kept protocol is whole: an empty one lets a conforming type compile but answers nothing
             // (UIAppearance without appearance()).
             for id in keptTypes where index.types[id]?.node.kind == .protocolDecl {
@@ -578,7 +589,8 @@ final class StubWriter {
         }
         let rank = constants.firstIndex { $0.id == m.id } ?? 0
         let isOptionSet = inheritance(of: index.types[typeID]!.node).first?.inheritedTypes.contains { $0.type.trimmedDescription.hasSuffix("OptionSet") } ?? false
-        if raw == "String" { return "\(typeID)(rawValue: \"\(name)\")" }
+        // The constant's name, not its spelling (`default`): the raw value is a value, not an identifier.
+        if raw == "String" { return "\(typeID)(rawValue: \"\(name.trimmingCharacters(in: CharacterSet(charactersIn: "`")))\")" }
         return isOptionSet ? "\(typeID)(rawValue: 1 << \(rank))" : "\(typeID)(rawValue: \(rank + 1))"
     }
 
@@ -730,6 +742,7 @@ func runStubs(_ args: inout [String]) throws {
     let mapPath = option(&args, "--map").first
     let wholeUnder = Int(option(&args, "--whole-under").first ?? "") ?? 0
     let importModules = option(&args, "--import")
+    let exportModules = option(&args, "--export")
     let index = StubIndex()
     for path in args {
         guard let tree = parse(path) else { FileHandle.standardError.write("cannot read \(path)\n".data(using: .utf8)!); exit(2) }
@@ -746,7 +759,7 @@ func runStubs(_ args: inout [String]) throws {
     }
     let writer = StubWriter(index: index, framework: framework, used: keep, dropped: Set(dropped))
     writer.imports = importModules
-    writer.exports = option(&args, "--export")
+    writer.exports = exportModules
     FileHandle.standardOutput.write(writer.write().data(using: .utf8)!)
     if let mapPath {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]

@@ -10,7 +10,7 @@
  "interfaces": [
   "AVFoundation.synthesized.swift"
  ],
- "summary": "AVFoundation: 57 types, 159 members kept of 413 types",
+ "summary": "AVFoundation: 57 types, 216 members kept of 413 types",
  "whole": false,
  "used": 80,
  "dropped": {

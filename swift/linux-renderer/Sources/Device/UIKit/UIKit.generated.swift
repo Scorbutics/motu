@@ -32,6 +32,13 @@ extension NSAdaptiveImageGlyph: _StubMakeable {}
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
     public static var single: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 0) }
+    @available(iOS 7.0, *) public static var thick: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 1) }
+    @available(iOS 7.0, *) public static var double: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 2) }
+    @available(iOS 7.0, *) public static var patternDot: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 3) }
+    @available(iOS 7.0, *) public static var patternDash: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 4) }
+    @available(iOS 7.0, *) public static var patternDashDot: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 5) }
+    @available(iOS 7.0, *) public static var patternDashDotDot: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 6) }
+    @available(iOS 7.0, *) public static var byWord: NSUnderlineStyle { NSUnderlineStyle(rawValue: 1 << 7) }
 }
 public struct UILayoutPriority: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: Float
@@ -77,6 +84,23 @@ public struct UILayoutPriority: Hashable, Equatable, RawRepresentable, @unchecke
     public struct FormatOptions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var alignAllLeft: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 0) }
+        public static var alignAllRight: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 1) }
+        public static var alignAllTop: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 2) }
+        public static var alignAllBottom: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 3) }
+        public static var alignAllLeading: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 4) }
+        public static var alignAllTrailing: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 5) }
+        public static var alignAllCenterX: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 6) }
+        public static var alignAllCenterY: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 7) }
+        public static var alignAllLastBaseline: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 8) }
+        @available(iOS 8.0, *) public static var alignAllFirstBaseline: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 9) }
+        public static var alignmentMask: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 10) }
+        public static var directionLeadingToTrailing: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 11) }
+        public static var directionLeftToRight: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 12) }
+        public static var directionRightToLeft: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 13) }
+        public static var directionMask: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 14) }
+        @available(iOS 11.0, *) public static var spacingBaselineToBaseline: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 15) }
+        @available(iOS 11.0, *) public static var spacingMask: NSLayoutConstraint.FormatOptions { NSLayoutConstraint.FormatOptions(rawValue: 1 << 16) }
     }
 }
 extension NSLayoutConstraint: _StubMakeable {}
@@ -84,6 +108,7 @@ extension NSLayoutConstraint: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSParagraphStyle() } }
+    open class var `default`: NSParagraphStyle { get { Stub.statics.get("NSParagraphStyle.`default`", "UIKit.NSParagraphStyle.`default`", Behaviour.value("UIKit.NSParagraphStyle.`default`", [])) } }
 }
 extension NSParagraphStyle: _StubMakeable {}
 @available(iOS 6.0, *) open class NSMutableParagraphStyle: NSParagraphStyle {
@@ -596,6 +621,7 @@ extension UIBezierPath: _StubMakeable {}
         case infoDark = 4
         case contactAdd = 5
         @available(iOS 13.0, *) case close = 7
+        public static var roundedRect: UIButton.ButtonType { get { Stub.statics.get("UIButton.ButtonType.roundedRect", "UIKit.UIButton.ButtonType.roundedRect", Behaviour.value("UIKit.UIButton.ButtonType.roundedRect", [])) } }
     }
 }
 @available(iOS 9.0, *) @preconcurrency @MainActor open class UICollectionViewFocusUpdateContext: UIFocusUpdateContext {
@@ -709,6 +735,9 @@ extension UICollectionViewDelegate {
     public struct ScrollPosition: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var top: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 0) }
+        public static var centeredVertically: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 1) }
+        public static var bottom: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 2) }
         public static var left: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 3) }
         public static var centeredHorizontally: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 4) }
         public static var right: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 5) }
@@ -833,11 +862,18 @@ extension UICollectionViewLayout: _StubMakeable {}
     public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(red:green:blue:alpha:)", [self, red, green, blue, alpha]) }
     open class var black: UIColor { get { Stub.statics.get("UIColor.black", "UIKit.UIColor.black", Behaviour.value("UIKit.UIColor.black", [])) } }
     open class var darkGray: UIColor { get { Stub.statics.get("UIColor.darkGray", "UIKit.UIColor.darkGray", Behaviour.value("UIKit.UIColor.darkGray", [])) } }
+    open class var lightGray: UIColor { get { Stub.statics.get("UIColor.lightGray", "UIKit.UIColor.lightGray", Behaviour.value("UIKit.UIColor.lightGray", [])) } }
     open class var white: UIColor { get { Stub.statics.get("UIColor.white", "UIKit.UIColor.white", Behaviour.value("UIKit.UIColor.white", [])) } }
     open class var gray: UIColor { get { Stub.statics.get("UIColor.gray", "UIKit.UIColor.gray", Behaviour.value("UIKit.UIColor.gray", [])) } }
     open class var red: UIColor { get { Stub.statics.get("UIColor.red", "UIKit.UIColor.red", Behaviour.value("UIKit.UIColor.red", [])) } }
+    open class var green: UIColor { get { Stub.statics.get("UIColor.green", "UIKit.UIColor.green", Behaviour.value("UIKit.UIColor.green", [])) } }
     open class var blue: UIColor { get { Stub.statics.get("UIColor.blue", "UIKit.UIColor.blue", Behaviour.value("UIKit.UIColor.blue", [])) } }
+    open class var cyan: UIColor { get { Stub.statics.get("UIColor.cyan", "UIKit.UIColor.cyan", Behaviour.value("UIKit.UIColor.cyan", [])) } }
+    open class var yellow: UIColor { get { Stub.statics.get("UIColor.yellow", "UIKit.UIColor.yellow", Behaviour.value("UIKit.UIColor.yellow", [])) } }
+    open class var magenta: UIColor { get { Stub.statics.get("UIColor.magenta", "UIKit.UIColor.magenta", Behaviour.value("UIKit.UIColor.magenta", [])) } }
     open class var orange: UIColor { get { Stub.statics.get("UIColor.orange", "UIKit.UIColor.orange", Behaviour.value("UIKit.UIColor.orange", [])) } }
+    open class var purple: UIColor { get { Stub.statics.get("UIColor.purple", "UIKit.UIColor.purple", Behaviour.value("UIKit.UIColor.purple", [])) } }
+    open class var brown: UIColor { get { Stub.statics.get("UIColor.brown", "UIKit.UIColor.brown", Behaviour.value("UIKit.UIColor.brown", [])) } }
     open class var clear: UIColor { get { Stub.statics.get("UIColor.clear", "UIKit.UIColor.clear", Behaviour.value("UIKit.UIColor.clear", [])) } }
     open func withAlphaComponent(_ alpha: CGFloat) -> UIColor { Stub.answer(Behaviour.value("UIKit.UIColor.withAlphaComponent(_:)", [self, alpha]), "UIKit.UIColor.withAlphaComponent(_:)") }
 }
@@ -930,6 +966,13 @@ extension UIContextMenuInteractionDelegate {
     public struct State: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var normal: UIControl.State { UIControl.State(rawValue: 1 << 0) }
+        public static var highlighted: UIControl.State { UIControl.State(rawValue: 1 << 1) }
+        public static var disabled: UIControl.State { UIControl.State(rawValue: 1 << 2) }
+        public static var selected: UIControl.State { UIControl.State(rawValue: 1 << 3) }
+        @available(iOS 9.0, *) public static var focused: UIControl.State { UIControl.State(rawValue: 1 << 4) }
+        public static var application: UIControl.State { UIControl.State(rawValue: 1 << 5) }
+        public static var reserved: UIControl.State { UIControl.State(rawValue: 1 << 6) }
     }
 }
 @available(iOS 18.4, *) open class UIConversationContext: NSObject {
@@ -1291,6 +1334,7 @@ extension UIFontDescriptor: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontMetrics() } }
+    open class var `default`: UIFontMetrics { get { Stub.statics.get("UIFontMetrics.`default`", "UIKit.UIFontMetrics.`default`", Behaviour.value("UIKit.UIFontMetrics.`default`", [])) } }
     public init(forTextStyle textStyle: UIFont.TextStyle) { super.init(); Behaviour.call("UIKit.UIFontMetrics.init(forTextStyle:)", [self, textStyle]) }
     open func scaledFont(for font: UIFont) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:)", [self, font]), "UIKit.UIFontMetrics.scaledFont(for:)") }
     open func scaledFont(for font: UIFont, maximumPointSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:maximumPointSize:)", [self, font, maximumPointSize]), "UIKit.UIFontMetrics.scaledFont(for:maximumPointSize:)") }
@@ -1323,6 +1367,10 @@ extension UIOffset: StubDefault { public static var stubDefault: UIOffset { UIOf
 public struct UIRectCorner: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var topLeft: UIRectCorner { UIRectCorner(rawValue: 1 << 0) }
+    public static var topRight: UIRectCorner { UIRectCorner(rawValue: 1 << 1) }
+    public static var bottomLeft: UIRectCorner { UIRectCorner(rawValue: 1 << 2) }
+    public static var bottomRight: UIRectCorner { UIRectCorner(rawValue: 1 << 3) }
     public static var allCorners: UIRectCorner { UIRectCorner(rawValue: 1 << 4) }
 }
 @available(iOS 13.0, *) public enum NSRectAlignment: Int, @unchecked Sendable {
@@ -1441,6 +1489,7 @@ extension UIGraphicsRenderer: _StubMakeable {}
     @available(iOS 13.0, *) open class SymbolConfiguration: UIImage.Configuration, @unchecked Sendable {
         public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { SymbolConfiguration() } }
+        open class var unspecified: UIImage.SymbolConfiguration { get { Stub.statics.get("UIImage.SymbolConfiguration.unspecified", "UIKit.UIImage.SymbolConfiguration.unspecified", Behaviour.value("UIKit.UIImage.SymbolConfiguration.unspecified", [])) } }
         public convenience init(pointSize: CGFloat, weight: UIImage.SymbolWeight) { self.init(); Behaviour.call("UIKit.UIImage.SymbolConfiguration.init(pointSize:weight:)", [self, pointSize, weight]) }
     }
     @available(iOS 13.0, *) public enum SymbolWeight: Int, @unchecked Sendable {
@@ -1583,6 +1632,10 @@ extension UILocalNotification: _StubMakeable {}
     @available(iOS 13.0, *) public struct Attributes: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var disabled: UIMenuElement.Attributes { UIMenuElement.Attributes(rawValue: 1 << 0) }
+        public static var destructive: UIMenuElement.Attributes { UIMenuElement.Attributes(rawValue: 1 << 1) }
+        public static var hidden: UIMenuElement.Attributes { UIMenuElement.Attributes(rawValue: 1 << 2) }
+        @available(iOS 16.0, *) public static var keepsMenuPresented: UIMenuElement.Attributes { UIMenuElement.Attributes(rawValue: 1 << 3) }
     }
 }
 extension UIMenuElement: _StubMakeable {}
@@ -1683,7 +1736,12 @@ public struct UIInterfaceOrientationMask: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
     public static var portrait: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 0) }
+    public static var landscapeLeft: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 1) }
+    public static var landscapeRight: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 2) }
+    public static var portraitUpsideDown: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 3) }
+    public static var landscape: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 4) }
     public static var all: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 5) }
+    public static var allButUpsideDown: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 6) }
 }
 @available(iOS 2.0, *) @preconcurrency @MainActor open class UIPageControl: UIControl {
     public override init() { super.init() }
@@ -1774,6 +1832,12 @@ extension UIPointerInteractionAnimating {
 public struct UIPopoverArrowDirection: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var up: UIPopoverArrowDirection { UIPopoverArrowDirection(rawValue: 1 << 0) }
+    public static var down: UIPopoverArrowDirection { UIPopoverArrowDirection(rawValue: 1 << 1) }
+    public static var left: UIPopoverArrowDirection { UIPopoverArrowDirection(rawValue: 1 << 2) }
+    public static var right: UIPopoverArrowDirection { UIPopoverArrowDirection(rawValue: 1 << 3) }
+    public static var any: UIPopoverArrowDirection { UIPopoverArrowDirection(rawValue: 1 << 4) }
+    public static var unknown: UIPopoverArrowDirection { UIPopoverArrowDirection(rawValue: 1 << 5) }
 }
 @preconcurrency @MainActor public protocol UIAdaptivePresentationControllerDelegate {
     @available(iOS 8.0, *) func adaptivePresentationStyle(for controller: UIPresentationController) -> UIModalPresentationStyle
@@ -2112,9 +2176,11 @@ extension UISpringLoadedInteractionContext {
     @available(iOS 9.0, *) public enum Alignment: Int, @unchecked Sendable {
         case fill = 0
         case leading = 1
+        public static var top: UIStackView.Alignment { get { Stub.statics.get("UIStackView.Alignment.top", "UIKit.UIStackView.Alignment.top", Behaviour.value("UIKit.UIStackView.Alignment.top", [])) } }
         case firstBaseline = 2
         case center = 3
         case trailing = 4
+        public static var bottom: UIStackView.Alignment { get { Stub.statics.get("UIStackView.Alignment.bottom", "UIKit.UIStackView.Alignment.bottom", Behaviour.value("UIKit.UIStackView.Alignment.bottom", [])) } }
         case lastBaseline = 5
     }
 }
@@ -2146,6 +2212,8 @@ extension UISwipeActionsConfiguration: _StubMakeable {}
         public init(rawValue: UInt) { self.rawValue = rawValue }
         public static var right: UISwipeGestureRecognizer.Direction { UISwipeGestureRecognizer.Direction(rawValue: 1 << 0) }
         public static var left: UISwipeGestureRecognizer.Direction { UISwipeGestureRecognizer.Direction(rawValue: 1 << 1) }
+        public static var up: UISwipeGestureRecognizer.Direction { UISwipeGestureRecognizer.Direction(rawValue: 1 << 2) }
+        public static var down: UISwipeGestureRecognizer.Direction { UISwipeGestureRecognizer.Direction(rawValue: 1 << 3) }
     }
 }
 @available(iOS 2.0, *) @preconcurrency @MainActor open class UISwitch: UIControl {
@@ -2864,11 +2932,13 @@ public enum UIKeyboardType: Int, @unchecked Sendable {
     @available(iOS 5.0, *) case twitter = 9
     @available(iOS 7.0, *) case webSearch = 10
     @available(iOS 10.0, *) case asciiCapableNumberPad = 11
+    public static var alphabet: UIKeyboardType { get { Stub.statics.get("UIKeyboardType.alphabet", "UIKit.UIKeyboardType.alphabet", Behaviour.value("UIKit.UIKeyboardType.alphabet", [])) } }
 }
 public enum UIKeyboardAppearance: Int, @unchecked Sendable {
     case `default` = 0
     @available(iOS 7.0, *) case dark = 1
     @available(iOS 7.0, *) case light = 2
+    public static var alert: UIKeyboardAppearance { get { Stub.statics.get("UIKeyboardAppearance.alert", "UIKit.UIKeyboardAppearance.alert", Behaviour.value("UIKit.UIKeyboardAppearance.alert", [])) } }
 }
 public enum UIReturnKeyType: Int, @unchecked Sendable {
     case `default` = 0
@@ -2893,6 +2963,10 @@ public enum UIReturnKeyType: Int, @unchecked Sendable {
 @available(iOS 18.0, *) public struct UIWritingToolsResultOptions: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var plainText: UIWritingToolsResultOptions { UIWritingToolsResultOptions(rawValue: 1 << 0) }
+    public static var richText: UIWritingToolsResultOptions { UIWritingToolsResultOptions(rawValue: 1 << 1) }
+    public static var list: UIWritingToolsResultOptions { UIWritingToolsResultOptions(rawValue: 1 << 2) }
+    public static var table: UIWritingToolsResultOptions { UIWritingToolsResultOptions(rawValue: 1 << 3) }
 }
 public struct UITextContentType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
@@ -3140,15 +3214,55 @@ extension UICoordinateSpace {
     public struct AutoresizingMask: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var flexibleLeftMargin: UIView.AutoresizingMask { UIView.AutoresizingMask(rawValue: 1 << 0) }
+        public static var flexibleWidth: UIView.AutoresizingMask { UIView.AutoresizingMask(rawValue: 1 << 1) }
+        public static var flexibleRightMargin: UIView.AutoresizingMask { UIView.AutoresizingMask(rawValue: 1 << 2) }
+        public static var flexibleTopMargin: UIView.AutoresizingMask { UIView.AutoresizingMask(rawValue: 1 << 3) }
+        public static var flexibleHeight: UIView.AutoresizingMask { UIView.AutoresizingMask(rawValue: 1 << 4) }
+        public static var flexibleBottomMargin: UIView.AutoresizingMask { UIView.AutoresizingMask(rawValue: 1 << 5) }
     }
     @available(iOS 4.0, *) public struct AnimationOptions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var layoutSubviews: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 0) }
+        public static var allowUserInteraction: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 1) }
+        public static var beginFromCurrentState: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 2) }
+        public static var `repeat`: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 3) }
+        public static var autoreverse: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 4) }
+        public static var overrideInheritedDuration: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 5) }
+        public static var overrideInheritedCurve: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 6) }
+        public static var allowAnimatedContent: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 7) }
+        public static var showHideTransitionViews: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 8) }
+        public static var overrideInheritedOptions: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 9) }
+        public static var curveEaseInOut: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 10) }
+        public static var curveEaseIn: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 11) }
+        public static var curveEaseOut: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 12) }
+        public static var curveLinear: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 13) }
+        public static var transitionFlipFromLeft: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 14) }
+        public static var transitionFlipFromRight: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 15) }
+        public static var transitionCurlUp: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 16) }
+        public static var transitionCurlDown: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 17) }
         public static var transitionCrossDissolve: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 18) }
+        public static var transitionFlipFromTop: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 19) }
+        public static var transitionFlipFromBottom: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 20) }
+        public static var preferredFramesPerSecond60: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 21) }
+        public static var preferredFramesPerSecond30: UIView.AnimationOptions { UIView.AnimationOptions(rawValue: 1 << 22) }
     }
     @available(iOS 7.0, *) public struct KeyframeAnimationOptions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var layoutSubviews: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 0) }
+        public static var allowUserInteraction: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 1) }
+        public static var beginFromCurrentState: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 2) }
+        public static var `repeat`: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 3) }
+        public static var autoreverse: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 4) }
+        public static var overrideInheritedDuration: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 5) }
+        public static var overrideInheritedOptions: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 6) }
+        public static var calculationModeLinear: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 7) }
+        public static var calculationModeDiscrete: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 8) }
+        public static var calculationModePaced: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 9) }
+        public static var calculationModeCubic: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 10) }
+        public static var calculationModeCubicPaced: UIView.KeyframeAnimationOptions { UIView.KeyframeAnimationOptions(rawValue: 1 << 11) }
     }
 }
 @available(iOS 10.0, *) public enum UIViewAnimatingState: Int, @unchecked Sendable {
@@ -3412,6 +3526,12 @@ extension UIWindowSceneDelegate {
 }
 extension UILayoutPriority {
     @available(iOS 6.0, *) public static var required: UILayoutPriority { UILayoutPriority(rawValue: 1) }
+    @available(iOS 6.0, *) public static var defaultHigh: UILayoutPriority { UILayoutPriority(rawValue: 2) }
+    public static var dragThatCanResizeScene: UILayoutPriority { UILayoutPriority(rawValue: 3) }
+    public static var sceneSizeStayPut: UILayoutPriority { UILayoutPriority(rawValue: 4) }
+    public static var dragThatCannotResizeScene: UILayoutPriority { UILayoutPriority(rawValue: 5) }
+    @available(iOS 6.0, *) public static var defaultLow: UILayoutPriority { UILayoutPriority(rawValue: 6) }
+    @available(iOS 6.0, *) public static var fittingSizeLevel: UILayoutPriority { UILayoutPriority(rawValue: 7) }
 }
 extension UIAccessibility {
     @available(iOS 7.0, *) @preconcurrency @MainActor public static func convertToScreenCoordinates(_ rect: CGRect, in view: UIView) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [rect, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
@@ -3421,14 +3541,56 @@ extension UIAccessibility {
     @available(iOS 11.0, *) nonisolated public static var voiceOverStatusDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIAccessibility.voiceOverStatusDidChangeNotification", "UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", Behaviour.value("UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", [])) } }
 }
 extension UIAccessibilityTraits {
+    nonisolated public static var none: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 1) }
     nonisolated public static var button: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 2) }
+    nonisolated public static var link: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 3) }
+    @available(iOS 6.0, *) nonisolated public static var header: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 4) }
+    nonisolated public static var searchField: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 5) }
+    nonisolated public static var image: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 6) }
+    nonisolated public static var selected: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 7) }
+    nonisolated public static var playsSound: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 8) }
+    nonisolated public static var keyboardKey: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 9) }
+    nonisolated public static var staticText: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 10) }
+    nonisolated public static var summaryElement: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 11) }
+    nonisolated public static var notEnabled: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 12) }
+    nonisolated public static var updatesFrequently: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 13) }
+    @available(iOS 4.0, *) nonisolated public static var startsMediaSession: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 14) }
+    @available(iOS 4.0, *) nonisolated public static var adjustable: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 15) }
+    @available(iOS 5.0, *) nonisolated public static var allowsDirectInteraction: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 16) }
+    @available(iOS 5.0, *) nonisolated public static var causesPageTurn: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 17) }
+    @available(iOS 10.0, *) nonisolated public static var tabBar: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 18) }
+    @available(iOS 17.0, *) nonisolated public static var toggleButton: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 19) }
+    @available(iOS 17.0, *) nonisolated public static var supportsZoom: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 20) }
 }
 extension UIAccessibility.Notification {
+    nonisolated public static var screenChanged: UIAccessibility.Notification { UIAccessibility.Notification(rawValue: 1) }
     nonisolated public static var layoutChanged: UIAccessibility.Notification { UIAccessibility.Notification(rawValue: 2) }
     @available(iOS 4.0, *) nonisolated public static var announcement: UIAccessibility.Notification { UIAccessibility.Notification(rawValue: 3) }
+    @available(iOS 4.2, *) nonisolated public static var pageScrolled: UIAccessibility.Notification { UIAccessibility.Notification(rawValue: 4) }
+    @available(iOS 8.0, *) nonisolated public static var pauseAssistiveTechnology: UIAccessibility.Notification { UIAccessibility.Notification(rawValue: 5) }
+    @available(iOS 8.0, *) nonisolated public static var resumeAssistiveTechnology: UIAccessibility.Notification { UIAccessibility.Notification(rawValue: 6) }
 }
 extension UIActivity.ActivityType {
+    @available(iOS 6.0, *) public static var postToFacebook: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "postToFacebook") }
+    @available(iOS 6.0, *) public static var postToTwitter: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "postToTwitter") }
+    @available(iOS 6.0, *) public static var postToWeibo: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "postToWeibo") }
+    @available(iOS 6.0, *) public static var message: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "message") }
+    @available(iOS 6.0, *) public static var mail: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "mail") }
+    @available(iOS 6.0, *) public static var print: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "print") }
+    @available(iOS 6.0, *) public static var copyToPasteboard: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "copyToPasteboard") }
+    @available(iOS 6.0, *) public static var assignToContact: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "assignToContact") }
+    @available(iOS 6.0, *) public static var saveToCameraRoll: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "saveToCameraRoll") }
     @available(iOS 7.0, *) public static var addToReadingList: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "addToReadingList") }
+    @available(iOS 7.0, *) public static var postToFlickr: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "postToFlickr") }
+    @available(iOS 7.0, *) public static var postToVimeo: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "postToVimeo") }
+    @available(iOS 7.0, *) public static var postToTencentWeibo: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "postToTencentWeibo") }
+    @available(iOS 7.0, *) public static var airDrop: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "airDrop") }
+    @available(iOS 9.0, *) public static var openInIBooks: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "openInIBooks") }
+    @available(iOS 11.0, *) public static var markupAsPDF: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "markupAsPDF") }
+    @available(iOS 15.4, *) public static var sharePlay: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "sharePlay") }
+    @available(iOS 16.0, *) public static var collaborationInviteWithLink: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "collaborationInviteWithLink") }
+    @available(iOS 16.0, *) public static var collaborationCopyLink: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "collaborationCopyLink") }
+    @available(iOS 16.4, *) public static var addToHomeScreen: UIActivity.ActivityType { UIActivity.ActivityType(rawValue: "addToHomeScreen") }
 }
 extension UIBackgroundTaskIdentifier {
     @available(iOS 4.0, *) public static var invalid: UIBackgroundTaskIdentifier { UIBackgroundTaskIdentifier(rawValue: 1) }
@@ -3440,6 +3602,25 @@ extension UIApplication {
     nonisolated public class var willResignActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willResignActiveNotification", "UIKit.UIApplication.willResignActiveNotification", Behaviour.value("UIKit.UIApplication.willResignActiveNotification", [])) } }
     nonisolated public class var didReceiveMemoryWarningNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didReceiveMemoryWarningNotification", "UIKit.UIApplication.didReceiveMemoryWarningNotification", Behaviour.value("UIKit.UIApplication.didReceiveMemoryWarningNotification", [])) } }
     @available(iOS 8.0, *) nonisolated public class var openSettingsURLString: String { get { Stub.statics.get("UIApplication.openSettingsURLString", "UIKit.UIApplication.openSettingsURLString", Behaviour.value("UIKit.UIApplication.openSettingsURLString", [])) } }
+}
+extension UIApplication.LaunchOptionsKey {
+    @available(iOS 3.0, *) public static var url: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "url") }
+    @available(iOS 3.0, *) public static var sourceApplication: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "sourceApplication") }
+    @available(iOS 3.0, *) public static var remoteNotification: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "remoteNotification") }
+    @available(iOS, introduced: 4.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") public static var localNotification: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "localNotification") }
+    @available(iOS, introduced: 3.2, deprecated: 16.0, message: "This dictionary key is no longer used.") public static var annotation: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "annotation") }
+    @available(iOS 4.0, *) public static var location: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "location") }
+    @available(iOS 5.0, *) public static var newsstandDownloads: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "newsstandDownloads") }
+    @available(iOS 7.0, *) public static var bluetoothCentrals: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "bluetoothCentrals") }
+    @available(iOS 7.0, *) public static var bluetoothPeripherals: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "bluetoothPeripherals") }
+    @available(iOS 9.0, *) public static var shortcutItem: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "shortcutItem") }
+    @available(iOS 14.5, *) public static var eventAttribution: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "eventAttribution") }
+    @available(iOS 8.0, *) public static var userActivityDictionary: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "userActivityDictionary") }
+    @available(iOS 8.0, *) public static var userActivityType: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "userActivityType") }
+    @available(iOS 10.0, *) public static var cloudKitShareMetadata: UIApplication.LaunchOptionsKey { UIApplication.LaunchOptionsKey(rawValue: "cloudKitShareMetadata") }
+}
+extension UIApplication.ExtensionPointIdentifier {
+    @available(iOS 8.0, *) public static var keyboard: UIApplication.ExtensionPointIdentifier { UIApplication.ExtensionPointIdentifier(rawValue: "keyboard") }
 }
 extension NSCollectionLayoutGroup {
     @available(iOS, introduced: 13.0, deprecated: 16.0) open class func horizontal(layoutSize: NSCollectionLayoutSize, subitem: NSCollectionLayoutItem, count: Int) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitem:count:)", [layoutSize, subitem, count]), "UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitem:count:)") }
@@ -3461,14 +3642,52 @@ extension UIColor {
 extension UIDevice {
     nonisolated public class var orientationDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIDevice.orientationDidChangeNotification", "UIKit.UIDevice.orientationDidChangeNotification", Behaviour.value("UIKit.UIDevice.orientationDidChangeNotification", [])) } }
 }
+extension UIFocusGroupPriority {
+    @available(iOS 15.0, *) public static var ignored: UIFocusGroupPriority { UIFocusGroupPriority(rawValue: 1) }
+    @available(iOS 15.0, *) public static var previouslyFocused: UIFocusGroupPriority { UIFocusGroupPriority(rawValue: 2) }
+    @available(iOS 15.0, *) public static var prioritized: UIFocusGroupPriority { UIFocusGroupPriority(rawValue: 3) }
+    @available(iOS 15.0, *) public static var currentlyFocused: UIFocusGroupPriority { UIFocusGroupPriority(rawValue: 4) }
+}
 extension UIFont.Weight {
+    @available(iOS 8.2, *) public static var ultraLight: UIFont.Weight { UIFont.Weight(rawValue: 1) }
+    @available(iOS 8.2, *) public static var thin: UIFont.Weight { UIFont.Weight(rawValue: 2) }
+    @available(iOS 8.2, *) public static var light: UIFont.Weight { UIFont.Weight(rawValue: 3) }
     @available(iOS 8.2, *) public static var regular: UIFont.Weight { UIFont.Weight(rawValue: 4) }
     @available(iOS 8.2, *) public static var medium: UIFont.Weight { UIFont.Weight(rawValue: 5) }
     @available(iOS 8.2, *) public static var semibold: UIFont.Weight { UIFont.Weight(rawValue: 6) }
     @available(iOS 8.2, *) public static var bold: UIFont.Weight { UIFont.Weight(rawValue: 7) }
+    @available(iOS 8.2, *) public static var heavy: UIFont.Weight { UIFont.Weight(rawValue: 8) }
+    @available(iOS 8.2, *) public static var black: UIFont.Weight { UIFont.Weight(rawValue: 9) }
+}
+extension UIFont.Width {
+    @available(iOS 16.0, *) public static var condensed: UIFont.Width { UIFont.Width(rawValue: 1) }
+    @available(iOS 16.0, *) public static var standard: UIFont.Width { UIFont.Width(rawValue: 2) }
+    @available(iOS 16.0, *) public static var expanded: UIFont.Width { UIFont.Width(rawValue: 3) }
+    @available(iOS 16.0, *) public static var compressed: UIFont.Width { UIFont.Width(rawValue: 4) }
+}
+extension UIFont.TextStyle {
+    @available(iOS 11.0, *) public static var largeTitle: UIFont.TextStyle { UIFont.TextStyle(rawValue: "largeTitle") }
+    @available(iOS 17.0, *) public static var extraLargeTitle: UIFont.TextStyle { UIFont.TextStyle(rawValue: "extraLargeTitle") }
+    @available(iOS 17.0, *) public static var extraLargeTitle2: UIFont.TextStyle { UIFont.TextStyle(rawValue: "extraLargeTitle2") }
+    @available(iOS 9.0, *) public static var title1: UIFont.TextStyle { UIFont.TextStyle(rawValue: "title1") }
+    @available(iOS 9.0, *) public static var title2: UIFont.TextStyle { UIFont.TextStyle(rawValue: "title2") }
+    @available(iOS 9.0, *) public static var title3: UIFont.TextStyle { UIFont.TextStyle(rawValue: "title3") }
+    @available(iOS 7.0, *) public static var headline: UIFont.TextStyle { UIFont.TextStyle(rawValue: "headline") }
+    @available(iOS 7.0, *) public static var subheadline: UIFont.TextStyle { UIFont.TextStyle(rawValue: "subheadline") }
+    @available(iOS 7.0, *) public static var body: UIFont.TextStyle { UIFont.TextStyle(rawValue: "body") }
+    @available(iOS 9.0, *) public static var callout: UIFont.TextStyle { UIFont.TextStyle(rawValue: "callout") }
+    @available(iOS 7.0, *) public static var footnote: UIFont.TextStyle { UIFont.TextStyle(rawValue: "footnote") }
+    @available(iOS 7.0, *) public static var caption1: UIFont.TextStyle { UIFont.TextStyle(rawValue: "caption1") }
+    @available(iOS 7.0, *) public static var caption2: UIFont.TextStyle { UIFont.TextStyle(rawValue: "caption2") }
 }
 extension UIEdgeInsets {
     public static var zero: UIEdgeInsets { get { Stub.statics.get("UIEdgeInsets.zero", "UIKit.UIEdgeInsets.zero", Behaviour.value("UIKit.UIEdgeInsets.zero", [])) } }
+}
+extension NSDirectionalEdgeInsets {
+    @available(iOS 11.0, *) public static var zero: NSDirectionalEdgeInsets { get { Stub.statics.get("NSDirectionalEdgeInsets.zero", "UIKit.NSDirectionalEdgeInsets.zero", Behaviour.value("UIKit.NSDirectionalEdgeInsets.zero", [])) } }
+}
+extension UIOffset {
+    public static var zero: UIOffset { get { Stub.statics.get("UIOffset.zero", "UIKit.UIOffset.zero", Behaviour.value("UIKit.UIOffset.zero", [])) } }
 }
 public func UIRectFill(_ rect: CGRect) { Behaviour.call("UIKit.UIRectFill(_:)", [rect]) }
 @available(iOS, introduced: 2.0, deprecated: 100000, message: "Replace usage of UIGraphicsBeginImageContext with UIGraphicsImageRenderer.") public func UIGraphicsBeginImageContext(_ size: CGSize) { Behaviour.call("UIKit.UIGraphicsBeginImageContext(_:)", [size]) }
@@ -3478,28 +3697,127 @@ public func UIRectFill(_ rect: CGRect) { Behaviour.call("UIKit.UIRectFill(_:)", 
 extension UIImage {
     public func pngData() -> Data? { Stub.answer(Behaviour.value("UIKit.UIImage.pngData()", [self]), "UIKit.UIImage.pngData()") }
 }
+extension UIImage {
+    @available(iOS 13.0, *) open class var actions: UIImage { get { Stub.statics.get("UIImage.actions", "UIKit.UIImage.actions", Behaviour.value("UIKit.UIImage.actions", [])) } }
+    @available(iOS 13.0, *) open class var add: UIImage { get { Stub.statics.get("UIImage.add", "UIKit.UIImage.add", Behaviour.value("UIKit.UIImage.add", [])) } }
+    @available(iOS 13.0, *) open class var remove: UIImage { get { Stub.statics.get("UIImage.remove", "UIKit.UIImage.remove", Behaviour.value("UIKit.UIImage.remove", [])) } }
+    @available(iOS 13.0, *) open class var checkmark: UIImage { get { Stub.statics.get("UIImage.checkmark", "UIKit.UIImage.checkmark", Behaviour.value("UIKit.UIImage.checkmark", [])) } }
+    @available(iOS 13.0, *) open class var strokedCheckmark: UIImage { get { Stub.statics.get("UIImage.strokedCheckmark", "UIKit.UIImage.strokedCheckmark", Behaviour.value("UIKit.UIImage.strokedCheckmark", [])) } }
+}
 extension UIImagePickerController.InfoKey {
+    public static var mediaType: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "mediaType") }
     public static var originalImage: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "originalImage") }
+    public static var editedImage: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "editedImage") }
+    public static var cropRect: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "cropRect") }
+    public static var mediaURL: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "mediaURL") }
+    @available(iOS, introduced: 4.1, deprecated: 11.0, message: "Will be removed in a future release, use PHPicker.") public static var referenceURL: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "referenceURL") }
+    @available(iOS 4.1, *) public static var mediaMetadata: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "mediaMetadata") }
+    @available(iOS 9.1, *) public static var livePhoto: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "livePhoto") }
+    @available(iOS, introduced: 11.0, deprecated: 100000, message: "Will be removed in a future release, use PHPicker.") public static var phAsset: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "phAsset") }
+    @available(iOS 11.0, *) public static var imageURL: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "imageURL") }
 }
 extension UIColor {
     @available(iOS 7.0, *) open class var systemRed: UIColor { get { Stub.statics.get("UIColor.systemRed", "UIKit.UIColor.systemRed", Behaviour.value("UIKit.UIColor.systemRed", [])) } }
+    @available(iOS 7.0, *) open class var systemGreen: UIColor { get { Stub.statics.get("UIColor.systemGreen", "UIKit.UIColor.systemGreen", Behaviour.value("UIKit.UIColor.systemGreen", [])) } }
     @available(iOS 7.0, *) open class var systemBlue: UIColor { get { Stub.statics.get("UIColor.systemBlue", "UIKit.UIColor.systemBlue", Behaviour.value("UIKit.UIColor.systemBlue", [])) } }
+    @available(iOS 7.0, *) open class var systemOrange: UIColor { get { Stub.statics.get("UIColor.systemOrange", "UIKit.UIColor.systemOrange", Behaviour.value("UIKit.UIColor.systemOrange", [])) } }
+    @available(iOS 7.0, *) open class var systemYellow: UIColor { get { Stub.statics.get("UIColor.systemYellow", "UIKit.UIColor.systemYellow", Behaviour.value("UIKit.UIColor.systemYellow", [])) } }
+    @available(iOS 7.0, *) open class var systemPink: UIColor { get { Stub.statics.get("UIColor.systemPink", "UIKit.UIColor.systemPink", Behaviour.value("UIKit.UIColor.systemPink", [])) } }
+    @available(iOS 9.0, *) open class var systemPurple: UIColor { get { Stub.statics.get("UIColor.systemPurple", "UIKit.UIColor.systemPurple", Behaviour.value("UIKit.UIColor.systemPurple", [])) } }
+    @available(iOS 7.0, *) open class var systemTeal: UIColor { get { Stub.statics.get("UIColor.systemTeal", "UIKit.UIColor.systemTeal", Behaviour.value("UIKit.UIColor.systemTeal", [])) } }
+    @available(iOS 13.0, *) open class var systemIndigo: UIColor { get { Stub.statics.get("UIColor.systemIndigo", "UIKit.UIColor.systemIndigo", Behaviour.value("UIKit.UIColor.systemIndigo", [])) } }
+    @available(iOS 13.0, *) open class var systemBrown: UIColor { get { Stub.statics.get("UIColor.systemBrown", "UIKit.UIColor.systemBrown", Behaviour.value("UIKit.UIColor.systemBrown", [])) } }
+    @available(iOS 15.0, *) open class var systemMint: UIColor { get { Stub.statics.get("UIColor.systemMint", "UIKit.UIColor.systemMint", Behaviour.value("UIKit.UIColor.systemMint", [])) } }
+    @available(iOS 15.0, *) open class var systemCyan: UIColor { get { Stub.statics.get("UIColor.systemCyan", "UIKit.UIColor.systemCyan", Behaviour.value("UIKit.UIColor.systemCyan", [])) } }
+    @available(iOS 7.0, *) open class var systemGray: UIColor { get { Stub.statics.get("UIColor.systemGray", "UIKit.UIColor.systemGray", Behaviour.value("UIKit.UIColor.systemGray", [])) } }
+    @available(iOS 13.0, *) open class var systemGray2: UIColor { get { Stub.statics.get("UIColor.systemGray2", "UIKit.UIColor.systemGray2", Behaviour.value("UIKit.UIColor.systemGray2", [])) } }
+    @available(iOS 13.0, *) open class var systemGray3: UIColor { get { Stub.statics.get("UIColor.systemGray3", "UIKit.UIColor.systemGray3", Behaviour.value("UIKit.UIColor.systemGray3", [])) } }
+    @available(iOS 13.0, *) open class var systemGray4: UIColor { get { Stub.statics.get("UIColor.systemGray4", "UIKit.UIColor.systemGray4", Behaviour.value("UIKit.UIColor.systemGray4", [])) } }
     @available(iOS 13.0, *) open class var systemGray5: UIColor { get { Stub.statics.get("UIColor.systemGray5", "UIKit.UIColor.systemGray5", Behaviour.value("UIKit.UIColor.systemGray5", [])) } }
     @available(iOS 13.0, *) open class var systemGray6: UIColor { get { Stub.statics.get("UIColor.systemGray6", "UIKit.UIColor.systemGray6", Behaviour.value("UIKit.UIColor.systemGray6", [])) } }
+    @available(iOS 15.0, *) open class var tintColor: UIColor { get { Stub.statics.get("UIColor.tintColor", "UIKit.UIColor.tintColor", Behaviour.value("UIKit.UIColor.tintColor", [])) } }
     @available(iOS 13.0, *) open class var label: UIColor { get { Stub.statics.get("UIColor.label", "UIKit.UIColor.label", Behaviour.value("UIKit.UIColor.label", [])) } }
     @available(iOS 13.0, *) open class var secondaryLabel: UIColor { get { Stub.statics.get("UIColor.secondaryLabel", "UIKit.UIColor.secondaryLabel", Behaviour.value("UIKit.UIColor.secondaryLabel", [])) } }
+    @available(iOS 13.0, *) open class var tertiaryLabel: UIColor { get { Stub.statics.get("UIColor.tertiaryLabel", "UIKit.UIColor.tertiaryLabel", Behaviour.value("UIKit.UIColor.tertiaryLabel", [])) } }
     @available(iOS 13.0, *) open class var quaternaryLabel: UIColor { get { Stub.statics.get("UIColor.quaternaryLabel", "UIKit.UIColor.quaternaryLabel", Behaviour.value("UIKit.UIColor.quaternaryLabel", [])) } }
+    @available(iOS 13.0, *) open class var link: UIColor { get { Stub.statics.get("UIColor.link", "UIKit.UIColor.link", Behaviour.value("UIKit.UIColor.link", [])) } }
+    @available(iOS 13.0, *) open class var placeholderText: UIColor { get { Stub.statics.get("UIColor.placeholderText", "UIKit.UIColor.placeholderText", Behaviour.value("UIKit.UIColor.placeholderText", [])) } }
     @available(iOS 13.0, *) open class var separator: UIColor { get { Stub.statics.get("UIColor.separator", "UIKit.UIColor.separator", Behaviour.value("UIKit.UIColor.separator", [])) } }
+    @available(iOS 13.0, *) open class var opaqueSeparator: UIColor { get { Stub.statics.get("UIColor.opaqueSeparator", "UIKit.UIColor.opaqueSeparator", Behaviour.value("UIKit.UIColor.opaqueSeparator", [])) } }
     @available(iOS 13.0, *) open class var systemBackground: UIColor { get { Stub.statics.get("UIColor.systemBackground", "UIKit.UIColor.systemBackground", Behaviour.value("UIKit.UIColor.systemBackground", [])) } }
     @available(iOS 13.0, *) open class var secondarySystemBackground: UIColor { get { Stub.statics.get("UIColor.secondarySystemBackground", "UIKit.UIColor.secondarySystemBackground", Behaviour.value("UIKit.UIColor.secondarySystemBackground", [])) } }
+    @available(iOS 13.0, *) open class var tertiarySystemBackground: UIColor { get { Stub.statics.get("UIColor.tertiarySystemBackground", "UIKit.UIColor.tertiarySystemBackground", Behaviour.value("UIKit.UIColor.tertiarySystemBackground", [])) } }
+    @available(iOS 13.0, *) open class var systemGroupedBackground: UIColor { get { Stub.statics.get("UIColor.systemGroupedBackground", "UIKit.UIColor.systemGroupedBackground", Behaviour.value("UIKit.UIColor.systemGroupedBackground", [])) } }
+    @available(iOS 13.0, *) open class var secondarySystemGroupedBackground: UIColor { get { Stub.statics.get("UIColor.secondarySystemGroupedBackground", "UIKit.UIColor.secondarySystemGroupedBackground", Behaviour.value("UIKit.UIColor.secondarySystemGroupedBackground", [])) } }
+    @available(iOS 13.0, *) open class var tertiarySystemGroupedBackground: UIColor { get { Stub.statics.get("UIColor.tertiarySystemGroupedBackground", "UIKit.UIColor.tertiarySystemGroupedBackground", Behaviour.value("UIKit.UIColor.tertiarySystemGroupedBackground", [])) } }
+    @available(iOS 13.0, *) open class var systemFill: UIColor { get { Stub.statics.get("UIColor.systemFill", "UIKit.UIColor.systemFill", Behaviour.value("UIKit.UIColor.systemFill", [])) } }
     @available(iOS 13.0, *) open class var secondarySystemFill: UIColor { get { Stub.statics.get("UIColor.secondarySystemFill", "UIKit.UIColor.secondarySystemFill", Behaviour.value("UIKit.UIColor.secondarySystemFill", [])) } }
+    @available(iOS 13.0, *) open class var tertiarySystemFill: UIColor { get { Stub.statics.get("UIColor.tertiarySystemFill", "UIKit.UIColor.tertiarySystemFill", Behaviour.value("UIKit.UIColor.tertiarySystemFill", [])) } }
+    @available(iOS 13.0, *) open class var quaternarySystemFill: UIColor { get { Stub.statics.get("UIColor.quaternarySystemFill", "UIKit.UIColor.quaternarySystemFill", Behaviour.value("UIKit.UIColor.quaternarySystemFill", [])) } }
+    open class var lightText: UIColor { get { Stub.statics.get("UIColor.lightText", "UIKit.UIColor.lightText", Behaviour.value("UIKit.UIColor.lightText", [])) } }
     open class var darkText: UIColor { get { Stub.statics.get("UIColor.darkText", "UIKit.UIColor.darkText", Behaviour.value("UIKit.UIColor.darkText", [])) } }
+    @available(iOS, introduced: 2.0, deprecated: 13.0) open class var groupTableViewBackground: UIColor { get { Stub.statics.get("UIColor.groupTableViewBackground", "UIKit.UIColor.groupTableViewBackground", Behaviour.value("UIKit.UIColor.groupTableViewBackground", [])) } }
 }
 extension UIFont {
     open class var systemFontSize: CGFloat { get { Stub.statics.get("UIFont.systemFontSize", "UIKit.UIFont.systemFontSize", Behaviour.value("UIKit.UIFont.systemFontSize", [])) } }
 }
+extension UIPageViewController.OptionsKey {
+    public static var spineLocation: UIPageViewController.OptionsKey { UIPageViewController.OptionsKey(rawValue: "spineLocation") }
+    @available(iOS 6.0, *) public static var interPageSpacing: UIPageViewController.OptionsKey { UIPageViewController.OptionsKey(rawValue: "interPageSpacing") }
+}
 extension UIScrollView.DecelerationRate {
     @available(iOS 3.0, *) public static var normal: UIScrollView.DecelerationRate { UIScrollView.DecelerationRate(rawValue: 1) }
+    @available(iOS 3.0, *) public static var fast: UIScrollView.DecelerationRate { UIScrollView.DecelerationRate(rawValue: 2) }
+}
+extension UITextContentType {
+    @available(iOS 10.0, *) public static var name: UITextContentType { UITextContentType(rawValue: "name") }
+    @available(iOS 10.0, *) public static var namePrefix: UITextContentType { UITextContentType(rawValue: "namePrefix") }
+    @available(iOS 10.0, *) public static var givenName: UITextContentType { UITextContentType(rawValue: "givenName") }
+    @available(iOS 10.0, *) public static var middleName: UITextContentType { UITextContentType(rawValue: "middleName") }
+    @available(iOS 10.0, *) public static var familyName: UITextContentType { UITextContentType(rawValue: "familyName") }
+    @available(iOS 10.0, *) public static var nameSuffix: UITextContentType { UITextContentType(rawValue: "nameSuffix") }
+    @available(iOS 10.0, *) public static var nickname: UITextContentType { UITextContentType(rawValue: "nickname") }
+    @available(iOS 10.0, *) public static var jobTitle: UITextContentType { UITextContentType(rawValue: "jobTitle") }
+    @available(iOS 10.0, *) public static var organizationName: UITextContentType { UITextContentType(rawValue: "organizationName") }
+    @available(iOS 10.0, *) public static var location: UITextContentType { UITextContentType(rawValue: "location") }
+    @available(iOS 10.0, *) public static var fullStreetAddress: UITextContentType { UITextContentType(rawValue: "fullStreetAddress") }
+    @available(iOS 10.0, *) public static var streetAddressLine1: UITextContentType { UITextContentType(rawValue: "streetAddressLine1") }
+    @available(iOS 10.0, *) public static var streetAddressLine2: UITextContentType { UITextContentType(rawValue: "streetAddressLine2") }
+    @available(iOS 10.0, *) public static var addressCity: UITextContentType { UITextContentType(rawValue: "addressCity") }
+    @available(iOS 10.0, *) public static var addressState: UITextContentType { UITextContentType(rawValue: "addressState") }
+    @available(iOS 10.0, *) public static var addressCityAndState: UITextContentType { UITextContentType(rawValue: "addressCityAndState") }
+    @available(iOS 10.0, *) public static var sublocality: UITextContentType { UITextContentType(rawValue: "sublocality") }
+    @available(iOS 10.0, *) public static var countryName: UITextContentType { UITextContentType(rawValue: "countryName") }
+    @available(iOS 10.0, *) public static var postalCode: UITextContentType { UITextContentType(rawValue: "postalCode") }
+    @available(iOS 10.0, *) public static var telephoneNumber: UITextContentType { UITextContentType(rawValue: "telephoneNumber") }
+    @available(iOS 10.0, *) public static var emailAddress: UITextContentType { UITextContentType(rawValue: "emailAddress") }
+    @available(iOS 10.0, *) public static var URL: UITextContentType { UITextContentType(rawValue: "URL") }
+    @available(iOS 10.0, *) public static var creditCardNumber: UITextContentType { UITextContentType(rawValue: "creditCardNumber") }
+    @available(iOS 11.0, *) public static var username: UITextContentType { UITextContentType(rawValue: "username") }
+    @available(iOS 11.0, *) public static var password: UITextContentType { UITextContentType(rawValue: "password") }
+    @available(iOS 12.0, *) public static var newPassword: UITextContentType { UITextContentType(rawValue: "newPassword") }
+    @available(iOS 12.0, *) public static var oneTimeCode: UITextContentType { UITextContentType(rawValue: "oneTimeCode") }
+    @available(iOS 15.0, *) public static var shipmentTrackingNumber: UITextContentType { UITextContentType(rawValue: "shipmentTrackingNumber") }
+    @available(iOS 15.0, *) public static var flightNumber: UITextContentType { UITextContentType(rawValue: "flightNumber") }
+    @available(iOS 15.0, *) public static var dateTime: UITextContentType { UITextContentType(rawValue: "dateTime") }
+    @available(iOS 17.0, *) public static var birthdate: UITextContentType { UITextContentType(rawValue: "birthdate") }
+    @available(iOS 17.0, *) public static var birthdateDay: UITextContentType { UITextContentType(rawValue: "birthdateDay") }
+    @available(iOS 17.0, *) public static var birthdateMonth: UITextContentType { UITextContentType(rawValue: "birthdateMonth") }
+    @available(iOS 17.0, *) public static var birthdateYear: UITextContentType { UITextContentType(rawValue: "birthdateYear") }
+    @available(iOS 17.0, *) public static var creditCardSecurityCode: UITextContentType { UITextContentType(rawValue: "creditCardSecurityCode") }
+    @available(iOS 17.0, *) public static var creditCardName: UITextContentType { UITextContentType(rawValue: "creditCardName") }
+    @available(iOS 17.0, *) public static var creditCardGivenName: UITextContentType { UITextContentType(rawValue: "creditCardGivenName") }
+    @available(iOS 17.0, *) public static var creditCardMiddleName: UITextContentType { UITextContentType(rawValue: "creditCardMiddleName") }
+    @available(iOS 17.0, *) public static var creditCardFamilyName: UITextContentType { UITextContentType(rawValue: "creditCardFamilyName") }
+    @available(iOS 17.0, *) public static var creditCardExpiration: UITextContentType { UITextContentType(rawValue: "creditCardExpiration") }
+    @available(iOS 17.0, *) public static var creditCardExpirationMonth: UITextContentType { UITextContentType(rawValue: "creditCardExpirationMonth") }
+    @available(iOS 17.0, *) public static var creditCardExpirationYear: UITextContentType { UITextContentType(rawValue: "creditCardExpirationYear") }
+    @available(iOS 17.0, *) public static var creditCardType: UITextContentType { UITextContentType(rawValue: "creditCardType") }
+    @available(iOS 17.4, *) public static var cellularEID: UITextContentType { UITextContentType(rawValue: "cellularEID") }
+    @available(iOS 17.4, *) public static var cellularIMEI: UITextContentType { UITextContentType(rawValue: "cellularIMEI") }
+}
+extension UITraitCollection {
+    @available(iOS 13.0, *) open class var current: UITraitCollection { get { Stub.statics.get("UITraitCollection.current", "UIKit.UITraitCollection.current", Behaviour.value("UIKit.UITraitCollection.current", [])) } set { Stub.statics.set("UITraitCollection.current", newValue); Behaviour.call("UIKit.UITraitCollection.current=", [newValue]) } }
 }
 extension UIView {
     @available(iOS 6.0, *) public class var layoutFittingCompressedSize: CGSize { get { Stub.statics.get("UIView.layoutFittingCompressedSize", "UIKit.UIView.layoutFittingCompressedSize", Behaviour.value("UIKit.UIView.layoutFittingCompressedSize", [])) } }
@@ -3549,8 +3867,13 @@ extension UITransitionContextViewControllerKey {
     @available(iOS 7.0, *) public static var from: UITransitionContextViewControllerKey { UITransitionContextViewControllerKey(rawValue: "from") }
     @available(iOS 7.0, *) public static var to: UITransitionContextViewControllerKey { UITransitionContextViewControllerKey(rawValue: "to") }
 }
+extension UITransitionContextViewKey {
+    @available(iOS 8.0, *) public static var from: UITransitionContextViewKey { UITransitionContextViewKey(rawValue: "from") }
+    @available(iOS 8.0, *) public static var to: UITransitionContextViewKey { UITransitionContextViewKey(rawValue: "to") }
+}
 extension UIWindow.Level {
     public static var normal: UIWindow.Level { UIWindow.Level(rawValue: 1) }
+    public static var alert: UIWindow.Level { UIWindow.Level(rawValue: 2) }
     public static var statusBar: UIWindow.Level { UIWindow.Level(rawValue: 3) }
 }
 extension UIResponder {
@@ -3562,4 +3885,9 @@ extension UIResponder {
     @available(iOS 3.0, *) nonisolated public class var keyboardAnimationDurationUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationDurationUserInfoKey", "UIKit.UIResponder.keyboardAnimationDurationUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardAnimationDurationUserInfoKey", [])) } }
     @available(iOS 3.0, *) nonisolated public class var keyboardAnimationCurveUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationCurveUserInfoKey", "UIKit.UIResponder.keyboardAnimationCurveUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardAnimationCurveUserInfoKey", [])) } }
     @available(iOS 5.0, *) nonisolated public class var keyboardWillChangeFrameNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillChangeFrameNotification", "UIKit.UIResponder.keyboardWillChangeFrameNotification", Behaviour.value("UIKit.UIResponder.keyboardWillChangeFrameNotification", [])) } }
+}
+extension UISceneSession.Role {
+    @available(iOS 13.0, *) public static var windowApplication: UISceneSession.Role { UISceneSession.Role(rawValue: "windowApplication") }
+    @available(iOS 16.0, *) public static var windowExternalDisplayNonInteractive: UISceneSession.Role { UISceneSession.Role(rawValue: "windowExternalDisplayNonInteractive") }
+    @available(iOS, introduced: 13.0, deprecated: 16.0, renamed: "UISceneSession.Role.windowExternalDisplayNonInteractive") public static var windowExternalDisplay: UISceneSession.Role { UISceneSession.Role(rawValue: "windowExternalDisplay") }
 }

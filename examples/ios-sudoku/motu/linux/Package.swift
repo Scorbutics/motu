@@ -27,6 +27,9 @@ let notCode = ["SudoSudokuApp.swift", "Assets.xcassets", "AppIcon_V3.png", "Sudo
 // what Linux's Foundation lacks (ListFormatter: the engine's AppleAdditions). So the app's files import both
 // implicitly, as they get them from Foundation on iOS.
 let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation", "-Xfrontend", "-import-module", "-Xfrontend", "AppleAdditions"])]
+// `import Combine` is the engine's Combine, whose module is MotuCombine (swift/linux-renderer/Package.swift
+// says why).
+let combineByAlias: [SwiftSetting] = [.unsafeFlags(["-module-alias", "Combine=MotuCombine"])]
 
 // What the app imports of Apple's frameworks, as the engine has them on Linux.
 // (GameKit, CoreHaptics and UIKit: the engine's generated stubs, declarations of iOS's API.)
@@ -43,7 +46,7 @@ let package = Package(
             name: "SudoSudoku",
             dependencies: engine,
             exclude: notCode + (excluded["SudoSudoku"] ?? []),
-            swiftSettings: foundationBringsObservation
+            swiftSettings: foundationBringsObservation + combineByAlias
         ),
         .target(
             name: "SudokuIslands",
@@ -57,7 +60,9 @@ let package = Package(
                 .product(name: "SwiftUI", package: "linux-renderer"),
                 .product(name: "MotuRenderer", package: "linux-renderer"),
             ],
-            path: "Sources/MotuLagoonLinux"
+            path: "Sources/MotuLagoonLinux",
+            // It imports the app targets, whose modules depend on Combine by its alias.
+            swiftSettings: combineByAlias
         ),
     ],
     swiftLanguageModes: [.v5]

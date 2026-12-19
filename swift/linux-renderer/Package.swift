@@ -6,8 +6,11 @@
 //                 unchanged against the engine. It brings Combine too, as SwiftUI's public import does,
 //                 and holds UIViewRepresentable over the generated UIKit (UIKitHosting.swift).
 //   Combine       the Apple framework the most app views import after SwiftUI (docs/proposals/
-//                 ios-apple-stubs.md): the engine's own OpenCombine under Combine's name, so an app's
-//                 ObservableObject is the one the engine observes.
+//                 ios-apple-stubs.md): the engine's own OpenCombine, so an app's ObservableObject is the
+//                 one the engine observes. Its module is MotuCombine, and an app target says
+//                 `-module-alias Combine=MotuCombine`: a module named Combine in the build would turn off
+//                 OpenCombine's own `#if !canImport(Combine)` parts (its Foundation publishers and
+//                 schedulers) whenever it is found from an earlier build, and leave them on otherwise.
 //   Observation   the same for Observation: the engine's OpenObservation under Observation's name (the
 //                 toolchain's own is another module, which the engine does not observe), so an app's
 //                 @Observable and the @Observable SwiftUI brings are one.
@@ -72,7 +75,7 @@ let package = Package(
     name: "MotuLinux",
     products: [
         .library(name: "SwiftUI", targets: ["SwiftUI"]),
-        .library(name: "Combine", targets: ["Combine"]),
+        .library(name: "Combine", targets: ["MotuCombine"]),
         .library(name: "Observation", targets: ["Observation"]),
         .library(name: "MotuRenderer", targets: ["MotuRenderer"]),
     ],
@@ -84,7 +87,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "MotuProtocol"),
-        .target(name: "Combine", dependencies: [
+        .target(name: "MotuCombine", dependencies: [
             .product(name: "OpenCombine", package: "OpenCombine"),
             .product(name: "OpenCombineFoundation", package: "OpenCombine"),
             .product(name: "OpenCombineDispatch", package: "OpenCombine"),
@@ -92,7 +95,7 @@ let package = Package(
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
         // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
-        .target(name: "SwiftUI", dependencies: ["Combine", "Observation", "UIKit", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "SwiftUI", dependencies: ["MotuCombine", "Observation", "UIKit", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",

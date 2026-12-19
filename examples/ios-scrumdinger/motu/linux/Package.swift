@@ -14,8 +14,8 @@ import PackageDescription
 // manifest evaluates to, and would not see the file change).
 // BEGIN excluded.json
 let excluded: [String: [String]] = [
-    "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
     "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
+    "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
     "Scrum": ["Detail/DetailScreen.swift", "Meeting/MeetingScreen+View.swift", "Meeting/MeetingScreen.swift", "ScrumRoute.swift", "ScrumScreen.swift"],
     "ScrumIslands": ["Screens.swift"],
 ]

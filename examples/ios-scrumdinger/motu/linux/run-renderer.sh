@@ -70,6 +70,12 @@ if [ -n "${MOTU_LINUX_BUILD_ONLY:-}" ]; then exit 0; fi
 # SF Symbols, which are not open: the engine's table (built for ios-samples by its symbols/build.mjs) of their
 # boxes as measured on the oracle, open-licence stand-ins inside. The engine reads it where CoreUI is not.
 export OPENSWIFTUI_SYMBOLS="${OPENSWIFTUI_SYMBOLS:-$repo/examples/ios-samples/symbols/symbols.json}"
+# The app's asset catalogs (its named colours), where the engine reads them on Linux: every *.xcassets of the
+# app as fetched (upstream/), colon-separated. Without them a named colour compiles but draws clear.
+if [ -z "${OPENSWIFTUI_ASSET_CATALOGS:-}" ]; then
+  OPENSWIFTUI_ASSET_CATALOGS="$(find "$here/../../upstream" -type d -name '*.xcassets' -not -path '*/.build/*' | sort | paste -sd: -)"
+  export OPENSWIFTUI_ASSET_CATALOGS
+fi
 # The engine prints the display list it settled on; the renderer keeps it per frame (PrintTree.swift),
 # beside SwiftUI's from the oracle (MOTU_IOS_PRINT_TREE, as ios/run-renderer.sh).
 if [ -n "${MOTU_IOS_PRINT_TREE:-}" ]; then export OPENSWIFTUI_PRINT_TREE=1; fi

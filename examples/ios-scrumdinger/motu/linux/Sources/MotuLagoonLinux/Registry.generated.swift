@@ -4,6 +4,7 @@
 // type the view declares (the app's own default when the seed leaves one out), closures reported as
 // events named after their parameter.
 import Enumerations
+import FileService
 import Models
 import MotuRenderer
 import Resources
@@ -12,6 +13,9 @@ import SwiftUI
 @testable import ScrumIslands
 
 let motuRegistry: [String: MotuIsland] = [
+    "ScrumIslands.Add": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(Add())
+    },
     "ScrumIslands.Attendees": MotuIsland(inputs: ["attendees"], outputs: []) { seed, emit in
         AnyView(Attendees(
             attendees: try seed.value("attendees") as [DailyScrum.Attendee]
@@ -19,6 +23,11 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "ScrumIslands.Card": MotuIsland(inputs: ["scrum"], outputs: []) { seed, emit in
         AnyView(Card(
+            scrum: try seed.value("scrum") as DailyScrum
+        ))
+    },
+    "ScrumIslands.Edit": MotuIsland(inputs: ["scrum"], outputs: []) { seed, emit in
+        AnyView(Edit(
             scrum: try seed.value("scrum") as DailyScrum
         ))
     },

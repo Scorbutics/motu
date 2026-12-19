@@ -10,28 +10,20 @@ import Resources
 import SwiftUI
 @testable import Scrum
 
-/// The app's environment, as AppScene sets it on a simulator, holding `scrums`.
-/// Its state is made from `scrums` once, as the app makes its store once; a screen given other scrums is
-/// another screen (`.id`), so a lagoon that hands an island its values after mounting it shows them.
+/// The app's environment with ScrumScreen's navigation path (DataStorage<ScrumRoute>) added, for the screens
+/// that navigate (AppData.swift has the rest).
 struct AppEnvironment: ViewModifier {
     let scrums: [DailyScrum]
-    @State private var storage: DataStorage<DailyScrum>
     @State private var path = DataStorage<ScrumRoute>()
-    private let fileService: MockFileService
 
     init(scrums: [DailyScrum]) {
         self.scrums = scrums
-        _storage = State(initialValue: DataStorage(initialObjects: scrums))
-        let fileService = MockFileService()
-        try? fileService.save(scrums, forKey: .dailyScrumsKey)
-        self.fileService = fileService
     }
 
     func body(content: Content) -> some View {
         content
-            .environment(storage)
             .environment(path)
-            .environment(\.fileService, fileService)
+            .modifier(AppData(scrums: scrums))
     }
 }
 
@@ -50,21 +42,5 @@ struct Detail: View {
 
     var body: some View {
         NavigationStack { DetailScreen(scrum) }.modifier(AppEnvironment(scrums: [scrum])).id(scrum)
-    }
-}
-
-/// EditScreen, the sheet DetailScreen presents for `scrum`.
-struct Edit: View {
-    let scrum: DailyScrum
-
-    var body: some View {
-        EditScreen(scrum).modifier(AppEnvironment(scrums: [scrum])).id(scrum)
-    }
-}
-
-/// AddScreen, the sheet ScrumScreen presents for a new scrum.
-struct Add: View {
-    var body: some View {
-        AddScreen().modifier(AppEnvironment(scrums: []))
     }
 }

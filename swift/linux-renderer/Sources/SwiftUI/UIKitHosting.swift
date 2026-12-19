@@ -149,8 +149,10 @@ struct UIKitDrawn: View {
                 .multilineTextAlignment(alignment)
                 .frame(maxWidth: fits?.width ?? .infinity, maxHeight: fits?.height,
                        alignment: alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)
-                // One accessibility element (capture 50498880821). iOS bounds it by the label's whole frame;
-                // the engine bounds an element by the shapes it draws, the text here.
+                // One accessibility element, bounded by the label's whole frame as iOS bounds a UIKit view
+                // (capture 50498880821: 323⅔ points wide, its text far less). The engine bounds an element by
+                // the shapes of the views it stands for: the label's frame is its shape.
+                .contentShape(.accessibility, Rectangle())
                 .accessibilityElement(children: .combine)
         } else if let image = object as? UIImageView, let name = UIKitImages.name(of: image.image) {
             // A symbol image is a template: UIImageView draws it in its tint colour (the probe's star is

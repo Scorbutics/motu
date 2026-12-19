@@ -32,3 +32,17 @@ Chosen against these criteria:
   interface and animated text;
 - many of its views take plain values (cells, records, difficulties, achievements), so islands can
   seed them.
+
+## The Linux host
+
+`motu/linux` builds the same sources against OpenSwiftUI, less what does not compile there
+(`motu/linux/excluded.json`, found by `node oracle/coverage/prune-linux.mjs ios-sudoku --fresh`, never by
+editing the app or the engine). Game Center, haptics and UIKit have no Linux counterpart, and the game model
+calls them, so on 2026-12-19 8 of the 10 islands and the game region's root are left out of the Linux
+registry: on Linux they fail stage 1, as they should. iOS builds and mounts everything.
+
+## The game region
+
+`motu/src/archipelagos/game` is GameView's coupling: the control panel's buttons play on a game, and the
+board draws what they leave. Its root and host (`Islands/GameScreen.swift`) are motu's, because GameView
+takes no views. Its flow taps the app's own buttons, so the oracle records a frame per tap.

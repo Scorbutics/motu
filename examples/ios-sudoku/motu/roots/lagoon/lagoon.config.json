@@ -1,0 +1,10 @@
+{
+  "about": "sudo sudoku, a held-out real app: its own SwiftUI views, rendered in the iOS Simulator (motu/ios, macOS only) or by OpenSwiftUI on Linux (motu/linux). A published lagoon replays what a renderer recorded.",
+  "transport": "mock",
+  "defaultTheme": "motu",
+  "mount": "react",
+  "stations": {},
+  "native": {
+    "renderer": "../../ios/run-renderer.sh"
+  }
+}

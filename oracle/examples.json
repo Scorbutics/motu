@@ -10,6 +10,18 @@
         "ApiCases": "examples/ios-samples/ApiCases/Sources"
       }
     },
-    "ios-hello": { "modules": { "SettleKit": "examples/ios-hello/Sources/SettleKit" } }
+    "ios-hello": { "modules": { "SettleKit": "examples/ios-hello/Sources/SettleKit" } },
+    "ios-sudoku": {
+      "modules": {
+        "SudoSudoku": "examples/ios-sudoku/upstream/SudoSudoku",
+        "SudokuIslands": "examples/ios-sudoku/Islands"
+      }
+    },
+    "ios-scrumdinger": {
+      "modules": {
+        "Scrum": "examples/ios-scrumdinger/upstream/Library/Sources/Scrum",
+        "ScrumIslands": "examples/ios-scrumdinger/Islands"
+      }
+    }
   }
 }

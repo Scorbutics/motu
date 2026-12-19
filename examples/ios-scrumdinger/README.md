@@ -34,3 +34,18 @@ Chosen against these criteria:
   and custom drawing (the meeting timer's speaker arcs);
 - many of its views take plain values (a scrum, its attendees, its history, a theme), so islands can
   seed them.
+
+## The Linux host
+
+`motu/linux` builds the app's modules against OpenSwiftUI (in Swift 5 mode, the app's packages are Swift 6
+on iOS), less what does not compile there (`motu/linux/excluded.json`, found by
+`node oracle/coverage/prune-linux.mjs ios-scrumdinger --fresh`, never by editing the app or the engine):
+AVFoundation, Speech, Observation through SwiftUI, ListFormatter and the asset-catalog colours, with what
+depends on them. On 2026-12-19, 9 of the 13 islands and the meeting region's root are left out of the Linux
+registry: on Linux they fail stage 1, as they should. iOS builds and mounts everything.
+
+## The meeting region
+
+`motu/src/archipelagos/meeting` is MeetingScreen's coupling: the footer's skip moves the speaker the timer
+shows. Its root and host (`Islands/MeetingRegion.swift`) are motu's, because MeetingScreen takes no views. Its
+flows tap the app's own skip button, so the oracle records a frame per tap.

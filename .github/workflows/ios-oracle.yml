@@ -25,6 +25,8 @@ on:
     paths:
       - 'examples/ios-hello/**'
       - 'examples/ios-samples/**'
+      - 'examples/ios-sudoku/**'
+      - 'examples/ios-scrumdinger/**'
       - '!examples/*/motu/linux/**'
       - '!examples/*/symbols/**'
       - 'swift/**'
@@ -38,6 +40,8 @@ on:
     paths:
       - 'examples/ios-hello/**'
       - 'examples/ios-samples/**'
+      - 'examples/ios-sudoku/**'
+      - 'examples/ios-scrumdinger/**'
       - '!examples/*/motu/linux/**'
       - 'swift/**'
       - '!swift/linux-renderer/**'
@@ -63,8 +67,9 @@ jobs:
       - name: The example app's ledger
         run: swift test --package-path examples/ios-hello
 
-  # Per example: ios-hello (Settle, the app motu was adopted in) and ios-samples (OpenSwiftUI-Samples,
-  # test apps for the engine, fetched at a pin by examples/ios-samples/upstream.sh).
+  # Per example: ios-hello (Settle, the app motu was adopted in), ios-samples (OpenSwiftUI-Samples, test
+  # apps for the engine) and the held-out real apps ios-sudoku and ios-scrumdinger (oracle/examples.json),
+  # each fetched at a pin by its upstream.sh.
   oracle:
     runs-on: macos-15
     timeout-minutes: 60
@@ -80,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [ios-hello, ios-samples]
+        example: [ios-hello, ios-samples, ios-sudoku, ios-scrumdinger]
     steps:
       - uses: actions/checkout@v4
 
@@ -128,7 +133,7 @@ jobs:
           xcodebuild -project Settle.xcodeproj -scheme Settle -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/app-dd" -quiet build
 
-      # ios-samples' sources are fetched at their pin (upstream.sh): the checks read the views they name.
+      # An app fetched at its pin (upstream.sh: ios-samples and the held-out apps): the checks read the views they name.
       - name: The app's sources
         working-directory: examples/${{ matrix.example }}
         run: if [ -x upstream.sh ]; then ./upstream.sh; fi

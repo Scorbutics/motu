@@ -1,0 +1,19 @@
+{
+  "name": "motu-ios-scrumdinger",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "A held-out real app for the iOS engine: native islands over Scrumdinger's own SwiftUI views (../upstream, fetched at a pin). Rendered in the iOS Simulator (./ios, macOS CI) and by OpenSwiftUI on Linux (./linux); a published lagoon replays what each recorded.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/native": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

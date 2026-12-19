@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [ios-hello, ios-samples]
+        example: [ios-hello, ios-samples, ios-sudoku, ios-scrumdinger]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -112,7 +112,9 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
           dir="$(node oracle/coverage/fetch-oracle.mjs "$run" --repo "${{ github.repository }}")"
           mkdir -p "$RUNNER_TEMP/oracle"
-          cp "$dir/ios-oracle-${{ matrix.example }}"/*.jsonl "$RUNNER_TEMP/oracle/"
+          # A capture that predates the example has none of it: recorded, not scored (record.sh without an oracle).
+          cp "$dir/ios-oracle-${{ matrix.example }}"/*.jsonl "$RUNNER_TEMP/oracle/" 2>/dev/null \
+            || echo "::warning::capture $run predates ${{ matrix.example }}: recorded, not scored"
           echo "### Scored against capture [$run](https://github.com/${{ github.repository }}/actions/runs/$run)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Every declared state on Linux (recorded), scored against the oracle
@@ -222,9 +224,8 @@ jobs:
           curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
             | tar -xz -C "$RUNNER_TEMP"
           echo "SWIFT_TOOLCHAIN=$RUNNER_TEMP/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin" >> "$GITHUB_ENV"
-      - name: The samples' sources (the cases' tags read them)
-        working-directory: examples/ios-samples
-        run: ./upstream.sh
+      - name: The apps' sources fetched at their pins (the cases' tags read them)
+        run: for fetch in examples/*/upstream.sh; do "$fetch"; done
       - uses: actions/download-artifact@v4
         with:
           pattern: ios-engine-*

@@ -1,0 +1,50 @@
+# The LAGOON HOST (XcodeGen: run-renderer.sh writes MotuLagoon.xcodeproj, which is not committed).
+# An app of its own: it links Scrumdinger's packages (../../upstream: the registry imports every module the
+# views' files import), motu's wrappers over them (../../Package.swift) and motu's renderer, and mounts the
+# islands the lagoon declares by name.
+name: MotuLagoon
+options:
+  bundleIdPrefix: dev.motu
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  ScrumdingerLagoon:
+    path: ../..
+  Library:
+    path: ../../upstream/Library
+  Models:
+    path: ../../upstream/Models
+  Services:
+    path: ../../upstream/Services
+  ViewComponents:
+    path: ../../upstream/ViewComponents
+  MotuIOS:
+    path: ../../../../swift
+targets:
+  MotuLagoon:
+    type: application
+    platform: iOS
+    sources: [Lagoon, Generated]
+    dependencies:
+      - package: Library
+        product: Scrumdinger
+      - package: Models
+        product: Models
+      - package: Services
+        product: Services
+      - package: ViewComponents
+        product: ViewComponents
+      - package: ScrumdingerLagoon
+        product: ScrumIslands
+      - package: MotuIOS
+        product: MotuRenderer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.motu.lagoon.scrumdinger
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: motu scrumdinger
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_VERSION: "5.0"
+        # The registry imports the app's modules with @testable: internal views need no `public`.
+        ENABLE_TESTABILITY: YES

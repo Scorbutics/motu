@@ -1,0 +1,58 @@
+{
+  "about": "What does not compile on Linux against OpenSwiftUI (the engine lacks an API the app uses), kept out of the LINUX build only: files are the app's sources left out of their module (per module, paths under its sources), islands the targets left out of the Linux registry, so the lagoon asks for them and the Linux renderer has no such island (stage 1 fails, as it should). iOS builds and mounts everything. Found by building (run-renderer.sh), never by editing the engine.",
+  "files": {
+    "SpeechService": [
+      "EnvironmentValues+SpeechService.swift",
+      "Permissions.swift",
+      "SpeechService.swift"
+    ],
+    "AudioService": [
+      "AudioService.swift",
+      "EnvironmentValues+AudioService.swift"
+    ],
+    "Models": [
+      "DataStorage/DataStorage.swift",
+      "DataStorage/DataStore.swift",
+      "DataStorage/StoredData.swift"
+    ],
+    "Extensions": [
+      "History+AttendeeString.swift"
+    ],
+    "Resources": [
+      "Colors/Color+Theme.swift"
+    ],
+    "Scrum": [
+      "Add+Edit/AddScreen.swift",
+      "Add+Edit/EditScreen.swift",
+      "Detail/DetailScreen.swift",
+      "Detail/Subviews/MeetingInfoSection.swift",
+      "Detail/Subviews/ThemeRow.swift",
+      "History/HistoryScreen.swift",
+      "Meeting/MeetingScreen+View.swift",
+      "Meeting/MeetingScreen.swift",
+      "Meeting/Subviews/MeetingHeaderView.swift",
+      "Meeting/Subviews/MeetingTimerView.swift",
+      "ScrumRoute.swift",
+      "ScrumScreen.swift",
+      "Subviews/ScrumList.swift"
+    ],
+    "ScrumIslands": [
+      "MeetingHeader.swift",
+      "MeetingRegion.swift",
+      "MeetingTimer.swift",
+      "Screens.swift"
+    ]
+  },
+  "islands": [
+    "Scrum.MeetingInfoSection",
+    "Scrum.ThemeRow",
+    "ScrumIslands.Add",
+    "ScrumIslands.Detail",
+    "ScrumIslands.Edit",
+    "ScrumIslands.HistoryDetail",
+    "ScrumIslands.MeetingHeader",
+    "ScrumIslands.MeetingTimer",
+    "ScrumIslands.Scrums",
+    "root ScrumIslands.MeetingLayout"
+  ]
+}

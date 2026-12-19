@@ -20,6 +20,8 @@ import { element as fontFallbackProbeElement } from './font-fallback-probe.islan
 import { element as gameAppElement } from './game-app.island';
 import { element as helloWorldElement } from './hello-world.island';
 import { element as helloWorldAppElement } from './hello-world-app.island';
+import { element as keyframeAnimatorProbeElement } from './keyframe-animator-probe.island';
+import { element as keyframeCurvesProbeElement } from './keyframe-curves-probe.island';
 import { element as layoutProbeElement } from './layout-probe.island';
 import { element as listFormatterProbeElement } from './list-formatter-probe.island';
 import { element as objectsProbeElement } from './objects-probe.island';
@@ -48,7 +50,7 @@ import { element as weightProbeElement } from './weight-probe.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, layoutProbeElement, listFormatterProbeElement, objectsProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, objectsProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -72,6 +74,8 @@ export interface ElementTypes {
   'x-game-app': typeof gameAppElement;
   'x-hello-world': typeof helloWorldElement;
   'x-hello-world-app': typeof helloWorldAppElement;
+  'x-keyframe-animator-probe': typeof keyframeAnimatorProbeElement;
+  'x-keyframe-curves-probe': typeof keyframeCurvesProbeElement;
   'x-layout-probe': typeof layoutProbeElement;
   'x-list-formatter-probe': typeof listFormatterProbeElement;
   'x-objects-probe': typeof objectsProbeElement;

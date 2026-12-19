@@ -91,6 +91,16 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-keyframe-animator-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-keyframe-curves-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-layout-probe': {
     input: [],
     output: {  },

@@ -71,6 +71,12 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.FontFallbackProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(FontFallbackProbe())
     },
+    "LabProbes.KeyframeAnimatorProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(KeyframeAnimatorProbe())
+    },
+    "LabProbes.KeyframeCurvesProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(KeyframeCurvesProbe())
+    },
     "LabProbes.LayoutProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(LayoutProbe())
     },

@@ -30,3 +30,14 @@ struct DismissingView: View {
         Button(isPresented ? "Done" : "Close") { dismiss() }
     }
 }
+
+/// UIKit's names through SwiftUI alone, as on iOS (LabProbes/Sources/UIKitThroughSwiftUI.swift), and
+/// SwiftUI's bridges from them.
+struct UIKitThroughSwiftUIView: View {
+    let tint = UIColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 1)
+    let font = UIFont.systemFont(ofSize: 17)
+    var body: some View {
+        Image(uiImage: UIImage(systemName: "star") ?? UIImage())
+            .foregroundStyle(Color(uiColor: tint))
+    }
+}

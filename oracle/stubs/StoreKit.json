@@ -11,7 +11,7 @@
   "StoreKit.swiftinterface",
   "StoreKit.synthesized.swift"
  ],
- "summary": "StoreKit: 24 types, 44 members kept of 192 types",
+ "summary": "StoreKit: 25 types, 60 members kept of 192 types",
  "whole": false,
  "used": 35,
  "dropped": {

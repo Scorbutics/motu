@@ -9,16 +9,27 @@ import Foundation
     var maxValue: Float { get }
     var defaultValue: Float { get }
 }
+extension CHHapticParameterAttributes {
+    public var minValue: Float { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticParameterAttributes.minValue", [self]), "CoreHaptics.CHHapticParameterAttributes.minValue") } }
+    public var maxValue: Float { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticParameterAttributes.maxValue", [self]), "CoreHaptics.CHHapticParameterAttributes.maxValue") } }
+    public var defaultValue: Float { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticParameterAttributes.defaultValue", [self]), "CoreHaptics.CHHapticParameterAttributes.defaultValue") } }
+}
 @available(iOS 13.0, *) public protocol CHHapticDeviceCapability {
     var supportsHaptics: Bool { get }
     var supportsAudio: Bool { get }
     func attributes(forEventParameter inParameter: CHHapticEvent.ParameterID, eventType type: CHHapticEvent.EventType) throws -> any CHHapticParameterAttributes
     func attributes(forDynamicParameter inParameter: CHHapticDynamicParameter.ID) throws -> any CHHapticParameterAttributes
 }
-@available(iOS 13.0, *) open class CHHapticEngine: NSObject {
+extension CHHapticDeviceCapability {
+    public var supportsHaptics: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.supportsHaptics", [self]), "CoreHaptics.CHHapticDeviceCapability.supportsHaptics") } }
+    public var supportsAudio: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.supportsAudio", [self]), "CoreHaptics.CHHapticDeviceCapability.supportsAudio") } }
+    public func attributes(forEventParameter inParameter: CHHapticEvent.ParameterID, eventType type: CHHapticEvent.EventType) throws -> any CHHapticParameterAttributes { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)", [inParameter, type]), "CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)") }
+    public func attributes(forDynamicParameter inParameter: CHHapticDynamicParameter.ID) throws -> any CHHapticParameterAttributes { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)", [inParameter]), "CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)") }
+}
+@available(iOS 13.0, *) open class CHHapticEngine {
     public let _stubValues = StubValues()
-    public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEngine() } }
+    public init(_stub: Void) {  }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEngine(_stub: ()) } }
     open class func capabilitiesForHardware() -> any CHHapticDeviceCapability { Stub.answer(Behaviour.value("CoreHaptics.CHHapticEngine.capabilitiesForHardware()", []), "CoreHaptics.CHHapticEngine.capabilitiesForHardware()") }
     open var currentTime: TimeInterval { get { _stubValues.get("CHHapticEngine.currentTime", "CoreHaptics.CHHapticEngine.currentTime", Behaviour.value("CoreHaptics.CHHapticEngine.currentTime", [self])) } }
     open var stoppedHandler: CHHapticEngine.StoppedHandler { get { _stubValues.get("CHHapticEngine.stoppedHandler", "CoreHaptics.CHHapticEngine.stoppedHandler", Behaviour.value("CoreHaptics.CHHapticEngine.stoppedHandler", [self])) } set { _stubValues.set("CHHapticEngine.stoppedHandler", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.stoppedHandler=", [self, newValue]) } }
@@ -28,6 +39,7 @@ import Foundation
     open var isMutedForAudio: Bool { get { _stubValues.get("CHHapticEngine.isMutedForAudio", "CoreHaptics.CHHapticEngine.isMutedForAudio", Behaviour.value("CoreHaptics.CHHapticEngine.isMutedForAudio", [self])) } set { _stubValues.set("CHHapticEngine.isMutedForAudio", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.isMutedForAudio=", [self, newValue]) } }
     open var isMutedForHaptics: Bool { get { _stubValues.get("CHHapticEngine.isMutedForHaptics", "CoreHaptics.CHHapticEngine.isMutedForHaptics", Behaviour.value("CoreHaptics.CHHapticEngine.isMutedForHaptics", [self])) } set { _stubValues.set("CHHapticEngine.isMutedForHaptics", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.isMutedForHaptics=", [self, newValue]) } }
     open var isAutoShutdownEnabled: Bool { get { _stubValues.get("CHHapticEngine.isAutoShutdownEnabled", "CoreHaptics.CHHapticEngine.isAutoShutdownEnabled", Behaviour.value("CoreHaptics.CHHapticEngine.isAutoShutdownEnabled", [self])) } set { _stubValues.set("CHHapticEngine.isAutoShutdownEnabled", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.isAutoShutdownEnabled=", [self, newValue]) } }
+    public init() throws { Behaviour.call("CoreHaptics.CHHapticEngine.init()", [self]) }
     open func start(completionHandler: CHHapticEngine.CompletionHandler? = nil) { Behaviour.call("CoreHaptics.CHHapticEngine.start(completionHandler:)", [self, completionHandler]) }
     open func start() async throws { Behaviour.call("CoreHaptics.CHHapticEngine.start()", [self]) }
     open func start() throws { Behaviour.call("CoreHaptics.CHHapticEngine.start()", [self]) }
@@ -199,6 +211,14 @@ extension CHHapticPattern: _StubMakeable {}
     func cancel() throws
     var isMuted: Bool { get set }
 }
+extension CHHapticPatternPlayer {
+    public func start(atTime time: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.start(atTime:)", [time]) }
+    public func stop(atTime time: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.stop(atTime:)", [time]) }
+    public func sendParameters(_ parameters: [CHHapticDynamicParameter], atTime time: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.sendParameters(_:atTime:)", [parameters, time]) }
+    public func scheduleParameterCurve(_ parameterCurve: CHHapticParameterCurve, atTime time: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.scheduleParameterCurve(_:atTime:)", [parameterCurve, time]) }
+    public func cancel() throws { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.cancel()", []) }
+    public var isMuted: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticPatternPlayer.isMuted", [self]), "CoreHaptics.CHHapticPatternPlayer.isMuted") } set { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.isMuted=", [self, newValue]) } }
+}
 @available(iOS 13.0, *) public protocol CHHapticAdvancedPatternPlayer: CHHapticPatternPlayer {
     func pause(atTime time: TimeInterval) throws
     func resume(atTime time: TimeInterval) throws
@@ -208,6 +228,16 @@ extension CHHapticPattern: _StubMakeable {}
     var playbackRate: Float { get set }
     var isMuted: Bool { get set }
     var completionHandler: CHHapticAdvancedPatternPlayerCompletionHandler { get set }
+}
+extension CHHapticAdvancedPatternPlayer {
+    public func pause(atTime time: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.pause(atTime:)", [time]) }
+    public func resume(atTime time: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.resume(atTime:)", [time]) }
+    public func seek(toOffset offsetTime: TimeInterval) throws { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.seek(toOffset:)", [offsetTime]) }
+    public var loopEnabled: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAdvancedPatternPlayer.loopEnabled", [self]), "CoreHaptics.CHHapticAdvancedPatternPlayer.loopEnabled") } set { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.loopEnabled=", [self, newValue]) } }
+    public var loopEnd: TimeInterval { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAdvancedPatternPlayer.loopEnd", [self]), "CoreHaptics.CHHapticAdvancedPatternPlayer.loopEnd") } set { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.loopEnd=", [self, newValue]) } }
+    public var playbackRate: Float { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAdvancedPatternPlayer.playbackRate", [self]), "CoreHaptics.CHHapticAdvancedPatternPlayer.playbackRate") } set { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.playbackRate=", [self, newValue]) } }
+    public var isMuted: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAdvancedPatternPlayer.isMuted", [self]), "CoreHaptics.CHHapticAdvancedPatternPlayer.isMuted") } set { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.isMuted=", [self, newValue]) } }
+    public var completionHandler: CHHapticAdvancedPatternPlayerCompletionHandler { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAdvancedPatternPlayer.completionHandler", [self]), "CoreHaptics.CHHapticAdvancedPatternPlayer.completionHandler") } set { Behaviour.call("CoreHaptics.CHHapticAdvancedPatternPlayer.completionHandler=", [self, newValue]) } }
 }
 public var CHHapticTimeImmediate: TimeInterval { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticTimeImmediate", []), "CoreHaptics.CHHapticTimeImmediate") } }
 extension CHHapticEngine {

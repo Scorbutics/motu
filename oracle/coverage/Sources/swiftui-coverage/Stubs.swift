@@ -52,7 +52,11 @@ final class StubIndex {
     /// Top-level and nested type ids by their last component, to resolve a name a signature uses.
     var bySimpleName: [String: [String]] = [:]
 
-    func add(file: SourceFileSyntax) {
+    /// The files synthesized from Objective-C headers (`<F>.synthesized.swift`), by their tree's root.
+    var objectiveC: Set<SyntaxIdentifier> = []
+
+    func add(file: SourceFileSyntax, objectiveC fromHeaders: Bool = false) {
+        if fromHeaders { objectiveC.insert(file.id) }
         for decl in flatten(file.statements.compactMap { $0.item.as(DeclSyntax.self) }) { add(decl, owner: nil) }
     }
 
@@ -228,6 +232,12 @@ final class StubWriter {
         for id in used where index.types[id] != nil { keepType(id) }
         for entry in index.types.values { for m in entry.members where used.contains(m.id) { keep(m.id) } }
         for entry in index.extensions { for m in entry.members where used.contains(m.id) { keep(m.id) } }
+        // A used method's overloads (impactOccurred() and impactOccurred(intensity:)): an app that calls
+        // one form calls the others as readily, and the mined apps cannot speak for each.
+        let usedBases = Set(kept.filter { $0.contains("(") && !$0.contains(".init(") }.map { $0.prefix { $0 != "(" } })
+        for entry in index.types.values + index.extensions {
+            for m in entry.members where m.node.is(FunctionDeclSyntax.self) && usedBases.contains(m.id.prefix { $0 != "(" }) { keep(m.id) }
+        }
         // To a fixed point: the types a kept declaration names, the owners of kept members, superclasses,
         // and the members a kept `override` overrides.
         var before = -1
@@ -240,6 +250,11 @@ final class StubWriter {
                 }
             }
             for id in keptTypes { if let s = superclass(of: id) { keepType(s) } }
+            // A kept protocol is whole: an empty one lets a conforming type compile but answers nothing
+            // (UIAppearance without appearance()).
+            for id in keptTypes where index.types[id]?.node.kind == .protocolDecl {
+                for r in index.types[id]?.members ?? [] { keep(r.id) }
+            }
             // A kept conformance: the members that satisfy the protocol's kept requirements, in the type
             // or its superclasses.
             for id in keptTypes {
@@ -295,7 +310,15 @@ final class StubWriter {
         for element in list {
             guard case let .attribute(a) = element else { continue }
             let name = a.attributeName.trimmedDescription
-            if keptAttributes.contains(name) { out.append(a.trimmedDescription) }
+            guard keptAttributes.contains(name) else { continue }
+            // Objective-C's main-actor annotation (NS_SWIFT_UI_ACTOR) is imported as @preconcurrency:
+            // a Swift 5 app calls UIKit's main-actor API from a nonisolated context with a warning,
+            // not an error. The synthesized interface prints the attribute alone.
+            if name == "MainActor", index.objectiveC.contains(list.root.id),
+               !list.contains(where: { $0.as(AttributeSyntax.self)?.attributeName.trimmedDescription == "preconcurrency" }) {
+                out.append("@preconcurrency")
+            }
+            out.append(a.trimmedDescription)
         }
         return out.isEmpty ? "" : out.joined(separator: " ") + " "
     }
@@ -641,9 +664,13 @@ final class StubWriter {
         if keyword == "struct", rawType(id) == nil { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
         if depth == 0 { for line in fileScope { emit(line, 0) }; fileScope = [] }
         record(id, from: start)
-        // A protocol's optional requirements: required here, with a default that does nothing.
+        // A protocol's optional requirements: required here, with a default that does nothing. An
+        // Objective-C protocol's every requirement: the SDK's classes conform through the runtime
+        // (UIView's +appearance), which the synthesized interface does not print on the class; a class's
+        // own member still wins over the default.
         if isProtocol {
-            let optional = entry.members.filter { kept.contains($0.id) && hasModifier($0.node, "optional") }
+            let fromHeaders = index.objectiveC.contains(entry.node.root.id)
+            let optional = entry.members.filter { kept.contains($0.id) && (fromHeaders || hasModifier($0.node, "optional")) }
             if !optional.isEmpty {
                 let s = lines.count + 1
                 emit("extension \(id) {", depth)
@@ -706,7 +733,7 @@ func runStubs(_ args: inout [String]) throws {
     let index = StubIndex()
     for path in args {
         guard let tree = parse(path) else { FileHandle.standardError.write("cannot read \(path)\n".data(using: .utf8)!); exit(2) }
-        index.add(file: tree)
+        index.add(file: tree, objectiveC: path.hasSuffix(".synthesized.swift"))
     }
     // `--whole`: every public symbol, not only those used (a small framework, whose use the mined
     // apps cannot speak for).

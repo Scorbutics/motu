@@ -10,11 +10,10 @@
  "interfaces": [
   "CoreHaptics.synthesized.swift"
  ],
- "summary": "CoreHaptics (whole): 19 types, 183 members kept of 19 types",
+ "summary": "CoreHaptics (whole): 19 types, 184 members kept of 19 types",
  "whole": true,
  "used": 8,
  "dropped": {
-  "CHHapticEngine.init()": "overriding declaration requires an 'override' keyword",
   "CHHapticEngine.init(audioSession:)": "cannot find type 'AVAudioSession' in scope"
  }
 }

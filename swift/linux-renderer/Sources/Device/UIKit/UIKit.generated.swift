@@ -12,8 +12,22 @@ extension NSDiffableDataSourceSnapshot: StubDefault { public static var stubDefa
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewDiffableDataSource() } }
+    @MainActor @preconcurrency open func numberOfSections(in collectionView: UICollectionView) -> Int { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.numberOfSections(in:)", [self, collectionView]), "UIKit.UICollectionViewDiffableDataSource.numberOfSections(in:)") }
+    @MainActor @preconcurrency open func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.collectionView(_:numberOfItemsInSection:)", [self, collectionView, section]), "UIKit.UICollectionViewDiffableDataSource.collectionView(_:numberOfItemsInSection:)") }
+    @MainActor @preconcurrency open func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.collectionView(_:cellForItemAt:)", [self, collectionView, indexPath]), "UIKit.UICollectionViewDiffableDataSource.collectionView(_:cellForItemAt:)") }
+    @MainActor @preconcurrency open func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.collectionView(_:viewForSupplementaryElementOfKind:at:)", [self, collectionView, kind, indexPath]), "UIKit.UICollectionViewDiffableDataSource.collectionView(_:viewForSupplementaryElementOfKind:at:)") }
+    @MainActor @preconcurrency open func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.collectionView(_:canMoveItemAt:)", [self, collectionView, indexPath]), "UIKit.UICollectionViewDiffableDataSource.collectionView(_:canMoveItemAt:)") }
+    @MainActor @preconcurrency open func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDiffableDataSource.collectionView(_:moveItemAt:to:)", [self, collectionView, sourceIndexPath, destinationIndexPath]) }
+    @MainActor @preconcurrency open func indexTitles(for collectionView: UICollectionView) -> [String]? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.indexTitles(for:)", [self, collectionView]), "UIKit.UICollectionViewDiffableDataSource.indexTitles(for:)") }
+    @MainActor @preconcurrency open func collectionView(_ collectionView: UICollectionView, indexPathForIndexTitle title: String, at index: Int) -> IndexPath { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSource.collectionView(_:indexPathForIndexTitle:at:)", [self, collectionView, title, index]), "UIKit.UICollectionViewDiffableDataSource.collectionView(_:indexPathForIndexTitle:at:)") }
 }
 extension UICollectionViewDiffableDataSource: _StubMakeable {}
+@available(iOS 18.0, *) open class NSAdaptiveImageGlyph: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSAdaptiveImageGlyph() } }
+}
+extension NSAdaptiveImageGlyph: _StubMakeable {}
 @available(iOS 6.0, *) public struct NSUnderlineStyle: OptionSet, @unchecked Sendable {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -24,7 +38,7 @@ public struct UILayoutPriority: Hashable, Equatable, RawRepresentable, @unchecke
     public init(rawValue: Float) { self.rawValue = rawValue }
     public init(_ rawValue: Float) { self.init(rawValue: rawValue) }
 }
-@available(iOS 6.0, *) @MainActor open class NSLayoutConstraint: NSObject {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class NSLayoutConstraint: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutConstraint() } }
@@ -76,6 +90,11 @@ extension NSParagraphStyle: _StubMakeable {}
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NSMutableParagraphStyle() } }
 }
+@available(iOS 6.0, *) public enum NSWritingDirection: Int, @unchecked Sendable {
+    case natural = -1
+    case leftToRight = 0
+    case rightToLeft = 1
+}
 @available(iOS 6.0, *) public enum NSTextAlignment: Int, @unchecked Sendable {
     case left = 0
     case center = 1
@@ -84,6 +103,12 @@ extension NSParagraphStyle: _StubMakeable {}
     case natural = 4
 }
 @available(iOS 15.0, *) public protocol NSTextAttachmentLayout {
+    @available(iOS 15.0, *) func attachmentBounds(for attributes: [NSAttributedString.Key : Any], location: any NSTextLocation, textContainer: NSTextContainer?, proposedLineFragment: CGRect, position: CGPoint) -> CGRect
+    @available(iOS 15.0, *) func viewProvider(for parentView: UIView?, location: any NSTextLocation, textContainer: NSTextContainer?) -> NSTextAttachmentViewProvider?
+}
+extension NSTextAttachmentLayout {
+    @available(iOS 15.0, *) public func attachmentBounds(for attributes: [NSAttributedString.Key : Any], location: any NSTextLocation, textContainer: NSTextContainer?, proposedLineFragment: CGRect, position: CGPoint) -> CGRect { Stub.answer(Behaviour.value("UIKit.NSTextAttachmentLayout.attachmentBounds(for:location:textContainer:proposedLineFragment:position:)", [attributes, location, textContainer, proposedLineFragment, position]), "UIKit.NSTextAttachmentLayout.attachmentBounds(for:location:textContainer:proposedLineFragment:position:)") }
+    @available(iOS 15.0, *) public func viewProvider(for parentView: UIView?, location: any NSTextLocation, textContainer: NSTextContainer?) -> NSTextAttachmentViewProvider? { Stub.answer(Behaviour.value("UIKit.NSTextAttachmentLayout.viewProvider(for:location:textContainer:)", [parentView, location, textContainer]), "UIKit.NSTextAttachmentLayout.viewProvider(for:location:textContainer:)") }
 }
 @available(iOS 7.0, *) open class NSTextAttachment: NSObject, NSTextAttachmentLayout {
     public let _stubValues = StubValues()
@@ -91,17 +116,100 @@ extension NSParagraphStyle: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextAttachment() } }
 }
 extension NSTextAttachment: _StubMakeable {}
+@available(iOS 15.0, *) open class NSTextAttachmentViewProvider: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextAttachmentViewProvider() } }
+}
+extension NSTextAttachmentViewProvider: _StubMakeable {}
+@available(iOS 7.0, *) open class NSTextContainer: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextContainer() } }
+}
+extension NSTextContainer: _StubMakeable {}
 @available(iOS 15.0, *) public protocol NSTextElementProvider {
+    var documentRange: NSTextRange { get }
+    func replaceContents(in range: NSTextRange, with textElements: [NSTextElement]?)
+    func synchronizeToBackingStore() async throws
+    func location(_ location: any NSTextLocation, offsetBy offset: Int) -> (any NSTextLocation)?
     func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int
+    func adjustedRange(from textRange: NSTextRange, forEditingTextSelection: Bool) -> NSTextRange?
 }
 extension NSTextElementProvider {
+    public var documentRange: NSTextRange { get { Stub.answer(Behaviour.value("UIKit.NSTextElementProvider.documentRange", [self]), "UIKit.NSTextElementProvider.documentRange") } }
+    public func replaceContents(in range: NSTextRange, with textElements: [NSTextElement]?) { Behaviour.call("UIKit.NSTextElementProvider.replaceContents(in:with:)", [range, textElements]) }
+    public func synchronizeToBackingStore() async throws { Behaviour.call("UIKit.NSTextElementProvider.synchronizeToBackingStore()", []) }
+    public func location(_ location: any NSTextLocation, offsetBy offset: Int) -> (any NSTextLocation)? { Stub.answer(Behaviour.value("UIKit.NSTextElementProvider.location(_:offsetBy:)", [location, offset]), "UIKit.NSTextElementProvider.location(_:offsetBy:)") }
     public func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int { Stub.answer(Behaviour.value("UIKit.NSTextElementProvider.offset(from:to:)", [from, to]), "UIKit.NSTextElementProvider.offset(from:to:)") }
+    public func adjustedRange(from textRange: NSTextRange, forEditingTextSelection: Bool) -> NSTextRange? { Stub.answer(Behaviour.value("UIKit.NSTextElementProvider.adjustedRange(from:forEditingTextSelection:)", [textRange, forEditingTextSelection]), "UIKit.NSTextElementProvider.adjustedRange(from:forEditingTextSelection:)") }
 }
+@available(iOS 15.0, *) open class NSTextElement: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextElement() } }
+}
+extension NSTextElement: _StubMakeable {}
 @available(iOS 15.0, *) public protocol NSTextLocation {
     @available(iOS 15.0, *) func compare(_ location: any NSTextLocation) -> ComparisonResult
 }
+extension NSTextLocation {
+    @available(iOS 15.0, *) public func compare(_ location: any NSTextLocation) -> ComparisonResult { Stub.answer(Behaviour.value("UIKit.NSTextLocation.compare(_:)", [location]), "UIKit.NSTextLocation.compare(_:)") }
+}
+@available(iOS 15.0, *) open class NSTextRange: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextRange() } }
+}
+extension NSTextRange: _StubMakeable {}
+@available(iOS 15.0, *) open class NSTextSelection: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextSelection() } }
+    @available(iOS 15.0, *) public enum Granularity: Int, @unchecked Sendable {
+        case character = 0
+        case word = 1
+        case paragraph = 2
+        case line = 3
+        case sentence = 4
+    }
+}
+extension NSTextSelection: _StubMakeable {}
+@available(iOS 15.0, *) open class NSTextSelectionNavigation: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextSelectionNavigation() } }
+    @available(iOS 15.0, *) public enum WritingDirection: Int, @unchecked Sendable {
+        case leftToRight = 0
+        case rightToLeft = 1
+    }
+    @available(iOS 15.0, *) public enum LayoutOrientation: Int, @unchecked Sendable {
+        case horizontal = 0
+        case vertical = 1
+    }
+}
+extension NSTextSelectionNavigation: _StubMakeable {}
 @available(iOS 15.0, *) public protocol NSTextSelectionDataSource {
+    var documentRange: NSTextRange { get }
+    func textRange(for selectionGranularity: NSTextSelection.Granularity, enclosing location: any NSTextLocation) -> NSTextRange?
+    func location(_ location: any NSTextLocation, offsetBy offset: Int) -> (any NSTextLocation)?
     func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int
+    func baseWritingDirection(at location: any NSTextLocation) -> NSTextSelectionNavigation.WritingDirection
+    func enumerateCaretOffsetsInLineFragment(at location: any NSTextLocation, using block: (CGFloat, any NSTextLocation, Bool, UnsafeMutablePointer<ObjCBool>) -> Void)
+    func lineFragmentRange(for point: CGPoint, inContainerAt location: any NSTextLocation) -> NSTextRange?
+    func enumerateContainerBoundaries(from location: any NSTextLocation, reverse: Bool, using block: (any NSTextLocation, UnsafeMutablePointer<ObjCBool>) -> Void)
+    func textLayoutOrientation(at location: any NSTextLocation) -> NSTextSelectionNavigation.LayoutOrientation
+}
+extension NSTextSelectionDataSource {
+    public var documentRange: NSTextRange { get { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.documentRange", [self]), "UIKit.NSTextSelectionDataSource.documentRange") } }
+    public func textRange(for selectionGranularity: NSTextSelection.Granularity, enclosing location: any NSTextLocation) -> NSTextRange? { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.textRange(for:enclosing:)", [selectionGranularity, location]), "UIKit.NSTextSelectionDataSource.textRange(for:enclosing:)") }
+    public func location(_ location: any NSTextLocation, offsetBy offset: Int) -> (any NSTextLocation)? { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.location(_:offsetBy:)", [location, offset]), "UIKit.NSTextSelectionDataSource.location(_:offsetBy:)") }
+    public func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.offset(from:to:)", [from, to]), "UIKit.NSTextSelectionDataSource.offset(from:to:)") }
+    public func baseWritingDirection(at location: any NSTextLocation) -> NSTextSelectionNavigation.WritingDirection { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.baseWritingDirection(at:)", [location]), "UIKit.NSTextSelectionDataSource.baseWritingDirection(at:)") }
+    public func enumerateCaretOffsetsInLineFragment(at location: any NSTextLocation, using block: (CGFloat, any NSTextLocation, Bool, UnsafeMutablePointer<ObjCBool>) -> Void) { Behaviour.call("UIKit.NSTextSelectionDataSource.enumerateCaretOffsetsInLineFragment(at:using:)", [location, "<closure>"]) }
+    public func lineFragmentRange(for point: CGPoint, inContainerAt location: any NSTextLocation) -> NSTextRange? { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.lineFragmentRange(for:inContainerAt:)", [point, location]), "UIKit.NSTextSelectionDataSource.lineFragmentRange(for:inContainerAt:)") }
+    public func enumerateContainerBoundaries(from location: any NSTextLocation, reverse: Bool, using block: (any NSTextLocation, UnsafeMutablePointer<ObjCBool>) -> Void) { Behaviour.call("UIKit.NSTextSelectionDataSource.enumerateContainerBoundaries(from:reverse:using:)", [location, reverse, "<closure>"]) }
+    public func textLayoutOrientation(at location: any NSTextLocation) -> NSTextSelectionNavigation.LayoutOrientation { Stub.answer(Behaviour.value("UIKit.NSTextSelectionDataSource.textLayoutOrientation(at:)", [location]), "UIKit.NSTextSelectionDataSource.textLayoutOrientation(at:)") }
 }
 public struct UIAccessibilityTraits: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: UInt64
@@ -116,15 +224,21 @@ public struct UIAccessibility {
     }
 }
 extension UIAccessibility: StubDefault { public static var stubDefault: UIAccessibility { UIAccessibility() } }
-@available(iOS 8.0, *) @MainActor open class UIAccessibilityCustomAction: NSObject {
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIAccessibilityCustomAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityCustomAction() } }
 }
 extension UIAccessibilityCustomAction: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class UIAction: UIMenuElement, UIMenuLeaf {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIAction: UIMenuElement, UIMenuLeaf {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAction() } }
+    open var title: String { get { _stubValues.get("UIAction.title", "UIKit.UIAction.title", Behaviour.value("UIKit.UIAction.title", [self])) } set { _stubValues.set("UIAction.title", newValue); Behaviour.call("UIKit.UIAction.title=", [self, newValue]) } }
+    open var image: UIImage? { get { _stubValues.get("UIAction.image", "UIKit.UIAction.image", Behaviour.value("UIKit.UIAction.image", [self])) } set { _stubValues.set("UIAction.image", newValue); Behaviour.call("UIKit.UIAction.image=", [self, newValue]) } }
+    open var discoverabilityTitle: String? { get { _stubValues.get("UIAction.discoverabilityTitle", "UIKit.UIAction.discoverabilityTitle", Behaviour.value("UIKit.UIAction.discoverabilityTitle", [self])) } set { _stubValues.set("UIAction.discoverabilityTitle", newValue); Behaviour.call("UIKit.UIAction.discoverabilityTitle=", [self, newValue]) } }
+    open var attributes: UIMenuElement.Attributes { get { _stubValues.get("UIAction.attributes", "UIKit.UIAction.attributes", Behaviour.value("UIKit.UIAction.attributes", [self])) } set { _stubValues.set("UIAction.attributes", newValue); Behaviour.call("UIKit.UIAction.attributes=", [self, newValue]) } }
+    open var state: UIMenuElement.State { get { _stubValues.get("UIAction.state", "UIKit.UIAction.state", Behaviour.value("UIKit.UIAction.state", [self])) } set { _stubValues.set("UIAction.state", newValue); Behaviour.call("UIKit.UIAction.state=", [self, newValue]) } }
+    @available(iOS 14.0, *) open var sender: Any? { get { _stubValues.get("UIAction.sender", "UIKit.UIAction.sender", Behaviour.value("UIKit.UIAction.sender", [self])) } }
 }
 @available(iOS 6.0, *) open class UIActivity: NSObject {
     public let _stubValues = StubValues()
@@ -141,7 +255,7 @@ extension UIAccessibilityCustomAction: _StubMakeable {}
     }
 }
 extension UIActivity: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIActivityIndicatorView: UIView {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIActivityIndicatorView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityIndicatorView() } }
     public init(style: UIActivityIndicatorView.Style) { super.init(); Behaviour.call("UIKit.UIActivityIndicatorView.init(style:)", [self, style]) }
@@ -158,6 +272,18 @@ extension UIActivity: _StubMakeable {}
     }
 }
 @available(iOS 6.0, *) public protocol UIActivityItemSource {
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any
+    func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any?
+    @available(iOS 7.0, *) func activityViewController(_ activityViewController: UIActivityViewController, subjectForActivityType activityType: UIActivity.ActivityType?) -> String
+    @available(iOS 7.0, *) func activityViewController(_ activityViewController: UIActivityViewController, dataTypeIdentifierForActivityType activityType: UIActivity.ActivityType?) -> String
+    @available(iOS 7.0, *) func activityViewController(_ activityViewController: UIActivityViewController, thumbnailImageForActivityType activityType: UIActivity.ActivityType?, suggestedSize size: CGSize) -> UIImage?
+}
+extension UIActivityItemSource {
+    public func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any { Stub.answer(Behaviour.value("UIKit.UIActivityItemSource.activityViewControllerPlaceholderItem(_:)", [activityViewController]), "UIKit.UIActivityItemSource.activityViewControllerPlaceholderItem(_:)") }
+    public func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { Stub.answer(Behaviour.value("UIKit.UIActivityItemSource.activityViewController(_:itemForActivityType:)", [activityViewController, activityType]), "UIKit.UIActivityItemSource.activityViewController(_:itemForActivityType:)") }
+    @available(iOS 7.0, *) public func activityViewController(_ activityViewController: UIActivityViewController, subjectForActivityType activityType: UIActivity.ActivityType?) -> String { Stub.answer(Behaviour.value("UIKit.UIActivityItemSource.activityViewController(_:subjectForActivityType:)", [activityViewController, activityType]), "UIKit.UIActivityItemSource.activityViewController(_:subjectForActivityType:)") }
+    @available(iOS 7.0, *) public func activityViewController(_ activityViewController: UIActivityViewController, dataTypeIdentifierForActivityType activityType: UIActivity.ActivityType?) -> String { Stub.answer(Behaviour.value("UIKit.UIActivityItemSource.activityViewController(_:dataTypeIdentifierForActivityType:)", [activityViewController, activityType]), "UIKit.UIActivityItemSource.activityViewController(_:dataTypeIdentifierForActivityType:)") }
+    @available(iOS 7.0, *) public func activityViewController(_ activityViewController: UIActivityViewController, thumbnailImageForActivityType activityType: UIActivity.ActivityType?, suggestedSize size: CGSize) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIActivityItemSource.activityViewController(_:thumbnailImageForActivityType:suggestedSize:)", [activityViewController, activityType, size]), "UIKit.UIActivityItemSource.activityViewController(_:thumbnailImageForActivityType:suggestedSize:)") }
 }
 @available(iOS 6.0, *) open class UIActivityItemProvider: UIActivityItemSource {
     public let _stubValues = StubValues()
@@ -170,7 +296,7 @@ extension UIActivityItemProvider: _StubMakeable {}
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityViewController() } }
     public init(activityItems: [Any], applicationActivities: [UIActivity]?) { super.init(); Behaviour.call("UIKit.UIActivityViewController.init(activityItems:applicationActivities:)", [self, activityItems, applicationActivities]) }
 }
-@available(iOS 8.0, *) @MainActor open class UIAlertAction: NSObject {
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIAlertAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertAction() } }
@@ -182,7 +308,7 @@ extension UIActivityItemProvider: _StubMakeable {}
     }
 }
 extension UIAlertAction: _StubMakeable {}
-@available(iOS 8.0, *) @MainActor open class UIAlertController: UIViewController {
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIAlertController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertController() } }
     public convenience init(title: String?, message: String?, preferredStyle: UIAlertController.Style) { self.init(); Behaviour.call("UIKit.UIAlertController.init(title:message:preferredStyle:)", [self, title, message, preferredStyle]) }
@@ -191,9 +317,19 @@ extension UIAlertAction: _StubMakeable {}
         case alert = 1
     }
 }
-@MainActor public protocol UIAppearanceContainer {
+@preconcurrency @MainActor public protocol UIAppearanceContainer {
 }
-@MainActor public protocol UIAppearance {
+@preconcurrency @MainActor public protocol UIAppearance {
+    static func appearance() -> Self
+    @available(iOS 9.0, *) static func appearance(whenContainedInInstancesOf containerTypes: [any UIAppearanceContainer.Type]) -> Self
+    @available(iOS 8.0, *) static func appearance(for trait: UITraitCollection) -> Self
+    @available(iOS 9.0, *) static func appearance(for trait: UITraitCollection, whenContainedInInstancesOf containerTypes: [any UIAppearanceContainer.Type]) -> Self
+}
+extension UIAppearance {
+    public static func appearance() -> Self { Stub.answer(Behaviour.value("UIKit.UIAppearance.appearance()", []), "UIKit.UIAppearance.appearance()") }
+    @available(iOS 9.0, *) public static func appearance(whenContainedInInstancesOf containerTypes: [any UIAppearanceContainer.Type]) -> Self { Stub.answer(Behaviour.value("UIKit.UIAppearance.appearance(whenContainedInInstancesOf:)", [containerTypes]), "UIKit.UIAppearance.appearance(whenContainedInInstancesOf:)") }
+    @available(iOS 8.0, *) public static func appearance(for trait: UITraitCollection) -> Self { Stub.answer(Behaviour.value("UIKit.UIAppearance.appearance(for:)", [trait]), "UIKit.UIAppearance.appearance(for:)") }
+    @available(iOS 9.0, *) public static func appearance(for trait: UITraitCollection, whenContainedInInstancesOf containerTypes: [any UIAppearanceContainer.Type]) -> Self { Stub.answer(Behaviour.value("UIKit.UIAppearance.appearance(for:whenContainedInInstancesOf:)", [trait, containerTypes]), "UIKit.UIAppearance.appearance(for:whenContainedInInstancesOf:)") }
 }
 public enum UIStatusBarStyle: Int, @unchecked Sendable {
     case `default` = 0
@@ -209,7 +345,7 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
 }
-@available(iOS 2.0, *) @MainActor open class UIApplication: UIResponder {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIApplication: UIResponder {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplication() } }
     open class var shared: UIApplication { get { Stub.statics.get("UIApplication.shared", "UIKit.UIApplication.shared", Behaviour.value("UIKit.UIApplication.shared", [])) } }
@@ -217,8 +353,114 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
     }
+    public struct ExtensionPointIdentifier: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
 }
-@MainActor public protocol UIApplicationDelegate {
+@preconcurrency @MainActor public protocol UIApplicationDelegate {
+    @available(iOS 2.0, *) func applicationDidFinishLaunching(_ application: UIApplication)
+    @available(iOS 2.0, *) func applicationDidBecomeActive(_ application: UIApplication)
+    @available(iOS 2.0, *) func applicationWillResignActive(_ application: UIApplication)
+    @available(iOS, introduced: 2.0, deprecated: 9.0) func application(_ application: UIApplication, handleOpen url: URL) -> Bool
+    @available(iOS, introduced: 4.2, deprecated: 9.0) func application(_ application: UIApplication, open url: URL, sourceApplication: String?, annotation: Any) -> Bool
+    @available(iOS 2.0, *) func applicationDidReceiveMemoryWarning(_ application: UIApplication)
+    @available(iOS 2.0, *) func applicationWillTerminate(_ application: UIApplication)
+    @available(iOS 2.0, *) func applicationSignificantTimeChange(_ application: UIApplication)
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") func application(_ application: UIApplication, willChangeStatusBarOrientation newStatusBarOrientation: UIInterfaceOrientation, duration: TimeInterval)
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") func application(_ application: UIApplication, didChangeStatusBarOrientation oldStatusBarOrientation: UIInterfaceOrientation)
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") func application(_ application: UIApplication, willChangeStatusBarFrame newStatusBarFrame: CGRect)
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") func application(_ application: UIApplication, didChangeStatusBarFrame oldStatusBarFrame: CGRect)
+    @available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenter requestAuthorizationWithOptions:completionHandler:]") func application(_ application: UIApplication, didRegister notificationSettings: UIUserNotificationSettings)
+    @available(iOS 3.0, *) func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data)
+    @available(iOS 3.0, *) func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error)
+    @available(iOS, introduced: 3.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate willPresentNotification:withCompletionHandler:] or -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:] for user visible notifications and -[UIApplicationDelegate application:didReceiveRemoteNotification:fetchCompletionHandler:] for silent remote notifications") func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any])
+    @available(iOS, introduced: 4.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate willPresentNotification:withCompletionHandler:] or -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") func application(_ application: UIApplication, didReceive notification: UILocalNotification)
+    @available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, for notification: UILocalNotification, completionHandler: @escaping () -> Void)
+    @available(iOS, introduced: 9.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, forRemoteNotification userInfo: [AnyHashable : Any], withResponseInfo responseInfo: [AnyHashable : Any], completionHandler: @escaping () -> Void)
+    @available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, forRemoteNotification userInfo: [AnyHashable : Any], completionHandler: @escaping () -> Void)
+    @available(iOS, introduced: 9.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, for notification: UILocalNotification, withResponseInfo responseInfo: [AnyHashable : Any], completionHandler: @escaping () -> Void)
+    @available(iOS 7.0, *) func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void)
+    @available(iOS 7.0, *) func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any]) async -> UIBackgroundFetchResult
+    @available(iOS, introduced: 7.0, deprecated: 13.0, message: "Use a BGAppRefreshTask in the BackgroundTasks framework instead") func application(_ application: UIApplication, performFetchWithCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void)
+    @available(iOS 9.0, *) func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void)
+    @available(iOS 9.0, *) func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool
+    @available(iOS 7.0, *) func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void)
+    @available(iOS 7.0, *) func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String) async
+    @available(iOS 8.2, *) func application(_ application: UIApplication, handleWatchKitExtensionRequest userInfo: [AnyHashable : Any]?, reply: @escaping ([AnyHashable : Any]?) -> Void)
+    @available(iOS 8.2, *) func application(_ application: UIApplication, handleWatchKitExtensionRequest userInfo: [AnyHashable : Any]?) async -> [AnyHashable : Any]?
+    @available(iOS 9.0, *) func applicationShouldRequestHealthAuthorization(_ application: UIApplication)
+    @available(iOS 4.0, *) func applicationDidEnterBackground(_ application: UIApplication)
+    @available(iOS 4.0, *) func applicationWillEnterForeground(_ application: UIApplication)
+    @available(iOS 4.0, *) func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication)
+    @available(iOS 4.0, *) func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication)
+    @available(iOS 5.0, *) var window: UIWindow? { get set }
+    @available(iOS 6.0, *) func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask
+    @available(iOS 8.0, *) func application(_ application: UIApplication, shouldAllowExtensionPointIdentifier extensionPointIdentifier: UIApplication.ExtensionPointIdentifier) -> Bool
+    @available(iOS 6.0, *) func application(_ application: UIApplication, viewControllerWithRestorationIdentifierPath identifierComponents: [String], coder: NSCoder) -> UIViewController?
+    @available(iOS 13.2, *) func application(_ application: UIApplication, shouldSaveSecureApplicationState coder: NSCoder) -> Bool
+    @available(iOS 13.2, *) func application(_ application: UIApplication, shouldRestoreSecureApplicationState coder: NSCoder) -> Bool
+    @available(iOS 6.0, *) func application(_ application: UIApplication, willEncodeRestorableStateWith coder: NSCoder)
+    @available(iOS 6.0, *) func application(_ application: UIApplication, didDecodeRestorableStateWith coder: NSCoder)
+    @available(iOS, introduced: 6.0, deprecated: 13.2, message: "Use application:shouldSaveSecureApplicationState: instead") func application(_ application: UIApplication, shouldSaveApplicationState coder: NSCoder) -> Bool
+    @available(iOS, introduced: 6.0, deprecated: 13.2, message: "Use application:shouldRestoreSecureApplicationState: instead") func application(_ application: UIApplication, shouldRestoreApplicationState coder: NSCoder) -> Bool
+    @available(iOS 8.0, *) func application(_ application: UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool
+    @available(iOS 8.0, *) func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error)
+    @available(iOS 13.0, *) func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration
+    @available(iOS 13.0, *) func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>)
+    @available(iOS 15.0, *) func applicationShouldAutomaticallyLocalizeKeyCommands(_ application: UIApplication) -> Bool
+}
+extension UIApplicationDelegate {
+    @available(iOS 2.0, *) public func applicationDidFinishLaunching(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationDidFinishLaunching(_:)", [application]) }
+    @available(iOS 2.0, *) public func applicationDidBecomeActive(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationDidBecomeActive(_:)", [application]) }
+    @available(iOS 2.0, *) public func applicationWillResignActive(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationWillResignActive(_:)", [application]) }
+    @available(iOS, introduced: 2.0, deprecated: 9.0) public func application(_ application: UIApplication, handleOpen url: URL) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:handleOpen:)", [application, url]), "UIKit.UIApplicationDelegate.application(_:handleOpen:)") }
+    @available(iOS, introduced: 4.2, deprecated: 9.0) public func application(_ application: UIApplication, open url: URL, sourceApplication: String?, annotation: Any) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:open:sourceApplication:annotation:)", [application, url, sourceApplication, annotation]), "UIKit.UIApplicationDelegate.application(_:open:sourceApplication:annotation:)") }
+    @available(iOS 2.0, *) public func applicationDidReceiveMemoryWarning(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationDidReceiveMemoryWarning(_:)", [application]) }
+    @available(iOS 2.0, *) public func applicationWillTerminate(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationWillTerminate(_:)", [application]) }
+    @available(iOS 2.0, *) public func applicationSignificantTimeChange(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationSignificantTimeChange(_:)", [application]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") public func application(_ application: UIApplication, willChangeStatusBarOrientation newStatusBarOrientation: UIInterfaceOrientation, duration: TimeInterval) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:willChangeStatusBarOrientation:duration:)", [application, newStatusBarOrientation, duration]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") public func application(_ application: UIApplication, didChangeStatusBarOrientation oldStatusBarOrientation: UIInterfaceOrientation) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didChangeStatusBarOrientation:)", [application, oldStatusBarOrientation]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") public func application(_ application: UIApplication, willChangeStatusBarFrame newStatusBarFrame: CGRect) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:willChangeStatusBarFrame:)", [application, newStatusBarFrame]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use viewWillTransitionToSize:withTransitionCoordinator: instead.") public func application(_ application: UIApplication, didChangeStatusBarFrame oldStatusBarFrame: CGRect) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didChangeStatusBarFrame:)", [application, oldStatusBarFrame]) }
+    @available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenter requestAuthorizationWithOptions:completionHandler:]") public func application(_ application: UIApplication, didRegister notificationSettings: UIUserNotificationSettings) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didRegister:)", [application, notificationSettings]) }
+    @available(iOS 3.0, *) public func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didRegisterForRemoteNotificationsWithDeviceToken:)", [application, deviceToken]) }
+    @available(iOS 3.0, *) public func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didFailToRegisterForRemoteNotificationsWithError:)", [application, error]) }
+    @available(iOS, introduced: 3.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate willPresentNotification:withCompletionHandler:] or -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:] for user visible notifications and -[UIApplicationDelegate application:didReceiveRemoteNotification:fetchCompletionHandler:] for silent remote notifications") public func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any]) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didReceiveRemoteNotification:)", [application, userInfo]) }
+    @available(iOS, introduced: 4.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate willPresentNotification:withCompletionHandler:] or -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") public func application(_ application: UIApplication, didReceive notification: UILocalNotification) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didReceive:)", [application, notification]) }
+    @available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") public func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, for notification: UILocalNotification, completionHandler: @escaping () -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleActionWithIdentifier:for:completionHandler:)", [application, identifier, notification, completionHandler]) }
+    @available(iOS, introduced: 9.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") public func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, forRemoteNotification userInfo: [AnyHashable : Any], withResponseInfo responseInfo: [AnyHashable : Any], completionHandler: @escaping () -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleActionWithIdentifier:forRemoteNotification:withResponseInfo:completionHandler:)", [application, identifier, userInfo, responseInfo, completionHandler]) }
+    @available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") public func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, forRemoteNotification userInfo: [AnyHashable : Any], completionHandler: @escaping () -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleActionWithIdentifier:forRemoteNotification:completionHandler:)", [application, identifier, userInfo, completionHandler]) }
+    @available(iOS, introduced: 9.0, deprecated: 10.0, message: "Use UserNotifications Framework's -[UNUserNotificationCenterDelegate didReceiveNotificationResponse:withCompletionHandler:]") public func application(_ application: UIApplication, handleActionWithIdentifier identifier: String?, for notification: UILocalNotification, withResponseInfo responseInfo: [AnyHashable : Any], completionHandler: @escaping () -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleActionWithIdentifier:for:withResponseInfo:completionHandler:)", [application, identifier, notification, responseInfo, completionHandler]) }
+    @available(iOS 7.0, *) public func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didReceiveRemoteNotification:fetchCompletionHandler:)", [application, userInfo, completionHandler]) }
+    @available(iOS 7.0, *) public func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any]) async -> UIBackgroundFetchResult { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:didReceiveRemoteNotification:)", [application, userInfo]), "UIKit.UIApplicationDelegate.application(_:didReceiveRemoteNotification:)") }
+    @available(iOS, introduced: 7.0, deprecated: 13.0, message: "Use a BGAppRefreshTask in the BackgroundTasks framework instead") public func application(_ application: UIApplication, performFetchWithCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:performFetchWithCompletionHandler:)", [application, completionHandler]) }
+    @available(iOS 9.0, *) public func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:performActionFor:completionHandler:)", [application, shortcutItem, completionHandler]) }
+    @available(iOS 9.0, *) public func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:performActionFor:)", [application, shortcutItem]), "UIKit.UIApplicationDelegate.application(_:performActionFor:)") }
+    @available(iOS 7.0, *) public func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleEventsForBackgroundURLSession:completionHandler:)", [application, identifier, completionHandler]) }
+    @available(iOS 7.0, *) public func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String) async { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleEventsForBackgroundURLSession:)", [application, identifier]) }
+    @available(iOS 8.2, *) public func application(_ application: UIApplication, handleWatchKitExtensionRequest userInfo: [AnyHashable : Any]?, reply: @escaping ([AnyHashable : Any]?) -> Void) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:handleWatchKitExtensionRequest:reply:)", [application, userInfo, reply]) }
+    @available(iOS 8.2, *) public func application(_ application: UIApplication, handleWatchKitExtensionRequest userInfo: [AnyHashable : Any]?) async -> [AnyHashable : Any]? { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:handleWatchKitExtensionRequest:)", [application, userInfo]), "UIKit.UIApplicationDelegate.application(_:handleWatchKitExtensionRequest:)") }
+    @available(iOS 9.0, *) public func applicationShouldRequestHealthAuthorization(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationShouldRequestHealthAuthorization(_:)", [application]) }
+    @available(iOS 4.0, *) public func applicationDidEnterBackground(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationDidEnterBackground(_:)", [application]) }
+    @available(iOS 4.0, *) public func applicationWillEnterForeground(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationWillEnterForeground(_:)", [application]) }
+    @available(iOS 4.0, *) public func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationProtectedDataWillBecomeUnavailable(_:)", [application]) }
+    @available(iOS 4.0, *) public func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationProtectedDataDidBecomeAvailable(_:)", [application]) }
+    @available(iOS 5.0, *) public var window: UIWindow? { get { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.window", [self]), "UIKit.UIApplicationDelegate.window") } set { Behaviour.call("UIKit.UIApplicationDelegate.window=", [self, newValue]) } }
+    @available(iOS 6.0, *) public func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:supportedInterfaceOrientationsFor:)", [application, window]), "UIKit.UIApplicationDelegate.application(_:supportedInterfaceOrientationsFor:)") }
+    @available(iOS 8.0, *) public func application(_ application: UIApplication, shouldAllowExtensionPointIdentifier extensionPointIdentifier: UIApplication.ExtensionPointIdentifier) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:shouldAllowExtensionPointIdentifier:)", [application, extensionPointIdentifier]), "UIKit.UIApplicationDelegate.application(_:shouldAllowExtensionPointIdentifier:)") }
+    @available(iOS 6.0, *) public func application(_ application: UIApplication, viewControllerWithRestorationIdentifierPath identifierComponents: [String], coder: NSCoder) -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:viewControllerWithRestorationIdentifierPath:coder:)", [application, identifierComponents, coder]), "UIKit.UIApplicationDelegate.application(_:viewControllerWithRestorationIdentifierPath:coder:)") }
+    @available(iOS 13.2, *) public func application(_ application: UIApplication, shouldSaveSecureApplicationState coder: NSCoder) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:shouldSaveSecureApplicationState:)", [application, coder]), "UIKit.UIApplicationDelegate.application(_:shouldSaveSecureApplicationState:)") }
+    @available(iOS 13.2, *) public func application(_ application: UIApplication, shouldRestoreSecureApplicationState coder: NSCoder) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:shouldRestoreSecureApplicationState:)", [application, coder]), "UIKit.UIApplicationDelegate.application(_:shouldRestoreSecureApplicationState:)") }
+    @available(iOS 6.0, *) public func application(_ application: UIApplication, willEncodeRestorableStateWith coder: NSCoder) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:willEncodeRestorableStateWith:)", [application, coder]) }
+    @available(iOS 6.0, *) public func application(_ application: UIApplication, didDecodeRestorableStateWith coder: NSCoder) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didDecodeRestorableStateWith:)", [application, coder]) }
+    @available(iOS, introduced: 6.0, deprecated: 13.2, message: "Use application:shouldSaveSecureApplicationState: instead") public func application(_ application: UIApplication, shouldSaveApplicationState coder: NSCoder) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:shouldSaveApplicationState:)", [application, coder]), "UIKit.UIApplicationDelegate.application(_:shouldSaveApplicationState:)") }
+    @available(iOS, introduced: 6.0, deprecated: 13.2, message: "Use application:shouldRestoreSecureApplicationState: instead") public func application(_ application: UIApplication, shouldRestoreApplicationState coder: NSCoder) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:shouldRestoreApplicationState:)", [application, coder]), "UIKit.UIApplicationDelegate.application(_:shouldRestoreApplicationState:)") }
+    @available(iOS 8.0, *) public func application(_ application: UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:willContinueUserActivityWithType:)", [application, userActivityType]), "UIKit.UIApplicationDelegate.application(_:willContinueUserActivityWithType:)") }
+    @available(iOS 8.0, *) public func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didFailToContinueUserActivityWithType:error:)", [application, userActivityType, error]) }
+    @available(iOS 13.0, *) public func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:configurationForConnecting:options:)", [application, connectingSceneSession, options]), "UIKit.UIApplicationDelegate.application(_:configurationForConnecting:options:)") }
+    @available(iOS 13.0, *) public func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) { Behaviour.call("UIKit.UIApplicationDelegate.application(_:didDiscardSceneSessions:)", [application, sceneSessions]) }
+    @available(iOS 15.0, *) public func applicationShouldAutomaticallyLocalizeKeyCommands(_ application: UIApplication) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.applicationShouldAutomaticallyLocalizeKeyCommands(_:)", [application]), "UIKit.UIApplicationDelegate.applicationShouldAutomaticallyLocalizeKeyCommands(_:)") }
 }
 @available(iOS 9.0, *) open class UIApplicationShortcutIcon: NSObject {
     public let _stubValues = StubValues()
@@ -265,18 +507,18 @@ extension UIApplicationShortcutIcon: _StubMakeable {}
     public init(type: String, localizedTitle: String, localizedSubtitle: String?, icon: UIApplicationShortcutIcon?, userInfo: [String : any NSSecureCoding]? = nil) { super.init(); Behaviour.call("UIKit.UIApplicationShortcutItem.init(type:localizedTitle:localizedSubtitle:icon:userInfo:)", [self, type, localizedTitle, localizedSubtitle, icon, userInfo]) }
 }
 extension UIApplicationShortcutItem: _StubMakeable {}
-@available(iOS 7.0, *) @MainActor open class UIAttachmentBehavior: UIDynamicBehavior {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UIAttachmentBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAttachmentBehavior() } }
     public init(item: any UIDynamicItem, offsetFromCenter offset: UIOffset, attachedToAnchor point: CGPoint) { super.init(); Behaviour.call("UIKit.UIAttachmentBehavior.init(item:offsetFromCenter:attachedToAnchor:)", [self, item, offset, point]) }
 }
-@available(iOS 13.0, *) @MainActor open class UIBarAppearance: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIBarAppearance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarAppearance() } }
 }
 extension UIBarAppearance: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIBarButtonItem: UIBarItem {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIBarButtonItem: UIBarItem {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarButtonItem() } }
     public convenience init(customView: UIView) { self.init(); Behaviour.call("UIKit.UIBarButtonItem.init(customView:)", [self, customView]) }
@@ -287,15 +529,19 @@ extension UIBarAppearance: _StubMakeable {}
     case top = 2
     case topAttached = 3
 }
-@MainActor public protocol UIBarPositioning {
+@preconcurrency @MainActor public protocol UIBarPositioning {
+    @available(iOS 7.0, *) var barPosition: UIBarPosition { get }
 }
-@MainActor public protocol UIBarPositioningDelegate {
+extension UIBarPositioning {
+    @available(iOS 7.0, *) public var barPosition: UIBarPosition { get { Stub.answer(Behaviour.value("UIKit.UIBarPositioning.barPosition", [self]), "UIKit.UIBarPositioning.barPosition") } }
+}
+@preconcurrency @MainActor public protocol UIBarPositioningDelegate {
     @available(iOS 7.0, *) func position(for bar: any UIBarPositioning) -> UIBarPosition
 }
 extension UIBarPositioningDelegate {
     @available(iOS 7.0, *) public func position(for bar: any UIBarPositioning) -> UIBarPosition { Stub.answer(Behaviour.value("UIKit.UIBarPositioningDelegate.position(for:)", [bar]), "UIKit.UIBarPositioningDelegate.position(for:)") }
 }
-@available(iOS 2.0, *) @MainActor open class UIBarItem: NSObject, UIAppearance {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIBarItem: NSObject, UIAppearance {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarItem() } }
@@ -311,7 +557,7 @@ extension UIBarItem: _StubMakeable {}
     public convenience init(arcCenter center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(arcCenter:radius:startAngle:endAngle:clockwise:)", [self, center, radius, startAngle, endAngle, clockwise]) }
 }
 extension UIBezierPath: _StubMakeable {}
-@available(iOS 8.0, *) @MainActor open class UIBlurEffect: UIVisualEffect {
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIBlurEffect: UIVisualEffect {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIBlurEffect() } }
     public init(style: UIBlurEffect.Style) { super.init(); Behaviour.call("UIKit.UIBlurEffect.init(style:)", [self, style]) }
@@ -338,7 +584,7 @@ extension UIBezierPath: _StubMakeable {}
         @available(iOS 13.0, *) case systemChromeMaterialDark = 20
     }
 }
-@available(iOS 2.0, *) @MainActor open class UIButton: UIControl {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIButton: UIControl {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIButton() } }
     public convenience init(type buttonType: UIButton.ButtonType) { self.init(); Behaviour.call("UIKit.UIButton.init(type:)", [self, buttonType]) }
@@ -352,14 +598,114 @@ extension UIBezierPath: _StubMakeable {}
         @available(iOS 13.0, *) case close = 7
     }
 }
-@MainActor public protocol UICollectionViewDataSource {
+@available(iOS 9.0, *) @preconcurrency @MainActor open class UICollectionViewFocusUpdateContext: UIFocusUpdateContext {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewFocusUpdateContext() } }
 }
-@MainActor public protocol UICollectionViewDelegate: UIScrollViewDelegate {
+@preconcurrency @MainActor public protocol UICollectionViewDataSource {
+    @available(iOS 6.0, *) func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell
+    @available(iOS 6.0, *) func numberOfSections(in collectionView: UICollectionView) -> Int
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView
+    @available(iOS 9.0, *) func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 9.0, *) func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath)
+    @available(iOS 14.0, *) func indexTitles(for collectionView: UICollectionView) -> [String]?
+    @available(iOS 14.0, *) func collectionView(_ collectionView: UICollectionView, indexPathForIndexTitle title: String, at index: Int) -> IndexPath
 }
-@available(iOS 6.0, *) @MainActor open class UICollectionView: UIScrollView, UIDataSourceTranslating {
+extension UICollectionViewDataSource {
+    @available(iOS 6.0, *) public func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.collectionView(_:numberOfItemsInSection:)", [collectionView, section]), "UIKit.UICollectionViewDataSource.collectionView(_:numberOfItemsInSection:)") }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.collectionView(_:cellForItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDataSource.collectionView(_:cellForItemAt:)") }
+    @available(iOS 6.0, *) public func numberOfSections(in collectionView: UICollectionView) -> Int { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.numberOfSections(in:)", [collectionView]), "UIKit.UICollectionViewDataSource.numberOfSections(in:)") }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.collectionView(_:viewForSupplementaryElementOfKind:at:)", [collectionView, kind, indexPath]), "UIKit.UICollectionViewDataSource.collectionView(_:viewForSupplementaryElementOfKind:at:)") }
+    @available(iOS 9.0, *) public func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.collectionView(_:canMoveItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDataSource.collectionView(_:canMoveItemAt:)") }
+    @available(iOS 9.0, *) public func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDataSource.collectionView(_:moveItemAt:to:)", [collectionView, sourceIndexPath, destinationIndexPath]) }
+    @available(iOS 14.0, *) public func indexTitles(for collectionView: UICollectionView) -> [String]? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.indexTitles(for:)", [collectionView]), "UIKit.UICollectionViewDataSource.indexTitles(for:)") }
+    @available(iOS 14.0, *) public func collectionView(_ collectionView: UICollectionView, indexPathForIndexTitle title: String, at index: Int) -> IndexPath { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.collectionView(_:indexPathForIndexTitle:at:)", [collectionView, title, index]), "UIKit.UICollectionViewDataSource.collectionView(_:indexPathForIndexTitle:at:)") }
+}
+@preconcurrency @MainActor public protocol UICollectionViewDelegate: UIScrollViewDelegate {
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, shouldDeselectItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath)
+    @available(iOS 16.0, *) func collectionView(_ collectionView: UICollectionView, canPerformPrimaryActionForItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 16.0, *) func collectionView(_ collectionView: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, willDisplaySupplementaryView view: UICollectionReusableView, forElementKind elementKind: String, at indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, didEndDisplayingSupplementaryView view: UICollectionReusableView, forElementOfKind elementKind: String, at indexPath: IndexPath)
+    @available(iOS, introduced: 6.0, deprecated: 13.0) func collectionView(_ collectionView: UICollectionView, shouldShowMenuForItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 7.0, *) func collectionView(_ collectionView: UICollectionView, transitionLayoutForOldLayout fromLayout: UICollectionViewLayout, newLayout toLayout: UICollectionViewLayout) -> UICollectionViewTransitionLayout
+    @available(iOS 9.0, *) func collectionView(_ collectionView: UICollectionView, canFocusItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 9.0, *) func collectionView(_ collectionView: UICollectionView, shouldUpdateFocusIn context: UICollectionViewFocusUpdateContext) -> Bool
+    @available(iOS 9.0, *) func collectionView(_ collectionView: UICollectionView, didUpdateFocusIn context: UICollectionViewFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator)
+    @available(iOS 9.0, *) func indexPathForPreferredFocusedView(in collectionView: UICollectionView) -> IndexPath?
+    @available(iOS 15.0, *) func collectionView(_ collectionView: UICollectionView, selectionFollowsFocusForItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 15.0, *) func collectionView(_ collectionView: UICollectionView, targetIndexPathForMoveOfItemFromOriginalIndexPath originalIndexPath: IndexPath, atCurrentIndexPath currentIndexPath: IndexPath, toProposedIndexPath proposedIndexPath: IndexPath) -> IndexPath
+    @available(iOS, introduced: 9.0, deprecated: 15.0) func collectionView(_ collectionView: UICollectionView, targetIndexPathForMoveFromItemAt currentIndexPath: IndexPath, toProposedIndexPath proposedIndexPath: IndexPath) -> IndexPath
+    @available(iOS 9.0, *) func collectionView(_ collectionView: UICollectionView, targetContentOffsetForProposedContentOffset proposedContentOffset: CGPoint) -> CGPoint
+    @available(iOS 14.0, *) func collectionView(_ collectionView: UICollectionView, canEditItemAt indexPath: IndexPath) -> Bool
+    @available(iOS 11.0, *) func collectionView(_ collectionView: UICollectionView, shouldSpringLoadItemAt indexPath: IndexPath, with context: any UISpringLoadedInteractionContext) -> Bool
+    @available(iOS 13.0, *) func collectionView(_ collectionView: UICollectionView, shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath) -> Bool
+    @available(iOS 13.0, *) func collectionView(_ collectionView: UICollectionView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath)
+    @available(iOS 13.0, *) func collectionViewDidEndMultipleSelectionInteraction(_ collectionView: UICollectionView)
+    @available(iOS 16.0, *) func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration?
+    @available(iOS 16.0, *) func collectionView(_ collectionView: UICollectionView, contextMenuConfiguration configuration: UIContextMenuConfiguration, highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview?
+    @available(iOS 16.0, *) func collectionView(_ collectionView: UICollectionView, contextMenuConfiguration configuration: UIContextMenuConfiguration, dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview?
+    @available(iOS 13.0, *) func collectionView(_ collectionView: UICollectionView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating)
+    @available(iOS 13.2, *) func collectionView(_ collectionView: UICollectionView, willDisplayContextMenu configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?)
+    @available(iOS 13.2, *) func collectionView(_ collectionView: UICollectionView, willEndContextMenuInteraction configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?)
+    @available(iOS 15.0, *) func collectionView(_ collectionView: UICollectionView, sceneActivationConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIWindowScene.ActivationConfiguration?
+    @available(iOS, introduced: 13.0, deprecated: 16.0) func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration?
+    @available(iOS, introduced: 13.0, deprecated: 16.0) func collectionView(_ collectionView: UICollectionView, previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview?
+    @available(iOS, introduced: 13.0, deprecated: 16.0) func collectionView(_ collectionView: UICollectionView, previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview?
+}
+extension UICollectionViewDelegate {
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldHighlightItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldHighlightItemAt:)") }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didHighlightItemAt:)", [collectionView, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didUnhighlightItemAt:)", [collectionView, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldSelectItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldSelectItemAt:)") }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, shouldDeselectItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldDeselectItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldDeselectItemAt:)") }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didSelectItemAt:)", [collectionView, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didDeselectItemAt:)", [collectionView, indexPath]) }
+    @available(iOS 16.0, *) public func collectionView(_ collectionView: UICollectionView, canPerformPrimaryActionForItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:canPerformPrimaryActionForItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:canPerformPrimaryActionForItemAt:)") }
+    @available(iOS 16.0, *) public func collectionView(_ collectionView: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:performPrimaryActionForItemAt:)", [collectionView, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:willDisplay:forItemAt:)", [collectionView, cell, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, willDisplaySupplementaryView view: UICollectionReusableView, forElementKind elementKind: String, at indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:willDisplaySupplementaryView:forElementKind:at:)", [collectionView, view, elementKind, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didEndDisplaying:forItemAt:)", [collectionView, cell, indexPath]) }
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, didEndDisplayingSupplementaryView view: UICollectionReusableView, forElementOfKind elementKind: String, at indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didEndDisplayingSupplementaryView:forElementOfKind:at:)", [collectionView, view, elementKind, indexPath]) }
+    @available(iOS, introduced: 6.0, deprecated: 13.0) public func collectionView(_ collectionView: UICollectionView, shouldShowMenuForItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldShowMenuForItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldShowMenuForItemAt:)") }
+    @available(iOS 7.0, *) public func collectionView(_ collectionView: UICollectionView, transitionLayoutForOldLayout fromLayout: UICollectionViewLayout, newLayout toLayout: UICollectionViewLayout) -> UICollectionViewTransitionLayout { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:transitionLayoutForOldLayout:newLayout:)", [collectionView, fromLayout, toLayout]), "UIKit.UICollectionViewDelegate.collectionView(_:transitionLayoutForOldLayout:newLayout:)") }
+    @available(iOS 9.0, *) public func collectionView(_ collectionView: UICollectionView, canFocusItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:canFocusItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:canFocusItemAt:)") }
+    @available(iOS 9.0, *) public func collectionView(_ collectionView: UICollectionView, shouldUpdateFocusIn context: UICollectionViewFocusUpdateContext) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldUpdateFocusIn:)", [collectionView, context]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldUpdateFocusIn:)") }
+    @available(iOS 9.0, *) public func collectionView(_ collectionView: UICollectionView, didUpdateFocusIn context: UICollectionViewFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didUpdateFocusIn:with:)", [collectionView, context, coordinator]) }
+    @available(iOS 9.0, *) public func indexPathForPreferredFocusedView(in collectionView: UICollectionView) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.indexPathForPreferredFocusedView(in:)", [collectionView]), "UIKit.UICollectionViewDelegate.indexPathForPreferredFocusedView(in:)") }
+    @available(iOS 15.0, *) public func collectionView(_ collectionView: UICollectionView, selectionFollowsFocusForItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:selectionFollowsFocusForItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:selectionFollowsFocusForItemAt:)") }
+    @available(iOS 15.0, *) public func collectionView(_ collectionView: UICollectionView, targetIndexPathForMoveOfItemFromOriginalIndexPath originalIndexPath: IndexPath, atCurrentIndexPath currentIndexPath: IndexPath, toProposedIndexPath proposedIndexPath: IndexPath) -> IndexPath { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:targetIndexPathForMoveOfItemFromOriginalIndexPath:atCurrentIndexPath:toProposedIndexPath:)", [collectionView, originalIndexPath, currentIndexPath, proposedIndexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:targetIndexPathForMoveOfItemFromOriginalIndexPath:atCurrentIndexPath:toProposedIndexPath:)") }
+    @available(iOS, introduced: 9.0, deprecated: 15.0) public func collectionView(_ collectionView: UICollectionView, targetIndexPathForMoveFromItemAt currentIndexPath: IndexPath, toProposedIndexPath proposedIndexPath: IndexPath) -> IndexPath { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:targetIndexPathForMoveFromItemAt:toProposedIndexPath:)", [collectionView, currentIndexPath, proposedIndexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:targetIndexPathForMoveFromItemAt:toProposedIndexPath:)") }
+    @available(iOS 9.0, *) public func collectionView(_ collectionView: UICollectionView, targetContentOffsetForProposedContentOffset proposedContentOffset: CGPoint) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:targetContentOffsetForProposedContentOffset:)", [collectionView, proposedContentOffset]), "UIKit.UICollectionViewDelegate.collectionView(_:targetContentOffsetForProposedContentOffset:)") }
+    @available(iOS 14.0, *) public func collectionView(_ collectionView: UICollectionView, canEditItemAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:canEditItemAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:canEditItemAt:)") }
+    @available(iOS 11.0, *) public func collectionView(_ collectionView: UICollectionView, shouldSpringLoadItemAt indexPath: IndexPath, with context: any UISpringLoadedInteractionContext) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldSpringLoadItemAt:with:)", [collectionView, indexPath, context]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldSpringLoadItemAt:with:)") }
+    @available(iOS 13.0, *) public func collectionView(_ collectionView: UICollectionView, shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:shouldBeginMultipleSelectionInteractionAt:)", [collectionView, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:shouldBeginMultipleSelectionInteractionAt:)") }
+    @available(iOS 13.0, *) public func collectionView(_ collectionView: UICollectionView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:didBeginMultipleSelectionInteractionAt:)", [collectionView, indexPath]) }
+    @available(iOS 13.0, *) public func collectionViewDidEndMultipleSelectionInteraction(_ collectionView: UICollectionView) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionViewDidEndMultipleSelectionInteraction(_:)", [collectionView]) }
+    @available(iOS 16.0, *) public func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfigurationForItemsAt:point:)", [collectionView, indexPaths, point]), "UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfigurationForItemsAt:point:)") }
+    @available(iOS 16.0, *) public func collectionView(_ collectionView: UICollectionView, contextMenuConfiguration configuration: UIContextMenuConfiguration, highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfiguration:highlightPreviewForItemAt:)", [collectionView, configuration, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfiguration:highlightPreviewForItemAt:)") }
+    @available(iOS 16.0, *) public func collectionView(_ collectionView: UICollectionView, contextMenuConfiguration configuration: UIContextMenuConfiguration, dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfiguration:dismissalPreviewForItemAt:)", [collectionView, configuration, indexPath]), "UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfiguration:dismissalPreviewForItemAt:)") }
+    @available(iOS 13.0, *) public func collectionView(_ collectionView: UICollectionView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:willPerformPreviewActionForMenuWith:animator:)", [collectionView, configuration, animator]) }
+    @available(iOS 13.2, *) public func collectionView(_ collectionView: UICollectionView, willDisplayContextMenu configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:willDisplayContextMenu:animator:)", [collectionView, configuration, animator]) }
+    @available(iOS 13.2, *) public func collectionView(_ collectionView: UICollectionView, willEndContextMenuInteraction configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) { Behaviour.call("UIKit.UICollectionViewDelegate.collectionView(_:willEndContextMenuInteraction:animator:)", [collectionView, configuration, animator]) }
+    @available(iOS 15.0, *) public func collectionView(_ collectionView: UICollectionView, sceneActivationConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIWindowScene.ActivationConfiguration? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:sceneActivationConfigurationForItemAt:point:)", [collectionView, indexPath, point]), "UIKit.UICollectionViewDelegate.collectionView(_:sceneActivationConfigurationForItemAt:point:)") }
+    @available(iOS, introduced: 13.0, deprecated: 16.0) public func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfigurationForItemAt:point:)", [collectionView, indexPath, point]), "UIKit.UICollectionViewDelegate.collectionView(_:contextMenuConfigurationForItemAt:point:)") }
+    @available(iOS, introduced: 13.0, deprecated: 16.0) public func collectionView(_ collectionView: UICollectionView, previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:previewForHighlightingContextMenuWithConfiguration:)", [collectionView, configuration]), "UIKit.UICollectionViewDelegate.collectionView(_:previewForHighlightingContextMenuWithConfiguration:)") }
+    @available(iOS, introduced: 13.0, deprecated: 16.0) public func collectionView(_ collectionView: UICollectionView, previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegate.collectionView(_:previewForDismissingContextMenuWithConfiguration:)", [collectionView, configuration]), "UIKit.UICollectionViewDelegate.collectionView(_:previewForDismissingContextMenuWithConfiguration:)") }
+}
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionView: UIScrollView, UIDataSourceTranslating {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionView() } }
-    public init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) { super.init(); Behaviour.call("UIKit.UICollectionView.init(frame:collectionViewLayout:)", [self, frame, layout]) }
+    public init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UICollectionView.init(frame:collectionViewLayout:)", [self, frame, layout]) }
     public struct ScrollPosition: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
@@ -368,37 +714,39 @@ extension UIBezierPath: _StubMakeable {}
         public static var right: UICollectionView.ScrollPosition { UICollectionView.ScrollPosition(rawValue: 1 << 5) }
     }
 }
-@available(iOS 6.0, *) @MainActor open class UICollectionReusableView: UIView {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionReusableView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionReusableView() } }
 }
-@available(iOS 6.0, *) @MainActor open class UICollectionViewCell: UICollectionReusableView {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionViewCell: UICollectionReusableView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewCell() } }
 }
-@available(iOS 13.0, *) @MainActor open class UICollectionViewCompositionalLayout: UICollectionViewLayout {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UICollectionViewCompositionalLayout: UICollectionViewLayout {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewCompositionalLayout() } }
 }
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutSection: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutSection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSection() } }
     public convenience init(group: NSCollectionLayoutGroup) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutSection.init(group:)", [self, group]) }
 }
 extension NSCollectionLayoutSection: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutItem: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutItem() } }
     public convenience init(layoutSize: NSCollectionLayoutSize) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutItem.init(layoutSize:)", [self, layoutSize]) }
 }
 extension NSCollectionLayoutItem: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutGroup: NSCollectionLayoutItem {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutGroup: NSCollectionLayoutItem {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutGroup() } }
+    @available(iOS 16.0, *) open class func horizontal(layoutSize: NSCollectionLayoutSize, repeatingSubitem subitem: NSCollectionLayoutItem, count: Int) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:repeatingSubitem:count:)", [layoutSize, subitem, count]), "UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:repeatingSubitem:count:)") }
+    open class func horizontal(layoutSize: NSCollectionLayoutSize, subitems: [NSCollectionLayoutItem]) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitems:)", [layoutSize, subitems]), "UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitems:)") }
 }
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutDimension: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutDimension: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutDimension() } }
@@ -406,56 +754,76 @@ extension NSCollectionLayoutItem: _StubMakeable {}
     open class func fractionalHeight(_ fractionalHeight: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)", [fractionalHeight]), "UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)") }
 }
 extension NSCollectionLayoutDimension: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutSize: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutSize: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSize() } }
     public convenience init(widthDimension width: NSCollectionLayoutDimension, heightDimension height: NSCollectionLayoutDimension) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutSize.init(widthDimension:heightDimension:)", [self, width, height]) }
 }
 extension NSCollectionLayoutSize: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutSupplementaryItem: NSCollectionLayoutItem {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutSupplementaryItem: NSCollectionLayoutItem {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSupplementaryItem() } }
 }
-@available(iOS 13.0, *) @MainActor open class NSCollectionLayoutBoundarySupplementaryItem: NSCollectionLayoutSupplementaryItem {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class NSCollectionLayoutBoundarySupplementaryItem: NSCollectionLayoutSupplementaryItem {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutBoundarySupplementaryItem() } }
     public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, alignment: NSRectAlignment) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutBoundarySupplementaryItem.init(layoutSize:elementKind:alignment:)", [self, layoutSize, elementKind, alignment]) }
 }
-@available(iOS 6.0, *) @MainActor open class UICollectionViewController: UIViewController, UICollectionViewDelegate, UICollectionViewDataSource {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionViewController: UIViewController, UICollectionViewDelegate, UICollectionViewDataSource {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewController() } }
 }
-@available(iOS 7.0, *) @MainActor open class UICollectionViewFlowLayoutInvalidationContext: UICollectionViewLayoutInvalidationContext {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UICollectionViewFlowLayoutInvalidationContext: UICollectionViewLayoutInvalidationContext {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewFlowLayoutInvalidationContext() } }
 }
-@MainActor public protocol UICollectionViewDelegateFlowLayout: UICollectionViewDelegate {
+@preconcurrency @MainActor public protocol UICollectionViewDelegateFlowLayout: UICollectionViewDelegate {
+    @available(iOS 8.0, *) func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize
+    @available(iOS 6.0, *) func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets
+    @available(iOS 6.0, *) func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat
+    @available(iOS 6.0, *) func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumInteritemSpacingForSectionAt section: Int) -> CGFloat
+    @available(iOS 6.0, *) func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize
+    @available(iOS 6.0, *) func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize
 }
-@available(iOS 6.0, *) @MainActor open class UICollectionViewFlowLayout: UICollectionViewLayout {
+extension UICollectionViewDelegateFlowLayout {
+    @available(iOS 8.0, *) public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:sizeForItemAt:)", [collectionView, collectionViewLayout, indexPath]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:sizeForItemAt:)") }
+    @available(iOS 6.0, *) public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:insetForSectionAt:)", [collectionView, collectionViewLayout, section]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:insetForSectionAt:)") }
+    @available(iOS 6.0, *) public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:minimumLineSpacingForSectionAt:)", [collectionView, collectionViewLayout, section]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:minimumLineSpacingForSectionAt:)") }
+    @available(iOS 6.0, *) public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumInteritemSpacingForSectionAt section: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:minimumInteritemSpacingForSectionAt:)", [collectionView, collectionViewLayout, section]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:minimumInteritemSpacingForSectionAt:)") }
+    @available(iOS 6.0, *) public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:referenceSizeForHeaderInSection:)", [collectionView, collectionViewLayout, section]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:referenceSizeForHeaderInSection:)") }
+    @available(iOS 6.0, *) public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:referenceSizeForFooterInSection:)", [collectionView, collectionViewLayout, section]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:referenceSizeForFooterInSection:)") }
+}
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionViewFlowLayout: UICollectionViewLayout {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewFlowLayout() } }
 }
-@available(iOS 6.0, *) @MainActor open class UICollectionViewLayoutAttributes: NSObject, UIDynamicItem {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionViewLayoutAttributes: NSObject, UIDynamicItem {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayoutAttributes() } }
+    open var center: CGPoint { get { _stubValues.get("UICollectionViewLayoutAttributes.center", "UIKit.UICollectionViewLayoutAttributes.center", Behaviour.value("UIKit.UICollectionViewLayoutAttributes.center", [self])) } set { _stubValues.set("UICollectionViewLayoutAttributes.center", newValue); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.center=", [self, newValue]) } }
+    @available(iOS 7.0, *) open var bounds: CGRect { get { _stubValues.get("UICollectionViewLayoutAttributes.bounds", "UIKit.UICollectionViewLayoutAttributes.bounds", Behaviour.value("UIKit.UICollectionViewLayoutAttributes.bounds", [self])) } set { _stubValues.set("UICollectionViewLayoutAttributes.bounds", newValue); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.bounds=", [self, newValue]) } }
     public convenience init(forCellWith indexPath: IndexPath) { self.init(); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.init(forCellWith:)", [self, indexPath]) }
     public convenience init(forSupplementaryViewOfKind elementKind: String, with indexPath: IndexPath) { self.init(); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.init(forSupplementaryViewOfKind:with:)", [self, elementKind, indexPath]) }
 }
 extension UICollectionViewLayoutAttributes: _StubMakeable {}
-@available(iOS 7.0, *) @MainActor open class UICollectionViewLayoutInvalidationContext: NSObject {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UICollectionViewLayoutInvalidationContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayoutInvalidationContext() } }
 }
 extension UICollectionViewLayoutInvalidationContext: _StubMakeable {}
-@available(iOS 6.0, *) @MainActor open class UICollectionViewLayout: NSObject {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UICollectionViewLayout: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayout() } }
 }
 extension UICollectionViewLayout: _StubMakeable {}
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UICollectionViewTransitionLayout: UICollectionViewLayout {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewTransitionLayout() } }
+}
 @available(iOS 2.0, *) open class UIColor: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -474,38 +842,89 @@ extension UICollectionViewLayout: _StubMakeable {}
     open func withAlphaComponent(_ alpha: CGFloat) -> UIColor { Stub.answer(Behaviour.value("UIKit.UIColor.withAlphaComponent(_:)", [self, alpha]), "UIKit.UIColor.withAlphaComponent(_:)") }
 }
 extension UIColor: _StubMakeable {}
-@available(iOS 14.0, *) @MainActor public protocol UIColorPickerViewControllerDelegate {
+@available(iOS 14.0, *) @preconcurrency @MainActor public protocol UIColorPickerViewControllerDelegate {
+    @available(iOS, introduced: 14.0, deprecated: 15.0) func colorPickerViewControllerDidSelectColor(_ viewController: UIColorPickerViewController)
+    @available(iOS 15.0, *) func colorPickerViewController(_ viewController: UIColorPickerViewController, didSelect color: UIColor, continuously: Bool)
+    func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController)
 }
-@available(iOS 14.0, *) @MainActor open class UIColorPickerViewController: UIViewController {
+extension UIColorPickerViewControllerDelegate {
+    @available(iOS, introduced: 14.0, deprecated: 15.0) public func colorPickerViewControllerDidSelectColor(_ viewController: UIColorPickerViewController) { Behaviour.call("UIKit.UIColorPickerViewControllerDelegate.colorPickerViewControllerDidSelectColor(_:)", [viewController]) }
+    @available(iOS 15.0, *) public func colorPickerViewController(_ viewController: UIColorPickerViewController, didSelect color: UIColor, continuously: Bool) { Behaviour.call("UIKit.UIColorPickerViewControllerDelegate.colorPickerViewController(_:didSelect:continuously:)", [viewController, color, continuously]) }
+    public func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController) { Behaviour.call("UIKit.UIColorPickerViewControllerDelegate.colorPickerViewControllerDidFinish(_:)", [viewController]) }
+}
+@available(iOS 14.0, *) @preconcurrency @MainActor open class UIColorPickerViewController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIColorPickerViewController() } }
 }
-@available(iOS 13.0, *) @MainActor open class UICommand: UIMenuElement, UIMenuLeaf {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UICommand: UIMenuElement, UIMenuLeaf {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICommand() } }
+    open var title: String { get { _stubValues.get("UICommand.title", "UIKit.UICommand.title", Behaviour.value("UIKit.UICommand.title", [self])) } set { _stubValues.set("UICommand.title", newValue); Behaviour.call("UIKit.UICommand.title=", [self, newValue]) } }
+    open var image: UIImage? { get { _stubValues.get("UICommand.image", "UIKit.UICommand.image", Behaviour.value("UIKit.UICommand.image", [self])) } set { _stubValues.set("UICommand.image", newValue); Behaviour.call("UIKit.UICommand.image=", [self, newValue]) } }
+    open var discoverabilityTitle: String? { get { _stubValues.get("UICommand.discoverabilityTitle", "UIKit.UICommand.discoverabilityTitle", Behaviour.value("UIKit.UICommand.discoverabilityTitle", [self])) } set { _stubValues.set("UICommand.discoverabilityTitle", newValue); Behaviour.call("UIKit.UICommand.discoverabilityTitle=", [self, newValue]) } }
+    open var attributes: UIMenuElement.Attributes { get { _stubValues.get("UICommand.attributes", "UIKit.UICommand.attributes", Behaviour.value("UIKit.UICommand.attributes", [self])) } set { _stubValues.set("UICommand.attributes", newValue); Behaviour.call("UIKit.UICommand.attributes=", [self, newValue]) } }
+    open var state: UIMenuElement.State { get { _stubValues.get("UICommand.state", "UIKit.UICommand.state", Behaviour.value("UIKit.UICommand.state", [self])) } set { _stubValues.set("UICommand.state", newValue); Behaviour.call("UIKit.UICommand.state=", [self, newValue]) } }
 }
-@available(iOS 10.0, *) @MainActor public protocol UIContentSizeCategoryAdjusting {
+@available(iOS 10.0, *) @preconcurrency @MainActor public protocol UIContentSizeCategoryAdjusting {
+    var adjustsFontForContentSizeCategory: Bool { get set }
 }
-@available(iOS 13.0, *) @MainActor open class UIContextMenuConfiguration: NSObject {
+extension UIContentSizeCategoryAdjusting {
+    public var adjustsFontForContentSizeCategory: Bool { get { Stub.answer(Behaviour.value("UIKit.UIContentSizeCategoryAdjusting.adjustsFontForContentSizeCategory", [self]), "UIKit.UIContentSizeCategoryAdjusting.adjustsFontForContentSizeCategory") } set { Behaviour.call("UIKit.UIContentSizeCategoryAdjusting.adjustsFontForContentSizeCategory=", [self, newValue]) } }
+}
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIContextMenuConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIContextMenuConfiguration() } }
 }
 extension UIContextMenuConfiguration: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class UIContextMenuInteraction: NSObject, UIInteraction {
+@available(iOS 13.0, *) public enum UIContextMenuInteractionCommitStyle: Int, @unchecked Sendable {
+    case dismiss = 0
+    case pop = 1
+}
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIContextMenuInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIContextMenuInteraction() } }
     public init(delegate: any UIContextMenuInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIContextMenuInteraction.init(delegate:)", [self, delegate]) }
 }
 extension UIContextMenuInteraction: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor public protocol UIContextMenuInteractionAnimating {
+@available(iOS 13.0, *) @preconcurrency @MainActor public protocol UIContextMenuInteractionAnimating {
+    var previewViewController: UIViewController? { get }
     func addAnimations(_ animations: @escaping () -> Void)
     func addCompletion(_ completion: @escaping () -> Void)
 }
-@available(iOS 13.0, *) @MainActor public protocol UIContextMenuInteractionDelegate {
+extension UIContextMenuInteractionAnimating {
+    public var previewViewController: UIViewController? { get { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionAnimating.previewViewController", [self]), "UIKit.UIContextMenuInteractionAnimating.previewViewController") } }
+    public func addAnimations(_ animations: @escaping () -> Void) { Behaviour.call("UIKit.UIContextMenuInteractionAnimating.addAnimations(_:)", [animations]) }
+    public func addCompletion(_ completion: @escaping () -> Void) { Behaviour.call("UIKit.UIContextMenuInteractionAnimating.addCompletion(_:)", [completion]) }
 }
-@available(iOS 2.0, *) @MainActor open class UIControl: UIView {
+@available(iOS 13.0, *) @preconcurrency @MainActor public protocol UIContextMenuInteractionCommitAnimating: UIContextMenuInteractionAnimating {
+    var preferredCommitStyle: UIContextMenuInteractionCommitStyle { get set }
+}
+extension UIContextMenuInteractionCommitAnimating {
+    public var preferredCommitStyle: UIContextMenuInteractionCommitStyle { get { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionCommitAnimating.preferredCommitStyle", [self]), "UIKit.UIContextMenuInteractionCommitAnimating.preferredCommitStyle") } set { Behaviour.call("UIKit.UIContextMenuInteractionCommitAnimating.preferredCommitStyle=", [self, newValue]) } }
+}
+@available(iOS 13.0, *) @preconcurrency @MainActor public protocol UIContextMenuInteractionDelegate {
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration?
+    @available(iOS 16.0, *) func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, highlightPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview?
+    @available(iOS 16.0, *) func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, dismissalPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview?
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating)
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?)
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?)
+    @available(iOS, introduced: 13.0, deprecated: 16.0) func contextMenuInteraction(_ interaction: UIContextMenuInteraction, previewForHighlightingMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview?
+    @available(iOS, introduced: 13.0, deprecated: 16.0) func contextMenuInteraction(_ interaction: UIContextMenuInteraction, previewForDismissingMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview?
+}
+extension UIContextMenuInteractionDelegate {
+    public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:configurationForMenuAtLocation:)", [interaction, location]), "UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:configurationForMenuAtLocation:)") }
+    @available(iOS 16.0, *) public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, highlightPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:configuration:highlightPreviewForItemWithIdentifier:)", [interaction, configuration, identifier]), "UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:configuration:highlightPreviewForItemWithIdentifier:)") }
+    @available(iOS 16.0, *) public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, dismissalPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:configuration:dismissalPreviewForItemWithIdentifier:)", [interaction, configuration, identifier]), "UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:configuration:dismissalPreviewForItemWithIdentifier:)") }
+    public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating) { Behaviour.call("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:willPerformPreviewActionForMenuWith:animator:)", [interaction, configuration, animator]) }
+    public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) { Behaviour.call("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:willDisplayMenuFor:animator:)", [interaction, configuration, animator]) }
+    public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) { Behaviour.call("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:willEndFor:animator:)", [interaction, configuration, animator]) }
+    @available(iOS, introduced: 13.0, deprecated: 16.0) public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, previewForHighlightingMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:previewForHighlightingMenuWithConfiguration:)", [interaction, configuration]), "UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:previewForHighlightingMenuWithConfiguration:)") }
+    @available(iOS, introduced: 13.0, deprecated: 16.0) public func contextMenuInteraction(_ interaction: UIContextMenuInteraction, previewForDismissingMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:previewForDismissingMenuWithConfiguration:)", [interaction, configuration]), "UIKit.UIContextMenuInteractionDelegate.contextMenuInteraction(_:previewForDismissingMenuWithConfiguration:)") }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIControl: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIControl() } }
     public struct State: OptionSet, @unchecked Sendable {
@@ -513,9 +932,27 @@ extension UIContextMenuInteraction: _StubMakeable {}
         public init(rawValue: UInt) { self.rawValue = rawValue }
     }
 }
-@available(iOS 11.0, *) @MainActor public protocol UIDataSourceTranslating {
+@available(iOS 18.4, *) open class UIConversationContext: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIConversationContext() } }
 }
-@available(iOS 2.0, *) @MainActor open class UIDatePicker: UIControl {
+extension UIConversationContext: _StubMakeable {}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDataSourceTranslating {
+    func presentationSectionIndex(forDataSourceSectionIndex dataSourceSectionIndex: Int) -> Int
+    func dataSourceSectionIndex(forPresentationSectionIndex presentationSectionIndex: Int) -> Int
+    func presentationIndexPath(forDataSourceIndexPath dataSourceIndexPath: IndexPath?) -> IndexPath?
+    func dataSourceIndexPath(forPresentationIndexPath presentationIndexPath: IndexPath?) -> IndexPath?
+    func performUsingPresentationValues(_ actionsToTranslate: () -> Void)
+}
+extension UIDataSourceTranslating {
+    public func presentationSectionIndex(forDataSourceSectionIndex dataSourceSectionIndex: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UIDataSourceTranslating.presentationSectionIndex(forDataSourceSectionIndex:)", [dataSourceSectionIndex]), "UIKit.UIDataSourceTranslating.presentationSectionIndex(forDataSourceSectionIndex:)") }
+    public func dataSourceSectionIndex(forPresentationSectionIndex presentationSectionIndex: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UIDataSourceTranslating.dataSourceSectionIndex(forPresentationSectionIndex:)", [presentationSectionIndex]), "UIKit.UIDataSourceTranslating.dataSourceSectionIndex(forPresentationSectionIndex:)") }
+    public func presentationIndexPath(forDataSourceIndexPath dataSourceIndexPath: IndexPath?) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UIDataSourceTranslating.presentationIndexPath(forDataSourceIndexPath:)", [dataSourceIndexPath]), "UIKit.UIDataSourceTranslating.presentationIndexPath(forDataSourceIndexPath:)") }
+    public func dataSourceIndexPath(forPresentationIndexPath presentationIndexPath: IndexPath?) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UIDataSourceTranslating.dataSourceIndexPath(forPresentationIndexPath:)", [presentationIndexPath]), "UIKit.UIDataSourceTranslating.dataSourceIndexPath(forPresentationIndexPath:)") }
+    public func performUsingPresentationValues(_ actionsToTranslate: () -> Void) { Behaviour.call("UIKit.UIDataSourceTranslating.performUsingPresentationValues(_:)", ["<closure>"]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIDatePicker: UIControl {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDatePicker() } }
 }
@@ -528,44 +965,107 @@ public enum UIUserInterfaceIdiom: Int, @unchecked Sendable {
     @available(iOS 14.0, *) case mac = 5
     @available(iOS 17.0, *) case vision = 6
 }
-@available(iOS 2.0, *) @MainActor open class UIDevice: NSObject {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIDevice: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDevice() } }
     open class var current: UIDevice { get { Stub.statics.get("UIDevice.current", "UIKit.UIDevice.current", Behaviour.value("UIKit.UIDevice.current", [])) } }
 }
 extension UIDevice: _StubMakeable {}
-@available(iOS 11.0, *) @MainActor public protocol UIDragAnimating {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDragAnimating {
     func addAnimations(_ animations: @escaping () -> Void)
     func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void)
 }
-@available(iOS 11.0, *) @MainActor open class UIDragInteraction: NSObject, UIInteraction {
+extension UIDragAnimating {
+    public func addAnimations(_ animations: @escaping () -> Void) { Behaviour.call("UIKit.UIDragAnimating.addAnimations(_:)", [animations]) }
+    public func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) { Behaviour.call("UIKit.UIDragAnimating.addCompletion(_:)", [completion]) }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIDragInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragInteraction() } }
     public init(delegate: any UIDragInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIDragInteraction.init(delegate:)", [self, delegate]) }
 }
 extension UIDragInteraction: _StubMakeable {}
-@available(iOS 11.0, *) @MainActor public protocol UIDragInteractionDelegate {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDragInteractionDelegate {
+    func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem]
+    func dragInteraction(_ interaction: UIDragInteraction, previewForLifting item: UIDragItem, session: any UIDragSession) -> UITargetedDragPreview?
+    func dragInteraction(_ interaction: UIDragInteraction, willAnimateLiftWith animator: any UIDragAnimating, session: any UIDragSession)
+    func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession)
+    func dragInteraction(_ interaction: UIDragInteraction, sessionAllowsMoveOperation session: any UIDragSession) -> Bool
+    func dragInteraction(_ interaction: UIDragInteraction, sessionIsRestrictedToDraggingApplication session: any UIDragSession) -> Bool
+    func dragInteraction(_ interaction: UIDragInteraction, prefersFullSizePreviewsFor session: any UIDragSession) -> Bool
+    func dragInteraction(_ interaction: UIDragInteraction, sessionDidMove session: any UIDragSession)
+    func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, willEndWith operation: UIDropOperation)
+    func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, didEndWith operation: UIDropOperation)
+    func dragInteraction(_ interaction: UIDragInteraction, sessionDidTransferItems session: any UIDragSession)
+    func dragInteraction(_ interaction: UIDragInteraction, itemsForAddingTo session: any UIDragSession, withTouchAt point: CGPoint) -> [UIDragItem]
+    func dragInteraction(_ interaction: UIDragInteraction, sessionForAddingItems sessions: [any UIDragSession], withTouchAt point: CGPoint) -> (any UIDragSession)?
+    func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, willAdd items: [UIDragItem], for addingInteraction: UIDragInteraction)
+    func dragInteraction(_ interaction: UIDragInteraction, previewForCancelling item: UIDragItem, withDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview?
+    func dragInteraction(_ interaction: UIDragInteraction, item: UIDragItem, willAnimateCancelWith animator: any UIDragAnimating)
 }
-@available(iOS 11.0, *) @MainActor open class UIDragItem: NSObject {
+extension UIDragInteractionDelegate {
+    public func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:itemsForBeginning:)", [interaction, session]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:itemsForBeginning:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, previewForLifting item: UIDragItem, session: any UIDragSession) -> UITargetedDragPreview? { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:previewForLifting:session:)", [interaction, item, session]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:previewForLifting:session:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, willAnimateLiftWith animator: any UIDragAnimating, session: any UIDragSession) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:willAnimateLiftWith:session:)", [interaction, animator, session]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionWillBegin:)", [interaction, session]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, sessionAllowsMoveOperation session: any UIDragSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionAllowsMoveOperation:)", [interaction, session]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionAllowsMoveOperation:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, sessionIsRestrictedToDraggingApplication session: any UIDragSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionIsRestrictedToDraggingApplication:)", [interaction, session]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionIsRestrictedToDraggingApplication:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, prefersFullSizePreviewsFor session: any UIDragSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:prefersFullSizePreviewsFor:)", [interaction, session]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:prefersFullSizePreviewsFor:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, sessionDidMove session: any UIDragSession) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionDidMove:)", [interaction, session]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, willEndWith operation: UIDropOperation) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:session:willEndWith:)", [interaction, session, operation]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, didEndWith operation: UIDropOperation) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:session:didEndWith:)", [interaction, session, operation]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, sessionDidTransferItems session: any UIDragSession) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionDidTransferItems:)", [interaction, session]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, itemsForAddingTo session: any UIDragSession, withTouchAt point: CGPoint) -> [UIDragItem] { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:itemsForAddingTo:withTouchAt:)", [interaction, session, point]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:itemsForAddingTo:withTouchAt:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, sessionForAddingItems sessions: [any UIDragSession], withTouchAt point: CGPoint) -> (any UIDragSession)? { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionForAddingItems:withTouchAt:)", [interaction, sessions, point]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:sessionForAddingItems:withTouchAt:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, willAdd items: [UIDragItem], for addingInteraction: UIDragInteraction) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:session:willAdd:for:)", [interaction, session, items, addingInteraction]) }
+    public func dragInteraction(_ interaction: UIDragInteraction, previewForCancelling item: UIDragItem, withDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview? { Stub.answer(Behaviour.value("UIKit.UIDragInteractionDelegate.dragInteraction(_:previewForCancelling:withDefault:)", [interaction, item, defaultPreview]), "UIKit.UIDragInteractionDelegate.dragInteraction(_:previewForCancelling:withDefault:)") }
+    public func dragInteraction(_ interaction: UIDragInteraction, item: UIDragItem, willAnimateCancelWith animator: any UIDragAnimating) { Behaviour.call("UIKit.UIDragInteractionDelegate.dragInteraction(_:item:willAnimateCancelWith:)", [interaction, item, animator]) }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIDragItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragItem() } }
 }
 extension UIDragItem: _StubMakeable {}
-@available(iOS 11.0, *) @MainActor open class UIDragPreviewParameters: UIPreviewParameters {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIDragPreviewParameters: UIPreviewParameters {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragPreviewParameters() } }
 }
-@available(iOS 11.0, *) @MainActor public protocol UIDragDropSession {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDragDropSession {
+    var items: [UIDragItem] { get }
     func location(in view: UIView) -> CGPoint
+    var allowsMoveOperation: Bool { get }
+    var isRestrictedToDraggingApplication: Bool { get }
+    func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool
 }
-@available(iOS 11.0, *) @MainActor public protocol UIDragSession: UIDragDropSession {
+extension UIDragDropSession {
+    public var items: [UIDragItem] { get { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.items", [self]), "UIKit.UIDragDropSession.items") } }
+    public func location(in view: UIView) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.location(in:)", [view]), "UIKit.UIDragDropSession.location(in:)") }
+    public var allowsMoveOperation: Bool { get { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.allowsMoveOperation", [self]), "UIKit.UIDragDropSession.allowsMoveOperation") } }
+    public var isRestrictedToDraggingApplication: Bool { get { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.isRestrictedToDraggingApplication", [self]), "UIKit.UIDragDropSession.isRestrictedToDraggingApplication") } }
+    public func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.hasItemsConforming(toTypeIdentifiers:)", [typeIdentifiers]), "UIKit.UIDragDropSession.hasItemsConforming(toTypeIdentifiers:)") }
 }
-@available(iOS 11.0, *) @MainActor public protocol UIDropSession: UIDragDropSession {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDragSession: UIDragDropSession {
+    var localContext: Any? { get set }
 }
-@available(iOS 11.0, *) @MainActor open class UIDropInteraction: NSObject, UIInteraction {
+extension UIDragSession {
+    public var localContext: Any? { get { Stub.answer(Behaviour.value("UIKit.UIDragSession.localContext", [self]), "UIKit.UIDragSession.localContext") } set { Behaviour.call("UIKit.UIDragSession.localContext=", [self, newValue]) } }
+}
+@available(iOS 11.0, *) public enum UIDropSessionProgressIndicatorStyle: UInt, @unchecked Sendable {
+    case none = 0
+    case `default` = 1
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDropSession: UIDragDropSession {
+    var localDragSession: (any UIDragSession)? { get }
+    var progressIndicatorStyle: UIDropSessionProgressIndicatorStyle { get set }
+}
+extension UIDropSession {
+    public var localDragSession: (any UIDragSession)? { get { Stub.answer(Behaviour.value("UIKit.UIDropSession.localDragSession", [self]), "UIKit.UIDropSession.localDragSession") } }
+    public var progressIndicatorStyle: UIDropSessionProgressIndicatorStyle { get { Stub.answer(Behaviour.value("UIKit.UIDropSession.progressIndicatorStyle", [self]), "UIKit.UIDropSession.progressIndicatorStyle") } set { Behaviour.call("UIKit.UIDropSession.progressIndicatorStyle=", [self, newValue]) } }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIDropInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDropInteraction() } }
@@ -578,14 +1078,34 @@ extension UIDropInteraction: _StubMakeable {}
     case copy = 2
     case move = 3
 }
-@available(iOS 11.0, *) @MainActor open class UIDropProposal: NSObject {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIDropProposal: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDropProposal() } }
     public init(operation: UIDropOperation) { super.init(); Behaviour.call("UIKit.UIDropProposal.init(operation:)", [self, operation]) }
 }
 extension UIDropProposal: _StubMakeable {}
-@available(iOS 11.0, *) @MainActor public protocol UIDropInteractionDelegate {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIDropInteractionDelegate {
+    func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnter session: any UIDropSession)
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidExit session: any UIDropSession)
+    func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession)
+    func dropInteraction(_ interaction: UIDropInteraction, concludeDrop session: any UIDropSession)
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnd session: any UIDropSession)
+    func dropInteraction(_ interaction: UIDropInteraction, previewForDropping item: UIDragItem, withDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview?
+    func dropInteraction(_ interaction: UIDropInteraction, item: UIDragItem, willAnimateDropWith animator: any UIDragAnimating)
+}
+extension UIDropInteractionDelegate {
+    public func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDropInteractionDelegate.dropInteraction(_:canHandle:)", [interaction, session]), "UIKit.UIDropInteractionDelegate.dropInteraction(_:canHandle:)") }
+    public func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnter session: any UIDropSession) { Behaviour.call("UIKit.UIDropInteractionDelegate.dropInteraction(_:sessionDidEnter:)", [interaction, session]) }
+    public func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal { Stub.answer(Behaviour.value("UIKit.UIDropInteractionDelegate.dropInteraction(_:sessionDidUpdate:)", [interaction, session]), "UIKit.UIDropInteractionDelegate.dropInteraction(_:sessionDidUpdate:)") }
+    public func dropInteraction(_ interaction: UIDropInteraction, sessionDidExit session: any UIDropSession) { Behaviour.call("UIKit.UIDropInteractionDelegate.dropInteraction(_:sessionDidExit:)", [interaction, session]) }
+    public func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) { Behaviour.call("UIKit.UIDropInteractionDelegate.dropInteraction(_:performDrop:)", [interaction, session]) }
+    public func dropInteraction(_ interaction: UIDropInteraction, concludeDrop session: any UIDropSession) { Behaviour.call("UIKit.UIDropInteractionDelegate.dropInteraction(_:concludeDrop:)", [interaction, session]) }
+    public func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnd session: any UIDropSession) { Behaviour.call("UIKit.UIDropInteractionDelegate.dropInteraction(_:sessionDidEnd:)", [interaction, session]) }
+    public func dropInteraction(_ interaction: UIDropInteraction, previewForDropping item: UIDragItem, withDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview? { Stub.answer(Behaviour.value("UIKit.UIDropInteractionDelegate.dropInteraction(_:previewForDropping:withDefault:)", [interaction, item, defaultPreview]), "UIKit.UIDropInteractionDelegate.dropInteraction(_:previewForDropping:withDefault:)") }
+    public func dropInteraction(_ interaction: UIDropInteraction, item: UIDragItem, willAnimateDropWith animator: any UIDragAnimating) { Behaviour.call("UIKit.UIDropInteractionDelegate.dropInteraction(_:item:willAnimateDropWith:)", [interaction, item, animator]) }
 }
 @available(iOS 7.0, *) open class UIDynamicAnimator: NSObject {
     public let _stubValues = StubValues()
@@ -594,54 +1114,154 @@ extension UIDropProposal: _StubMakeable {}
     public init(referenceView view: UIView) { super.init(); Behaviour.call("UIKit.UIDynamicAnimator.init(referenceView:)", [self, view]) }
 }
 extension UIDynamicAnimator: _StubMakeable {}
-@MainActor public protocol UIDynamicItem {
+@available(iOS 9.0, *) public enum UIDynamicItemCollisionBoundsType: UInt, @unchecked Sendable {
+    case rectangle = 0
+    case ellipse = 1
+    case path = 2
 }
-@available(iOS 7.0, *) @MainActor open class UIDynamicBehavior: NSObject {
+@preconcurrency @MainActor public protocol UIDynamicItem {
+    var center: CGPoint { get set }
+    var bounds: CGRect { get }
+    @available(iOS 9.0, *) var collisionBoundsType: UIDynamicItemCollisionBoundsType { get }
+    @available(iOS 9.0, *) var collisionBoundingPath: UIBezierPath { get }
+}
+extension UIDynamicItem {
+    public var center: CGPoint { get { Stub.answer(Behaviour.value("UIKit.UIDynamicItem.center", [self]), "UIKit.UIDynamicItem.center") } set { Behaviour.call("UIKit.UIDynamicItem.center=", [self, newValue]) } }
+    public var bounds: CGRect { get { Stub.answer(Behaviour.value("UIKit.UIDynamicItem.bounds", [self]), "UIKit.UIDynamicItem.bounds") } }
+    @available(iOS 9.0, *) public var collisionBoundsType: UIDynamicItemCollisionBoundsType { get { Stub.answer(Behaviour.value("UIKit.UIDynamicItem.collisionBoundsType", [self]), "UIKit.UIDynamicItem.collisionBoundsType") } }
+    @available(iOS 9.0, *) public var collisionBoundingPath: UIBezierPath { get { Stub.answer(Behaviour.value("UIKit.UIDynamicItem.collisionBoundingPath", [self]), "UIKit.UIDynamicItem.collisionBoundingPath") } }
+}
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UIDynamicBehavior: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicBehavior() } }
 }
 extension UIDynamicBehavior: _StubMakeable {}
-@available(iOS 7.0, *) @MainActor open class UIDynamicItemBehavior: UIDynamicBehavior {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UIDynamicItemBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicItemBehavior() } }
     public init(items: [any UIDynamicItem]) { super.init(); Behaviour.call("UIKit.UIDynamicItemBehavior.init(items:)", [self, items]) }
 }
-@available(iOS 16.0, *) @MainActor public protocol UIEditMenuInteractionAnimating {
+@available(iOS 16.0, *) @preconcurrency @MainActor public protocol UIEditMenuInteractionAnimating {
     func addAnimations(_ animations: @escaping () -> Void)
     func addCompletion(_ completion: @escaping () -> Void)
 }
-@available(iOS 2.0, *) @MainActor open class UIEvent: NSObject {
+extension UIEditMenuInteractionAnimating {
+    public func addAnimations(_ animations: @escaping () -> Void) { Behaviour.call("UIKit.UIEditMenuInteractionAnimating.addAnimations(_:)", [animations]) }
+    public func addCompletion(_ completion: @escaping () -> Void) { Behaviour.call("UIKit.UIEditMenuInteractionAnimating.addCompletion(_:)", [completion]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIEvent() } }
 }
 extension UIEvent: _StubMakeable {}
-@available(iOS 10.0, *) @MainActor open class UIFeedbackGenerator: NSObject {
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UIFeedbackGenerator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFeedbackGenerator() } }
 }
 extension UIFeedbackGenerator: _StubMakeable {}
-@available(iOS 9.0, *) @MainActor public protocol UIFocusEnvironment {
+@available(iOS 18.0, *) public enum UIFocusItemDeferralMode: Int, @unchecked Sendable {
+    case automatic = 0
+    case always = 1
+    case never = 2
 }
-@available(iOS 10.0, *) @MainActor public protocol UIFocusItem: UIFocusEnvironment {
+public struct UIFocusGroupPriority: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
 }
-@available(iOS 12.0, *) @MainActor public protocol UIFocusItemContainer {
+@available(iOS 9.0, *) @preconcurrency @MainActor public protocol UIFocusEnvironment {
+    var preferredFocusEnvironments: [any UIFocusEnvironment] { get }
+    @available(iOS 12.0, *) var focusItemContainer: (any UIFocusItemContainer)? { get }
+    func setNeedsFocusUpdate()
+    func updateFocusIfNeeded()
+    func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool
+    func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator)
+    @available(iOS 14.0, *) var focusGroupIdentifier: String? { get }
 }
-@available(iOS 12.0, *) @MainActor public protocol UIFocusItemScrollableContainer: UIFocusItemContainer {
+extension UIFocusEnvironment {
+    public var preferredFocusEnvironments: [any UIFocusEnvironment] { get { Stub.answer(Behaviour.value("UIKit.UIFocusEnvironment.preferredFocusEnvironments", [self]), "UIKit.UIFocusEnvironment.preferredFocusEnvironments") } }
+    @available(iOS 12.0, *) public var focusItemContainer: (any UIFocusItemContainer)? { get { Stub.answer(Behaviour.value("UIKit.UIFocusEnvironment.focusItemContainer", [self]), "UIKit.UIFocusEnvironment.focusItemContainer") } }
+    public func setNeedsFocusUpdate() { Behaviour.call("UIKit.UIFocusEnvironment.setNeedsFocusUpdate()", []) }
+    public func updateFocusIfNeeded() { Behaviour.call("UIKit.UIFocusEnvironment.updateFocusIfNeeded()", []) }
+    public func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool { Stub.answer(Behaviour.value("UIKit.UIFocusEnvironment.shouldUpdateFocus(in:)", [context]), "UIKit.UIFocusEnvironment.shouldUpdateFocus(in:)") }
+    public func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) { Behaviour.call("UIKit.UIFocusEnvironment.didUpdateFocus(in:with:)", [context, coordinator]) }
+    @available(iOS 14.0, *) public var focusGroupIdentifier: String? { get { Stub.answer(Behaviour.value("UIKit.UIFocusEnvironment.focusGroupIdentifier", [self]), "UIKit.UIFocusEnvironment.focusGroupIdentifier") } }
 }
+@available(iOS 10.0, *) @preconcurrency @MainActor public protocol UIFocusItem: UIFocusEnvironment {
+    var canBecomeFocused: Bool { get }
+    @available(iOS 12.0, *) var frame: CGRect { get }
+    @available(iOS 15.0, *) var focusEffect: UIFocusEffect? { get }
+    @available(iOS 15.0, *) var focusGroupPriority: UIFocusGroupPriority { get }
+    var focusItemDeferralMode: UIFocusItemDeferralMode { get }
+    @available(iOS 15.0, *) var isTransparentFocusItem: Bool { get }
+    @available(iOS 12.0, *) func didHintFocusMovement(_ hint: UIFocusMovementHint)
+}
+extension UIFocusItem {
+    public var canBecomeFocused: Bool { get { Stub.answer(Behaviour.value("UIKit.UIFocusItem.canBecomeFocused", [self]), "UIKit.UIFocusItem.canBecomeFocused") } }
+    @available(iOS 12.0, *) public var frame: CGRect { get { Stub.answer(Behaviour.value("UIKit.UIFocusItem.frame", [self]), "UIKit.UIFocusItem.frame") } }
+    @available(iOS 15.0, *) public var focusEffect: UIFocusEffect? { get { Stub.answer(Behaviour.value("UIKit.UIFocusItem.focusEffect", [self]), "UIKit.UIFocusItem.focusEffect") } }
+    @available(iOS 15.0, *) public var focusGroupPriority: UIFocusGroupPriority { get { Stub.answer(Behaviour.value("UIKit.UIFocusItem.focusGroupPriority", [self]), "UIKit.UIFocusItem.focusGroupPriority") } }
+    public var focusItemDeferralMode: UIFocusItemDeferralMode { get { Stub.answer(Behaviour.value("UIKit.UIFocusItem.focusItemDeferralMode", [self]), "UIKit.UIFocusItem.focusItemDeferralMode") } }
+    @available(iOS 15.0, *) public var isTransparentFocusItem: Bool { get { Stub.answer(Behaviour.value("UIKit.UIFocusItem.isTransparentFocusItem", [self]), "UIKit.UIFocusItem.isTransparentFocusItem") } }
+    @available(iOS 12.0, *) public func didHintFocusMovement(_ hint: UIFocusMovementHint) { Behaviour.call("UIKit.UIFocusItem.didHintFocusMovement(_:)", [hint]) }
+}
+@available(iOS 12.0, *) @preconcurrency @MainActor public protocol UIFocusItemContainer {
+    var coordinateSpace: any UICoordinateSpace { get }
+    func focusItems(in rect: CGRect) -> [any UIFocusItem]
+}
+extension UIFocusItemContainer {
+    public var coordinateSpace: any UICoordinateSpace { get { Stub.answer(Behaviour.value("UIKit.UIFocusItemContainer.coordinateSpace", [self]), "UIKit.UIFocusItemContainer.coordinateSpace") } }
+    public func focusItems(in rect: CGRect) -> [any UIFocusItem] { Stub.answer(Behaviour.value("UIKit.UIFocusItemContainer.focusItems(in:)", [rect]), "UIKit.UIFocusItemContainer.focusItems(in:)") }
+}
+@available(iOS 12.0, *) @preconcurrency @MainActor public protocol UIFocusItemScrollableContainer: UIFocusItemContainer {
+    var contentOffset: CGPoint { get set }
+    var contentSize: CGSize { get }
+    var visibleSize: CGSize { get }
+}
+extension UIFocusItemScrollableContainer {
+    public var contentOffset: CGPoint { get { Stub.answer(Behaviour.value("UIKit.UIFocusItemScrollableContainer.contentOffset", [self]), "UIKit.UIFocusItemScrollableContainer.contentOffset") } set { Behaviour.call("UIKit.UIFocusItemScrollableContainer.contentOffset=", [self, newValue]) } }
+    public var contentSize: CGSize { get { Stub.answer(Behaviour.value("UIKit.UIFocusItemScrollableContainer.contentSize", [self]), "UIKit.UIFocusItemScrollableContainer.contentSize") } }
+    public var visibleSize: CGSize { get { Stub.answer(Behaviour.value("UIKit.UIFocusItemScrollableContainer.visibleSize", [self]), "UIKit.UIFocusItemScrollableContainer.visibleSize") } }
+}
+@available(iOS 9.0, *) @preconcurrency @MainActor open class UIFocusUpdateContext: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusUpdateContext() } }
+}
+extension UIFocusUpdateContext: _StubMakeable {}
+@available(iOS 9.0, *) @preconcurrency @MainActor open class UIFocusAnimationCoordinator: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusAnimationCoordinator() } }
+}
+extension UIFocusAnimationCoordinator: _StubMakeable {}
+@available(iOS 15.0, *) open class UIFocusEffect: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusEffect() } }
+}
+extension UIFocusEffect: _StubMakeable {}
+@available(iOS 12.0, *) open class UIFocusMovementHint: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusMovementHint() } }
+}
+extension UIFocusMovementHint: _StubMakeable {}
 @available(iOS 2.0, *) open class UIFont: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFont() } }
     @available(iOS 7.0, *) open class func preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.preferredFont(forTextStyle:)", [style]), "UIKit.UIFont.preferredFont(forTextStyle:)") }
+    @available(iOS 10.0, *) open class func preferredFont(forTextStyle style: UIFont.TextStyle, compatibleWith traitCollection: UITraitCollection?) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.preferredFont(forTextStyle:compatibleWith:)", [style, traitCollection]), "UIKit.UIFont.preferredFont(forTextStyle:compatibleWith:)") }
     public init?(name fontName: String, size fontSize: CGFloat) { super.init(); Behaviour.call("UIKit.UIFont.init(name:size:)", [self, fontName, fontSize]) }
     open class var familyNames: [String] { get { Stub.statics.get("UIFont.familyNames", "UIKit.UIFont.familyNames", Behaviour.value("UIKit.UIFont.familyNames", [])) } }
     open class func fontNames(forFamilyName familyName: String) -> [String] { Stub.answer(Behaviour.value("UIKit.UIFont.fontNames(forFamilyName:)", [familyName]), "UIKit.UIFont.fontNames(forFamilyName:)") }
     open class func systemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:)", [fontSize]), "UIKit.UIFont.systemFont(ofSize:)") }
     open class func boldSystemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.boldSystemFont(ofSize:)", [fontSize]), "UIKit.UIFont.boldSystemFont(ofSize:)") }
     @available(iOS 8.2, *) open class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:weight:)", [fontSize, weight]), "UIKit.UIFont.systemFont(ofSize:weight:)") }
+    @available(iOS 16.0, *) open class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight, width: UIFont.Width) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:weight:width:)", [fontSize, weight, width]), "UIKit.UIFont.systemFont(ofSize:weight:width:)") }
     @available(iOS 13.0, *) open class func monospacedSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.monospacedSystemFont(ofSize:weight:)", [fontSize, weight]), "UIKit.UIFont.monospacedSystemFont(ofSize:weight:)") }
     @available(iOS 7.0, *) public init(descriptor: UIFontDescriptor, size pointSize: CGFloat) { super.init(); Behaviour.call("UIKit.UIFont.init(descriptor:size:)", [self, descriptor, pointSize]) }
     public struct TextStyle: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -649,6 +1269,10 @@ extension UIFeedbackGenerator: _StubMakeable {}
         public init(rawValue: String) { self.rawValue = rawValue }
     }
     public struct Weight: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: CGFloat
+        public init(rawValue: CGFloat) { self.rawValue = rawValue }
+    }
+    public struct Width: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: CGFloat
         public init(rawValue: CGFloat) { self.rawValue = rawValue }
     }
@@ -660,6 +1284,7 @@ extension UIFont: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontDescriptor() } }
     public init(name fontName: String, size: CGFloat) { super.init(); Behaviour.call("UIKit.UIFontDescriptor.init(name:size:)", [self, fontName, size]) }
     open class func preferredFontDescriptor(withTextStyle style: UIFont.TextStyle) -> UIFontDescriptor { Stub.answer(Behaviour.value("UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:)", [style]), "UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:)") }
+    @available(iOS 10.0, *) open class func preferredFontDescriptor(withTextStyle style: UIFont.TextStyle, compatibleWith traitCollection: UITraitCollection?) -> UIFontDescriptor { Stub.answer(Behaviour.value("UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:compatibleWith:)", [style, traitCollection]), "UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:compatibleWith:)") }
 }
 extension UIFontDescriptor: _StubMakeable {}
 @available(iOS 11.0, *) open class UIFontMetrics: NSObject, @unchecked Sendable {
@@ -668,6 +1293,9 @@ extension UIFontDescriptor: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontMetrics() } }
     public init(forTextStyle textStyle: UIFont.TextStyle) { super.init(); Behaviour.call("UIKit.UIFontMetrics.init(forTextStyle:)", [self, textStyle]) }
     open func scaledFont(for font: UIFont) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:)", [self, font]), "UIKit.UIFontMetrics.scaledFont(for:)") }
+    open func scaledFont(for font: UIFont, maximumPointSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:maximumPointSize:)", [self, font, maximumPointSize]), "UIKit.UIFontMetrics.scaledFont(for:maximumPointSize:)") }
+    open func scaledFont(for font: UIFont, compatibleWith traitCollection: UITraitCollection?) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:compatibleWith:)", [self, font, traitCollection]), "UIKit.UIFontMetrics.scaledFont(for:compatibleWith:)") }
+    open func scaledFont(for font: UIFont, maximumPointSize: CGFloat, compatibleWith traitCollection: UITraitCollection?) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:maximumPointSize:compatibleWith:)", [self, font, maximumPointSize, traitCollection]), "UIKit.UIFontMetrics.scaledFont(for:maximumPointSize:compatibleWith:)") }
 }
 extension UIFontMetrics: _StubMakeable {}
 public struct UIEdgeInsets: @unchecked Sendable {
@@ -708,13 +1336,29 @@ public struct UIRectCorner: OptionSet, @unchecked Sendable {
     case trailing = 7
     case topTrailing = 8
 }
-@available(iOS 3.2, *) @MainActor open class UIGestureRecognizer: NSObject {
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UIGestureRecognizer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIGestureRecognizer() } }
 }
 extension UIGestureRecognizer: _StubMakeable {}
-@MainActor public protocol UIGestureRecognizerDelegate {
+@preconcurrency @MainActor public protocol UIGestureRecognizerDelegate {
+    @available(iOS 3.2, *) func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool
+    @available(iOS 3.2, *) func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool
+    @available(iOS 7.0, *) func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer) -> Bool
+    @available(iOS 7.0, *) func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool
+    @available(iOS 3.2, *) func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool
+    @available(iOS 9.0, *) func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive press: UIPress) -> Bool
+    @available(iOS 13.4, *) func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool
+}
+extension UIGestureRecognizerDelegate {
+    @available(iOS 3.2, *) public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizerShouldBegin(_:)", [gestureRecognizer]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizerShouldBegin(_:)") }
+    @available(iOS 3.2, *) public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldRecognizeSimultaneouslyWith:)", [gestureRecognizer, otherGestureRecognizer]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldRecognizeSimultaneouslyWith:)") }
+    @available(iOS 7.0, *) public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldRequireFailureOf:)", [gestureRecognizer, otherGestureRecognizer]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldRequireFailureOf:)") }
+    @available(iOS 7.0, *) public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldBeRequiredToFailBy:)", [gestureRecognizer, otherGestureRecognizer]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldBeRequiredToFailBy:)") }
+    @available(iOS 3.2, *) public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)", [gestureRecognizer, touch]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)") }
+    @available(iOS 9.0, *) public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive press: UIPress) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)", [gestureRecognizer, press]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)") }
+    @available(iOS 13.4, *) public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)", [gestureRecognizer, event]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)") }
 }
 @available(iOS 10.0, *) open class UIGraphicsImageRendererFormat: UIGraphicsRendererFormat {
     public override init() { super.init() }
@@ -757,7 +1401,7 @@ extension UIGraphicsRendererContext: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsRenderer() } }
 }
 extension UIGraphicsRenderer: _StubMakeable {}
-@available(iOS 7.0, *) @MainActor open class UIGravityBehavior: UIDynamicBehavior {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UIGravityBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGravityBehavior() } }
     public init(items: [any UIDynamicItem]) { super.init(); Behaviour.call("UIKit.UIGravityBehavior.init(items:)", [self, items]) }
@@ -772,6 +1416,7 @@ extension UIGraphicsRenderer: _StubMakeable {}
     @available(iOS 8.0, *) public init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) { super.init(); Behaviour.call("UIKit.UIImage.init(named:in:compatibleWith:)", [self, name, bundle, traitCollection]) }
     public init?(data: Data) { super.init(); Behaviour.call("UIKit.UIImage.init(data:)", [self, data]) }
     @available(iOS 7.0, *) open func withRenderingMode(_ renderingMode: UIImage.RenderingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withRenderingMode(_:)", [self, renderingMode]), "UIKit.UIImage.withRenderingMode(_:)") }
+    @available(iOS 13.0, *) open func withTintColor(_ color: UIColor) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withTintColor(_:)", [self, color]), "UIKit.UIImage.withTintColor(_:)") }
     @available(iOS 13.0, *) open func withTintColor(_ color: UIColor, renderingMode: UIImage.RenderingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withTintColor(_:renderingMode:)", [self, color, renderingMode]), "UIKit.UIImage.withTintColor(_:renderingMode:)") }
     public enum Orientation: Int, @unchecked Sendable {
         case up = 0
@@ -813,7 +1458,7 @@ extension UIGraphicsRenderer: _StubMakeable {}
 }
 extension UIImage.Configuration: _StubMakeable {}
 extension UIImage: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIImagePickerController: UINavigationController {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIImagePickerController: UINavigationController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImagePickerController() } }
     open class func isSourceTypeAvailable(_ sourceType: UIImagePickerController.SourceType) -> Bool { Stub.answer(Behaviour.value("UIKit.UIImagePickerController.isSourceTypeAvailable(_:)", [sourceType]), "UIKit.UIImagePickerController.isSourceTypeAvailable(_:)") }
@@ -827,18 +1472,27 @@ extension UIImage: _StubMakeable {}
         public init(rawValue: String) { self.rawValue = rawValue }
     }
 }
-@MainActor public protocol UIImagePickerControllerDelegate {
+@preconcurrency @MainActor public protocol UIImagePickerControllerDelegate {
+    @available(iOS 2.0, *) func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any])
+    @available(iOS 2.0, *) func imagePickerControllerDidCancel(_ picker: UIImagePickerController)
 }
-@available(iOS 2.0, *) @MainActor open class UIImageView: UIView {
+extension UIImagePickerControllerDelegate {
+    @available(iOS 2.0, *) public func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) { Behaviour.call("UIKit.UIImagePickerControllerDelegate.imagePickerController(_:didFinishPickingMediaWithInfo:)", [picker, info]) }
+    @available(iOS 2.0, *) public func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { Behaviour.call("UIKit.UIImagePickerControllerDelegate.imagePickerControllerDidCancel(_:)", [picker]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIImageView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImageView() } }
     public init(image: UIImage?) { super.init(); _stubValues.set("UIImageView.image", image as UIImage?); Behaviour.call("UIKit.UIImageView.init(image:)", [self, image]) }
     open var image: UIImage? { get { _stubValues.get("UIImageView.image", "UIKit.UIImageView.image", Behaviour.value("UIKit.UIImageView.image", [self])) } set { _stubValues.set("UIImageView.image", newValue); Behaviour.call("UIKit.UIImageView.image=", [self, newValue]) } }
 }
-@available(iOS 10.0, *) @MainActor open class UIImpactFeedbackGenerator: UIFeedbackGenerator {
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UIImpactFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImpactFeedbackGenerator() } }
     open func impactOccurred() { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred()", [self]) }
+    @available(iOS 17.5, *) open func impactOccurred(at location: CGPoint) { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred(at:)", [self, location]) }
+    @available(iOS 13.0, *) open func impactOccurred(intensity: CGFloat) { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred(intensity:)", [self, intensity]) }
+    @available(iOS 17.5, *) open func impactOccurred(intensity: CGFloat, at location: CGPoint) { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred(intensity:at:)", [self, intensity, location]) }
     @available(iOS, introduced: 10.0, deprecated: 100000) public init(style: UIImpactFeedbackGenerator.FeedbackStyle) { super.init(); Behaviour.call("UIKit.UIImpactFeedbackGenerator.init(style:)", [self, style]) }
     @available(iOS 10.0, *) public enum FeedbackStyle: Int, @unchecked Sendable {
         case light = 0
@@ -848,16 +1502,28 @@ extension UIImage: _StubMakeable {}
         @available(iOS 13.0, *) case rigid = 4
     }
 }
-@available(iOS 7.0, *) @MainActor open class UIInputView: UIView {
+@available(iOS 18.4, *) open class UIInputSuggestion: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIInputSuggestion() } }
+}
+extension UIInputSuggestion: _StubMakeable {}
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UIInputView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIInputView() } }
-    public init(frame: CGRect, inputViewStyle: UIInputView.Style) { super.init(); Behaviour.call("UIKit.UIInputView.init(frame:inputViewStyle:)", [self, frame, inputViewStyle]) }
+    public init(frame: CGRect, inputViewStyle: UIInputView.Style) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIInputView.init(frame:inputViewStyle:)", [self, frame, inputViewStyle]) }
     @available(iOS 7.0, *) public enum Style: Int, @unchecked Sendable {
         case `default` = 0
         case keyboard = 1
     }
 }
-@available(iOS 11.0, *) @MainActor public protocol UIInteraction {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIInteraction {
+    func willMove(to view: UIView?)
+    func didMove(to view: UIView?)
+}
+extension UIInteraction {
+    public func willMove(to view: UIView?) { Behaviour.call("UIKit.UIInteraction.willMove(to:)", [view]) }
+    public func didMove(to view: UIView?) { Behaviour.call("UIKit.UIInteraction.didMove(to:)", [view]) }
 }
 @available(iOS 12.0, *) public enum UIUserInterfaceStyle: Int, @unchecked Sendable {
     case unspecified = 0
@@ -868,11 +1534,11 @@ extension UIImage: _StubMakeable {}
     case leftToRight = 0
     case rightToLeft = 1
 }
-@available(iOS 7.0, *) @MainActor open class UIKeyCommand: UICommand {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UIKeyCommand: UICommand {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIKeyCommand() } }
 }
-@available(iOS 2.0, *) @MainActor open class UILabel: UIView, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UILabel: UIView, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UILabel() } }
     open var text: String? { get { _stubValues.get("UILabel.text", "UIKit.UILabel.text", Behaviour.value("UIKit.UILabel.text", [self])) } set { _stubValues.set("UILabel.text", newValue); Behaviour.call("UIKit.UILabel.text=", [self, newValue]) } }
@@ -881,33 +1547,76 @@ extension UIImage: _StubMakeable {}
     open var textAlignment: NSTextAlignment { get { _stubValues.get("UILabel.textAlignment", "UIKit.UILabel.textAlignment", Behaviour.value("UIKit.UILabel.textAlignment", [self])) } set { _stubValues.set("UILabel.textAlignment", newValue); Behaviour.call("UIKit.UILabel.textAlignment=", [self, newValue]) } }
     open var numberOfLines: Int { get { _stubValues.get("UILabel.numberOfLines", "UIKit.UILabel.numberOfLines", Behaviour.value("UIKit.UILabel.numberOfLines", [self])) } set { _stubValues.set("UILabel.numberOfLines", newValue); Behaviour.call("UIKit.UILabel.numberOfLines=", [self, newValue]) } }
 }
-@available(iOS 17.0, *) @MainActor public protocol UILetterformAwareAdjusting {
+@available(iOS 17.0, *) public enum UILetterformAwareSizingRule: Int, @unchecked Sendable {
+    case typographic = 0
+    case oversize = 1
 }
-@available(iOS 3.2, *) @MainActor open class UILongPressGestureRecognizer: UIGestureRecognizer {
+@available(iOS 17.0, *) @preconcurrency @MainActor public protocol UILetterformAwareAdjusting {
+    var sizingRule: UILetterformAwareSizingRule { get set }
+}
+extension UILetterformAwareAdjusting {
+    public var sizingRule: UILetterformAwareSizingRule { get { Stub.answer(Behaviour.value("UIKit.UILetterformAwareAdjusting.sizingRule", [self]), "UIKit.UILetterformAwareAdjusting.sizingRule") } set { Behaviour.call("UIKit.UILetterformAwareAdjusting.sizingRule=", [self, newValue]) } }
+}
+@available(iOS, introduced: 4.0, deprecated: 10.0, message: "Use UserNotifications Framework's UNNotificationRequest") @preconcurrency @MainActor open class UILocalNotification: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UILocalNotification() } }
+}
+extension UILocalNotification: _StubMakeable {}
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UILongPressGestureRecognizer: UIGestureRecognizer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UILongPressGestureRecognizer() } }
 }
-@available(iOS 13.0, *) @MainActor open class UIMenu: UIMenuElement {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIMenu: UIMenuElement {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenu() } }
 }
-@available(iOS 13.0, *) @MainActor open class UIMenuElement: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIMenuElement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenuElement() } }
+    @available(iOS 13.0, *) public enum State: Int, @unchecked Sendable {
+        case off = 0
+        case on = 1
+        case mixed = 2
+    }
+    @available(iOS 13.0, *) public struct Attributes: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+    }
 }
 extension UIMenuElement: _StubMakeable {}
-@available(iOS 16.0, *) @MainActor public protocol UIMenuLeaf {
+@available(iOS 16.0, *) @preconcurrency @MainActor public protocol UIMenuLeaf {
+    var title: String { get set }
+    var image: UIImage? { get set }
+    @available(iOS 17.0, *) var selectedImage: UIImage? { get set }
+    var discoverabilityTitle: String? { get set }
+    var attributes: UIMenuElement.Attributes { get set }
+    var state: UIMenuElement.State { get set }
+    var sender: Any? { get }
+    @available(iOS 16.0, *) var presentationSourceItem: (any UIPopoverPresentationControllerSourceItem)? { get }
+    func performWithSender(_ sender: Any?, target: Any?)
 }
-@available(iOS 2.0, *) @MainActor open class UINavigationBar: UIView, UIBarPositioning {
+extension UIMenuLeaf {
+    public var title: String { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.title", [self]), "UIKit.UIMenuLeaf.title") } set { Behaviour.call("UIKit.UIMenuLeaf.title=", [self, newValue]) } }
+    public var image: UIImage? { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.image", [self]), "UIKit.UIMenuLeaf.image") } set { Behaviour.call("UIKit.UIMenuLeaf.image=", [self, newValue]) } }
+    @available(iOS 17.0, *) public var selectedImage: UIImage? { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.selectedImage", [self]), "UIKit.UIMenuLeaf.selectedImage") } set { Behaviour.call("UIKit.UIMenuLeaf.selectedImage=", [self, newValue]) } }
+    public var discoverabilityTitle: String? { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.discoverabilityTitle", [self]), "UIKit.UIMenuLeaf.discoverabilityTitle") } set { Behaviour.call("UIKit.UIMenuLeaf.discoverabilityTitle=", [self, newValue]) } }
+    public var attributes: UIMenuElement.Attributes { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.attributes", [self]), "UIKit.UIMenuLeaf.attributes") } set { Behaviour.call("UIKit.UIMenuLeaf.attributes=", [self, newValue]) } }
+    public var state: UIMenuElement.State { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.state", [self]), "UIKit.UIMenuLeaf.state") } set { Behaviour.call("UIKit.UIMenuLeaf.state=", [self, newValue]) } }
+    public var sender: Any? { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.sender", [self]), "UIKit.UIMenuLeaf.sender") } }
+    @available(iOS 16.0, *) public var presentationSourceItem: (any UIPopoverPresentationControllerSourceItem)? { get { Stub.answer(Behaviour.value("UIKit.UIMenuLeaf.presentationSourceItem", [self]), "UIKit.UIMenuLeaf.presentationSourceItem") } }
+    public func performWithSender(_ sender: Any?, target: Any?) { Behaviour.call("UIKit.UIMenuLeaf.performWithSender(_:target:)", [sender, target]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UINavigationBar: UIView, UIBarPositioning {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationBar() } }
 }
-@available(iOS 13.0, *) @MainActor open class UINavigationBarAppearance: UIBarAppearance {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UINavigationBarAppearance: UIBarAppearance {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationBarAppearance() } }
 }
-@available(iOS 2.0, *) @MainActor open class UINavigationController: UIViewController {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UINavigationController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationController() } }
     public init(rootViewController: UIViewController) { super.init(); Behaviour.call("UIKit.UINavigationController.init(rootViewController:)", [self, rootViewController]) }
@@ -917,32 +1626,47 @@ extension UIMenuElement: _StubMakeable {}
         case pop = 2
     }
 }
-@MainActor public protocol UINavigationControllerDelegate {
+@preconcurrency @MainActor public protocol UINavigationControllerDelegate {
+    @available(iOS 2.0, *) func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool)
+    @available(iOS 2.0, *) func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool)
+    @available(iOS 7.0, *) func navigationControllerSupportedInterfaceOrientations(_ navigationController: UINavigationController) -> UIInterfaceOrientationMask
+    @available(iOS 7.0, *) func navigationControllerPreferredInterfaceOrientationForPresentation(_ navigationController: UINavigationController) -> UIInterfaceOrientation
+    @available(iOS 7.0, *) func navigationController(_ navigationController: UINavigationController, interactionControllerFor animationController: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)?
+    @available(iOS 7.0, *) func navigationController(_ navigationController: UINavigationController, animationControllerFor operation: UINavigationController.Operation, from fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)?
 }
-@available(iOS 2.0, *) @MainActor open class UINavigationItem: NSObject {
+extension UINavigationControllerDelegate {
+    @available(iOS 2.0, *) public func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) { Behaviour.call("UIKit.UINavigationControllerDelegate.navigationController(_:willShow:animated:)", [navigationController, viewController, animated]) }
+    @available(iOS 2.0, *) public func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) { Behaviour.call("UIKit.UINavigationControllerDelegate.navigationController(_:didShow:animated:)", [navigationController, viewController, animated]) }
+    @available(iOS 7.0, *) public func navigationControllerSupportedInterfaceOrientations(_ navigationController: UINavigationController) -> UIInterfaceOrientationMask { Stub.answer(Behaviour.value("UIKit.UINavigationControllerDelegate.navigationControllerSupportedInterfaceOrientations(_:)", [navigationController]), "UIKit.UINavigationControllerDelegate.navigationControllerSupportedInterfaceOrientations(_:)") }
+    @available(iOS 7.0, *) public func navigationControllerPreferredInterfaceOrientationForPresentation(_ navigationController: UINavigationController) -> UIInterfaceOrientation { Stub.answer(Behaviour.value("UIKit.UINavigationControllerDelegate.navigationControllerPreferredInterfaceOrientationForPresentation(_:)", [navigationController]), "UIKit.UINavigationControllerDelegate.navigationControllerPreferredInterfaceOrientationForPresentation(_:)") }
+    @available(iOS 7.0, *) public func navigationController(_ navigationController: UINavigationController, interactionControllerFor animationController: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)? { Stub.answer(Behaviour.value("UIKit.UINavigationControllerDelegate.navigationController(_:interactionControllerFor:)", [navigationController, animationController]), "UIKit.UINavigationControllerDelegate.navigationController(_:interactionControllerFor:)") }
+    @available(iOS 7.0, *) public func navigationController(_ navigationController: UINavigationController, animationControllerFor operation: UINavigationController.Operation, from fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? { Stub.answer(Behaviour.value("UIKit.UINavigationControllerDelegate.navigationController(_:animationControllerFor:from:to:)", [navigationController, operation, fromVC, toVC]), "UIKit.UINavigationControllerDelegate.navigationController(_:animationControllerFor:from:to:)") }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UINavigationItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationItem() } }
 }
 extension UINavigationItem: _StubMakeable {}
-@available(iOS 4.0, *) @MainActor open class UINib: NSObject {
+@available(iOS 4.0, *) @preconcurrency @MainActor open class UINib: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UINib() } }
     public init(nibName name: String, bundle bundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UINib.init(nibName:bundle:)", [self, name, bundleOrNil]) }
 }
 extension UINib: _StubMakeable {}
-@available(iOS 10.0, *) @MainActor open class UINotificationFeedbackGenerator: UIFeedbackGenerator {
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UINotificationFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UINotificationFeedbackGenerator() } }
     open func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType) { Behaviour.call("UIKit.UINotificationFeedbackGenerator.notificationOccurred(_:)", [self, notificationType]) }
+    @available(iOS 17.5, *) open func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType, at location: CGPoint) { Behaviour.call("UIKit.UINotificationFeedbackGenerator.notificationOccurred(_:at:)", [self, notificationType, location]) }
     @available(iOS 10.0, *) public enum FeedbackType: Int, @unchecked Sendable {
         case success = 0
         case warning = 1
         case error = 2
     }
 }
-@available(iOS 13.0, *) @MainActor open class UIOpenURLContext: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIOpenURLContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIOpenURLContext() } }
@@ -961,16 +1685,22 @@ public struct UIInterfaceOrientationMask: OptionSet, @unchecked Sendable {
     public static var portrait: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 0) }
     public static var all: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 5) }
 }
-@available(iOS 2.0, *) @MainActor open class UIPageControl: UIControl {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIPageControl: UIControl {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPageControl() } }
 }
-@available(iOS 5.0, *) @MainActor open class UIPageViewController: UIViewController {
+@available(iOS 5.0, *) @preconcurrency @MainActor open class UIPageViewController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPageViewController() } }
     public enum NavigationOrientation: Int, @unchecked Sendable {
         case horizontal = 0
         case vertical = 1
+    }
+    public enum SpineLocation: Int, @unchecked Sendable {
+        case none = 0
+        case min = 1
+        case mid = 2
+        case max = 3
     }
     public enum NavigationDirection: Int, @unchecked Sendable {
         case forward = 0
@@ -981,17 +1711,47 @@ public struct UIInterfaceOrientationMask: OptionSet, @unchecked Sendable {
         public init(rawValue: String) { self.rawValue = rawValue }
     }
 }
-@MainActor public protocol UIPageViewControllerDelegate {
+@preconcurrency @MainActor public protocol UIPageViewControllerDelegate {
+    @available(iOS 6.0, *) func pageViewController(_ pageViewController: UIPageViewController, willTransitionTo pendingViewControllers: [UIViewController])
+    @available(iOS 5.0, *) func pageViewController(_ pageViewController: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool)
+    @available(iOS 5.0, *) func pageViewController(_ pageViewController: UIPageViewController, spineLocationFor orientation: UIInterfaceOrientation) -> UIPageViewController.SpineLocation
+    @available(iOS 7.0, *) func pageViewControllerSupportedInterfaceOrientations(_ pageViewController: UIPageViewController) -> UIInterfaceOrientationMask
+    @available(iOS 7.0, *) func pageViewControllerPreferredInterfaceOrientationForPresentation(_ pageViewController: UIPageViewController) -> UIInterfaceOrientation
 }
-@MainActor public protocol UIPageViewControllerDataSource {
+extension UIPageViewControllerDelegate {
+    @available(iOS 6.0, *) public func pageViewController(_ pageViewController: UIPageViewController, willTransitionTo pendingViewControllers: [UIViewController]) { Behaviour.call("UIKit.UIPageViewControllerDelegate.pageViewController(_:willTransitionTo:)", [pageViewController, pendingViewControllers]) }
+    @available(iOS 5.0, *) public func pageViewController(_ pageViewController: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) { Behaviour.call("UIKit.UIPageViewControllerDelegate.pageViewController(_:didFinishAnimating:previousViewControllers:transitionCompleted:)", [pageViewController, finished, previousViewControllers, completed]) }
+    @available(iOS 5.0, *) public func pageViewController(_ pageViewController: UIPageViewController, spineLocationFor orientation: UIInterfaceOrientation) -> UIPageViewController.SpineLocation { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDelegate.pageViewController(_:spineLocationFor:)", [pageViewController, orientation]), "UIKit.UIPageViewControllerDelegate.pageViewController(_:spineLocationFor:)") }
+    @available(iOS 7.0, *) public func pageViewControllerSupportedInterfaceOrientations(_ pageViewController: UIPageViewController) -> UIInterfaceOrientationMask { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDelegate.pageViewControllerSupportedInterfaceOrientations(_:)", [pageViewController]), "UIKit.UIPageViewControllerDelegate.pageViewControllerSupportedInterfaceOrientations(_:)") }
+    @available(iOS 7.0, *) public func pageViewControllerPreferredInterfaceOrientationForPresentation(_ pageViewController: UIPageViewController) -> UIInterfaceOrientation { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDelegate.pageViewControllerPreferredInterfaceOrientationForPresentation(_:)", [pageViewController]), "UIKit.UIPageViewControllerDelegate.pageViewControllerPreferredInterfaceOrientationForPresentation(_:)") }
+}
+@preconcurrency @MainActor public protocol UIPageViewControllerDataSource {
     @available(iOS 5.0, *) func pageViewController(_ pageViewController: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController?
     @available(iOS 5.0, *) func pageViewController(_ pageViewController: UIPageViewController, viewControllerAfter viewController: UIViewController) -> UIViewController?
+    @available(iOS 6.0, *) func presentationCount(for pageViewController: UIPageViewController) -> Int
+    @available(iOS 6.0, *) func presentationIndex(for pageViewController: UIPageViewController) -> Int
 }
-@available(iOS 3.2, *) @MainActor open class UIPanGestureRecognizer: UIGestureRecognizer {
+extension UIPageViewControllerDataSource {
+    @available(iOS 5.0, *) public func pageViewController(_ pageViewController: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDataSource.pageViewController(_:viewControllerBefore:)", [pageViewController, viewController]), "UIKit.UIPageViewControllerDataSource.pageViewController(_:viewControllerBefore:)") }
+    @available(iOS 5.0, *) public func pageViewController(_ pageViewController: UIPageViewController, viewControllerAfter viewController: UIViewController) -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDataSource.pageViewController(_:viewControllerAfter:)", [pageViewController, viewController]), "UIKit.UIPageViewControllerDataSource.pageViewController(_:viewControllerAfter:)") }
+    @available(iOS 6.0, *) public func presentationCount(for pageViewController: UIPageViewController) -> Int { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDataSource.presentationCount(for:)", [pageViewController]), "UIKit.UIPageViewControllerDataSource.presentationCount(for:)") }
+    @available(iOS 6.0, *) public func presentationIndex(for pageViewController: UIPageViewController) -> Int { Stub.answer(Behaviour.value("UIKit.UIPageViewControllerDataSource.presentationIndex(for:)", [pageViewController]), "UIKit.UIPageViewControllerDataSource.presentationIndex(for:)") }
+}
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UIPanGestureRecognizer: UIGestureRecognizer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPanGestureRecognizer() } }
 }
-@available(iOS 11.0, *) @MainActor public protocol UIPasteConfigurationSupporting {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIPasteConfiguration: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPasteConfiguration() } }
+}
+extension UIPasteConfiguration: _StubMakeable {}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UIPasteConfigurationSupporting {
+    var pasteConfiguration: UIPasteConfiguration? { get set }
+}
+extension UIPasteConfigurationSupporting {
+    public var pasteConfiguration: UIPasteConfiguration? { get { Stub.answer(Behaviour.value("UIKit.UIPasteConfigurationSupporting.pasteConfiguration", [self]), "UIKit.UIPasteConfigurationSupporting.pasteConfiguration") } set { Behaviour.call("UIKit.UIPasteConfigurationSupporting.pasteConfiguration=", [self, newValue]) } }
 }
 @available(iOS 3.0, *) open class UIPasteboard: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
@@ -1000,45 +1760,131 @@ public struct UIInterfaceOrientationMask: OptionSet, @unchecked Sendable {
     open class var general: UIPasteboard { get { Stub.statics.get("UIPasteboard.general", "UIKit.UIPasteboard.general", Behaviour.value("UIKit.UIPasteboard.general", [])) } }
 }
 extension UIPasteboard: _StubMakeable {}
-@available(iOS 13.4, *) @MainActor public protocol UIPointerInteractionAnimating {
+@available(iOS 13.4, *) @preconcurrency @MainActor public protocol UIPointerInteractionAnimating {
     func addAnimations(_ animations: @escaping () -> Void)
     func addCompletion(_ completion: @escaping (Bool) -> Void)
+}
+extension UIPointerInteractionAnimating {
+    public func addAnimations(_ animations: @escaping () -> Void) { Behaviour.call("UIKit.UIPointerInteractionAnimating.addAnimations(_:)", [animations]) }
+    public func addCompletion(_ completion: @escaping (Bool) -> Void) { Behaviour.call("UIKit.UIPointerInteractionAnimating.addCompletion(_:)", [completion]) }
+}
+@available(iOS 16.0, *) public protocol UIPopoverPresentationControllerSourceItem {
 }
 public struct UIPopoverArrowDirection: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
 }
-@MainActor public protocol UIAdaptivePresentationControllerDelegate {
+@preconcurrency @MainActor public protocol UIAdaptivePresentationControllerDelegate {
+    @available(iOS 8.0, *) func adaptivePresentationStyle(for controller: UIPresentationController) -> UIModalPresentationStyle
+    @available(iOS 8.3, *) func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle
+    @available(iOS 15.0, *) func presentationController(_ presentationController: UIPresentationController, prepare adaptivePresentationController: UIPresentationController)
+    @available(iOS 8.0, *) func presentationController(_ controller: UIPresentationController, viewControllerForAdaptivePresentationStyle style: UIModalPresentationStyle) -> UIViewController?
+    @available(iOS 8.3, *) func presentationController(_ presentationController: UIPresentationController, willPresentWithAdaptiveStyle style: UIModalPresentationStyle, transitionCoordinator: (any UIViewControllerTransitionCoordinator)?)
+    @available(iOS 13.0, *) func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool
+    @available(iOS 13.0, *) func presentationControllerWillDismiss(_ presentationController: UIPresentationController)
+    @available(iOS 13.0, *) func presentationControllerDidDismiss(_ presentationController: UIPresentationController)
+    @available(iOS 13.0, *) func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController)
 }
-@available(iOS 8.0, *) @MainActor open class UIPresentationController: NSObject, UIAppearanceContainer, UIFocusEnvironment {
+extension UIAdaptivePresentationControllerDelegate {
+    @available(iOS 8.0, *) public func adaptivePresentationStyle(for controller: UIPresentationController) -> UIModalPresentationStyle { Stub.answer(Behaviour.value("UIKit.UIAdaptivePresentationControllerDelegate.adaptivePresentationStyle(for:)", [controller]), "UIKit.UIAdaptivePresentationControllerDelegate.adaptivePresentationStyle(for:)") }
+    @available(iOS 8.3, *) public func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { Stub.answer(Behaviour.value("UIKit.UIAdaptivePresentationControllerDelegate.adaptivePresentationStyle(for:traitCollection:)", [controller, traitCollection]), "UIKit.UIAdaptivePresentationControllerDelegate.adaptivePresentationStyle(for:traitCollection:)") }
+    @available(iOS 15.0, *) public func presentationController(_ presentationController: UIPresentationController, prepare adaptivePresentationController: UIPresentationController) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationController(_:prepare:)", [presentationController, adaptivePresentationController]) }
+    @available(iOS 8.0, *) public func presentationController(_ controller: UIPresentationController, viewControllerForAdaptivePresentationStyle style: UIModalPresentationStyle) -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIAdaptivePresentationControllerDelegate.presentationController(_:viewControllerForAdaptivePresentationStyle:)", [controller, style]), "UIKit.UIAdaptivePresentationControllerDelegate.presentationController(_:viewControllerForAdaptivePresentationStyle:)") }
+    @available(iOS 8.3, *) public func presentationController(_ presentationController: UIPresentationController, willPresentWithAdaptiveStyle style: UIModalPresentationStyle, transitionCoordinator: (any UIViewControllerTransitionCoordinator)?) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationController(_:willPresentWithAdaptiveStyle:transitionCoordinator:)", [presentationController, style, transitionCoordinator]) }
+    @available(iOS 13.0, *) public func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool { Stub.answer(Behaviour.value("UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerShouldDismiss(_:)", [presentationController]), "UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerShouldDismiss(_:)") }
+    @available(iOS 13.0, *) public func presentationControllerWillDismiss(_ presentationController: UIPresentationController) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerWillDismiss(_:)", [presentationController]) }
+    @available(iOS 13.0, *) public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerDidDismiss(_:)", [presentationController]) }
+    @available(iOS 13.0, *) public func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerDidAttemptToDismiss(_:)", [presentationController]) }
+}
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIPresentationController: NSObject, UIAppearanceContainer, UITraitEnvironment, UIContentContainer, UIFocusEnvironment {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPresentationController() } }
 }
 extension UIPresentationController: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class UIPreviewParameters: NSObject {
+@available(iOS 9.0, *) open class UIPress: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPress() } }
+}
+extension UIPress: _StubMakeable {}
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIPreviewParameters: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewParameters() } }
 }
 extension UIPreviewParameters: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIProgressView: UIView {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIProgressView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIProgressView() } }
 }
-@MainActor public protocol UIResponderStandardEditActions {
+@preconcurrency @MainActor public protocol UIResponderStandardEditActions {
+    @available(iOS 3.0, *) func cut(_ sender: Any?)
+    @available(iOS 3.0, *) func copy(_ sender: Any?)
+    @available(iOS 3.0, *) func paste(_ sender: Any?)
+    @available(iOS 15.0, *) func pasteAndMatchStyle(_ sender: Any?)
+    @available(iOS 15.0, *) func pasteAndGo(_ sender: Any?)
+    @available(iOS 15.0, *) func pasteAndSearch(_ sender: Any?)
+    @available(iOS 3.0, *) func select(_ sender: Any?)
+    @available(iOS 3.0, *) func selectAll(_ sender: Any?)
     @available(iOS 3.2, *) func delete(_ sender: Any?)
+    @available(iOS 5.0, *) func makeTextWritingDirectionLeftToRight(_ sender: Any?)
+    @available(iOS 5.0, *) func makeTextWritingDirectionRightToLeft(_ sender: Any?)
+    @available(iOS 6.0, *) func toggleBoldface(_ sender: Any?)
+    @available(iOS 6.0, *) func toggleItalics(_ sender: Any?)
+    @available(iOS 6.0, *) func toggleUnderline(_ sender: Any?)
+    @available(iOS 7.0, *) func increaseSize(_ sender: Any?)
+    @available(iOS 7.0, *) func decreaseSize(_ sender: Any?)
+    @available(iOS 16.0, *) func find(_ sender: Any?)
+    @available(iOS 16.0, *) func findAndReplace(_ sender: Any?)
+    @available(iOS 16.0, *) func findNext(_ sender: Any?)
+    @available(iOS 16.0, *) func findPrevious(_ sender: Any?)
+    @available(iOS 16.0, *) func useSelectionForFind(_ sender: Any?)
+    @available(iOS 13.0, *) func updateTextAttributes(conversionHandler: ([NSAttributedString.Key : Any]) -> [NSAttributedString.Key : Any])
+    @available(iOS 15.0, *) func printContent(_ sender: Any?)
+    @available(iOS 16.0, *) func rename(_ sender: Any?)
+    @available(iOS 16.0, *) func duplicate(_ sender: Any?)
+    @available(iOS 16.0, *) func move(_ sender: Any?)
+    @available(iOS 16.0, *) func export(_ sender: Any?)
+    @available(iOS 18.2, *) func showWritingTools(_ sender: Any)
 }
 extension UIResponderStandardEditActions {
+    @available(iOS 3.0, *) public func cut(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.cut(_:)", [sender]) }
+    @available(iOS 3.0, *) public func copy(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.copy(_:)", [sender]) }
+    @available(iOS 3.0, *) public func paste(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.paste(_:)", [sender]) }
+    @available(iOS 15.0, *) public func pasteAndMatchStyle(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.pasteAndMatchStyle(_:)", [sender]) }
+    @available(iOS 15.0, *) public func pasteAndGo(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.pasteAndGo(_:)", [sender]) }
+    @available(iOS 15.0, *) public func pasteAndSearch(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.pasteAndSearch(_:)", [sender]) }
+    @available(iOS 3.0, *) public func select(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.select(_:)", [sender]) }
+    @available(iOS 3.0, *) public func selectAll(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.selectAll(_:)", [sender]) }
     @available(iOS 3.2, *) public func delete(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.delete(_:)", [sender]) }
+    @available(iOS 5.0, *) public func makeTextWritingDirectionLeftToRight(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.makeTextWritingDirectionLeftToRight(_:)", [sender]) }
+    @available(iOS 5.0, *) public func makeTextWritingDirectionRightToLeft(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.makeTextWritingDirectionRightToLeft(_:)", [sender]) }
+    @available(iOS 6.0, *) public func toggleBoldface(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.toggleBoldface(_:)", [sender]) }
+    @available(iOS 6.0, *) public func toggleItalics(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.toggleItalics(_:)", [sender]) }
+    @available(iOS 6.0, *) public func toggleUnderline(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.toggleUnderline(_:)", [sender]) }
+    @available(iOS 7.0, *) public func increaseSize(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.increaseSize(_:)", [sender]) }
+    @available(iOS 7.0, *) public func decreaseSize(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.decreaseSize(_:)", [sender]) }
+    @available(iOS 16.0, *) public func find(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.find(_:)", [sender]) }
+    @available(iOS 16.0, *) public func findAndReplace(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.findAndReplace(_:)", [sender]) }
+    @available(iOS 16.0, *) public func findNext(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.findNext(_:)", [sender]) }
+    @available(iOS 16.0, *) public func findPrevious(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.findPrevious(_:)", [sender]) }
+    @available(iOS 16.0, *) public func useSelectionForFind(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.useSelectionForFind(_:)", [sender]) }
+    @available(iOS 13.0, *) public func updateTextAttributes(conversionHandler: ([NSAttributedString.Key : Any]) -> [NSAttributedString.Key : Any]) { Behaviour.call("UIKit.UIResponderStandardEditActions.updateTextAttributes(conversionHandler:)", ["<closure>"]) }
+    @available(iOS 15.0, *) public func printContent(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.printContent(_:)", [sender]) }
+    @available(iOS 16.0, *) public func rename(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.rename(_:)", [sender]) }
+    @available(iOS 16.0, *) public func duplicate(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.duplicate(_:)", [sender]) }
+    @available(iOS 16.0, *) public func move(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.move(_:)", [sender]) }
+    @available(iOS 16.0, *) public func export(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.export(_:)", [sender]) }
+    @available(iOS 18.2, *) public func showWritingTools(_ sender: Any) { Behaviour.call("UIKit.UIResponderStandardEditActions.showWritingTools(_:)", [sender]) }
 }
-@available(iOS 2.0, *) @MainActor open class UIResponder: NSObject, UIResponderStandardEditActions {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIResponder: NSObject, UIResponderStandardEditActions {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIResponder() } }
 }
 extension UIResponder: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class UIScene: UIResponder {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIScene: UIResponder {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIScene() } }
     @available(iOS 13.0, *) public enum ActivationState: Int, @unchecked Sendable {
@@ -1047,23 +1893,43 @@ extension UIResponder: _StubMakeable {}
         case foregroundInactive = 1
         case background = 2
     }
-    @available(iOS 13.0, *) @MainActor open class ConnectionOptions: NSObject {
+    @available(iOS 13.0, *) @preconcurrency @MainActor open class ConnectionOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ConnectionOptions() } }
     }
 }
 extension UIScene.ConnectionOptions: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor public protocol UISceneDelegate {
+@available(iOS 13.0, *) @preconcurrency @MainActor public protocol UISceneDelegate {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions)
+    func sceneDidDisconnect(_ scene: UIScene)
+    func sceneDidBecomeActive(_ scene: UIScene)
+    func sceneWillResignActive(_ scene: UIScene)
+    func sceneWillEnterForeground(_ scene: UIScene)
+    func sceneDidEnterBackground(_ scene: UIScene)
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>)
+    func scene(_ scene: UIScene, willContinueUserActivityWithType userActivityType: String)
+    func scene(_ scene: UIScene, didFailToContinueUserActivityWithType userActivityType: String, error: any Error)
 }
-@available(iOS 13.0, *) @MainActor open class UISceneConfiguration: NSObject {
+extension UISceneDelegate {
+    public func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) { Behaviour.call("UIKit.UISceneDelegate.scene(_:willConnectTo:options:)", [scene, session, connectionOptions]) }
+    public func sceneDidDisconnect(_ scene: UIScene) { Behaviour.call("UIKit.UISceneDelegate.sceneDidDisconnect(_:)", [scene]) }
+    public func sceneDidBecomeActive(_ scene: UIScene) { Behaviour.call("UIKit.UISceneDelegate.sceneDidBecomeActive(_:)", [scene]) }
+    public func sceneWillResignActive(_ scene: UIScene) { Behaviour.call("UIKit.UISceneDelegate.sceneWillResignActive(_:)", [scene]) }
+    public func sceneWillEnterForeground(_ scene: UIScene) { Behaviour.call("UIKit.UISceneDelegate.sceneWillEnterForeground(_:)", [scene]) }
+    public func sceneDidEnterBackground(_ scene: UIScene) { Behaviour.call("UIKit.UISceneDelegate.sceneDidEnterBackground(_:)", [scene]) }
+    public func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) { Behaviour.call("UIKit.UISceneDelegate.scene(_:openURLContexts:)", [scene, URLContexts]) }
+    public func scene(_ scene: UIScene, willContinueUserActivityWithType userActivityType: String) { Behaviour.call("UIKit.UISceneDelegate.scene(_:willContinueUserActivityWithType:)", [scene, userActivityType]) }
+    public func scene(_ scene: UIScene, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) { Behaviour.call("UIKit.UISceneDelegate.scene(_:didFailToContinueUserActivityWithType:error:)", [scene, userActivityType, error]) }
+}
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UISceneConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneConfiguration() } }
     public init(name: String?, sessionRole: UISceneSession.Role) { super.init(); Behaviour.call("UIKit.UISceneConfiguration.init(name:sessionRole:)", [self, name, sessionRole]) }
 }
 extension UISceneConfiguration: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class UISceneSession: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UISceneSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneSession() } }
@@ -1073,16 +1939,18 @@ extension UISceneConfiguration: _StubMakeable {}
     }
 }
 extension UISceneSession: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIScreen: NSObject {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIScreen: NSObject, UITraitEnvironment {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIScreen() } }
     @available(iOS, introduced: 2.0, deprecated: 100000, message: "Use a UIScreen instance found through context instead: i.e, view.window.windowScene.screen") open class var main: UIScreen { get { Stub.statics.get("UIScreen.main", "UIKit.UIScreen.main", Behaviour.value("UIKit.UIScreen.main", [])) } }
 }
 extension UIScreen: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIScrollView: UIView, UIFocusItemScrollableContainer {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIScrollView: UIView, UIFocusItemScrollableContainer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIScrollView() } }
+    open var contentOffset: CGPoint { get { _stubValues.get("UIScrollView.contentOffset", "UIKit.UIScrollView.contentOffset", Behaviour.value("UIKit.UIScrollView.contentOffset", [self])) } set { _stubValues.set("UIScrollView.contentOffset", newValue); Behaviour.call("UIKit.UIScrollView.contentOffset=", [self, newValue]) } }
+    open var contentSize: CGSize { get { _stubValues.get("UIScrollView.contentSize", "UIKit.UIScrollView.contentSize", Behaviour.value("UIKit.UIScrollView.contentSize", [self])) } set { _stubValues.set("UIScrollView.contentSize", newValue); Behaviour.call("UIKit.UIScrollView.contentSize=", [self, newValue]) } }
     @available(iOS 11.0, *) public enum ContentInsetAdjustmentBehavior: Int, @unchecked Sendable {
         case automatic = 0
         case scrollableAxes = 1
@@ -1094,32 +1962,118 @@ extension UIScreen: _StubMakeable {}
         public init(rawValue: CGFloat) { self.rawValue = rawValue }
     }
 }
-@MainActor public protocol UIScrollViewDelegate {
+@preconcurrency @MainActor public protocol UIScrollViewDelegate {
     @available(iOS 2.0, *) func scrollViewDidScroll(_ scrollView: UIScrollView)
+    @available(iOS 3.2, *) func scrollViewDidZoom(_ scrollView: UIScrollView)
+    @available(iOS 2.0, *) func scrollViewWillBeginDragging(_ scrollView: UIScrollView)
+    @available(iOS 5.0, *) func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>)
+    @available(iOS 2.0, *) func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool)
+    @available(iOS 2.0, *) func scrollViewWillBeginDecelerating(_ scrollView: UIScrollView)
+    @available(iOS 2.0, *) func scrollViewDidEndDecelerating(_ scrollView: UIScrollView)
+    @available(iOS 2.0, *) func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView)
+    @available(iOS 2.0, *) func viewForZooming(in scrollView: UIScrollView) -> UIView?
+    @available(iOS 3.2, *) func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?)
+    @available(iOS 2.0, *) func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat)
+    @available(iOS 2.0, *) func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool
+    @available(iOS 2.0, *) func scrollViewDidScrollToTop(_ scrollView: UIScrollView)
+    @available(iOS 11.0, *) func scrollViewDidChangeAdjustedContentInset(_ scrollView: UIScrollView)
 }
 extension UIScrollViewDelegate {
     @available(iOS 2.0, *) public func scrollViewDidScroll(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidScroll(_:)", [scrollView]) }
+    @available(iOS 3.2, *) public func scrollViewDidZoom(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidZoom(_:)", [scrollView]) }
+    @available(iOS 2.0, *) public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewWillBeginDragging(_:)", [scrollView]) }
+    @available(iOS 5.0, *) public func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewWillEndDragging(_:withVelocity:targetContentOffset:)", [scrollView, velocity, targetContentOffset]) }
+    @available(iOS 2.0, *) public func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidEndDragging(_:willDecelerate:)", [scrollView, decelerate]) }
+    @available(iOS 2.0, *) public func scrollViewWillBeginDecelerating(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewWillBeginDecelerating(_:)", [scrollView]) }
+    @available(iOS 2.0, *) public func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidEndDecelerating(_:)", [scrollView]) }
+    @available(iOS 2.0, *) public func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidEndScrollingAnimation(_:)", [scrollView]) }
+    @available(iOS 2.0, *) public func viewForZooming(in scrollView: UIScrollView) -> UIView? { Stub.answer(Behaviour.value("UIKit.UIScrollViewDelegate.viewForZooming(in:)", [scrollView]), "UIKit.UIScrollViewDelegate.viewForZooming(in:)") }
+    @available(iOS 3.2, *) public func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewWillBeginZooming(_:with:)", [scrollView, view]) }
+    @available(iOS 2.0, *) public func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidEndZooming(_:with:atScale:)", [scrollView, view, scale]) }
+    @available(iOS 2.0, *) public func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool { Stub.answer(Behaviour.value("UIKit.UIScrollViewDelegate.scrollViewShouldScrollToTop(_:)", [scrollView]), "UIKit.UIScrollViewDelegate.scrollViewShouldScrollToTop(_:)") }
+    @available(iOS 2.0, *) public func scrollViewDidScrollToTop(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidScrollToTop(_:)", [scrollView]) }
+    @available(iOS 11.0, *) public func scrollViewDidChangeAdjustedContentInset(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidChangeAdjustedContentInset(_:)", [scrollView]) }
 }
-@MainActor public protocol UISearchBarDelegate: UIBarPositioningDelegate {
+public protocol UILookToDictateCapable {
+    @available(iOS 17.0, *) var isLookToDictateEnabled: Bool { get set }
 }
-@MainActor public protocol UISearchResultsUpdating {
+extension UILookToDictateCapable {
+    @available(iOS 17.0, *) public var isLookToDictateEnabled: Bool { get { Stub.answer(Behaviour.value("UIKit.UILookToDictateCapable.isLookToDictateEnabled", [self]), "UIKit.UILookToDictateCapable.isLookToDictateEnabled") } set { Behaviour.call("UIKit.UILookToDictateCapable.isLookToDictateEnabled=", [self, newValue]) } }
 }
-@available(iOS 8.0, *) @MainActor open class UISearchController: UIViewController, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UISearchBar: UIView, UIBarPositioning, UITextInputTraits, UILookToDictateCapable {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchBar() } }
+    @available(iOS 17.0, *) open var isLookToDictateEnabled: Bool { get { _stubValues.get("UISearchBar.isLookToDictateEnabled", "UIKit.UISearchBar.isLookToDictateEnabled", Behaviour.value("UIKit.UISearchBar.isLookToDictateEnabled", [self])) } set { _stubValues.set("UISearchBar.isLookToDictateEnabled", newValue); Behaviour.call("UIKit.UISearchBar.isLookToDictateEnabled=", [self, newValue]) } }
+}
+@preconcurrency @MainActor public protocol UISearchBarDelegate: UIBarPositioningDelegate {
+    @available(iOS 2.0, *) func searchBarShouldBeginEditing(_ searchBar: UISearchBar) -> Bool
+    @available(iOS 2.0, *) func searchBarTextDidBeginEditing(_ searchBar: UISearchBar)
+    @available(iOS 2.0, *) func searchBarShouldEndEditing(_ searchBar: UISearchBar) -> Bool
+    @available(iOS 2.0, *) func searchBarTextDidEndEditing(_ searchBar: UISearchBar)
+    @available(iOS 2.0, *) func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String)
+    @available(iOS 3.0, *) func searchBar(_ searchBar: UISearchBar, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool
+    @available(iOS 2.0, *) func searchBarSearchButtonClicked(_ searchBar: UISearchBar)
+    @available(iOS 2.0, *) func searchBarBookmarkButtonClicked(_ searchBar: UISearchBar)
+    @available(iOS 2.0, *) func searchBarCancelButtonClicked(_ searchBar: UISearchBar)
+    @available(iOS 3.2, *) func searchBarResultsListButtonClicked(_ searchBar: UISearchBar)
+    @available(iOS 3.0, *) func searchBar(_ searchBar: UISearchBar, selectedScopeButtonIndexDidChange selectedScope: Int)
+}
+extension UISearchBarDelegate {
+    @available(iOS 2.0, *) public func searchBarShouldBeginEditing(_ searchBar: UISearchBar) -> Bool { Stub.answer(Behaviour.value("UIKit.UISearchBarDelegate.searchBarShouldBeginEditing(_:)", [searchBar]), "UIKit.UISearchBarDelegate.searchBarShouldBeginEditing(_:)") }
+    @available(iOS 2.0, *) public func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) { Behaviour.call("UIKit.UISearchBarDelegate.searchBarTextDidBeginEditing(_:)", [searchBar]) }
+    @available(iOS 2.0, *) public func searchBarShouldEndEditing(_ searchBar: UISearchBar) -> Bool { Stub.answer(Behaviour.value("UIKit.UISearchBarDelegate.searchBarShouldEndEditing(_:)", [searchBar]), "UIKit.UISearchBarDelegate.searchBarShouldEndEditing(_:)") }
+    @available(iOS 2.0, *) public func searchBarTextDidEndEditing(_ searchBar: UISearchBar) { Behaviour.call("UIKit.UISearchBarDelegate.searchBarTextDidEndEditing(_:)", [searchBar]) }
+    @available(iOS 2.0, *) public func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) { Behaviour.call("UIKit.UISearchBarDelegate.searchBar(_:textDidChange:)", [searchBar, searchText]) }
+    @available(iOS 3.0, *) public func searchBar(_ searchBar: UISearchBar, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UISearchBarDelegate.searchBar(_:shouldChangeTextIn:replacementText:)", [searchBar, range, text]), "UIKit.UISearchBarDelegate.searchBar(_:shouldChangeTextIn:replacementText:)") }
+    @available(iOS 2.0, *) public func searchBarSearchButtonClicked(_ searchBar: UISearchBar) { Behaviour.call("UIKit.UISearchBarDelegate.searchBarSearchButtonClicked(_:)", [searchBar]) }
+    @available(iOS 2.0, *) public func searchBarBookmarkButtonClicked(_ searchBar: UISearchBar) { Behaviour.call("UIKit.UISearchBarDelegate.searchBarBookmarkButtonClicked(_:)", [searchBar]) }
+    @available(iOS 2.0, *) public func searchBarCancelButtonClicked(_ searchBar: UISearchBar) { Behaviour.call("UIKit.UISearchBarDelegate.searchBarCancelButtonClicked(_:)", [searchBar]) }
+    @available(iOS 3.2, *) public func searchBarResultsListButtonClicked(_ searchBar: UISearchBar) { Behaviour.call("UIKit.UISearchBarDelegate.searchBarResultsListButtonClicked(_:)", [searchBar]) }
+    @available(iOS 3.0, *) public func searchBar(_ searchBar: UISearchBar, selectedScopeButtonIndexDidChange selectedScope: Int) { Behaviour.call("UIKit.UISearchBarDelegate.searchBar(_:selectedScopeButtonIndexDidChange:)", [searchBar, selectedScope]) }
+}
+@preconcurrency @MainActor public protocol UISearchResultsUpdating {
+    @available(iOS 8.0, *) func updateSearchResults(for searchController: UISearchController)
+    @available(iOS 16.0, *) func updateSearchResults(for searchController: UISearchController, selecting searchSuggestion: any UISearchSuggestion)
+}
+extension UISearchResultsUpdating {
+    @available(iOS 8.0, *) public func updateSearchResults(for searchController: UISearchController) { Behaviour.call("UIKit.UISearchResultsUpdating.updateSearchResults(for:)", [searchController]) }
+    @available(iOS 16.0, *) public func updateSearchResults(for searchController: UISearchController, selecting searchSuggestion: any UISearchSuggestion) { Behaviour.call("UIKit.UISearchResultsUpdating.updateSearchResults(for:selecting:)", [searchController, searchSuggestion]) }
+}
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UISearchController: UIViewController, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchController() } }
     public init(searchResultsController: UIViewController?) { super.init(); Behaviour.call("UIKit.UISearchController.init(searchResultsController:)", [self, searchResultsController]) }
 }
-@available(iOS 10.0, *) @MainActor open class UISelectionFeedbackGenerator: UIFeedbackGenerator {
+@available(iOS 16.0, *) @preconcurrency @MainActor public protocol UISearchSuggestion {
+    var localizedSuggestion: String? { get }
+    var localizedDescription: String? { get }
+    var iconImage: UIImage? { get }
+    @available(iOS 16.0, *) var localizedAttributedSuggestion: NSAttributedString? { get }
+    @available(iOS 16.0, *) var representedObject: Any? { get set }
+}
+extension UISearchSuggestion {
+    public var localizedSuggestion: String? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.localizedSuggestion", [self]), "UIKit.UISearchSuggestion.localizedSuggestion") } }
+    public var localizedDescription: String? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.localizedDescription", [self]), "UIKit.UISearchSuggestion.localizedDescription") } }
+    public var iconImage: UIImage? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.iconImage", [self]), "UIKit.UISearchSuggestion.iconImage") } }
+    @available(iOS 16.0, *) public var localizedAttributedSuggestion: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.localizedAttributedSuggestion", [self]), "UIKit.UISearchSuggestion.localizedAttributedSuggestion") } }
+    @available(iOS 16.0, *) public var representedObject: Any? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.representedObject", [self]), "UIKit.UISearchSuggestion.representedObject") } set { Behaviour.call("UIKit.UISearchSuggestion.representedObject=", [self, newValue]) } }
+}
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UISelectionFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISelectionFeedbackGenerator() } }
     open func selectionChanged() { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged()", [self]) }
+    @available(iOS 17.5, *) open func selectionChanged(at location: CGPoint) { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged(at:)", [self, location]) }
 }
-@available(iOS 15.0, *) @MainActor public protocol UISheetPresentationControllerDelegate: UIAdaptivePresentationControllerDelegate {
+@available(iOS 15.0, *) @preconcurrency @MainActor public protocol UISheetPresentationControllerDelegate: UIAdaptivePresentationControllerDelegate {
+    func sheetPresentationControllerDidChangeSelectedDetentIdentifier(_ sheetPresentationController: UISheetPresentationController)
 }
-@available(iOS 15.0, *) @MainActor open class UISheetPresentationController: UIPresentationController {
+extension UISheetPresentationControllerDelegate {
+    public func sheetPresentationControllerDidChangeSelectedDetentIdentifier(_ sheetPresentationController: UISheetPresentationController) { Behaviour.call("UIKit.UISheetPresentationControllerDelegate.sheetPresentationControllerDidChangeSelectedDetentIdentifier(_:)", [sheetPresentationController]) }
+}
+@available(iOS 15.0, *) @preconcurrency @MainActor open class UISheetPresentationController: UIPresentationController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISheetPresentationController() } }
-    @available(iOS 15.0, *) @MainActor open class Detent: NSObject {
+    @available(iOS 15.0, *) @preconcurrency @MainActor open class Detent: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Detent() } }
@@ -1127,15 +2081,30 @@ extension UIScrollViewDelegate {
     }
 }
 extension UISheetPresentationController.Detent: _StubMakeable {}
-@available(iOS 7.0, *) @MainActor open class UISnapBehavior: UIDynamicBehavior {
+@available(iOS 7.0, *) @preconcurrency @MainActor open class UISnapBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISnapBehavior() } }
     public init(item: any UIDynamicItem, snapTo point: CGPoint) { super.init(); Behaviour.call("UIKit.UISnapBehavior.init(item:snapTo:)", [self, item, point]) }
 }
-@available(iOS 11.0, *) @MainActor public protocol UISpringLoadedInteractionContext {
+@available(iOS 11.0, *) public enum UISpringLoadedInteractionEffectState: Int, @unchecked Sendable {
+    case inactive = 0
+    case possible = 1
+    case activating = 2
+    case activated = 3
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UISpringLoadedInteractionContext {
+    var state: UISpringLoadedInteractionEffectState { get }
+    var targetView: UIView? { get set }
+    var targetItem: Any? { get set }
     func location(in view: UIView?) -> CGPoint
 }
-@available(iOS 9.0, *) @MainActor open class UIStackView: UIView {
+extension UISpringLoadedInteractionContext {
+    public var state: UISpringLoadedInteractionEffectState { get { Stub.answer(Behaviour.value("UIKit.UISpringLoadedInteractionContext.state", [self]), "UIKit.UISpringLoadedInteractionContext.state") } }
+    public var targetView: UIView? { get { Stub.answer(Behaviour.value("UIKit.UISpringLoadedInteractionContext.targetView", [self]), "UIKit.UISpringLoadedInteractionContext.targetView") } set { Behaviour.call("UIKit.UISpringLoadedInteractionContext.targetView=", [self, newValue]) } }
+    public var targetItem: Any? { get { Stub.answer(Behaviour.value("UIKit.UISpringLoadedInteractionContext.targetItem", [self]), "UIKit.UISpringLoadedInteractionContext.targetItem") } set { Behaviour.call("UIKit.UISpringLoadedInteractionContext.targetItem=", [self, newValue]) } }
+    public func location(in view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UISpringLoadedInteractionContext.location(in:)", [view]), "UIKit.UISpringLoadedInteractionContext.location(in:)") }
+}
+@available(iOS 9.0, *) @preconcurrency @MainActor open class UIStackView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStackView() } }
     public convenience init(arrangedSubviews views: [UIView]) { self.init(); Behaviour.call("UIKit.UIStackView.init(arrangedSubviews:)", [self, views]) }
@@ -1148,7 +2117,7 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
         case lastBaseline = 5
     }
 }
-@available(iOS 5.0, *) @MainActor open class UIStoryboard: NSObject {
+@available(iOS 5.0, *) @preconcurrency @MainActor open class UIStoryboard: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboard() } }
@@ -1156,13 +2125,19 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
     open func instantiateViewController(withIdentifier identifier: String) -> UIViewController { Stub.answer(Behaviour.value("UIKit.UIStoryboard.instantiateViewController(withIdentifier:)", [self, identifier]), "UIKit.UIStoryboard.instantiateViewController(withIdentifier:)") }
 }
 extension UIStoryboard: _StubMakeable {}
-@available(iOS 5.0, *) @MainActor open class UIStoryboardSegue: NSObject {
+@available(iOS 5.0, *) @preconcurrency @MainActor open class UIStoryboardSegue: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboardSegue() } }
 }
 extension UIStoryboardSegue: _StubMakeable {}
-@available(iOS 3.2, *) @MainActor open class UISwipeGestureRecognizer: UIGestureRecognizer {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UISwipeActionsConfiguration: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UISwipeActionsConfiguration() } }
+}
+extension UISwipeActionsConfiguration: _StubMakeable {}
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UISwipeGestureRecognizer: UIGestureRecognizer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISwipeGestureRecognizer() } }
     public struct Direction: OptionSet, @unchecked Sendable {
@@ -1172,55 +2147,277 @@ extension UIStoryboardSegue: _StubMakeable {}
         public static var left: UISwipeGestureRecognizer.Direction { UISwipeGestureRecognizer.Direction(rawValue: 1 << 1) }
     }
 }
-@available(iOS 2.0, *) @MainActor open class UISwitch: UIControl {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UISwitch: UIControl {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISwitch() } }
 }
-@available(iOS 2.0, *) @MainActor open class UITabBar: UIView {
+@available(iOS 18.0, *) @preconcurrency @MainActor open class UITab: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITab() } }
+}
+extension UITab: _StubMakeable {}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITabBar: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBar() } }
 }
-@MainActor public protocol UITabBarDelegate {
+@preconcurrency @MainActor public protocol UITabBarDelegate {
+    @available(iOS 2.0, *) func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem)
+    @available(iOS 2.0, *) func tabBar(_ tabBar: UITabBar, willBeginCustomizing items: [UITabBarItem])
+    @available(iOS 2.0, *) func tabBar(_ tabBar: UITabBar, didBeginCustomizing items: [UITabBarItem])
+    @available(iOS 2.0, *) func tabBar(_ tabBar: UITabBar, willEndCustomizing items: [UITabBarItem], changed: Bool)
+    @available(iOS 2.0, *) func tabBar(_ tabBar: UITabBar, didEndCustomizing items: [UITabBarItem], changed: Bool)
 }
-@available(iOS 13.0, *) @MainActor open class UITabBarAppearance: UIBarAppearance {
+extension UITabBarDelegate {
+    @available(iOS 2.0, *) public func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { Behaviour.call("UIKit.UITabBarDelegate.tabBar(_:didSelect:)", [tabBar, item]) }
+    @available(iOS 2.0, *) public func tabBar(_ tabBar: UITabBar, willBeginCustomizing items: [UITabBarItem]) { Behaviour.call("UIKit.UITabBarDelegate.tabBar(_:willBeginCustomizing:)", [tabBar, items]) }
+    @available(iOS 2.0, *) public func tabBar(_ tabBar: UITabBar, didBeginCustomizing items: [UITabBarItem]) { Behaviour.call("UIKit.UITabBarDelegate.tabBar(_:didBeginCustomizing:)", [tabBar, items]) }
+    @available(iOS 2.0, *) public func tabBar(_ tabBar: UITabBar, willEndCustomizing items: [UITabBarItem], changed: Bool) { Behaviour.call("UIKit.UITabBarDelegate.tabBar(_:willEndCustomizing:changed:)", [tabBar, items, changed]) }
+    @available(iOS 2.0, *) public func tabBar(_ tabBar: UITabBar, didEndCustomizing items: [UITabBarItem], changed: Bool) { Behaviour.call("UIKit.UITabBarDelegate.tabBar(_:didEndCustomizing:changed:)", [tabBar, items, changed]) }
+}
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UITabBarAppearance: UIBarAppearance {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarAppearance() } }
 }
-@available(iOS 2.0, *) @MainActor open class UITabBarController: UIViewController, UITabBarDelegate {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITabBarController: UIViewController, UITabBarDelegate {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarController() } }
-    @available(iOS 18.0, *) @MainActor open class Sidebar: NSObject {
-        public let _stubValues = StubValues()
-        public override init() { super.init() }
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Sidebar() } }
-        @available(iOS 18.0, *) @MainActor public protocol Animating {
-            func addAnimations(_ animations: @escaping () -> Void)
-            func addCompletion(_ completion: @escaping () -> Void)
-        }
-    }
 }
-extension UITabBarController.Sidebar: _StubMakeable {}
-@MainActor public protocol UITabBarControllerDelegate {
+@preconcurrency @MainActor public protocol UITabBarControllerDelegate {
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, didSelectTab selectedTab: UITab, previousTab: UITab?)
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, tab: UITab, operationForAcceptingItemsFrom session: any UIDropSession) -> UIDropOperation
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, tab: UITab, acceptItemsFrom session: any UIDropSession)
+    @available(iOS 18.0, *) func tabBarControllerWillBeginEditing(_ tabBarController: UITabBarController)
+    @available(iOS 18.0, *) func tabBarControllerDidEndEditing(_ tabBarController: UITabBarController)
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, visibilityDidChangeFor tabs: [UITab])
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, displayOrderDidChangeFor group: UITabGroup)
+    @available(iOS 18.0, *) func tabBarController(_ tabBarController: UITabBarController, displayedViewControllersFor tab: UITab, proposedViewControllers: [UIViewController]) -> [UIViewController]
+    @available(iOS 3.0, *) func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool
+    @available(iOS 2.0, *) func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController)
+    @available(iOS 3.0, *) func tabBarController(_ tabBarController: UITabBarController, willBeginCustomizing viewControllers: [UIViewController])
+    @available(iOS 3.0, *) func tabBarController(_ tabBarController: UITabBarController, willEndCustomizing viewControllers: [UIViewController], changed: Bool)
+    @available(iOS 2.0, *) func tabBarController(_ tabBarController: UITabBarController, didEndCustomizing viewControllers: [UIViewController], changed: Bool)
+    @available(iOS 7.0, *) func tabBarControllerSupportedInterfaceOrientations(_ tabBarController: UITabBarController) -> UIInterfaceOrientationMask
+    @available(iOS 7.0, *) func tabBarControllerPreferredInterfaceOrientationForPresentation(_ tabBarController: UITabBarController) -> UIInterfaceOrientation
+    @available(iOS 7.0, *) func tabBarController(_ tabBarController: UITabBarController, interactionControllerFor animationController: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)?
+    @available(iOS 7.0, *) func tabBarController(_ tabBarController: UITabBarController, animationControllerForTransitionFrom fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)?
 }
-@MainActor public protocol UITableViewDelegate: UIScrollViewDelegate {
+extension UITabBarControllerDelegate {
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarController(_:shouldSelectTab:)", [tabBarController, tab]), "UIKit.UITabBarControllerDelegate.tabBarController(_:shouldSelectTab:)") }
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, didSelectTab selectedTab: UITab, previousTab: UITab?) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:didSelectTab:previousTab:)", [tabBarController, selectedTab, previousTab]) }
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, tab: UITab, operationForAcceptingItemsFrom session: any UIDropSession) -> UIDropOperation { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarController(_:tab:operationForAcceptingItemsFrom:)", [tabBarController, tab, session]), "UIKit.UITabBarControllerDelegate.tabBarController(_:tab:operationForAcceptingItemsFrom:)") }
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, tab: UITab, acceptItemsFrom session: any UIDropSession) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:tab:acceptItemsFrom:)", [tabBarController, tab, session]) }
+    @available(iOS 18.0, *) public func tabBarControllerWillBeginEditing(_ tabBarController: UITabBarController) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarControllerWillBeginEditing(_:)", [tabBarController]) }
+    @available(iOS 18.0, *) public func tabBarControllerDidEndEditing(_ tabBarController: UITabBarController) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarControllerDidEndEditing(_:)", [tabBarController]) }
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, visibilityDidChangeFor tabs: [UITab]) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:visibilityDidChangeFor:)", [tabBarController, tabs]) }
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, displayOrderDidChangeFor group: UITabGroup) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:displayOrderDidChangeFor:)", [tabBarController, group]) }
+    @available(iOS 18.0, *) public func tabBarController(_ tabBarController: UITabBarController, displayedViewControllersFor tab: UITab, proposedViewControllers: [UIViewController]) -> [UIViewController] { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarController(_:displayedViewControllersFor:proposedViewControllers:)", [tabBarController, tab, proposedViewControllers]), "UIKit.UITabBarControllerDelegate.tabBarController(_:displayedViewControllersFor:proposedViewControllers:)") }
+    @available(iOS 3.0, *) public func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarController(_:shouldSelect:)", [tabBarController, viewController]), "UIKit.UITabBarControllerDelegate.tabBarController(_:shouldSelect:)") }
+    @available(iOS 2.0, *) public func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:didSelect:)", [tabBarController, viewController]) }
+    @available(iOS 3.0, *) public func tabBarController(_ tabBarController: UITabBarController, willBeginCustomizing viewControllers: [UIViewController]) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:willBeginCustomizing:)", [tabBarController, viewControllers]) }
+    @available(iOS 3.0, *) public func tabBarController(_ tabBarController: UITabBarController, willEndCustomizing viewControllers: [UIViewController], changed: Bool) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:willEndCustomizing:changed:)", [tabBarController, viewControllers, changed]) }
+    @available(iOS 2.0, *) public func tabBarController(_ tabBarController: UITabBarController, didEndCustomizing viewControllers: [UIViewController], changed: Bool) { Behaviour.call("UIKit.UITabBarControllerDelegate.tabBarController(_:didEndCustomizing:changed:)", [tabBarController, viewControllers, changed]) }
+    @available(iOS 7.0, *) public func tabBarControllerSupportedInterfaceOrientations(_ tabBarController: UITabBarController) -> UIInterfaceOrientationMask { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarControllerSupportedInterfaceOrientations(_:)", [tabBarController]), "UIKit.UITabBarControllerDelegate.tabBarControllerSupportedInterfaceOrientations(_:)") }
+    @available(iOS 7.0, *) public func tabBarControllerPreferredInterfaceOrientationForPresentation(_ tabBarController: UITabBarController) -> UIInterfaceOrientation { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarControllerPreferredInterfaceOrientationForPresentation(_:)", [tabBarController]), "UIKit.UITabBarControllerDelegate.tabBarControllerPreferredInterfaceOrientationForPresentation(_:)") }
+    @available(iOS 7.0, *) public func tabBarController(_ tabBarController: UITabBarController, interactionControllerFor animationController: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)? { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarController(_:interactionControllerFor:)", [tabBarController, animationController]), "UIKit.UITabBarControllerDelegate.tabBarController(_:interactionControllerFor:)") }
+    @available(iOS 7.0, *) public func tabBarController(_ tabBarController: UITabBarController, animationControllerForTransitionFrom fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? { Stub.answer(Behaviour.value("UIKit.UITabBarControllerDelegate.tabBarController(_:animationControllerForTransitionFrom:to:)", [tabBarController, fromVC, toVC]), "UIKit.UITabBarControllerDelegate.tabBarController(_:animationControllerForTransitionFrom:to:)") }
 }
-@available(iOS 2.0, *) @MainActor open class UITableView: UIScrollView, UIDataSourceTranslating {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITabBarItem: UIBarItem {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarItem() } }
+}
+@available(iOS 18.0, *) @preconcurrency @MainActor open class UITabGroup: UITab {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabGroup() } }
+}
+@available(iOS, introduced: 8.0, deprecated: 13.0, message: "Use UIContextualAction and related APIs instead.") @preconcurrency @MainActor open class UITableViewRowAction: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewRowAction() } }
+}
+extension UITableViewRowAction: _StubMakeable {}
+@available(iOS 9.0, *) @preconcurrency @MainActor open class UITableViewFocusUpdateContext: UIFocusUpdateContext {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewFocusUpdateContext() } }
+}
+@preconcurrency @MainActor public protocol UITableViewDelegate: UIScrollViewDelegate {
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, willDisplayFooterView view: UIView, forSection section: Int)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, didEndDisplayingHeaderView view: UIView, forSection section: Int)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, didEndDisplayingFooterView view: UIView, forSection section: Int)
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat
+    @available(iOS 7.0, *) func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat
+    @available(iOS 7.0, *) func tableView(_ tableView: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat
+    @available(iOS 7.0, *) func tableView(_ tableView: UITableView, estimatedHeightForFooterInSection section: Int) -> CGFloat
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView?
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView?
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, didHighlightRowAt indexPath: IndexPath)
+    @available(iOS 6.0, *) func tableView(_ tableView: UITableView, didUnhighlightRowAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath?
+    @available(iOS 3.0, *) func tableView(_ tableView: UITableView, willDeselectRowAt indexPath: IndexPath) -> IndexPath?
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath)
+    @available(iOS 3.0, *) func tableView(_ tableView: UITableView, didDeselectRowAt indexPath: IndexPath)
+    @available(iOS 16.0, *) func tableView(_ tableView: UITableView, canPerformPrimaryActionForRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 16.0, *) func tableView(_ tableView: UITableView, performPrimaryActionForRowAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle
+    @available(iOS 3.0, *) func tableView(_ tableView: UITableView, titleForDeleteConfirmationButtonForRowAt indexPath: IndexPath) -> String?
+    @available(iOS, introduced: 8.0, deprecated: 13.0) func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath) -> [UITableViewRowAction]?
+    @available(iOS 11.0, *) func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration?
+    @available(iOS 11.0, *) func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration?
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, willBeginEditingRowAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, didEndEditingRowAt indexPath: IndexPath?)
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, targetIndexPathForMoveFromRowAt sourceIndexPath: IndexPath, toProposedIndexPath proposedDestinationIndexPath: IndexPath) -> IndexPath
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, indentationLevelForRowAt indexPath: IndexPath) -> Int
+    @available(iOS, introduced: 5.0, deprecated: 13.0) func tableView(_ tableView: UITableView, shouldShowMenuForRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 9.0, *) func tableView(_ tableView: UITableView, canFocusRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 9.0, *) func tableView(_ tableView: UITableView, shouldUpdateFocusIn context: UITableViewFocusUpdateContext) -> Bool
+    @available(iOS 9.0, *) func tableView(_ tableView: UITableView, didUpdateFocusIn context: UITableViewFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator)
+    @available(iOS 9.0, *) func indexPathForPreferredFocusedView(in tableView: UITableView) -> IndexPath?
+    @available(iOS 15.0, *) func tableView(_ tableView: UITableView, selectionFollowsFocusForRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 11.0, *) func tableView(_ tableView: UITableView, shouldSpringLoadRowAt indexPath: IndexPath, with context: any UISpringLoadedInteractionContext) -> Bool
+    @available(iOS 13.0, *) func tableView(_ tableView: UITableView, shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath) -> Bool
+    @available(iOS 13.0, *) func tableView(_ tableView: UITableView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath)
+    @available(iOS 13.0, *) func tableViewDidEndMultipleSelectionInteraction(_ tableView: UITableView)
+    @available(iOS 13.0, *) func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration?
+    @available(iOS 13.0, *) func tableView(_ tableView: UITableView, previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview?
+    @available(iOS 13.0, *) func tableView(_ tableView: UITableView, previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview?
+    @available(iOS 13.0, *) func tableView(_ tableView: UITableView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating)
+    @available(iOS 14.0, *) func tableView(_ tableView: UITableView, willDisplayContextMenu configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?)
+    @available(iOS 14.0, *) func tableView(_ tableView: UITableView, willEndContextMenuInteraction configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?)
+}
+extension UITableViewDelegate {
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willDisplay:forRowAt:)", [tableView, cell, indexPath]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willDisplayHeaderView:forSection:)", [tableView, view, section]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, willDisplayFooterView view: UIView, forSection section: Int) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willDisplayFooterView:forSection:)", [tableView, view, section]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didEndDisplaying:forRowAt:)", [tableView, cell, indexPath]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, didEndDisplayingHeaderView view: UIView, forSection section: Int) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didEndDisplayingHeaderView:forSection:)", [tableView, view, section]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, didEndDisplayingFooterView view: UIView, forSection section: Int) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didEndDisplayingFooterView:forSection:)", [tableView, view, section]) }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:heightForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:heightForRowAt:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:heightForHeaderInSection:)", [tableView, section]), "UIKit.UITableViewDelegate.tableView(_:heightForHeaderInSection:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:heightForFooterInSection:)", [tableView, section]), "UIKit.UITableViewDelegate.tableView(_:heightForFooterInSection:)") }
+    @available(iOS 7.0, *) public func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:estimatedHeightForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:estimatedHeightForRowAt:)") }
+    @available(iOS 7.0, *) public func tableView(_ tableView: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:estimatedHeightForHeaderInSection:)", [tableView, section]), "UIKit.UITableViewDelegate.tableView(_:estimatedHeightForHeaderInSection:)") }
+    @available(iOS 7.0, *) public func tableView(_ tableView: UITableView, estimatedHeightForFooterInSection section: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:estimatedHeightForFooterInSection:)", [tableView, section]), "UIKit.UITableViewDelegate.tableView(_:estimatedHeightForFooterInSection:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:viewForHeaderInSection:)", [tableView, section]), "UIKit.UITableViewDelegate.tableView(_:viewForHeaderInSection:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:viewForFooterInSection:)", [tableView, section]), "UIKit.UITableViewDelegate.tableView(_:viewForFooterInSection:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:accessoryButtonTappedForRowWith:)", [tableView, indexPath]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:shouldHighlightRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:shouldHighlightRowAt:)") }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, didHighlightRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didHighlightRowAt:)", [tableView, indexPath]) }
+    @available(iOS 6.0, *) public func tableView(_ tableView: UITableView, didUnhighlightRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didUnhighlightRowAt:)", [tableView, indexPath]) }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:willSelectRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:willSelectRowAt:)") }
+    @available(iOS 3.0, *) public func tableView(_ tableView: UITableView, willDeselectRowAt indexPath: IndexPath) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:willDeselectRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:willDeselectRowAt:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didSelectRowAt:)", [tableView, indexPath]) }
+    @available(iOS 3.0, *) public func tableView(_ tableView: UITableView, didDeselectRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didDeselectRowAt:)", [tableView, indexPath]) }
+    @available(iOS 16.0, *) public func tableView(_ tableView: UITableView, canPerformPrimaryActionForRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:canPerformPrimaryActionForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:canPerformPrimaryActionForRowAt:)") }
+    @available(iOS 16.0, *) public func tableView(_ tableView: UITableView, performPrimaryActionForRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:performPrimaryActionForRowAt:)", [tableView, indexPath]) }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:editingStyleForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:editingStyleForRowAt:)") }
+    @available(iOS 3.0, *) public func tableView(_ tableView: UITableView, titleForDeleteConfirmationButtonForRowAt indexPath: IndexPath) -> String? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:titleForDeleteConfirmationButtonForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:titleForDeleteConfirmationButtonForRowAt:)") }
+    @available(iOS, introduced: 8.0, deprecated: 13.0) public func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath) -> [UITableViewRowAction]? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:editActionsForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:editActionsForRowAt:)") }
+    @available(iOS 11.0, *) public func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:leadingSwipeActionsConfigurationForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:leadingSwipeActionsConfigurationForRowAt:)") }
+    @available(iOS 11.0, *) public func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:trailingSwipeActionsConfigurationForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:trailingSwipeActionsConfigurationForRowAt:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:shouldIndentWhileEditingRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:shouldIndentWhileEditingRowAt:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, willBeginEditingRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willBeginEditingRowAt:)", [tableView, indexPath]) }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, didEndEditingRowAt indexPath: IndexPath?) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didEndEditingRowAt:)", [tableView, indexPath]) }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, targetIndexPathForMoveFromRowAt sourceIndexPath: IndexPath, toProposedIndexPath proposedDestinationIndexPath: IndexPath) -> IndexPath { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:targetIndexPathForMoveFromRowAt:toProposedIndexPath:)", [tableView, sourceIndexPath, proposedDestinationIndexPath]), "UIKit.UITableViewDelegate.tableView(_:targetIndexPathForMoveFromRowAt:toProposedIndexPath:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, indentationLevelForRowAt indexPath: IndexPath) -> Int { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:indentationLevelForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:indentationLevelForRowAt:)") }
+    @available(iOS, introduced: 5.0, deprecated: 13.0) public func tableView(_ tableView: UITableView, shouldShowMenuForRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:shouldShowMenuForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:shouldShowMenuForRowAt:)") }
+    @available(iOS 9.0, *) public func tableView(_ tableView: UITableView, canFocusRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:canFocusRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:canFocusRowAt:)") }
+    @available(iOS 9.0, *) public func tableView(_ tableView: UITableView, shouldUpdateFocusIn context: UITableViewFocusUpdateContext) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:shouldUpdateFocusIn:)", [tableView, context]), "UIKit.UITableViewDelegate.tableView(_:shouldUpdateFocusIn:)") }
+    @available(iOS 9.0, *) public func tableView(_ tableView: UITableView, didUpdateFocusIn context: UITableViewFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didUpdateFocusIn:with:)", [tableView, context, coordinator]) }
+    @available(iOS 9.0, *) public func indexPathForPreferredFocusedView(in tableView: UITableView) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.indexPathForPreferredFocusedView(in:)", [tableView]), "UIKit.UITableViewDelegate.indexPathForPreferredFocusedView(in:)") }
+    @available(iOS 15.0, *) public func tableView(_ tableView: UITableView, selectionFollowsFocusForRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:selectionFollowsFocusForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:selectionFollowsFocusForRowAt:)") }
+    @available(iOS 11.0, *) public func tableView(_ tableView: UITableView, shouldSpringLoadRowAt indexPath: IndexPath, with context: any UISpringLoadedInteractionContext) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:shouldSpringLoadRowAt:with:)", [tableView, indexPath, context]), "UIKit.UITableViewDelegate.tableView(_:shouldSpringLoadRowAt:with:)") }
+    @available(iOS 13.0, *) public func tableView(_ tableView: UITableView, shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:shouldBeginMultipleSelectionInteractionAt:)", [tableView, indexPath]), "UIKit.UITableViewDelegate.tableView(_:shouldBeginMultipleSelectionInteractionAt:)") }
+    @available(iOS 13.0, *) public func tableView(_ tableView: UITableView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:didBeginMultipleSelectionInteractionAt:)", [tableView, indexPath]) }
+    @available(iOS 13.0, *) public func tableViewDidEndMultipleSelectionInteraction(_ tableView: UITableView) { Behaviour.call("UIKit.UITableViewDelegate.tableViewDidEndMultipleSelectionInteraction(_:)", [tableView]) }
+    @available(iOS 13.0, *) public func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:contextMenuConfigurationForRowAt:point:)", [tableView, indexPath, point]), "UIKit.UITableViewDelegate.tableView(_:contextMenuConfigurationForRowAt:point:)") }
+    @available(iOS 13.0, *) public func tableView(_ tableView: UITableView, previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:previewForHighlightingContextMenuWithConfiguration:)", [tableView, configuration]), "UIKit.UITableViewDelegate.tableView(_:previewForHighlightingContextMenuWithConfiguration:)") }
+    @available(iOS 13.0, *) public func tableView(_ tableView: UITableView, previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? { Stub.answer(Behaviour.value("UIKit.UITableViewDelegate.tableView(_:previewForDismissingContextMenuWithConfiguration:)", [tableView, configuration]), "UIKit.UITableViewDelegate.tableView(_:previewForDismissingContextMenuWithConfiguration:)") }
+    @available(iOS 13.0, *) public func tableView(_ tableView: UITableView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willPerformPreviewActionForMenuWith:animator:)", [tableView, configuration, animator]) }
+    @available(iOS 14.0, *) public func tableView(_ tableView: UITableView, willDisplayContextMenu configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willDisplayContextMenu:animator:)", [tableView, configuration, animator]) }
+    @available(iOS 14.0, *) public func tableView(_ tableView: UITableView, willEndContextMenuInteraction configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) { Behaviour.call("UIKit.UITableViewDelegate.tableView(_:willEndContextMenuInteraction:animator:)", [tableView, configuration, animator]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITableView: UIScrollView, UIDataSourceTranslating {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableView() } }
-    public init(frame: CGRect, style: UITableView.Style) { super.init(); Behaviour.call("UIKit.UITableView.init(frame:style:)", [self, frame, style]) }
+    public init(frame: CGRect, style: UITableView.Style) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UITableView.init(frame:style:)", [self, frame, style]) }
     public enum Style: Int, @unchecked Sendable {
         case plain = 0
         case grouped = 1
         @available(iOS 13.0, *) case insetGrouped = 2
     }
 }
-@MainActor public protocol UITableViewDataSource {
+@preconcurrency @MainActor public protocol UITableViewDataSource {
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell
+    @available(iOS 2.0, *) func numberOfSections(in tableView: UITableView) -> Int
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String?
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String?
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool
+    @available(iOS 2.0, *) func sectionIndexTitles(for tableView: UITableView) -> [String]?
+    @available(iOS 2.0, *) func tableView(_ tableView: UITableView, sectionForSectionIndexTitle title: String, at index: Int) -> Int
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath)
+    @available(iOS 8.0, *) func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath)
 }
-@available(iOS 11.0, *) @MainActor public protocol UITableViewDragDelegate {
+extension UITableViewDataSource {
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:numberOfRowsInSection:)", [tableView, section]), "UIKit.UITableViewDataSource.tableView(_:numberOfRowsInSection:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:cellForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDataSource.tableView(_:cellForRowAt:)") }
+    @available(iOS 2.0, *) public func numberOfSections(in tableView: UITableView) -> Int { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.numberOfSections(in:)", [tableView]), "UIKit.UITableViewDataSource.numberOfSections(in:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:titleForHeaderInSection:)", [tableView, section]), "UIKit.UITableViewDataSource.tableView(_:titleForHeaderInSection:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:titleForFooterInSection:)", [tableView, section]), "UIKit.UITableViewDataSource.tableView(_:titleForFooterInSection:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:canEditRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDataSource.tableView(_:canEditRowAt:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:canMoveRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDataSource.tableView(_:canMoveRowAt:)") }
+    @available(iOS 2.0, *) public func sectionIndexTitles(for tableView: UITableView) -> [String]? { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.sectionIndexTitles(for:)", [tableView]), "UIKit.UITableViewDataSource.sectionIndexTitles(for:)") }
+    @available(iOS 2.0, *) public func tableView(_ tableView: UITableView, sectionForSectionIndexTitle title: String, at index: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:sectionForSectionIndexTitle:at:)", [tableView, title, index]), "UIKit.UITableViewDataSource.tableView(_:sectionForSectionIndexTitle:at:)") }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDataSource.tableView(_:commit:forRowAt:)", [tableView, editingStyle, indexPath]) }
+    @available(iOS 8.0, *) public func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDataSource.tableView(_:moveRowAt:to:)", [tableView, sourceIndexPath, destinationIndexPath]) }
 }
-@available(iOS 11.0, *) @MainActor public protocol UITableViewDropDelegate {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITableViewDragDelegate {
+    func tableView(_ tableView: UITableView, itemsForBeginning session: any UIDragSession, at indexPath: IndexPath) -> [UIDragItem]
+    func tableView(_ tableView: UITableView, itemsForAddingTo session: any UIDragSession, at indexPath: IndexPath, point: CGPoint) -> [UIDragItem]
+    func tableView(_ tableView: UITableView, dragPreviewParametersForRowAt indexPath: IndexPath) -> UIDragPreviewParameters?
+    func tableView(_ tableView: UITableView, dragSessionWillBegin session: any UIDragSession)
+    func tableView(_ tableView: UITableView, dragSessionDidEnd session: any UIDragSession)
+    func tableView(_ tableView: UITableView, dragSessionAllowsMoveOperation session: any UIDragSession) -> Bool
+    func tableView(_ tableView: UITableView, dragSessionIsRestrictedToDraggingApplication session: any UIDragSession) -> Bool
 }
-@available(iOS 11.0, *) @MainActor open class UITableViewDropProposal: UIDropProposal {
+extension UITableViewDragDelegate {
+    public func tableView(_ tableView: UITableView, itemsForBeginning session: any UIDragSession, at indexPath: IndexPath) -> [UIDragItem] { Stub.answer(Behaviour.value("UIKit.UITableViewDragDelegate.tableView(_:itemsForBeginning:at:)", [tableView, session, indexPath]), "UIKit.UITableViewDragDelegate.tableView(_:itemsForBeginning:at:)") }
+    public func tableView(_ tableView: UITableView, itemsForAddingTo session: any UIDragSession, at indexPath: IndexPath, point: CGPoint) -> [UIDragItem] { Stub.answer(Behaviour.value("UIKit.UITableViewDragDelegate.tableView(_:itemsForAddingTo:at:point:)", [tableView, session, indexPath, point]), "UIKit.UITableViewDragDelegate.tableView(_:itemsForAddingTo:at:point:)") }
+    public func tableView(_ tableView: UITableView, dragPreviewParametersForRowAt indexPath: IndexPath) -> UIDragPreviewParameters? { Stub.answer(Behaviour.value("UIKit.UITableViewDragDelegate.tableView(_:dragPreviewParametersForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDragDelegate.tableView(_:dragPreviewParametersForRowAt:)") }
+    public func tableView(_ tableView: UITableView, dragSessionWillBegin session: any UIDragSession) { Behaviour.call("UIKit.UITableViewDragDelegate.tableView(_:dragSessionWillBegin:)", [tableView, session]) }
+    public func tableView(_ tableView: UITableView, dragSessionDidEnd session: any UIDragSession) { Behaviour.call("UIKit.UITableViewDragDelegate.tableView(_:dragSessionDidEnd:)", [tableView, session]) }
+    public func tableView(_ tableView: UITableView, dragSessionAllowsMoveOperation session: any UIDragSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDragDelegate.tableView(_:dragSessionAllowsMoveOperation:)", [tableView, session]), "UIKit.UITableViewDragDelegate.tableView(_:dragSessionAllowsMoveOperation:)") }
+    public func tableView(_ tableView: UITableView, dragSessionIsRestrictedToDraggingApplication session: any UIDragSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDragDelegate.tableView(_:dragSessionIsRestrictedToDraggingApplication:)", [tableView, session]), "UIKit.UITableViewDragDelegate.tableView(_:dragSessionIsRestrictedToDraggingApplication:)") }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITableViewDropDelegate {
+    func tableView(_ tableView: UITableView, performDropWith coordinator: any UITableViewDropCoordinator)
+    func tableView(_ tableView: UITableView, canHandle session: any UIDropSession) -> Bool
+    func tableView(_ tableView: UITableView, dropSessionDidEnter session: any UIDropSession)
+    func tableView(_ tableView: UITableView, dropSessionDidUpdate session: any UIDropSession, withDestinationIndexPath destinationIndexPath: IndexPath?) -> UITableViewDropProposal
+    func tableView(_ tableView: UITableView, dropSessionDidExit session: any UIDropSession)
+    func tableView(_ tableView: UITableView, dropSessionDidEnd session: any UIDropSession)
+    func tableView(_ tableView: UITableView, dropPreviewParametersForRowAt indexPath: IndexPath) -> UIDragPreviewParameters?
+}
+extension UITableViewDropDelegate {
+    public func tableView(_ tableView: UITableView, performDropWith coordinator: any UITableViewDropCoordinator) { Behaviour.call("UIKit.UITableViewDropDelegate.tableView(_:performDropWith:)", [tableView, coordinator]) }
+    public func tableView(_ tableView: UITableView, canHandle session: any UIDropSession) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDropDelegate.tableView(_:canHandle:)", [tableView, session]), "UIKit.UITableViewDropDelegate.tableView(_:canHandle:)") }
+    public func tableView(_ tableView: UITableView, dropSessionDidEnter session: any UIDropSession) { Behaviour.call("UIKit.UITableViewDropDelegate.tableView(_:dropSessionDidEnter:)", [tableView, session]) }
+    public func tableView(_ tableView: UITableView, dropSessionDidUpdate session: any UIDropSession, withDestinationIndexPath destinationIndexPath: IndexPath?) -> UITableViewDropProposal { Stub.answer(Behaviour.value("UIKit.UITableViewDropDelegate.tableView(_:dropSessionDidUpdate:withDestinationIndexPath:)", [tableView, session, destinationIndexPath]), "UIKit.UITableViewDropDelegate.tableView(_:dropSessionDidUpdate:withDestinationIndexPath:)") }
+    public func tableView(_ tableView: UITableView, dropSessionDidExit session: any UIDropSession) { Behaviour.call("UIKit.UITableViewDropDelegate.tableView(_:dropSessionDidExit:)", [tableView, session]) }
+    public func tableView(_ tableView: UITableView, dropSessionDidEnd session: any UIDropSession) { Behaviour.call("UIKit.UITableViewDropDelegate.tableView(_:dropSessionDidEnd:)", [tableView, session]) }
+    public func tableView(_ tableView: UITableView, dropPreviewParametersForRowAt indexPath: IndexPath) -> UIDragPreviewParameters? { Stub.answer(Behaviour.value("UIKit.UITableViewDropDelegate.tableView(_:dropPreviewParametersForRowAt:)", [tableView, indexPath]), "UIKit.UITableViewDropDelegate.tableView(_:dropPreviewParametersForRowAt:)") }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UITableViewDropProposal: UIDropProposal {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDropProposal() } }
     public init(operation: UIDropOperation, intent: UITableViewDropProposal.Intent) { super.init(); Behaviour.call("UIKit.UITableViewDropProposal.init(operation:intent:)", [self, operation, intent]) }
@@ -1231,9 +2428,57 @@ extension UITabBarController.Sidebar: _StubMakeable {}
         case automatic = 3
     }
 }
-@available(iOS 11.0, *) @MainActor public protocol UITableViewDropCoordinator {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITableViewDropCoordinator {
+    var items: [any UITableViewDropItem] { get }
+    var destinationIndexPath: IndexPath? { get }
+    var proposal: UITableViewDropProposal { get }
+    var session: any UIDropSession { get }
+    func drop(_ dragItem: UIDragItem, to placeholder: UITableViewDropPlaceholder) -> any UITableViewDropPlaceholderContext
+    func drop(_ dragItem: UIDragItem, toRowAt indexPath: IndexPath) -> any UIDragAnimating
+    func drop(_ dragItem: UIDragItem, intoRowAt indexPath: IndexPath, rect: CGRect) -> any UIDragAnimating
+    func drop(_ dragItem: UIDragItem, to target: UIDragPreviewTarget) -> any UIDragAnimating
 }
-@available(iOS 2.0, *) @MainActor open class UITableViewCell: UIView, UIGestureRecognizerDelegate {
+extension UITableViewDropCoordinator {
+    public var items: [any UITableViewDropItem] { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.items", [self]), "UIKit.UITableViewDropCoordinator.items") } }
+    public var destinationIndexPath: IndexPath? { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.destinationIndexPath", [self]), "UIKit.UITableViewDropCoordinator.destinationIndexPath") } }
+    public var proposal: UITableViewDropProposal { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.proposal", [self]), "UIKit.UITableViewDropCoordinator.proposal") } }
+    public var session: any UIDropSession { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.session", [self]), "UIKit.UITableViewDropCoordinator.session") } }
+    public func drop(_ dragItem: UIDragItem, to placeholder: UITableViewDropPlaceholder) -> any UITableViewDropPlaceholderContext { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.drop(_:to:)", [dragItem, placeholder]), "UIKit.UITableViewDropCoordinator.drop(_:to:)") }
+    public func drop(_ dragItem: UIDragItem, toRowAt indexPath: IndexPath) -> any UIDragAnimating { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.drop(_:toRowAt:)", [dragItem, indexPath]), "UIKit.UITableViewDropCoordinator.drop(_:toRowAt:)") }
+    public func drop(_ dragItem: UIDragItem, intoRowAt indexPath: IndexPath, rect: CGRect) -> any UIDragAnimating { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.drop(_:intoRowAt:rect:)", [dragItem, indexPath, rect]), "UIKit.UITableViewDropCoordinator.drop(_:intoRowAt:rect:)") }
+    public func drop(_ dragItem: UIDragItem, to target: UIDragPreviewTarget) -> any UIDragAnimating { Stub.answer(Behaviour.value("UIKit.UITableViewDropCoordinator.drop(_:to:)", [dragItem, target]), "UIKit.UITableViewDropCoordinator.drop(_:to:)") }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UITableViewPlaceholder: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewPlaceholder() } }
+}
+extension UITableViewPlaceholder: _StubMakeable {}
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UITableViewDropPlaceholder: UITableViewPlaceholder {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDropPlaceholder() } }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITableViewDropItem {
+    var dragItem: UIDragItem { get }
+    var sourceIndexPath: IndexPath? { get }
+    var previewSize: CGSize { get }
+}
+extension UITableViewDropItem {
+    public var dragItem: UIDragItem { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropItem.dragItem", [self]), "UIKit.UITableViewDropItem.dragItem") } }
+    public var sourceIndexPath: IndexPath? { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropItem.sourceIndexPath", [self]), "UIKit.UITableViewDropItem.sourceIndexPath") } }
+    public var previewSize: CGSize { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropItem.previewSize", [self]), "UIKit.UITableViewDropItem.previewSize") } }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITableViewDropPlaceholderContext: UIDragAnimating {
+    var dragItem: UIDragItem { get }
+    func commitInsertion(dataSourceUpdates: (IndexPath) -> Void) -> Bool
+    func deletePlaceholder() -> Bool
+}
+extension UITableViewDropPlaceholderContext {
+    public var dragItem: UIDragItem { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropPlaceholderContext.dragItem", [self]), "UIKit.UITableViewDropPlaceholderContext.dragItem") } }
+    public func commitInsertion(dataSourceUpdates: (IndexPath) -> Void) -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDropPlaceholderContext.commitInsertion(dataSourceUpdates:)", ["<closure>"]), "UIKit.UITableViewDropPlaceholderContext.commitInsertion(dataSourceUpdates:)") }
+    public func deletePlaceholder() -> Bool { Stub.answer(Behaviour.value("UIKit.UITableViewDropPlaceholderContext.deletePlaceholder()", []), "UIKit.UITableViewDropPlaceholderContext.deletePlaceholder()") }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITableViewCell: UIView, UIGestureRecognizerDelegate {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewCell() } }
     public enum CellStyle: Int, @unchecked Sendable {
@@ -1248,89 +2493,363 @@ extension UITabBarController.Sidebar: _StubMakeable {}
         case insert = 2
     }
 }
-@available(iOS 2.0, *) @MainActor open class UITableViewController: UIViewController, UITableViewDelegate, UITableViewDataSource {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITableViewController: UIViewController, UITableViewDelegate, UITableViewDataSource {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewController() } }
 }
-@available(iOS 6.0, *) @MainActor open class UITableViewHeaderFooterView: UIView {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UITableViewHeaderFooterView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewHeaderFooterView() } }
 }
-@available(iOS 3.2, *) @MainActor open class UITapGestureRecognizer: UIGestureRecognizer {
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UITapGestureRecognizer: UIGestureRecognizer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITapGestureRecognizer() } }
 }
-@available(iOS 11.0, *) @MainActor open class UIDragPreviewTarget: UIPreviewTarget {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UIDragPreviewTarget: UIPreviewTarget {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragPreviewTarget() } }
 }
-@available(iOS 11.0, *) @MainActor open class UITargetedDragPreview: UITargetedPreview {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UITargetedDragPreview: UITargetedPreview {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITargetedDragPreview() } }
 }
-@available(iOS 13.0, *) @MainActor open class UIPreviewTarget: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIPreviewTarget: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewTarget() } }
 }
 extension UIPreviewTarget: _StubMakeable {}
-@available(iOS 13.0, *) @MainActor open class UITargetedPreview: NSObject {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UITargetedPreview: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITargetedPreview() } }
 }
 extension UITargetedPreview: _StubMakeable {}
-@available(iOS 11.0, *) @MainActor open class UITextDropProposal: UIDropProposal {
+@available(iOS 11.0, *) @preconcurrency @MainActor open class UITextDropProposal: UIDropProposal {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextDropProposal() } }
 }
-@available(iOS 11.0, *) @MainActor public protocol UITextDroppable: UITextInput, UITextPasteConfigurationSupporting {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITextDroppable: UITextInput, UITextPasteConfigurationSupporting {
+    var textDropInteraction: UIDropInteraction? { get }
+    var isTextDropActive: Bool { get }
 }
-@available(iOS 11.0, *) @MainActor public protocol UITextDropDelegate {
+extension UITextDroppable {
+    public var textDropInteraction: UIDropInteraction? { get { Stub.answer(Behaviour.value("UIKit.UITextDroppable.textDropInteraction", [self]), "UIKit.UITextDroppable.textDropInteraction") } }
+    public var isTextDropActive: Bool { get { Stub.answer(Behaviour.value("UIKit.UITextDroppable.isTextDropActive", [self]), "UIKit.UITextDroppable.isTextDropActive") } }
 }
-@available(iOS 11.0, *) @MainActor public protocol UITextDropRequest {
+@available(iOS 11.0, *) public enum UITextDropEditability: UInt, @unchecked Sendable {
+    case no = 0
+    case temporary = 1
+    case yes = 2
 }
-@available(iOS 2.0, *) @MainActor open class UITextField: UIControl, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITextDropDelegate {
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, willBecomeEditableForDrop drop: any UITextDropRequest) -> UITextDropEditability
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, proposalForDrop drop: any UITextDropRequest) -> UITextDropProposal
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, willPerformDrop drop: any UITextDropRequest)
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, previewForDroppingAllItemsWithDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview?
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidEnter session: any UIDropSession)
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidUpdate session: any UIDropSession)
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidExit session: any UIDropSession)
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidEnd session: any UIDropSession)
+}
+extension UITextDropDelegate {
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, willBecomeEditableForDrop drop: any UITextDropRequest) -> UITextDropEditability { Stub.answer(Behaviour.value("UIKit.UITextDropDelegate.textDroppableView(_:willBecomeEditableForDrop:)", [textDroppableView, drop]), "UIKit.UITextDropDelegate.textDroppableView(_:willBecomeEditableForDrop:)") }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, proposalForDrop drop: any UITextDropRequest) -> UITextDropProposal { Stub.answer(Behaviour.value("UIKit.UITextDropDelegate.textDroppableView(_:proposalForDrop:)", [textDroppableView, drop]), "UIKit.UITextDropDelegate.textDroppableView(_:proposalForDrop:)") }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, willPerformDrop drop: any UITextDropRequest) { Behaviour.call("UIKit.UITextDropDelegate.textDroppableView(_:willPerformDrop:)", [textDroppableView, drop]) }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, previewForDroppingAllItemsWithDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview? { Stub.answer(Behaviour.value("UIKit.UITextDropDelegate.textDroppableView(_:previewForDroppingAllItemsWithDefault:)", [textDroppableView, defaultPreview]), "UIKit.UITextDropDelegate.textDroppableView(_:previewForDroppingAllItemsWithDefault:)") }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidEnter session: any UIDropSession) { Behaviour.call("UIKit.UITextDropDelegate.textDroppableView(_:dropSessionDidEnter:)", [textDroppableView, session]) }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidUpdate session: any UIDropSession) { Behaviour.call("UIKit.UITextDropDelegate.textDroppableView(_:dropSessionDidUpdate:)", [textDroppableView, session]) }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidExit session: any UIDropSession) { Behaviour.call("UIKit.UITextDropDelegate.textDroppableView(_:dropSessionDidExit:)", [textDroppableView, session]) }
+    public func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidEnd session: any UIDropSession) { Behaviour.call("UIKit.UITextDropDelegate.textDroppableView(_:dropSessionDidEnd:)", [textDroppableView, session]) }
+}
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITextDropRequest {
+    var dropPosition: UITextPosition { get }
+    var suggestedProposal: UITextDropProposal { get }
+    var isSameView: Bool { get }
+    var dropSession: any UIDropSession { get }
+}
+extension UITextDropRequest {
+    public var dropPosition: UITextPosition { get { Stub.answer(Behaviour.value("UIKit.UITextDropRequest.dropPosition", [self]), "UIKit.UITextDropRequest.dropPosition") } }
+    public var suggestedProposal: UITextDropProposal { get { Stub.answer(Behaviour.value("UIKit.UITextDropRequest.suggestedProposal", [self]), "UIKit.UITextDropRequest.suggestedProposal") } }
+    public var isSameView: Bool { get { Stub.answer(Behaviour.value("UIKit.UITextDropRequest.isSameView", [self]), "UIKit.UITextDropRequest.isSameView") } }
+    public var dropSession: any UIDropSession { get { Stub.answer(Behaviour.value("UIKit.UITextDropRequest.dropSession", [self]), "UIKit.UITextDropRequest.dropSession") } }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITextField: UIControl, UITextInput, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextField() } }
     @available(iOS 10.0, *) public enum DidEndEditingReason: Int, @unchecked Sendable {
         case committed = 0
     }
 }
-@MainActor public protocol UITextFieldDelegate {
+@preconcurrency @MainActor public protocol UITextFieldDelegate {
+    @available(iOS 2.0, *) func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool
+    @available(iOS 2.0, *) func textFieldDidBeginEditing(_ textField: UITextField)
+    @available(iOS 2.0, *) func textFieldShouldEndEditing(_ textField: UITextField) -> Bool
+    @available(iOS 2.0, *) func textFieldDidEndEditing(_ textField: UITextField)
+    @available(iOS 10.0, *) func textFieldDidEndEditing(_ textField: UITextField, reason: UITextField.DidEndEditingReason)
+    @available(iOS 2.0, *) func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool
+    @available(iOS 13.0, *) func textFieldDidChangeSelection(_ textField: UITextField)
+    @available(iOS 2.0, *) func textFieldShouldClear(_ textField: UITextField) -> Bool
+    @available(iOS 2.0, *) func textFieldShouldReturn(_ textField: UITextField) -> Bool
+    @available(iOS 16.0, *) func textField(_ textField: UITextField, editMenuForCharactersIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?
+    @available(iOS 16.0, *) func textField(_ textField: UITextField, willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating)
+    @available(iOS 16.0, *) func textField(_ textField: UITextField, willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating)
+    @available(iOS 18.4, *) func textField(_ textField: UITextField, insertInputSuggestion inputSuggestion: UIInputSuggestion)
 }
-@MainActor public protocol UIKeyInput: UITextInputTraits {
+extension UITextFieldDelegate {
+    @available(iOS 2.0, *) public func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextFieldDelegate.textFieldShouldBeginEditing(_:)", [textField]), "UIKit.UITextFieldDelegate.textFieldShouldBeginEditing(_:)") }
+    @available(iOS 2.0, *) public func textFieldDidBeginEditing(_ textField: UITextField) { Behaviour.call("UIKit.UITextFieldDelegate.textFieldDidBeginEditing(_:)", [textField]) }
+    @available(iOS 2.0, *) public func textFieldShouldEndEditing(_ textField: UITextField) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextFieldDelegate.textFieldShouldEndEditing(_:)", [textField]), "UIKit.UITextFieldDelegate.textFieldShouldEndEditing(_:)") }
+    @available(iOS 2.0, *) public func textFieldDidEndEditing(_ textField: UITextField) { Behaviour.call("UIKit.UITextFieldDelegate.textFieldDidEndEditing(_:)", [textField]) }
+    @available(iOS 10.0, *) public func textFieldDidEndEditing(_ textField: UITextField, reason: UITextField.DidEndEditingReason) { Behaviour.call("UIKit.UITextFieldDelegate.textFieldDidEndEditing(_:reason:)", [textField, reason]) }
+    @available(iOS 2.0, *) public func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextFieldDelegate.textField(_:shouldChangeCharactersIn:replacementString:)", [textField, range, string]), "UIKit.UITextFieldDelegate.textField(_:shouldChangeCharactersIn:replacementString:)") }
+    @available(iOS 13.0, *) public func textFieldDidChangeSelection(_ textField: UITextField) { Behaviour.call("UIKit.UITextFieldDelegate.textFieldDidChangeSelection(_:)", [textField]) }
+    @available(iOS 2.0, *) public func textFieldShouldClear(_ textField: UITextField) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextFieldDelegate.textFieldShouldClear(_:)", [textField]), "UIKit.UITextFieldDelegate.textFieldShouldClear(_:)") }
+    @available(iOS 2.0, *) public func textFieldShouldReturn(_ textField: UITextField) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextFieldDelegate.textFieldShouldReturn(_:)", [textField]), "UIKit.UITextFieldDelegate.textFieldShouldReturn(_:)") }
+    @available(iOS 16.0, *) public func textField(_ textField: UITextField, editMenuForCharactersIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? { Stub.answer(Behaviour.value("UIKit.UITextFieldDelegate.textField(_:editMenuForCharactersIn:suggestedActions:)", [textField, range, suggestedActions]), "UIKit.UITextFieldDelegate.textField(_:editMenuForCharactersIn:suggestedActions:)") }
+    @available(iOS 16.0, *) public func textField(_ textField: UITextField, willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating) { Behaviour.call("UIKit.UITextFieldDelegate.textField(_:willPresentEditMenuWith:)", [textField, animator]) }
+    @available(iOS 16.0, *) public func textField(_ textField: UITextField, willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating) { Behaviour.call("UIKit.UITextFieldDelegate.textField(_:willDismissEditMenuWith:)", [textField, animator]) }
+    @available(iOS 18.4, *) public func textField(_ textField: UITextField, insertInputSuggestion inputSuggestion: UIInputSuggestion) { Behaviour.call("UIKit.UITextFieldDelegate.textField(_:insertInputSuggestion:)", [textField, inputSuggestion]) }
 }
-@MainActor public protocol UITextInput: UIKeyInput {
+@available(iOS 18.0, *) @preconcurrency @MainActor open class UITextFormattingViewController: UIViewController {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextFormattingViewController() } }
+}
+@preconcurrency @MainActor public protocol UIKeyInput: UITextInputTraits {
+    var hasText: Bool { get }
+    func insertText(_ text: String)
+    func deleteBackward()
+}
+extension UIKeyInput {
+    public var hasText: Bool { get { Stub.answer(Behaviour.value("UIKit.UIKeyInput.hasText", [self]), "UIKit.UIKeyInput.hasText") } }
+    public func insertText(_ text: String) { Behaviour.call("UIKit.UIKeyInput.insertText(_:)", [text]) }
+    public func deleteBackward() { Behaviour.call("UIKit.UIKeyInput.deleteBackward()", []) }
+}
+public enum UITextStorageDirection: Int, @unchecked Sendable {
+    case forward = 0
+    case backward = 1
+}
+public enum UITextLayoutDirection: Int, @unchecked Sendable {
+    case right = 2
+    case left = 3
+    case up = 4
+    case down = 5
+}
+public struct UITextDirection: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+}
+public enum UITextGranularity: Int, @unchecked Sendable {
+    case character = 0
+    case word = 1
+    case sentence = 2
+    case paragraph = 3
+    case line = 4
+    case document = 5
+}
+@available(iOS 5.1, *) @preconcurrency @MainActor open class UIDictationPhrase: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDictationPhrase() } }
+}
+extension UIDictationPhrase: _StubMakeable {}
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UITextPlaceholder: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITextPlaceholder() } }
+}
+extension UITextPlaceholder: _StubMakeable {}
+public enum UITextAlternativeStyle: Int, @unchecked Sendable {
+    case none = 0
+    case lowConfidence = 1
+}
+@preconcurrency @MainActor public protocol UITextInput: UIKeyInput {
     @available(iOS 3.2, *) func text(in range: UITextRange) -> String?
     @available(iOS 3.2, *) func replace(_ range: UITextRange, withText text: String)
+    @available(iOS 3.2, *) var selectedTextRange: UITextRange? { get set }
+    @available(iOS 3.2, *) var markedTextRange: UITextRange? { get }
+    @available(iOS 3.2, *) var markedTextStyle: [NSAttributedString.Key : Any]? { get set }
+    func setMarkedText(_ markedText: String?, selectedRange: NSRange)
+    func unmarkText()
+    @available(iOS 3.2, *) var beginningOfDocument: UITextPosition { get }
+    @available(iOS 3.2, *) var endOfDocument: UITextPosition { get }
     @available(iOS 3.2, *) func textRange(from fromPosition: UITextPosition, to toPosition: UITextPosition) -> UITextRange?
     @available(iOS 3.2, *) func position(from position: UITextPosition, offset: Int) -> UITextPosition?
+    @available(iOS 3.2, *) func position(from position: UITextPosition, in direction: UITextLayoutDirection, offset: Int) -> UITextPosition?
+    @available(iOS 3.2, *) func compare(_ position: UITextPosition, to other: UITextPosition) -> ComparisonResult
     @available(iOS 3.2, *) func offset(from: UITextPosition, to toPosition: UITextPosition) -> Int
+    var tokenizer: any UITextInputTokenizer { get }
+    @available(iOS 3.2, *) func position(within range: UITextRange, farthestIn direction: UITextLayoutDirection) -> UITextPosition?
+    @available(iOS 3.2, *) func characterRange(byExtending position: UITextPosition, in direction: UITextLayoutDirection) -> UITextRange?
+    @available(iOS 6.0, *) func baseWritingDirection(for position: UITextPosition, in direction: UITextStorageDirection) -> NSWritingDirection
+    @available(iOS 6.0, *) func setBaseWritingDirection(_ writingDirection: NSWritingDirection, for range: UITextRange)
     @available(iOS 3.2, *) func firstRect(for range: UITextRange) -> CGRect
+    @available(iOS 3.2, *) func caretRect(for position: UITextPosition) -> CGRect
+    @available(iOS 6.0, *) func selectionRects(for range: UITextRange) -> [UITextSelectionRect]
+    @available(iOS 3.2, *) func closestPosition(to point: CGPoint) -> UITextPosition?
+    @available(iOS 3.2, *) func closestPosition(to point: CGPoint, within range: UITextRange) -> UITextPosition?
+    @available(iOS 3.2, *) func characterRange(at point: CGPoint) -> UITextRange?
+    @available(iOS 6.0, *) func shouldChangeText(in range: UITextRange, replacementText text: String) -> Bool
+    @available(iOS 3.2, *) func textStyling(at position: UITextPosition, in direction: UITextStorageDirection) -> [NSAttributedString.Key : Any]?
+    @available(iOS 3.2, *) func position(within range: UITextRange, atCharacterOffset offset: Int) -> UITextPosition?
+    @available(iOS 3.2, *) func characterOffset(of position: UITextPosition, within range: UITextRange) -> Int
+    @available(iOS 2.0, *) var textInputView: UIView { get }
+    var selectionAffinity: UITextStorageDirection { get set }
+    @available(iOS 5.1, *) func insertDictationResult(_ dictationResult: [UIDictationPhrase])
+    func dictationRecordingDidEnd()
+    func dictationRecognitionFailed()
+    var insertDictationResultPlaceholder: Any { get }
+    func frame(forDictationResultPlaceholder placeholder: Any) -> CGRect
+    func removeDictationResultPlaceholder(_ placeholder: Any, willInsertResult: Bool)
+    func insertText(_ text: String, alternatives: [String], style: UITextAlternativeStyle)
+    @available(iOS 3.2, *) func setAttributedMarkedText(_ markedText: NSAttributedString?, selectedRange: NSRange)
+    @available(iOS 13.0, *) func insertTextPlaceholder(with size: CGSize) -> UITextPlaceholder
+    @available(iOS 13.0, *) func remove(_ textPlaceholder: UITextPlaceholder)
+    @available(iOS 9.0, *) func beginFloatingCursor(at point: CGPoint)
+    @available(iOS 9.0, *) func updateFloatingCursor(at point: CGPoint)
     @available(iOS 9.0, *) func endFloatingCursor()
+    @available(iOS 16.0, *) func editMenu(for textRange: UITextRange, suggestedActions: [UIMenuElement]) -> UIMenu?
+    @available(iOS 16.0, *) func willPresentEditMenu(animator: any UIEditMenuInteractionAnimating)
+    @available(iOS 16.0, *) func willDismissEditMenu(animator: any UIEditMenuInteractionAnimating)
+    @available(iOS 18.0, *) var supportsAdaptiveImageGlyph: Bool { get set }
+    @available(iOS 18.0, *) func insert(_ adaptiveImageGlyph: NSAdaptiveImageGlyph, replacementRange: UITextRange)
+    @available(iOS 18.0, *) var isEditable: Bool { get }
+    @available(iOS 12.0, *) func insertAttributedText(_ string: NSAttributedString)
+    @available(iOS 12.0, *) func attributedText(in range: UITextRange) -> NSAttributedString
+    @available(iOS 13.0, *) func replace(_ range: UITextRange, withAttributedText attributedText: NSAttributedString)
+    @available(iOS 18.0, *) func willPresentWritingTools()
+    @available(iOS 18.0, *) func didDismissWritingTools()
+    @available(iOS 18.4, *) func insert(_ inputSuggestion: UIInputSuggestion)
 }
 extension UITextInput {
+    @available(iOS 3.2, *) public func text(in range: UITextRange) -> String? { Stub.answer(Behaviour.value("UIKit.UITextInput.text(in:)", [range]), "UIKit.UITextInput.text(in:)") }
+    @available(iOS 3.2, *) public func replace(_ range: UITextRange, withText text: String) { Behaviour.call("UIKit.UITextInput.replace(_:withText:)", [range, text]) }
+    @available(iOS 3.2, *) public var selectedTextRange: UITextRange? { get { Stub.answer(Behaviour.value("UIKit.UITextInput.selectedTextRange", [self]), "UIKit.UITextInput.selectedTextRange") } set { Behaviour.call("UIKit.UITextInput.selectedTextRange=", [self, newValue]) } }
+    @available(iOS 3.2, *) public var markedTextRange: UITextRange? { get { Stub.answer(Behaviour.value("UIKit.UITextInput.markedTextRange", [self]), "UIKit.UITextInput.markedTextRange") } }
+    @available(iOS 3.2, *) public var markedTextStyle: [NSAttributedString.Key : Any]? { get { Stub.answer(Behaviour.value("UIKit.UITextInput.markedTextStyle", [self]), "UIKit.UITextInput.markedTextStyle") } set { Behaviour.call("UIKit.UITextInput.markedTextStyle=", [self, newValue]) } }
+    public func setMarkedText(_ markedText: String?, selectedRange: NSRange) { Behaviour.call("UIKit.UITextInput.setMarkedText(_:selectedRange:)", [markedText, selectedRange]) }
+    public func unmarkText() { Behaviour.call("UIKit.UITextInput.unmarkText()", []) }
+    @available(iOS 3.2, *) public var beginningOfDocument: UITextPosition { get { Stub.answer(Behaviour.value("UIKit.UITextInput.beginningOfDocument", [self]), "UIKit.UITextInput.beginningOfDocument") } }
+    @available(iOS 3.2, *) public var endOfDocument: UITextPosition { get { Stub.answer(Behaviour.value("UIKit.UITextInput.endOfDocument", [self]), "UIKit.UITextInput.endOfDocument") } }
+    @available(iOS 3.2, *) public func textRange(from fromPosition: UITextPosition, to toPosition: UITextPosition) -> UITextRange? { Stub.answer(Behaviour.value("UIKit.UITextInput.textRange(from:to:)", [fromPosition, toPosition]), "UIKit.UITextInput.textRange(from:to:)") }
+    @available(iOS 3.2, *) public func position(from position: UITextPosition, offset: Int) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInput.position(from:offset:)", [position, offset]), "UIKit.UITextInput.position(from:offset:)") }
+    @available(iOS 3.2, *) public func position(from position: UITextPosition, in direction: UITextLayoutDirection, offset: Int) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInput.position(from:in:offset:)", [position, direction, offset]), "UIKit.UITextInput.position(from:in:offset:)") }
+    @available(iOS 3.2, *) public func compare(_ position: UITextPosition, to other: UITextPosition) -> ComparisonResult { Stub.answer(Behaviour.value("UIKit.UITextInput.compare(_:to:)", [position, other]), "UIKit.UITextInput.compare(_:to:)") }
+    @available(iOS 3.2, *) public func offset(from: UITextPosition, to toPosition: UITextPosition) -> Int { Stub.answer(Behaviour.value("UIKit.UITextInput.offset(from:to:)", [from, toPosition]), "UIKit.UITextInput.offset(from:to:)") }
+    public var tokenizer: any UITextInputTokenizer { get { Stub.answer(Behaviour.value("UIKit.UITextInput.tokenizer", [self]), "UIKit.UITextInput.tokenizer") } }
+    @available(iOS 3.2, *) public func position(within range: UITextRange, farthestIn direction: UITextLayoutDirection) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInput.position(within:farthestIn:)", [range, direction]), "UIKit.UITextInput.position(within:farthestIn:)") }
+    @available(iOS 3.2, *) public func characterRange(byExtending position: UITextPosition, in direction: UITextLayoutDirection) -> UITextRange? { Stub.answer(Behaviour.value("UIKit.UITextInput.characterRange(byExtending:in:)", [position, direction]), "UIKit.UITextInput.characterRange(byExtending:in:)") }
+    @available(iOS 6.0, *) public func baseWritingDirection(for position: UITextPosition, in direction: UITextStorageDirection) -> NSWritingDirection { Stub.answer(Behaviour.value("UIKit.UITextInput.baseWritingDirection(for:in:)", [position, direction]), "UIKit.UITextInput.baseWritingDirection(for:in:)") }
+    @available(iOS 6.0, *) public func setBaseWritingDirection(_ writingDirection: NSWritingDirection, for range: UITextRange) { Behaviour.call("UIKit.UITextInput.setBaseWritingDirection(_:for:)", [writingDirection, range]) }
+    @available(iOS 3.2, *) public func firstRect(for range: UITextRange) -> CGRect { Stub.answer(Behaviour.value("UIKit.UITextInput.firstRect(for:)", [range]), "UIKit.UITextInput.firstRect(for:)") }
+    @available(iOS 3.2, *) public func caretRect(for position: UITextPosition) -> CGRect { Stub.answer(Behaviour.value("UIKit.UITextInput.caretRect(for:)", [position]), "UIKit.UITextInput.caretRect(for:)") }
+    @available(iOS 6.0, *) public func selectionRects(for range: UITextRange) -> [UITextSelectionRect] { Stub.answer(Behaviour.value("UIKit.UITextInput.selectionRects(for:)", [range]), "UIKit.UITextInput.selectionRects(for:)") }
+    @available(iOS 3.2, *) public func closestPosition(to point: CGPoint) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInput.closestPosition(to:)", [point]), "UIKit.UITextInput.closestPosition(to:)") }
+    @available(iOS 3.2, *) public func closestPosition(to point: CGPoint, within range: UITextRange) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInput.closestPosition(to:within:)", [point, range]), "UIKit.UITextInput.closestPosition(to:within:)") }
+    @available(iOS 3.2, *) public func characterRange(at point: CGPoint) -> UITextRange? { Stub.answer(Behaviour.value("UIKit.UITextInput.characterRange(at:)", [point]), "UIKit.UITextInput.characterRange(at:)") }
+    @available(iOS 6.0, *) public func shouldChangeText(in range: UITextRange, replacementText text: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextInput.shouldChangeText(in:replacementText:)", [range, text]), "UIKit.UITextInput.shouldChangeText(in:replacementText:)") }
+    @available(iOS 3.2, *) public func textStyling(at position: UITextPosition, in direction: UITextStorageDirection) -> [NSAttributedString.Key : Any]? { Stub.answer(Behaviour.value("UIKit.UITextInput.textStyling(at:in:)", [position, direction]), "UIKit.UITextInput.textStyling(at:in:)") }
+    @available(iOS 3.2, *) public func position(within range: UITextRange, atCharacterOffset offset: Int) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInput.position(within:atCharacterOffset:)", [range, offset]), "UIKit.UITextInput.position(within:atCharacterOffset:)") }
+    @available(iOS 3.2, *) public func characterOffset(of position: UITextPosition, within range: UITextRange) -> Int { Stub.answer(Behaviour.value("UIKit.UITextInput.characterOffset(of:within:)", [position, range]), "UIKit.UITextInput.characterOffset(of:within:)") }
+    @available(iOS 2.0, *) public var textInputView: UIView { get { Stub.answer(Behaviour.value("UIKit.UITextInput.textInputView", [self]), "UIKit.UITextInput.textInputView") } }
+    public var selectionAffinity: UITextStorageDirection { get { Stub.answer(Behaviour.value("UIKit.UITextInput.selectionAffinity", [self]), "UIKit.UITextInput.selectionAffinity") } set { Behaviour.call("UIKit.UITextInput.selectionAffinity=", [self, newValue]) } }
+    @available(iOS 5.1, *) public func insertDictationResult(_ dictationResult: [UIDictationPhrase]) { Behaviour.call("UIKit.UITextInput.insertDictationResult(_:)", [dictationResult]) }
+    public func dictationRecordingDidEnd() { Behaviour.call("UIKit.UITextInput.dictationRecordingDidEnd()", []) }
+    public func dictationRecognitionFailed() { Behaviour.call("UIKit.UITextInput.dictationRecognitionFailed()", []) }
+    public var insertDictationResultPlaceholder: Any { get { Stub.answer(Behaviour.value("UIKit.UITextInput.insertDictationResultPlaceholder", [self]), "UIKit.UITextInput.insertDictationResultPlaceholder") } }
+    public func frame(forDictationResultPlaceholder placeholder: Any) -> CGRect { Stub.answer(Behaviour.value("UIKit.UITextInput.frame(forDictationResultPlaceholder:)", [placeholder]), "UIKit.UITextInput.frame(forDictationResultPlaceholder:)") }
+    public func removeDictationResultPlaceholder(_ placeholder: Any, willInsertResult: Bool) { Behaviour.call("UIKit.UITextInput.removeDictationResultPlaceholder(_:willInsertResult:)", [placeholder, willInsertResult]) }
+    public func insertText(_ text: String, alternatives: [String], style: UITextAlternativeStyle) { Behaviour.call("UIKit.UITextInput.insertText(_:alternatives:style:)", [text, alternatives, style]) }
+    @available(iOS 3.2, *) public func setAttributedMarkedText(_ markedText: NSAttributedString?, selectedRange: NSRange) { Behaviour.call("UIKit.UITextInput.setAttributedMarkedText(_:selectedRange:)", [markedText, selectedRange]) }
+    @available(iOS 13.0, *) public func insertTextPlaceholder(with size: CGSize) -> UITextPlaceholder { Stub.answer(Behaviour.value("UIKit.UITextInput.insertTextPlaceholder(with:)", [size]), "UIKit.UITextInput.insertTextPlaceholder(with:)") }
+    @available(iOS 13.0, *) public func remove(_ textPlaceholder: UITextPlaceholder) { Behaviour.call("UIKit.UITextInput.remove(_:)", [textPlaceholder]) }
+    @available(iOS 9.0, *) public func beginFloatingCursor(at point: CGPoint) { Behaviour.call("UIKit.UITextInput.beginFloatingCursor(at:)", [point]) }
+    @available(iOS 9.0, *) public func updateFloatingCursor(at point: CGPoint) { Behaviour.call("UIKit.UITextInput.updateFloatingCursor(at:)", [point]) }
     @available(iOS 9.0, *) public func endFloatingCursor() { Behaviour.call("UIKit.UITextInput.endFloatingCursor()", []) }
+    @available(iOS 16.0, *) public func editMenu(for textRange: UITextRange, suggestedActions: [UIMenuElement]) -> UIMenu? { Stub.answer(Behaviour.value("UIKit.UITextInput.editMenu(for:suggestedActions:)", [textRange, suggestedActions]), "UIKit.UITextInput.editMenu(for:suggestedActions:)") }
+    @available(iOS 16.0, *) public func willPresentEditMenu(animator: any UIEditMenuInteractionAnimating) { Behaviour.call("UIKit.UITextInput.willPresentEditMenu(animator:)", [animator]) }
+    @available(iOS 16.0, *) public func willDismissEditMenu(animator: any UIEditMenuInteractionAnimating) { Behaviour.call("UIKit.UITextInput.willDismissEditMenu(animator:)", [animator]) }
+    @available(iOS 18.0, *) public var supportsAdaptiveImageGlyph: Bool { get { Stub.answer(Behaviour.value("UIKit.UITextInput.supportsAdaptiveImageGlyph", [self]), "UIKit.UITextInput.supportsAdaptiveImageGlyph") } set { Behaviour.call("UIKit.UITextInput.supportsAdaptiveImageGlyph=", [self, newValue]) } }
+    @available(iOS 18.0, *) public func insert(_ adaptiveImageGlyph: NSAdaptiveImageGlyph, replacementRange: UITextRange) { Behaviour.call("UIKit.UITextInput.insert(_:replacementRange:)", [adaptiveImageGlyph, replacementRange]) }
+    @available(iOS 18.0, *) public var isEditable: Bool { get { Stub.answer(Behaviour.value("UIKit.UITextInput.isEditable", [self]), "UIKit.UITextInput.isEditable") } }
+    @available(iOS 12.0, *) public func insertAttributedText(_ string: NSAttributedString) { Behaviour.call("UIKit.UITextInput.insertAttributedText(_:)", [string]) }
+    @available(iOS 12.0, *) public func attributedText(in range: UITextRange) -> NSAttributedString { Stub.answer(Behaviour.value("UIKit.UITextInput.attributedText(in:)", [range]), "UIKit.UITextInput.attributedText(in:)") }
+    @available(iOS 13.0, *) public func replace(_ range: UITextRange, withAttributedText attributedText: NSAttributedString) { Behaviour.call("UIKit.UITextInput.replace(_:withAttributedText:)", [range, attributedText]) }
+    @available(iOS 18.0, *) public func willPresentWritingTools() { Behaviour.call("UIKit.UITextInput.willPresentWritingTools()", []) }
+    @available(iOS 18.0, *) public func didDismissWritingTools() { Behaviour.call("UIKit.UITextInput.didDismissWritingTools()", []) }
+    @available(iOS 18.4, *) public func insert(_ inputSuggestion: UIInputSuggestion) { Behaviour.call("UIKit.UITextInput.insert(_:)", [inputSuggestion]) }
 }
-@available(iOS 3.2, *) @MainActor open class UITextPosition: NSObject {
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UITextPosition: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITextPosition() } }
 }
 extension UITextPosition: _StubMakeable {}
-@available(iOS 3.2, *) @MainActor open class UITextRange: NSObject {
+@available(iOS 3.2, *) @preconcurrency @MainActor open class UITextRange: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITextRange() } }
 }
 extension UITextRange: _StubMakeable {}
-@available(iOS 6.0, *) @MainActor open class UITextSelectionRect: NSObject {
+@available(iOS 6.0, *) @preconcurrency @MainActor open class UITextSelectionRect: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITextSelectionRect() } }
 }
 extension UITextSelectionRect: _StubMakeable {}
+@preconcurrency @MainActor public protocol UITextInputTokenizer {
+    @available(iOS 3.2, *) func rangeEnclosingPosition(_ position: UITextPosition, with granularity: UITextGranularity, inDirection direction: UITextDirection) -> UITextRange?
+    @available(iOS 3.2, *) func isPosition(_ position: UITextPosition, atBoundary granularity: UITextGranularity, inDirection direction: UITextDirection) -> Bool
+    @available(iOS 3.2, *) func position(from position: UITextPosition, toBoundary granularity: UITextGranularity, inDirection direction: UITextDirection) -> UITextPosition?
+    @available(iOS 3.2, *) func isPosition(_ position: UITextPosition, withinTextUnit granularity: UITextGranularity, inDirection direction: UITextDirection) -> Bool
+}
+extension UITextInputTokenizer {
+    @available(iOS 3.2, *) public func rangeEnclosingPosition(_ position: UITextPosition, with granularity: UITextGranularity, inDirection direction: UITextDirection) -> UITextRange? { Stub.answer(Behaviour.value("UIKit.UITextInputTokenizer.rangeEnclosingPosition(_:with:inDirection:)", [position, granularity, direction]), "UIKit.UITextInputTokenizer.rangeEnclosingPosition(_:with:inDirection:)") }
+    @available(iOS 3.2, *) public func isPosition(_ position: UITextPosition, atBoundary granularity: UITextGranularity, inDirection direction: UITextDirection) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextInputTokenizer.isPosition(_:atBoundary:inDirection:)", [position, granularity, direction]), "UIKit.UITextInputTokenizer.isPosition(_:atBoundary:inDirection:)") }
+    @available(iOS 3.2, *) public func position(from position: UITextPosition, toBoundary granularity: UITextGranularity, inDirection direction: UITextDirection) -> UITextPosition? { Stub.answer(Behaviour.value("UIKit.UITextInputTokenizer.position(from:toBoundary:inDirection:)", [position, granularity, direction]), "UIKit.UITextInputTokenizer.position(from:toBoundary:inDirection:)") }
+    @available(iOS 3.2, *) public func isPosition(_ position: UITextPosition, withinTextUnit granularity: UITextGranularity, inDirection direction: UITextDirection) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextInputTokenizer.isPosition(_:withinTextUnit:inDirection:)", [position, granularity, direction]), "UIKit.UITextInputTokenizer.isPosition(_:withinTextUnit:inDirection:)") }
+}
+public enum UITextAutocapitalizationType: Int, @unchecked Sendable {
+    case none = 0
+    case words = 1
+    case sentences = 2
+    case allCharacters = 3
+}
+public enum UITextAutocorrectionType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
+@available(iOS 5.0, *) public enum UITextSpellCheckingType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
+@available(iOS 11.0, *) public enum UITextSmartQuotesType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
+@available(iOS 11.0, *) public enum UITextSmartDashesType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
+@available(iOS 11.0, *) public enum UITextSmartInsertDeleteType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
+@available(iOS 17.0, *) public enum UITextInlinePredictionType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
+@available(iOS 18.0, *) public enum UITextMathExpressionCompletionType: Int, @unchecked Sendable {
+    case `default` = 0
+    case no = 1
+    case yes = 2
+}
 public enum UIKeyboardType: Int, @unchecked Sendable {
     case `default` = 0
     case asciiCapable = 1
@@ -1350,38 +2869,197 @@ public enum UIKeyboardAppearance: Int, @unchecked Sendable {
     @available(iOS 7.0, *) case dark = 1
     @available(iOS 7.0, *) case light = 2
 }
-@MainActor public protocol UITextInputTraits {
+public enum UIReturnKeyType: Int, @unchecked Sendable {
+    case `default` = 0
+    case go = 1
+    case google = 2
+    case join = 3
+    case next = 4
+    case route = 5
+    case search = 6
+    case send = 7
+    case yahoo = 8
+    case done = 9
+    case emergencyCall = 10
+    @available(iOS 9.0, *) case `continue` = 11
 }
+@available(iOS 18.0, *) public enum UIWritingToolsBehavior: Int, @unchecked Sendable {
+    case none = -1
+    case `default` = 0
+    case complete = 1
+    case limited = 2
+}
+@available(iOS 18.0, *) public struct UIWritingToolsResultOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+}
+public struct UITextContentType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+@available(iOS 12.0, *) @preconcurrency @MainActor open class UITextInputPasswordRules: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInputPasswordRules() } }
+}
+extension UITextInputPasswordRules: _StubMakeable {}
+@preconcurrency @MainActor public protocol UITextInputTraits {
+    var autocapitalizationType: UITextAutocapitalizationType { get set }
+    var autocorrectionType: UITextAutocorrectionType { get set }
+    @available(iOS 5.0, *) var spellCheckingType: UITextSpellCheckingType { get set }
+    @available(iOS 11.0, *) var smartQuotesType: UITextSmartQuotesType { get set }
+    @available(iOS 11.0, *) var smartDashesType: UITextSmartDashesType { get set }
+    @available(iOS 11.0, *) var smartInsertDeleteType: UITextSmartInsertDeleteType { get set }
+    @available(iOS 17.0, *) var inlinePredictionType: UITextInlinePredictionType { get set }
+    @available(iOS 18.0, *) var mathExpressionCompletionType: UITextMathExpressionCompletionType { get set }
+    var keyboardType: UIKeyboardType { get set }
+    var keyboardAppearance: UIKeyboardAppearance { get set }
+    var returnKeyType: UIReturnKeyType { get set }
+    var enablesReturnKeyAutomatically: Bool { get set }
+    var isSecureTextEntry: Bool { get set }
+    @available(iOS 10.0, *) var textContentType: UITextContentType! { get set }
+    @available(iOS 12.0, *) var passwordRules: UITextInputPasswordRules? { get set }
+    @available(iOS 18.0, *) var writingToolsBehavior: UIWritingToolsBehavior { get set }
+    @available(iOS 18.0, *) var allowedWritingToolsResultOptions: UIWritingToolsResultOptions { get set }
+    @available(iOS 18.4, *) var conversationContext: UIConversationContext? { get set }
+}
+extension UITextInputTraits {
+    public var autocapitalizationType: UITextAutocapitalizationType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.autocapitalizationType", [self]), "UIKit.UITextInputTraits.autocapitalizationType") } set { Behaviour.call("UIKit.UITextInputTraits.autocapitalizationType=", [self, newValue]) } }
+    public var autocorrectionType: UITextAutocorrectionType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.autocorrectionType", [self]), "UIKit.UITextInputTraits.autocorrectionType") } set { Behaviour.call("UIKit.UITextInputTraits.autocorrectionType=", [self, newValue]) } }
+    @available(iOS 5.0, *) public var spellCheckingType: UITextSpellCheckingType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.spellCheckingType", [self]), "UIKit.UITextInputTraits.spellCheckingType") } set { Behaviour.call("UIKit.UITextInputTraits.spellCheckingType=", [self, newValue]) } }
+    @available(iOS 11.0, *) public var smartQuotesType: UITextSmartQuotesType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.smartQuotesType", [self]), "UIKit.UITextInputTraits.smartQuotesType") } set { Behaviour.call("UIKit.UITextInputTraits.smartQuotesType=", [self, newValue]) } }
+    @available(iOS 11.0, *) public var smartDashesType: UITextSmartDashesType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.smartDashesType", [self]), "UIKit.UITextInputTraits.smartDashesType") } set { Behaviour.call("UIKit.UITextInputTraits.smartDashesType=", [self, newValue]) } }
+    @available(iOS 11.0, *) public var smartInsertDeleteType: UITextSmartInsertDeleteType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.smartInsertDeleteType", [self]), "UIKit.UITextInputTraits.smartInsertDeleteType") } set { Behaviour.call("UIKit.UITextInputTraits.smartInsertDeleteType=", [self, newValue]) } }
+    @available(iOS 17.0, *) public var inlinePredictionType: UITextInlinePredictionType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.inlinePredictionType", [self]), "UIKit.UITextInputTraits.inlinePredictionType") } set { Behaviour.call("UIKit.UITextInputTraits.inlinePredictionType=", [self, newValue]) } }
+    @available(iOS 18.0, *) public var mathExpressionCompletionType: UITextMathExpressionCompletionType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.mathExpressionCompletionType", [self]), "UIKit.UITextInputTraits.mathExpressionCompletionType") } set { Behaviour.call("UIKit.UITextInputTraits.mathExpressionCompletionType=", [self, newValue]) } }
+    public var keyboardType: UIKeyboardType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.keyboardType", [self]), "UIKit.UITextInputTraits.keyboardType") } set { Behaviour.call("UIKit.UITextInputTraits.keyboardType=", [self, newValue]) } }
+    public var keyboardAppearance: UIKeyboardAppearance { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.keyboardAppearance", [self]), "UIKit.UITextInputTraits.keyboardAppearance") } set { Behaviour.call("UIKit.UITextInputTraits.keyboardAppearance=", [self, newValue]) } }
+    public var returnKeyType: UIReturnKeyType { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.returnKeyType", [self]), "UIKit.UITextInputTraits.returnKeyType") } set { Behaviour.call("UIKit.UITextInputTraits.returnKeyType=", [self, newValue]) } }
+    public var enablesReturnKeyAutomatically: Bool { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.enablesReturnKeyAutomatically", [self]), "UIKit.UITextInputTraits.enablesReturnKeyAutomatically") } set { Behaviour.call("UIKit.UITextInputTraits.enablesReturnKeyAutomatically=", [self, newValue]) } }
+    public var isSecureTextEntry: Bool { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.isSecureTextEntry", [self]), "UIKit.UITextInputTraits.isSecureTextEntry") } set { Behaviour.call("UIKit.UITextInputTraits.isSecureTextEntry=", [self, newValue]) } }
+    @available(iOS 10.0, *) public var textContentType: UITextContentType! { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.textContentType", [self]), "UIKit.UITextInputTraits.textContentType") } set { Behaviour.call("UIKit.UITextInputTraits.textContentType=", [self, newValue]) } }
+    @available(iOS 12.0, *) public var passwordRules: UITextInputPasswordRules? { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.passwordRules", [self]), "UIKit.UITextInputTraits.passwordRules") } set { Behaviour.call("UIKit.UITextInputTraits.passwordRules=", [self, newValue]) } }
+    @available(iOS 18.0, *) public var writingToolsBehavior: UIWritingToolsBehavior { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.writingToolsBehavior", [self]), "UIKit.UITextInputTraits.writingToolsBehavior") } set { Behaviour.call("UIKit.UITextInputTraits.writingToolsBehavior=", [self, newValue]) } }
+    @available(iOS 18.0, *) public var allowedWritingToolsResultOptions: UIWritingToolsResultOptions { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.allowedWritingToolsResultOptions", [self]), "UIKit.UITextInputTraits.allowedWritingToolsResultOptions") } set { Behaviour.call("UIKit.UITextInputTraits.allowedWritingToolsResultOptions=", [self, newValue]) } }
+    @available(iOS 18.4, *) public var conversationContext: UIConversationContext? { get { Stub.answer(Behaviour.value("UIKit.UITextInputTraits.conversationContext", [self]), "UIKit.UITextInputTraits.conversationContext") } set { Behaviour.call("UIKit.UITextInputTraits.conversationContext=", [self, newValue]) } }
+}
+@available(iOS 17.0, *) @preconcurrency @MainActor open class UITextItem: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITextItem() } }
+    @available(iOS 17.0, *) @preconcurrency @MainActor open class MenuConfiguration: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { MenuConfiguration() } }
+    }
+}
+extension UITextItem.MenuConfiguration: _StubMakeable {}
+extension UITextItem: _StubMakeable {}
 @available(iOS, introduced: 10.0, deprecated: 17.0, message: "UITextItemInteraction has been replaced by text item methods on UITextViewDelegate") public enum UITextItemInteraction: Int, @unchecked Sendable {
     case invokeDefaultAction = 0
     case presentActions = 1
     case preview = 2
 }
-@available(iOS 11.0, *) @MainActor public protocol UITextPasteConfigurationSupporting: UIPasteConfigurationSupporting {
+@available(iOS 11.0, *) @preconcurrency @MainActor public protocol UITextPasteConfigurationSupporting: UIPasteConfigurationSupporting {
 }
-@MainActor public protocol UITextViewDelegate: UIScrollViewDelegate {
+@preconcurrency @MainActor public protocol UITextViewDelegate: UIScrollViewDelegate {
+    @available(iOS 2.0, *) func textViewShouldBeginEditing(_ textView: UITextView) -> Bool
+    @available(iOS 2.0, *) func textViewShouldEndEditing(_ textView: UITextView) -> Bool
+    @available(iOS 2.0, *) func textViewDidBeginEditing(_ textView: UITextView)
+    @available(iOS 2.0, *) func textViewDidEndEditing(_ textView: UITextView)
+    @available(iOS 2.0, *) func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool
+    @available(iOS 2.0, *) func textViewDidChange(_ textView: UITextView)
+    @available(iOS 2.0, *) func textViewDidChangeSelection(_ textView: UITextView)
+    @available(iOS 16.0, *) func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?
+    @available(iOS 16.0, *) func textView(_ textView: UITextView, willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating)
+    @available(iOS 16.0, *) func textView(_ textView: UITextView, willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating)
+    @available(iOS 17.0, *) func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction?
+    @available(iOS 17.0, *) func textView(_ textView: UITextView, menuConfigurationFor textItem: UITextItem, defaultMenu: UIMenu) -> UITextItem.MenuConfiguration?
+    @available(iOS 17.0, *) func textView(_ textView: UITextView, textItemMenuWillDisplayFor textItem: UITextItem, animator: any UIContextMenuInteractionAnimating)
+    @available(iOS 17.0, *) func textView(_ textView: UITextView, textItemMenuWillEndFor textItem: UITextItem, animator: any UIContextMenuInteractionAnimating)
+    @available(iOS 18.0, *) func textViewWritingToolsWillBegin(_ textView: UITextView)
+    @available(iOS 18.0, *) func textViewWritingToolsDidEnd(_ textView: UITextView)
+    @available(iOS 18.0, *) func textView(_ textView: UITextView, writingToolsIgnoredRangesInEnclosingRange enclosingRange: NSRange) -> [NSValue]
+    @available(iOS, introduced: 10.0, deprecated: 17.0, message: "Replaced by primaryActionForTextItem: and menuConfigurationForTextItem: for additional customization options.") func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool
+    @available(iOS, introduced: 10.0, deprecated: 17.0, message: "Replaced by primaryActionForTextItem: and menuConfigurationForTextItem: for additional customization options.") func textView(_ textView: UITextView, shouldInteractWith textAttachment: NSTextAttachment, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool
+    @available(iOS, introduced: 7.0, deprecated: 10.0) func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange) -> Bool
+    @available(iOS, introduced: 7.0, deprecated: 10.0) func textView(_ textView: UITextView, shouldInteractWith textAttachment: NSTextAttachment, in characterRange: NSRange) -> Bool
+    @available(iOS 18.0, *) func textView(_ textView: UITextView, willBeginFormattingWith viewController: UITextFormattingViewController)
+    @available(iOS 18.0, *) func textView(_ textView: UITextView, didBeginFormattingWith viewController: UITextFormattingViewController)
+    @available(iOS 18.0, *) func textView(_ textView: UITextView, willEndFormattingWith viewController: UITextFormattingViewController)
+    @available(iOS 18.0, *) func textView(_ textView: UITextView, didEndFormattingWith viewController: UITextFormattingViewController)
+    @available(iOS 18.4, *) func textView(_ textView: UITextView, insertInputSuggestion inputSuggestion: UIInputSuggestion)
 }
-@available(iOS 2.0, *) @MainActor open class UITextView: UIScrollView, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
+extension UITextViewDelegate {
+    @available(iOS 2.0, *) public func textViewShouldBeginEditing(_ textView: UITextView) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textViewShouldBeginEditing(_:)", [textView]), "UIKit.UITextViewDelegate.textViewShouldBeginEditing(_:)") }
+    @available(iOS 2.0, *) public func textViewShouldEndEditing(_ textView: UITextView) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textViewShouldEndEditing(_:)", [textView]), "UIKit.UITextViewDelegate.textViewShouldEndEditing(_:)") }
+    @available(iOS 2.0, *) public func textViewDidBeginEditing(_ textView: UITextView) { Behaviour.call("UIKit.UITextViewDelegate.textViewDidBeginEditing(_:)", [textView]) }
+    @available(iOS 2.0, *) public func textViewDidEndEditing(_ textView: UITextView) { Behaviour.call("UIKit.UITextViewDelegate.textViewDidEndEditing(_:)", [textView]) }
+    @available(iOS 2.0, *) public func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:shouldChangeTextIn:replacementText:)", [textView, range, text]), "UIKit.UITextViewDelegate.textView(_:shouldChangeTextIn:replacementText:)") }
+    @available(iOS 2.0, *) public func textViewDidChange(_ textView: UITextView) { Behaviour.call("UIKit.UITextViewDelegate.textViewDidChange(_:)", [textView]) }
+    @available(iOS 2.0, *) public func textViewDidChangeSelection(_ textView: UITextView) { Behaviour.call("UIKit.UITextViewDelegate.textViewDidChangeSelection(_:)", [textView]) }
+    @available(iOS 16.0, *) public func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:editMenuForTextIn:suggestedActions:)", [textView, range, suggestedActions]), "UIKit.UITextViewDelegate.textView(_:editMenuForTextIn:suggestedActions:)") }
+    @available(iOS 16.0, *) public func textView(_ textView: UITextView, willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:willPresentEditMenuWith:)", [textView, animator]) }
+    @available(iOS 16.0, *) public func textView(_ textView: UITextView, willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:willDismissEditMenuWith:)", [textView, animator]) }
+    @available(iOS 17.0, *) public func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:primaryActionFor:defaultAction:)", [textView, textItem, defaultAction]), "UIKit.UITextViewDelegate.textView(_:primaryActionFor:defaultAction:)") }
+    @available(iOS 17.0, *) public func textView(_ textView: UITextView, menuConfigurationFor textItem: UITextItem, defaultMenu: UIMenu) -> UITextItem.MenuConfiguration? { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:menuConfigurationFor:defaultMenu:)", [textView, textItem, defaultMenu]), "UIKit.UITextViewDelegate.textView(_:menuConfigurationFor:defaultMenu:)") }
+    @available(iOS 17.0, *) public func textView(_ textView: UITextView, textItemMenuWillDisplayFor textItem: UITextItem, animator: any UIContextMenuInteractionAnimating) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:textItemMenuWillDisplayFor:animator:)", [textView, textItem, animator]) }
+    @available(iOS 17.0, *) public func textView(_ textView: UITextView, textItemMenuWillEndFor textItem: UITextItem, animator: any UIContextMenuInteractionAnimating) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:textItemMenuWillEndFor:animator:)", [textView, textItem, animator]) }
+    @available(iOS 18.0, *) public func textViewWritingToolsWillBegin(_ textView: UITextView) { Behaviour.call("UIKit.UITextViewDelegate.textViewWritingToolsWillBegin(_:)", [textView]) }
+    @available(iOS 18.0, *) public func textViewWritingToolsDidEnd(_ textView: UITextView) { Behaviour.call("UIKit.UITextViewDelegate.textViewWritingToolsDidEnd(_:)", [textView]) }
+    @available(iOS 18.0, *) public func textView(_ textView: UITextView, writingToolsIgnoredRangesInEnclosingRange enclosingRange: NSRange) -> [NSValue] { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:writingToolsIgnoredRangesInEnclosingRange:)", [textView, enclosingRange]), "UIKit.UITextViewDelegate.textView(_:writingToolsIgnoredRangesInEnclosingRange:)") }
+    @available(iOS, introduced: 10.0, deprecated: 17.0, message: "Replaced by primaryActionForTextItem: and menuConfigurationForTextItem: for additional customization options.") public func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:interaction:)", [textView, URL, characterRange, interaction]), "UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:interaction:)") }
+    @available(iOS, introduced: 10.0, deprecated: 17.0, message: "Replaced by primaryActionForTextItem: and menuConfigurationForTextItem: for additional customization options.") public func textView(_ textView: UITextView, shouldInteractWith textAttachment: NSTextAttachment, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:interaction:)", [textView, textAttachment, characterRange, interaction]), "UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:interaction:)") }
+    @available(iOS, introduced: 7.0, deprecated: 10.0) public func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:)", [textView, URL, characterRange]), "UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:)") }
+    @available(iOS, introduced: 7.0, deprecated: 10.0) public func textView(_ textView: UITextView, shouldInteractWith textAttachment: NSTextAttachment, in characterRange: NSRange) -> Bool { Stub.answer(Behaviour.value("UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:)", [textView, textAttachment, characterRange]), "UIKit.UITextViewDelegate.textView(_:shouldInteractWith:in:)") }
+    @available(iOS 18.0, *) public func textView(_ textView: UITextView, willBeginFormattingWith viewController: UITextFormattingViewController) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:willBeginFormattingWith:)", [textView, viewController]) }
+    @available(iOS 18.0, *) public func textView(_ textView: UITextView, didBeginFormattingWith viewController: UITextFormattingViewController) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:didBeginFormattingWith:)", [textView, viewController]) }
+    @available(iOS 18.0, *) public func textView(_ textView: UITextView, willEndFormattingWith viewController: UITextFormattingViewController) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:willEndFormattingWith:)", [textView, viewController]) }
+    @available(iOS 18.0, *) public func textView(_ textView: UITextView, didEndFormattingWith viewController: UITextFormattingViewController) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:didEndFormattingWith:)", [textView, viewController]) }
+    @available(iOS 18.4, *) public func textView(_ textView: UITextView, insertInputSuggestion inputSuggestion: UIInputSuggestion) { Behaviour.call("UIKit.UITextViewDelegate.textView(_:insertInputSuggestion:)", [textView, inputSuggestion]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITextView: UIScrollView, UITextInput, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextView() } }
+    open var isEditable: Bool { get { _stubValues.get("UITextView.isEditable", "UIKit.UITextView.isEditable", Behaviour.value("UIKit.UITextView.isEditable", [self])) } set { _stubValues.set("UITextView.isEditable", newValue); Behaviour.call("UIKit.UITextView.isEditable=", [self, newValue]) } }
 }
-@MainActor public protocol UITimingCurveProvider {
+@available(iOS 10.0, *) public enum UITimingCurveType: Int, @unchecked Sendable {
+    case builtin = 0
+    case cubic = 1
+    case spring = 2
+    case composed = 3
 }
-@available(iOS 10.0, *) @MainActor open class UISpringTimingParameters: NSObject, UITimingCurveProvider {
+@preconcurrency @MainActor public protocol UITimingCurveProvider {
+    @available(iOS 10.0, *) var timingCurveType: UITimingCurveType { get }
+    @available(iOS 10.0, *) var cubicTimingParameters: UICubicTimingParameters? { get }
+    @available(iOS 10.0, *) var springTimingParameters: UISpringTimingParameters? { get }
+}
+extension UITimingCurveProvider {
+    @available(iOS 10.0, *) public var timingCurveType: UITimingCurveType { get { Stub.answer(Behaviour.value("UIKit.UITimingCurveProvider.timingCurveType", [self]), "UIKit.UITimingCurveProvider.timingCurveType") } }
+    @available(iOS 10.0, *) public var cubicTimingParameters: UICubicTimingParameters? { get { Stub.answer(Behaviour.value("UIKit.UITimingCurveProvider.cubicTimingParameters", [self]), "UIKit.UITimingCurveProvider.cubicTimingParameters") } }
+    @available(iOS 10.0, *) public var springTimingParameters: UISpringTimingParameters? { get { Stub.answer(Behaviour.value("UIKit.UITimingCurveProvider.springTimingParameters", [self]), "UIKit.UITimingCurveProvider.springTimingParameters") } }
+}
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UICubicTimingParameters: NSObject, UITimingCurveProvider {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UICubicTimingParameters() } }
+}
+extension UICubicTimingParameters: _StubMakeable {}
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UISpringTimingParameters: NSObject, UITimingCurveProvider {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UISpringTimingParameters() } }
 }
 extension UISpringTimingParameters: _StubMakeable {}
-@available(iOS 2.0, *) @MainActor open class UIToolbar: UIView, UIBarPositioning {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIToolbar: UIView, UIBarPositioning {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolbar() } }
 }
-@available(iOS 13.0, *) @MainActor open class UIToolbarAppearance: UIBarAppearance {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIToolbarAppearance: UIBarAppearance {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolbarAppearance() } }
 }
-@available(iOS 2.0, *) @MainActor open class UITouch: NSObject {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UITouch: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITouch() } }
@@ -1393,9 +3071,20 @@ extension UITouch: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UITraitCollection() } }
 }
 extension UITraitCollection: _StubMakeable {}
-@MainActor public protocol UITraitEnvironment {
+@preconcurrency @MainActor public protocol UITraitEnvironment {
+    @available(iOS 8.0, *) var traitCollection: UITraitCollection { get }
     @available(iOS, introduced: 8.0, deprecated: 17.0, message: "Use the trait change registration APIs declared in the UITraitChangeObservable protocol") func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?)
 }
+extension UITraitEnvironment {
+    @available(iOS 8.0, *) public var traitCollection: UITraitCollection { get { Stub.answer(Behaviour.value("UIKit.UITraitEnvironment.traitCollection", [self]), "UIKit.UITraitEnvironment.traitCollection") } }
+    @available(iOS, introduced: 8.0, deprecated: 17.0, message: "Use the trait change registration APIs declared in the UITraitChangeObservable protocol") public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) { Behaviour.call("UIKit.UITraitEnvironment.traitCollectionDidChange(_:)", [previousTraitCollection]) }
+}
+@available(iOS, introduced: 8.0, deprecated: 10.0, message: "Use UserNotifications Framework's UNNotificationSettings") @preconcurrency @MainActor open class UIUserNotificationSettings: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIUserNotificationSettings() } }
+}
+extension UIUserNotificationSettings: _StubMakeable {}
 @available(iOS 9.0, *) public enum UISemanticContentAttribute: Int, @unchecked Sendable {
     case unspecified = 0
     case playback = 1
@@ -1403,17 +3092,29 @@ extension UITraitCollection: _StubMakeable {}
     case forceLeftToRight = 3
     case forceRightToLeft = 4
 }
-@MainActor public protocol UICoordinateSpace {
+@preconcurrency @MainActor public protocol UICoordinateSpace {
     @available(iOS 8.0, *) func convert(_ point: CGPoint, to coordinateSpace: any UICoordinateSpace) -> CGPoint
     @available(iOS 8.0, *) func convert(_ point: CGPoint, from coordinateSpace: any UICoordinateSpace) -> CGPoint
     @available(iOS 8.0, *) func convert(_ rect: CGRect, to coordinateSpace: any UICoordinateSpace) -> CGRect
     @available(iOS 8.0, *) func convert(_ rect: CGRect, from coordinateSpace: any UICoordinateSpace) -> CGRect
+    @available(iOS 8.0, *) var bounds: CGRect { get }
 }
-@available(iOS 2.0, *) @MainActor open class UIView: UIResponder, UIAppearance, UIAppearanceContainer, UIDynamicItem, UIFocusItem, UIFocusItemContainer {
+extension UICoordinateSpace {
+    @available(iOS 8.0, *) public func convert(_ point: CGPoint, to coordinateSpace: any UICoordinateSpace) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.convert(_:to:)", [point, coordinateSpace]), "UIKit.UICoordinateSpace.convert(_:to:)") }
+    @available(iOS 8.0, *) public func convert(_ point: CGPoint, from coordinateSpace: any UICoordinateSpace) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.convert(_:from:)", [point, coordinateSpace]), "UIKit.UICoordinateSpace.convert(_:from:)") }
+    @available(iOS 8.0, *) public func convert(_ rect: CGRect, to coordinateSpace: any UICoordinateSpace) -> CGRect { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.convert(_:to:)", [rect, coordinateSpace]), "UIKit.UICoordinateSpace.convert(_:to:)") }
+    @available(iOS 8.0, *) public func convert(_ rect: CGRect, from coordinateSpace: any UICoordinateSpace) -> CGRect { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.convert(_:from:)", [rect, coordinateSpace]), "UIKit.UICoordinateSpace.convert(_:from:)") }
+    @available(iOS 8.0, *) public var bounds: CGRect { get { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.bounds", [self]), "UIKit.UICoordinateSpace.bounds") } }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIView: UIResponder, UIAppearance, UIAppearanceContainer, UIDynamicItem, UITraitEnvironment, UICoordinateSpace, UIFocusItem, UIFocusItemContainer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIView() } }
-    public init(frame: CGRect) { super.init(); Behaviour.call("UIKit.UIView.init(frame:)", [self, frame]) }
+    public init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIView.init(frame:)", [self, frame]) }
+    @available(iOS 9.0, *) open var canBecomeFocused: Bool { get { _stubValues.get("UIView.canBecomeFocused", "UIKit.UIView.canBecomeFocused", Behaviour.value("UIKit.UIView.canBecomeFocused", [self])) } }
+    @available(iOS 15.0, *) open var focusGroupPriority: UIFocusGroupPriority { get { _stubValues.get("UIView.focusGroupPriority", "UIKit.UIView.focusGroupPriority", Behaviour.value("UIKit.UIView.focusGroupPriority", [self])) } set { _stubValues.set("UIView.focusGroupPriority", newValue); Behaviour.call("UIKit.UIView.focusGroupPriority=", [self, newValue]) } }
+    @available(iOS 15.0, *) open var focusEffect: UIFocusEffect? { get { _stubValues.get("UIView.focusEffect", "UIKit.UIView.focusEffect", Behaviour.value("UIKit.UIView.focusEffect", [self])) } set { _stubValues.set("UIView.focusEffect", newValue); Behaviour.call("UIKit.UIView.focusEffect=", [self, newValue]) } }
     @available(iOS 9.0, *) open class func userInterfaceLayoutDirection(for attribute: UISemanticContentAttribute) -> UIUserInterfaceLayoutDirection { Stub.answer(Behaviour.value("UIKit.UIView.userInterfaceLayoutDirection(for:)", [attribute]), "UIKit.UIView.userInterfaceLayoutDirection(for:)") }
+    @available(iOS 10.0, *) open class func userInterfaceLayoutDirection(for semanticContentAttribute: UISemanticContentAttribute, relativeTo layoutDirection: UIUserInterfaceLayoutDirection) -> UIUserInterfaceLayoutDirection { Stub.answer(Behaviour.value("UIKit.UIView.userInterfaceLayoutDirection(for:relativeTo:)", [semanticContentAttribute, layoutDirection]), "UIKit.UIView.userInterfaceLayoutDirection(for:relativeTo:)") }
     public enum AnimationCurve: Int, @unchecked Sendable {
         case easeInOut = 0
         case easeIn = 1
@@ -1449,25 +3150,50 @@ extension UITraitCollection: _StubMakeable {}
         public init(rawValue: UInt) { self.rawValue = rawValue }
     }
 }
+@available(iOS 10.0, *) public enum UIViewAnimatingState: Int, @unchecked Sendable {
+    case inactive = 0
+    case active = 1
+    case stopped = 2
+}
 @available(iOS 10.0, *) public enum UIViewAnimatingPosition: Int, @unchecked Sendable {
     case end = 0
     case start = 1
     case current = 2
 }
-@MainActor public protocol UIViewAnimating {
+@preconcurrency @MainActor public protocol UIViewAnimating {
+    @available(iOS 10.0, *) var state: UIViewAnimatingState { get }
+    var isRunning: Bool { get }
+    var isReversed: Bool { get set }
+    @available(iOS 2.0, *) var fractionComplete: CGFloat { get set }
     func startAnimation()
+    func startAnimation(afterDelay delay: TimeInterval)
     func pauseAnimation()
     func stopAnimation(_ withoutFinishing: Bool)
     @available(iOS 10.0, *) func finishAnimation(at finalPosition: UIViewAnimatingPosition)
 }
-@MainActor public protocol UIViewImplicitlyAnimating: UIViewAnimating {
+extension UIViewAnimating {
+    @available(iOS 10.0, *) public var state: UIViewAnimatingState { get { Stub.answer(Behaviour.value("UIKit.UIViewAnimating.state", [self]), "UIKit.UIViewAnimating.state") } }
+    public var isRunning: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewAnimating.isRunning", [self]), "UIKit.UIViewAnimating.isRunning") } }
+    public var isReversed: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewAnimating.isReversed", [self]), "UIKit.UIViewAnimating.isReversed") } set { Behaviour.call("UIKit.UIViewAnimating.isReversed=", [self, newValue]) } }
+    @available(iOS 2.0, *) public var fractionComplete: CGFloat { get { Stub.answer(Behaviour.value("UIKit.UIViewAnimating.fractionComplete", [self]), "UIKit.UIViewAnimating.fractionComplete") } set { Behaviour.call("UIKit.UIViewAnimating.fractionComplete=", [self, newValue]) } }
+    public func startAnimation() { Behaviour.call("UIKit.UIViewAnimating.startAnimation()", []) }
+    public func startAnimation(afterDelay delay: TimeInterval) { Behaviour.call("UIKit.UIViewAnimating.startAnimation(afterDelay:)", [delay]) }
+    public func pauseAnimation() { Behaviour.call("UIKit.UIViewAnimating.pauseAnimation()", []) }
+    public func stopAnimation(_ withoutFinishing: Bool) { Behaviour.call("UIKit.UIViewAnimating.stopAnimation(_:)", [withoutFinishing]) }
+    @available(iOS 10.0, *) public func finishAnimation(at finalPosition: UIViewAnimatingPosition) { Behaviour.call("UIKit.UIViewAnimating.finishAnimation(at:)", [finalPosition]) }
+}
+@preconcurrency @MainActor public protocol UIViewImplicitlyAnimating: UIViewAnimating {
+    @available(iOS 2.0, *) func addAnimations(_ animation: @escaping () -> Void, delayFactor: CGFloat)
     func addAnimations(_ animation: @escaping () -> Void)
     @available(iOS 10.0, *) func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void)
+    @available(iOS 10.0, *) func addCompletion() async -> UIViewAnimatingPosition
     @available(iOS 2.0, *) func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat)
 }
 extension UIViewImplicitlyAnimating {
+    @available(iOS 2.0, *) public func addAnimations(_ animation: @escaping () -> Void, delayFactor: CGFloat) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.addAnimations(_:delayFactor:)", [animation, delayFactor]) }
     public func addAnimations(_ animation: @escaping () -> Void) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.addAnimations(_:)", [animation]) }
     @available(iOS 10.0, *) public func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.addCompletion(_:)", [completion]) }
+    @available(iOS 10.0, *) public func addCompletion() async -> UIViewAnimatingPosition { Stub.answer(Behaviour.value("UIKit.UIViewImplicitlyAnimating.addCompletion()", []), "UIKit.UIViewImplicitlyAnimating.addCompletion()") }
     @available(iOS 2.0, *) public func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.continueAnimation(withTimingParameters:durationFactor:)", [parameters, durationFactor]) }
 }
 public enum UIModalPresentationStyle: Int, @unchecked Sendable {
@@ -1482,14 +3208,28 @@ public enum UIModalPresentationStyle: Int, @unchecked Sendable {
     @available(iOS 7.0, *) case none = -1
     @available(iOS 13.0, *) case automatic = -2
 }
-@MainActor public protocol UIContentContainer {
+@preconcurrency @MainActor public protocol UIContentContainer {
+    @available(iOS 8.0, *) var preferredContentSize: CGSize { get }
+    @available(iOS 8.0, *) func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer)
+    @available(iOS 8.0, *) func systemLayoutFittingSizeDidChange(forChildContentContainer container: any UIContentContainer)
+    @available(iOS 8.0, *) func size(forChildContentContainer container: any UIContentContainer, withParentContainerSize parentSize: CGSize) -> CGSize
     @available(iOS 8.0, *) func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator)
     @available(iOS 8.0, *) func willTransition(to newCollection: UITraitCollection, with coordinator: any UIViewControllerTransitionCoordinator)
 }
-@available(iOS 2.0, *) @MainActor open class UIViewController: UIResponder, UIAppearanceContainer, UIFocusEnvironment {
+extension UIContentContainer {
+    @available(iOS 8.0, *) public var preferredContentSize: CGSize { get { Stub.answer(Behaviour.value("UIKit.UIContentContainer.preferredContentSize", [self]), "UIKit.UIContentContainer.preferredContentSize") } }
+    @available(iOS 8.0, *) public func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer) { Behaviour.call("UIKit.UIContentContainer.preferredContentSizeDidChange(forChildContentContainer:)", [container]) }
+    @available(iOS 8.0, *) public func systemLayoutFittingSizeDidChange(forChildContentContainer container: any UIContentContainer) { Behaviour.call("UIKit.UIContentContainer.systemLayoutFittingSizeDidChange(forChildContentContainer:)", [container]) }
+    @available(iOS 8.0, *) public func size(forChildContentContainer container: any UIContentContainer, withParentContainerSize parentSize: CGSize) -> CGSize { Stub.answer(Behaviour.value("UIKit.UIContentContainer.size(forChildContentContainer:withParentContainerSize:)", [container, parentSize]), "UIKit.UIContentContainer.size(forChildContentContainer:withParentContainerSize:)") }
+    @available(iOS 8.0, *) public func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) { Behaviour.call("UIKit.UIContentContainer.viewWillTransition(to:with:)", [size, coordinator]) }
+    @available(iOS 8.0, *) public func willTransition(to newCollection: UITraitCollection, with coordinator: any UIViewControllerTransitionCoordinator) { Behaviour.call("UIKit.UIContentContainer.willTransition(to:with:)", [newCollection, coordinator]) }
+}
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIViewController: UIResponder, UIAppearanceContainer, UITraitEnvironment, UIContentContainer, UIFocusEnvironment {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewController() } }
     public init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UIViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
+    @available(iOS 15.0, *) open var focusGroupIdentifier: String? { get { _stubValues.get("UIViewController.focusGroupIdentifier", "UIKit.UIViewController.focusGroupIdentifier", Behaviour.value("UIKit.UIViewController.focusGroupIdentifier", [self])) } set { _stubValues.set("UIViewController.focusGroupIdentifier", newValue); Behaviour.call("UIKit.UIViewController.focusGroupIdentifier=", [self, newValue]) } }
+    @available(iOS 7.0, *) open var preferredContentSize: CGSize { get { _stubValues.get("UIViewController.preferredContentSize", "UIKit.UIViewController.preferredContentSize", Behaviour.value("UIKit.UIViewController.preferredContentSize", [self])) } set { _stubValues.set("UIViewController.preferredContentSize", newValue); Behaviour.call("UIKit.UIViewController.preferredContentSize=", [self, newValue]) } }
     @available(iOS 18.0, *) open class Transition: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
@@ -1505,51 +3245,140 @@ public struct UITransitionContextViewKey: Hashable, Equatable, RawRepresentable,
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
 }
-@MainActor public protocol UIViewControllerTransitionCoordinatorContext {
+@preconcurrency @MainActor public protocol UIViewControllerTransitionCoordinatorContext {
+    var isAnimated: Bool { get }
+    var presentationStyle: UIModalPresentationStyle { get }
+    var initiallyInteractive: Bool { get }
+    @available(iOS 10.0, *) var isInterruptible: Bool { get }
+    var isInteractive: Bool { get }
+    var isCancelled: Bool { get }
+    var transitionDuration: TimeInterval { get }
+    @available(iOS 2.0, *) var percentComplete: CGFloat { get }
+    @available(iOS 2.0, *) var completionVelocity: CGFloat { get }
+    @available(iOS 2.0, *) var completionCurve: UIView.AnimationCurve { get }
     @available(iOS 2.0, *) func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController?
     @available(iOS 8.0, *) func view(forKey key: UITransitionContextViewKey) -> UIView?
+    @available(iOS 2.0, *) var containerView: UIView { get }
 }
-@MainActor public protocol UIViewControllerTransitionCoordinator: UIViewControllerTransitionCoordinatorContext {
+extension UIViewControllerTransitionCoordinatorContext {
+    public var isAnimated: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.isAnimated", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.isAnimated") } }
+    public var presentationStyle: UIModalPresentationStyle { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.presentationStyle", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.presentationStyle") } }
+    public var initiallyInteractive: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.initiallyInteractive", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.initiallyInteractive") } }
+    @available(iOS 10.0, *) public var isInterruptible: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.isInterruptible", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.isInterruptible") } }
+    public var isInteractive: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.isInteractive", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.isInteractive") } }
+    public var isCancelled: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.isCancelled", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.isCancelled") } }
+    public var transitionDuration: TimeInterval { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.transitionDuration", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.transitionDuration") } }
+    @available(iOS 2.0, *) public var percentComplete: CGFloat { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.percentComplete", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.percentComplete") } }
+    @available(iOS 2.0, *) public var completionVelocity: CGFloat { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.completionVelocity", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.completionVelocity") } }
+    @available(iOS 2.0, *) public var completionCurve: UIView.AnimationCurve { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.completionCurve", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.completionCurve") } }
+    @available(iOS 2.0, *) public func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.viewController(forKey:)", [key]), "UIKit.UIViewControllerTransitionCoordinatorContext.viewController(forKey:)") }
+    @available(iOS 8.0, *) public func view(forKey key: UITransitionContextViewKey) -> UIView? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.view(forKey:)", [key]), "UIKit.UIViewControllerTransitionCoordinatorContext.view(forKey:)") }
+    @available(iOS 2.0, *) public var containerView: UIView { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.containerView", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.containerView") } }
 }
-@MainActor public protocol UIViewControllerContextTransitioning {
+@preconcurrency @MainActor public protocol UIViewControllerTransitionCoordinator: UIViewControllerTransitionCoordinatorContext {
+    @available(iOS, introduced: 7.0, deprecated: 10.0) func notifyWhenInteractionEnds(_ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void)
+    @available(iOS 10.0, *) func notifyWhenInteractionChanges(_ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void)
+}
+extension UIViewControllerTransitionCoordinator {
+    @available(iOS, introduced: 7.0, deprecated: 10.0) public func notifyWhenInteractionEnds(_ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void) { Behaviour.call("UIKit.UIViewControllerTransitionCoordinator.notifyWhenInteractionEnds(_:)", [handler]) }
+    @available(iOS 10.0, *) public func notifyWhenInteractionChanges(_ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void) { Behaviour.call("UIKit.UIViewControllerTransitionCoordinator.notifyWhenInteractionChanges(_:)", [handler]) }
+}
+@preconcurrency @MainActor public protocol UIViewControllerContextTransitioning {
+    @available(iOS 2.0, *) var containerView: UIView { get }
+    var isAnimated: Bool { get }
+    var isInteractive: Bool { get }
+    var transitionWasCancelled: Bool { get }
+    var presentationStyle: UIModalPresentationStyle { get }
     @available(iOS 2.0, *) func updateInteractiveTransition(_ percentComplete: CGFloat)
     func finishInteractiveTransition()
     func cancelInteractiveTransition()
+    @available(iOS 10.0, *) func pauseInteractiveTransition()
     func completeTransition(_ didComplete: Bool)
     @available(iOS 2.0, *) func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController?
     @available(iOS 8.0, *) func view(forKey key: UITransitionContextViewKey) -> UIView?
+    @available(iOS 2.0, *) func initialFrame(for vc: UIViewController) -> CGRect
     @available(iOS 2.0, *) func finalFrame(for vc: UIViewController) -> CGRect
 }
-@MainActor public protocol UIViewControllerAnimatedTransitioning {
+extension UIViewControllerContextTransitioning {
+    @available(iOS 2.0, *) public var containerView: UIView { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.containerView", [self]), "UIKit.UIViewControllerContextTransitioning.containerView") } }
+    public var isAnimated: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.isAnimated", [self]), "UIKit.UIViewControllerContextTransitioning.isAnimated") } }
+    public var isInteractive: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.isInteractive", [self]), "UIKit.UIViewControllerContextTransitioning.isInteractive") } }
+    public var transitionWasCancelled: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.transitionWasCancelled", [self]), "UIKit.UIViewControllerContextTransitioning.transitionWasCancelled") } }
+    public var presentationStyle: UIModalPresentationStyle { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.presentationStyle", [self]), "UIKit.UIViewControllerContextTransitioning.presentationStyle") } }
+    @available(iOS 2.0, *) public func updateInteractiveTransition(_ percentComplete: CGFloat) { Behaviour.call("UIKit.UIViewControllerContextTransitioning.updateInteractiveTransition(_:)", [percentComplete]) }
+    public func finishInteractiveTransition() { Behaviour.call("UIKit.UIViewControllerContextTransitioning.finishInteractiveTransition()", []) }
+    public func cancelInteractiveTransition() { Behaviour.call("UIKit.UIViewControllerContextTransitioning.cancelInteractiveTransition()", []) }
+    @available(iOS 10.0, *) public func pauseInteractiveTransition() { Behaviour.call("UIKit.UIViewControllerContextTransitioning.pauseInteractiveTransition()", []) }
+    public func completeTransition(_ didComplete: Bool) { Behaviour.call("UIKit.UIViewControllerContextTransitioning.completeTransition(_:)", [didComplete]) }
+    @available(iOS 2.0, *) public func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.viewController(forKey:)", [key]), "UIKit.UIViewControllerContextTransitioning.viewController(forKey:)") }
+    @available(iOS 8.0, *) public func view(forKey key: UITransitionContextViewKey) -> UIView? { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.view(forKey:)", [key]), "UIKit.UIViewControllerContextTransitioning.view(forKey:)") }
+    @available(iOS 2.0, *) public func initialFrame(for vc: UIViewController) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.initialFrame(for:)", [vc]), "UIKit.UIViewControllerContextTransitioning.initialFrame(for:)") }
+    @available(iOS 2.0, *) public func finalFrame(for vc: UIViewController) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIViewControllerContextTransitioning.finalFrame(for:)", [vc]), "UIKit.UIViewControllerContextTransitioning.finalFrame(for:)") }
 }
-@MainActor public protocol UIViewControllerInteractiveTransitioning {
+@preconcurrency @MainActor public protocol UIViewControllerAnimatedTransitioning {
+    func transitionDuration(using transitionContext: (any UIViewControllerContextTransitioning)?) -> TimeInterval
+    func animateTransition(using transitionContext: any UIViewControllerContextTransitioning)
+    @available(iOS 10.0, *) func interruptibleAnimator(using transitionContext: any UIViewControllerContextTransitioning) -> any UIViewImplicitlyAnimating
+    func animationEnded(_ transitionCompleted: Bool)
 }
-@MainActor public protocol UIViewControllerTransitioningDelegate {
+extension UIViewControllerAnimatedTransitioning {
+    public func transitionDuration(using transitionContext: (any UIViewControllerContextTransitioning)?) -> TimeInterval { Stub.answer(Behaviour.value("UIKit.UIViewControllerAnimatedTransitioning.transitionDuration(using:)", [transitionContext]), "UIKit.UIViewControllerAnimatedTransitioning.transitionDuration(using:)") }
+    public func animateTransition(using transitionContext: any UIViewControllerContextTransitioning) { Behaviour.call("UIKit.UIViewControllerAnimatedTransitioning.animateTransition(using:)", [transitionContext]) }
+    @available(iOS 10.0, *) public func interruptibleAnimator(using transitionContext: any UIViewControllerContextTransitioning) -> any UIViewImplicitlyAnimating { Stub.answer(Behaviour.value("UIKit.UIViewControllerAnimatedTransitioning.interruptibleAnimator(using:)", [transitionContext]), "UIKit.UIViewControllerAnimatedTransitioning.interruptibleAnimator(using:)") }
+    public func animationEnded(_ transitionCompleted: Bool) { Behaviour.call("UIKit.UIViewControllerAnimatedTransitioning.animationEnded(_:)", [transitionCompleted]) }
 }
-@available(iOS 10.0, *) @MainActor open class UIViewPropertyAnimator: NSObject {
+@preconcurrency @MainActor public protocol UIViewControllerInteractiveTransitioning {
+    func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning)
+    @available(iOS 2.0, *) var completionSpeed: CGFloat { get }
+    @available(iOS 2.0, *) var completionCurve: UIView.AnimationCurve { get }
+    @available(iOS 10.0, *) var wantsInteractiveStart: Bool { get }
+}
+extension UIViewControllerInteractiveTransitioning {
+    public func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning) { Behaviour.call("UIKit.UIViewControllerInteractiveTransitioning.startInteractiveTransition(_:)", [transitionContext]) }
+    @available(iOS 2.0, *) public var completionSpeed: CGFloat { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerInteractiveTransitioning.completionSpeed", [self]), "UIKit.UIViewControllerInteractiveTransitioning.completionSpeed") } }
+    @available(iOS 2.0, *) public var completionCurve: UIView.AnimationCurve { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerInteractiveTransitioning.completionCurve", [self]), "UIKit.UIViewControllerInteractiveTransitioning.completionCurve") } }
+    @available(iOS 10.0, *) public var wantsInteractiveStart: Bool { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerInteractiveTransitioning.wantsInteractiveStart", [self]), "UIKit.UIViewControllerInteractiveTransitioning.wantsInteractiveStart") } }
+}
+@preconcurrency @MainActor public protocol UIViewControllerTransitioningDelegate {
+    @available(iOS 2.0, *) func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> (any UIViewControllerAnimatedTransitioning)?
+    @available(iOS 2.0, *) func animationController(forDismissed dismissed: UIViewController) -> (any UIViewControllerAnimatedTransitioning)?
+    func interactionControllerForPresentation(using animator: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)?
+    func interactionControllerForDismissal(using animator: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)?
+    @available(iOS 8.0, *) func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController?
+}
+extension UIViewControllerTransitioningDelegate {
+    @available(iOS 2.0, *) public func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitioningDelegate.animationController(forPresented:presenting:source:)", [presented, presenting, source]), "UIKit.UIViewControllerTransitioningDelegate.animationController(forPresented:presenting:source:)") }
+    @available(iOS 2.0, *) public func animationController(forDismissed dismissed: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitioningDelegate.animationController(forDismissed:)", [dismissed]), "UIKit.UIViewControllerTransitioningDelegate.animationController(forDismissed:)") }
+    public func interactionControllerForPresentation(using animator: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitioningDelegate.interactionControllerForPresentation(using:)", [animator]), "UIKit.UIViewControllerTransitioningDelegate.interactionControllerForPresentation(using:)") }
+    public func interactionControllerForDismissal(using animator: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitioningDelegate.interactionControllerForDismissal(using:)", [animator]), "UIKit.UIViewControllerTransitioningDelegate.interactionControllerForDismissal(using:)") }
+    @available(iOS 8.0, *) public func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController? { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitioningDelegate.presentationController(forPresented:presenting:source:)", [presented, presenting, source]), "UIKit.UIViewControllerTransitioningDelegate.presentationController(forPresented:presenting:source:)") }
+}
+@available(iOS 10.0, *) @preconcurrency @MainActor open class UIViewPropertyAnimator: NSObject, UIViewImplicitlyAnimating {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewPropertyAnimator() } }
     public init(duration: TimeInterval, timingParameters parameters: any UITimingCurveProvider) { super.init(); Behaviour.call("UIKit.UIViewPropertyAnimator.init(duration:timingParameters:)", [self, duration, parameters]) }
     public convenience init(duration: TimeInterval, curve: UIView.AnimationCurve, animations: (() -> Void)? = nil) { self.init(); Behaviour.call("UIKit.UIViewPropertyAnimator.init(duration:curve:animations:)", [self, duration, curve, animations]) }
     public convenience init(duration: TimeInterval, dampingRatio ratio: CGFloat, animations: (() -> Void)? = nil) { self.init(); Behaviour.call("UIKit.UIViewPropertyAnimator.init(duration:dampingRatio:animations:)", [self, duration, ratio, animations]) }
+    open func addAnimations(_ animation: @escaping () -> Void, delayFactor: CGFloat) { Behaviour.call("UIKit.UIViewPropertyAnimator.addAnimations(_:delayFactor:)", [self, animation, delayFactor]) }
     open func addAnimations(_ animation: @escaping () -> Void) { Behaviour.call("UIKit.UIViewPropertyAnimator.addAnimations(_:)", [self, animation]) }
     open func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) { Behaviour.call("UIKit.UIViewPropertyAnimator.addCompletion(_:)", [self, completion]) }
+    open func addCompletion() async -> UIViewAnimatingPosition { Stub.answer(Behaviour.value("UIKit.UIViewPropertyAnimator.addCompletion()", [self]), "UIKit.UIViewPropertyAnimator.addCompletion()") }
     open func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) { Behaviour.call("UIKit.UIViewPropertyAnimator.continueAnimation(withTimingParameters:durationFactor:)", [self, parameters, durationFactor]) }
 }
 extension UIViewPropertyAnimator: _StubMakeable {}
-@available(iOS 8.0, *) @MainActor open class UIVisualEffect: NSObject {
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIVisualEffect: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIVisualEffect() } }
 }
 extension UIVisualEffect: _StubMakeable {}
-@available(iOS 8.0, *) @MainActor open class UIVisualEffectView: UIView {
+@available(iOS 8.0, *) @preconcurrency @MainActor open class UIVisualEffectView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIVisualEffectView() } }
     public init(effect: UIVisualEffect?) { super.init(); Behaviour.call("UIKit.UIVisualEffectView.init(effect:)", [self, effect]) }
 }
-@available(iOS 2.0, *) @MainActor open class UIWindow: UIView {
+@available(iOS 2.0, *) @preconcurrency @MainActor open class UIWindow: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindow() } }
     @available(iOS 13.0, *) public init(windowScene: UIWindowScene) { super.init(); Behaviour.call("UIKit.UIWindow.init(windowScene:)", [self, windowScene]) }
@@ -1558,20 +3387,36 @@ extension UIVisualEffect: _StubMakeable {}
         public init(rawValue: CGFloat) { self.rawValue = rawValue }
     }
 }
-@available(iOS 13.0, *) @MainActor open class UIWindowScene: UIScene {
+@available(iOS 13.0, *) @preconcurrency @MainActor open class UIWindowScene: UIScene {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindowScene() } }
+    @available(iOS 15.0, *) open class ActivationConfiguration: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ActivationConfiguration() } }
+    }
 }
-@available(iOS 13.0, *) @MainActor public protocol UIWindowSceneDelegate: UISceneDelegate {
+extension UIWindowScene.ActivationConfiguration: _StubMakeable {}
+@available(iOS 13.0, *) @preconcurrency @MainActor public protocol UIWindowSceneDelegate: UISceneDelegate {
+    var window: UIWindow? { get set }
+    func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: any UICoordinateSpace, interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation, traitCollection previousTraitCollection: UITraitCollection)
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void)
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool
+}
+extension UIWindowSceneDelegate {
+    public var window: UIWindow? { get { Stub.answer(Behaviour.value("UIKit.UIWindowSceneDelegate.window", [self]), "UIKit.UIWindowSceneDelegate.window") } set { Behaviour.call("UIKit.UIWindowSceneDelegate.window=", [self, newValue]) } }
+    public func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: any UICoordinateSpace, interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation, traitCollection previousTraitCollection: UITraitCollection) { Behaviour.call("UIKit.UIWindowSceneDelegate.windowScene(_:didUpdate:interfaceOrientation:traitCollection:)", [windowScene, previousCoordinateSpace, previousInterfaceOrientation, previousTraitCollection]) }
+    public func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) { Behaviour.call("UIKit.UIWindowSceneDelegate.windowScene(_:performActionFor:completionHandler:)", [windowScene, shortcutItem, completionHandler]) }
+    public func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool { Stub.answer(Behaviour.value("UIKit.UIWindowSceneDelegate.windowScene(_:performActionFor:)", [windowScene, shortcutItem]), "UIKit.UIWindowSceneDelegate.windowScene(_:performActionFor:)") }
 }
 extension UILayoutPriority {
     @available(iOS 6.0, *) public static var required: UILayoutPriority { UILayoutPriority(rawValue: 1) }
 }
 extension UIAccessibility {
-    @available(iOS 7.0, *) @MainActor public static func convertToScreenCoordinates(_ rect: CGRect, in view: UIView) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [rect, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
-    @available(iOS 7.0, *) @MainActor public static func convertToScreenCoordinates(_ path: UIBezierPath, in view: UIView) -> UIBezierPath { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [path, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
-    @MainActor public static func post(notification: UIAccessibility.Notification, argument: Any?) { Behaviour.call("UIKit.UIAccessibility.post(notification:argument:)", [notification, argument]) }
-    @available(iOS 4.0, *) @MainActor public static var isVoiceOverRunning: Bool { get { Stub.statics.get("UIAccessibility.isVoiceOverRunning", "UIKit.UIAccessibility.isVoiceOverRunning", Behaviour.value("UIKit.UIAccessibility.isVoiceOverRunning", [])) } }
+    @available(iOS 7.0, *) @preconcurrency @MainActor public static func convertToScreenCoordinates(_ rect: CGRect, in view: UIView) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [rect, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
+    @available(iOS 7.0, *) @preconcurrency @MainActor public static func convertToScreenCoordinates(_ path: UIBezierPath, in view: UIView) -> UIBezierPath { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [path, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
+    @preconcurrency @MainActor public static func post(notification: UIAccessibility.Notification, argument: Any?) { Behaviour.call("UIKit.UIAccessibility.post(notification:argument:)", [notification, argument]) }
+    @available(iOS 4.0, *) @preconcurrency @MainActor public static var isVoiceOverRunning: Bool { get { Stub.statics.get("UIAccessibility.isVoiceOverRunning", "UIKit.UIAccessibility.isVoiceOverRunning", Behaviour.value("UIKit.UIAccessibility.isVoiceOverRunning", [])) } }
     @available(iOS 11.0, *) nonisolated public static var voiceOverStatusDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIAccessibility.voiceOverStatusDidChangeNotification", "UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", Behaviour.value("UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", [])) } }
 }
 extension UIAccessibilityTraits {
@@ -1659,6 +3504,15 @@ extension UIView {
     @available(iOS 6.0, *) public class var layoutFittingCompressedSize: CGSize { get { Stub.statics.get("UIView.layoutFittingCompressedSize", "UIKit.UIView.layoutFittingCompressedSize", Behaviour.value("UIKit.UIView.layoutFittingCompressedSize", [])) } }
 }
 extension UIView {
+    open var frame: CGRect { get { _stubValues.get("UIView.frame", "UIKit.UIView.frame", Behaviour.value("UIKit.UIView.frame", [self])) } set { _stubValues.set("UIView.frame", newValue); Behaviour.call("UIKit.UIView.frame=", [self, newValue]) } }
+    open var bounds: CGRect { get { _stubValues.get("UIView.bounds", "UIKit.UIView.bounds", Behaviour.value("UIKit.UIView.bounds", [self])) } set { _stubValues.set("UIView.bounds", newValue); Behaviour.call("UIKit.UIView.bounds=", [self, newValue]) } }
+    open var center: CGPoint { get { _stubValues.get("UIView.center", "UIKit.UIView.center", Behaviour.value("UIKit.UIView.center", [self])) } set { _stubValues.set("UIView.center", newValue); Behaviour.call("UIKit.UIView.center=", [self, newValue]) } }
+    open func convert(_ point: CGPoint, to view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UIView.convert(_:to:)", [self, point, view]), "UIKit.UIView.convert(_:to:)") }
+    open func convert(_ point: CGPoint, from view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UIView.convert(_:from:)", [self, point, view]), "UIKit.UIView.convert(_:from:)") }
+    open func convert(_ rect: CGRect, to view: UIView?) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIView.convert(_:to:)", [self, rect, view]), "UIKit.UIView.convert(_:to:)") }
+    open func convert(_ rect: CGRect, from view: UIView?) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIView.convert(_:from:)", [self, rect, view]), "UIKit.UIView.convert(_:from:)") }
+}
+extension UIView {
     open var contentMode: UIView.ContentMode { get { _stubValues.get("UIView.contentMode", "UIKit.UIView.contentMode", Behaviour.value("UIKit.UIView.contentMode", [self])) } set { _stubValues.set("UIView.contentMode", newValue); Behaviour.call("UIKit.UIView.contentMode=", [self, newValue]) } }
 }
 extension UIView {
@@ -1670,11 +3524,15 @@ extension UIView {
     @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, animations: @escaping () -> Void) { Behaviour.call("UIKit.UIView.animate(withDuration:animations:)", [duration, animations]) }
     @available(iOS 7.0, *) open class func animate(withDuration duration: TimeInterval, delay: TimeInterval, usingSpringWithDamping dampingRatio: CGFloat, initialSpringVelocity velocity: CGFloat, options: UIView.AnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animate(withDuration:delay:usingSpringWithDamping:initialSpringVelocity:options:animations:completion:)", [duration, delay, dampingRatio, velocity, options, animations, completion]) }
     @available(iOS 4.0, *) open class func transition(with view: UIView, duration: TimeInterval, options: UIView.AnimationOptions = [], animations: (() -> Void)?, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.transition(with:duration:options:animations:completion:)", [view, duration, options, animations, completion]) }
+    @available(iOS 4.0, *) open class func transition(from fromView: UIView, to toView: UIView, duration: TimeInterval, options: UIView.AnimationOptions = [], completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.transition(from:to:duration:options:completion:)", [fromView, toView, duration, options, completion]) }
 }
 extension UIView {
     @available(iOS 7.0, *) open class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:completion:)", [duration, delay, options, animations, completion]) }
     @available(iOS 7.0, *) open class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions = [], animations: @escaping () -> Void) async -> Bool { Stub.answer(Behaviour.value("UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:)", [duration, delay, options, animations]), "UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:)") }
     @available(iOS 7.0, *) open class func addKeyframe(withRelativeStartTime frameStartTime: Double, relativeDuration frameDuration: Double, animations: @escaping () -> Void) { Behaviour.call("UIKit.UIView.addKeyframe(withRelativeStartTime:relativeDuration:animations:)", [frameStartTime, frameDuration, animations]) }
+}
+extension UIView {
+    @available(iOS 6.0, *) open func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool { Stub.answer(Behaviour.value("UIKit.UIView.gestureRecognizerShouldBegin(_:)", [self, gestureRecognizer]), "UIKit.UIView.gestureRecognizerShouldBegin(_:)") }
 }
 extension UIView {
     @available(iOS 6.0, *) open var intrinsicContentSize: CGSize { get { _stubValues.get("UIView.intrinsicContentSize", "UIKit.UIView.intrinsicContentSize", Behaviour.value("UIKit.UIView.intrinsicContentSize", [self])) } }

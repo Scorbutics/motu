@@ -169,8 +169,64 @@ struct UIKitDrawn: View {
 enum UIKitImages {
     static func name(of image: UIImage?) -> (name: String, system: Bool)? {
         guard let image else { return nil }
-        if let name = image._stubValues.get("UIImage.systemName", "UIKit.UIImage.systemName") as String?, !name.isEmpty { return (name, true) }
-        if let name = image._stubValues.get("UIImage.named", "UIKit.UIImage.named") as String?, !name.isEmpty { return (name, false) }
+        if let name = image._stubValues.stored("UIImage.systemName") as? String, !name.isEmpty { return (name, true) }
+        if let name = image._stubValues.stored("UIImage.named") as? String, !name.isEmpty { return (name, false) }
         return nil
+    }
+}
+
+// SwiftUI's own bridges from UIKit values (its interface: Image.init(uiImage:), Color.init(uiColor:) and
+// the disfavoured Color.init(_: UIColor)): drawn from what the stub value was made from.
+extension Image {
+    public init(uiImage: UIImage) {
+        if let name = UIKitImages.name(of: uiImage) {
+            self = name.system ? Image(systemName: name.name) : Image(name.name)
+        } else {
+            // Made from data or a CGImage, which the stub does not hold: nothing to draw.
+            self = Image(decorative: "")
+        }
+    }
+}
+
+extension Color {
+    public init(uiColor: UIColor) { self = UIKitColors.color(of: uiColor) }
+    @_disfavoredOverload public init(_ color: UIColor) { self.init(uiColor: color) }
+}
+
+/// A stub UIColor as SwiftUI's Color: its components, its catalog colour, or the system colour it names.
+enum UIKitColors {
+    /// UIKit's fixed colours, as UIColor's documentation gives their components.
+    static let fixed: [String: [Double]] = [
+        "black": [0, 0, 0, 1], "darkGray": [1.0 / 3, 1.0 / 3, 1.0 / 3, 1], "lightGray": [2.0 / 3, 2.0 / 3, 2.0 / 3, 1],
+        "white": [1, 1, 1, 1], "gray": [0.5, 0.5, 0.5, 1], "red": [1, 0, 0, 1], "green": [0, 1, 0, 1],
+        "blue": [0, 0, 1, 1], "cyan": [0, 1, 1, 1], "yellow": [1, 1, 0, 1], "magenta": [1, 0, 1, 1],
+        "orange": [1, 0.5, 0, 1], "purple": [0.5, 0, 0.5, 1], "brown": [0.6, 0.4, 0.2, 1], "clear": [0, 0, 0, 0],
+    ]
+    /// UIKit's system colours that SwiftUI names too (SwiftUI's `.red` is UIKit's `systemRed`).
+    static let system: [String: Color] = [
+        "systemRed": .red, "systemOrange": .orange, "systemYellow": .yellow, "systemGreen": .green,
+        "systemMint": .mint, "systemTeal": .teal, "systemCyan": .cyan, "systemBlue": .blue,
+        "systemIndigo": .indigo, "systemPurple": .purple, "systemPink": .pink, "systemBrown": .brown,
+        "systemGray": .gray, "label": .primary, "secondaryLabel": .secondary, "tintColor": .accentColor,
+    ]
+
+    static func color(of uiColor: UIColor) -> Color {
+        let values = uiColor._stubValues
+        // withAlphaComponent(_:) replaces the alpha: of components, else of the colour named.
+        let alpha = values.stored("UIColor.alpha") as? Double
+        if let rgba = values.stored("UIColor.rgba") as? [Double], rgba.count == 4 {
+            return Color(.sRGB, red: rgba[0], green: rgba[1], blue: rgba[2], opacity: alpha ?? rgba[3])
+        }
+        var color: Color
+        if let name = values.stored("UIColor.named") as? String {
+            color = Color(name, bundle: nil)
+        } else if let name = values.stored("UIColor.system") as? String {
+            if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }
+            else { color = system[name] ?? .clear }
+        } else {
+            color = .clear
+        }
+        if let alpha { color = color.opacity(alpha) }
+        return color
     }
 }

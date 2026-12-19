@@ -88,4 +88,10 @@ public final class StubValues: @unchecked Sendable {
     public func set<T>(_ key: String, _ value: T) {
         lock.lock(); values[key] = value; lock.unlock()
     }
+
+    /// What was set for the key, nothing made up.
+    public func stored(_ key: String) -> Any? {
+        lock.lock(); defer { lock.unlock() }
+        return values[key]
+    }
 }

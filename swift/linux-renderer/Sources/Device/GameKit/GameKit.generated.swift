@@ -227,6 +227,9 @@ extension GKFriendRequestComposeViewController: _StubMakeable {}
 @available(iOS, introduced: 4.2, deprecated: 10.0, message: "No longer supported.") public protocol GKFriendRequestComposeViewControllerDelegate {
     @available(iOS, introduced: 4.2, deprecated: 10.0, message: "No longer supported.") func friendRequestComposeViewControllerDidFinish(_ viewController: GKFriendRequestComposeViewController)
 }
+extension GKFriendRequestComposeViewControllerDelegate {
+    @available(iOS, introduced: 4.2, deprecated: 10.0, message: "No longer supported.") public func friendRequestComposeViewControllerDidFinish(_ viewController: GKFriendRequestComposeViewController) { Behaviour.call("GameKit.GKFriendRequestComposeViewControllerDelegate.friendRequestComposeViewControllerDidFinish(_:)", [viewController]) }
+}
 @available(iOS 6.0, *) public enum GKGameCenterViewControllerState: Int, @unchecked Sendable {
     case `default` = -1
     case leaderboards = 0
@@ -244,6 +247,9 @@ extension GKFriendRequestComposeViewController: _StubMakeable {}
 extension GKGameCenterViewController: _StubMakeable {}
 @available(iOS 6.0, *) public protocol GKGameCenterControllerDelegate {
     @available(iOS 6.0, *) func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController)
+}
+extension GKGameCenterControllerDelegate {
+    @available(iOS 6.0, *) public func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) { Behaviour.call("GameKit.GKGameCenterControllerDelegate.gameCenterViewControllerDidFinish(_:)", [gameCenterViewController]) }
 }
 @available(iOS 10.0, *) public enum GKConnectionState: Int, @unchecked Sendable {
     case notConnected = 0
@@ -625,6 +631,8 @@ extension GKMatchmakerViewController: _StubMakeable {}
     @available(iOS, introduced: 5.0, deprecated: 8.0) func matchmakerViewController(_ viewController: GKMatchmakerViewController, didReceiveAcceptFromHostedPlayer playerID: String)
 }
 extension GKMatchmakerViewControllerDelegate {
+    @available(iOS 4.1, *) public func matchmakerViewControllerWasCancelled(_ viewController: GKMatchmakerViewController) { Behaviour.call("GameKit.GKMatchmakerViewControllerDelegate.matchmakerViewControllerWasCancelled(_:)", [viewController]) }
+    @available(iOS 4.1, *) public func matchmakerViewController(_ viewController: GKMatchmakerViewController, didFailWithError error: any Error) { Behaviour.call("GameKit.GKMatchmakerViewControllerDelegate.matchmakerViewController(_:didFailWithError:)", [viewController, error]) }
     @available(iOS 4.1, *) public func matchmakerViewController(_ viewController: GKMatchmakerViewController, didFind match: GKMatch) { Behaviour.call("GameKit.GKMatchmakerViewControllerDelegate.matchmakerViewController(_:didFind:)", [viewController, match]) }
     @available(iOS 8.0, *) public func matchmakerViewController(_ viewController: GKMatchmakerViewController, didFindHostedPlayers players: [GKPlayer]) { Behaviour.call("GameKit.GKMatchmakerViewControllerDelegate.matchmakerViewController(_:didFindHostedPlayers:)", [viewController, players]) }
     @available(iOS 8.0, *) public func matchmakerViewController(_ viewController: GKMatchmakerViewController, hostedPlayerDidAccept player: GKPlayer) { Behaviour.call("GameKit.GKMatchmakerViewControllerDelegate.matchmakerViewController(_:hostedPlayerDidAccept:)", [viewController, player]) }
@@ -866,6 +874,8 @@ extension GKTurnBasedMatchmakerViewController: _StubMakeable {}
     @available(iOS, introduced: 5.0, deprecated: 9.0) func turnBasedMatchmakerViewController(_ viewController: GKTurnBasedMatchmakerViewController, playerQuitFor match: GKTurnBasedMatch)
 }
 extension GKTurnBasedMatchmakerViewControllerDelegate {
+    @available(iOS 5.0, *) public func turnBasedMatchmakerViewControllerWasCancelled(_ viewController: GKTurnBasedMatchmakerViewController) { Behaviour.call("GameKit.GKTurnBasedMatchmakerViewControllerDelegate.turnBasedMatchmakerViewControllerWasCancelled(_:)", [viewController]) }
+    @available(iOS 5.0, *) public func turnBasedMatchmakerViewController(_ viewController: GKTurnBasedMatchmakerViewController, didFailWithError error: any Error) { Behaviour.call("GameKit.GKTurnBasedMatchmakerViewControllerDelegate.turnBasedMatchmakerViewController(_:didFailWithError:)", [viewController, error]) }
     @available(iOS, introduced: 5.0, deprecated: 9.0) public func turnBasedMatchmakerViewController(_ viewController: GKTurnBasedMatchmakerViewController, didFind match: GKTurnBasedMatch) { Behaviour.call("GameKit.GKTurnBasedMatchmakerViewControllerDelegate.turnBasedMatchmakerViewController(_:didFind:)", [viewController, match]) }
     @available(iOS, introduced: 5.0, deprecated: 9.0) public func turnBasedMatchmakerViewController(_ viewController: GKTurnBasedMatchmakerViewController, playerQuitFor match: GKTurnBasedMatch) { Behaviour.call("GameKit.GKTurnBasedMatchmakerViewControllerDelegate.turnBasedMatchmakerViewController(_:playerQuitFor:)", [viewController, match]) }
 }

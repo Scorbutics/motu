@@ -6,25 +6,17 @@ import Foundation
 import UIKit
 import UniformTypeIdentifiers
 
-@available(iOS 18.0, *) @available(macOS, unavailable) @available(watchOS, unavailable) @available(tvOS, unavailable) @available(visionOS, unavailable) public protocol ControlConfigurationIntent {
-    associatedtype NeverResult where Self.NeverResult == Never
-}
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct IntentFile: Sendable {
     public init() {}
     public var removedOnCompletion: Bool = Stub.value("AppIntents.IntentFile.removedOnCompletion")
 }
 extension IntentFile: StubDefault { public static var stubDefault: IntentFile { IntentFile() } }
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *) @available(tvOS, unavailable) public protocol WidgetConfigurationIntent {
-    associatedtype NeverResult where Self.NeverResult == Never
 }
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public enum IntentAuthenticationPolicy: Sendable {
     case alwaysAllowed
     case requiresAuthentication
     case requiresLocalDeviceAuthentication
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol _ParameterSummarySwitchCase {
-    associatedtype Value : AppIntents._IntentValue
-    associatedtype Summary : AppIntents.ParameterSummary
 }
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol ParameterSummary {
 }
@@ -45,10 +37,20 @@ extension IntentFile: StubDefault { public static var stubDefault: IntentFile { 
     case grayGreen
     case grayBrown
 }
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol StaticDisplayRepresentable: CaseDisplayRepresentable, TypeDisplayRepresentable {
+}
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol TypeDisplayRepresentable {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { get }
+}
+extension TypeDisplayRepresentable {
+    public static var typeDisplayRepresentation: TypeDisplayRepresentation { get { Stub.statics.get("TypeDisplayRepresentable.typeDisplayRepresentation", "AppIntents.TypeDisplayRepresentable.typeDisplayRepresentation", Behaviour.value("AppIntents.TypeDisplayRepresentable.typeDisplayRepresentation", [])) } }
+}
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct TypeDisplayRepresentation {
     public init() {}
 }
 extension TypeDisplayRepresentation: StubDefault { public static var stubDefault: TypeDisplayRepresentation { TypeDisplayRepresentation() } }
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol CaseDisplayRepresentable: CaseIterable, Hashable {
+}
 @available(iOS 17.0, *) @available(macOS, unavailable) @available(watchOS, unavailable) @available(tvOS, unavailable) public protocol LiveActivityIntent: SystemIntent {
 }
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct IntentDescription {
@@ -59,20 +61,30 @@ extension IntentDescription: StubDefault { public static var stubDefault: Intent
 }
 @available(macOS 14.0, iOS 17.0, watchOS 10.0, tvOS 17.0, *) public protocol ProgressReportingIntent {
 }
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol AppValue: TypeDisplayRepresentable, _IntentValue, Sendable {
+}
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol _IntentValue {
     associatedtype ValueType : AppIntents._IntentValue = Self
     associatedtype UnwrappedType : AppIntents._IntentValue = Self
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol CustomIntentMigratedAppIntent {
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol AppShortcutsProvider {
 }
 @available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct IntentDialog: Sendable {
     public init() {}
 }
 extension IntentDialog: StubDefault { public static var stubDefault: IntentDialog { IntentDialog() } }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol IntentResult: Sendable {
-    associatedtype Value : _IntentValue = Never
-    associatedtype Snippet = Never
-    associatedtype Dialog = Never
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol ProvidesDialog {
 }
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol ShowsSnippetView {
+}
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) final public class AppDependencyManager {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AppDependencyManager() } }
+    public static var shared: AppDependencyManager { get { Stub.statics.get("AppDependencyManager.shared", "AppIntents.AppDependencyManager.shared", Behaviour.value("AppIntents.AppDependencyManager.shared", [])) } }
+}
+extension AppDependencyManager: _StubMakeable {}
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol AppEnum: AppValue, StaticDisplayRepresentable, RawRepresentable {
+}
+@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct AppShortcut {
+    public init() {}
+}
+extension AppShortcut: StubDefault { public static var stubDefault: AppShortcut { AppShortcut() } }

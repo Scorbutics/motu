@@ -10,7 +10,7 @@
  "interfaces": [
   "AVFoundation.synthesized.swift"
  ],
- "summary": "AVFoundation: 54 types, 129 members kept of 413 types",
+ "summary": "AVFoundation: 57 types, 159 members kept of 413 types",
  "whole": false,
  "used": 80,
  "dropped": {
@@ -18,9 +18,26 @@
   "AVAsynchronousKeyValueLoading.load(_:)": "invalid redeclaration of 'load'",
   "AVAsynchronousKeyValueLoading.load(_:_:)": "invalid redeclaration of 'load'",
   "AVAsynchronousKeyValueLoading.load(_:_:_:)": "invalid redeclaration of 'load'",
+  "AVAsynchronousKeyValueLoading.load(_:_:_:_:)": "invalid redeclaration of 'load'",
+  "AVAsynchronousKeyValueLoading.load(_:_:_:_:_:)": "invalid redeclaration of 'load'",
+  "AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:)": "invalid redeclaration of 'load'",
+  "AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:_:)": "invalid redeclaration of 'load'",
+  "AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:_:_:)": "invalid redeclaration of 'load'",
+  "AVAsynchronousKeyValueLoading.loadValuesAsynchronously(forKeys:completionHandler:)": "default argument not permitted in a protocol method",
+  "AVAsynchronousKeyValueLoading.statusOfValue(forKey:error:)": "cannot find type 'NSErrorPointer' in scope",
   "AVCaptureDevice.RotationCoordinator.init(device:previewLayer:)": "cannot find type 'CALayer' in scope",
-  "AVPlayerItem.init(url:)": "call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]",
+  "AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingLivePhotoToMovieFileAt:duration:photoDisplayTime:resolvedSettings:error:)": "cannot find type 'CMTime' in scope",
+  "AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingPhoto:previewPhoto:resolvedSettings:bracketSettings:error:)": "cannot find type 'CMSampleBuffer' in scope",
+  "AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingRawPhoto:previewPhoto:resolvedSettings:bracketSettings:error:)": "cannot find type 'CMSampleBuffer' in scope",
+  "AVCaptureVideoDataOutputSampleBufferDelegate.captureOutput(_:didDrop:from:)": "cannot find type 'CMSampleBuffer' in scope",
+  "AVCaptureVideoDataOutputSampleBufferDelegate.captureOutput(_:didOutput:from:)": "cannot find type 'CMSampleBuffer' in scope",
   "AVQueuedSampleBufferRendering.enqueue(_:)": "cannot find type 'CMSampleBuffer' in scope",
-  "AVURLAsset.init(url:)": "invalid redeclaration of 'init(url:)'"
+  "AVQueuedSampleBufferRendering.requestMediaDataWhenReady(on:using:)": "cannot find type 'dispatch_queue_t' in scope",
+  "AVQueuedSampleBufferRendering.timebase": "cannot find type 'CMTimebase' in scope",
+  "AVURLAsset.init(url:)": "invalid redeclaration of 'init(url:)'",
+  "AVVideoCompositionInstruction.passthroughTrackID": "cannot find type 'CMPersistentTrackID' in scope",
+  "AVVideoCompositionInstruction.timeRange": "cannot find type 'CMTimeRange' in scope",
+  "AVVideoCompositionInstructionProtocol.passthroughTrackID": "cannot find type 'CMPersistentTrackID' in scope",
+  "AVVideoCompositionInstructionProtocol.timeRange": "cannot find type 'CMTimeRange' in scope"
  }
 }

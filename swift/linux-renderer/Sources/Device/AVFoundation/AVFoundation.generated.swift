@@ -80,6 +80,10 @@ extension AVAssetWriterInput: _StubMakeable {}
 }
 extension AVAssetWriterInputPixelBufferAdaptor: _StubMakeable {}
 public protocol AVAsynchronousKeyValueLoading {
+    @available(iOS, introduced: 4.0, deprecated: 16.0, message: "Use load(_:) instead.  For non-deprecated properties that do not have an AVAsyncProperty equivalent, continue to query these properties synchronously") func loadValues(forKeys keys: [String]) async
+}
+extension AVAsynchronousKeyValueLoading {
+    @available(iOS, introduced: 4.0, deprecated: 16.0, message: "Use load(_:) instead.  For non-deprecated properties that do not have an AVAsyncProperty equivalent, continue to query these properties synchronously") public func loadValues(forKeys keys: [String]) async { Behaviour.call("AVFoundation.AVAsynchronousKeyValueLoading.loadValues(forKeys:)", [keys]) }
 }
 @available(iOS 4.0, *) open class AVCaptureDevice: NSObject {
     public let _stubValues = StubValues()
@@ -152,6 +156,22 @@ extension AVCaptureOutput: _StubMakeable {}
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoOutput() } }
 }
 @available(iOS 10.0, *) public protocol AVCapturePhotoCaptureDelegate {
+    func photoOutput(_ output: AVCapturePhotoOutput, willBeginCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings)
+    func photoOutput(_ output: AVCapturePhotoOutput, willCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings)
+    func photoOutput(_ output: AVCapturePhotoOutput, didCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings)
+    @available(iOS 11.0, *) func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?)
+    @available(iOS 17.0, *) func photoOutput(_ output: AVCapturePhotoOutput, didFinishCapturingDeferredPhotoProxy deferredPhotoProxy: AVCaptureDeferredPhotoProxy?, error: (any Error)?)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishRecordingLivePhotoMovieForEventualFileAt outputFileURL: URL, resolvedSettings: AVCaptureResolvedPhotoSettings)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: (any Error)?)
+}
+extension AVCapturePhotoCaptureDelegate {
+    public func photoOutput(_ output: AVCapturePhotoOutput, willBeginCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:willBeginCaptureFor:)", [output, resolvedSettings]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, willCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:willCapturePhotoFor:)", [output, resolvedSettings]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didCapturePhotoFor:)", [output, resolvedSettings]) }
+    @available(iOS 11.0, *) public func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingPhoto:error:)", [output, photo, error]) }
+    @available(iOS 17.0, *) public func photoOutput(_ output: AVCapturePhotoOutput, didFinishCapturingDeferredPhotoProxy deferredPhotoProxy: AVCaptureDeferredPhotoProxy?, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishCapturingDeferredPhotoProxy:error:)", [output, deferredPhotoProxy, error]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishRecordingLivePhotoMovieForEventualFileAt outputFileURL: URL, resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishRecordingLivePhotoMovieForEventualFileAt:resolvedSettings:)", [output, outputFileURL, resolvedSettings]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishCaptureFor:error:)", [output, resolvedSettings, error]) }
 }
 @available(iOS 10.0, *) open class AVCapturePhotoSettings: NSObject {
     public let _stubValues = StubValues()
@@ -159,12 +179,22 @@ extension AVCaptureOutput: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoSettings() } }
 }
 extension AVCapturePhotoSettings: _StubMakeable {}
+@available(iOS 10.0, *) open class AVCaptureResolvedPhotoSettings: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureResolvedPhotoSettings() } }
+}
+extension AVCaptureResolvedPhotoSettings: _StubMakeable {}
 @available(iOS 11.0, *) open class AVCapturePhoto: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhoto() } }
 }
 extension AVCapturePhoto: _StubMakeable {}
+@available(iOS 17.0, *) open class AVCaptureDeferredPhotoProxy: AVCapturePhoto {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeferredPhotoProxy() } }
+}
 @available(iOS, introduced: 4.0, deprecated: 17.0, message: "Use AVCaptureDeviceRotationCoordinator instead") public enum AVCaptureVideoOrientation: Int, @unchecked Sendable {
     case portrait = 1
     case portraitUpsideDown = 2
@@ -309,21 +339,31 @@ public struct AVFileType: Hashable, Equatable, RawRepresentable, @unchecked Send
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
 }
-@available(iOS 4.0, *) @MainActor open class AVPlayer: NSObject {
+@available(iOS 4.0, *) @preconcurrency @MainActor open class AVPlayer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayer() } }
     nonisolated public init(url URL: URL) { super.init(); Behaviour.call("AVFoundation.AVPlayer.init(url:)", [self, URL]) }
 }
 extension AVPlayer: _StubMakeable {}
-@available(iOS 4.0, *) @MainActor open class AVPlayerItem: NSObject {
+@available(iOS 4.0, *) @preconcurrency @MainActor open class AVPlayerItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItem() } }
+    nonisolated public convenience init(url URL: URL) { self.init(); Behaviour.call("AVFoundation.AVPlayerItem.init(url:)", [self, URL]) }
 }
 extension AVPlayerItem: _StubMakeable {}
 @available(iOS 11.0, *) public protocol AVQueuedSampleBufferRendering {
     func flush()
+    var isReadyForMoreMediaData: Bool { get }
+    func stopRequestingMediaData()
+    @available(iOS 14.5, *) var hasSufficientMediaDataForReliablePlaybackStart: Bool { get }
+}
+extension AVQueuedSampleBufferRendering {
+    public func flush() { Behaviour.call("AVFoundation.AVQueuedSampleBufferRendering.flush()", []) }
+    public var isReadyForMoreMediaData: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.isReadyForMoreMediaData", [self]), "AVFoundation.AVQueuedSampleBufferRendering.isReadyForMoreMediaData") } }
+    public func stopRequestingMediaData() { Behaviour.call("AVFoundation.AVQueuedSampleBufferRendering.stopRequestingMediaData()", []) }
+    @available(iOS 14.5, *) public var hasSufficientMediaDataForReliablePlaybackStart: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart", [self]), "AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart") } }
 }
 @available(iOS 8.0, *) open class AVSampleBufferDisplayLayer {
     public let _stubValues = StubValues()
@@ -337,7 +377,35 @@ extension AVSampleBufferDisplayLayer: _StubMakeable {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderContext() } }
 }
 extension AVVideoCompositionRenderContext: _StubMakeable {}
+@available(iOS 13.0, *) open class AVVideoCompositionRenderHint: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderHint() } }
+}
+extension AVVideoCompositionRenderHint: _StubMakeable {}
 @available(iOS 7.0, *) public protocol AVVideoCompositing: Sendable {
+    var sourcePixelBufferAttributes: [String : any Sendable]? { get }
+    var requiredPixelBufferAttributesForRenderContext: [String : any Sendable] { get }
+    func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext)
+    func startRequest(_ asyncVideoCompositionRequest: AVAsynchronousVideoCompositionRequest)
+    func cancelAllPendingVideoCompositionRequests()
+    @available(iOS 10.0, *) var supportsWideColorSourceFrames: Bool { get }
+    @available(iOS 14.0, *) var supportsHDRSourceFrames: Bool { get }
+    @available(iOS 15.0, *) var canConformColorOfSourceFrames: Bool { get }
+    @available(iOS 13.0, *) func anticipateRendering(using renderHint: AVVideoCompositionRenderHint)
+    @available(iOS 13.0, *) func prerollForRendering(using renderHint: AVVideoCompositionRenderHint)
+}
+extension AVVideoCompositing {
+    public var sourcePixelBufferAttributes: [String : any Sendable]? { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.sourcePixelBufferAttributes", [self]), "AVFoundation.AVVideoCompositing.sourcePixelBufferAttributes") } }
+    public var requiredPixelBufferAttributesForRenderContext: [String : any Sendable] { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.requiredPixelBufferAttributesForRenderContext", [self]), "AVFoundation.AVVideoCompositing.requiredPixelBufferAttributesForRenderContext") } }
+    public func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext) { Behaviour.call("AVFoundation.AVVideoCompositing.renderContextChanged(_:)", [newRenderContext]) }
+    public func startRequest(_ asyncVideoCompositionRequest: AVAsynchronousVideoCompositionRequest) { Behaviour.call("AVFoundation.AVVideoCompositing.startRequest(_:)", [asyncVideoCompositionRequest]) }
+    public func cancelAllPendingVideoCompositionRequests() { Behaviour.call("AVFoundation.AVVideoCompositing.cancelAllPendingVideoCompositionRequests()", []) }
+    @available(iOS 10.0, *) public var supportsWideColorSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.supportsWideColorSourceFrames", [self]), "AVFoundation.AVVideoCompositing.supportsWideColorSourceFrames") } }
+    @available(iOS 14.0, *) public var supportsHDRSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.supportsHDRSourceFrames", [self]), "AVFoundation.AVVideoCompositing.supportsHDRSourceFrames") } }
+    @available(iOS 15.0, *) public var canConformColorOfSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.canConformColorOfSourceFrames", [self]), "AVFoundation.AVVideoCompositing.canConformColorOfSourceFrames") } }
+    @available(iOS 13.0, *) public func anticipateRendering(using renderHint: AVVideoCompositionRenderHint) { Behaviour.call("AVFoundation.AVVideoCompositing.anticipateRendering(using:)", [renderHint]) }
+    @available(iOS 13.0, *) public func prerollForRendering(using renderHint: AVVideoCompositionRenderHint) { Behaviour.call("AVFoundation.AVVideoCompositing.prerollForRendering(using:)", [renderHint]) }
 }
 @available(iOS 7.0, *) open class AVAsynchronousVideoCompositionRequest: NSObject {
     public let _stubValues = StubValues()
@@ -346,6 +414,16 @@ extension AVVideoCompositionRenderContext: _StubMakeable {}
 }
 extension AVAsynchronousVideoCompositionRequest: _StubMakeable {}
 @available(iOS 7.0, *) public protocol AVVideoCompositionInstructionProtocol {
+    var enablePostProcessing: Bool { get }
+    var containsTweening: Bool { get }
+    var requiredSourceTrackIDs: [NSValue]? { get }
+    @available(iOS 15.0, *) var requiredSourceSampleDataTrackIDs: [NSNumber] { get }
+}
+extension AVVideoCompositionInstructionProtocol {
+    public var enablePostProcessing: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.enablePostProcessing", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.enablePostProcessing") } }
+    public var containsTweening: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.containsTweening", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.containsTweening") } }
+    public var requiredSourceTrackIDs: [NSValue]? { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceTrackIDs", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceTrackIDs") } }
+    @available(iOS 15.0, *) public var requiredSourceSampleDataTrackIDs: [NSNumber] { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceSampleDataTrackIDs", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceSampleDataTrackIDs") } }
 }
 @available(iOS 4.0, *) open class AVVideoComposition: NSObject {
     public let _stubValues = StubValues()
@@ -357,6 +435,9 @@ extension AVVideoComposition: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionInstruction() } }
+    open var enablePostProcessing: Bool { get { _stubValues.get("AVVideoCompositionInstruction.enablePostProcessing", "AVFoundation.AVVideoCompositionInstruction.enablePostProcessing", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.enablePostProcessing", [self])) } }
+    @available(iOS 7.0, *) open var requiredSourceTrackIDs: [NSValue] { get { _stubValues.get("AVVideoCompositionInstruction.requiredSourceTrackIDs", "AVFoundation.AVVideoCompositionInstruction.requiredSourceTrackIDs", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.requiredSourceTrackIDs", [self])) } }
+    @available(iOS 15.0, *) open var requiredSourceSampleDataTrackIDs: [NSNumber] { get { _stubValues.get("AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", "AVFoundation.AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", [self])) } }
 }
 extension AVVideoCompositionInstruction: _StubMakeable {}
 @available(iOS 4.0, *) open class AVVideoCompositionLayerInstruction: NSObject {
@@ -376,6 +457,7 @@ public struct AVVideoCodecType: Hashable, Equatable, RawRepresentable, @unchecke
 @available(iOS 4.0, *) extension AVCaptureDevice {
     @available(iOS 7.0, *) open class func authorizationStatus(for mediaType: AVMediaType) -> AVAuthorizationStatus { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.authorizationStatus(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.authorizationStatus(for:)") }
     @available(iOS 7.0, *) open class func requestAccess(for mediaType: AVMediaType, completionHandler handler: @escaping (Bool) -> Void) { Behaviour.call("AVFoundation.AVCaptureDevice.requestAccess(for:completionHandler:)", [mediaType, handler]) }
+    @available(iOS 7.0, *) open class func requestAccess(for mediaType: AVMediaType) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.requestAccess(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.requestAccess(for:)") }
 }
 @available(iOS 4.0, *) public func AVMakeRect(aspectRatio: CGSize, insideRect boundingRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("AVFoundation.AVMakeRect(aspectRatio:insideRect:)", [aspectRatio, boundingRect]), "AVFoundation.AVMakeRect(aspectRatio:insideRect:)") }
 extension AVFileType {

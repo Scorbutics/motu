@@ -7,8 +7,14 @@ import Foundation
 @available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public protocol DataInsertable {
     func insert(data: SFCustomLanguageModelData)
 }
+extension DataInsertable {
+    public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.DataInsertable.insert(data:)", [data]) }
+}
 @available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public protocol TemplateInsertable {
     func insert(generator: SFCustomLanguageModelData.TemplatePhraseCountGenerator)
+}
+extension TemplateInsertable {
+    public func insert(generator: SFCustomLanguageModelData.TemplatePhraseCountGenerator) { Behaviour.call("Speech.TemplateInsertable.insert(generator:)", [generator]) }
 }
 @available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public class SFCustomLanguageModelData: Hashable, Codable {
     public let _stubValues = StubValues()

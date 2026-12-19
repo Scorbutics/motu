@@ -57,18 +57,36 @@ extension Product: StubDefault { public static var stubDefault: Product { Produc
     @available(iOS 15.4, macOS 12.3, tvOS 15.4, watchOS 8.5, visionOS 1.0, *) case notEntitled
     @available(iOS 18.4, macOS 15.4, tvOS 18.4, watchOS 11.4, visionOS 2.4, *) case unsupported
 }
+@available(iOS, introduced: 6.0, deprecated: 16.0, message: "Hosted content is no longer supported") open class SKDownload: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SKDownload() } }
+}
+extension SKDownload: _StubMakeable {}
 @available(iOS 3.0, *) public struct SKError: Hashable, Error {
     public init() {}
 }
 extension SKError: StubDefault { public static var stubDefault: SKError { SKError() } }
 @available(iOS 14.0, *) public protocol SKOverlayDelegate {
+    func storeOverlayDidFailToLoad(_ overlay: SKOverlay, error: any Error)
+    func storeOverlayWillStartPresentation(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext)
+    func storeOverlayDidFinishPresentation(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext)
+    func storeOverlayWillStartDismissal(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext)
+    func storeOverlayDidFinishDismissal(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext)
+}
+extension SKOverlayDelegate {
+    public func storeOverlayDidFailToLoad(_ overlay: SKOverlay, error: any Error) { Behaviour.call("StoreKit.SKOverlayDelegate.storeOverlayDidFailToLoad(_:error:)", [overlay, error]) }
+    public func storeOverlayWillStartPresentation(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext) { Behaviour.call("StoreKit.SKOverlayDelegate.storeOverlayWillStartPresentation(_:transitionContext:)", [overlay, transitionContext]) }
+    public func storeOverlayDidFinishPresentation(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext) { Behaviour.call("StoreKit.SKOverlayDelegate.storeOverlayDidFinishPresentation(_:transitionContext:)", [overlay, transitionContext]) }
+    public func storeOverlayWillStartDismissal(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext) { Behaviour.call("StoreKit.SKOverlayDelegate.storeOverlayWillStartDismissal(_:transitionContext:)", [overlay, transitionContext]) }
+    public func storeOverlayDidFinishDismissal(_ overlay: SKOverlay, transitionContext: SKOverlay.TransitionContext) { Behaviour.call("StoreKit.SKOverlayDelegate.storeOverlayDidFinishDismissal(_:transitionContext:)", [overlay, transitionContext]) }
 }
 @available(iOS 14.0, *) public class SKOverlay: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SKOverlay() } }
     public init(configuration: SKOverlay.Configuration) { super.init(); Behaviour.call("StoreKit.SKOverlay.init(configuration:)", [self, configuration]) }
-    @available(iOS 14.0, *) @MainActor open class func dismiss(in scene: UIWindowScene) { Behaviour.call("StoreKit.SKOverlay.dismiss(in:)", [scene]) }
+    @available(iOS 14.0, *) @preconcurrency @MainActor open class func dismiss(in scene: UIWindowScene) { Behaviour.call("StoreKit.SKOverlay.dismiss(in:)", [scene]) }
     @available(iOS 14.0, *) open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
@@ -107,6 +125,24 @@ extension SKPayment: _StubMakeable {}
 }
 extension SKPaymentQueue: _StubMakeable {}
 @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use StoreKit 2 Transaction APIs") public protocol SKPaymentTransactionObserver {
+    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction])
+    func paymentQueue(_ queue: SKPaymentQueue, removedTransactions transactions: [SKPaymentTransaction])
+    @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use AppStore.sync()") func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: any Error)
+    @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use AppStore.sync()") func paymentQueueRestoreCompletedTransactionsFinished(_ queue: SKPaymentQueue)
+    @available(iOS, introduced: 6.0, deprecated: 16.0, message: "Hosted content is no longer supported") func paymentQueue(_ queue: SKPaymentQueue, updatedDownloads downloads: [SKDownload])
+    @available(iOS, introduced: 11.0, deprecated: 18.0, message: "Use PurchaseIntent.intents") func paymentQueue(_ queue: SKPaymentQueue, shouldAddStorePayment payment: SKPayment, for product: SKProduct) -> Bool
+    @available(iOS, introduced: 13.0, deprecated: 18.0, message: "Use Storefront.updates") func paymentQueueDidChangeStorefront(_ queue: SKPaymentQueue)
+    @available(iOS, introduced: 14.0, deprecated: 18.0, message: "Use Transaction.updates") func paymentQueue(_ queue: SKPaymentQueue, didRevokeEntitlementsForProductIdentifiers productIdentifiers: [String])
+}
+extension SKPaymentTransactionObserver {
+    public func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueue(_:updatedTransactions:)", [queue, transactions]) }
+    public func paymentQueue(_ queue: SKPaymentQueue, removedTransactions transactions: [SKPaymentTransaction]) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueue(_:removedTransactions:)", [queue, transactions]) }
+    @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use AppStore.sync()") public func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: any Error) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueue(_:restoreCompletedTransactionsFailedWithError:)", [queue, error]) }
+    @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use AppStore.sync()") public func paymentQueueRestoreCompletedTransactionsFinished(_ queue: SKPaymentQueue) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueueRestoreCompletedTransactionsFinished(_:)", [queue]) }
+    @available(iOS, introduced: 6.0, deprecated: 16.0, message: "Hosted content is no longer supported") public func paymentQueue(_ queue: SKPaymentQueue, updatedDownloads downloads: [SKDownload]) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueue(_:updatedDownloads:)", [queue, downloads]) }
+    @available(iOS, introduced: 11.0, deprecated: 18.0, message: "Use PurchaseIntent.intents") public func paymentQueue(_ queue: SKPaymentQueue, shouldAddStorePayment payment: SKPayment, for product: SKProduct) -> Bool { Stub.answer(Behaviour.value("StoreKit.SKPaymentTransactionObserver.paymentQueue(_:shouldAddStorePayment:for:)", [queue, payment, product]), "StoreKit.SKPaymentTransactionObserver.paymentQueue(_:shouldAddStorePayment:for:)") }
+    @available(iOS, introduced: 13.0, deprecated: 18.0, message: "Use Storefront.updates") public func paymentQueueDidChangeStorefront(_ queue: SKPaymentQueue) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueueDidChangeStorefront(_:)", [queue]) }
+    @available(iOS, introduced: 14.0, deprecated: 18.0, message: "Use Transaction.updates") public func paymentQueue(_ queue: SKPaymentQueue, didRevokeEntitlementsForProductIdentifiers productIdentifiers: [String]) { Behaviour.call("StoreKit.SKPaymentTransactionObserver.paymentQueue(_:didRevokeEntitlementsForProductIdentifiers:)", [queue, productIdentifiers]) }
 }
 @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use PurchaseResult from Product.purchase(confirmIn:options:)") open class SKPaymentTransaction: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
@@ -121,6 +157,10 @@ extension SKPaymentTransaction: _StubMakeable {}
 }
 extension SKProduct: _StubMakeable {}
 @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Get products using Product.products(for:)") public protocol SKProductsRequestDelegate: SKRequestDelegate {
+    func productsRequest(_ request: SKProductsRequest, didReceive response: SKProductsResponse)
+}
+extension SKProductsRequestDelegate {
+    public func productsRequest(_ request: SKProductsRequest, didReceive response: SKProductsResponse) { Behaviour.call("StoreKit.SKProductsRequestDelegate.productsRequest(_:didReceive:)", [request, response]) }
 }
 @available(iOS, introduced: 3.0, deprecated: 18.0, message: "Use Product.products(for:)") open class SKProductsRequest: SKRequest {
     public override init() { super.init() }
@@ -140,12 +180,18 @@ extension SKProductsResponse: _StubMakeable {}
 }
 extension SKRequest: _StubMakeable {}
 @available(iOS, introduced: 3.0, deprecated: 18.0, message: "No longer supported") public protocol SKRequestDelegate {
+    func requestDidFinish(_ request: SKRequest)
+    func request(_ request: SKRequest, didFailWithError error: any Error)
+}
+extension SKRequestDelegate {
+    public func requestDidFinish(_ request: SKRequest) { Behaviour.call("StoreKit.SKRequestDelegate.requestDidFinish(_:)", [request]) }
+    public func request(_ request: SKRequest, didFailWithError error: any Error) { Behaviour.call("StoreKit.SKRequestDelegate.request(_:didFailWithError:)", [request, error]) }
 }
 @available(iOS, introduced: 10.3, deprecated: 18.0, message: "Use AppStore.requestReview(in:)") open class SKStoreReviewController: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SKStoreReviewController() } }
     @available(iOS, introduced: 10.3, deprecated: 14.0, message: "Use -[SKStoreReviewController requestReviewInScene:]") open class func requestReview() { Behaviour.call("StoreKit.SKStoreReviewController.requestReview()", []) }
-    @available(iOS, introduced: 14.0, deprecated: 18.0, message: "Use AppStore.requestReview(in:)") @MainActor open class func requestReview(in windowScene: UIWindowScene) { Behaviour.call("StoreKit.SKStoreReviewController.requestReview(in:)", [windowScene]) }
+    @available(iOS, introduced: 14.0, deprecated: 18.0, message: "Use AppStore.requestReview(in:)") @preconcurrency @MainActor open class func requestReview(in windowScene: UIWindowScene) { Behaviour.call("StoreKit.SKStoreReviewController.requestReview(in:)", [windowScene]) }
 }
 extension SKStoreReviewController: _StubMakeable {}

@@ -2,7 +2,9 @@
 // draws (SwiftUI's UIKitHosting) hold, and UIKit's documented defaults for them.
 //   UIImage(systemName:) / UIImage(named:) keep the name they were made from;
 //   UIActivityIndicatorView animates from startAnimating() to stopAnimating(), and hides when stopped;
-//   UILabel shows one line unless told otherwise.
+//   UILabel shows one line unless told otherwise;
+//   a UIColor keeps what it was made from (components, a catalog name, a system colour's name, an alpha
+//   applied after), which SwiftUI's Color(uiColor:) draws.
 import AppleStubs
 import Foundation
 
@@ -11,7 +13,22 @@ enum Behaviour {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
-        default: return nil
+        case "UIKit.UIColor.withAlphaComponent(_:)":
+            guard let base = Arguments.get(arguments, 0, UIColor.self), let alpha = Arguments.get(arguments, 1, CGFloat.self) else { return nil }
+            let color = UIColor()
+            for key in ["UIColor.rgba", "UIColor.named", "UIColor.system"] {
+                if let v = base._stubValues.stored(key) { color._stubValues.set(key, v) }
+            }
+            color._stubValues.set("UIColor.alpha", Double(alpha))
+            return color
+        default:
+            // A class colour (UIColor.systemBlue, .label…): one that knows its name.
+            if symbol.hasPrefix("UIKit.UIColor."), arguments.isEmpty {
+                let color = UIColor()
+                color._stubValues.set("UIColor.system", String(symbol.dropFirst("UIKit.UIColor.".count)))
+                return color
+            }
+            return nil
         }
     }
 
@@ -24,6 +41,19 @@ enum Behaviour {
         case "UIKit.UIImage.init(named:)", "UIKit.UIImage.init(named:in:compatibleWith:)", "UIKit.UIImage.init(named:in:with:)":
             if let image = Arguments.get(arguments, 0, UIImage.self), let name = Arguments.get(arguments, 1, String.self) {
                 image._stubValues.set("UIImage.named", name)
+            }
+        case "UIKit.UIColor.init(red:green:blue:alpha:)":
+            if let color = Arguments.get(arguments, 0, UIColor.self) {
+                color._stubValues.set("UIColor.rgba", (1...4).map { Double(Arguments.get(arguments, $0, CGFloat.self) ?? 0) })
+            }
+        case "UIKit.UIColor.init(white:alpha:)":
+            if let color = Arguments.get(arguments, 0, UIColor.self) {
+                let w = Double(Arguments.get(arguments, 1, CGFloat.self) ?? 0), a = Double(Arguments.get(arguments, 2, CGFloat.self) ?? 1)
+                color._stubValues.set("UIColor.rgba", [w, w, w, a])
+            }
+        case "UIKit.UIColor.init(named:)", "UIKit.UIColor.init(named:in:compatibleWith:)":
+            if let color = Arguments.get(arguments, 0, UIColor.self), let name = Arguments.get(arguments, 1, String.self) {
+                color._stubValues.set("UIColor.named", name)
             }
         case "UIKit.UIActivityIndicatorView.startAnimating()":
             Arguments.get(arguments, 0, UIActivityIndicatorView.self)?._stubValues.set("UIActivityIndicatorView.isAnimating", true)

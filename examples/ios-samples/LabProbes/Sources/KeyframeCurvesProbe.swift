@@ -16,7 +16,8 @@ struct KeyframeCurvesProbe: View {
         var size = CGSize(width: 1, height: 2)
     }
 
-    static func number(_ v: Double) -> String { String(format: "%.3f", v) }
+    /// NaN without its sign, which is the processor's: a keyframe that lasts no time divides by it.
+    static func number(_ v: Double) -> String { v.isNaN ? "nan" : String(format: "%.3f", v) }
 
     static func line(
         _ name: String, from start: Double = 0, @KeyframesBuilder<Double> _ keyframes: () -> some Keyframes<Double>
@@ -54,8 +55,13 @@ struct KeyframeCurvesProbe: View {
             line("moveMid") { LinearKeyframe(10, duration: 0.5); MoveKeyframe(2); LinearKeyframe(6, duration: 0.5) },
             line("moveCubic") { CubicKeyframe(10, duration: 0.5); MoveKeyframe(2); CubicKeyframe(6, duration: 0.5) },
             line("moveSpring") { SpringKeyframe(10, duration: 0.2); MoveKeyframe(2); SpringKeyframe(6, duration: 0.6) },
+            line("bouncyEnd") { SpringKeyframe(10, spring: .bouncy) },
+            line("cubicSpringEnd") { CubicKeyframe(10, duration: 0.4); SpringKeyframe(4) },
+            line("cubicSpringV") { CubicKeyframe(10, duration: 0.4); SpringKeyframe(4, duration: 0.4, startVelocity: 12) },
+            line("springCubic2") { SpringKeyframe(10, duration: 0.2); CubicKeyframe(4, duration: 0.3); CubicKeyframe(8, duration: 0.3) },
             line("moveOnly", from: 1) { MoveKeyframe(7) },
             line("zero") { LinearKeyframe(10, duration: 0); CubicKeyframe(4, duration: 1) },
+            line("zeroLinear") { LinearKeyframe(10, duration: 0) },
             line("loop") { for i in 1 ... 3 { LinearKeyframe(Double(i * i), duration: 0.25) } },
             line("either") { if curvesAreLinear { LinearKeyframe(8, duration: 1) } else { CubicKeyframe(6, duration: 1) } },
         ]
@@ -71,6 +77,7 @@ struct KeyframeCurvesProbe: View {
             KeyframeTrack(\.y) { LinearKeyframe(9, duration: 0.25); CubicKeyframe(1, duration: 0.25) }
             KeyframeTrack(\.size) { CubicKeyframe(CGSize(width: 5, height: 10), duration: 2) }
         }
+        let moved = KeyframeTimeline(initialValue: 0.0) { LinearKeyframe(10, duration: 1); MoveKeyframe(2) }
         func pose(_ p: Pose) -> String {
             [p.x, p.y, Double(p.size.width), Double(p.size.height)].map(number).joined(separator: " ")
         }
@@ -79,6 +86,7 @@ struct KeyframeCurvesProbe: View {
             "at 0.4 \(pose(timeline.value(time: 0.4))), 1.5 \(pose(timeline.value(time: 1.5)))",
             "half \(pose(timeline.value(progress: 0.5))), after \(pose(timeline.value(time: 3)))",
             "progress 2 \(pose(timeline.value(progress: 2)))",
+            "move last, at its end \(number(moved.value(time: 1))), after \(number(moved.value(time: 1.5)))",
         ]
     }
 

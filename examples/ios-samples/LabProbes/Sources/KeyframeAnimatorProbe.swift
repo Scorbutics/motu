@@ -1,6 +1,6 @@
 // The lab's keyframe-animator probe: not a sample. Animators at rest, each saying the value it rests at:
-// one never triggered, one triggered as it appears, one that runs once, one whose keyframes start from the
-// value they are given, and a view moved and faded by two tracks. Nothing here repeats: a repeating
+// one never triggered, one triggered as it appears, one told not to repeat, one that ends on a move, one whose
+// spring is cut short, one whose keyframes start from the value they are given, and a view moved and faded by two tracks. Nothing here repeats: a repeating
 // animator never rests, so no two captures of one would agree.
 #if OpenSwiftUI
 import OpenSwiftUI
@@ -33,10 +33,21 @@ struct KeyframeAnimatorProbe: View {
                 CubicKeyframe(4, duration: 0.1)
             }
             KeyframeAnimator(initialValue: 1.0, repeating: false) { value in
-                Text("once \(Self.number(value))")
+                Text("not repeating \(Self.number(value))")
+            } keyframes: { _ in
+                MoveKeyframe(3)
+                LinearKeyframe(10, duration: 0.1)
+            }
+            KeyframeAnimator(initialValue: 1.0, trigger: runs) { value in
+                Text("moved last \(Self.number(value))")
             } keyframes: { _ in
                 LinearKeyframe(10, duration: 0.1)
-                SpringKeyframe(6, duration: 0.1)
+                MoveKeyframe(2)
+            }
+            KeyframeAnimator(initialValue: 1.0, trigger: runs) { value in
+                Text("cut spring \(Self.number(value))")
+            } keyframes: { _ in
+                SpringKeyframe(10, duration: 0.1)
             }
             KeyframeAnimator(initialValue: 1.0, trigger: runs) { value in
                 Text("from its start \(Self.number(value))")

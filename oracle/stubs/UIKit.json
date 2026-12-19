@@ -11,8 +11,9 @@
   "UIKit.swiftinterface",
   "UIKit.synthesized.swift"
  ],
- "summary": "UIKit: 300 types, 511 members kept of 1149 types",
- "used": 523,
+ "summary": "UIKit: 301 types, 529 members kept of 1149 types",
+ "whole": false,
+ "used": 536,
  "dropped": {
   "NSDirectionalEdgeInsets.init(top:leading:bottom:trailing:)": "invalid redeclaration of 'init(top:leading:bottom:trailing:)'",
   "UIBarButtonItem.init(barButtonSystemItem:target:action:)": "cannot find type 'Selector' in scope",

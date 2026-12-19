@@ -37,6 +37,12 @@ public enum Stub {
         unanswered(symbol)
     }
 
+    /// What a framework's Behaviour answered, when it answered with a `T`; else the empty value.
+    public static func answer<T>(_ answered: Any?, _ symbol: String) -> T {
+        if let answered = answered as? T { return answered }
+        return value(symbol)
+    }
+
     public static func unanswered(_ symbol: String) -> Never {
         fatalError("\(symbol): the Linux stub has no answer for this (docs/proposals/ios-apple-stubs.md)")
     }
@@ -68,10 +74,15 @@ public final class StubValues: @unchecked Sendable {
 
     public init() {}
 
-    public func get<T>(_ key: String, _ symbol: String) -> T {
+    /// The value set, else what Behaviour answers, else the empty value. An empty value that is an
+    /// object is kept: asked again, the property gives the same object (`GKLocalPlayer.local`).
+    public func get<T>(_ key: String, _ symbol: String, _ answered: Any? = nil) -> T {
         lock.lock(); let stored = values[key]; lock.unlock()
         if let stored = stored as? T { return stored }
-        return Stub.value(symbol)
+        if let answered = answered as? T { return answered }
+        let made: T = Stub.value(symbol)
+        if type(of: made as Any) is AnyClass { set(key, made) }
+        return made
     }
 
     public func set<T>(_ key: String, _ value: T) {

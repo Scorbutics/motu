@@ -28,10 +28,10 @@ public struct UILayoutPriority: Hashable, Equatable, RawRepresentable, @unchecke
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutConstraint() } }
-    @available(iOS 6.0, *) open class func constraints(withVisualFormat format: String, options opts: NSLayoutConstraint.FormatOptions = [], metrics: [String : Any]?, views: [String : Any]) -> [NSLayoutConstraint] { Stub.value("UIKit.NSLayoutConstraint.constraints(withVisualFormat:options:metrics:views:)") }
-    @available(iOS 6.0, *) public convenience init(item view1: Any, attribute attr1: NSLayoutConstraint.Attribute, relatedBy relation: NSLayoutConstraint.Relation, toItem view2: Any?, attribute attr2: NSLayoutConstraint.Attribute, multiplier: CGFloat, constant c: CGFloat) { self.init() }
-    @available(iOS 8.0, *) open var isActive: Bool { get { _stubValues.get("NSLayoutConstraint.isActive", "UIKit.NSLayoutConstraint.isActive") } set { _stubValues.set("NSLayoutConstraint.isActive", newValue) } }
-    @available(iOS 8.0, *) open class func activate(_ constraints: [NSLayoutConstraint]) {}
+    @available(iOS 6.0, *) open class func constraints(withVisualFormat format: String, options opts: NSLayoutConstraint.FormatOptions = [], metrics: [String : Any]?, views: [String : Any]) -> [NSLayoutConstraint] { Stub.answer(Behaviour.value("UIKit.NSLayoutConstraint.constraints(withVisualFormat:options:metrics:views:)", [format, opts, metrics, views]), "UIKit.NSLayoutConstraint.constraints(withVisualFormat:options:metrics:views:)") }
+    @available(iOS 6.0, *) public convenience init(item view1: Any, attribute attr1: NSLayoutConstraint.Attribute, relatedBy relation: NSLayoutConstraint.Relation, toItem view2: Any?, attribute attr2: NSLayoutConstraint.Attribute, multiplier: CGFloat, constant c: CGFloat) { self.init(); Behaviour.call("UIKit.NSLayoutConstraint.init(item:attribute:relatedBy:toItem:attribute:multiplier:constant:)", [self, view1, attr1, relation, view2, attr2, multiplier, c]) }
+    @available(iOS 8.0, *) open var isActive: Bool { get { _stubValues.get("NSLayoutConstraint.isActive", "UIKit.NSLayoutConstraint.isActive", Behaviour.value("UIKit.NSLayoutConstraint.isActive", [self])) } set { _stubValues.set("NSLayoutConstraint.isActive", newValue); Behaviour.call("UIKit.NSLayoutConstraint.isActive=", [self, newValue]) } }
+    @available(iOS 8.0, *) open class func activate(_ constraints: [NSLayoutConstraint]) { Behaviour.call("UIKit.NSLayoutConstraint.activate(_:)", [constraints]) }
     public enum Relation: Int, @unchecked Sendable {
         case lessThanOrEqual = -1
         case equal = 0
@@ -76,6 +76,13 @@ extension NSParagraphStyle: _StubMakeable {}
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NSMutableParagraphStyle() } }
 }
+@available(iOS 6.0, *) public enum NSTextAlignment: Int, @unchecked Sendable {
+    case left = 0
+    case center = 1
+    case right = 2
+    case justified = 3
+    case natural = 4
+}
 @available(iOS 15.0, *) public protocol NSTextAttachmentLayout {
 }
 @available(iOS 7.0, *) open class NSTextAttachment: NSObject, NSTextAttachmentLayout {
@@ -88,7 +95,7 @@ extension NSTextAttachment: _StubMakeable {}
     func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int
 }
 extension NSTextElementProvider {
-    public func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int { Stub.value("UIKit.NSTextElementProvider.offset(from:to:)") }
+    public func offset(from: any NSTextLocation, to: any NSTextLocation) -> Int { Stub.answer(Behaviour.value("UIKit.NSTextElementProvider.offset(from:to:)", [from, to]), "UIKit.NSTextElementProvider.offset(from:to:)") }
 }
 @available(iOS 15.0, *) public protocol NSTextLocation {
     @available(iOS 15.0, *) func compare(_ location: any NSTextLocation) -> ComparisonResult
@@ -137,7 +144,11 @@ extension UIActivity: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIActivityIndicatorView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityIndicatorView() } }
-    public init(style: UIActivityIndicatorView.Style) { super.init() }
+    public init(style: UIActivityIndicatorView.Style) { super.init(); Behaviour.call("UIKit.UIActivityIndicatorView.init(style:)", [self, style]) }
+    open var hidesWhenStopped: Bool { get { _stubValues.get("UIActivityIndicatorView.hidesWhenStopped", "UIKit.UIActivityIndicatorView.hidesWhenStopped", Behaviour.value("UIKit.UIActivityIndicatorView.hidesWhenStopped", [self])) } set { _stubValues.set("UIActivityIndicatorView.hidesWhenStopped", newValue); Behaviour.call("UIKit.UIActivityIndicatorView.hidesWhenStopped=", [self, newValue]) } }
+    open func startAnimating() { Behaviour.call("UIKit.UIActivityIndicatorView.startAnimating()", [self]) }
+    open func stopAnimating() { Behaviour.call("UIKit.UIActivityIndicatorView.stopAnimating()", [self]) }
+    open var isAnimating: Bool { get { _stubValues.get("UIActivityIndicatorView.isAnimating", "UIKit.UIActivityIndicatorView.isAnimating", Behaviour.value("UIKit.UIActivityIndicatorView.isAnimating", [self])) } }
     public enum Style: Int, @unchecked Sendable {
         @available(iOS 13.0, *) case medium = 100
         @available(iOS 13.0, *) case large = 101
@@ -157,13 +168,13 @@ extension UIActivityItemProvider: _StubMakeable {}
 @available(iOS 6.0, *) open class UIActivityViewController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityViewController() } }
-    public init(activityItems: [Any], applicationActivities: [UIActivity]?) { super.init() }
+    public init(activityItems: [Any], applicationActivities: [UIActivity]?) { super.init(); Behaviour.call("UIKit.UIActivityViewController.init(activityItems:applicationActivities:)", [self, activityItems, applicationActivities]) }
 }
 @available(iOS 8.0, *) @MainActor open class UIAlertAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertAction() } }
-    public convenience init(title: String?, style: UIAlertAction.Style, handler: ((UIAlertAction) -> Void)? = nil) { self.init() }
+    public convenience init(title: String?, style: UIAlertAction.Style, handler: ((UIAlertAction) -> Void)? = nil) { self.init(); Behaviour.call("UIKit.UIAlertAction.init(title:style:handler:)", [self, title, style, handler]) }
     @available(iOS 8.0, *) public enum Style: Int, @unchecked Sendable {
         case `default` = 0
         case cancel = 1
@@ -174,7 +185,7 @@ extension UIAlertAction: _StubMakeable {}
 @available(iOS 8.0, *) @MainActor open class UIAlertController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertController() } }
-    public convenience init(title: String?, message: String?, preferredStyle: UIAlertController.Style) { self.init() }
+    public convenience init(title: String?, message: String?, preferredStyle: UIAlertController.Style) { self.init(); Behaviour.call("UIKit.UIAlertController.init(title:message:preferredStyle:)", [self, title, message, preferredStyle]) }
     @available(iOS 8.0, *) public enum Style: Int, @unchecked Sendable {
         case actionSheet = 0
         case alert = 1
@@ -201,7 +212,7 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
 @available(iOS 2.0, *) @MainActor open class UIApplication: UIResponder {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplication() } }
-    open class var shared: UIApplication { get { Stub.statics.get("UIApplication.shared", "UIKit.UIApplication.shared") } }
+    open class var shared: UIApplication { get { Stub.statics.get("UIApplication.shared", "UIKit.UIApplication.shared", Behaviour.value("UIKit.UIApplication.shared", [])) } }
     public struct LaunchOptionsKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
@@ -213,7 +224,7 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplicationShortcutIcon() } }
-    public convenience init(type: UIApplicationShortcutIcon.IconType) { self.init() }
+    public convenience init(type: UIApplicationShortcutIcon.IconType) { self.init(); Behaviour.call("UIKit.UIApplicationShortcutIcon.init(type:)", [self, type]) }
     @available(iOS 9.0, *) public enum IconType: Int, @unchecked Sendable {
         case compose = 0
         case play = 1
@@ -251,13 +262,13 @@ extension UIApplicationShortcutIcon: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplicationShortcutItem() } }
-    public init(type: String, localizedTitle: String, localizedSubtitle: String?, icon: UIApplicationShortcutIcon?, userInfo: [String : any NSSecureCoding]? = nil) { super.init() }
+    public init(type: String, localizedTitle: String, localizedSubtitle: String?, icon: UIApplicationShortcutIcon?, userInfo: [String : any NSSecureCoding]? = nil) { super.init(); Behaviour.call("UIKit.UIApplicationShortcutItem.init(type:localizedTitle:localizedSubtitle:icon:userInfo:)", [self, type, localizedTitle, localizedSubtitle, icon, userInfo]) }
 }
 extension UIApplicationShortcutItem: _StubMakeable {}
 @available(iOS 7.0, *) @MainActor open class UIAttachmentBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAttachmentBehavior() } }
-    public init(item: any UIDynamicItem, offsetFromCenter offset: UIOffset, attachedToAnchor point: CGPoint) { super.init() }
+    public init(item: any UIDynamicItem, offsetFromCenter offset: UIOffset, attachedToAnchor point: CGPoint) { super.init(); Behaviour.call("UIKit.UIAttachmentBehavior.init(item:offsetFromCenter:attachedToAnchor:)", [self, item, offset, point]) }
 }
 @available(iOS 13.0, *) @MainActor open class UIBarAppearance: NSObject {
     public let _stubValues = StubValues()
@@ -268,7 +279,7 @@ extension UIBarAppearance: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIBarButtonItem: UIBarItem {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarButtonItem() } }
-    public convenience init(customView: UIView) { self.init() }
+    public convenience init(customView: UIView) { self.init(); Behaviour.call("UIKit.UIBarButtonItem.init(customView:)", [self, customView]) }
 }
 @available(iOS 7.0, *) public enum UIBarPosition: Int, @unchecked Sendable {
     case any = 0
@@ -282,7 +293,7 @@ extension UIBarAppearance: _StubMakeable {}
     @available(iOS 7.0, *) func position(for bar: any UIBarPositioning) -> UIBarPosition
 }
 extension UIBarPositioningDelegate {
-    @available(iOS 7.0, *) public func position(for bar: any UIBarPositioning) -> UIBarPosition { Stub.value("UIKit.UIBarPositioningDelegate.position(for:)") }
+    @available(iOS 7.0, *) public func position(for bar: any UIBarPositioning) -> UIBarPosition { Stub.answer(Behaviour.value("UIKit.UIBarPositioningDelegate.position(for:)", [bar]), "UIKit.UIBarPositioningDelegate.position(for:)") }
 }
 @available(iOS 2.0, *) @MainActor open class UIBarItem: NSObject, UIAppearance {
     public let _stubValues = StubValues()
@@ -294,16 +305,16 @@ extension UIBarItem: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIBezierPath() } }
-    public convenience init(ovalIn rect: CGRect) { self.init() }
-    public convenience init(roundedRect rect: CGRect, cornerRadius: CGFloat) { self.init() }
-    public convenience init(roundedRect rect: CGRect, byRoundingCorners corners: UIRectCorner, cornerRadii: CGSize) { self.init() }
-    public convenience init(arcCenter center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) { self.init() }
+    public convenience init(ovalIn rect: CGRect) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(ovalIn:)", [self, rect]) }
+    public convenience init(roundedRect rect: CGRect, cornerRadius: CGFloat) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(roundedRect:cornerRadius:)", [self, rect, cornerRadius]) }
+    public convenience init(roundedRect rect: CGRect, byRoundingCorners corners: UIRectCorner, cornerRadii: CGSize) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(roundedRect:byRoundingCorners:cornerRadii:)", [self, rect, corners, cornerRadii]) }
+    public convenience init(arcCenter center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(arcCenter:radius:startAngle:endAngle:clockwise:)", [self, center, radius, startAngle, endAngle, clockwise]) }
 }
 extension UIBezierPath: _StubMakeable {}
 @available(iOS 8.0, *) @MainActor open class UIBlurEffect: UIVisualEffect {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIBlurEffect() } }
-    public init(style: UIBlurEffect.Style) { super.init() }
+    public init(style: UIBlurEffect.Style) { super.init(); Behaviour.call("UIKit.UIBlurEffect.init(style:)", [self, style]) }
     @available(iOS 8.0, *) public enum Style: Int, @unchecked Sendable {
         case extraLight = 0
         case light = 1
@@ -330,7 +341,7 @@ extension UIBezierPath: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIButton: UIControl {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIButton() } }
-    public convenience init(type buttonType: UIButton.ButtonType) { self.init() }
+    public convenience init(type buttonType: UIButton.ButtonType) { self.init(); Behaviour.call("UIKit.UIButton.init(type:)", [self, buttonType]) }
     public enum ButtonType: Int, @unchecked Sendable {
         case custom = 0
         @available(iOS 7.0, *) case system = 1
@@ -348,7 +359,7 @@ extension UIBezierPath: _StubMakeable {}
 @available(iOS 6.0, *) @MainActor open class UICollectionView: UIScrollView, UIDataSourceTranslating {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionView() } }
-    public init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) { super.init() }
+    public init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) { super.init(); Behaviour.call("UIKit.UICollectionView.init(frame:collectionViewLayout:)", [self, frame, layout]) }
     public struct ScrollPosition: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
@@ -373,14 +384,14 @@ extension UIBezierPath: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSection() } }
-    public convenience init(group: NSCollectionLayoutGroup) { self.init() }
+    public convenience init(group: NSCollectionLayoutGroup) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutSection.init(group:)", [self, group]) }
 }
 extension NSCollectionLayoutSection: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor open class NSCollectionLayoutItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutItem() } }
-    public convenience init(layoutSize: NSCollectionLayoutSize) { self.init() }
+    public convenience init(layoutSize: NSCollectionLayoutSize) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutItem.init(layoutSize:)", [self, layoutSize]) }
 }
 extension NSCollectionLayoutItem: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor open class NSCollectionLayoutGroup: NSCollectionLayoutItem {
@@ -391,15 +402,15 @@ extension NSCollectionLayoutItem: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutDimension() } }
-    open class func fractionalWidth(_ fractionalWidth: CGFloat) -> Self { Stub.value("UIKit.NSCollectionLayoutDimension.fractionalWidth(_:)") }
-    open class func fractionalHeight(_ fractionalHeight: CGFloat) -> Self { Stub.value("UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)") }
+    open class func fractionalWidth(_ fractionalWidth: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDimension.fractionalWidth(_:)", [fractionalWidth]), "UIKit.NSCollectionLayoutDimension.fractionalWidth(_:)") }
+    open class func fractionalHeight(_ fractionalHeight: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)", [fractionalHeight]), "UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)") }
 }
 extension NSCollectionLayoutDimension: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor open class NSCollectionLayoutSize: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSize() } }
-    public convenience init(widthDimension width: NSCollectionLayoutDimension, heightDimension height: NSCollectionLayoutDimension) { self.init() }
+    public convenience init(widthDimension width: NSCollectionLayoutDimension, heightDimension height: NSCollectionLayoutDimension) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutSize.init(widthDimension:heightDimension:)", [self, width, height]) }
 }
 extension NSCollectionLayoutSize: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor open class NSCollectionLayoutSupplementaryItem: NSCollectionLayoutItem {
@@ -409,7 +420,7 @@ extension NSCollectionLayoutSize: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor open class NSCollectionLayoutBoundarySupplementaryItem: NSCollectionLayoutSupplementaryItem {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutBoundarySupplementaryItem() } }
-    public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, alignment: NSRectAlignment) { self.init() }
+    public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, alignment: NSRectAlignment) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutBoundarySupplementaryItem.init(layoutSize:elementKind:alignment:)", [self, layoutSize, elementKind, alignment]) }
 }
 @available(iOS 6.0, *) @MainActor open class UICollectionViewController: UIViewController, UICollectionViewDelegate, UICollectionViewDataSource {
     public override init() { super.init() }
@@ -429,8 +440,8 @@ extension NSCollectionLayoutSize: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayoutAttributes() } }
-    public convenience init(forCellWith indexPath: IndexPath) { self.init() }
-    public convenience init(forSupplementaryViewOfKind elementKind: String, with indexPath: IndexPath) { self.init() }
+    public convenience init(forCellWith indexPath: IndexPath) { self.init(); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.init(forCellWith:)", [self, indexPath]) }
+    public convenience init(forSupplementaryViewOfKind elementKind: String, with indexPath: IndexPath) { self.init(); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.init(forSupplementaryViewOfKind:with:)", [self, elementKind, indexPath]) }
 }
 extension UICollectionViewLayoutAttributes: _StubMakeable {}
 @available(iOS 7.0, *) @MainActor open class UICollectionViewLayoutInvalidationContext: NSObject {
@@ -449,18 +460,18 @@ extension UICollectionViewLayout: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIColor() } }
-    public init(white: CGFloat, alpha: CGFloat) { super.init() }
-    public init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { super.init() }
-    public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { super.init() }
-    open class var black: UIColor { get { Stub.statics.get("UIColor.black", "UIKit.UIColor.black") } }
-    open class var darkGray: UIColor { get { Stub.statics.get("UIColor.darkGray", "UIKit.UIColor.darkGray") } }
-    open class var white: UIColor { get { Stub.statics.get("UIColor.white", "UIKit.UIColor.white") } }
-    open class var gray: UIColor { get { Stub.statics.get("UIColor.gray", "UIKit.UIColor.gray") } }
-    open class var red: UIColor { get { Stub.statics.get("UIColor.red", "UIKit.UIColor.red") } }
-    open class var blue: UIColor { get { Stub.statics.get("UIColor.blue", "UIKit.UIColor.blue") } }
-    open class var orange: UIColor { get { Stub.statics.get("UIColor.orange", "UIKit.UIColor.orange") } }
-    open class var clear: UIColor { get { Stub.statics.get("UIColor.clear", "UIKit.UIColor.clear") } }
-    open func withAlphaComponent(_ alpha: CGFloat) -> UIColor { Stub.value("UIKit.UIColor.withAlphaComponent(_:)") }
+    public init(white: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(white:alpha:)", [self, white, alpha]) }
+    public init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(hue:saturation:brightness:alpha:)", [self, hue, saturation, brightness, alpha]) }
+    public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(red:green:blue:alpha:)", [self, red, green, blue, alpha]) }
+    open class var black: UIColor { get { Stub.statics.get("UIColor.black", "UIKit.UIColor.black", Behaviour.value("UIKit.UIColor.black", [])) } }
+    open class var darkGray: UIColor { get { Stub.statics.get("UIColor.darkGray", "UIKit.UIColor.darkGray", Behaviour.value("UIKit.UIColor.darkGray", [])) } }
+    open class var white: UIColor { get { Stub.statics.get("UIColor.white", "UIKit.UIColor.white", Behaviour.value("UIKit.UIColor.white", [])) } }
+    open class var gray: UIColor { get { Stub.statics.get("UIColor.gray", "UIKit.UIColor.gray", Behaviour.value("UIKit.UIColor.gray", [])) } }
+    open class var red: UIColor { get { Stub.statics.get("UIColor.red", "UIKit.UIColor.red", Behaviour.value("UIKit.UIColor.red", [])) } }
+    open class var blue: UIColor { get { Stub.statics.get("UIColor.blue", "UIKit.UIColor.blue", Behaviour.value("UIKit.UIColor.blue", [])) } }
+    open class var orange: UIColor { get { Stub.statics.get("UIColor.orange", "UIKit.UIColor.orange", Behaviour.value("UIKit.UIColor.orange", [])) } }
+    open class var clear: UIColor { get { Stub.statics.get("UIColor.clear", "UIKit.UIColor.clear", Behaviour.value("UIKit.UIColor.clear", [])) } }
+    open func withAlphaComponent(_ alpha: CGFloat) -> UIColor { Stub.answer(Behaviour.value("UIKit.UIColor.withAlphaComponent(_:)", [self, alpha]), "UIKit.UIColor.withAlphaComponent(_:)") }
 }
 extension UIColor: _StubMakeable {}
 @available(iOS 14.0, *) @MainActor public protocol UIColorPickerViewControllerDelegate {
@@ -485,7 +496,7 @@ extension UIContextMenuConfiguration: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIContextMenuInteraction() } }
-    public init(delegate: any UIContextMenuInteractionDelegate) { super.init() }
+    public init(delegate: any UIContextMenuInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIContextMenuInteraction.init(delegate:)", [self, delegate]) }
 }
 extension UIContextMenuInteraction: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor public protocol UIContextMenuInteractionAnimating {
@@ -521,7 +532,7 @@ public enum UIUserInterfaceIdiom: Int, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDevice() } }
-    open class var current: UIDevice { get { Stub.statics.get("UIDevice.current", "UIKit.UIDevice.current") } }
+    open class var current: UIDevice { get { Stub.statics.get("UIDevice.current", "UIKit.UIDevice.current", Behaviour.value("UIKit.UIDevice.current", [])) } }
 }
 extension UIDevice: _StubMakeable {}
 @available(iOS 11.0, *) @MainActor public protocol UIDragAnimating {
@@ -532,7 +543,7 @@ extension UIDevice: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragInteraction() } }
-    public init(delegate: any UIDragInteractionDelegate) { super.init() }
+    public init(delegate: any UIDragInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIDragInteraction.init(delegate:)", [self, delegate]) }
 }
 extension UIDragInteraction: _StubMakeable {}
 @available(iOS 11.0, *) @MainActor public protocol UIDragInteractionDelegate {
@@ -558,7 +569,7 @@ extension UIDragItem: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDropInteraction() } }
-    public init(delegate: any UIDropInteractionDelegate) { super.init() }
+    public init(delegate: any UIDropInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIDropInteraction.init(delegate:)", [self, delegate]) }
 }
 extension UIDropInteraction: _StubMakeable {}
 @available(iOS 11.0, *) public enum UIDropOperation: UInt, @unchecked Sendable {
@@ -571,7 +582,7 @@ extension UIDropInteraction: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDropProposal() } }
-    public init(operation: UIDropOperation) { super.init() }
+    public init(operation: UIDropOperation) { super.init(); Behaviour.call("UIKit.UIDropProposal.init(operation:)", [self, operation]) }
 }
 extension UIDropProposal: _StubMakeable {}
 @available(iOS 11.0, *) @MainActor public protocol UIDropInteractionDelegate {
@@ -580,7 +591,7 @@ extension UIDropProposal: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicAnimator() } }
-    public init(referenceView view: UIView) { super.init() }
+    public init(referenceView view: UIView) { super.init(); Behaviour.call("UIKit.UIDynamicAnimator.init(referenceView:)", [self, view]) }
 }
 extension UIDynamicAnimator: _StubMakeable {}
 @MainActor public protocol UIDynamicItem {
@@ -594,7 +605,7 @@ extension UIDynamicBehavior: _StubMakeable {}
 @available(iOS 7.0, *) @MainActor open class UIDynamicItemBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicItemBehavior() } }
-    public init(items: [any UIDynamicItem]) { super.init() }
+    public init(items: [any UIDynamicItem]) { super.init(); Behaviour.call("UIKit.UIDynamicItemBehavior.init(items:)", [self, items]) }
 }
 @available(iOS 16.0, *) @MainActor public protocol UIEditMenuInteractionAnimating {
     func addAnimations(_ animations: @escaping () -> Void)
@@ -624,15 +635,15 @@ extension UIFeedbackGenerator: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFont() } }
-    @available(iOS 7.0, *) open class func preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont { Stub.value("UIKit.UIFont.preferredFont(forTextStyle:)") }
-    public init?(name fontName: String, size fontSize: CGFloat) { super.init() }
-    open class var familyNames: [String] { get { Stub.statics.get("UIFont.familyNames", "UIKit.UIFont.familyNames") } }
-    open class func fontNames(forFamilyName familyName: String) -> [String] { Stub.value("UIKit.UIFont.fontNames(forFamilyName:)") }
-    open class func systemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.value("UIKit.UIFont.systemFont(ofSize:)") }
-    open class func boldSystemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.value("UIKit.UIFont.boldSystemFont(ofSize:)") }
-    @available(iOS 8.2, *) open class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.value("UIKit.UIFont.systemFont(ofSize:weight:)") }
-    @available(iOS 13.0, *) open class func monospacedSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.value("UIKit.UIFont.monospacedSystemFont(ofSize:weight:)") }
-    @available(iOS 7.0, *) public init(descriptor: UIFontDescriptor, size pointSize: CGFloat) { super.init() }
+    @available(iOS 7.0, *) open class func preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.preferredFont(forTextStyle:)", [style]), "UIKit.UIFont.preferredFont(forTextStyle:)") }
+    public init?(name fontName: String, size fontSize: CGFloat) { super.init(); Behaviour.call("UIKit.UIFont.init(name:size:)", [self, fontName, fontSize]) }
+    open class var familyNames: [String] { get { Stub.statics.get("UIFont.familyNames", "UIKit.UIFont.familyNames", Behaviour.value("UIKit.UIFont.familyNames", [])) } }
+    open class func fontNames(forFamilyName familyName: String) -> [String] { Stub.answer(Behaviour.value("UIKit.UIFont.fontNames(forFamilyName:)", [familyName]), "UIKit.UIFont.fontNames(forFamilyName:)") }
+    open class func systemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:)", [fontSize]), "UIKit.UIFont.systemFont(ofSize:)") }
+    open class func boldSystemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.boldSystemFont(ofSize:)", [fontSize]), "UIKit.UIFont.boldSystemFont(ofSize:)") }
+    @available(iOS 8.2, *) open class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:weight:)", [fontSize, weight]), "UIKit.UIFont.systemFont(ofSize:weight:)") }
+    @available(iOS 13.0, *) open class func monospacedSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.monospacedSystemFont(ofSize:weight:)", [fontSize, weight]), "UIKit.UIFont.monospacedSystemFont(ofSize:weight:)") }
+    @available(iOS 7.0, *) public init(descriptor: UIFontDescriptor, size pointSize: CGFloat) { super.init(); Behaviour.call("UIKit.UIFont.init(descriptor:size:)", [self, descriptor, pointSize]) }
     public struct TextStyle: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
@@ -647,16 +658,16 @@ extension UIFont: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontDescriptor() } }
-    public init(name fontName: String, size: CGFloat) { super.init() }
-    open class func preferredFontDescriptor(withTextStyle style: UIFont.TextStyle) -> UIFontDescriptor { Stub.value("UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:)") }
+    public init(name fontName: String, size: CGFloat) { super.init(); Behaviour.call("UIKit.UIFontDescriptor.init(name:size:)", [self, fontName, size]) }
+    open class func preferredFontDescriptor(withTextStyle style: UIFont.TextStyle) -> UIFontDescriptor { Stub.answer(Behaviour.value("UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:)", [style]), "UIKit.UIFontDescriptor.preferredFontDescriptor(withTextStyle:)") }
 }
 extension UIFontDescriptor: _StubMakeable {}
 @available(iOS 11.0, *) open class UIFontMetrics: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontMetrics() } }
-    public init(forTextStyle textStyle: UIFont.TextStyle) { super.init() }
-    open func scaledFont(for font: UIFont) -> UIFont { Stub.value("UIKit.UIFontMetrics.scaledFont(for:)") }
+    public init(forTextStyle textStyle: UIFont.TextStyle) { super.init(); Behaviour.call("UIKit.UIFontMetrics.init(forTextStyle:)", [self, textStyle]) }
+    open func scaledFont(for font: UIFont) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:)", [self, font]), "UIKit.UIFontMetrics.scaledFont(for:)") }
 }
 extension UIFontMetrics: _StubMakeable {}
 public struct UIEdgeInsets: @unchecked Sendable {
@@ -716,9 +727,9 @@ extension UIGestureRecognizer: _StubMakeable {}
 @available(iOS 10.0, *) open class UIGraphicsImageRenderer: UIGraphicsRenderer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsImageRenderer() } }
-    public convenience init(size: CGSize) { self.init() }
-    public init(size: CGSize, format: UIGraphicsImageRendererFormat) { super.init() }
-    open func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage { Stub.value("UIKit.UIGraphicsImageRenderer.image(actions:)") }
+    public convenience init(size: CGSize) { self.init(); Behaviour.call("UIKit.UIGraphicsImageRenderer.init(size:)", [self, size]) }
+    public init(size: CGSize, format: UIGraphicsImageRendererFormat) { super.init(); Behaviour.call("UIKit.UIGraphicsImageRenderer.init(size:format:)", [self, size, format]) }
+    open func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.image(actions:)", [self, "<closure>"]), "UIKit.UIGraphicsImageRenderer.image(actions:)") }
 }
 @available(iOS 10.0, *) open class UIGraphicsPDFRendererContext: UIGraphicsRendererContext {
     public override init() { super.init() }
@@ -749,19 +760,19 @@ extension UIGraphicsRenderer: _StubMakeable {}
 @available(iOS 7.0, *) @MainActor open class UIGravityBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGravityBehavior() } }
-    public init(items: [any UIDynamicItem]) { super.init() }
+    public init(items: [any UIDynamicItem]) { super.init(); Behaviour.call("UIKit.UIGravityBehavior.init(items:)", [self, items]) }
 }
 @available(iOS 2.0, *) open class UIImage: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIImage() } }
-    @available(iOS 13.0, *) public init?(systemName name: String) { super.init() }
-    @available(iOS 13.0, *) public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init() }
-    public init?(named name: String) { super.init() }
-    @available(iOS 8.0, *) public init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) { super.init() }
-    public init?(data: Data) { super.init() }
-    @available(iOS 7.0, *) open func withRenderingMode(_ renderingMode: UIImage.RenderingMode) -> UIImage { Stub.value("UIKit.UIImage.withRenderingMode(_:)") }
-    @available(iOS 13.0, *) open func withTintColor(_ color: UIColor, renderingMode: UIImage.RenderingMode) -> UIImage { Stub.value("UIKit.UIImage.withTintColor(_:renderingMode:)") }
+    @available(iOS 13.0, *) public init?(systemName name: String) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }
+    @available(iOS 13.0, *) public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }
+    public init?(named name: String) { super.init(); Behaviour.call("UIKit.UIImage.init(named:)", [self, name]) }
+    @available(iOS 8.0, *) public init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) { super.init(); Behaviour.call("UIKit.UIImage.init(named:in:compatibleWith:)", [self, name, bundle, traitCollection]) }
+    public init?(data: Data) { super.init(); Behaviour.call("UIKit.UIImage.init(data:)", [self, data]) }
+    @available(iOS 7.0, *) open func withRenderingMode(_ renderingMode: UIImage.RenderingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withRenderingMode(_:)", [self, renderingMode]), "UIKit.UIImage.withRenderingMode(_:)") }
+    @available(iOS 13.0, *) open func withTintColor(_ color: UIColor, renderingMode: UIImage.RenderingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withTintColor(_:renderingMode:)", [self, color, renderingMode]), "UIKit.UIImage.withTintColor(_:renderingMode:)") }
     public enum Orientation: Int, @unchecked Sendable {
         case up = 0
         case down = 1
@@ -785,7 +796,7 @@ extension UIGraphicsRenderer: _StubMakeable {}
     @available(iOS 13.0, *) open class SymbolConfiguration: UIImage.Configuration, @unchecked Sendable {
         public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { SymbolConfiguration() } }
-        public convenience init(pointSize: CGFloat, weight: UIImage.SymbolWeight) { self.init() }
+        public convenience init(pointSize: CGFloat, weight: UIImage.SymbolWeight) { self.init(); Behaviour.call("UIKit.UIImage.SymbolConfiguration.init(pointSize:weight:)", [self, pointSize, weight]) }
     }
     @available(iOS 13.0, *) public enum SymbolWeight: Int, @unchecked Sendable {
         case unspecified = 0
@@ -805,7 +816,7 @@ extension UIImage: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIImagePickerController: UINavigationController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImagePickerController() } }
-    open class func isSourceTypeAvailable(_ sourceType: UIImagePickerController.SourceType) -> Bool { Stub.value("UIKit.UIImagePickerController.isSourceTypeAvailable(_:)") }
+    open class func isSourceTypeAvailable(_ sourceType: UIImagePickerController.SourceType) -> Bool { Stub.answer(Behaviour.value("UIKit.UIImagePickerController.isSourceTypeAvailable(_:)", [sourceType]), "UIKit.UIImagePickerController.isSourceTypeAvailable(_:)") }
     public enum SourceType: Int, @unchecked Sendable {
         @available(iOS, introduced: 2, deprecated: 100000, message: "Will be removed in a future release, use PHPicker.") case photoLibrary = 0
         case camera = 1
@@ -821,13 +832,14 @@ extension UIImage: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIImageView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImageView() } }
-    public init(image: UIImage?) { super.init() }
+    public init(image: UIImage?) { super.init(); _stubValues.set("UIImageView.image", image as UIImage?); Behaviour.call("UIKit.UIImageView.init(image:)", [self, image]) }
+    open var image: UIImage? { get { _stubValues.get("UIImageView.image", "UIKit.UIImageView.image", Behaviour.value("UIKit.UIImageView.image", [self])) } set { _stubValues.set("UIImageView.image", newValue); Behaviour.call("UIKit.UIImageView.image=", [self, newValue]) } }
 }
 @available(iOS 10.0, *) @MainActor open class UIImpactFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImpactFeedbackGenerator() } }
-    open func impactOccurred() {}
-    @available(iOS, introduced: 10.0, deprecated: 100000) public init(style: UIImpactFeedbackGenerator.FeedbackStyle) { super.init() }
+    open func impactOccurred() { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred()", [self]) }
+    @available(iOS, introduced: 10.0, deprecated: 100000) public init(style: UIImpactFeedbackGenerator.FeedbackStyle) { super.init(); Behaviour.call("UIKit.UIImpactFeedbackGenerator.init(style:)", [self, style]) }
     @available(iOS 10.0, *) public enum FeedbackStyle: Int, @unchecked Sendable {
         case light = 0
         case medium = 1
@@ -839,7 +851,7 @@ extension UIImage: _StubMakeable {}
 @available(iOS 7.0, *) @MainActor open class UIInputView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIInputView() } }
-    public init(frame: CGRect, inputViewStyle: UIInputView.Style) { super.init() }
+    public init(frame: CGRect, inputViewStyle: UIInputView.Style) { super.init(); Behaviour.call("UIKit.UIInputView.init(frame:inputViewStyle:)", [self, frame, inputViewStyle]) }
     @available(iOS 7.0, *) public enum Style: Int, @unchecked Sendable {
         case `default` = 0
         case keyboard = 1
@@ -863,6 +875,11 @@ extension UIImage: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UILabel: UIView, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UILabel() } }
+    open var text: String? { get { _stubValues.get("UILabel.text", "UIKit.UILabel.text", Behaviour.value("UIKit.UILabel.text", [self])) } set { _stubValues.set("UILabel.text", newValue); Behaviour.call("UIKit.UILabel.text=", [self, newValue]) } }
+    open var font: UIFont! { get { _stubValues.get("UILabel.font", "UIKit.UILabel.font", Behaviour.value("UIKit.UILabel.font", [self])) } set { _stubValues.set("UILabel.font", newValue); Behaviour.call("UIKit.UILabel.font=", [self, newValue]) } }
+    open var textColor: UIColor! { get { _stubValues.get("UILabel.textColor", "UIKit.UILabel.textColor", Behaviour.value("UIKit.UILabel.textColor", [self])) } set { _stubValues.set("UILabel.textColor", newValue); Behaviour.call("UIKit.UILabel.textColor=", [self, newValue]) } }
+    open var textAlignment: NSTextAlignment { get { _stubValues.get("UILabel.textAlignment", "UIKit.UILabel.textAlignment", Behaviour.value("UIKit.UILabel.textAlignment", [self])) } set { _stubValues.set("UILabel.textAlignment", newValue); Behaviour.call("UIKit.UILabel.textAlignment=", [self, newValue]) } }
+    open var numberOfLines: Int { get { _stubValues.get("UILabel.numberOfLines", "UIKit.UILabel.numberOfLines", Behaviour.value("UIKit.UILabel.numberOfLines", [self])) } set { _stubValues.set("UILabel.numberOfLines", newValue); Behaviour.call("UIKit.UILabel.numberOfLines=", [self, newValue]) } }
 }
 @available(iOS 17.0, *) @MainActor public protocol UILetterformAwareAdjusting {
 }
@@ -893,7 +910,7 @@ extension UIMenuElement: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UINavigationController: UIViewController {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationController() } }
-    public init(rootViewController: UIViewController) { super.init() }
+    public init(rootViewController: UIViewController) { super.init(); Behaviour.call("UIKit.UINavigationController.init(rootViewController:)", [self, rootViewController]) }
     public enum Operation: Int, @unchecked Sendable {
         case none = 0
         case push = 1
@@ -912,13 +929,13 @@ extension UINavigationItem: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UINib() } }
-    public init(nibName name: String, bundle bundleOrNil: Bundle?) { super.init() }
+    public init(nibName name: String, bundle bundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UINib.init(nibName:bundle:)", [self, name, bundleOrNil]) }
 }
 extension UINib: _StubMakeable {}
 @available(iOS 10.0, *) @MainActor open class UINotificationFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UINotificationFeedbackGenerator() } }
-    open func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType) {}
+    open func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType) { Behaviour.call("UIKit.UINotificationFeedbackGenerator.notificationOccurred(_:)", [self, notificationType]) }
     @available(iOS 10.0, *) public enum FeedbackType: Int, @unchecked Sendable {
         case success = 0
         case warning = 1
@@ -980,7 +997,7 @@ public struct UIInterfaceOrientationMask: OptionSet, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIPasteboard() } }
-    open class var general: UIPasteboard { get { Stub.statics.get("UIPasteboard.general", "UIKit.UIPasteboard.general") } }
+    open class var general: UIPasteboard { get { Stub.statics.get("UIPasteboard.general", "UIKit.UIPasteboard.general", Behaviour.value("UIKit.UIPasteboard.general", [])) } }
 }
 extension UIPasteboard: _StubMakeable {}
 @available(iOS 13.4, *) @MainActor public protocol UIPointerInteractionAnimating {
@@ -1013,7 +1030,7 @@ extension UIPreviewParameters: _StubMakeable {}
     @available(iOS 3.2, *) func delete(_ sender: Any?)
 }
 extension UIResponderStandardEditActions {
-    @available(iOS 3.2, *) public func delete(_ sender: Any?) {}
+    @available(iOS 3.2, *) public func delete(_ sender: Any?) { Behaviour.call("UIKit.UIResponderStandardEditActions.delete(_:)", [sender]) }
 }
 @available(iOS 2.0, *) @MainActor open class UIResponder: NSObject, UIResponderStandardEditActions {
     public let _stubValues = StubValues()
@@ -1043,7 +1060,7 @@ extension UIScene.ConnectionOptions: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneConfiguration() } }
-    public init(name: String?, sessionRole: UISceneSession.Role) { super.init() }
+    public init(name: String?, sessionRole: UISceneSession.Role) { super.init(); Behaviour.call("UIKit.UISceneConfiguration.init(name:sessionRole:)", [self, name, sessionRole]) }
 }
 extension UISceneConfiguration: _StubMakeable {}
 @available(iOS 13.0, *) @MainActor open class UISceneSession: NSObject {
@@ -1060,7 +1077,7 @@ extension UISceneSession: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIScreen() } }
-    @available(iOS, introduced: 2.0, deprecated: 100000, message: "Use a UIScreen instance found through context instead: i.e, view.window.windowScene.screen") open class var main: UIScreen { get { Stub.statics.get("UIScreen.main", "UIKit.UIScreen.main") } }
+    @available(iOS, introduced: 2.0, deprecated: 100000, message: "Use a UIScreen instance found through context instead: i.e, view.window.windowScene.screen") open class var main: UIScreen { get { Stub.statics.get("UIScreen.main", "UIKit.UIScreen.main", Behaviour.value("UIKit.UIScreen.main", [])) } }
 }
 extension UIScreen: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIScrollView: UIView, UIFocusItemScrollableContainer {
@@ -1081,7 +1098,7 @@ extension UIScreen: _StubMakeable {}
     @available(iOS 2.0, *) func scrollViewDidScroll(_ scrollView: UIScrollView)
 }
 extension UIScrollViewDelegate {
-    @available(iOS 2.0, *) public func scrollViewDidScroll(_ scrollView: UIScrollView) {}
+    @available(iOS 2.0, *) public func scrollViewDidScroll(_ scrollView: UIScrollView) { Behaviour.call("UIKit.UIScrollViewDelegate.scrollViewDidScroll(_:)", [scrollView]) }
 }
 @MainActor public protocol UISearchBarDelegate: UIBarPositioningDelegate {
 }
@@ -1090,12 +1107,12 @@ extension UIScrollViewDelegate {
 @available(iOS 8.0, *) @MainActor open class UISearchController: UIViewController, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchController() } }
-    public init(searchResultsController: UIViewController?) { super.init() }
+    public init(searchResultsController: UIViewController?) { super.init(); Behaviour.call("UIKit.UISearchController.init(searchResultsController:)", [self, searchResultsController]) }
 }
 @available(iOS 10.0, *) @MainActor open class UISelectionFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISelectionFeedbackGenerator() } }
-    open func selectionChanged() {}
+    open func selectionChanged() { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged()", [self]) }
 }
 @available(iOS 15.0, *) @MainActor public protocol UISheetPresentationControllerDelegate: UIAdaptivePresentationControllerDelegate {
 }
@@ -1106,14 +1123,14 @@ extension UIScrollViewDelegate {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Detent() } }
-        open class func medium() -> Self { Stub.value("UIKit.UISheetPresentationController.Detent.medium()") }
+        open class func medium() -> Self { Stub.answer(Behaviour.value("UIKit.UISheetPresentationController.Detent.medium()", []), "UIKit.UISheetPresentationController.Detent.medium()") }
     }
 }
 extension UISheetPresentationController.Detent: _StubMakeable {}
 @available(iOS 7.0, *) @MainActor open class UISnapBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UISnapBehavior() } }
-    public init(item: any UIDynamicItem, snapTo point: CGPoint) { super.init() }
+    public init(item: any UIDynamicItem, snapTo point: CGPoint) { super.init(); Behaviour.call("UIKit.UISnapBehavior.init(item:snapTo:)", [self, item, point]) }
 }
 @available(iOS 11.0, *) @MainActor public protocol UISpringLoadedInteractionContext {
     func location(in view: UIView?) -> CGPoint
@@ -1121,7 +1138,7 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
 @available(iOS 9.0, *) @MainActor open class UIStackView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStackView() } }
-    public convenience init(arrangedSubviews views: [UIView]) { self.init() }
+    public convenience init(arrangedSubviews views: [UIView]) { self.init(); Behaviour.call("UIKit.UIStackView.init(arrangedSubviews:)", [self, views]) }
     @available(iOS 9.0, *) public enum Alignment: Int, @unchecked Sendable {
         case fill = 0
         case leading = 1
@@ -1135,8 +1152,8 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboard() } }
-    public init(name: String, bundle storyboardBundleOrNil: Bundle?) { super.init() }
-    open func instantiateViewController(withIdentifier identifier: String) -> UIViewController { Stub.value("UIKit.UIStoryboard.instantiateViewController(withIdentifier:)") }
+    public init(name: String, bundle storyboardBundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UIStoryboard.init(name:bundle:)", [self, name, storyboardBundleOrNil]) }
+    open func instantiateViewController(withIdentifier identifier: String) -> UIViewController { Stub.answer(Behaviour.value("UIKit.UIStoryboard.instantiateViewController(withIdentifier:)", [self, identifier]), "UIKit.UIStoryboard.instantiateViewController(withIdentifier:)") }
 }
 extension UIStoryboard: _StubMakeable {}
 @available(iOS 5.0, *) @MainActor open class UIStoryboardSegue: NSObject {
@@ -1190,7 +1207,7 @@ extension UITabBarController.Sidebar: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UITableView: UIScrollView, UIDataSourceTranslating {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableView() } }
-    public init(frame: CGRect, style: UITableView.Style) { super.init() }
+    public init(frame: CGRect, style: UITableView.Style) { super.init(); Behaviour.call("UIKit.UITableView.init(frame:style:)", [self, frame, style]) }
     public enum Style: Int, @unchecked Sendable {
         case plain = 0
         case grouped = 1
@@ -1206,7 +1223,7 @@ extension UITabBarController.Sidebar: _StubMakeable {}
 @available(iOS 11.0, *) @MainActor open class UITableViewDropProposal: UIDropProposal {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDropProposal() } }
-    public init(operation: UIDropOperation, intent: UITableViewDropProposal.Intent) { super.init() }
+    public init(operation: UIDropOperation, intent: UITableViewDropProposal.Intent) { super.init(); Behaviour.call("UIKit.UITableViewDropProposal.init(operation:intent:)", [self, operation, intent]) }
     @available(iOS 11.0, *) public enum Intent: Int, @unchecked Sendable {
         case unspecified = 0
         case insertAtDestinationIndexPath = 1
@@ -1294,7 +1311,7 @@ extension UITargetedPreview: _StubMakeable {}
     @available(iOS 9.0, *) func endFloatingCursor()
 }
 extension UITextInput {
-    @available(iOS 9.0, *) public func endFloatingCursor() {}
+    @available(iOS 9.0, *) public func endFloatingCursor() { Behaviour.call("UIKit.UITextInput.endFloatingCursor()", []) }
 }
 @available(iOS 3.2, *) @MainActor open class UITextPosition: NSObject {
     public let _stubValues = StubValues()
@@ -1395,8 +1412,8 @@ extension UITraitCollection: _StubMakeable {}
 @available(iOS 2.0, *) @MainActor open class UIView: UIResponder, UIAppearance, UIAppearanceContainer, UIDynamicItem, UIFocusItem, UIFocusItemContainer {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIView() } }
-    public init(frame: CGRect) { super.init() }
-    @available(iOS 9.0, *) open class func userInterfaceLayoutDirection(for attribute: UISemanticContentAttribute) -> UIUserInterfaceLayoutDirection { Stub.value("UIKit.UIView.userInterfaceLayoutDirection(for:)") }
+    public init(frame: CGRect) { super.init(); Behaviour.call("UIKit.UIView.init(frame:)", [self, frame]) }
+    @available(iOS 9.0, *) open class func userInterfaceLayoutDirection(for attribute: UISemanticContentAttribute) -> UIUserInterfaceLayoutDirection { Stub.answer(Behaviour.value("UIKit.UIView.userInterfaceLayoutDirection(for:)", [attribute]), "UIKit.UIView.userInterfaceLayoutDirection(for:)") }
     public enum AnimationCurve: Int, @unchecked Sendable {
         case easeInOut = 0
         case easeIn = 1
@@ -1449,9 +1466,9 @@ extension UITraitCollection: _StubMakeable {}
     @available(iOS 2.0, *) func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat)
 }
 extension UIViewImplicitlyAnimating {
-    public func addAnimations(_ animation: @escaping () -> Void) {}
-    @available(iOS 10.0, *) public func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) {}
-    @available(iOS 2.0, *) public func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) {}
+    public func addAnimations(_ animation: @escaping () -> Void) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.addAnimations(_:)", [animation]) }
+    @available(iOS 10.0, *) public func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.addCompletion(_:)", [completion]) }
+    @available(iOS 2.0, *) public func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.continueAnimation(withTimingParameters:durationFactor:)", [parameters, durationFactor]) }
 }
 public enum UIModalPresentationStyle: Int, @unchecked Sendable {
     case fullScreen = 0
@@ -1472,6 +1489,7 @@ public enum UIModalPresentationStyle: Int, @unchecked Sendable {
 @available(iOS 2.0, *) @MainActor open class UIViewController: UIResponder, UIAppearanceContainer, UIFocusEnvironment {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewController() } }
+    public init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UIViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     @available(iOS 18.0, *) open class Transition: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
@@ -1512,12 +1530,12 @@ public struct UITransitionContextViewKey: Hashable, Equatable, RawRepresentable,
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewPropertyAnimator() } }
-    public init(duration: TimeInterval, timingParameters parameters: any UITimingCurveProvider) { super.init() }
-    public convenience init(duration: TimeInterval, curve: UIView.AnimationCurve, animations: (() -> Void)? = nil) { self.init() }
-    public convenience init(duration: TimeInterval, dampingRatio ratio: CGFloat, animations: (() -> Void)? = nil) { self.init() }
-    open func addAnimations(_ animation: @escaping () -> Void) {}
-    open func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) {}
-    open func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) {}
+    public init(duration: TimeInterval, timingParameters parameters: any UITimingCurveProvider) { super.init(); Behaviour.call("UIKit.UIViewPropertyAnimator.init(duration:timingParameters:)", [self, duration, parameters]) }
+    public convenience init(duration: TimeInterval, curve: UIView.AnimationCurve, animations: (() -> Void)? = nil) { self.init(); Behaviour.call("UIKit.UIViewPropertyAnimator.init(duration:curve:animations:)", [self, duration, curve, animations]) }
+    public convenience init(duration: TimeInterval, dampingRatio ratio: CGFloat, animations: (() -> Void)? = nil) { self.init(); Behaviour.call("UIKit.UIViewPropertyAnimator.init(duration:dampingRatio:animations:)", [self, duration, ratio, animations]) }
+    open func addAnimations(_ animation: @escaping () -> Void) { Behaviour.call("UIKit.UIViewPropertyAnimator.addAnimations(_:)", [self, animation]) }
+    open func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void) { Behaviour.call("UIKit.UIViewPropertyAnimator.addCompletion(_:)", [self, completion]) }
+    open func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) { Behaviour.call("UIKit.UIViewPropertyAnimator.continueAnimation(withTimingParameters:durationFactor:)", [self, parameters, durationFactor]) }
 }
 extension UIViewPropertyAnimator: _StubMakeable {}
 @available(iOS 8.0, *) @MainActor open class UIVisualEffect: NSObject {
@@ -1529,12 +1547,12 @@ extension UIVisualEffect: _StubMakeable {}
 @available(iOS 8.0, *) @MainActor open class UIVisualEffectView: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIVisualEffectView() } }
-    public init(effect: UIVisualEffect?) { super.init() }
+    public init(effect: UIVisualEffect?) { super.init(); Behaviour.call("UIKit.UIVisualEffectView.init(effect:)", [self, effect]) }
 }
 @available(iOS 2.0, *) @MainActor open class UIWindow: UIView {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindow() } }
-    @available(iOS 13.0, *) public init(windowScene: UIWindowScene) { super.init() }
+    @available(iOS 13.0, *) public init(windowScene: UIWindowScene) { super.init(); Behaviour.call("UIKit.UIWindow.init(windowScene:)", [self, windowScene]) }
     public struct Level: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: CGFloat
         public init(rawValue: CGFloat) { self.rawValue = rawValue }
@@ -1550,11 +1568,11 @@ extension UILayoutPriority {
     @available(iOS 6.0, *) public static var required: UILayoutPriority { UILayoutPriority(rawValue: 1) }
 }
 extension UIAccessibility {
-    @available(iOS 7.0, *) @MainActor public static func convertToScreenCoordinates(_ rect: CGRect, in view: UIView) -> CGRect { Stub.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
-    @available(iOS 7.0, *) @MainActor public static func convertToScreenCoordinates(_ path: UIBezierPath, in view: UIView) -> UIBezierPath { Stub.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
-    @MainActor public static func post(notification: UIAccessibility.Notification, argument: Any?) {}
-    @available(iOS 4.0, *) @MainActor public static var isVoiceOverRunning: Bool { get { Stub.statics.get("UIAccessibility.isVoiceOverRunning", "UIKit.UIAccessibility.isVoiceOverRunning") } }
-    @available(iOS 11.0, *) nonisolated public static var voiceOverStatusDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIAccessibility.voiceOverStatusDidChangeNotification", "UIKit.UIAccessibility.voiceOverStatusDidChangeNotification") } }
+    @available(iOS 7.0, *) @MainActor public static func convertToScreenCoordinates(_ rect: CGRect, in view: UIView) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [rect, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
+    @available(iOS 7.0, *) @MainActor public static func convertToScreenCoordinates(_ path: UIBezierPath, in view: UIView) -> UIBezierPath { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [path, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
+    @MainActor public static func post(notification: UIAccessibility.Notification, argument: Any?) { Behaviour.call("UIKit.UIAccessibility.post(notification:argument:)", [notification, argument]) }
+    @available(iOS 4.0, *) @MainActor public static var isVoiceOverRunning: Bool { get { Stub.statics.get("UIAccessibility.isVoiceOverRunning", "UIKit.UIAccessibility.isVoiceOverRunning", Behaviour.value("UIKit.UIAccessibility.isVoiceOverRunning", [])) } }
+    @available(iOS 11.0, *) nonisolated public static var voiceOverStatusDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIAccessibility.voiceOverStatusDidChangeNotification", "UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", Behaviour.value("UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", [])) } }
 }
 extension UIAccessibilityTraits {
     nonisolated public static var button: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 2) }
@@ -1570,32 +1588,32 @@ extension UIBackgroundTaskIdentifier {
     @available(iOS 4.0, *) public static var invalid: UIBackgroundTaskIdentifier { UIBackgroundTaskIdentifier(rawValue: 1) }
 }
 extension UIApplication {
-    @available(iOS 4.0, *) nonisolated public class var didEnterBackgroundNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didEnterBackgroundNotification", "UIKit.UIApplication.didEnterBackgroundNotification") } }
-    @available(iOS 4.0, *) nonisolated public class var willEnterForegroundNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willEnterForegroundNotification", "UIKit.UIApplication.willEnterForegroundNotification") } }
-    nonisolated public class var didBecomeActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didBecomeActiveNotification", "UIKit.UIApplication.didBecomeActiveNotification") } }
-    nonisolated public class var willResignActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willResignActiveNotification", "UIKit.UIApplication.willResignActiveNotification") } }
-    nonisolated public class var didReceiveMemoryWarningNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didReceiveMemoryWarningNotification", "UIKit.UIApplication.didReceiveMemoryWarningNotification") } }
-    @available(iOS 8.0, *) nonisolated public class var openSettingsURLString: String { get { Stub.statics.get("UIApplication.openSettingsURLString", "UIKit.UIApplication.openSettingsURLString") } }
+    @available(iOS 4.0, *) nonisolated public class var didEnterBackgroundNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didEnterBackgroundNotification", "UIKit.UIApplication.didEnterBackgroundNotification", Behaviour.value("UIKit.UIApplication.didEnterBackgroundNotification", [])) } }
+    @available(iOS 4.0, *) nonisolated public class var willEnterForegroundNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willEnterForegroundNotification", "UIKit.UIApplication.willEnterForegroundNotification", Behaviour.value("UIKit.UIApplication.willEnterForegroundNotification", [])) } }
+    nonisolated public class var didBecomeActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didBecomeActiveNotification", "UIKit.UIApplication.didBecomeActiveNotification", Behaviour.value("UIKit.UIApplication.didBecomeActiveNotification", [])) } }
+    nonisolated public class var willResignActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willResignActiveNotification", "UIKit.UIApplication.willResignActiveNotification", Behaviour.value("UIKit.UIApplication.willResignActiveNotification", [])) } }
+    nonisolated public class var didReceiveMemoryWarningNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didReceiveMemoryWarningNotification", "UIKit.UIApplication.didReceiveMemoryWarningNotification", Behaviour.value("UIKit.UIApplication.didReceiveMemoryWarningNotification", [])) } }
+    @available(iOS 8.0, *) nonisolated public class var openSettingsURLString: String { get { Stub.statics.get("UIApplication.openSettingsURLString", "UIKit.UIApplication.openSettingsURLString", Behaviour.value("UIKit.UIApplication.openSettingsURLString", [])) } }
 }
 extension NSCollectionLayoutGroup {
-    @available(iOS, introduced: 13.0, deprecated: 16.0) open class func horizontal(layoutSize: NSCollectionLayoutSize, subitem: NSCollectionLayoutItem, count: Int) -> Self { Stub.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitem:count:)") }
+    @available(iOS, introduced: 13.0, deprecated: 16.0) open class func horizontal(layoutSize: NSCollectionLayoutSize, subitem: NSCollectionLayoutItem, count: Int) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitem:count:)", [layoutSize, subitem, count]), "UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitem:count:)") }
 }
 extension UICollectionViewFlowLayout {
-    @available(iOS 10.0, *) public class var automaticSize: CGSize { get { Stub.statics.get("UICollectionViewFlowLayout.automaticSize", "UIKit.UICollectionViewFlowLayout.automaticSize") } }
+    @available(iOS 10.0, *) public class var automaticSize: CGSize { get { Stub.statics.get("UICollectionViewFlowLayout.automaticSize", "UIKit.UICollectionViewFlowLayout.automaticSize", Behaviour.value("UIKit.UICollectionViewFlowLayout.automaticSize", [])) } }
 }
 extension UICollectionView {
-    @available(iOS 6.0, *) public class var elementKindSectionHeader: String { get { Stub.statics.get("UICollectionView.elementKindSectionHeader", "UIKit.UICollectionView.elementKindSectionHeader") } }
-    @available(iOS 6.0, *) public class var elementKindSectionFooter: String { get { Stub.statics.get("UICollectionView.elementKindSectionFooter", "UIKit.UICollectionView.elementKindSectionFooter") } }
+    @available(iOS 6.0, *) public class var elementKindSectionHeader: String { get { Stub.statics.get("UICollectionView.elementKindSectionHeader", "UIKit.UICollectionView.elementKindSectionHeader", Behaviour.value("UIKit.UICollectionView.elementKindSectionHeader", [])) } }
+    @available(iOS 6.0, *) public class var elementKindSectionFooter: String { get { Stub.statics.get("UICollectionView.elementKindSectionFooter", "UIKit.UICollectionView.elementKindSectionFooter", Behaviour.value("UIKit.UICollectionView.elementKindSectionFooter", [])) } }
 }
 extension UIColor {
-    @available(iOS 11.0, *) public convenience init?(named name: String) { self.init() }
+    @available(iOS 11.0, *) public convenience init?(named name: String) { self.init(); Behaviour.call("UIKit.UIColor.init(named:)", [self, name]) }
 }
 extension UIColor {
-    @available(iOS 13.0, *) public convenience init(dynamicProvider: @escaping (UITraitCollection) -> UIColor) { self.init() }
-    @available(iOS 13.0, *) open func resolvedColor(with traitCollection: UITraitCollection) -> UIColor { Stub.value("UIKit.UIColor.resolvedColor(with:)") }
+    @available(iOS 13.0, *) public convenience init(dynamicProvider: @escaping (UITraitCollection) -> UIColor) { self.init(); Behaviour.call("UIKit.UIColor.init(dynamicProvider:)", [self, dynamicProvider]) }
+    @available(iOS 13.0, *) open func resolvedColor(with traitCollection: UITraitCollection) -> UIColor { Stub.answer(Behaviour.value("UIKit.UIColor.resolvedColor(with:)", [self, traitCollection]), "UIKit.UIColor.resolvedColor(with:)") }
 }
 extension UIDevice {
-    nonisolated public class var orientationDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIDevice.orientationDidChangeNotification", "UIKit.UIDevice.orientationDidChangeNotification") } }
+    nonisolated public class var orientationDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIDevice.orientationDidChangeNotification", "UIKit.UIDevice.orientationDidChangeNotification", Behaviour.value("UIKit.UIDevice.orientationDidChangeNotification", [])) } }
 }
 extension UIFont.Weight {
     @available(iOS 8.2, *) public static var regular: UIFont.Weight { UIFont.Weight(rawValue: 4) }
@@ -1604,63 +1622,69 @@ extension UIFont.Weight {
     @available(iOS 8.2, *) public static var bold: UIFont.Weight { UIFont.Weight(rawValue: 7) }
 }
 extension UIEdgeInsets {
-    public static var zero: UIEdgeInsets { get { Stub.statics.get("UIEdgeInsets.zero", "UIKit.UIEdgeInsets.zero") } }
+    public static var zero: UIEdgeInsets { get { Stub.statics.get("UIEdgeInsets.zero", "UIKit.UIEdgeInsets.zero", Behaviour.value("UIKit.UIEdgeInsets.zero", [])) } }
 }
-public func UIRectFill(_ rect: CGRect) {}
-@available(iOS, introduced: 2.0, deprecated: 100000, message: "Replace usage of UIGraphicsBeginImageContext with UIGraphicsImageRenderer.") public func UIGraphicsBeginImageContext(_ size: CGSize) {}
-@available(iOS, introduced: 4.0, deprecated: 100000, message: "Replace usage of UIGraphicsBeginImageContextWithOptions with UIGraphicsImageRenderer.") public func UIGraphicsBeginImageContextWithOptions(_ size: CGSize, _ opaque: Bool, _ scale: CGFloat) {}
-@available(iOS, introduced: 2.0, deprecated: 100000, message: "Replace usage of UIGraphicsGetImageFromCurrentImageContext with UIGraphicsImageRendererContext.currentImage.") public func UIGraphicsGetImageFromCurrentImageContext() -> UIImage? { Stub.value("UIKit.UIGraphicsGetImageFromCurrentImageContext()") }
-@available(iOS, introduced: 2.0, deprecated: 100000, message: "UIGraphicsEndImageContext should only be used alongside UIGraphicsBeginImageContext[WithOptions].") public func UIGraphicsEndImageContext() {}
+public func UIRectFill(_ rect: CGRect) { Behaviour.call("UIKit.UIRectFill(_:)", [rect]) }
+@available(iOS, introduced: 2.0, deprecated: 100000, message: "Replace usage of UIGraphicsBeginImageContext with UIGraphicsImageRenderer.") public func UIGraphicsBeginImageContext(_ size: CGSize) { Behaviour.call("UIKit.UIGraphicsBeginImageContext(_:)", [size]) }
+@available(iOS, introduced: 4.0, deprecated: 100000, message: "Replace usage of UIGraphicsBeginImageContextWithOptions with UIGraphicsImageRenderer.") public func UIGraphicsBeginImageContextWithOptions(_ size: CGSize, _ opaque: Bool, _ scale: CGFloat) { Behaviour.call("UIKit.UIGraphicsBeginImageContextWithOptions(_:_:_:)", [size, opaque, scale]) }
+@available(iOS, introduced: 2.0, deprecated: 100000, message: "Replace usage of UIGraphicsGetImageFromCurrentImageContext with UIGraphicsImageRendererContext.currentImage.") public func UIGraphicsGetImageFromCurrentImageContext() -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIGraphicsGetImageFromCurrentImageContext()", []), "UIKit.UIGraphicsGetImageFromCurrentImageContext()") }
+@available(iOS, introduced: 2.0, deprecated: 100000, message: "UIGraphicsEndImageContext should only be used alongside UIGraphicsBeginImageContext[WithOptions].") public func UIGraphicsEndImageContext() { Behaviour.call("UIKit.UIGraphicsEndImageContext()", []) }
 extension UIImage {
-    public func pngData() -> Data? { Stub.value("UIKit.UIImage.pngData()") }
+    public func pngData() -> Data? { Stub.answer(Behaviour.value("UIKit.UIImage.pngData()", [self]), "UIKit.UIImage.pngData()") }
 }
 extension UIImagePickerController.InfoKey {
     public static var originalImage: UIImagePickerController.InfoKey { UIImagePickerController.InfoKey(rawValue: "originalImage") }
 }
 extension UIColor {
-    @available(iOS 7.0, *) open class var systemRed: UIColor { get { Stub.statics.get("UIColor.systemRed", "UIKit.UIColor.systemRed") } }
-    @available(iOS 7.0, *) open class var systemBlue: UIColor { get { Stub.statics.get("UIColor.systemBlue", "UIKit.UIColor.systemBlue") } }
-    @available(iOS 13.0, *) open class var systemGray5: UIColor { get { Stub.statics.get("UIColor.systemGray5", "UIKit.UIColor.systemGray5") } }
-    @available(iOS 13.0, *) open class var systemGray6: UIColor { get { Stub.statics.get("UIColor.systemGray6", "UIKit.UIColor.systemGray6") } }
-    @available(iOS 13.0, *) open class var label: UIColor { get { Stub.statics.get("UIColor.label", "UIKit.UIColor.label") } }
-    @available(iOS 13.0, *) open class var secondaryLabel: UIColor { get { Stub.statics.get("UIColor.secondaryLabel", "UIKit.UIColor.secondaryLabel") } }
-    @available(iOS 13.0, *) open class var quaternaryLabel: UIColor { get { Stub.statics.get("UIColor.quaternaryLabel", "UIKit.UIColor.quaternaryLabel") } }
-    @available(iOS 13.0, *) open class var separator: UIColor { get { Stub.statics.get("UIColor.separator", "UIKit.UIColor.separator") } }
-    @available(iOS 13.0, *) open class var systemBackground: UIColor { get { Stub.statics.get("UIColor.systemBackground", "UIKit.UIColor.systemBackground") } }
-    @available(iOS 13.0, *) open class var secondarySystemBackground: UIColor { get { Stub.statics.get("UIColor.secondarySystemBackground", "UIKit.UIColor.secondarySystemBackground") } }
-    @available(iOS 13.0, *) open class var secondarySystemFill: UIColor { get { Stub.statics.get("UIColor.secondarySystemFill", "UIKit.UIColor.secondarySystemFill") } }
-    open class var darkText: UIColor { get { Stub.statics.get("UIColor.darkText", "UIKit.UIColor.darkText") } }
+    @available(iOS 7.0, *) open class var systemRed: UIColor { get { Stub.statics.get("UIColor.systemRed", "UIKit.UIColor.systemRed", Behaviour.value("UIKit.UIColor.systemRed", [])) } }
+    @available(iOS 7.0, *) open class var systemBlue: UIColor { get { Stub.statics.get("UIColor.systemBlue", "UIKit.UIColor.systemBlue", Behaviour.value("UIKit.UIColor.systemBlue", [])) } }
+    @available(iOS 13.0, *) open class var systemGray5: UIColor { get { Stub.statics.get("UIColor.systemGray5", "UIKit.UIColor.systemGray5", Behaviour.value("UIKit.UIColor.systemGray5", [])) } }
+    @available(iOS 13.0, *) open class var systemGray6: UIColor { get { Stub.statics.get("UIColor.systemGray6", "UIKit.UIColor.systemGray6", Behaviour.value("UIKit.UIColor.systemGray6", [])) } }
+    @available(iOS 13.0, *) open class var label: UIColor { get { Stub.statics.get("UIColor.label", "UIKit.UIColor.label", Behaviour.value("UIKit.UIColor.label", [])) } }
+    @available(iOS 13.0, *) open class var secondaryLabel: UIColor { get { Stub.statics.get("UIColor.secondaryLabel", "UIKit.UIColor.secondaryLabel", Behaviour.value("UIKit.UIColor.secondaryLabel", [])) } }
+    @available(iOS 13.0, *) open class var quaternaryLabel: UIColor { get { Stub.statics.get("UIColor.quaternaryLabel", "UIKit.UIColor.quaternaryLabel", Behaviour.value("UIKit.UIColor.quaternaryLabel", [])) } }
+    @available(iOS 13.0, *) open class var separator: UIColor { get { Stub.statics.get("UIColor.separator", "UIKit.UIColor.separator", Behaviour.value("UIKit.UIColor.separator", [])) } }
+    @available(iOS 13.0, *) open class var systemBackground: UIColor { get { Stub.statics.get("UIColor.systemBackground", "UIKit.UIColor.systemBackground", Behaviour.value("UIKit.UIColor.systemBackground", [])) } }
+    @available(iOS 13.0, *) open class var secondarySystemBackground: UIColor { get { Stub.statics.get("UIColor.secondarySystemBackground", "UIKit.UIColor.secondarySystemBackground", Behaviour.value("UIKit.UIColor.secondarySystemBackground", [])) } }
+    @available(iOS 13.0, *) open class var secondarySystemFill: UIColor { get { Stub.statics.get("UIColor.secondarySystemFill", "UIKit.UIColor.secondarySystemFill", Behaviour.value("UIKit.UIColor.secondarySystemFill", [])) } }
+    open class var darkText: UIColor { get { Stub.statics.get("UIColor.darkText", "UIKit.UIColor.darkText", Behaviour.value("UIKit.UIColor.darkText", [])) } }
 }
 extension UIFont {
-    open class var systemFontSize: CGFloat { get { Stub.statics.get("UIFont.systemFontSize", "UIKit.UIFont.systemFontSize") } }
+    open class var systemFontSize: CGFloat { get { Stub.statics.get("UIFont.systemFontSize", "UIKit.UIFont.systemFontSize", Behaviour.value("UIKit.UIFont.systemFontSize", [])) } }
 }
 extension UIScrollView.DecelerationRate {
     @available(iOS 3.0, *) public static var normal: UIScrollView.DecelerationRate { UIScrollView.DecelerationRate(rawValue: 1) }
 }
 extension UIView {
-    @available(iOS 6.0, *) public class var layoutFittingCompressedSize: CGSize { get { Stub.statics.get("UIView.layoutFittingCompressedSize", "UIKit.UIView.layoutFittingCompressedSize") } }
+    @available(iOS 6.0, *) public class var layoutFittingCompressedSize: CGSize { get { Stub.statics.get("UIView.layoutFittingCompressedSize", "UIKit.UIView.layoutFittingCompressedSize", Behaviour.value("UIKit.UIView.layoutFittingCompressedSize", [])) } }
 }
 extension UIView {
-    @available(iOS 7.0, *) open class func performWithoutAnimation(_ actionsWithoutAnimation: () -> Void) {}
+    open var contentMode: UIView.ContentMode { get { _stubValues.get("UIView.contentMode", "UIKit.UIView.contentMode", Behaviour.value("UIKit.UIView.contentMode", [self])) } set { _stubValues.set("UIView.contentMode", newValue); Behaviour.call("UIKit.UIView.contentMode=", [self, newValue]) } }
 }
 extension UIView {
-    @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.AnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) {}
-    @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) {}
-    @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, animations: @escaping () -> Void) {}
-    @available(iOS 7.0, *) open class func animate(withDuration duration: TimeInterval, delay: TimeInterval, usingSpringWithDamping dampingRatio: CGFloat, initialSpringVelocity velocity: CGFloat, options: UIView.AnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) {}
-    @available(iOS 4.0, *) open class func transition(with view: UIView, duration: TimeInterval, options: UIView.AnimationOptions = [], animations: (() -> Void)?, completion: ((Bool) -> Void)? = nil) {}
+    @available(iOS 7.0, *) open class func performWithoutAnimation(_ actionsWithoutAnimation: () -> Void) { Behaviour.call("UIKit.UIView.performWithoutAnimation(_:)", ["<closure>"]) }
 }
 extension UIView {
-    @available(iOS 7.0, *) open class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) {}
-    @available(iOS 7.0, *) open class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions = [], animations: @escaping () -> Void) async -> Bool { Stub.value("UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:)") }
-    @available(iOS 7.0, *) open class func addKeyframe(withRelativeStartTime frameStartTime: Double, relativeDuration frameDuration: Double, animations: @escaping () -> Void) {}
+    @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.AnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animate(withDuration:delay:options:animations:completion:)", [duration, delay, options, animations, completion]) }
+    @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animate(withDuration:animations:completion:)", [duration, animations, completion]) }
+    @available(iOS 4.0, *) open class func animate(withDuration duration: TimeInterval, animations: @escaping () -> Void) { Behaviour.call("UIKit.UIView.animate(withDuration:animations:)", [duration, animations]) }
+    @available(iOS 7.0, *) open class func animate(withDuration duration: TimeInterval, delay: TimeInterval, usingSpringWithDamping dampingRatio: CGFloat, initialSpringVelocity velocity: CGFloat, options: UIView.AnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animate(withDuration:delay:usingSpringWithDamping:initialSpringVelocity:options:animations:completion:)", [duration, delay, dampingRatio, velocity, options, animations, completion]) }
+    @available(iOS 4.0, *) open class func transition(with view: UIView, duration: TimeInterval, options: UIView.AnimationOptions = [], animations: (() -> Void)?, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.transition(with:duration:options:animations:completion:)", [view, duration, options, animations, completion]) }
 }
 extension UIView {
-    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func beginAnimations(_ animationID: String?, context: UnsafeMutableRawPointer?) {}
-    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func commitAnimations() {}
-    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func setAnimationDuration(_ duration: TimeInterval) {}
-    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func setAnimationCurve(_ curve: UIView.AnimationCurve) {}
-    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func setAnimationBeginsFromCurrentState(_ fromCurrentState: Bool) {}
+    @available(iOS 7.0, *) open class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:completion:)", [duration, delay, options, animations, completion]) }
+    @available(iOS 7.0, *) open class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions = [], animations: @escaping () -> Void) async -> Bool { Stub.answer(Behaviour.value("UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:)", [duration, delay, options, animations]), "UIKit.UIView.animateKeyframes(withDuration:delay:options:animations:)") }
+    @available(iOS 7.0, *) open class func addKeyframe(withRelativeStartTime frameStartTime: Double, relativeDuration frameDuration: Double, animations: @escaping () -> Void) { Behaviour.call("UIKit.UIView.addKeyframe(withRelativeStartTime:relativeDuration:animations:)", [frameStartTime, frameDuration, animations]) }
+}
+extension UIView {
+    @available(iOS 6.0, *) open var intrinsicContentSize: CGSize { get { _stubValues.get("UIView.intrinsicContentSize", "UIKit.UIView.intrinsicContentSize", Behaviour.value("UIKit.UIView.intrinsicContentSize", [self])) } }
+}
+extension UIView {
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func beginAnimations(_ animationID: String?, context: UnsafeMutableRawPointer?) { Behaviour.call("UIKit.UIView.beginAnimations(_:context:)", [animationID, context]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func commitAnimations() { Behaviour.call("UIKit.UIView.commitAnimations()", []) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func setAnimationDuration(_ duration: TimeInterval) { Behaviour.call("UIKit.UIView.setAnimationDuration(_:)", [duration]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func setAnimationCurve(_ curve: UIView.AnimationCurve) { Behaviour.call("UIKit.UIView.setAnimationCurve(_:)", [curve]) }
+    @available(iOS, introduced: 2.0, deprecated: 13.0, message: "Use the block-based animation API instead") open class func setAnimationBeginsFromCurrentState(_ fromCurrentState: Bool) { Behaviour.call("UIKit.UIView.setAnimationBeginsFromCurrentState(_:)", [fromCurrentState]) }
 }
 extension UITransitionContextViewControllerKey {
     @available(iOS 7.0, *) public static var from: UITransitionContextViewControllerKey { UITransitionContextViewControllerKey(rawValue: "from") }
@@ -1671,12 +1695,12 @@ extension UIWindow.Level {
     public static var statusBar: UIWindow.Level { UIWindow.Level(rawValue: 3) }
 }
 extension UIResponder {
-    nonisolated public class var keyboardWillShowNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillShowNotification", "UIKit.UIResponder.keyboardWillShowNotification") } }
-    nonisolated public class var keyboardDidShowNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardDidShowNotification", "UIKit.UIResponder.keyboardDidShowNotification") } }
-    nonisolated public class var keyboardWillHideNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillHideNotification", "UIKit.UIResponder.keyboardWillHideNotification") } }
-    nonisolated public class var keyboardDidHideNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardDidHideNotification", "UIKit.UIResponder.keyboardDidHideNotification") } }
-    @available(iOS 3.2, *) nonisolated public class var keyboardFrameEndUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardFrameEndUserInfoKey", "UIKit.UIResponder.keyboardFrameEndUserInfoKey") } }
-    @available(iOS 3.0, *) nonisolated public class var keyboardAnimationDurationUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationDurationUserInfoKey", "UIKit.UIResponder.keyboardAnimationDurationUserInfoKey") } }
-    @available(iOS 3.0, *) nonisolated public class var keyboardAnimationCurveUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationCurveUserInfoKey", "UIKit.UIResponder.keyboardAnimationCurveUserInfoKey") } }
-    @available(iOS 5.0, *) nonisolated public class var keyboardWillChangeFrameNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillChangeFrameNotification", "UIKit.UIResponder.keyboardWillChangeFrameNotification") } }
+    nonisolated public class var keyboardWillShowNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillShowNotification", "UIKit.UIResponder.keyboardWillShowNotification", Behaviour.value("UIKit.UIResponder.keyboardWillShowNotification", [])) } }
+    nonisolated public class var keyboardDidShowNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardDidShowNotification", "UIKit.UIResponder.keyboardDidShowNotification", Behaviour.value("UIKit.UIResponder.keyboardDidShowNotification", [])) } }
+    nonisolated public class var keyboardWillHideNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillHideNotification", "UIKit.UIResponder.keyboardWillHideNotification", Behaviour.value("UIKit.UIResponder.keyboardWillHideNotification", [])) } }
+    nonisolated public class var keyboardDidHideNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardDidHideNotification", "UIKit.UIResponder.keyboardDidHideNotification", Behaviour.value("UIKit.UIResponder.keyboardDidHideNotification", [])) } }
+    @available(iOS 3.2, *) nonisolated public class var keyboardFrameEndUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardFrameEndUserInfoKey", "UIKit.UIResponder.keyboardFrameEndUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardFrameEndUserInfoKey", [])) } }
+    @available(iOS 3.0, *) nonisolated public class var keyboardAnimationDurationUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationDurationUserInfoKey", "UIKit.UIResponder.keyboardAnimationDurationUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardAnimationDurationUserInfoKey", [])) } }
+    @available(iOS 3.0, *) nonisolated public class var keyboardAnimationCurveUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationCurveUserInfoKey", "UIKit.UIResponder.keyboardAnimationCurveUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardAnimationCurveUserInfoKey", [])) } }
+    @available(iOS 5.0, *) nonisolated public class var keyboardWillChangeFrameNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillChangeFrameNotification", "UIKit.UIResponder.keyboardWillChangeFrameNotification", Behaviour.value("UIKit.UIResponder.keyboardWillChangeFrameNotification", [])) } }
 }

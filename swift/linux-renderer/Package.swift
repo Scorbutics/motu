@@ -3,7 +3,8 @@
 // app's SwiftUI views drawn by OpenSwiftUI instead of an iOS Simulator. No Apple hardware involved.
 //
 //   SwiftUI       `@_exported import OpenSwiftUI`: the app's own `import SwiftUI` sources compile
-//                 unchanged against the engine. It brings Combine too, as SwiftUI's public import does.
+//                 unchanged against the engine. It brings Combine too, as SwiftUI's public import does,
+//                 and holds UIViewRepresentable over the generated UIKit (UIKitHosting.swift).
 //   Combine       the Apple framework the most app views import after SwiftUI (docs/proposals/
 //                 ios-apple-stubs.md): the engine's own OpenCombine under Combine's name, so an app's
 //                 ObservableObject is the one the engine observes.
@@ -14,7 +15,7 @@
 //                 stub gives when nothing more is known.
 //   <Framework>   the Apple frameworks beside SwiftUI an app imports (UIKit, GameKit…), one module each,
 //                 named as the framework: generated from the pinned SDK's interface by
-//                 oracle/stubs/generate.mjs, which lists them in Sources/Device/frameworks.json.
+//                 oracle/stubs/generate.mjs, which lists them below.
 //   MotuProtocol  ../Sources/MotuProtocol, linked rather than depended on: ../ pins a swift-syntax the
 //                 engine's own dependencies do not allow.
 //   MotuRaster    a settled frame as pixels: fills, rounded rects, ellipses, text (HarfBuzz shapes,
@@ -49,13 +50,23 @@ let skia: (include: String, lib: String)? = ProcessInfo.processInfo.environment[
         return config.map { (root, "\(out)/\($0)") }
     }
 
-// The generated Apple stubs (oracle/stubs/generate.mjs): each a module and a product, named as the framework.
-struct Stubbed: Decodable { var name: String; var dependencies: [String] }
-let stubbed: [Stubbed] = {
-    let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Sources/Device/frameworks.json")
-    guard let data = try? Data(contentsOf: path) else { return [] }
-    return (try? JSONDecoder().decode([Stubbed].self, from: data)) ?? []
-}()
+// The generated Apple stubs (oracle/stubs/generate.mjs): each a module and a product, named as the
+// framework. The list between the markers is the generator's (SwiftPM caches a manifest by its text:
+// a list read from a file would not be seen to change).
+struct Stubbed { var name: String; var dependencies: [String] }
+let stubbed: [Stubbed] = [
+// BEGIN generated stubs
+    Stubbed(name: "AppIntents", dependencies: ["UIKit", "UniformTypeIdentifiers"]),
+    Stubbed(name: "AVFoundation", dependencies: []),
+    Stubbed(name: "CoreHaptics", dependencies: []),
+    Stubbed(name: "GameKit", dependencies: ["UIKit"]),
+    Stubbed(name: "Speech", dependencies: []),
+    Stubbed(name: "StoreKit", dependencies: ["UIKit"]),
+    Stubbed(name: "UIKit", dependencies: []),
+    Stubbed(name: "UniformTypeIdentifiers", dependencies: []),
+    Stubbed(name: "UserNotifications", dependencies: []),
+// END generated stubs
+]
 
 let package = Package(
     name: "MotuLinux",
@@ -79,7 +90,9 @@ let package = Package(
             .product(name: "OpenCombineDispatch", package: "OpenCombine"),
         ]),
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
-        .target(name: "SwiftUI", dependencies: ["Combine", "Observation", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
+        // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
+        .target(name: "SwiftUI", dependencies: ["Combine", "Observation", "UIKit", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",
@@ -113,6 +126,10 @@ for framework in stubbed {
         path: "Sources/Device/\(framework.name)"
     ))
     package.products.append(.library(name: framework.name, targets: [framework.name]))
+}
+// The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
+if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications"]))
 }
 
 if let skia {

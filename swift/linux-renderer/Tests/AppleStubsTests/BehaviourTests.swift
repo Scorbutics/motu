@@ -1,0 +1,77 @@
+// The kind-B stubs as an app uses them: defaults (the Simulator's own answers), knobs, witnesses, and
+// callbacks delivered later on the main queue (docs/proposals/ios-apple-stubs.md).
+import AppleStubs
+import CoreHaptics
+import Foundation
+import GameKit
+import Speech
+import UserNotifications
+import XCTest
+
+final class BehaviourTests: XCTestCase {
+    override func setUp() { Knobs.reset(); _ = Witnesses.take() }
+
+    /// Runs the main queue until `done` or a second has passed.
+    private func drain(until done: () -> Bool) {
+        let end = Date().addingTimeInterval(1)
+        while !done(), Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+    }
+
+    @MainActor func testGameCenterSignedOutByDefaultThenByKnob() {
+        XCTAssertFalse(GKLocalPlayer.local.isAuthenticated)
+        XCTAssertTrue(GKLocalPlayer.local === GKLocalPlayer.local, "the local player is one object")
+        var answered: (any Error)?? = .none
+        GKLocalPlayer.local.authenticateHandler = { _, error in answered = .some(error) }
+        drain { answered != nil }
+        XCTAssertNotNil(answered ?? nil, "signed out: GameKit answers with an error")
+        XCTAssertEqual(Witnesses.take().map { $0["text"] as? String }, ["Sign-in asked: not signed in"])
+
+        Knobs.set(["gameCenter": ["signedIn": true, "player": "Ana"]])
+        XCTAssertTrue(GKLocalPlayer.local.isAuthenticated)
+        XCTAssertEqual(GKLocalPlayer.local.alias, "Ana")
+        var submitted = false
+        GKLeaderboard.submitScore(42, context: 0, player: GKLocalPlayer.local, leaderboardIDs: ["best"]) { error in
+            XCTAssertNil(error); submitted = true
+        }
+        XCTAssertFalse(submitted, "a completion handler is called later, never during the call")
+        drain { submitted }
+        XCTAssertTrue(submitted)
+        XCTAssertEqual(Witnesses.take().last?["text"] as? String, "Score 42 submitted to best")
+    }
+
+    func testHapticsUnsupportedByDefault() throws {
+        XCTAssertFalse(CHHapticEngine.capabilitiesForHardware().supportsHaptics)
+        Knobs.set(["haptics": ["supported": true]])
+        XCTAssertTrue(CHHapticEngine.capabilitiesForHardware().supportsHaptics)
+        let engine = try CHHapticEngine()
+        try engine.start()
+        let pattern = try CHHapticPattern(events: [CHHapticEvent(eventType: .hapticTransient, parameters: [], relativeTime: 0)], parameters: [])
+        try engine.makePlayer(with: pattern).start(atTime: 0)
+        XCTAssertEqual(Witnesses.take().compactMap { $0["text"] as? String }, ["Engine started", "Pattern played (1 event(s))"])
+    }
+
+    func testNotificationsPermissionAndSchedule() {
+        let center = UNUserNotificationCenter.current()
+        XCTAssertTrue(center === UNUserNotificationCenter.current())
+        Knobs.set(["permissions": ["notifications": "granted"]])
+        var granted: Bool?
+        center.requestAuthorization(options: [.alert]) { ok, _ in granted = ok }
+        drain { granted != nil }
+        XCTAssertEqual(granted, true)
+        let content = UNMutableNotificationContent()
+        content.title = "Stand up"
+        center.add(UNNotificationRequest(identifier: "r1", content: content, trigger: nil))
+        XCTAssertEqual(Witnesses.take().compactMap { $0["text"] as? String }, ["Permission asked: granted", "Notification scheduled: Stand up (r1)"])
+    }
+
+    func testSpeechHearsTheTranscriptKnob() {
+        XCTAssertEqual(SFSpeechRecognizer.authorizationStatus(), .notDetermined)
+        Knobs.set(["permissions": ["speech": "granted"], "speech": ["transcript": "hello there"]])
+        var heard: String?
+        _ = SFSpeechRecognizer()?.recognitionTask(with: SFSpeechAudioBufferRecognitionRequest()) { result, _ in
+            heard = result?.bestTranscription.formattedString
+        }
+        drain { heard != nil }
+        XCTAssertEqual(heard, "hello there")
+    }
+}

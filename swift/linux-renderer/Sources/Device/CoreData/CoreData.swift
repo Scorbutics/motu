@@ -149,7 +149,12 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
         case let set as NSSet: return set.allObjects.compactMap { $0 as? NSManagedObject }
         case let set as NSOrderedSet: return set.array.compactMap { $0 as? NSManagedObject }
         case let array as [Any]: return array.compactMap { $0 as? NSManagedObject }
-        default: return []
+        case nil: return []
+        default:
+            // A Swift Set or Array of the app's classes (an @NSManaged `Set<Tag>`).
+            let mirror = Mirror(reflecting: value!)
+            guard mirror.displayStyle == .set || mirror.displayStyle == .collection else { return [] }
+            return mirror.children.compactMap { $0.value as? NSManagedObject }
         }
     }
 

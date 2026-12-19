@@ -45,6 +45,12 @@ swift run --quiet --package-path "$repo/swift" --scratch-path "$build/registry" 
 say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch}"
 # shellcheck source=../../../../swift/linux-renderer/engine-env.sh
 source "$repo/swift/linux-renderer/engine-env.sh"
+# Core Data's accessors of the probes' @NSManaged declarations, which iOS supplies at run time: read
+# from LabProbes' object files (left undefined there), written into Sources/ManagedAccessors, linked.
+say "Core Data: the probes' @NSManaged accessors → Sources/ManagedAccessors"
+swift build --package-path "$here" --scratch-path "$build/host" --target LabProbes -c "$config" "${testable[@]}" >&2
+bin="$(swift build --package-path "$here" --scratch-path "$build/host" -c "$config" "${testable[@]}" --show-bin-path)"
+node "$repo/swift/linux-renderer/managed-accessors.mjs" "$here/Sources/ManagedAccessors/Accessors.generated.swift" "$bin/LabProbes.build" >&2
 swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux \
   -c "$config" "${testable[@]}" >&2
 

@@ -1,5 +1,6 @@
 // The lab's Core Data probe: not a sample. A container of the probe's own model (ProbeModel.xcdatamodeld,
-// its classes generated as Xcode generates them), filled with two lists and five tasks, then what a view
+// two classes generated as Xcode generates them, one written by hand with @NSManaged: ProbeMemo.swift),
+// filled with two lists, five tasks and two memos, then what a view
 // reads of it: a @FetchRequest sorted by a key path, one filtered by a format predicate and sorted by two
 // keys, and counts through the environment's context over a relationship and a string operator. On
 // Linux the store is motu's (docs/proposals/ios-coredata-swiftdata.md); the frame says whether it
@@ -29,6 +30,12 @@ struct CoreDataProbe: View {
             task.done = done
             task.list = list
         }
+        for (text, pinned, list) in [("Buy stamps", true, home), ("Agenda for Monday", false, work)] {
+            let memo = ProbeMemo(context: context)
+            memo.text = text
+            memo.pinned = pinned
+            memo.list = list
+        }
         try? context.save()
         return container
     }
@@ -44,6 +51,8 @@ struct CoreDataProbeTasks: View {
     @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "priority", ascending: false), NSSortDescriptor(key: "title", ascending: true)],
                   predicate: NSPredicate(format: "done == NO"))
     private var open: FetchedResults<ProbeTask>
+    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "text", ascending: true)])
+    private var memos: FetchedResults<ProbeMemo>
     @Environment(\.managedObjectContext) private var context
 
     var body: some View {
@@ -57,6 +66,9 @@ struct CoreDataProbeTasks: View {
                 Text("\(task.priority) \(task.title ?? "")")
             }
             Text("Home: \(count("list.name == %@", "Home")), with an i: \(count("title CONTAINS[c] %@", "i"))")
+            ForEach(memos, id: \.objectID) { memo in
+                Text("Memo: \(memo.text ?? "") - \(memo.list?.name ?? "")\(memo.pinned ? " (pinned)" : ""), \(memo.list?.memos?.count ?? 0) in its list")
+            }
         }
         .padding()
     }

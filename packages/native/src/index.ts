@@ -2323,6 +2323,9 @@ function mountNative(
   let busy = false;
   let disposed = false;
   let mounting = false;
+  // The wanted seed the renderer answered with an error (no such island, a seed it refused): answered,
+  // so no longer pending, until another seed is wanted.
+  let failed: Record<string, unknown> | null = null;
   const work: Array<() => Promise<Terminal>> = [];
 
   // `data-motu-pending` is motu's own "not settled" marker: the harness waits for it before it reads a
@@ -2372,6 +2375,7 @@ function mountNative(
             : await client.request({ type: 'mount', slot, target: spec.target, seed: values, ...(place ? { screen: place } : {}) });
           mounting = false;
           if (reply.type === 'settled') sent = values;
+          failed = reply.type === 'error' ? values : null;
           if (live && sent) screenEl?.frames();
         } else break;
         if (disposed) return;
@@ -2380,7 +2384,7 @@ function mountNative(
       }
     } finally {
       busy = false;
-      if (!disposed) pending(work.length > 0 || !sent || JSON.stringify(sent) !== JSON.stringify(wanted));
+      if (!disposed) pending(work.length > 0 || (failed !== wanted && (!sent || JSON.stringify(sent) !== JSON.stringify(wanted))));
       if (!disposed && work.length) void pump();
     }
   };

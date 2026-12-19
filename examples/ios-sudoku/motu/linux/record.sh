@@ -37,7 +37,11 @@ grep MOTU_RENDERER_READY "$out/renderer.log" || { echo "the Linux renderer was n
 
 node "$cli" lagoon publish --out "$out/live.html" > /dev/null
 status=0
-MOTU_RENDERER_URL="ws://127.0.0.1:$port" node "$here/../ios/crawl.mjs" "$out/live.html" || status=$?
+# The islands this host leaves out by design (excluded.json): their states are scored (stage 1 fails),
+# not counted as the crawl's failures.
+leftout=()
+[ -f "$here/excluded.json" ] && leftout=(MOTU_CRAWL_LEFT_OUT="$here/excluded.json")
+env "${leftout[@]}" MOTU_RENDERER_URL="ws://127.0.0.1:$port" node "$here/../ios/crawl.mjs" "$out/live.html" || status=$?
 
 # The renderer records an answer after sending it: wait until the recording stops growing, so the
 # last answer is in it before it is scored.

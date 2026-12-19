@@ -37,6 +37,13 @@ const port = server.address().port;
 const settleMs = Number(process.env.MOTU_CRAWL_TIMEOUT) || 90_000;
 const browser = await chromium.launch();
 let failed = 0;
+let leftOutStates = 0;
+// MOTU_CRAWL_LEFT_OUT (the Linux recording's): excluded.json, the islands a host leaves out of its
+// registry by design. A state whose every error is the renderer saying it has no such island (or root)
+// is counted apart: scoring fails it at stage 1, as it should, but it is not the crawl's failure.
+const leftOut = process.env.MOTU_CRAWL_LEFT_OUT
+  ? new Set(JSON.parse(readFileSync(process.env.MOTU_CRAWL_LEFT_OUT, 'utf8')).islands ?? [])
+  : null;
 // MOTU_ONLY (the local loop's --only): only the states whose address it matches (a regular
 // expression, any case).
 const only = process.env.MOTU_ONLY ? new RegExp(process.env.MOTU_ONLY, 'i') : null;
@@ -45,7 +52,7 @@ for (const url of [...new Set(urls)].filter((u) => !only || only.test(decodeURIC
   if (process.env.MOTU_RENDERER_URL) await tab.addInitScript((u) => { window.__MOTU_NATIVE_SERVER__ = u; }, process.env.MOTU_RENDERER_URL);
   await tab.goto(`http://127.0.0.1:${port}${url}`);
   // Settled = every native island answered and none is pending, for a full second (a flow plays its steps).
-  const verdict = await tab.waitForFunction(() => {
+  let verdict = await tab.waitForFunction(() => {
     const w = window;
     const islands = [...document.querySelectorAll('[data-motu-native-state]')];
     const busy = document.querySelector('[data-motu-pending]');
@@ -54,12 +61,17 @@ for (const url of [...new Set(urls)].filter((u) => !only || only.test(decodeURIC
     if (now !== w.__crawlLast) { w.__crawlLast = now; w.__crawlSince = Date.now(); return false; }
     return now && Date.now() - w.__crawlSince > 1000 ? now : false;
   }, null, { timeout: settleMs, polling: 250 }).then((h) => h.jsonValue(), () => 'never settled');
-  const bad = /error|never/.test(verdict);
+  let bad = /error|never/.test(verdict);
+  if (bad && leftOut && !/never/.test(verdict)) {
+    const errors = await tab.$$eval('[data-motu-native-state="error"]', (es) => es.map((e) => e.textContent ?? ''));
+    const absent = errors.map((t) => /no (?:island|root) '([^']+)' in the lagoon host's registry/.exec(t)?.[1]);
+    if (errors.length && absent.every((t) => t && leftOut.has(t))) { bad = false; leftOutStates++; verdict += ' (left out on this host: excluded.json)'; }
+  }
   if (bad) failed++;
   console.log(`${bad ? '✗' : '✓'} ${url}  ${verdict}`);
   await tab.close();
 }
 await browser.close();
 server.close();
-console.log(`${urls.length - failed}/${urls.length} state(s) rendered`);
+console.log(`${urls.length - failed - leftOutStates}/${urls.length} state(s) rendered${leftOutStates ? `, ${leftOutStates} left out on this host` : ''}`);
 process.exit(failed ? 1 : 0);

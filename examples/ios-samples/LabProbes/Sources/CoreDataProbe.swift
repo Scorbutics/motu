@@ -117,7 +117,16 @@ final class CoreDataProbeWatcher: NSObject, NSFetchedResultsControllerDelegate {
         if let gone = tasks.first(where: { $0.title == "Book room" }) { context.delete(gone) }
         // The controller holds its delegate unowned, as on iOS: the watcher and the store live to the end.
         withExtendedLifetime((watcher, container)) { context.processPendingChanges() }
-        return [before, "Told: " + watcher.told.joined(separator: ", "), "Now by done: \(summary(byDone))"]
+        return [before, "Told: " + watcher.steady.joined(separator: ", "), "Now by done: \(summary(byDone))"]
+    }
+
+    /// What the delegate was told, with moves and updates sorted: iOS tells them in an order that is not
+    /// the same from run to run (captures 50498880821 and 50523140832 differ only there), while deletes,
+    /// section changes and inserts keep theirs.
+    var steady: [String] {
+        let loose = told.filter { $0.hasPrefix("3 ") || $0.hasPrefix("4 ") }.sorted()
+        var next = loose.makeIterator()
+        return told.map { $0.hasPrefix("3 ") || $0.hasPrefix("4 ") ? next.next()! : $0 }
     }
 
     private func path(_ indexPath: IndexPath?) -> String {

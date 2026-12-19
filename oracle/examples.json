@@ -1,0 +1,15 @@
+{
+  "about": "The examples the oracle records and the engine is scored on: each an examples/<name> app with a motu lagoon host (motu/ios) and a Linux one (motu/linux). modules: the Swift modules whose views are its cases, for the dashboard's coverage. Which are held out is held-out.json. Read by local.sh, coverage/dashboard.mjs and coverage/fetch-oracle.mjs; the CI matrices (ios-oracle.yml, ios-engine.yml) list the same names.",
+  "examples": {
+    "ios-samples": {
+      "modules": {
+        "HelloWorld": "examples/ios-samples/upstream/Samples/HelloWorld/Sources",
+        "Game2048": "examples/ios-samples/upstream/Samples/Game2048/Sources",
+        "TimingCurves": "examples/ios-samples/upstream/Samples/TimingCurves/Sources",
+        "LabProbes": "examples/ios-samples/LabProbes/Sources",
+        "ApiCases": "examples/ios-samples/ApiCases/Sources"
+      }
+    },
+    "ios-hello": { "modules": { "SettleKit": "examples/ios-hello/Sources/SettleKit" } }
+  }
+}

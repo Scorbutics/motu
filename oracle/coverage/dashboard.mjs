@@ -50,18 +50,8 @@ const bundle = JSON.parse(readFileSync(join(here, '..', 'bundle.json'), 'utf8'))
 const oracleRun = valueOf('--oracle') ?? (localDir || argv.includes('--bundle') ? String(bundle.run) : runId);
 
 const PIN = { xcode: 'Xcode 16.4', system: 'iOS 18.5', device: 'iPhone 16 Pro', model: 'iPhone17,1', runtime: 'com.apple.CoreSimulator.SimRuntime.iOS-18-5' };
-const EXAMPLES = {
-  'ios-samples': {
-    modules: {
-      HelloWorld: 'examples/ios-samples/upstream/Samples/HelloWorld/Sources',
-      Game2048: 'examples/ios-samples/upstream/Samples/Game2048/Sources',
-      TimingCurves: 'examples/ios-samples/upstream/Samples/TimingCurves/Sources',
-      LabProbes: 'examples/ios-samples/LabProbes/Sources',
-      ApiCases: 'examples/ios-samples/ApiCases/Sources',
-    },
-  },
-  'ios-hello': { modules: { SettleKit: 'examples/ios-hello/Sources/SettleKit' } },
-};
+// The examples (../examples.json); one a capture predates is left out of its score.
+const EXAMPLES = JSON.parse(readFileSync(join(here, '..', 'examples.json'), 'utf8')).examples;
 // The held-out validation set (held-out.json): reported apart, never fixed by looking at it.
 const HELD_OUT = new Set(JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8')).examples);
 // The generated API cases (generate.mjs): one island shows each case by name; a case is tagged by its
@@ -83,6 +73,12 @@ const STAGE_PIXELS_PCT = 0.05;
 const runDir = join(here, '.runs', oracleRun);
 try { execFileSync('node', [join(here, 'fetch-oracle.mjs'), oracleRun, '--repo', repo], { stdio: ['ignore', 'ignore', 'inherit'] }); }
 catch { fail(`could not fetch the oracle of capture ${oracleRun} (${repo})`); }
+// An example the capture predates is not scored against it (it is said so).
+for (const e of Object.keys(EXAMPLES)) {
+  if (existsSync(join(runDir, `ios-oracle-${e}`))) continue;
+  console.error(`dashboard: capture ${oracleRun} predates ${e}: not scored`);
+  delete EXAMPLES[e];
+}
 const engineDir = localDir ?? join(here, '.runs', runId);
 if (!localDir && !Object.keys(EXAMPLES).every((e) => existsSync(join(engineDir, `ios-engine-${e}`)))) {
   mkdirSync(engineDir, { recursive: true });

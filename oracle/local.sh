@@ -48,12 +48,18 @@ oracle="$(node "$here/coverage/fetch-oracle.mjs" "$capture")"
 export MOTU_COMPARE_CACHE_DIR="$runs/compare-cache"
 mkdir -p "$MOTU_COMPARE_CACHE_DIR"
 
+# The examples (examples.json) this capture has: one it predates is not recorded against it.
+examples=()
+for example in $(node -e 'console.log(Object.keys(require(process.argv[1]).examples).join(" "))' "$here/examples.json"); do
+  if [ -s "$oracle/ios-oracle-$example/ios-lab-recording.jsonl" ]; then examples+=("$example"); else echo "local: capture $capture predates $example: not recorded" >&2; fi
+done
+
 if [ -z "$score_only" ]; then
   mkdir -p "$out"
   # Both examples at once, each on its own renderer and port.
   pids=() n=0
   trap 'kill "${pids[@]}" 2>/dev/null || true' EXIT
-  for example in ios-samples ios-hello; do
+  for example in "${examples[@]}"; do
     echo "local: recording $example on Linux against capture $capture" >&2
     MOTU_RENDERER_PORT=$((port + n)) "$repo/examples/$example/motu/linux/record.sh" "$out/ios-engine-$example" \
       "$oracle/ios-oracle-$example/ios-lab-recording.jsonl" > "$out/$example.log" 2>&1 &
@@ -61,7 +67,7 @@ if [ -z "$score_only" ]; then
     n=$((n + 1))
   done
   n=0
-  for example in ios-samples ios-hello; do
+  for example in "${examples[@]}"; do
     wait "${pids[$n]}" || { tail -20 "$out/$example.log"; echo "local: recording $example could not run" >&2; exit 2; }
     tail -1 "$out/$example.log" >&2
     n=$((n + 1))
@@ -89,7 +95,7 @@ const { frames } = await import(`${repo}/swift/linux-renderer/recording.mjs`);
 const stable = (r) => JSON.stringify([r.png, r.semantics, r.inspect, r.at, r.width, r.height, r.density]);
 const changed = new Set();
 if (thenOracle) {
-  for (const example of ['ios-samples', 'ios-hello']) {
+  for (const example of Object.keys(JSON.parse(readFileSync(`${repo}/oracle/examples.json`, 'utf8')).examples)) {
     const file = (dir) => `${dir}/ios-oracle-${example}/ios-lab-recording.jsonl`;
     if (!existsSync(file(thenOracle)) || !existsSync(file(nowOracle))) continue;
     const [a, b] = [frames(file(thenOracle)), frames(file(nowOracle))];

@@ -271,7 +271,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd capture
-          for part in sdk-interfaces ios-oracle-ios-hello ios-oracle-ios-samples api-cases-ios; do
+          for part in sdk-interfaces ios-oracle-* api-cases-ios; do
             [ -d "$part" ] && tar -czf "$part.tar.gz" "$part"
           done
           ls -la *.tar.gz

@@ -86,6 +86,9 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.ObjectsProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ObjectsProbe())
     },
+    "LabProbes.PhaseAnimatorProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(PhaseAnimatorProbe())
+    },
     "LabProbes.RedactionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(RedactionProbe())
     },

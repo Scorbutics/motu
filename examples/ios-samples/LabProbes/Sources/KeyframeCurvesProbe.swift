@@ -57,6 +57,7 @@ struct KeyframeCurvesProbe: View {
             line("moveSpring") { SpringKeyframe(10, duration: 0.2); MoveKeyframe(2); SpringKeyframe(6, duration: 0.6) },
             line("bouncyEnd") { SpringKeyframe(10, spring: .bouncy) },
             line("cubicSpringEnd") { CubicKeyframe(10, duration: 0.4); SpringKeyframe(4) },
+            line("cubicSpringEnd2") { CubicKeyframe(10, duration: 0.8); SpringKeyframe(4) },
             line("cubicSpringV") { CubicKeyframe(10, duration: 0.4); SpringKeyframe(4, duration: 0.4, startVelocity: 12) },
             line("springCubic2") { SpringKeyframe(10, duration: 0.2); CubicKeyframe(4, duration: 0.3); CubicKeyframe(8, duration: 0.3) },
             line("moveOnly", from: 1) { MoveKeyframe(7) },

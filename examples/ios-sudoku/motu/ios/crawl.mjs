@@ -64,7 +64,11 @@ for (const url of [...new Set(urls)].filter((u) => !only || only.test(decodeURIC
   let bad = /error|never/.test(verdict);
   if (bad && leftOut && !/never/.test(verdict)) {
     const errors = await tab.$$eval('[data-motu-native-state="error"]', (es) => es.map((e) => e.textContent ?? ''));
-    const absent = errors.map((t) => /no (?:island|root) '([^']+)' in the lagoon host's registry/.exec(t)?.[1]);
+    // excluded.json names a root as `root <Target>` (prune-linux.mjs), an island by its bare target.
+    const absent = errors.map((t) => {
+      const m = /no (island|root) '([^']+)' in the lagoon host's registry/.exec(t);
+      return m && (m[1] === 'root' ? `root ${m[2]}` : m[2]);
+    });
     if (errors.length && absent.every((t) => t && leftOut.has(t))) { bad = false; leftOutStates++; verdict += ' (left out on this host: excluded.json)'; }
   }
   if (bad) failed++;

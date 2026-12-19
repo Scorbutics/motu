@@ -236,6 +236,26 @@ final class StubWriter {
                 }
             }
             for id in keptTypes { if let s = superclass(of: id) { keepType(s) } }
+            // A kept conformance: the members that satisfy the protocol's kept requirements, in the type
+            // or its superclasses.
+            for id in keptTypes {
+                guard let node = index.types[id]?.node else { continue }
+                for clause in inheritance(of: node) {
+                    for inherited in clause.inheritedTypes {
+                        let name = simpleName(inherited.type.trimmedDescription.replacingOccurrences(of: "@unchecked ", with: ""))
+                        guard let p = index.resolve(name, from: index.types[id]?.owner), index.types[p]?.node.kind == .protocolDecl,
+                              keptTypes.contains(p), !dropped.contains("\(id): \(name)") else { continue }
+                        for r in members(of: p) where kept.contains(r.id) {
+                            let suffix = String(r.id.dropFirst(p.count))
+                            var c: String? = id
+                            while let cur = c {
+                                if members(of: cur).contains(where: { $0.id == cur + suffix }) { keep(cur + suffix); break }
+                                c = superclass(of: cur)
+                            }
+                        }
+                    }
+                }
+            }
             for id in keptTypes {
                 for m in members(of: id) where kept.contains(m.id) && hasModifier(m.node, "override") {
                     var s = superclass(of: id)
@@ -287,9 +307,12 @@ final class StubWriter {
         var out = (list ?? []).filter { !always.contains($0.name.text) && !drop.contains($0.name.text) }.map(\.trimmedDescription)
         for a in add where !out.contains(a) { out.insert(a, at: a == "override" || a == "convenience" ? out.count : 0) }
         // `required` back where the interface said it (inits only call this with it kept).
-        if let list, list.contains(where: { $0.name.text == "required" }), !drop.contains("required") { out.append("required") }
+        if let list, list.contains(where: { $0.name.text == "required" }), !drop.contains("required"), !out.contains("required") { out.append("required") }
         return out.isEmpty ? "" : out.joined(separator: " ") + " "
     }
+
+    /// Extensions a type needs, written after the top-level type it is in (Swift wants them at file scope).
+    private var fileScope: [String] = []
 
     private func emit(_ line: String, _ depth: Int) { lines.append(String(repeating: "    ", count: depth) + line) }
 
@@ -325,10 +348,17 @@ final class StubWriter {
             }
         } else if let i = m.node.as(InitializerDeclSyntax.self) {
             let isConvenience = i.modifiers.contains { $0.name.text == "convenience" } || (ownerIsClass && inExtension)
-            let header = "\(attributes(i.attributes))\(modifierText(i.modifiers, add: isConvenience && ownerIsClass ? ["convenience"] : []))init\(i.optionalMark?.text ?? "")\(i.genericParameterClause?.trimmedDescription ?? "")\(i.signature.trimmedDescription)\(i.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            let isCoder = ownerIsClass && !inExtension && m.id.hasSuffix(".init(coder:)")
+            let header = "\(attributes(i.attributes))\(modifierText(i.modifiers, drop: isCoder ? ["override"] : [], add: isConvenience && ownerIsClass ? ["convenience"] : (isCoder ? ["required"] : [])))init\(i.optionalMark?.text ?? "")\(i.genericParameterClause?.trimmedDescription ?? "")\(i.signature.trimmedDescription)\(i.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
             if inProtocol && !defaultImplementation { emit(header, depth) } else {
                 let body: String
                 if ownerIsClass { body = isConvenience ? "{ self.init() }" : (superclassText(m.owner!) != nil ? "{ super.init() }" : "{}") }
+                else if let owner = m.owner, let raw = rawType(owner) {
+                    let ps = i.signature.parameterClause.parameters
+                    if ps.count == 1, ps.first!.type.trimmedDescription == raw {
+                        body = "{ self.init(rawValue: \(ps.first!.secondName?.text ?? ps.first!.firstName.text)) }"
+                    } else { body = "{ self.init(rawValue: Stub.value(\(symbol))) }" }
+                }
                 else if ownerKind(m.owner) == .structDecl && !inExtension { body = "{}" }
                 else { body = "{ self = Stub.value(\(symbol)) }" }
                 emit("\(header) \(body)", depth)
@@ -373,6 +403,37 @@ final class StubWriter {
 
     /// An extended type that is not generated: a class if it is named as Foundation's classes are.
     private func isLikelyClass(_ id: String) -> Bool { id.hasPrefix("NS") && !id.contains(".") }
+
+    /// A declaration's text without its attributes: what tells two printings of one declaration apart.
+    func signatureKey(_ m: StubDecl) -> String {
+        var node = m.node
+        if let f = node.as(FunctionDeclSyntax.self) { node = DeclSyntax(f.with(\.attributes, []).with(\.body, nil)) }
+        if let i = node.as(InitializerDeclSyntax.self) { node = DeclSyntax(i.with(\.attributes, []).with(\.body, nil)) }
+        if let v = node.as(VariableDeclSyntax.self) { node = DeclSyntax(v.with(\.attributes, [])) }
+        return m.id + "|" + node.trimmedDescription.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\n", with: "")
+    }
+
+    /// Whether a conformance of `typeID` to `name` was dropped: to it, or to a protocol it refines.
+    func droppedConformance(_ typeID: String, _ name: String, scope: String?, depth: Int = 0) -> Bool {
+        if dropped.contains("\(typeID): \(name)") { return true }
+        guard depth < 8, let p = index.resolve(name, from: scope), let node = index.types[p]?.node, node.kind == .protocolDecl else { return false }
+        for clause in inheritance(of: node) {
+            for inherited in clause.inheritedTypes where droppedConformance(typeID, simpleName(inherited.type.trimmedDescription), scope: index.types[p]?.owner, depth: depth + 1) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Whether a superclass declares a kept init?(coder:).
+    func codingAncestor(of id: String) -> Bool {
+        var s = superclass(of: id)
+        while let sup = s {
+            if members(of: sup).contains(where: { $0.id == "\(sup).init(coder:)" && kept.contains($0.id) }) { return true }
+            s = superclass(of: sup)
+        }
+        return false
+    }
 
     /// A struct's raw value type, when it is RawRepresentable (an option set, a typed constant).
     func rawType(_ typeID: String) -> String? {
@@ -422,6 +483,7 @@ final class StubWriter {
         for (i, inherited) in clause.inheritedTypes.enumerated() {
             let text = inherited.type.trimmedDescription.replacingOccurrences(of: "\(framework).", with: "")
             let name = simpleName(text.replacingOccurrences(of: "@unchecked ", with: "").replacingOccurrences(of: "Swift.", with: ""))
+            if droppedConformance(typeID, name, scope: scope) { continue }
             if let id = index.resolve(name, from: scope), keptTypes.contains(id), !dropped.contains(id) { out.append(text); continue }
             if portableInheritance.contains(name) || (i == 0 && node.kind == .enumDecl) { out.append(text) }
         }
@@ -461,15 +523,23 @@ final class StubWriter {
             for m in entry.members where isStoredField(m) { keep(m.id) }
             if !entry.members.contains(where: { $0.id == "\(id).init()" && kept.contains($0.id) }) { emit("public init() {}", depth + 1) }
         }
+        var seen = Set<String>()
         for m in entry.members where kept.contains(m.id) && !skip.contains(m.id) {
             // `init()` is the stub's own, above, for classes.
             if keyword == "class", m.id == "\(id).init()" { continue }
+            // The overlay and the synthesized interface may both print a declaration: once.
+            guard seen.insert(signatureKey(m)).inserted else { continue }
             write(member: m, depth: depth + 1, inProtocol: isProtocol, inExtension: false)
+        }
+        // init?(coder:) is required (NSCoding's, on iOS): every class below one that declares it has it.
+        if keyword == "class", !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), codingAncestor(of: id) {
+            emit("public required init?(coder: NSCoder) { super.init() }", depth + 1)
         }
         for nested in index.typeOrder where index.types[nested]?.owner == id { writeType(nested, depth: depth + 1) }
         emit("}", depth)
-        if keyword == "class", isRootClass(id) { emit("extension \(id): _StubMakeable {}", depth) }
-        if keyword == "struct", rawType(id) == nil { emit("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }", depth) }
+        if keyword == "class", isRootClass(id) { fileScope.append("extension \(id): _StubMakeable {}") }
+        if keyword == "struct", rawType(id) == nil { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
+        if depth == 0 { for line in fileScope { emit(line, 0) }; fileScope = [] }
         record(id, from: start)
         // A protocol's optional requirements: required here, with a default that does nothing.
         if isProtocol {

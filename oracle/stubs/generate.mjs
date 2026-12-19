@@ -99,7 +99,10 @@ for (const name of names) {
       // The innermost declaration written on that line: a member before the type around it.
       const hit = map.filter((r) => r.from <= n && n <= r.to).sort((a, b) => (a.to - a.from) - (b.to - b.from))[0];
       if (!hit) { console.error(`${name}: error on line ${n}, no declaration there: ${message}`); process.exit(2); }
-      const id = hit.id.startsWith('extension ') ? hit.id.slice('extension '.length) : hit.id;
+      let id = hit.id.startsWith('extension ') ? hit.id.slice('extension '.length) : hit.id;
+      // A type that does not conform: the conformance goes, not the type.
+      const conformance = message.match(/^type '([^']+)' does not conform to protocol '([^']+)'/);
+      if (conformance && conformance[1].split('.').pop() === id.split('.').pop()) id = `${id}: ${conformance[2].split('.').pop()}`;
       if (!dropped.has(id)) { dropped.set(id, message); progress = true; }
     }
     console.error(`${name}: round ${round}, ${mine.length} error(s), ${dropped.size} dropped`);

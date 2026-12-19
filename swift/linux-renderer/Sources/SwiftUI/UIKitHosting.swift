@@ -140,14 +140,22 @@ struct UIKitDrawn: View {
 
     var body: some View {
         if let label = object as? UILabel {
+            // A label's horizontal hugging is low (UIKit's 251): it takes the width it is offered, its
+            // text at the side its alignment says (capture 50465953533, LabProbes.UIKitProbe: the row
+            // fills the probe's width). Its height is its text's.
+            let alignment: TextAlignment = label.textAlignment == .center ? .center : label.textAlignment == .right ? .trailing : .leading
             Text(label.text ?? "")
                 .lineLimit(label.numberOfLines == 0 ? nil : label.numberOfLines)
-                .multilineTextAlignment(label.textAlignment == .center ? .center : label.textAlignment == .right ? .trailing : .leading)
-                .frame(maxWidth: fits?.width, maxHeight: fits?.height)
+                .multilineTextAlignment(alignment)
+                .frame(maxWidth: fits?.width ?? .infinity, maxHeight: fits?.height,
+                       alignment: alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)
         } else if let image = object as? UIImageView, let name = UIKitImages.name(of: image.image) {
+            // A symbol image is a template: UIImageView draws it in its tint colour (the probe's star is
+            // the accent blue); a named image keeps its own colours.
             (name.system ? Image(systemName: name.name) : Image(name.name))
                 .resizable()
                 .aspectRatio(contentMode: image.contentMode == .scaleAspectFill ? .fill : .fit)
+                .foregroundStyle(name.system ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .frame(width: fits?.width, height: fits?.height)
         } else if let spinner = object as? UIActivityIndicatorView {
             if spinner.isAnimating || !spinner.hidesWhenStopped {

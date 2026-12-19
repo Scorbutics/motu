@@ -6,6 +6,7 @@
 import Enumerations
 import Models
 import MotuRenderer
+import Resources
 import SwiftUI
 @testable import Scrum
 @testable import ScrumIslands
@@ -21,6 +22,11 @@ let motuRegistry: [String: MotuIsland] = [
             scrum: try seed.value("scrum") as DailyScrum
         ))
     },
+    "ScrumIslands.HistoryDetail": MotuIsland(inputs: ["history"], outputs: []) { seed, emit in
+        AnyView(HistoryDetail(
+            history: try seed.value("history") as History
+        ))
+    },
     "ScrumIslands.HistoryList": MotuIsland(inputs: ["history"], outputs: ["onHistoryTap"]) { seed, emit in
         AnyView(HistoryList(
             history: try seed.value("history") as [History],
@@ -34,6 +40,36 @@ let motuRegistry: [String: MotuIsland] = [
             onSkip: { a0 in emit("onSkip", [a0]) }
         ))
     },
+    "ScrumIslands.MeetingHeader": MotuIsland(inputs: ["secondsElapsed", "secondsRemaining", "scrumTheme"], outputs: []) { seed, emit in
+        AnyView(MeetingHeader(
+            secondsElapsed: try seed.value("secondsElapsed", or: 0 as TimeInterval),
+            secondsRemaining: try seed.value("secondsRemaining", or: 0 as TimeInterval),
+            scrumTheme: try seed.value("scrumTheme", or: .bubblegum as Theme)
+        ))
+    },
+    "ScrumIslands.MeetingInfo": MotuIsland(inputs: ["scrum"], outputs: ["startMeetingAction"]) { seed, emit in
+        AnyView(MeetingInfo(
+            scrum: try seed.value("scrum") as DailyScrum,
+            startMeetingAction: { emit("startMeetingAction", []) }
+        ))
+    },
+    "ScrumIslands.MeetingTimer": MotuIsland(inputs: ["activeSpeaker", "speakers", "scrumTheme", "isRecording"], outputs: []) { seed, emit in
+        AnyView(MeetingTimer(
+            activeSpeaker: try seed.value("activeSpeaker", or: nil as DailyScrum.Attendee?),
+            speakers: try seed.value("speakers", or: [] as [DailyScrum.Attendee]),
+            scrumTheme: try seed.value("scrumTheme", or: .yellow as Theme),
+            isRecording: try seed.value("isRecording", or: false as Bool)
+        ))
+    },
+    "ScrumIslands.ThemeSwatch": MotuIsland(inputs: ["scrumTheme"], outputs: []) { seed, emit in
+        AnyView(ThemeSwatch(
+            scrumTheme: try seed.value("scrumTheme") as Theme
+        ))
+    },
 ]
 
-let motuRoots: [String: MotuRoot] = [:]
+let motuRoots: [String: MotuRoot] = [
+    "ScrumIslands.MeetingLayout": MotuRoot(places: ["header", "timer", "footer"]) { place in
+        AnyView(MeetingLayout(header: { place("header") }, timer: { place("timer") }, footer: { place("footer") }))
+    },
+]

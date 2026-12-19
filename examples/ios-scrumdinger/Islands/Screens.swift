@@ -53,15 +53,6 @@ struct Detail: View {
     }
 }
 
-/// HistoryScreen, as DetailScreen pushes it for one meeting of a scrum's history.
-struct HistoryDetail: View {
-    let history: History
-
-    var body: some View {
-        NavigationStack { HistoryScreen(history) }.id(history)
-    }
-}
-
 /// EditScreen, the sheet DetailScreen presents for `scrum`.
 struct Edit: View {
     let scrum: DailyScrum

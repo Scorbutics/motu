@@ -14,23 +14,22 @@ import PackageDescription
 // manifest evaluates to, and would not see the file change).
 // BEGIN excluded.json
 let excluded: [String: [String]] = [
-    "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
     "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
-    "Extensions": ["History+AttendeeString.swift"],
-    "Resources": ["Colors/Color+Theme.swift"],
-    "Scrum": ["Add+Edit/AddScreen.swift", "Add+Edit/EditScreen.swift", "Detail/DetailScreen.swift", "Detail/Subviews/MeetingInfoSection.swift", "Detail/Subviews/ThemeRow.swift", "History/HistoryScreen.swift", "Meeting/MeetingScreen+View.swift", "Meeting/MeetingScreen.swift", "Meeting/Subviews/MeetingHeaderView.swift", "Meeting/Subviews/MeetingTimerView.swift", "ScrumRoute.swift", "ScrumScreen.swift", "Subviews/ScrumList.swift"],
-    "ScrumIslands": ["MeetingHeader.swift", "MeetingInfo.swift", "MeetingRegion.swift", "MeetingTimer.swift", "Screens.swift", "ThemeSwatch.swift"],
+    "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
+    "Scrum": ["Detail/DetailScreen.swift", "Meeting/MeetingScreen+View.swift", "Meeting/MeetingScreen.swift", "ScrumRoute.swift", "ScrumScreen.swift"],
+    "ScrumIslands": ["Screens.swift"],
 ]
 // END excluded.json
 
 let swiftUI: Target.Dependency = .product(name: "SwiftUI", package: "linux-renderer")
 // On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
-// (the oracle compiles one: examples/ios-samples/LabProbes/Sources/FoundationObservation.swift). Linux's
-// Foundation does not, so the app's files import Observation implicitly, as they do on iOS.
-let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation"])]
+// (the oracle compiles one: examples/ios-samples/LabProbes/Sources/FoundationObservation.swift). And it has
+// what Linux's Foundation lacks (ListFormatter: the engine's AppleAdditions). So the app's files import both
+// implicitly, as they get them from Foundation on iOS.
+let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation", "-Xfrontend", "-import-module", "-Xfrontend", "AppleAdditions"])]
 
 /// What the app imports of Apple's frameworks, as the engine has them on Linux.
-let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation"].map { .product(name: $0, package: "linux-renderer") }
+let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation", "AppleAdditions"].map { .product(name: $0, package: "linux-renderer") }
 
 /// One of the app's modules, as its package declares it (dependencies, resources), less what excluded.json names.
 /// Swift 5 mode on Linux for all of them (the app's packages are tools 6.0, Swift 6 mode, on iOS): built in Swift 6

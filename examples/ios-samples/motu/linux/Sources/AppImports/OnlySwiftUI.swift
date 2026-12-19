@@ -21,3 +21,12 @@ struct OnlySwiftUIView: View {
         }
     }
 }
+
+/// The environment's dismiss action, as an edit screen uses it.
+struct DismissingView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.isPresented) private var isPresented
+    var body: some View {
+        Button(isPresented ? "Done" : "Close") { dismiss() }
+    }
+}

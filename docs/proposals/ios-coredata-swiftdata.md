@@ -85,15 +85,16 @@ as OpenCombine serves Combine.
 4. **Measure:** the dashboard's "Core Data" line moves from "not renderable" into the scored corpus. Re-measure
    the held-out apps by counts only.
 
-## Status (2026-12-19)
+## Status (2026-12-20)
 
 | Step | State |
 |---|---|
 | 1. Spike | Done. `@NSManaged` accessors supplied at link time work in debug and optimized builds, for values and relationships: `swift/linux-renderer/managed-accessors.mjs` reads a module's object files for its own undefined symbols and writes each accessor as a method of `NSManagedObject` under the symbol's name. The samples' Linux host runs it before linking. |
 | 2. SwiftData | Done. `Sources/Device/SwiftData`: `@Model` (its own macro, the engine's Observation), `ModelContainer`, `ModelContext`, `FetchDescriptor` over Foundation's `Predicate` and `SortDescriptor`, `@Query`, `.modelContainer`. `SwiftDataTests` 3/3; `LabProbes.SwiftDataProbe`. |
 | 3. Core Data | Done. `Sources/Device/CoreData`: the model from the app's `.xcdatamodeld`; objects, inverses, cascade; context fetch, count, save, rollback; `NSPredicate(format:)` and `NSSortDescriptor(key:)` as inits of Foundation's own classes; `@FetchRequest`. The `CoreDataModels` build plugin generates Xcode's codegen classes and the `<Name>.momd` resource. `CoreDataTests` 3/3; `LabProbes.CoreDataProbe`, with generated and hand-written entities. |
-| 4. Measure | The probes are recorded by the oracle (capture after `5368a70`). |
+| 4. Measure | Done. Capture 50487736909 compiled both probes against Apple's frameworks: the same text as Linux, line for line. Capture 50498880821 recorded `NSFetchedResultsController` (sections by a Boolean and by a relationship, the events of an insert, a delete and two changes); Linux prints the same three lines since `67b8f4e`. SwiftDataProbe passes layout and pixels. CoreDataProbe's text all matches; its layout misses on an engine gap, not Core Data's: iOS truncates a line ("1 in its...") that has no room for a second line in the probe's height, where Linux text never truncates to a height (nor draws an ellipsis). |
+| 5. Fetched results | Done. `NSFetchedResultsController`: `performFetch`, `fetchedObjects`, sections by a key path with index titles, `object(at:)`, `indexPath(forObject:)`, a delegate told once per pass of the main queue, in iOS's order (deletions, sections, insertions, updates, moves), handed an erased controller that shares the typed one's state. `IndexPath(item:section:)`, `.row` and `.section` in AppleAdditions. `CoreDataTests` 6/6. |
 
 Not done, and why:
 - **`@objc(Name)` on a managed class** does not compile on Linux ("Objective-C interoperability is disabled"). Two of the eight mined Core Data apps (GoCycling, cronica) write it. Compiling them needs a build-time rewrite of the app's sources, which is the project owner's decision.
-- **`NSFetchedResultsController`** (2 of 8 apps), persistent history, CloudKit and migrations are not implemented. The store is in memory.
+- Persistent history, CloudKit and migrations are not implemented. The store is in memory.

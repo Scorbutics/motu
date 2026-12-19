@@ -14,6 +14,7 @@
 // plugin; a class an app writes with @NSManaged needs its accessors supplied at link time (the proposal's
 // spike), and one marked @objc(Name) does not compile on Linux.
 @_exported import Foundation
+@_exported import AppleAdditions
 import MotuCombine
 import Observation
 
@@ -103,8 +104,12 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
     }
     public var hasChanges: Bool { isInserted || isDeleted || isUpdated }
 
+    /// Counts this object's changes: a fetched results controller reports an update when it moved.
+    var changeCount = 0
+
     func change(_ body: () -> Void) {
         willChange.send()
+        changeCount += 1
         if let context = managedObjectContext {
             context.changing { body(); if !isInserted { isUpdated = true; context.updated.insert(self) } }
         } else {
@@ -292,6 +297,26 @@ open class NSManagedObjectContext: NSObject, Observable {
             body()
             generation += 1
         }
+        noticeChange()
+    }
+
+    /// The fetched results controllers that watch this context, told of its changes once per pass of the
+    /// main queue, as iOS tells them when it processes pending changes at the end of the event.
+    var watchers: [() -> AnyObject?] = []
+    private var noticePending = false
+
+    func watch(_ watcher: FetchedResultsCore) { watchers.append { [weak watcher] in watcher } }
+
+    private func noticeChange() {
+        guard !noticePending, !watchers.isEmpty else { return }
+        noticePending = true
+        DispatchQueue.main.async { [weak self] in self?.processPendingChanges() }
+    }
+
+    public func processPendingChanges() {
+        noticePending = false
+        watchers.removeAll { $0() == nil }
+        for watcher in watchers { (watcher() as? FetchedResultsCore)?.contextChanged() }
     }
 
     public func insert(_ object: NSManagedObject) {
@@ -355,7 +380,6 @@ open class NSManagedObjectContext: NSObject, Observable {
     public func reset() { rollback() }
     public func refresh(_ object: NSManagedObject, mergeChanges flag: Bool) {}
     public func refreshAllObjects() {}
-    public func processPendingChanges() {}
     public func mergeChanges(fromContextDidSave notification: Notification) {}
 
     public func perform(_ block: @escaping () -> Void) { block() }

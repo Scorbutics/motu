@@ -2,19 +2,22 @@
 // two classes generated as Xcode generates them, one written by hand with @NSManaged: ProbeMemo.swift),
 // filled with two lists, five tasks and two memos, then what a view
 // reads of it: a @FetchRequest sorted by a key path, one filtered by a format predicate and sorted by two
-// keys, and counts through the environment's context over a relationship and a string operator. On
+// keys, and counts through the environment's context over a relationship and a string operator. Then an
+// NSFetchedResultsController on a second store of the same model: its sections by a Boolean and by a
+// relationship's key path, and what its delegate is told of an insert, a change and a delete. On
 // Linux the store is motu's (docs/proposals/ios-coredata-swiftdata.md); the frame says whether it
 // answers as Core Data does.
 import CoreData
 import SwiftUI
 
 struct CoreDataProbe: View {
+    // The model as the package's compiled resource, as an app in a package loads its own.
+    static let model = NSManagedObjectModel(contentsOf: Bundle.module.url(forResource: "ProbeModel", withExtension: "momd")!)!
     @State private var container = CoreDataProbe.filled()
+    @State private var watched = CoreDataProbeWatcher.lines(in: CoreDataProbe.filled())
 
     static func filled() -> NSPersistentContainer {
-        // The model as the package's compiled resource, as an app in a package loads its own.
-        let url = Bundle.module.url(forResource: "ProbeModel", withExtension: "momd")!
-        let container = NSPersistentContainer(name: "ProbeModel", managedObjectModel: NSManagedObjectModel(contentsOf: url)!)
+        let container = NSPersistentContainer(name: "ProbeModel", managedObjectModel: model)
         container.persistentStoreDescriptions.first?.url = URL(fileURLWithPath: "/dev/null")
         container.loadPersistentStores { _, _ in }
         let context = container.viewContext
@@ -41,7 +44,11 @@ struct CoreDataProbe: View {
     }
 
     var body: some View {
-        CoreDataProbeTasks().environment(\.managedObjectContext, container.viewContext)
+        VStack(alignment: .leading, spacing: 8) {
+            CoreDataProbeTasks().environment(\.managedObjectContext, container.viewContext)
+            ForEach(watched, id: \.self) { Text($0) }
+        }
+        .padding(.bottom)
     }
 }
 
@@ -77,5 +84,61 @@ struct CoreDataProbeTasks: View {
         let request: NSFetchRequest<ProbeTask> = ProbeTask.fetchRequest()
         request.predicate = NSPredicate(format: format, argument)
         return (try? context.count(for: request)) ?? -1
+    }
+}
+
+/// An NSFetchedResultsController's sections, and what its delegate is told.
+final class CoreDataProbeWatcher: NSObject, NSFetchedResultsControllerDelegate {
+    private var told: [String] = []
+
+    static func lines(in container: NSPersistentContainer) -> [String] {
+        let context = container.viewContext
+        func controller(by keyPath: String, _ sorts: [NSSortDescriptor]) -> NSFetchedResultsController<ProbeTask> {
+            let request: NSFetchRequest<ProbeTask> = ProbeTask.fetchRequest()
+            request.sortDescriptors = sorts
+            return NSFetchedResultsController(fetchRequest: request, managedObjectContext: context, sectionNameKeyPath: keyPath, cacheName: nil)
+        }
+        func summary(_ controller: NSFetchedResultsController<ProbeTask>) -> String {
+            (controller.sections ?? []).map { "\($0.name) \($0.indexTitle ?? "-") \($0.numberOfObjects)" }.joined(separator: ", ")
+        }
+        let byList = controller(by: "list.name", [NSSortDescriptor(key: "list.name", ascending: true), NSSortDescriptor(key: "title", ascending: true)])
+        let byDone = controller(by: "done", [NSSortDescriptor(key: "done", ascending: true), NSSortDescriptor(key: "title", ascending: true)])
+        let watcher = CoreDataProbeWatcher()
+        byDone.delegate = watcher
+        try? byList.performFetch()
+        try? byDone.performFetch()
+        let before = "By list: \(summary(byList)); by done: \(summary(byDone))"
+
+        let tasks = byDone.fetchedObjects ?? []
+        let added = ProbeTask(context: context)
+        added.title = "Plan trip"
+        tasks.first { $0.title == "Water plants" }?.done = true
+        tasks.first { $0.title == "Call Ana" }?.priority = 3
+        if let gone = tasks.first(where: { $0.title == "Book room" }) { context.delete(gone) }
+        // The controller holds its delegate unowned, as on iOS: the watcher and the store live to the end.
+        withExtendedLifetime((watcher, container)) { context.processPendingChanges() }
+        return [before, "Told: " + watcher.told.joined(separator: ", "), "Now by done: \(summary(byDone))"]
+    }
+
+    private func path(_ indexPath: IndexPath?) -> String {
+        indexPath.map { "\($0.section).\($0.row)" } ?? "-"
+    }
+
+    func controllerWillChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        told.append("will")
+    }
+
+    func controller(_ controller: NSFetchedResultsController<NSFetchRequestResult>, didChange sectionInfo: NSFetchedResultsSectionInfo,
+                    atSectionIndex sectionIndex: Int, for type: NSFetchedResultsChangeType) {
+        told.append("section \(type.rawValue) \(sectionInfo.name)@\(sectionIndex)")
+    }
+
+    func controller(_ controller: NSFetchedResultsController<NSFetchRequestResult>, didChange anObject: Any, at indexPath: IndexPath?,
+                    for type: NSFetchedResultsChangeType, newIndexPath: IndexPath?) {
+        told.append("\(type.rawValue) \((anObject as? ProbeTask)?.title ?? "?") \(path(indexPath)) to \(path(newIndexPath))")
+    }
+
+    func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        told.append("did \((controller.fetchedObjects as? [ProbeTask])?.count ?? -1)")
     }
 }

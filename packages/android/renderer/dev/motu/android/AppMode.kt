@@ -8,10 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.tooling.CompositionData
+import androidx.compose.runtime.tooling.CompositionGroup
+import androidx.compose.runtime.tooling.parseSourceInformation
 import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.tooling.data.Group
-import androidx.compose.ui.tooling.data.UiToolingDataApi
-import androidx.compose.ui.tooling.data.asTree
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -577,7 +576,6 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     /** Each observed composable the activity's composition holds, with its JSON-able arguments. */
-    @OptIn(UiToolingDataApi::class)
     private fun composed(activity: Activity): JSONArray {
         val out = JSONArray()
         viewsComposed(activity, out)
@@ -593,15 +591,38 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         // not the file it is defined in: so a target is matched by its function's name, and two observed
         // targets sharing a name are left out rather than guessed between.
         val byName = observing.groupBy { it.substringAfterLast('.') }.filterValues { it.size == 1 }.mapValues { it.value.single() }
-        fun walk(g: Group) {
-            g.name?.let { byName[it] }?.let { target ->
-                out.put(JSONObject().put("target", target).put("args", argsOf(target, g)))
+        // The composition's own groups, named as asTree() names them (a group holding a node has no
+        // name; the others, their source information's function), without what asTree() also builds
+        // for every group and this never reads: parameters by reflection, bounds, a Group per group.
+        fun walk(g: CompositionGroup) {
+            if (g.node == null) g.sourceInfo?.let(::groupName)?.let { byName[it] }?.let { target ->
+                out.put(JSONObject().put("target", target).put("args", argsOf(target, g.data.firstOrNull())))
             }
-            g.children.forEach(::walk)
+            for (c in g.compositionGroups) walk(c)
         }
-        for (t in tables.toList()) walk(t.asTree())
+        // asTree() starts from the first root group: so does this.
+        for (t in tables.toList()) t.compositionGroups.firstOrNull()?.let(::walk)
         return out
     }
+
+    /**
+     * A group's function name from its source information, parsed by Compose's own parser ONCE per
+     * call site: the string is a constant of the call site, so it is the same instance every time
+     * (an identity map, no hashing of long strings). Parsing every group's on every request was half
+     * of what a tap cost a renderer that interprets: in the in-browser JVM, a state answer took 0.9 s
+     * through asTree(), 0.1 s this way (android-hello's recorded lagoon session, same answers).
+     */
+    @OptIn(androidx.compose.runtime.tooling.ComposeToolingApi::class)
+    private fun groupName(info: String): String? {
+        val hit = groupNames[info]
+        if (hit != null) return hit as? String
+        val name = try { parseSourceInformation(info)?.functionName } catch (e: Throwable) { null }
+        groupNames[info] = name ?: NO_NAME
+        return name
+    }
+
+    private val groupNames = java.util.IdentityHashMap<String, Any>()
+    private val NO_NAME = Any()
 
     /**
      * The same for a VIEWS app: an observed layout (`pkg:layout/name`) is shown when every one of its places
@@ -639,11 +660,10 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
      * names are the function's own, from its Kotlin metadata (as a binding reads them). Only values a
      * key can hold are reported; a lambda or a state holder is left out.
      */
-    @OptIn(UiToolingDataApi::class)
-    private fun argsOf(target: String, g: Group): JSONObject {
+    private fun argsOf(target: String, scope: Any?): JSONObject {
         val args = JSONObject()
         val names = try { IslandBinding.resolve(target).params.map { it.name } } catch (e: Throwable) { return args }
-        val scope = g.data.firstOrNull() ?: return args
+        scope ?: return args
         val block = try {
             scope.javaClass.declaredFields.firstOrNull { it.name == "block" }?.apply { isAccessible = true }?.get(scope)
         } catch (e: Throwable) { null } ?: return args

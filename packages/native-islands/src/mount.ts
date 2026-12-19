@@ -210,12 +210,13 @@ export function mountNative(
     } else delete frame.dataset.motuWitness;
     const onScreen = !!(m.screen && m.at && screenEl && holder);
     // No picture is an answer only on a screen whose stream already shows the pixels (`frame: 'none'`).
-    if (!m.png && !onScreen) return;
+    if (!m.png && !m.bitmap && !onScreen) return;
     frame.dataset.motuNativeState = 'settled';
     const density = m.density ?? 1;
     if (onScreen && m.at && screenEl) {
       // The frame is the screen's; this island is its slot's rectangle in it, holding the readable nodes.
-      if (m.png) screenEl.paintFrame(m.png, m.width ?? 0, m.height ?? 0, density);
+      const pic = m.bitmap ?? m.png;
+      if (pic) screenEl.paintFrame(pic, m.width ?? 0, m.height ?? 0, density);
       screenEl.place(m.places ?? { [slot]: m.at }, density);
       const [, , w, h] = m.at.map((v) => v / density);
       frame.style.width = `${w}px`;
@@ -226,11 +227,13 @@ export function mountNative(
       frame.replaceChildren(layer);
       return;
     }
-    const img = document.createElement('img');
+    const img = m.bitmap ? bitmapCanvas(m.bitmap) : document.createElement('img');
     img.className = 'motu-native__frame';
-    img.src = `data:image/png;base64,${m.png!}`;
-    img.alt = '';
-    img.draggable = false;
+    if (img instanceof HTMLImageElement) {
+      img.src = `data:image/png;base64,${m.png!}`;
+      img.alt = '';
+      img.draggable = false;
+    }
     img.style.width = `${(m.width ?? 0) / density}px`;
     img.style.height = `${(m.height ?? 0) / density}px`;
     const layer = document.createElement('div');
@@ -332,4 +335,13 @@ function errorBox(spec: NativeElementSpec<NativeContract>, m: NrpError): HTMLEle
     box.append(hint);
   }
   return box;
+}
+
+/** An island's picture decoded already (a renderer in this browser): a canvas holding it, in place of an img. */
+function bitmapCanvas(bitmap: ImageBitmap): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext('bitmaprenderer')!.transferFromImageBitmap(bitmap);
+  return canvas;
 }

@@ -32,7 +32,8 @@ export class FrameSocket implements NrpSocket {
   onopen: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onclose: (() => void) | null = null;
-  onmessage: ((e: { data: unknown }) => void) | null = null;
+  /** An answer, and its picture already decoded when the page sends one (see the ready message). */
+  onmessage: ((e: { data: unknown; bitmap?: ImageBitmap }) => void) | null = null;
   onprogress: ((step: string) => void) | null = null;
   onbytes: ((bytes: number) => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
@@ -53,7 +54,7 @@ export class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
+      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -67,6 +68,10 @@ export class FrameSocket implements NrpSocket {
         const { cpu, heap } = d.motuNrpProgress;
         if (typeof cpu === 'number') this.onload?.({ cpu, ...(typeof heap === 'number' ? { heap } : {}) });
       } else if (d?.motuNrpReady) {
+        // Pictures as decoded pixels, moved to this page, not as a PNG: a page in this browser has its
+        // pixels already, and encoding them only for this page to decode them again is most of a frame.
+        // A page that does not know this message keeps sending PNG.
+        frame.contentWindow?.postMessage({ motuNrpBitmaps: true }, this.#origin);
         this.readyState = OPEN;
         this.onopen?.();
       } else if (d?.motuNrpFailed) {
@@ -77,7 +82,7 @@ export class FrameSocket implements NrpSocket {
         this.onerror?.();
         this.onclose?.();
       } else if (typeof d?.motuNrp === 'string') {
-        this.onmessage?.({ data: d.motuNrp });
+        this.onmessage?.({ data: d.motuNrp, ...(d.motuNrpBitmap instanceof ImageBitmap ? { bitmap: d.motuNrpBitmap } : {}) });
       }
     };
     addEventListener('message', onMessage);
@@ -625,6 +630,9 @@ export class NrpClient {
           return;
         }
         this.#noteDisplay(m);
+        // A page renderer's picture, decoded already (FrameSocket): it goes with the answer, as its png would.
+        const bitmap = (e as { bitmap?: ImageBitmap }).bitmap;
+        if (bitmap) (m as { bitmap?: ImageBitmap }).bitmap = bitmap;
         // A renderer from before `ready` carried its request's number answers the app question with none.
         if (m.type === 'ready' && m.seq === undefined) (m as { seq: number }).seq = helloSeq;
         const done = this.#waiting.get(m.seq);

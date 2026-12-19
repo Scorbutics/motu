@@ -23,6 +23,11 @@ export interface Settled {
   slot: string;
   png?: string;
   pngSha256?: string;
+  /**
+   * The picture, decoded already, in place of `png`: what a renderer running in this browser sends when
+   * asked (FrameSocket). Never on the wire, never in a recording.
+   */
+  bitmap?: ImageBitmap;
   width?: number;
   height?: number;
   density?: number;

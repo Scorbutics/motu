@@ -110,7 +110,8 @@ type AppReply = Settled & {
 };
 
 export interface NativeScreenElement extends HTMLElement {
-  paintFrame(png: string, width: number, height: number, density: number): void;
+  /** The frame: a PNG (base64), or a picture a renderer in this browser decoded already. */
+  paintFrame(png: string | ImageBitmap, width: number, height: number, density: number): void;
   /**
    * Which element holds the island mounted as renderer slot [slot], so a reply can move it; and how to
    * read that island again (a settled reply: its frame and readable nodes) once live frames go still.
@@ -161,7 +162,7 @@ export interface NativeOutputDetail {
  * dimmed, instead of a black screen. It is never read as evidence: the slot stays pending until its
  * own frame is back.
  */
-const lastFrames = new Map<string, { png: string; width: number; height: number; density: number }>();
+const lastFrames = new Map<string, { png: string | ImageBitmap; width: number; height: number; density: number }>();
 
 /** The sizes the bezel offers (portrait, dp); rotating swaps them. */
 const DISPLAY_PRESETS: ReadonlyArray<readonly [string, number, number]> = [
@@ -903,7 +904,8 @@ function defineScreen(): void {
           if (t.app) this.#showApp(t.app);
           this.#wakeIn = t.wakeInMs ?? null;
           if (t.keyboard != null && t.keyboard !== this.#keyboardWanted) this.#showKeyboard(t.keyboard);
-          if (t.png) this.paintFrame(t.png, t.width ?? 0, t.height ?? 0, this.#density);
+          const pic = t.bitmap ?? t.png;
+          if (pic) this.paintFrame(pic, t.width ?? 0, t.height ?? 0, this.#density);
           still = t.animating ? 0 : still + 1;
         }
       }
@@ -1540,7 +1542,8 @@ function defineScreen(): void {
           this.dispatchEvent(new CustomEvent(APP_COMPOSED_EVENT, { detail, bubbles: true, composed: true }));
         }
         const density = r.density ?? this.#density;
-        if (r.png) this.paintFrame(r.png, r.width ?? 0, r.height ?? 0, density);
+        const pic = r.bitmap ?? r.png;
+        if (pic) this.paintFrame(pic, r.width ?? 0, r.height ?? 0, density);
         this.#density = density;
         this.#screen?.setAttribute('aria-label', r.title || r.activity || 'the app');
         if (r.semantics) {
@@ -1620,18 +1623,33 @@ function defineScreen(): void {
         return el;
       }
 
-      paintFrame(png: string, width: number, height: number, density: number) {
+      paintFrame(png: string | ImageBitmap, width: number, height: number, density: number) {
         if (!this.#img || !this.#screen) this.connectedCallback();
-        lastFrames.set(this.getAttribute('target') ?? '', { png, width, height, density });
+        const key = this.getAttribute('target') ?? '';
+        // The frame it replaces is drawn nowhere else any more: its pixels are given back now.
+        const was = lastFrames.get(key)?.png;
+        if (was && typeof was !== 'string' && was !== png) was.close();
+        lastFrames.set(key, { png, width, height, density });
         this.removeAttribute('data-motu-redrawing');
         this.#paint({ png, width, height, density });
       }
 
-      #paint({ png, width, height, density }: { png: string; width: number; height: number; density: number }) {
+      #paint({ png, width, height, density }: { png: string | ImageBitmap; width: number; height: number; density: number }) {
         this.#density = density;
         if (this.#boot) this.#endBoot();
         this.#screen!.style.width = `${width / density}px`;
         this.#screen!.style.height = `${height / density}px`;
+        if (typeof png !== 'string') {
+          // Decoded pixels: drawn on the canvas, over the last PNG, with nothing to decode.
+          const canvas = (this.#canvas ??= this.#makeCanvas());
+          if (canvas.width !== png.width || canvas.height !== png.height) {
+            canvas.width = png.width;
+            canvas.height = png.height;
+          }
+          canvas.getContext('2d')!.drawImage(png, 0, 0);
+          canvas.hidden = false;
+          return;
+        }
         this.#img!.src = `data:image/png;base64,${png}`;
         // A settled frame is the whole screen; the live canvas keeps what was pushed, for the next push.
         if (this.#canvas) this.#canvas.hidden = true;

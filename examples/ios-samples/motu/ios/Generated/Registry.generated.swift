@@ -58,6 +58,9 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.LayoutProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(LayoutProbe())
     },
+    "LabProbes.ListFormatterProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(ListFormatterProbe())
+    },
     "LabProbes.ObjectsProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ObjectsProbe())
     },

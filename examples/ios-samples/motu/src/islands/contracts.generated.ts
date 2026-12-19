@@ -81,6 +81,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-list-formatter-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-objects-probe': {
     input: [],
     output: {  },

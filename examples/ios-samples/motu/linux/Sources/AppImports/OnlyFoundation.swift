@@ -8,3 +8,8 @@ final class FoundationOnlyModel {
     var count = 0
     var updated = Date(timeIntervalSinceReferenceDate: 0)
 }
+
+/// ListFormatter: Foundation's on iOS (AppleAdditions on Linux, imported as Foundation would bring it).
+func joinedNames(_ names: [String]) -> String {
+    ListFormatter.localizedString(byJoining: names)
+}

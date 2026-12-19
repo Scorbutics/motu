@@ -101,6 +101,10 @@ let package = Package(
 )
 
 package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleStubs"))
+// What iOS's Foundation has and Linux's does not (ListFormatter…), done for real: app files import it
+// implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
+package.targets.append(.target(name: "AppleAdditions", path: "Sources/Device/AppleAdditions"))
+package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
 for framework in stubbed {
     package.targets.append(.target(
         name: framework.name,

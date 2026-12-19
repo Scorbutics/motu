@@ -22,9 +22,10 @@ let sampleDependencies: [Target.Dependency] = [
 let samples = ["HelloWorld", "Game2048", "TimingCurves", "LabProbes", "ApiCases"]
 
 // On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
-// (the oracle compiles one: LabProbes/Sources/FoundationObservation.swift). Linux's Foundation does not, so an app's
-// files import Observation implicitly, as they do on iOS.
-let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation"])]
+// (the oracle compiles one: LabProbes/Sources/FoundationObservation.swift). And it has what Linux's
+// Foundation lacks (ListFormatter: AppleAdditions). So an app's files import both implicitly, as they
+// get them from Foundation on iOS.
+let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation", "-Xfrontend", "-import-module", "-Xfrontend", "AppleAdditions"])]
 
 let package = Package(
     name: "SamplesLagoonLinux",
@@ -40,7 +41,11 @@ let package = Package(
     targets: samples.map {
         .target(
             name: $0,
-            dependencies: sampleDependencies + ($0 == "LabProbes" ? [.product(name: "OpenCombine", package: "OpenCombine")] : []),
+            dependencies: sampleDependencies + ($0 == "LabProbes" ? [
+                .product(name: "OpenCombine", package: "OpenCombine"),
+                // ListFormatterProbe: ListFormatter, Foundation's on iOS.
+                .product(name: "AppleAdditions", package: "linux-renderer"),
+            ] : []),
             swiftSettings: [.define("OpenSwiftUI")]
         )
     } + [
@@ -50,6 +55,7 @@ let package = Package(
             .product(name: "SwiftUI", package: "linux-renderer"),
             .product(name: "Combine", package: "linux-renderer"),
             .product(name: "Observation", package: "linux-renderer"),
+            .product(name: "AppleAdditions", package: "linux-renderer"),
         ], swiftSettings: foundationBringsObservation),
         .executableTarget(
             name: "motu-lagoon-linux",

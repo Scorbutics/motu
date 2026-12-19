@@ -76,6 +76,9 @@ fi
 
 node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture"
 node "$here/coverage/dashboard.mjs" --local "$out" --oracle "$capture" --json > "$out/dashboard.json"
+# The agreement corpus (oracle/agreement): does Linux show an edit as iOS does? Totals only, held out;
+# a capture that predates the corpus has none (exit 2), and says so.
+node "$here/agreement/score.mjs" --local "$out" --oracle "$capture" || echo "local: no agreement score (the capture predates the corpus?)" >&2
 
 status=0
 if [ -f "$runs/local-baseline.json" ]; then

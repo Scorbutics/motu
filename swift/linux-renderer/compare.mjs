@@ -33,6 +33,7 @@
 // Exits 0 when it could compare (a score, good or bad), 2 when it could not (nothing matched).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 import { frames } from './recording.mjs';
@@ -54,7 +55,9 @@ const textBand = bandAt >= 0 ? Number(argv[bandAt + 1]) : 2;
  * tips a run of its pixels past 32/255 (TimingCurves' curve, oracle run 49957679281: 0.024%).
  */
 const pixelTolerancePct = 0.05;
-if (!oraclePath || !linuxPath) {
+// Run as a command, it compares; imported (oracle/agreement/score.mjs), it only lends its measures.
+const isMain = !!process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain && (!oraclePath || !linuxPath)) {
   console.error('usage: compare.mjs <oracle.jsonl> <linux.jsonl> [--json]');
   process.exit(2);
 }
@@ -222,7 +225,7 @@ const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
 const round = (v, digits = 1) => Math.round(v * 10 ** digits) / 10 ** digits;
 
 /** One matched frame: how far the Linux answer is from the oracle's. */
-function compare(o, l, diffName) {
+export function compare(o, l, diffName) {
   const box = (m) => (m.at ? m.at : [0, 0, m.width, m.height]);
   const [ob, lb] = [box(o), box(l)];
   const oNodes = (o.semantics?.nodes ?? []).filter((n) => n.text);
@@ -268,6 +271,8 @@ function compare(o, l, diffName) {
 
 // What compare() reads of an answer: two answers alike in these score alike.
 const stable = (r) => JSON.stringify([r.png, r.semantics, r.inspect, r.at, r.width, r.height, r.density]);
+if (isMain) main();
+function main() {
 const self = readFileSync(fileURLToPath(import.meta.url));
 let cache = null;
 const fresh = new Map();
@@ -331,3 +336,4 @@ if (asJson) {
 }
 // exitCode, not exit(): a piped stdout is written asynchronously, and exit() would cut a long --json short.
 process.exitCode = rows.length ? 0 : 2;
+}

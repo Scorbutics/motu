@@ -58,7 +58,8 @@ const HELD_OUT = new Set(JSON.parse(readFileSync(join(here, 'held-out.json'), 'u
 // own view, and one in ten is held out.
 const API = join(root, 'examples/ios-samples/ApiCases');
 const API_CASES = existsSync(join(API, 'cases.json')) ? JSON.parse(readFileSync(join(API, 'cases.json'), 'utf8')) : {};
-const API_HELD_OUT = new Set(existsSync(join(API, 'heldout.json')) ? JSON.parse(readFileSync(join(API, 'heldout.json'), 'utf8')) : []);
+// The agreement corpus's ids are held out too, but scored apart (oracle/agreement/score.mjs).
+const API_HELD_OUT = new Set((existsSync(join(API, 'heldout.json')) ? JSON.parse(readFileSync(join(API, 'heldout.json'), 'utf8')) : []).filter((id) => !id.startsWith('Agreement.')));
 /** The API case a frame shows (its seed's name), or null. */
 const apiCase = (key) => {
   const m = String(key).match(/^ApiCases\.ApiCase (\{.*\})$/);
@@ -146,7 +147,9 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json', ...cache], { maxBuffer: 1 << 28 }).toString());
   const density = 3;
   const layoutPx = STAGE_LAYOUT_PT * density;
-  const scored = out.frames.map((f) => {
+  // The agreement corpus (oracle/agreement) is measured apart, by score.mjs: not a case here.
+  const agreement = (key) => /"name":"Agreement\./.test(String(key));
+  const scored = out.frames.filter((f) => !agreement(f.key)).map((f) => {
     const s1 = true;
     const s2 = s1 && f.missing.length === 0 && f.extra.length === 0 && f.roles === 0;
     const s3 = s2 && f.maxBoundsPx <= layoutPx && f.dHeight <= layoutPx && f.dWidth <= layoutPx;
@@ -154,7 +157,7 @@ for (const [example, { modules }] of Object.entries(EXAMPLES)) {
     return { example, target: f.target, key: f.key, stages: [s1, s2, s3, s4] };
   });
   // Frames only the oracle recorded did not render on Linux: they fail every stage.
-  for (const key of out.oracleOnly) scored.push({ example, target: String(key).split(' ')[0], key, stages: [false, false, false, false] });
+  for (const key of out.oracleOnly.filter((k) => !agreement(k))) scored.push({ example, target: String(key).split(' ')[0], key, stages: [false, false, false, false] });
   cases.push(...scored);
   // 5. Tags, per target, from the example's modules; an API case's from its own view.
   for (const c of scored) { const name = apiCase(c.key); if (name && API_CASES[name]) c.target = `ApiCases.${API_CASES[name]}`; }

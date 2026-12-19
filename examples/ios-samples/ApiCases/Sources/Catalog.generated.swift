@@ -7,6 +7,206 @@ import SwiftUI
 
 enum ApiCatalog {
     static let names: [String] = [
+        "Agreement.001.after",
+        "Agreement.001.before",
+        "Agreement.002.after",
+        "Agreement.002.before",
+        "Agreement.003.after",
+        "Agreement.003.before",
+        "Agreement.004.after",
+        "Agreement.004.before",
+        "Agreement.005.after",
+        "Agreement.005.before",
+        "Agreement.006.after",
+        "Agreement.006.before",
+        "Agreement.007.after",
+        "Agreement.007.before",
+        "Agreement.008.after",
+        "Agreement.008.before",
+        "Agreement.009.after",
+        "Agreement.009.before",
+        "Agreement.010.after",
+        "Agreement.010.before",
+        "Agreement.011.after",
+        "Agreement.011.before",
+        "Agreement.012.after",
+        "Agreement.012.before",
+        "Agreement.013.after",
+        "Agreement.013.before",
+        "Agreement.014.after",
+        "Agreement.014.before",
+        "Agreement.015.after",
+        "Agreement.015.before",
+        "Agreement.016.after",
+        "Agreement.016.before",
+        "Agreement.017.after",
+        "Agreement.017.before",
+        "Agreement.018.after",
+        "Agreement.018.before",
+        "Agreement.019.after",
+        "Agreement.019.before",
+        "Agreement.020.after",
+        "Agreement.020.before",
+        "Agreement.021.after",
+        "Agreement.021.before",
+        "Agreement.022.after",
+        "Agreement.022.before",
+        "Agreement.023.after",
+        "Agreement.023.before",
+        "Agreement.024.after",
+        "Agreement.024.before",
+        "Agreement.025.after",
+        "Agreement.025.before",
+        "Agreement.026.after",
+        "Agreement.026.before",
+        "Agreement.027.after",
+        "Agreement.027.before",
+        "Agreement.028.after",
+        "Agreement.028.before",
+        "Agreement.029.after",
+        "Agreement.029.before",
+        "Agreement.030.after",
+        "Agreement.030.before",
+        "Agreement.031.after",
+        "Agreement.031.before",
+        "Agreement.032.after",
+        "Agreement.032.before",
+        "Agreement.033.after",
+        "Agreement.033.before",
+        "Agreement.034.after",
+        "Agreement.034.before",
+        "Agreement.035.after",
+        "Agreement.035.before",
+        "Agreement.036.after",
+        "Agreement.036.before",
+        "Agreement.037.after",
+        "Agreement.037.before",
+        "Agreement.038.after",
+        "Agreement.038.before",
+        "Agreement.039.after",
+        "Agreement.039.before",
+        "Agreement.040.after",
+        "Agreement.040.before",
+        "Agreement.041.after",
+        "Agreement.041.before",
+        "Agreement.042.after",
+        "Agreement.042.before",
+        "Agreement.043.after",
+        "Agreement.043.before",
+        "Agreement.044.after",
+        "Agreement.044.before",
+        "Agreement.045.after",
+        "Agreement.045.before",
+        "Agreement.046.after",
+        "Agreement.046.before",
+        "Agreement.047.after",
+        "Agreement.047.before",
+        "Agreement.048.after",
+        "Agreement.048.before",
+        "Agreement.049.after",
+        "Agreement.049.before",
+        "Agreement.050.after",
+        "Agreement.050.before",
+        "Agreement.051.after",
+        "Agreement.051.before",
+        "Agreement.052.after",
+        "Agreement.052.before",
+        "Agreement.053.after",
+        "Agreement.053.before",
+        "Agreement.054.after",
+        "Agreement.054.before",
+        "Agreement.055.after",
+        "Agreement.055.before",
+        "Agreement.056.after",
+        "Agreement.056.before",
+        "Agreement.057.after",
+        "Agreement.057.before",
+        "Agreement.058.after",
+        "Agreement.058.before",
+        "Agreement.059.after",
+        "Agreement.059.before",
+        "Agreement.060.after",
+        "Agreement.060.before",
+        "Agreement.061.after",
+        "Agreement.061.before",
+        "Agreement.062.after",
+        "Agreement.062.before",
+        "Agreement.063.after",
+        "Agreement.063.before",
+        "Agreement.064.after",
+        "Agreement.064.before",
+        "Agreement.065.after",
+        "Agreement.065.before",
+        "Agreement.066.after",
+        "Agreement.066.before",
+        "Agreement.067.after",
+        "Agreement.067.before",
+        "Agreement.068.after",
+        "Agreement.068.before",
+        "Agreement.069.after",
+        "Agreement.069.before",
+        "Agreement.070.after",
+        "Agreement.070.before",
+        "Agreement.071.after",
+        "Agreement.071.before",
+        "Agreement.072.after",
+        "Agreement.072.before",
+        "Agreement.073.after",
+        "Agreement.073.before",
+        "Agreement.074.after",
+        "Agreement.074.before",
+        "Agreement.075.after",
+        "Agreement.075.before",
+        "Agreement.076.after",
+        "Agreement.076.before",
+        "Agreement.077.after",
+        "Agreement.077.before",
+        "Agreement.078.after",
+        "Agreement.078.before",
+        "Agreement.079.after",
+        "Agreement.079.before",
+        "Agreement.080.after",
+        "Agreement.080.before",
+        "Agreement.081.after",
+        "Agreement.081.before",
+        "Agreement.082.after",
+        "Agreement.082.before",
+        "Agreement.083.after",
+        "Agreement.083.before",
+        "Agreement.084.after",
+        "Agreement.084.before",
+        "Agreement.085.after",
+        "Agreement.085.before",
+        "Agreement.086.after",
+        "Agreement.086.before",
+        "Agreement.087.after",
+        "Agreement.087.before",
+        "Agreement.088.after",
+        "Agreement.088.before",
+        "Agreement.089.after",
+        "Agreement.089.before",
+        "Agreement.090.after",
+        "Agreement.090.before",
+        "Agreement.091.after",
+        "Agreement.091.before",
+        "Agreement.092.after",
+        "Agreement.092.before",
+        "Agreement.093.after",
+        "Agreement.093.before",
+        "Agreement.094.after",
+        "Agreement.094.before",
+        "Agreement.095.after",
+        "Agreement.095.before",
+        "Agreement.096.after",
+        "Agreement.096.before",
+        "Agreement.097.after",
+        "Agreement.097.before",
+        "Agreement.098.after",
+        "Agreement.098.before",
+        "Agreement.099.after",
+        "Agreement.099.before",
+        "Agreement.100.after",
+        "Agreement.100.before",
         "AccessibilityChildBehavior.contain",
         "AccessibilityTechnologies.contains(_:)",
         "AccessibilityTraits.allowsDirectInteraction",
@@ -1470,6 +1670,206 @@ enum ApiCatalog {
 
     @MainActor static func view(_ name: String) -> AnyView {
         switch name {
+        case "Agreement.001.after": AnyView(Agreement_001_after())
+        case "Agreement.001.before": AnyView(Agreement_001_before())
+        case "Agreement.002.after": AnyView(Agreement_002_after())
+        case "Agreement.002.before": AnyView(Agreement_002_before())
+        case "Agreement.003.after": AnyView(Agreement_003_after())
+        case "Agreement.003.before": AnyView(Agreement_003_before())
+        case "Agreement.004.after": AnyView(Agreement_004_after())
+        case "Agreement.004.before": AnyView(Agreement_004_before())
+        case "Agreement.005.after": AnyView(Agreement_005_after())
+        case "Agreement.005.before": AnyView(Agreement_005_before())
+        case "Agreement.006.after": AnyView(Agreement_006_after())
+        case "Agreement.006.before": AnyView(Agreement_006_before())
+        case "Agreement.007.after": AnyView(Agreement_007_after())
+        case "Agreement.007.before": AnyView(Agreement_007_before())
+        case "Agreement.008.after": AnyView(Agreement_008_after())
+        case "Agreement.008.before": AnyView(Agreement_008_before())
+        case "Agreement.009.after": AnyView(Agreement_009_after())
+        case "Agreement.009.before": AnyView(Agreement_009_before())
+        case "Agreement.010.after": AnyView(Agreement_010_after())
+        case "Agreement.010.before": AnyView(Agreement_010_before())
+        case "Agreement.011.after": AnyView(Agreement_011_after())
+        case "Agreement.011.before": AnyView(Agreement_011_before())
+        case "Agreement.012.after": AnyView(Agreement_012_after())
+        case "Agreement.012.before": AnyView(Agreement_012_before())
+        case "Agreement.013.after": AnyView(Agreement_013_after())
+        case "Agreement.013.before": AnyView(Agreement_013_before())
+        case "Agreement.014.after": AnyView(Agreement_014_after())
+        case "Agreement.014.before": AnyView(Agreement_014_before())
+        case "Agreement.015.after": AnyView(Agreement_015_after())
+        case "Agreement.015.before": AnyView(Agreement_015_before())
+        case "Agreement.016.after": AnyView(Agreement_016_after())
+        case "Agreement.016.before": AnyView(Agreement_016_before())
+        case "Agreement.017.after": AnyView(Agreement_017_after())
+        case "Agreement.017.before": AnyView(Agreement_017_before())
+        case "Agreement.018.after": AnyView(Agreement_018_after())
+        case "Agreement.018.before": AnyView(Agreement_018_before())
+        case "Agreement.019.after": AnyView(Agreement_019_after())
+        case "Agreement.019.before": AnyView(Agreement_019_before())
+        case "Agreement.020.after": AnyView(Agreement_020_after())
+        case "Agreement.020.before": AnyView(Agreement_020_before())
+        case "Agreement.021.after": AnyView(Agreement_021_after())
+        case "Agreement.021.before": AnyView(Agreement_021_before())
+        case "Agreement.022.after": AnyView(Agreement_022_after())
+        case "Agreement.022.before": AnyView(Agreement_022_before())
+        case "Agreement.023.after": AnyView(Agreement_023_after())
+        case "Agreement.023.before": AnyView(Agreement_023_before())
+        case "Agreement.024.after": AnyView(Agreement_024_after())
+        case "Agreement.024.before": AnyView(Agreement_024_before())
+        case "Agreement.025.after": AnyView(Agreement_025_after())
+        case "Agreement.025.before": AnyView(Agreement_025_before())
+        case "Agreement.026.after": AnyView(Agreement_026_after())
+        case "Agreement.026.before": AnyView(Agreement_026_before())
+        case "Agreement.027.after": AnyView(Agreement_027_after())
+        case "Agreement.027.before": AnyView(Agreement_027_before())
+        case "Agreement.028.after": AnyView(Agreement_028_after())
+        case "Agreement.028.before": AnyView(Agreement_028_before())
+        case "Agreement.029.after": AnyView(Agreement_029_after())
+        case "Agreement.029.before": AnyView(Agreement_029_before())
+        case "Agreement.030.after": AnyView(Agreement_030_after())
+        case "Agreement.030.before": AnyView(Agreement_030_before())
+        case "Agreement.031.after": AnyView(Agreement_031_after())
+        case "Agreement.031.before": AnyView(Agreement_031_before())
+        case "Agreement.032.after": AnyView(Agreement_032_after())
+        case "Agreement.032.before": AnyView(Agreement_032_before())
+        case "Agreement.033.after": AnyView(Agreement_033_after())
+        case "Agreement.033.before": AnyView(Agreement_033_before())
+        case "Agreement.034.after": AnyView(Agreement_034_after())
+        case "Agreement.034.before": AnyView(Agreement_034_before())
+        case "Agreement.035.after": AnyView(Agreement_035_after())
+        case "Agreement.035.before": AnyView(Agreement_035_before())
+        case "Agreement.036.after": AnyView(Agreement_036_after())
+        case "Agreement.036.before": AnyView(Agreement_036_before())
+        case "Agreement.037.after": AnyView(Agreement_037_after())
+        case "Agreement.037.before": AnyView(Agreement_037_before())
+        case "Agreement.038.after": AnyView(Agreement_038_after())
+        case "Agreement.038.before": AnyView(Agreement_038_before())
+        case "Agreement.039.after": AnyView(Agreement_039_after())
+        case "Agreement.039.before": AnyView(Agreement_039_before())
+        case "Agreement.040.after": AnyView(Agreement_040_after())
+        case "Agreement.040.before": AnyView(Agreement_040_before())
+        case "Agreement.041.after": AnyView(Agreement_041_after())
+        case "Agreement.041.before": AnyView(Agreement_041_before())
+        case "Agreement.042.after": AnyView(Agreement_042_after())
+        case "Agreement.042.before": AnyView(Agreement_042_before())
+        case "Agreement.043.after": AnyView(Agreement_043_after())
+        case "Agreement.043.before": AnyView(Agreement_043_before())
+        case "Agreement.044.after": AnyView(Agreement_044_after())
+        case "Agreement.044.before": AnyView(Agreement_044_before())
+        case "Agreement.045.after": AnyView(Agreement_045_after())
+        case "Agreement.045.before": AnyView(Agreement_045_before())
+        case "Agreement.046.after": AnyView(Agreement_046_after())
+        case "Agreement.046.before": AnyView(Agreement_046_before())
+        case "Agreement.047.after": AnyView(Agreement_047_after())
+        case "Agreement.047.before": AnyView(Agreement_047_before())
+        case "Agreement.048.after": AnyView(Agreement_048_after())
+        case "Agreement.048.before": AnyView(Agreement_048_before())
+        case "Agreement.049.after": AnyView(Agreement_049_after())
+        case "Agreement.049.before": AnyView(Agreement_049_before())
+        case "Agreement.050.after": AnyView(Agreement_050_after())
+        case "Agreement.050.before": AnyView(Agreement_050_before())
+        case "Agreement.051.after": AnyView(Agreement_051_after())
+        case "Agreement.051.before": AnyView(Agreement_051_before())
+        case "Agreement.052.after": AnyView(Agreement_052_after())
+        case "Agreement.052.before": AnyView(Agreement_052_before())
+        case "Agreement.053.after": AnyView(Agreement_053_after())
+        case "Agreement.053.before": AnyView(Agreement_053_before())
+        case "Agreement.054.after": AnyView(Agreement_054_after())
+        case "Agreement.054.before": AnyView(Agreement_054_before())
+        case "Agreement.055.after": AnyView(Agreement_055_after())
+        case "Agreement.055.before": AnyView(Agreement_055_before())
+        case "Agreement.056.after": AnyView(Agreement_056_after())
+        case "Agreement.056.before": AnyView(Agreement_056_before())
+        case "Agreement.057.after": AnyView(Agreement_057_after())
+        case "Agreement.057.before": AnyView(Agreement_057_before())
+        case "Agreement.058.after": AnyView(Agreement_058_after())
+        case "Agreement.058.before": AnyView(Agreement_058_before())
+        case "Agreement.059.after": AnyView(Agreement_059_after())
+        case "Agreement.059.before": AnyView(Agreement_059_before())
+        case "Agreement.060.after": AnyView(Agreement_060_after())
+        case "Agreement.060.before": AnyView(Agreement_060_before())
+        case "Agreement.061.after": AnyView(Agreement_061_after())
+        case "Agreement.061.before": AnyView(Agreement_061_before())
+        case "Agreement.062.after": AnyView(Agreement_062_after())
+        case "Agreement.062.before": AnyView(Agreement_062_before())
+        case "Agreement.063.after": AnyView(Agreement_063_after())
+        case "Agreement.063.before": AnyView(Agreement_063_before())
+        case "Agreement.064.after": AnyView(Agreement_064_after())
+        case "Agreement.064.before": AnyView(Agreement_064_before())
+        case "Agreement.065.after": AnyView(Agreement_065_after())
+        case "Agreement.065.before": AnyView(Agreement_065_before())
+        case "Agreement.066.after": AnyView(Agreement_066_after())
+        case "Agreement.066.before": AnyView(Agreement_066_before())
+        case "Agreement.067.after": AnyView(Agreement_067_after())
+        case "Agreement.067.before": AnyView(Agreement_067_before())
+        case "Agreement.068.after": AnyView(Agreement_068_after())
+        case "Agreement.068.before": AnyView(Agreement_068_before())
+        case "Agreement.069.after": AnyView(Agreement_069_after())
+        case "Agreement.069.before": AnyView(Agreement_069_before())
+        case "Agreement.070.after": AnyView(Agreement_070_after())
+        case "Agreement.070.before": AnyView(Agreement_070_before())
+        case "Agreement.071.after": AnyView(Agreement_071_after())
+        case "Agreement.071.before": AnyView(Agreement_071_before())
+        case "Agreement.072.after": AnyView(Agreement_072_after())
+        case "Agreement.072.before": AnyView(Agreement_072_before())
+        case "Agreement.073.after": AnyView(Agreement_073_after())
+        case "Agreement.073.before": AnyView(Agreement_073_before())
+        case "Agreement.074.after": AnyView(Agreement_074_after())
+        case "Agreement.074.before": AnyView(Agreement_074_before())
+        case "Agreement.075.after": AnyView(Agreement_075_after())
+        case "Agreement.075.before": AnyView(Agreement_075_before())
+        case "Agreement.076.after": AnyView(Agreement_076_after())
+        case "Agreement.076.before": AnyView(Agreement_076_before())
+        case "Agreement.077.after": AnyView(Agreement_077_after())
+        case "Agreement.077.before": AnyView(Agreement_077_before())
+        case "Agreement.078.after": AnyView(Agreement_078_after())
+        case "Agreement.078.before": AnyView(Agreement_078_before())
+        case "Agreement.079.after": AnyView(Agreement_079_after())
+        case "Agreement.079.before": AnyView(Agreement_079_before())
+        case "Agreement.080.after": AnyView(Agreement_080_after())
+        case "Agreement.080.before": AnyView(Agreement_080_before())
+        case "Agreement.081.after": AnyView(Agreement_081_after())
+        case "Agreement.081.before": AnyView(Agreement_081_before())
+        case "Agreement.082.after": AnyView(Agreement_082_after())
+        case "Agreement.082.before": AnyView(Agreement_082_before())
+        case "Agreement.083.after": AnyView(Agreement_083_after())
+        case "Agreement.083.before": AnyView(Agreement_083_before())
+        case "Agreement.084.after": AnyView(Agreement_084_after())
+        case "Agreement.084.before": AnyView(Agreement_084_before())
+        case "Agreement.085.after": AnyView(Agreement_085_after())
+        case "Agreement.085.before": AnyView(Agreement_085_before())
+        case "Agreement.086.after": AnyView(Agreement_086_after())
+        case "Agreement.086.before": AnyView(Agreement_086_before())
+        case "Agreement.087.after": AnyView(Agreement_087_after())
+        case "Agreement.087.before": AnyView(Agreement_087_before())
+        case "Agreement.088.after": AnyView(Agreement_088_after())
+        case "Agreement.088.before": AnyView(Agreement_088_before())
+        case "Agreement.089.after": AnyView(Agreement_089_after())
+        case "Agreement.089.before": AnyView(Agreement_089_before())
+        case "Agreement.090.after": AnyView(Agreement_090_after())
+        case "Agreement.090.before": AnyView(Agreement_090_before())
+        case "Agreement.091.after": AnyView(Agreement_091_after())
+        case "Agreement.091.before": AnyView(Agreement_091_before())
+        case "Agreement.092.after": AnyView(Agreement_092_after())
+        case "Agreement.092.before": AnyView(Agreement_092_before())
+        case "Agreement.093.after": AnyView(Agreement_093_after())
+        case "Agreement.093.before": AnyView(Agreement_093_before())
+        case "Agreement.094.after": AnyView(Agreement_094_after())
+        case "Agreement.094.before": AnyView(Agreement_094_before())
+        case "Agreement.095.after": AnyView(Agreement_095_after())
+        case "Agreement.095.before": AnyView(Agreement_095_before())
+        case "Agreement.096.after": AnyView(Agreement_096_after())
+        case "Agreement.096.before": AnyView(Agreement_096_before())
+        case "Agreement.097.after": AnyView(Agreement_097_after())
+        case "Agreement.097.before": AnyView(Agreement_097_before())
+        case "Agreement.098.after": AnyView(Agreement_098_after())
+        case "Agreement.098.before": AnyView(Agreement_098_before())
+        case "Agreement.099.after": AnyView(Agreement_099_after())
+        case "Agreement.099.before": AnyView(Agreement_099_before())
+        case "Agreement.100.after": AnyView(Agreement_100_after())
+        case "Agreement.100.before": AnyView(Agreement_100_before())
         case "AccessibilityChildBehavior.contain": AnyView(Case_AccessibilityChildBehavior_contain())
         case "AccessibilityTechnologies.contains(_:)": AnyView(Case_AccessibilityTechnologies_contains())
         case "AccessibilityTraits.allowsDirectInteraction": AnyView(Case_AccessibilityTraits_allowsDirectInteraction())

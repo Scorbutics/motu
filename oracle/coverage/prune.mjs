@@ -16,7 +16,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const module = join(here, '../../examples/ios-samples/ApiCases');
-const casesDir = join(module, 'Sources/Generated');
+// Cases are in Sources/Generated (generate.mjs) and Sources/Agreement (oracle/agreement/generate.mjs).
+const dirs = ['Generated', 'Agreement'];
+const fileOf = (name) => dirs.map((d) => join(module, 'Sources', d, `${name}.swift`)).find((f) => existsSync(f));
 const excludedPath = join(module, 'excluded.json');
 const [platform, dashes, ...build] = process.argv.slice(2);
 if (!['ios', 'linux'].includes(platform) || dashes !== '--' || !build.length) {
@@ -28,7 +30,7 @@ for (let round = 1; round <= 8; round++) {
   const run = spawnSync(build[0], build.slice(1), { encoding: 'utf8', maxBuffer: 1 << 30, shell: false });
   const output = `${run.stdout}\n${run.stderr}`;
   if (run.status === 0) { console.error(`prune ${platform}: the build passes (round ${round})`); process.exit(0); }
-  const names = new Set([...output.matchAll(/Generated\/(Case_\w+)\.swift:\d+:\d+: error:/g)].map((m) => m[1]));
+  const names = new Set([...output.matchAll(/(?:Generated|Agreement)\/((?:Case|Agreement)_\w+)\.swift:\d+:\d+: error:/g)].map((m) => m[1]));
   const idOf = JSON.parse(readFileSync(join(module, 'cases.json'), 'utf8'));
   const byName = Object.fromEntries(Object.entries(idOf).map(([id, name]) => [name, id]));
   const ids = [...names].map((n) => byName[n]).filter(Boolean);
@@ -39,7 +41,8 @@ for (let round = 1; round <= 8; round++) {
   }
   const excluded = existsSync(excludedPath) ? JSON.parse(readFileSync(excludedPath, 'utf8')) : { ios: [], linux: [] };
   for (const id of ids) {
-    const file = join(casesDir, `${idOf[id]}.swift`);
+    const file = fileOf(idOf[id]);
+    if (!file) continue;
     if (platform === 'ios') rmSync(file, { force: true });
     else {
       const text = readFileSync(file, 'utf8');
@@ -49,7 +52,7 @@ for (let round = 1; round <= 8; round++) {
   excluded[platform] = [...new Set([...excluded[platform], ...ids])].sort();
   writeFileSync(excludedPath, JSON.stringify(excluded, null, 1) + '\n');
   console.error(`prune ${platform}: round ${round}, ${ids.length} cases excluded (${excluded[platform].length} in all)`);
-  for (const id of ids) console.error(`  ${id}: ${output.match(new RegExp(`Generated/${idOf[id]}\\.swift:\\d+:\\d+: error: (.*)`))?.[1] ?? ''}`);
+  for (const id of ids) console.error(`  ${id}: ${output.match(new RegExp(`(?:Generated|Agreement)/${idOf[id]}\\.swift:\\d+:\\d+: error: (.*)`))?.[1] ?? ''}`);
   const catalog = spawnSync('node', [join(here, 'generate.mjs'), 'catalog'], { stdio: 'inherit' });
   if (catalog.status !== 0) process.exit(1);
 }

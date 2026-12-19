@@ -51,7 +51,9 @@ let package = Package(
         .target(
             name: "SudokuIslands",
             dependencies: ["SudoSudoku"] + engine,
-            exclude: excluded["SudokuIslands"] ?? []
+            exclude: excluded["SudokuIslands"] ?? [],
+            // It imports Combine, and the app's module, which depends on Combine by its alias.
+            swiftSettings: combineByAlias
         ),
         .executableTarget(
             name: "motu-lagoon-linux",

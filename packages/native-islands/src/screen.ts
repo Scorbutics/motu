@@ -912,7 +912,11 @@ function defineScreen(): void {
         if (!this.#fingers.has(id)) return;
         this.#fingers.delete(id);
         if (phase === 'cancel') this.#fingers.clear();
-        this.#moved.delete(id);
+        // A lift KEEPS the move still waiting to go: it is queued ahead of the lift, and it holds where the
+        // finger went since the last move sent. Dropping it lost a drag on a renderer that takes one request
+        // at a time (in the browser): a 150 px scroll arrived as one 15 px move and a release, and did not
+        // scroll. A cancel drops it: nothing it moved should land.
+        if (phase === 'cancel') this.#moved.delete(id);
         void this.#finger(phase, { id, ...at });
         this.frames();
       }

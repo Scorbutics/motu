@@ -6,6 +6,7 @@
 import Foundation
 import MotuRenderer
 import SwiftUI
+import UIKit
 @testable import ApiCases
 @testable import Game2048
 @testable import HelloWorld
@@ -87,6 +88,9 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.SymbolProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(SymbolProbe())
+    },
+    "LabProbes.UIKitProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(UIKitProbe())
     },
     "LabProbes.WeightProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(WeightProbe())

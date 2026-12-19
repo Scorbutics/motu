@@ -45,6 +45,9 @@ let package = Package(
                 .product(name: "OpenCombine", package: "OpenCombine"),
                 // ListFormatterProbe: ListFormatter, Foundation's on iOS.
                 .product(name: "AppleAdditions", package: "linux-renderer"),
+                // UIKitProbe: imports SwiftUI and UIKit as an app does.
+                .product(name: "SwiftUI", package: "linux-renderer"),
+                .product(name: "UIKit", package: "linux-renderer"),
             ] : []),
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
             resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,

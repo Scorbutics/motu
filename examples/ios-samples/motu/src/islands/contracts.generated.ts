@@ -136,6 +136,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-uikit-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-timing-curves-app': {
     input: [],
     output: {  },

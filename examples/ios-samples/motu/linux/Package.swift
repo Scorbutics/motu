@@ -21,6 +21,11 @@ let sampleDependencies: [Target.Dependency] = [
 // With the lab's probes (../../LabProbes) and its generated API cases (../../ApiCases), built the same way.
 let samples = ["HelloWorld", "Game2048", "TimingCurves", "LabProbes", "ApiCases"]
 
+// On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
+// (the oracle compiles one: LabProbes/Sources/FoundationObservation.swift). Linux's Foundation does not, so an app's
+// files import Observation implicitly, as they do on iOS.
+let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation"])]
+
 let package = Package(
     name: "SamplesLagoonLinux",
     dependencies: [
@@ -45,7 +50,7 @@ let package = Package(
             .product(name: "SwiftUI", package: "linux-renderer"),
             .product(name: "Combine", package: "linux-renderer"),
             .product(name: "Observation", package: "linux-renderer"),
-        ]),
+        ], swiftSettings: foundationBringsObservation),
         .executableTarget(
             name: "motu-lagoon-linux",
             // AppImports too, so every build of the host checks it.

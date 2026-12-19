@@ -16,7 +16,6 @@ import PackageDescription
 let excluded: [String: [String]] = [
     "AudioService": ["AudioService.swift", "EnvironmentValues+AudioService.swift"],
     "SpeechService": ["EnvironmentValues+SpeechService.swift", "Permissions.swift", "SpeechService.swift"],
-    "Models": ["DataStorage/DataStorage.swift", "DataStorage/DataStore.swift", "DataStorage/StoredData.swift"],
     "Extensions": ["History+AttendeeString.swift"],
     "Resources": ["Colors/Color+Theme.swift"],
     "Scrum": ["Add+Edit/AddScreen.swift", "Add+Edit/EditScreen.swift", "Detail/DetailScreen.swift", "Detail/Subviews/MeetingInfoSection.swift", "Detail/Subviews/ThemeRow.swift", "History/HistoryScreen.swift", "Meeting/MeetingScreen+View.swift", "Meeting/MeetingScreen.swift", "Meeting/Subviews/MeetingHeaderView.swift", "Meeting/Subviews/MeetingTimerView.swift", "ScrumRoute.swift", "ScrumScreen.swift", "Subviews/ScrumList.swift"],
@@ -25,6 +24,11 @@ let excluded: [String: [String]] = [
 // END excluded.json
 
 let swiftUI: Target.Dependency = .product(name: "SwiftUI", package: "linux-renderer")
+// On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
+// (the oracle compiles one: examples/ios-samples/LabProbes/Sources/FoundationObservation.swift). Linux's
+// Foundation does not, so the app's files import Observation implicitly, as they do on iOS.
+let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation"])]
+
 /// What the app imports of Apple's frameworks, as the engine has them on Linux.
 let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation"].map { .product(name: $0, package: "linux-renderer") }
 
@@ -35,7 +39,7 @@ let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation"].map { .p
 func module(_ name: String, _ dependencies: [Target.Dependency], resources: [Resource]? = nil, mode: SwiftLanguageMode = .v5) -> Target {
     .target(
         name: name, dependencies: dependencies + engine, exclude: excluded[name] ?? [], resources: resources,
-        swiftSettings: [.swiftLanguageMode(mode)]
+        swiftSettings: [.swiftLanguageMode(mode)] + foundationBringsObservation
     )
 }
 

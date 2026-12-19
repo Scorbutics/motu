@@ -22,6 +22,11 @@ let excluded: [String: [String]] = [
 // The files the app's Xcode target does not compile into its code, or that only its app bundle uses.
 let notCode = ["SudoSudokuApp.swift", "Assets.xcassets", "AppIcon_V3.png", "SudoSudoku.entitlements"]
 
+// On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
+// (the oracle compiles one: examples/ios-samples/LabProbes/Sources/FoundationObservation.swift). Linux's
+// Foundation does not, so the app's files import Observation implicitly, as they do on iOS.
+let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation"])]
+
 // What the app imports of Apple's frameworks, as the engine has them on Linux.
 let engine: [Target.Dependency] = ["SwiftUI", "Combine", "Observation"].map { .product(name: $0, package: "linux-renderer") }
 
@@ -35,7 +40,8 @@ let package = Package(
         .target(
             name: "SudoSudoku",
             dependencies: engine,
-            exclude: notCode + (excluded["SudoSudoku"] ?? [])
+            exclude: notCode + (excluded["SudoSudoku"] ?? []),
+            swiftSettings: foundationBringsObservation
         ),
         .target(
             name: "SudokuIslands",

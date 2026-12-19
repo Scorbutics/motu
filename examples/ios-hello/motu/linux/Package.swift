@@ -6,6 +6,11 @@
 // Built by run-renderer.sh, which sets the engine's build settings (swift/linux-renderer/engine-env.sh).
 import PackageDescription
 
+// On iOS, Foundation brings Observation: an app file importing Foundation alone may use @Observable
+// (the oracle compiles one: examples/ios-samples/LabProbes/Sources/FoundationObservation.swift). Linux's
+// Foundation does not, so the app's files import Observation implicitly, as they do on iOS.
+let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation"])]
+
 let package = Package(
     name: "SettleLagoonLinux",
     dependencies: [
@@ -22,7 +27,8 @@ let package = Package(
                 .product(name: "Combine", package: "linux-renderer"),
                 .product(name: "Observation", package: "linux-renderer"),
             ],
-            resources: [.copy("Resources/sample_group.json")]
+            resources: [.copy("Resources/sample_group.json")],
+            swiftSettings: foundationBringsObservation
         ),
         .executableTarget(
             name: "motu-lagoon-linux",

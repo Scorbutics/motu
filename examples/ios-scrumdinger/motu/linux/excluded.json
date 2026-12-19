@@ -10,11 +10,6 @@
       "Permissions.swift",
       "SpeechService.swift"
     ],
-    "Models": [
-      "DataStorage/DataStorage.swift",
-      "DataStorage/DataStore.swift",
-      "DataStorage/StoredData.swift"
-    ],
     "Extensions": [
       "History+AttendeeString.swift"
     ],

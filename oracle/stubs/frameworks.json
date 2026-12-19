@@ -17,7 +17,7 @@
     { "name": "AppIntents", "kind": "B", "apps": 10 },
     { "name": "StoreKit", "kind": "B", "apps": 9 },
     { "name": "AVFAudio", "kind": "B", "apps": 0, "about": "AVFoundation's audio (AVAudioSession, AVAudioPlayer, AVSpeechSynthesizer), which AVFoundation re-exports; keep: the session, the player and the speech synthesizer, whose behaviour the stub has (the mined apps credit their types, not their members)", "keep": [
-      "AVAudioSession.sharedInstance()", "AVAudioSession.setCategory(_:mode:options:)", "AVAudioSession.setActive(_:options:)", "AVAudioSession.category",
+      "AVAudioSession.sharedInstance()", "AVAudioSession.setCategory(_:mode:options:)", "AVAudioSession.setActive(_:options:)", "AVAudioSession.category", "AVAudioSession.recordPermission", "AVAudioSession.requestRecordPermission(_:)",
       "AVAudioPlayer.init(contentsOf:)", "AVAudioPlayer.play()", "AVAudioPlayer.pause()", "AVAudioPlayer.stop()", "AVAudioPlayer.isPlaying",
       "AVAudioPlayer.prepareToPlay()", "AVAudioPlayer.volume", "AVAudioPlayer.numberOfLoops", "AVAudioPlayer.delegate",
       "AVSpeechSynthesizer.init()", "AVSpeechSynthesizer.speak(_:)", "AVSpeechSynthesizer.stopSpeaking(at:)", "AVSpeechSynthesizer.isSpeaking",

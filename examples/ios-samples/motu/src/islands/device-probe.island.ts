@@ -1,7 +1,7 @@
 import { nativeElement } from '@motujs/native';
 
 // The lab's device probe (../LabProbes/Sources/DeviceProbe.swift), not a sample: what the device's
-// services answer (clipboard, Game Center, haptics, speech authorization), under the device's own
+// services answer (clipboard, Game Center, haptics, speech and microphone authorization), under the device's own
 // answers here, and under each of oracle/knobs.json's knobs in the oracle's case recording.
 export const element = nativeElement({
   tag: 'x-device-probe',

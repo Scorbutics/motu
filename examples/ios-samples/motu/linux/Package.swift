@@ -55,6 +55,7 @@ let package = Package(
                 .product(name: "GameKit", package: "linux-renderer"),
                 .product(name: "CoreHaptics", package: "linux-renderer"),
                 .product(name: "Speech", package: "linux-renderer"),
+                .product(name: "AVFAudio", package: "linux-renderer"),
             ] : []),
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
             resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,

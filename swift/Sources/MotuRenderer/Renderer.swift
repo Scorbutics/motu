@@ -83,7 +83,7 @@ final class Renderer {
             // The phone's settings, when the seed asks for others (the environment matrix): the island never sees them.
             let (settings, withKnobs) = try Settings.take(from: msg["seed"] as? [String: Any] ?? [:])
             // The device's knobs (MotuProtocol.DeviceKnobs): the Simulator's are set from outside the
-            // app (simctl), never by it, so the answer says which it did not apply: such a frame is not
+            // app (simctl), never by it, so the answer says which the device does not answer as asked: such a frame is not
             // the oracle's for those knobs (scored unverified). The clipboard is applied here: the system's
             // pasteboard, which the app reads whoever wrote it.
             let (knobs, seed) = try DeviceKnobs.take(from: withKnobs)
@@ -133,14 +133,16 @@ final class Renderer {
 
     /// The knobs applied in the app, and those it leaves unapplied. The clipboard knob (Android's name, a
     /// string or null) is the general pasteboard's text; a mount without it finds the pasteboard empty, as
-    /// a fresh Simulator's, whatever an earlier mount left there.
+    /// a fresh Simulator's, whatever an earlier mount left there. Permissions are set from outside.
     static func apply(_ knobs: [String: Any]?, mount: Bool) -> [String] {
         if let knobs, knobs.keys.contains("clipboard") {
             if let text = knobs["clipboard"] as? String { UIPasteboard.general.string = text } else { UIPasteboard.general.items = [] }
         } else if mount {
             UIPasteboard.general.items = []
         }
-        return (knobs ?? [:]).keys.filter { $0 != "clipboard" }.sorted()
+        // Permissions, when the device already answers them as asked (DevicePermissions).
+        return (knobs ?? [:]).filter { name, value in name != "clipboard" && !(name == "permissions" && DevicePermissions.hold(value)) }
+            .map(\.key).sorted()
     }
 
     /// The view under the phone's settings, as SwiftUI reads them from the device (the slot's traits,

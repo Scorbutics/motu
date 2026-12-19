@@ -58,6 +58,8 @@ extension AVAudioPlayerDelegate {
     @available(iOS 10.0, *) open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:options:)", [self, category, mode, options]) }
     @available(iOS 11.0, *) open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, policy: AVAudioSession.RouteSharingPolicy, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:policy:options:)", [self, category, mode, policy, options]) }
     @available(iOS 3.0, *) open var category: AVAudioSession.Category { get { _stubValues.get("AVAudioSession.category", "AVFAudio.AVAudioSession.category", Behaviour.value("AVFAudio.AVAudioSession.category", [self])) } }
+    @available(iOS, introduced: 8.0, deprecated: 17.0, message: "Please use AVAudioApplication recordPermission") open var recordPermission: AVAudioSession.RecordPermission { get { _stubValues.get("AVAudioSession.recordPermission", "AVFAudio.AVAudioSession.recordPermission", Behaviour.value("AVFAudio.AVAudioSession.recordPermission", [self])) } }
+    @available(iOS, introduced: 7.0, deprecated: 17.0, message: "Please use AVAudioApplication requestRecordPermissionWithCompletionHandler") open func requestRecordPermission(_ response: @escaping (Bool) -> Void) { Behaviour.call("AVFAudio.AVAudioSession.requestRecordPermission(_:)", [self, response]) }
     public struct Category: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
@@ -89,6 +91,11 @@ extension AVAudioPlayerDelegate {
         @available(iOS, introduced: 11.0, deprecated: 13.0, renamed: "AVAudioSession.RouteSharingPolicy.longFormAudio") public static var longForm: AVAudioSession.RouteSharingPolicy { get { Stub.statics.get("AVAudioSession.RouteSharingPolicy.longForm", "AVFAudio.AVAudioSession.RouteSharingPolicy.longForm", Behaviour.value("AVFAudio.AVAudioSession.RouteSharingPolicy.longForm", [])) } }
         case independent = 2
         @available(iOS 13.0, *) case longFormVideo = 3
+    }
+    public enum RecordPermission: UInt, @unchecked Sendable {
+        @available(iOS, introduced: 8.0, deprecated: 17.0, renamed: "AVAudioApplication.recordPermission.undetermined") case undetermined = 1970168948
+        @available(iOS, introduced: 8.0, deprecated: 17.0, renamed: "AVAudioApplication.recordPermission.denied") case denied = 1684369017
+        @available(iOS, introduced: 8.0, deprecated: 17.0, renamed: "AVAudioApplication.recordPermission.granted") case granted = 1735552628
     }
 }
 extension AVAudioSession: _StubMakeable {}

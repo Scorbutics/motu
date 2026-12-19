@@ -108,4 +108,16 @@ final class BehaviourTests: XCTestCase {
         XCTAssertEqual(Witnesses.take().map { $0["text"] as? String },
                        ["Category playback, mode default", "Session activated", "Played ding.wav", "Stopped ding.wav", "Spoke “Hello”"])
     }
+
+    func testMicrophonePermissionUndeterminedByDefaultThenByKnob() {
+        let session = AVAudioSession.sharedInstance()
+        XCTAssertEqual(session.recordPermission, .undetermined, "the Simulator's own answer")
+        Knobs.set(["permissions": ["microphone": "granted"]])
+        XCTAssertEqual(session.recordPermission, .granted)
+        var granted: Bool?
+        session.requestRecordPermission { granted = $0 }
+        drain { granted != nil }
+        XCTAssertEqual(granted, true)
+        XCTAssertEqual(Witnesses.take().compactMap { $0["text"] as? String }, ["Permission asked: granted"])
+    }
 }

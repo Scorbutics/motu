@@ -10,7 +10,7 @@
 // Then the ENVIRONMENT MATRIX (../environments.json): one case in five again under each environment's
 // settings (the seed's `_environment`), each answer keyed by them; MOTU_ENVIRONMENTS=0 leaves it out.
 // Then the KNOB MATRIX (../knobs.json): the device probe under each of its knob settings (the seed's
-// `_device`); MOTU_KNOBS=0 leaves it out.
+// `_device`); MOTU_KNOBS=0 leaves it out. On a Mac a granted permission is set on the Simulator first.
 // Exits 0 once every case was asked (a case that errors is reported, not fatal), 2 if it cannot connect,
 // 3 if the renderer stopped answering (it crashed or hung): the case it was showing is printed last,
 // as `stopped at <case>`, and --from the case after it resumes. With --restart, the command (a shell
@@ -88,7 +88,32 @@ await renderer.request({ type: 'display', reset: true });
 let failed = 0;
 const stoppedBy = [];
 const started = Date.now();
+// A permission knob, on the Simulator: the device's privacy setting, which only the host can set
+// (`xcrun simctl privacy`), set before the mount; the renderer then reads the device's answer and counts
+// the knob applied only if it is the one asked (swift/Sources/MotuRenderer/DevicePermissions.swift).
+// Granting only: a revoke or reset ends the app. A grant stays for the runs after it, so the knob matrix
+// puts it last (../knobs.json). The permissions simctl has: Android's names, simctl's services.
+const simctlServices = { microphone: 'microphone', location: 'location', photos: 'photos', contacts: 'contacts', calendar: 'calendar', reminders: 'reminders', motion: 'motion' };
+const bundle = process.env.MOTU_IOS_BUNDLE ?? 'dev.motu.lagoon.samples';
+async function grantPermissions(seed) {
+  if (process.platform !== 'darwin') return;
+  for (const [name, state] of Object.entries(seed?._device?.permissions ?? {})) {
+    if (state !== 'granted' || !simctlServices[name]) continue;
+    const r = spawnSync('xcrun', ['simctl', 'privacy', 'booted', 'grant', simctlServices[name], bundle], { encoding: 'utf8' });
+    console.log(`simctl privacy grant ${simctlServices[name]}: ${r.status === 0 ? 'done' : `failed (${(r.stderr || '').trim()})`}`);
+  }
+  // A Simulator that ended the app for it: started again, not a case that stopped it.
+  if ((await renderer.request({ type: 'display', reset: true })).type === 'closed' && restart) {
+    console.log('the app ended on the privacy change: starting the renderer again');
+    renderer.close();
+    spawnSync('bash', ['-c', restart], { stdio: 'inherit' });
+    renderer = await connectWithin(15 * 60_000).catch((e) => { console.error(`record-cases: ${e.message} after a restart`); process.exit(2); });
+    await renderer.request({ type: 'display', reset: true });
+  }
+}
+
 for (const [i, { label: name, seed, target = 'ApiCases.ApiCase' }] of names.entries()) {
+  if (seed._device?.permissions) await grantPermissions(seed);
   const answer = await renderer.request({ type: 'mount', slot: 'x-api-case#cases', target, seed });
   if (answer.type === 'closed' || /no answer/.test(answer.message ?? '')) {
     if (!restart) { console.log(`stopped at ${name}`); process.exit(3); }

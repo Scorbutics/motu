@@ -10,8 +10,8 @@
  "interfaces": [
   "AVFAudio.synthesized.swift"
  ],
- "summary": "AVFAudio: 15 types, 60 members kept of 137 types",
+ "summary": "AVFAudio: 16 types, 65 members kept of 137 types",
  "whole": false,
- "used": 30,
+ "used": 32,
  "dropped": {}
 }

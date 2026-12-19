@@ -3,6 +3,7 @@
 // Each island the lagoon declares (its `target`), mounted by name: values decoded from the seed by the
 // type the view declares (the app's own default when the seed leaves one out), closures reported as
 // events named after their parameter.
+import AVFAudio
 import CoreHaptics
 import Foundation
 import GameKit

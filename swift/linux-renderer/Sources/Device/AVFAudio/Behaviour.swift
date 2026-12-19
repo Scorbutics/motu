@@ -2,7 +2,9 @@
 // session, the player and the speech synthesizer, as an app drives them. Linux plays no sound: what the
 // app asked is recorded as witnesses, and the objects answer as they would after it.
 //
-//   records  the session's category and mode, its activation; a sound played, paused, stopped;
+//   knobs    permissions.microphone ("granted", "denied", "notDetermined"; absent: notDetermined, the
+//            Simulator's own answer), the session's record permission
+//   records  a record permission asked; the session's category and mode, its activation; a sound played, paused, stopped;
 //            an utterance spoken
 //
 // Unverified against the oracle: the Simulator's session and players have no output the capture reads.
@@ -16,6 +18,8 @@ enum Behaviour {
             // One session per app, as iOS has it (a new mount is a fresh device: Knobs.reset).
             let session: AVAudioSession = Stub.statics.get("AVAudioSession.shared", "AVFAudio.AVAudioSession.sharedInstance()")
             return session
+        case "AVFAudio.AVAudioSession.recordPermission":
+            return recordPermission
         case "AVFAudio.AVAudioSession.category":
             // Before any setCategory: soloAmbient, AVAudioSession's documented default.
             return AVAudioSession.Category.soloAmbient
@@ -38,6 +42,12 @@ enum Behaviour {
 
     static func call(_ symbol: String, _ arguments: [Any]) {
         switch symbol {
+        case "AVFAudio.AVAudioSession.requestRecordPermission(_:)":
+            // Asked once decided, iOS answers at once; undecided, the system's dialog asks the person,
+            // which a knob stands for: no answer until it is set.
+            let answer = recordPermission
+            Witnesses.record("microphone", "Permission asked: \(answer == .granted ? "granted" : answer == .denied ? "denied" : "not determined (the system's dialog)")")
+            if answer != .undetermined, let done = Arguments.first(arguments, ((Bool) -> Void).self) { Callback.later { done(answer == .granted) } }
         case "AVFAudio.AVAudioSession.setCategory(_:)", "AVFAudio.AVAudioSession.setCategory(_:options:)",
              "AVFAudio.AVAudioSession.setCategory(_:mode:options:)", "AVFAudio.AVAudioSession.setCategory(_:mode:policy:options:)":
             guard let session = Arguments.get(arguments, 0, AVAudioSession.self),
@@ -71,5 +81,14 @@ enum Behaviour {
     /// The file a player plays, by name.
     private static func name(of player: AVAudioPlayer) -> String {
         (player._stubValues.stored("AVAudioPlayer.url") as? URL)?.lastPathComponent ?? "a sound"
+    }
+
+    /// The microphone's authorization, as the `permissions.microphone` knob holds it.
+    static var recordPermission: AVAudioSession.RecordPermission {
+        switch Permission.state("microphone") {
+        case "granted": return .granted
+        case "denied": return .denied
+        default: return .undetermined
+        }
     }
 }

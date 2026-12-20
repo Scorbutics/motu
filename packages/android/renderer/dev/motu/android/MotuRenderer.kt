@@ -1190,7 +1190,7 @@ class MotuRenderer {
         pendingEvents.clear()
         // What the app did with the phone in this frame (a dialog the system now shows, a vibration, a
         // notification): told as it happens, the way the page is told after a tap.
-        if (appInFront) app.news()?.let { reply(s.conn, JSONObject().put("type", "stream").put("state", "app").put("app", it)) }
+        if (appInFront) app.news(moving = finger.held || out.optBoolean("animating"))?.let { reply(s.conn, JSONObject().put("type", "stream").put("state", "app").put("app", it)) }
         val animating = out.optBoolean("animating")
         val wasMoving = s.still < STREAM_REST
         s.still = if (animating) 0 else s.still + 1
@@ -1219,7 +1219,7 @@ class MotuRenderer {
         val started = System.nanoTime()
         if (appInFront) app.followIfPending()
         val (out, surface, sync) = liveFrame(seq, m)
-        if (appInFront && seq >= 0 && m.optBoolean("news", true)) app.news()?.let { out.put("app", it) }
+        if (appInFront && seq >= 0 && m.optBoolean("news", true)) app.news(moving = finger.held || out.optBoolean("animating"))?.let { out.put("app", it) }
         if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows
         if (surface.onCanvas) return out.put("frame", "gl").put("ms", (System.nanoTime() - started) / 1_000_000) // drawn on the page's canvas
         val page = page

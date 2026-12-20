@@ -70,6 +70,10 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     private var life = Life.RESUMED
     /** The last [news] the page was told: a request or another app it has not seen yet is news. */
     private var told: Pair<Int?, Any?> = null to null
+    /** When a finger was lifted whose outcome the page has not been told (the app's clock), or null. */
+    private var owedSince: Long? = null
+    /** An app that never stops animating is told of all the same, this long after the lift. */
+    private val OWED_AT_MOST_MS = 3_000L
     private val context get() = ApplicationProvider.getApplicationContext<android.app.Application>()
 
     /** The window the device shows: the top Activity's, or null when the app is not running. */
@@ -88,8 +92,14 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 }
                 // What the finger did is the app's: a click may start or finish an Activity. Only then is
                 // there something to settle — a scroll's fling keeps going in the ticks.
+                val before = stack.lastOrNull()
                 follow(settleFirst = false, live = true)
-                return reply(seq)
+                // The whole state (the semantics, the composition's walk) is read once the app comes to
+                // rest, by [news]: read here, it held the first frames of every fling, on any app. What
+                // the lift already did — a screen opened, a toast, a request — is told at once.
+                if (stack.lastOrNull() !== before || hasNews()) return reply(seq)
+                owedSince = android.os.SystemClock.uptimeMillis()
+                return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true).put("phase", phase)
             }
             "key", "text" -> {
                 // The page's keyboard on the top window (see Keyboard): live, the ticks show it.
@@ -522,13 +532,19 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
 
     /**
      * LIVE: what the page has not been told — a witness, a toast, a request the system now shows, another
-     * app opened — as an app reply, or null when there is nothing new.
+     * app opened, or the state a lifted finger is owed ([owedSince]) — as an app reply, or null when there
+     * is nothing new. [moving]: the app still animates, or a finger is down.
      */
-    fun news(): JSONObject? {
+    fun news(moving: Boolean): JSONObject? {
         if (stack.isEmpty()) return null
-        noteToasts()
-        if (events.length() == 0 && told.first == device.pending?.id && told.second === device.outside) return null
+        val owed = owedSince?.let { !moving || (!finger.held && android.os.SystemClock.uptimeMillis() - it >= OWED_AT_MOST_MS) } ?: false
+        if (!hasNews() && !owed) return null
         return reply(-1)
+    }
+
+    private fun hasNews(): Boolean {
+        noteToasts()
+        return events.length() > 0 || told.first != device.pending?.id || told.second !== device.outside
     }
 
     /** An Intent no Activity of the app answers: what the system shows for it ([Device]), or only reported. */
@@ -567,6 +583,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         device.pending?.let { out.put("pending", JSONObject(it.json.toString()).put("id", it.id)) }
         device.outside?.let { out.put("outside", it) }
         told = device.pending?.id to device.outside
+        owedSince = null
         if (entry == null) return out.put("activity", JSONObject.NULL)
         out.put("activity", entry.activity.localClassName).put("title", entry.activity.title?.toString() ?: JSONObject.NULL)
             .put("density", entry.activity.resources.displayMetrics.density.toDouble())

@@ -19,7 +19,11 @@
 //   { "motu": "native-web-tree/1", "renderer": "snap/web/index.html?…&bridge",
 //     "encoded": ["snap/app.snap", …], "isolate": ["snap/web/index.html"] }
 //
-// It becomes one tree, its relative paths kept, so the page finds what it reads beside itself.
+// It becomes one tree, its relative paths kept, so the page finds what it reads beside itself. Each large
+// file that is not a script or a page (the JVM, the JDK, jars, a snapshot) is ALSO a tree of its own,
+// named in the big tree as the file's `at`: that tree's address is the file's content, so the host
+// redirects to it, and every lagoon and every build that holds the same bytes shares one copy in the
+// viewer's cache. A script or a page is never moved: it resolves what it loads beside itself.
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -85,6 +89,10 @@ export function bakeUnavailable(html, reason) {
  */
 export const WHOLE_FORMAT = 'native-web-tree/1';
 
+/** Files at least this large, and not a script or a page, get an address of their own (see above). */
+export const SHARED_AT = 1024 * 1024;
+const shareable = (name, entry) => entry.size >= SHARED_AT && !entry.isolate && !/\.(m?js|html?)$/i.test(name);
+
 /** A build staged as one directory (`motu-web.json`): one tree, served under its own paths. */
 function wholeTree(dir, spec) {
   if (spec.motu !== WHOLE_FORMAT) throw new Error(`${join(dir, 'motu-web.json')}: not ${WHOLE_FORMAT}`);
@@ -107,7 +115,13 @@ function wholeTree(dir, spec) {
     for (const p of parts) blobs.set(p.hash, p);
     // The host refuses a whole tree for one name it does not serve (host manifest.mjs, NAME), and only says so as a 404.
     if (!/^[A-Za-z0-9._@+-][A-Za-z0-9._@+/-]*$/.test(name) || name.includes('..')) throw new Error(`${join(dir, name)}: a lagoon host serves no file of this name (letters, digits and . _ @ + - only)`);
-    files[name] = { size, parts: parts.map((p) => p.hash), ...(encoded.has(name) ? { encoding: 'br' } : {}), ...(isolate.has(name) ? { isolate: true } : {}) };
+    const entry = { size, parts: parts.map((p) => p.hash), ...(encoded.has(name) ? { encoding: 'br' } : {}), ...(isolate.has(name) ? { isolate: true } : {}) };
+    if (shareable(name, entry)) {
+      const own = Buffer.from(JSON.stringify({ motu: TREE_FORMAT, part: PART, files: { [name.split('/').pop()]: entry } }));
+      const at = sha256(own);
+      blobs.set(at, { bytes: own });
+      files[name] = { ...entry, at };
+    } else files[name] = entry;
     bytes += size;
   }
   if (!files[page]) throw new Error(`${join(dir, page)}: the renderer page is not in the build`);

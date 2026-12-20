@@ -82,6 +82,32 @@ const at = (p) => `${B}/__motu_tree/${sha(treeBytes)}/${p}`;
   t('an isolate mark that is not a boolean is refused', parseTree(JSON.stringify({ ...tree, files: { a: { ...one, isolate: 'yes' } } })) === null);
   t('br and isolate marks are kept', parseTree(JSON.stringify({ ...tree, files: { a: { ...one, encoding: 'br', isolate: true } } }))?.files.a.encoding === 'br');
 }
+{
+  // A file with an address of its own: a permanent redirect there, only when that tree holds these bytes.
+  const entry = { size: big.length, parts: parts.map(sha) };
+  const own = Buffer.from(JSON.stringify({ motu: 'file-tree/1', part: PART, files: { 'app.jar': entry } }));
+  const other = Buffer.from(JSON.stringify({ motu: 'file-tree/1', part: PART, files: { 'app.jar': { size: small.length, parts: [sha(small)] } } }));
+  const wide = Buffer.from(JSON.stringify({ motu: 'file-tree/1', part: 8, files: { 'app.jar': { size: big.length, parts: [sha('01234567'), sha('89')] } } }));
+  const build = { motu: 'file-tree/1', part: PART, files: {
+    'cp/app.jar': { ...entry, at: sha(own) },
+    'cp/wrong.jar': { ...entry, at: sha(other) },
+    'cp/absent.jar': { ...entry, at: sha('no such tree') },
+    'cp/cut.jar': { ...entry, at: sha(wide) },
+  } };
+  const buildBytes = Buffer.from(JSON.stringify(build));
+  for (const b of [own, other, wide, buildBytes]) await put(b);
+  const in_ = (p) => `${B}/__motu_tree/${sha(buildBytes)}/${p}`;
+  const r = await fetch(in_('cp/app.jar'), { redirect: 'manual' });
+  t('a file with its own address is a permanent redirect there', r.status === 308 && r.headers.get('location') === `/__motu_tree/${sha(own)}/app.jar`, `${r.status} ${r.headers.get('location')}`);
+  t('…cached for good, as the tree is', /immutable/.test(r.headers.get('cache-control')));
+  const followed = await fetch(in_('cp/app.jar'), { headers: { range: 'bytes=2-8' } });
+  t('…and a range asked through it comes back right', followed.status === 206 && (await followed.text()) === '2345678');
+  for (const [name, why] of [['cp/wrong.jar', 'holds another file'], ['cp/absent.jar', 'is not on this host'], ['cp/cut.jar', 'cuts its parts otherwise']]) {
+    const x = await fetch(in_(name), { redirect: 'manual' });
+    t(`a file whose own tree ${why} is served where it is`, x.status === 200 && (await x.text()) === '0123456789', String(x.status));
+  }
+  t('an address that is not a hash is refused', parseTree(JSON.stringify({ ...tree, files: { a: { size: 1, parts: [sha('x')], at: 'elsewhere' } } })) === null);
+}
 
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);

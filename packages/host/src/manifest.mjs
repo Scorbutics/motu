@@ -80,6 +80,9 @@ export const contentTypeOf = (name) => TYPES[String(name).split('.').pop().toLow
 //                               so the browser decodes it (a 363 MB snapshot travels as 64 MB)
 //   "isolate": true             a page that runs threads: served with Document-Isolation-Policy, so it
 //                               gets SharedArrayBuffer inside a lagoon that is not cross-origin isolated
+//   "at": "<tree hash>"         the same file as the only file of another tree, whose address is its
+//                               content: served as a permanent redirect there, so every build holding
+//                               these bytes (a JVM, a JDK, a jar) shares one copy in the viewer's cache
 //
 // Every part but a file's last is exactly `part` bytes. The tree is itself a chunk, so its address is
 // its content: a tree that did not change keeps its URL across publishes, and a browser its cache.
@@ -101,6 +104,7 @@ export function parseTree(bytes) {
     if (f.parts.length !== Math.max(1, Math.ceil(f.size / t.part)) || !f.parts.every((h) => typeof h === 'string' && HASH.test(h))) return null;
     if (f.encoding !== undefined && !ENCODINGS.has(f.encoding)) return null;
     if (f.isolate !== undefined && typeof f.isolate !== 'boolean') return null;
+    if (f.at !== undefined && (typeof f.at !== 'string' || !HASH.test(f.at))) return null;
   }
   return t;
 }

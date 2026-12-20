@@ -411,6 +411,16 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     return t;
   }
 
+  /** Where a tree's file with `at` is served on its own, or null when that tree is not the same file. */
+  function sharedAt(tree, file, name) {
+    const base = name.split('/').pop();
+    const t = treeByHash(file.at);
+    const f = t?.files[base];
+    const same = f && Object.keys(t.files).length === 1 && t.part === tree.part && f.size === file.size && f.encoding === file.encoding &&
+      !f.isolate && !f.at && f.parts.length === file.parts.length && f.parts.every((h, i) => h === file.parts[i]);
+    return same ? `/__motu_tree/${file.at}/${encodeURIComponent(base)}` : null;
+  }
+
   /** Bytes [start, end) of a tree's file, gathered from the parts they span; null if a part is gone. */
   function readTreeFile(tree, file, start, end) {
     const out = [];
@@ -800,6 +810,14 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       // a frame with a Document-Isolation-Policy always gets a process of its own, which Chrome on
       // Android runs as background work on the slow cores, while one under an isolated parent shares
       // the parent's foreground process. The flag is in the URL, so each answer is cached apart.
+      // A file with an address of its own (`at`): sent there, for good, when that tree holds these very
+      // bytes as its only file. A browser caches the redirect with the tree, and the file once for every
+      // build that has it. Anything else (no such tree on this host, another file) is served here.
+      const own = file.at ? sharedAt(tree, file, name) : null;
+      if (own) {
+        res.writeHead(308, { location: own, ...IMMUTABLE, ...EMBEDDABLE });
+        return res.end();
+      }
       const head = { 'content-type': contentTypeOf(name), ...IMMUTABLE, ...EMBEDDABLE };
       if (file.encoding) head['content-encoding'] = file.encoding;
       else head['accept-ranges'] = 'bytes';

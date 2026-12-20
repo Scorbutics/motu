@@ -122,15 +122,14 @@ struct PhaseAnimatorProbe: View {
                 } animation: { _ in .linear(duration: 0.1) }
             // The clock, 100 points a second, the animations' own. A frame is taken once nothing has moved
             // for a while: this moves until the rest are done.
-            Text("clock")
-                .keyframeAnimator(initialValue: 0.0, trigger: appeared) { content, x in
-                    content.offset(x: x)
-                        .onChange(of: x >= 20) { started += 1 }
-                        .onChange(of: x >= 70) { midway += 1 }
-                        .onChange(of: x >= 80) { later += 1 }
-                } keyframes: { _ in
-                    LinearKeyframe(165, duration: 1.65)
-                }
+            KeyframeAnimator(initialValue: 0.0, trigger: appeared) { x in
+                Text("clock").offset(x: x)
+                    .onChange(of: x >= 20) { started += 1 }
+                    .onChange(of: x >= 70) { midway += 1 }
+                    .onChange(of: x >= 80) { later += 1 }
+            } keyframes: { _ in
+                LinearKeyframe(165, duration: 1.65)
+            }
         }
         .padding()
         .onAppear { appeared += 1 }

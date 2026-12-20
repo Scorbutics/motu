@@ -1,6 +1,9 @@
 // The lab's second phase-animator probe: not a sample. Animators triggered as they appear, which iOS was
 // seen to leave at their second phase (PhaseAnimatorProbe): in the view from the start, triggered an update
-// later, put in later, and put in while UIKit's animations are on, which the lab turns off.
+// later, put in later, and put in while UIKit's animations are on, which the lab turns off. iOS's answer is
+// not one answer: in capture 50570961671 the linear and ease animators put in later stay at their second
+// phase on the iPad and go through on the iPhone. So this probe is a record, not a target: the engine, where
+// all of them go through, is not to be fitted to it.
 #if OpenSwiftUI
 import OpenSwiftUI
 #else

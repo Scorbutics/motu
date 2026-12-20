@@ -1,0 +1,19 @@
+# Native libraries of Android apps, on WjASM
+
+WjASM (its `nativelib/`) translates arm64 `.so` files into WebAssembly modules that its `java.wasm` loads at
+`System.loadLibrary`. It knows nothing of Android beyond bionic's ABI and EGL/OpenGL ES. What is Android lives here:
+
+- `ndk/android.inc`: libandroid (assets, configuration, `ANativeWindow`, looper, sensors), answered by
+  `dev.motu.android.Ndk` in the renderer. A WjASM runtime extension: `nativelib/jvm/link.sh` with
+  `EXTENSIONS=ndk/android.inc` links it into `java.wasm` (`test/site.sh` does, into WjASM's `out/nl-android`).
+  `ndk/imports.py` lists the names it answers, for WjASM's `translate.py --imports`.
+- `apk/translate_apk.py APP.apk OUT`: the APK's `lib/arm64-v8a/*.so` translated by WjASM's `nativelib/c/translate.py`
+  (cached by content): `OUT/lib` is the folder for `java.library.path`.
+- `test/ndk.sh`: libandroid against stand-in classes, in a desktop JVM. `test/surface.sh`: a translated library drawing on
+  a `SurfaceView` in the renderer. `test/psdk/`: a whole app's engine (see its README).
+
+Every script finds WjASM through `WJASM` (default `~/dev/WjASM`); their work files go to WjASM's `build/nativelib/c/`.
+
+The frame checks (`test/surface.sh`, `test/psdk/surface.sh`) need a renderer from motu 8892bbd or later (a SurfaceView's
+frames no longer tear): an app's unit-test classpath built since then, given as `CLASSPATH_FILE` (WjASM's `tools/env.js`).
+With an older one, about one frame in a hundred mixes two of the library's frames and fails.

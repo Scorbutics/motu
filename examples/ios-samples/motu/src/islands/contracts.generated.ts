@@ -116,6 +116,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-phase-animator-appear-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-phase-animator-probe': {
     input: [],
     output: {  },

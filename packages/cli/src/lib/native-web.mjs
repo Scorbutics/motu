@@ -105,6 +105,8 @@ function wholeTree(dir, spec) {
     // An encoded file travels and is stored compressed: its .br copy IS the file, marked as such.
     const { size, parts } = partsOf(realpathSync(join(dir, encoded.has(name) ? `${name}.br` : name)));
     for (const p of parts) blobs.set(p.hash, p);
+    // The host refuses a whole tree for one name it does not serve (host manifest.mjs, NAME), and only says so as a 404.
+    if (!/^[A-Za-z0-9._@+-][A-Za-z0-9._@+/-]*$/.test(name) || name.includes('..')) throw new Error(`${join(dir, name)}: a lagoon host serves no file of this name (letters, digits and . _ @ + - only)`);
     files[name] = { size, parts: parts.map((p) => p.hash), ...(encoded.has(name) ? { encoding: 'br' } : {}), ...(isolate.has(name) ? { isolate: true } : {}) };
     bytes += size;
   }

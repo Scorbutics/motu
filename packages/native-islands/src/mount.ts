@@ -4,6 +4,7 @@ import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate
 import { type NativeBoot, type NativeContract, type NativeElementSpec, type NrpError, type SemanticsNode, type Terminal, inputName, witnessEntries } from './protocol.js';
 import { renderer, rendererUrl } from './renderers.js';
 import { changed, clientFor } from './client.js';
+import { SLOW_STEP_MS, partName } from './drawing.js';
 import { NATIVE_OUTPUT_EVENT, type NativeNote, type NativeOutputDetail, type NativeScreenElement, SCREEN_TAG, ensureStyle } from './screen.js';
 
 export const PAGE = Math.random().toString(36).slice(2, 8);
@@ -87,7 +88,7 @@ export function mountNative(
   container.replaceChildren(frame);
 
   // Not on a screen: until this island's first answer, its frame says how far the renderer has come — on
-  // a screen, the screen shows it. Once the renderer answers, there is nothing to say.
+  // a screen, the screen shows it.
   let bootOff: (() => void) | undefined;
   if (!screenEl) {
     const line = document.createElement('div');
@@ -102,8 +103,17 @@ export function mountNative(
         : `${b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer'} — ${step.label} (${n.indexOf(step) + 1} of ${n.length})`;
       if (!line.isConnected) frame.replaceChildren(line);
     };
-    bootOff = client.onBoot((b) => (b.ready ? (bootOff?.(), (bootOff = undefined), line.remove()) : show(b)));
-    if (client.boot.ready) bootOff();
+    // Android runs: what is left is this island's own answer, said once it takes more than a moment.
+    const asked = performance.now();
+    const drawing = () => {
+      const ms = performance.now() - Math.max(asked, client.boot.since);
+      if (!client.boot.ready || client.boot.failed || ms < 400 || frame.dataset.motuNativeState) return;
+      line.textContent = `Drawing the ${partName(spec.target)}… ${Math.round(ms / 1000)} s${ms > SLOW_STEP_MS ? ' — longer than usual: reload if nothing comes' : ''}`;
+      if (!line.isConnected) frame.replaceChildren(line);
+    };
+    const timer = setInterval(drawing, 500);
+    const off = client.onBoot((b) => { if (!b.ready || b.failed) show(b); });
+    bootOff = () => { off(); clearInterval(timer); line.remove(); };
   }
 
   // Outputs: the island's own lambda ran in the renderer; report it as the declared CustomEvent by
@@ -172,7 +182,9 @@ export function mountNative(
           const values = wanted;
           // Live: the change goes in without a settled frame (that would end what is animating — a released
           // ripple); the screen's frames show it, and the island is read again once they go still.
-          const live = !!screenEl?.live;
+          // Only once a person has used this screen: before, nothing of theirs is animating, and a flow (or
+          // the next state being shown) needs the island read again before it looks for a node in it.
+          const live = !!screenEl?.live && screenEl.handled;
           mounting = !sent;
           reply = sent
             ? await client.request({ type: 'keys', slot, values: changed(sent, values), ...(live ? { live: true } : {}) })
@@ -183,7 +195,12 @@ export function mountNative(
         } else break;
         if (disposed) return;
         paint(reply);
-        if (reply.type === 'error') break;
+        if (reply.type === 'error') {
+          // Nothing is mounted, so nothing queued behind the mount can run: kept, it would ask for the
+          // refused mount again at once, for ever. The next change, or a renderer come back, asks again.
+          if (!sent) work.length = 0;
+          break;
+        }
       }
     } finally {
       busy = false;
@@ -202,6 +219,7 @@ export function mountNative(
       return;
     }
     if (m.type !== 'settled' || !m.semantics) return;
+    nodes = m.semantics.nodes;
     // What the app did for this answer (its log, files, databases, network): kept on the island for
     // whoever reads it, and said in the device's panel when the island is in a screen that has one.
     if (m.witness) {
@@ -242,6 +260,24 @@ export function mountNative(
     frame.replaceChildren(img, layer);
   };
 
+  let nodes: SemanticsNode[] = [];
+  /**
+   * A tap on one of the nodes this page shows. Live, they may be old ones: a key change goes in without an
+   * answer that reads the island again (that waits for the frames to go still), and the platform numbers
+   * its nodes anew when it recomposes them. So the island is read first, and the same node (its text, and
+   * which of those with that text) is tapped under its number now.
+   */
+  const tap = async (n: SemanticsNode): Promise<Terminal> => {
+    let node = n.id;
+    if (screenEl?.live) {
+      const same = (o: SemanticsNode) => o.clickable && o.text === n.text && o.role === n.role;
+      const nth = nodes.filter(same).findIndex((o) => o.id === n.id);
+      const now = await client.request({ type: 'keys', slot, values: {}, frame: 'none' });
+      if (now.type === 'settled' && now.semantics) node = now.semantics.nodes.filter(same)[Math.max(0, nth)]?.id ?? node;
+    }
+    return client.request({ type: 'input', slot, action: 'tap', node });
+  };
+
   const nodeEl = (n: SemanticsNode, density: number) => {
     const el = document.createElement(n.clickable ? 'button' : 'span');
     el.className = 'motu-native__node';
@@ -261,7 +297,7 @@ export function mountNative(
         // Live: a pointer is the finger on the screen (it already pressed what is under it); this node
         // answers the keyboard only (a click with no pointer: detail 0).
         if (screenEl?.live && (ev as MouseEvent).detail > 0) return;
-        work.push(() => client.request({ type: 'input', slot, action: 'tap', node: n.id }));
+        work.push(() => tap(n));
         void pump();
       });
     }

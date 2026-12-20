@@ -150,3 +150,12 @@ test('motu-web.json that names a file outside the build, or an encoded file with
   put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'index.html', encoded: ['big.bin'] }));
   assert.throws(() => nativeWebTrees(dir), /no big\.bin\.br/);
 });
+
+test('a file the host would not serve is refused, instead of a tree that is never found', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-name-'));
+  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'index.html?bridge' }));
+  put(dir, 'index.html', '<!doctype html>');
+  assert.match(nativeWebTrees(dir).rendererUrl, /index\.html\?bridge$/);
+  put(dir, 'host/Outer$Inner.class', 'CAFE');
+  assert.throws(() => nativeWebTrees(dir), /Outer\$Inner\.class: a lagoon host serves no file of this name/);
+});

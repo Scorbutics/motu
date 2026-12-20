@@ -3,6 +3,7 @@ import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type 
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { RecordedSocket } from './recorded.js';
 import { BROWSER_BOOT, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
+import { type NativeRequest, STUCK_STEP_MS } from './drawing.js';
 import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
@@ -11,8 +12,11 @@ const SILENT_MS = 10_000;
 /** One request for this long, the renderer otherwise alive: it is stuck on it. */
 const STUCK_MS = 30_000;
 interface AliveNotice { type: 'alive'; busy?: string; ms?: number }
-/** A renderer process's connection: `lost` (closed or silent — reconnecting), or `stuck` on one request. */
-export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'resting'; busy?: string; ms?: number }
+/**
+ * The renderer's health: `lost` (a process: closed or silent — reconnecting), `stuck` on one request, or
+ * `stopped` (one in this browser ended: `busy` says why).
+ */
+export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'resting' | 'stopped'; busy?: string; ms?: number }
 
 /**
  * How long a HIDDEN page keeps its renderer connection. A renderer serves the pages connected to it, and
@@ -276,7 +280,41 @@ export class NrpClient {
     for (const fn of this.#bootListeners) fn(this.boot);
   }
 
-  // ---- HEALTH (a renderer process only). Its heartbeat (`alive`, every 3 s, from its socket thread) tells a
+  // ---- WHAT IS ASKED. The requests still unanswered and the last ones answered: what a screen with no picture
+  // yet is waiting for (drawing.ts), and how a renderer in this browser, which sends no heartbeat, is found stuck.
+  readonly requests: NativeRequest[] = [];
+
+  #ask(seq: number, m: Record<string, unknown>) {
+    const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+    this.requests.push({ seq, type: String(m.type), action: str(m.action), slot: str(m.slot), target: str(m.target), at: performance.now() });
+    if (this.requests.length > 80) {
+      const old = this.requests.findIndex((r) => r.ms != null);
+      if (old >= 0) this.requests.splice(old, 1);
+    }
+  }
+
+  #answered(m: Terminal) {
+    const i = this.requests.findIndex((r) => r.seq === m.seq);
+    if (i < 0) return;
+    const r = this.requests[i];
+    r.ms = performance.now() - r.at;
+    if (m.type === 'error') r.error = m.message;
+    else if (r.type === 'tick') this.requests.splice(i, 1); // one a frame: nothing to keep
+  }
+
+  #watchBrowser(ws: NrpSocket) {
+    clearInterval(this.#watch);
+    this.#watch = setInterval(() => {
+      if (this.#ws !== ws) return clearInterval(this.#watch);
+      const oldest = this.requests.find((r) => r.ms == null);
+      // One request at a time: it is under way since the last answer, not since it was sent.
+      const ms = oldest ? performance.now() - Math.max(oldest.at, ...this.requests.map((r) => (r.ms != null ? r.at + r.ms : 0))) : 0;
+      if (oldest && ms > STUCK_STEP_MS) this.#setHealth({ state: 'stuck', busy: oldest.action ?? oldest.type, ms });
+      else if (this.health.state === 'stuck') this.#setHealth({ state: 'ok' });
+    }, 1000);
+  }
+
+  // ---- HEALTH. A renderer process's heartbeat (`alive`, every 3 s, from its socket thread) tells a
   // link gone silent from a renderer alive but stuck on one request: an open socket alone tells neither.
   health: NativeHealth = { state: 'ok' };
   #healthListeners = new Set<(h: NativeHealth) => void>();
@@ -460,6 +498,7 @@ export class NrpClient {
         new Promise<Terminal>((resolve) => {
           const seq = ++this.#seq;
           this.#waiting.set(seq, resolve);
+          this.#ask(seq, msg);
           ws.send(JSON.stringify({ ...msg, seq }));
         }),
       (e: Error): Terminal => ({ type: 'error', seq: -1, code: 2, message: e.message }),
@@ -479,6 +518,7 @@ export class NrpClient {
     this.#waiting.set(seq, (m) => {
       if (m.type === 'error') console.error(`motu: the display this page asks for: ${m.message}`);
     });
+    this.#ask(seq, { type: 'display' });
     ws.send(JSON.stringify({ type: 'display', ...pageDisplay(), seq }));
     // Open again after a connection that went away: the renderer may be a new one (restarted, a tunnel
     // re-made) that knows none of this page's islands. They mount again, in order, before anything else.
@@ -486,6 +526,7 @@ export class NrpClient {
     this.#opened = true;
     this.#retryMs = 1000;
     this.#setHealth({ state: 'ok' });
+    if (this.boot.inBrowser) this.#watchBrowser(ws);
     if (this.canStream) this.#watchSilence(ws, () => { ws.onclose?.(); ws.onclose = null; });
     resolve(ws);
   }
@@ -606,6 +647,7 @@ export class NrpClient {
       ws.onclose = () => {
         if (this.#ws !== ws && this.#ws !== undefined) return; // a socket given up already (silent), closing late
         if (this.#opened && this.canStream && !this.#resting) this.#setHealth({ state: 'lost' });
+        if (this.#opened && this.boot.inBrowser) this.#setHealth({ state: 'stopped', busy: ws.failure });
         clearInterval(this.#watch);
         this.#open = undefined;
         this.#ws = undefined;
@@ -613,7 +655,11 @@ export class NrpClient {
         // A renderer PROCESS that went away is looked for again, so the page is back before the next tap.
         if (this.#opened && this.canStream) this.#reconnectSoon();
         // Anything still waiting will never be answered: could not run, retry.
-        for (const [seq, done] of this.#waiting) done({ type: 'error', seq, code: 2, message: 'the native renderer closed the connection' });
+        for (const [seq, done] of this.#waiting) {
+          const gone: Terminal = { type: 'error', seq, code: 2, message: ws.failure ?? 'the native renderer closed the connection' };
+          this.#answered(gone);
+          done(gone);
+        }
         this.#waiting.clear();
       };
       const framed: FrameSocket | null = ws instanceof FrameSocket ? ws : null;
@@ -656,6 +702,7 @@ export class NrpClient {
         if (bitmap) (m as { bitmap?: ImageBitmap }).bitmap = bitmap;
         // A renderer from before `ready` carried its request's number answers the app question with none.
         if (m.type === 'ready' && m.seq === undefined) (m as { seq: number }).seq = helloSeq;
+        this.#answered(m);
         const done = this.#waiting.get(m.seq);
         if (done) {
           this.#waiting.delete(m.seq);

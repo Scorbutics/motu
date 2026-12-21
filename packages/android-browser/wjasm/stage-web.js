@@ -177,8 +177,16 @@ fs.writeFileSync(path.join(out, "host.json"), JSON.stringify({ mounts, stats }))
 // replay never loaded (a tap on something it never touched, another screen) is read from these.
 fs.rmSync(path.join(out, "host"), { recursive: true, force: true });
 let hostBytes = 0;
+// A class file of a classpath folder that the pack holds whole is not linked: a host may refuse its name (A$B.class),
+// and the page never asks the host for it.
+const inFolder = (f) => classpath.some((e) => f.path.startsWith(e + "/") && fs.statSync(e).isDirectory());
+const packedWhole = (f) => f.pages && f.pages.length >= Math.ceil(fs.statSync(f.path).size / 4096);
 for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) {
   if (!fs.existsSync(f.path)) throw new Error(`${f.path}: in the pack, not on this machine`);
+  if (inFolder(f) && !/^[\w.@+-]+$/.test(path.basename(f.path))) {
+    if (packedWhole(f)) continue;
+    throw new Error(`${f.path}: a name a host may refuse, and the pack holds only part of it`);
+  }
   const dest = path.join(out, "host", f.path);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.symlinkSync(fs.realpathSync(f.path), dest);

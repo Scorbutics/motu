@@ -62,6 +62,7 @@ node -e '
 say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch}"
 # shellcheck source=../../../../swift/linux-renderer/engine-env.sh
 source "$repo/swift/linux-renderer/engine-env.sh"
+motu_engine_changed "$here" "$build/host"
 swift build --package-path "$here" --scratch-path "$build/host" --product motu-lagoon-linux \
   -c "$config" "${testable[@]}" >&2
 

@@ -52,6 +52,7 @@ done
 say "building the lagoon host on ${MOTU_OPENSWIFTUI:-the fork, linux/text branch}"
 # shellcheck source=../../../../swift/linux-renderer/engine-env.sh
 source "$repo/swift/linux-renderer/engine-env.sh"
+motu_engine_changed "$here" "$build/host"
 # Core Data's accessors of the probes' @NSManaged declarations, which iOS supplies at run time: read
 # from LabProbes' object files (left undefined there), written into Sources/ManagedAccessors, linked.
 say "Core Data: the probes' @NSManaged accessors → Sources/ManagedAccessors"

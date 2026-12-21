@@ -15,7 +15,9 @@ WjASM (its `nativelib/`) translates arm64 `.so` files into WebAssembly modules t
 - `lagoon/stage.sh APP READY`: an app's lagoon renderer, translated in the viewer's browser: `java.wasm` with sowasm's JIT
   (WjASM's `out/nl-android-jit`), a snapshot taken with the app's libraries loaded (READY, a composable that starts no thread),
   staged for `motu lagoon publish --native-web`. The app is staged first with `MOTU_NATIVE_LIBS=translate`
-  (`../stage.mjs`), which copies its arm64 libraries to `build/web/lib`. `examples/psdk-engine` is published this way:
+  (`../stage.mjs`), which copies its arm64 libraries to `build/web/lib`. Their imports are checked first against what the
+  site's runtime answers (its `sowasm.provided`): one nothing answers stops the build, not the page (`IMPORTS=warn` to go on).
+  `examples/psdk-engine` is published this way:
   ```sh
   (cd examples/psdk-engine && ./gradlew :app:motuClasspath && MOTU_APP_ROOT=$PWD MOTU_NATIVE_LIBS=translate node ../../packages/android-browser/stage.mjs)
   packages/android-browser/native-libs/lagoon/stage.sh examples/psdk-engine dev.example.psdk.EngineScreenKt.EngineReady

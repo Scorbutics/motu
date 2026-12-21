@@ -26,6 +26,15 @@ NDK=${NDK:-$HOME/Android/Sdk/ndk/28.2.13676358}/toolchains/llvm/prebuilt/linux-x
 mkdir -p "$T/lib"
 for so in "$WEB"/lib/*.so; do "$NDK/bin/llvm-strip" --strip-debug "$so" -o "$T/lib/$(basename "$so")"; done
 ls -la "$T/lib" | awk 'NR > 1 {print "  " $5, $NF}'
+# Every import of the libraries against what the site's runtime answers (its sowasm.provided, from WjASM's link.sh): one
+# nothing answers would stop the page the first time it is called, so it stops the build here. IMPORTS=warn: report and go
+# on (a library may import what it never calls).
+if [[ -f $SITE/sowasm.provided ]]; then
+  python3 "$S/nativelib/sowasm/tools/imports.py" --provided "$SITE/sowasm.provided" "$T"/lib/*.so ||
+    [[ ${IMPORTS:-} == warn ]] || { echo "stage.sh: the libraries import what $SITE's runtime lacks (above); IMPORTS=warn to stage anyway" >&2; exit 1; }
+else
+  echo "stage.sh: $SITE has no sowasm.provided (linked before WjASM's link.sh wrote one): imports not checked" >&2
+fi
 
 export WJASM=$S APP CLASSPATH_FILE=$APP/motu/android/build/classpath.txt WEBN=$WEB/native
 export JVM_MOUNTS=$S,$APP,$HOME/.gradle,$HOME/.m2,$(dirname "$SITE")

@@ -9,7 +9,7 @@
 //              records the repayment and reads the group again, so `expenses` moves — the host's
 //              doing, which is why no island `writes` it. `share` opens the system's share sheet.
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { BalancesRegion, ProducedBalancesKeys } from './balances.region';
 

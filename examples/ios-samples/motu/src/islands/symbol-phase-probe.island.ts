@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's SF Symbol phase probe (../LabProbes/Sources/SymbolPhaseProbe.swift), not a sample:
 // SymbolProbe's symbols at evenly spread fractions of a pixel, so the oracle's snapped frames average

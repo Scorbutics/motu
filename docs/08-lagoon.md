@@ -355,7 +355,17 @@ export const scenarios = [
 ```
 
 A step clicks what a person clicks (the app's own link, by accessible name) or navigates to a path, and
-asserts which screen is open and what a slot renders. Every backend call a screen makes is held to a
+asserts which screen is open and what a slot renders. `expectLayout` asserts text the screen's LAYOUT
+draws, which is the whole app on an app screen (`nativeApp`): its semantics nodes, never the device
+panel beside them. A click finds names in open shadow roots too, where an app screen draws its nodes.
+`within: <seconds>` (default 3) is how long the step's click target and assertion may take to appear,
+for an app whose renderer starts, or whose work runs, on its own time:
+
+```ts
+{ name: 'the demo snapshot opens on its imported project', screen: 'demo',
+  steps: [{ expectLayout: 'Project', within: 240 },
+          { click: 'Project', expectLayout: ['Release', 'Debug'], within: 120 }] },
+``` Every backend call a screen makes is held to a
 declaration (`flow-calls`): the layout's calls, which no region's flow ever makes, are where Peps' four
 undeclared tables were. `motu screen verify [id]` runs it alone; `motu check --runtime` includes it.
 
@@ -956,17 +966,17 @@ succeeds silently.
 ### `motu archipelago snapshot` pictures the composed page
 
 It screenshots the **region view**, full page, not the islands
-(`packages/cli/src/playwright-lagoon.mjs:1055`; islands are element screenshots at `:898-902`).
+(`packages/cli/src/lagoon/playwright.mjs:1055`; islands are element screenshots at `:898-902`).
 
 > WHAT THIS CATCHES THAT AN ISLAND SHOT CANNOT: arrangement. The frame is not declared and therefore
 > not checked, and this project has already shipped the consequence — two agents each extended the
 > frame's slot lookup, the naive merge made one agent's widget render as the other's, and
 > `archipelago verify --runtime` was BYTE-IDENTICAL between the correct and broken resolutions. Every
 > island rendered correctly in isolation. Only the composition was wrong.
-> — `packages/cli/src/playwright-lagoon.mjs:1005-1012`
+> — `packages/cli/src/lagoon/playwright.mjs:1005-1012`
 
 Deliberately the region view, not mountpoints: the question is what a person sees
-(`playwright-lagoon.mjs:1013-1016`). States come from the region's **flows' seeds**, deduped — a region
+(`lagoon/playwright.mjs:1013-1016`). States come from the region's **flows' seeds**, deduped — a region
 has no `scenarios` of its own, and one picture of one state would miss the case where the screen
 changes SHAPE (`:1017-1021`; `packages/cli/src/commands/snapshot.mjs:264-295`).
 
@@ -984,7 +994,7 @@ Attribution requires `--remote` and is best-effort — its absence must not fail
 `:400-402`).
 
 Motion is frozen at capture (`animation:none;transition:none;caret-color:transparent`) rather than
-sampled and hoped for (`packages/cli/src/playwright-lagoon.mjs:882-884`, `:1035-1037`).
+sampled and hoped for (`packages/cli/src/lagoon/playwright.mjs:882-884`, `:1035-1037`).
 
 ---
 

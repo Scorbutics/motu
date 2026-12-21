@@ -120,6 +120,8 @@ const PLAIN_STYLE = {
 export function mountScreen(root: HTMLElement, path: string, opts: ScreenMountOptions): boolean {
   const state: ScreenState = window.__motuScreen && window.__motuScreen.unresolved ? window.__motuScreen : { ok: false, unresolved: [] };
   window.__motuScreen = state;
+  // Where the screen's layout is drawn: what a screen flow's `expectLayout` reads.
+  root.setAttribute('data-motu-screen-layout', '');
 
   if (opts.css && !root.ownerDocument.getElementById('motu-island-styles')) {
     const style = root.ownerDocument.createElement('style');

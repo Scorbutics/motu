@@ -59,7 +59,7 @@ Ordered by how likely a stranger is to hit them.
 1. **`motu init` silently skips the `@motujs/*` dependency block on a pnpm workspace.** `inWorkspace`
    looks for an npm/yarn `"workspaces"` field in a `package.json`; formbricks declares
    `pnpm-workspace.yaml`, so init decided it was not a workspace, wrote no `@motujs/*` deps — including
-   `@motujs/adapter-next`, the one package a Next host needs for `nextHostBridge` — and **printed
+   `@motujs/next`, the one package a Next host needs for `nextHostBridge` — and **printed
    success with no warning**. pnpm monorepos are a large share of the Show HN audience.
    (`packages/cli/src/commands/init.mjs`)
 
@@ -150,9 +150,9 @@ not survive reproduction — recorded here because an agent's diagnosis being wr
 
 | # | Fix | Where | Proof |
 |---|---|---|---|
-| 1 | Host adapters are linked like every other package (`packages/adapters/next` → `@motujs/adapter-next`), and `init` now says when it kept an existing `package.json` and therefore wrote no `@motujs/*` block | `lib/util.mjs`, `commands/init.mjs` | `ls node_modules/@motujs/` in formbricks now lists `adapter-next`; it imports and exports `nextHostBridge`. Notice reproduced in a scratch pnpm workspace |
+| 1 | Host adapters are linked like every other package (`packages/frameworks/next` → `@motujs/next`), and `init` now says when it kept an existing `package.json` and therefore wrote no `@motujs/*` block | `lib/util.mjs`, `commands/init.mjs` | `ls node_modules/@motujs/` in formbricks now lists `adapter-next`; it imports and exports `nextHostBridge`. Notice reproduced in a scratch pnpm workspace |
 | 2 | `region-root` reads the `regions: { id: { seed, layout } }` shape, and an inline arrow `layout` warns (naming the one-line fix) instead of erroring as a missing `root` | `commands/verify.mjs` | novu's region switched to the record shape: `PASS`, `region-root` green. Inline-arrow variant: `PASS` with the new warning |
-| 3 | `rsc-boundary` walks the island's whole reachable application graph and names the offending module | `commands/verify.mjs`, `adapters/next/verify.mjs` | the original chain restored in formbricks: 3 named errors incl. `modules/ee/sso/actions.ts` — the exact file arm A traced by hand — in ~1s instead of an opaque rollup error |
+| 3 | `rsc-boundary` walks the island's whole reachable application graph and names the offending module | `commands/verify.mjs`, `frameworks/next/verify.mjs` | the original chain restored in formbricks: 3 named errors incl. `modules/ee/sso/actions.ts` — the exact file arm A traced by hand — in ~1s instead of an opaque rollup error |
 | 4 | `ENOSPC`/`EMFILE`/`ENFILE`/`ENOMEM` classified environmental (exit 2), and the environmental line no longer disqualifies itself by starting with `Error:`; `--help` on any subcommand exits 0 | `commands/verify.mjs`, `run.mjs` | `motu island create --help` → exit 0; missing argument still exits non-zero |
 | 5 | The `ownership` error now names OPEN/CLOSE as the common shape, points at nested `slots`, and says `seed()` is sanctioned for a produced key where `provide()` is not | `commands/verify.mjs` | — (teaching fix; the model was not changed) |
 | 6 | `removal-check` no longer invents a `motu/` directory when motu was initialised into the host root — it uses the declared `islands`/`archipelagos`/`ui`/`shared`/`lagoon` dirs | `commands/removal-check.mjs` | the fallback `relative(hostRoot, cfg.root) \|\| 'motu'` produced `'motu'` for `app: "."`, which is what `motu init . --host next` writes |

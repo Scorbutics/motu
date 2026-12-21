@@ -526,7 +526,11 @@ import hostConfig from '{{hostRootFromLagoon}}/tailwind.config';
 
 const HOST_ROOT = resolve(__dirname, '{{hostRootFromLagoon}}');
 
-const hostContent = Array.isArray(hostConfig.content) ? hostConfig.content : (hostConfig.content?.files ?? []);
+// Typed loosely on purpose: a host's tailwind.config.JS is inferred from its literal, and the branch
+// that literal does not take narrows to \`never\` — which failed the host's own strict \`tsc\`.
+type Glob = string | { raw: string; extension?: string };
+const content = (hostConfig as { content?: Glob[] | { files?: Glob[] } }).content;
+const hostContent: Glob[] = Array.isArray(content) ? content : (content?.files ?? []);
 
 export default {
   ...hostConfig,
@@ -544,7 +548,7 @@ export default {
  *  beyond this is a sign it is reaching for the host instead of emitting an intent. */
 export const NEXT_STUBS = `// Vite aliases point next/* here: the lagoon is a plain SPA with no Next runtime, but an island is
 // still allowed to render a link or read the router. Navigation intents belong to the host bridge
-// (@motujs/adapter-next), so these stubs are inert on purpose — they render and no-op, they never
+// (@motujs/next), so these stubs are inert on purpose — they render and no-op, they never
 // navigate. If an island needs more of Next than this, it is coupling to the host too tightly.
 import { createElement, forwardRef, type ComponentProps } from 'react';
 

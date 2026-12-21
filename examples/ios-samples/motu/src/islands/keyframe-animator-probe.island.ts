@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's keyframe-animator probe (../LabProbes/Sources/KeyframeAnimatorProbe.swift), not a sample:
 // keyframe animators at rest, each saying the value it rests at.

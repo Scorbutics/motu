@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { designMeeting } from '../shared/scrums';
 
 // The app's ScrumCard(_ scrum: DailyScrum), unchanged: a scrum's row in the list, its title, attendee count

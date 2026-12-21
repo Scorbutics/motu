@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { designMeeting } from '../shared/scrums';
 
 // The app's EditScreen, the sheet the detail screen presents for a scrum (motu's ScrumIslands.Edit,

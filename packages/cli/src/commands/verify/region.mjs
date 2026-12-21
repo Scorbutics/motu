@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { readRegions } from '../../lib/eject.mjs';
 import { conditionalSlots, exclusiveDeclared } from '../../lib/lagoon-declares.mjs';
 import { paths } from '../../lib/util.mjs';
-import { pageRenderLagoon, runArchipelagoLagoon } from '../../playwright-lagoon.mjs';
+import { pageRenderLagoon, runArchipelagoLagoon } from '../../lagoon/playwright.mjs';
 import { cssChecks } from './island-static.mjs';
 import { declaredReach, reportBrowserOverride, reportRuntimeDiagnostics } from './reach.mjs';
 import { frameIsPageCheck } from './region-composition.mjs';

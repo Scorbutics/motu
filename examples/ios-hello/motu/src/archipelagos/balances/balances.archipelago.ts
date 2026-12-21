@@ -12,7 +12,7 @@
 //   me         OWNED by picker: BalancesHost's `onPick: { me = $0 }` is the only writer; balances      stated
 //              reads it. Starts at nil.
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { BalancesRegion, ProducedBalancesKeys } from './balances.region';
 

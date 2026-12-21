@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's font-fallback probe (../LabProbes/Sources/FontFallbackProbe.swift), not a sample: text in a
 // custom font the app lacks beside the system font at the same size, over colour fills, so the

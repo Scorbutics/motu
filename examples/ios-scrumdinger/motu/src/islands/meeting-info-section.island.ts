@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { designMeeting } from '../shared/scrums';
 
 // The app's MeetingInfoSection(scrum:startMeetingAction:), unchanged: the detail list's first section,

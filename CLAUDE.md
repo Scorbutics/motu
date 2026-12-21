@@ -7,7 +7,7 @@ LOAD THE ONE THAT MATCHES YOUR TASK before you start it:
 - `motu-regions` — declaring a region: islands vs host, ownership, sources/ports, adoption, parallel agents
 - `motu-evidence` — scenarios, flows, worlds, the lagoon override, `motu lagoon try`, the final look
 - `motu-checks` — which check when, exit codes, `integrate check`, the handover
-- workflows: `island-locate` (survey a page) · `island-create` · `island-extract` · `archipelago-build`
+- workflows: `island-locate` (survey a page) · `island-create` · `island-extract` · `archipelago-build` · `lab-build` (a product motu does not render)
 
 Declaring
 - What a region SHOWS or ACTS ON is an island; what merely ARRANGES it stays host. Survey the PAGE

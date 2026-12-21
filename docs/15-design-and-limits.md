@@ -183,6 +183,13 @@ artifacts at runtime. motu refuses that composition model outright.
 - **The adapter seam is unproven.** The lagoon swaps the *port*, so the app's own orchestration runs
   — but nothing pins the few lines that map a real backend's shape onto that port.
 
+- **A world's port can bypass the call ledger.** A world that re-answers a source's port with a
+  private `MockTransport` answers it correctly, but those calls are not in `ASKED FOR`, and
+  `what-if-reach` cannot replay a flow in its world — it says which world flows it did not count.
+- **An OpenAPI document that types nothing types nothing.** `codegen --openapi` lists every operation
+  with no response schema; until the backend declares one (`response_model`), the overlay borrows the
+  app's hand-written type, and nothing checks that the two agree.
+
 More, verified against source, in [12 — Hosts and adapters](12-hosts-and-adapters.md#known-limits).
 
 ## Where it came from
@@ -208,7 +215,9 @@ packages/          the framework (@motujs/*)
   host/            `motu-host`: content-addressed lagoon hosting + visual baselines
   coverage/        the production fold — fingerprints and corpus
   chrome/          motu's own design tokens
-  adapters/        next/, vite/ and angularjs/
+  frameworks/      host frameworks: next/, vite/ and angularjs/ (@motujs/next, @motujs/angularjs)
+  native-islands/  islands rendered by a native platform renderer (@motujs/native-islands)
+  lab/             the lab protocol: products motu drives and judges (@motujs/lab)
   codegen/         manifest.json -> TypeScript contract
 java/              the Jakarta half: @BrowserCallable APT + the endpoint dispatcher
 demo-app/          The Motu's club — a React + Supabase app with six regions, one AngularJS island,

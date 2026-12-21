@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // Game2048's App, as the system starts it: GameView with a new GameState in its environment. The whole app, on the whole screen, safe areas included.
 // ../upstream/Samples/Game2048/Sources/Game.swift

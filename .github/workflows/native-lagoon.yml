@@ -1,0 +1,147 @@
+# A NATIVE example's lagoon, RECORDED: its renderer answers every check and every declared state once,
+# writing down each answer (MOTU_RECORD), and the published lagoon replays them with no renderer anywhere.
+#
+# WHY. A native lagoon needs a renderer behind it (a Robolectric JVM for Android, the iOS Simulator for
+# iOS), and a hosted renderer serves one person at a time. A recorded lagoon is a static page: anyone
+# opens every declared state of the build that ran here, frame for frame, forever — the same page as the
+# live one, its native islands answered from the recording (@motujs/native-islands/recorded). A state
+# nobody recorded says so ("not recorded"); nothing is made up.
+#
+# THE SHAPE is the iOS oracle's (branch ios-oracle, docs/proposals/ios-oracle.md), with nothing
+# platform-specific left in it: start the renderer with MOTU_RECORD, run the checks (they record what
+# they visit), `motu lagoon crawl` (opens every declared state once, so the recording holds them all),
+# `motu lagoon publish --native-recorded`, then crawl the PUBLISHED page with no renderer — every state
+# must replay. Any renderer that speaks NRP records the same JSON lines.
+#
+# Publishing to the lagoon host (`<example>-recorded`) happens on main when MOTU_HOST_URL and
+# MOTU_HOST_TOKEN are set; the page is always kept as an artifact.
+name: native-lagoon
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/android-*/**'
+      - 'packages/android/**'
+      - 'packages/native-islands/**'
+      - 'packages/cli/**'
+      - 'packages/react/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/native-lagoon.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-lagoon-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recorded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [android-hello, android-legacy]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Before setup-node: `cache: pnpm` needs the binary to exist (same reason as verify.yml).
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build-packages.mjs
+      - run: echo "RECORD=$RUNNER_TEMP/recording.jsonl" >> "$GITHUB_ENV"
+
+      # The renderer is the app's own Gradle build (a Robolectric unit test): a JDK, the runner's Android
+      # SDK with its licences accepted (the build fetches the platform it compiles against), Gradle's caches.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # motu's native bridge (packages/android/ndk) is compiled on the runner against its EGL and GLES
+      # headers: what the app draws with OpenGL ES goes through them. FFmpeg (an app's media) is optional.
+      - name: EGL and GLES headers
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl-dev libgles-dev
+      - name: Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+
+      # playwright is a dependency of `@motujs/cli` and pnpm does not hoist: installed from there.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/cli
+
+      - name: motu check, integrate check (static)
+        working-directory: examples/${{ matrix.example }}/motu
+        run: |
+          node ../../../packages/cli/src/cli.mjs check
+          node ../../../packages/cli/src/cli.mjs integrate check
+
+      # `motu renderer` runs the declared renderer (motu/android/run-renderer.sh) and returns once it is
+      # ready; MOTU_RECORD goes through to it. The first start builds the app, which takes a while.
+      - name: The renderer, recording
+        working-directory: examples/${{ matrix.example }}/motu
+        run: |
+          : > "$RECORD"
+          MOTU_RECORD="$RECORD" nohup node ../../../packages/cli/src/cli.mjs renderer --verbose > "$RUNNER_TEMP/renderer.log" 2>&1 &
+          for i in $(seq 1 180); do
+            if grep -q MOTU_RENDERER_READY "$RUNNER_TEMP/renderer.log"; then exit 0; fi
+            if grep -qE 'exited|✗' "$RUNNER_TEMP/renderer.log"; then break; fi
+            sleep 5
+          done
+          echo "::error::the renderer did not become ready"; tail -80 "$RUNNER_TEMP/renderer.log"; exit 2
+
+      # The whole runtime pass is CI's (never an agent's): every island and region in a browser, against
+      # the renderer — and every answer it gives is recorded.
+      - name: motu check --runtime (recorded)
+        working-directory: examples/${{ matrix.example }}/motu
+        run: node ../../../packages/cli/src/cli.mjs check --runtime --no-cache
+
+      # The checks visit what they assert; a person can open every declared state.
+      - name: Every declared state, opened once (recorded)
+        working-directory: examples/${{ matrix.example }}/motu
+        run: node ../../../packages/cli/src/cli.mjs lagoon crawl
+
+      # The renderer still runs; a page carrying a recording never asks it (crawl --page needs none).
+      - name: The recorded lagoon — every state replays with no renderer
+        working-directory: examples/${{ matrix.example }}/motu
+        run: |
+          test -s "$RECORD" || { echo "::error::the renderer recorded nothing"; exit 1; }
+          echo "$(wc -l < "$RECORD") answer(s) recorded"
+          mkdir -p "$RUNNER_TEMP/lagoon"
+          node ../../../packages/cli/src/cli.mjs lagoon publish --native-recorded "$RECORD" --out "$RUNNER_TEMP/lagoon/index.html"
+          node ../../../packages/cli/src/cli.mjs lagoon crawl --page "$RUNNER_TEMP/lagoon/index.html" --timeout 30
+
+      - name: Publish it (<example>-recorded)
+        if: github.ref == 'refs/heads/main'
+        working-directory: examples/${{ matrix.example }}/motu
+        env:
+          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
+          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+        run: |
+          if [ -z "$MOTU_HOST_URL" ] || [ -z "$MOTU_HOST_TOKEN" ]; then echo "no lagoon host configured: kept as an artifact only"; exit 0; fi
+          node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-recorded --native-recorded "$RECORD"
+
+      - name: The renderer's log
+        if: always()
+        run: tail -200 "$RUNNER_TEMP/renderer.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-lagoon-${{ matrix.example }}
+          path: |
+            ${{ runner.temp }}/lagoon
+            ${{ runner.temp }}/recording.jsonl
+            ${{ runner.temp }}/renderer.log
+          if-no-files-found: warn

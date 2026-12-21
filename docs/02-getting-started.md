@@ -28,6 +28,10 @@ Tailwind, autoprefixer, `@vitejs/plugin-basic-ssl`), so the app installs nothing
 agent skills and the host rules ship inside the package too; `motu init` writes them into the app.
 On a Vite host the lagoon still runs the HOST's own Vite first (`lagoon-vite.mjs`, `resolveVite`).
 
+**`npx motu` only means this CLI once `@motujs/cli` is installed.** Without it, npx resolves the
+unrelated `motu` package on npm and runs that instead (it prints `Usage: motu [watch/assets/server/build]`
+and exits 0 — which a script reads as a pass). Install first, or call `npx @motujs/cli`.
+
 ### From a checkout (checkout mode)
 
 For working on motu itself, or to run the framework's source under your project.
@@ -43,6 +47,13 @@ For working on motu itself, or to run the framework's source under your project.
 It installs the checkout's own dependencies if missing, links `packages/cli/src/cli.mjs` as `motu`
 into `$MOTU_BIN_DIR` (default `~/.local/bin`), adds one guarded block to your shell rc, and runs
 `motu skills install` (`install.sh:1-20`). POSIX sh, idempotent, safe to re-run after `git pull`.
+
+**On WSL**, keep both the app and the checkout on the Linux filesystem (`~/…`, not `/mnt/c/…`):
+Vite's watcher does not see changes on a Windows drive, and `file:` links across the boundary are
+slow. Playwright needs its Linux dependencies once (`npx playwright install --with-deps chromium`).
+A lagoon served inside WSL is reachable from the Windows browser at `http://localhost:<port>` (WSL2
+forwards localhost); announcing to a shared lagoon host that is itself on loopback fails, and the
+lagoon then serves locally only — `motu lagoon publish --remote` is the way to show it to someone.
 
 Keep the checkout. The whole framework is resolved out of it — see
 [the no-install mechanism](#the-no-install-mechanism) below. The rest of this page writes `motu`;

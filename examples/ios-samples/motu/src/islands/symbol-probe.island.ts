@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's SF Symbol probe (../LabProbes/Sources/SymbolProbe.swift), not a sample: each symbol the
 // samples draw, at the font and scale they draw it at, over colour fills whose frames the oracle

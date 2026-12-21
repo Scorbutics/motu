@@ -1,5 +1,8 @@
 # Android lagoon — POC implementation plan
 
+**Status (2026-12-17):** history. The reference is [16 — Android](../16-android.md); paths here predate the move
+to `packages/android` and `packages/android-browser` where noted.
+
 Companion to the design doc **"motu for Android: lagoon design plan"**
 (https://claude.ai/artifact/LrvcPnX9HW9wLMuNxBoMUT). The design covers the full product. This plan
 covers the smallest build that shows its main claim works. A Kotlin Compose island from a small example
@@ -16,8 +19,8 @@ graphics ships its own native runtime. That belongs to the renderer, not the app
 | In the POC | Left for later milestones of the design |
 | --- | --- |
 | A stateless `@Composable` mounted by name from a JSON seed in a warm Robolectric sandbox | The `dev.motu.android` Gradle plugin (the POC uses a one-line `apply(from = …)` script) |
-| NRP v0: `hello`/`ready`, `mount`, `keys`, `input`, `settled`, `event`, `error` over one WebSocket | `device`, `intent`, `calls` messages |
-| A `@motujs/native` element: frame + semantics text + clickable semantics overlay | `motuManifest` and generated `contracts.native.generated.ts` (contracts are hand-written in TS) |
+| NRP v0: `hello`/`ready` (`ready` names the app; `expect` refuses another), `mount`, `keys`, `input`, `settled`, `event`, `error` over one WebSocket | `device`, `intent`, `calls` messages |
+| A `@motujs/native-islands` element: frame + semantics text + clickable semantics overlay | `motuManifest` and generated `contracts.native.generated.ts` (contracts are hand-written in TS) |
 | Two islands, one key, one writer: `writes` / `bind` checked by the unchanged `motu check` | `host: "android"` in config/init (the POC runs as `host: "none"`, element mount path) |
 | Island scenarios + one region flow that ends on the *other* island's render | Hilt wire, ViewModel channels, device fakes, device ledger |
 | Determinism: same seed gives identical PNG and semantics; changed seed gives a different dump | Static publish, automated `removal-check --android`, Views/Fragments, iOS |
@@ -77,7 +80,7 @@ motu/
       Islands.kt                           ← mount-by-name (reflection) + binder fallback table
       Semantics.kt                         ← semantics tree → text + node list with bounds
   motu.config.json  package.json  roots/lagoon/  src/archipelagos/counter/  src/islands/…
-packages/native/                           ← @motujs/native: nativeElement(), NRP client
+packages/native-islands/                           ← @motujs/native-islands: nativeElement(), NRP client
 scripts/nrp-probe.mjs                      ← drives the renderer from text, no browser
 ```
 
@@ -153,9 +156,9 @@ print the events and the next semantics.
 4. `input tap "Add"` gives `event{name:"onIncrement", detail:[1]}` and then exactly one `settled`.
 5. Timings are recorded in the note: cold start to READY, and warm re-mount. Target: warm re-mount under 1 s.
 
-### Step 3 — `@motujs/native` (2 days)
+### Step 3 — `@motujs/native-islands` (2 days)
 
-`packages/native/src/index.ts`:
+`packages/native-islands/src/index.ts`:
 - `nativeElement({ tag, platform: 'android', target, contract: { input, output } }): CustomElementSpec`.
   Its `define()` calls `defineIsland(tag, nativeRenderer(target), { contract, isolation: 'light' })`.
   `output` maps the Kotlin lambda param to the motu event name, for example `{ onIncrement: 'increment' }`.
@@ -209,7 +212,7 @@ print the events and the next semantics.
   with its message and whether it should skip `nativeElement` islands or needs a native equivalent. That list
   is a POC deliverable and the input to design milestone 4.
 - Confirm that the flow player waits for `data-motu-pending` to clear or retries `expectRender`.
-  If it reads once, it reads a frame one round-trip early. Fix it in `@motujs/native` first, by delaying the
+  If it reads once, it reads a frame one round-trip early. Fix it in `@motujs/native-islands` first, by delaying the
   `CustomEvent` until the post-event `settled`. Touch the player only if that is not enough.
 
 ### Step 6 — Removal and handover (½ day)
@@ -310,7 +313,7 @@ in the browser moves `count` through motu's store, and the other island repaints
 
 ### What was built
 
-- `packages/native` (`@motujs/native`): `nativeElement({ tag, platform, target, contract })`, a
+- `packages/native-islands` (`@motujs/native-islands`): `nativeElement({ tag, platform, target, contract })`, a
   self-registering element built on `defineIsland`. It runs the NRP client (one WebSocket per page) and
   paints the frame with the semantics tree as positioned DOM text (transparent over the picture), with
   clickable nodes as `<button>`s.
@@ -341,7 +344,7 @@ Plus, in the CLI:
   run in the mountpoints view. A region with no web arrangement never had a flow run, and said nothing.
   No existing region in the repo is affected: each has a `root` or a `layout`.
 - The flow runner and `waitForStableRender` wait for `[data-motu-pending]` to clear before reading a slot.
-- `@motujs/native` was added to the lagoon's source aliases.
+- `@motujs/native-islands` was added to the lagoon's source aliases.
 
 `pnpm typecheck` passes, and the CLI suite passes (222/222).
 
@@ -382,7 +385,7 @@ requires.
 - **Cosmetic, kept:** the mountpoints view frames the two islands in separate boxes, while on the
   device they share one `Surface`. That is the missing native region view (table above).
 
-`@motujs/native` is now in `scripts/build-packages.mjs`, so its `dist` is built like the others.
+`@motujs/native-islands` is now in `scripts/build-packages.mjs`, so its `dist` is built like the others.
 
 ## The multi-activity app — 2026-12-14
 
@@ -447,10 +450,10 @@ The fix is in the app: a `NoActionBar` theme, and `safeDrawingPadding()` on each
   - only the front one is laid out and drawn;
   - a request naming a slot brings its arrangement to the front.
 - **Selection state reaches the page.** `Selected` and `ToggleableState` go out in the semantics,
-  and @motujs/native sets them as `aria-selected` / `aria-checked`, so a flow can assert
+  and @motujs/native-islands sets them as `aria-selected` / `aria-checked`, so a flow can assert
   `expectRender: { picker: '5 selected' }`.
 
-**In @motujs/native**
+**In @motujs/native-islands**
 - An input with no value in the region (undefined, or null as a cleared key) is seeded with its
   declared default. A plain-name input is left out, so the composable's own default applies.
 
@@ -488,7 +491,7 @@ all along. They pass now.
 
 What an app hands to the phone is drawn over the app screen in the phone's own words. The renderer
 works out what to show from the Intent the app actually built and the rules Android applies to it
-(`motu/android/src/dev/motu/android/Device.kt`). The page draws it (`packages/native/src/device-ui.ts`).
+(`packages/android/renderer/dev/motu/android/Device.kt`). The page draws it (`packages/native-islands/src/device-ui.ts`).
 
 - **The share sheet**: the chooser's title and the text, subject, recipients and HTML. It also shows
   each attachment with its size, whether it can be read, and a thumbnail. The apps listed are the
@@ -635,6 +638,42 @@ group, adding an expense, balances, sharing the plan.
 - **System UI is drawn, not run.** The permission dialogs are the real cards on the phone (with the
   Precise / Approximate maps), and the camera is the real Camera2 app; the lagoon draws its own. What
   they hand the app is the same.
+
+### The old app's own lagoon
+
+Published as `rooftop-inspect` (`publishAs.slug` in its motu.config.json; `serve --watch` takes the same
+name, so a local preview no longer shadows the hello lagoon's `latest/all`). Its renderer is the server
+one, through the same tunnel as hello's: `deploy/oracle/renderer-router.mjs` (since replaced by the renderer hub, `motu renderer hub`) at the tunnel's end sends
+`/__motu_renderer?app=rooftop-inspect` to the old app's renderer and everything else to hello's.
+
+It has no in-browser renderer. `web/stage.mjs` and `web/record-boot.mjs` now stage another app that uses
+the shared renderer (`MOTU_APP_ROOT`, as `run-renderer.sh` takes it), and the old app's build boots in
+the browser JVM in about 75 s — then stops at its database: the browser runs Robolectric's LEGACY SQLite,
+which needs a native library for the host CPU, and the WebAssembly runtime leaves Android's database
+natives out (they are Linux-only in the registration map). Settle has no database, so it never met this.
+Closing it means compiling SQLite and the `android_database_SQLite*` JNI into the WebAssembly runtime,
+over a file system the Java side shares.
+
+### Which app a renderer runs
+
+Every renderer answers on 8787 on a person's computer, and both apps' renderers answer at the same
+hosted path. Picking "This computer" in the old app's lagoon, with hello's renderer running, drew
+hello's screens inside the old app's lagoon. Nothing in the protocol said which app a renderer runs.
+
+- **The renderer says which app it runs.** `ready` carries `app`, the application's package (its
+  `applicationId`). It also carries the request's `seq`. A `hello` with `expect` naming another app is
+  answered with an error: "this renderer runs dev.example.hello, not com.example.inspect".
+- **The page holds the renderer to its own app.** The lagoon build bakes in `__MOTU_NATIVE_APP__`, read
+  from the application module of the Gradle build the declared renderer runs (`nativeAppId` in
+  `lib/native-inputs.mjs`). Nothing is restated in motu's config. A page asks before it sends anything
+  else, and mounts nothing until the answer is its own app. Another app's renderer is refused, and the
+  phone says which app runs and how to start the right one. "This computer" keeps looking, and starts
+  over when the renderer on 8787 is this app's: measured, the page drew Rooftop Inspect's sites by
+  itself once the renderers were swapped. A renderer from before `app` is used with a console warning.
+- **The CLI asks too.** `motu renderer` refuses with exit 1 when 8787 runs another app.
+  `motu lagoon serve` warns. A runtime `motu check` stops before it drives anything, with exit 2
+  (INCONCLUSIVE: the environment). Before, the old app's region check against hello's renderer failed
+  12 flows as if the region were broken.
 
 ### Not covered
 

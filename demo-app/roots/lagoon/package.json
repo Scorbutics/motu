@@ -9,7 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@motujs/adapter-angularjs": "workspace:*",
+    "@motujs/angularjs": "workspace:*",
     "@motujs/contract": "workspace:*",
     "@motujs/core": "workspace:*",
     "@motujs/debug-overlay": "workspace:*",

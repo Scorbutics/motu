@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own Fragment, unchanged: TiltFragment.newInstance(int expected) and setAngle(float), in
 // examples/android-legacy/app/src/main/java/com/example/inspect/TiltFragment.java. Its gauge is TiltGaugeView.

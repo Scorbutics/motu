@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // TimingCurves' App, as the system starts it: its TimingCurveView (private to the app, reached only through the app). The whole app, on the whole screen, safe areas included.
 // ../upstream/Samples/TimingCurves/Sources/TimingCurves.swift

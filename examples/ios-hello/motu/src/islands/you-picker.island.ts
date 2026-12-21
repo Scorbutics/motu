@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own view, unchanged: YouPicker(members: [Member] = [], me: String? = nil, onPick: (String?) -> Void)
 // in examples/ios-hello/Sources/SettleKit/YouPicker.swift.

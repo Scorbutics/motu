@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // Game2048's BoardView(board: Board, insertionEdge: Edge), unchanged: the 4 by 4 board and its tiles.
 // ../upstream/Samples/Game2048/Sources/Views/BoardView.swift. The seed gives `board` as its rows (what

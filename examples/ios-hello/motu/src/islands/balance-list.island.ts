@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own view, unchanged: BalanceList(members: [Member] = [], expenses: [Expense] = [], me: String? = nil)
 // in examples/ios-hello/Sources/SettleKit/BalanceList.swift.

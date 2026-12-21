@@ -1,5 +1,8 @@
 # Spike A: the Android renderer in a browser JVM (CheerpJ)
 
+**Status (2026-12-17):** history. The reference is [16 — Android](../16-android.md); paths here predate the move
+to `packages/android` and `packages/android-browser` where noted.
+
 **Question.** Can the Robolectric renderer from the Android lagoon POC run inside the browser tab, on a JVM
 compiled to WebAssembly, so that a published Android lagoon needs no server beyond static files?
 
@@ -11,7 +14,7 @@ standalone reproductions. Both workarounds are confined to three browser-only cl
 the app or the desktop renderer.
 
 Setup: Robolectric 4.18.1, SDK 35, LEGACY graphics (semantics, no pixels), CheerpJ 5.0, Java 17, Chrome.
-Code: `examples/android-hello/motu/android/web/`.
+Code: `packages/android-browser/`.
 
 ![the counter region running in the tab](android-lagoon-wasm-spike.png)
 
@@ -139,7 +142,7 @@ function. Each probe below narrowed the location and is kept behind `-Dmotu.watc
   - leaving out BouncyCastle (5.8 MB, loaded only to install a security provider);
   - caching with a service worker instead of `no-store`;
   - possibly a CheerpJ snapshot of the booted sandbox, if CheerpJ can provide one.
-- **The motu side.** `@motujs/native` still talks to a WebSocket. It needs to talk to this transport,
+- **The motu side.** `@motujs/native-islands` still talks to a WebSocket. It needs to talk to this transport,
   render semantics when there are no frames, and let the lagoon apply the region's rules instead of the
   page doing it by hand.
 - **Coverage.** Only this example has run. Each new Android code path may reach another CheerpJ gap.
@@ -152,8 +155,8 @@ function. Each probe below narrowed the location and is kept behind `-Dmotu.watc
 ```sh
 cd examples/android-hello
 ./gradlew :app:motuClasspath
-PATH=<a JDK 17>/bin:$PATH node motu/android/web/stage.mjs   # needs javac + jar
-node motu/android/web/serve.mjs                            # http://127.0.0.1:8790/
+PATH=<a JDK 17>/bin:$PATH MOTU_APP_ROOT=examples/android-hello node packages/android-browser/stage.mjs   # needs javac + jar
+MOTU_APP_ROOT=examples/android-hello node packages/android-browser/serve.mjs                            # http://127.0.0.1:8790/
 ```
 
 Diagnostics: add `'motu.watchdog=20', 'motu.stopStuck=true'` to `javaProperties` in `index.html`.
@@ -226,7 +229,7 @@ The other direction cannot be made cheap, because CheerpJ has no synchronous way
 Any native that *might* call back must stay async.
 
 Which natives can never call back is proved at link time, not guessed. Calling a JSPI function
-synchronously traps if it reaches a suspending import. `web/native/sync-natives.mjs` reads the
+synchronously traps if it reaches a suspending import. `packages/android-browser/aosp-wasm/sync-natives.mjs` reads the
 module's call graph and propagates "may suspend" backwards from the bridge's `__asyncjs__*` imports.
 Its inputs are:
 
@@ -508,7 +511,7 @@ slots: { controls: 'controls', summary: 'summary' },
   slot carries the whole screen as its frame, plus `at` and `places`: where each placed slot sits,
   since one slot growing moves the others. A renderer shows one screen or one frame per slot, never
   both.
-- **`@motujs/native`:** `<motu-native-screen>` draws the device (a plain bezel: lagoon chrome) and the
+- **`@motujs/native-islands`:** `<motu-native-screen>` draws the device (a plain bezel: lagoon chrome) and the
   frame. Each island keeps its readable layer of text and buttons at its place, so `expectRender` and
   `click: 'Add'` work unchanged.
 - **The spike page** shows the same phone; `?slots` gives the per-slot view, which the gate compares.
@@ -531,7 +534,7 @@ Java (CheerpJ)  ──native call──▶  motu_jni.mjs dispatcher  ──▶  
       └──── MotuJni.java (reflection) ◀── await ── JNIEnv in C ◀───────┘  (upcalls: JSPI)
 ```
 
-- **`web/native/jni/motu_jni.c` + `motu_jni.mjs`: a JNIEnv/JavaVM.**
+- **`packages/android-browser/aosp-wasm/jni/motu_jni.c` + `motu_jni.mjs`: a JNIEnv/JavaVM.**
   - Every JNI entry the runtime uses calls JS, and JS does the reflection through `MotuJni.java`.
   - Local, global and weak references are handle tables.
   - `RegisterNatives` fills CheerpJ's `natives` object with one function per short name. That function
@@ -556,7 +559,7 @@ Java (CheerpJ)  ──native call──▶  motu_jni.mjs dispatcher  ──▶  
 
 ## How it is built
 
-`examples/android-hello/motu/android/web/native/`:
+`packages/android-browser/aosp-wasm/`:
 
 - `bp.py` reads Blueprint: every `Android.bp` in the tree, `defaults` resolved, and the `target`
   branches a host build takes.
@@ -577,7 +580,7 @@ latest 15.0 tag. The JNI signatures follow it. For example, `RenderNode.callPosi
 
 r1's host bootstrap is layoutlib's, though. Robolectric's hooks (`use_base_native_hostruntime`,
 `method_binding_format`, `graphics_native_classes`) came later. They are backported from r36 in
-`web/native/backport/`: `HostRuntime.cpp`, `LayoutlibLoader.cpp`, `jni_wrappers.h`,
+`packages/android-browser/aosp-wasm/backport/`: `HostRuntime.cpp`, `LayoutlibLoader.cpp`, `jni_wrappers.h`,
 `graphics_jni_helpers.h` and `libnativehelper_jvm`. r1's `libnativehelper_lazy` dlopens a JVM, which
 wasm cannot do.
 
@@ -640,13 +643,13 @@ Each item cost at least one dead end. Each is now handled where the list says.
 ## Reproduce
 
 ```sh
-cd examples/android-hello/motu/android
-web/native/fetch.sh build/aosp                        # AOSP r1 (~1.5 GB)
-python3 -I web/native/build.py build/aosp build/wasm-native && ninja -C build/wasm-native
-web/native/link.sh build/wasm-native build/native-out
+cd packages/android-browser
+aosp-wasm/fetch.sh build/aosp                         # AOSP r1 (~1.5 GB)
+python3 -I aosp-wasm/build.py build/aosp build/wasm-native && ninja -C build/wasm-native
+aosp-wasm/link.sh build/wasm-native build/native-out
 cd ../..
-PATH=<a JDK 17>/bin:$PATH node motu/android/web/stage.mjs
-node motu/android/web/serve.mjs                       # http://127.0.0.1:8790/?native
+PATH=<a JDK 17>/bin:$PATH MOTU_APP_ROOT=examples/android-hello node packages/android-browser/stage.mjs
+MOTU_APP_ROOT=examples/android-hello node packages/android-browser/serve.mjs   # http://127.0.0.1:8790/?native
 ```
 
 For a debuggable module: `MOTU_LINK_FLAGS="-O0 --profiling-funcs -sASSERTIONS=1" link.sh …`.

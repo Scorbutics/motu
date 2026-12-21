@@ -51,7 +51,7 @@ export interface ScreenConfig {
   /**
    * The application's own layout component. Each key of `slots` is one of its props. Or an ELEMENT
    * ROOT, as a region's `root` may be: an arrangement a custom element composes out of React's reach —
-   * a native app running its own screens (`@motujs/native`'s `nativeApp`).
+   * a native app running its own screens (`@motujs/native-islands`'s `nativeApp`).
    */
   layout: ComponentType<Record<string, unknown>> | ElementRoot;
   /**

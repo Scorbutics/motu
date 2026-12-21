@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own Fragment, unchanged: CheckInFragment (setStatus(CharSequence, boolean), setCheckedIn(boolean),
 // setOnCheckInListener(OnCheckInListener)), in examples/android-legacy/app/src/main/java/com/example/inspect/CheckInFragment.java.

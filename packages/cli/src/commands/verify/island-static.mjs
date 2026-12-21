@@ -34,6 +34,17 @@ export function staticChecks(report, componentPath, pascal) {
     }
   }
 
+  // A name the file BINDS itself — a prop called `history`, a local `location` — is not the global.
+  // Matching on the text alone failed an island whose prop was the state of a history it displays.
+  const local = new Set();
+  for (const kind of [SyntaxKind.Parameter, SyntaxKind.VariableDeclaration, SyntaxKind.BindingElement]) {
+    for (const d of sf.getDescendantsOfKind(kind)) {
+      const n = d.getNameNode?.();
+      if (n && n.getKind() === SyntaxKind.Identifier) local.add(n.getText());
+    }
+  }
+  const global = (obj) => !local.has(obj);
+
   for (const pa of sf.getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)) {
     const name = pa.getName();
     const obj = pa.getExpression().getText();
@@ -41,11 +52,11 @@ export function staticChecks(report, componentPath, pascal) {
       report.error('no-history', `history.${name}() — the ocean owns the URL; emit a navigate intent`, line(pa));
       sawHistory = true;
     }
-    if (/^(window\.)?history$/.test(obj)) {
+    if (/^window\.history$/.test(obj) || (obj === 'history' && global(obj))) {
       report.error('no-history', 'history access — navigation is a host intent, not the island', line(pa));
       sawHistory = true;
     }
-    if (/^(window\.|document\.)?location$/.test(obj) && name !== 'origin') {
+    if ((/^(window|document)\.location$/.test(obj) || (obj === 'location' && global(obj))) && name !== 'origin') {
       report.error('no-history', `location.${name} — the ocean owns the URL`, line(pa));
       sawHistory = true;
     }

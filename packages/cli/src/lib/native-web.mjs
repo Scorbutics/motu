@@ -1,6 +1,6 @@
 // A NATIVE renderer's WEB BUILD, published beside a lagoon: the lagoon's native islands then run their
 // app in the viewer's browser (a JVM on WebAssembly) instead of asking a renderer process somebody keeps
-// running. The build is a staged directory (the Android renderer's `motu/android/web/stage.mjs`):
+// running. The build is a staged directory (`@motujs/android-browser`'s `stage.mjs`, experimental):
 //
 //   index.html  classpath.json  jvm/…  res/…                     the page, and what it reads beside it
 //   h/<hash>/<path>                                              content-addressed links to the rest
@@ -11,6 +11,19 @@
 // each native runtime directory — so a republish that changed one jar keeps every other URL, and the
 // viewer's cache with it; and one tree for the page itself, whose classpath.json names the others.
 // Each file is stored as parts of PART bytes: the framework jar is far over what one upload may be.
+//
+// A build may instead be ONE DIRECTORY served as it is (WjASM's tools/stage-web.js): a `motu-web.json`
+// beside its files names the renderer page by its relative path, the files it serves compressed from
+// their `.br` copies, and the page that needs its own isolation:
+//
+//   { "motu": "native-web-tree/1", "renderer": "snap/web/index.html?…&bridge",
+//     "encoded": ["snap/app.snap", …], "isolate": ["snap/web/index.html"] }
+//
+// It becomes one tree, its relative paths kept, so the page finds what it reads beside itself. Each large
+// file that is not a script or a page (the JVM, the JDK, jars, a snapshot) is ALSO a tree of its own,
+// named in the big tree as the file's `at`: that tree's address is the file's content, so the host
+// redirects to it, and every lagoon and every build that holds the same bytes shares one copy in the
+// viewer's cache. A script or a page is never moved: it resolves what it loads beside itself.
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -47,12 +60,81 @@ const filesUnder = (dir) =>
     .sort();
 
 /**
+ * Why a staged web build has no renderer in it, or null: stage.mjs writes `unavailable.json` instead of a
+ * build when the app cannot run in a browser (it ships native libraries).
+ */
+export function nativeWebUnavailable(dir) {
+  const file = join(dir, 'unavailable.json');
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A published page that cannot offer the in-browser renderer: the reason, baked before the page's own
+ * scripts so the bezel shows the choice greyed out with why. `<` is escaped so no reason can close the
+ * script element it sits in.
+ */
+export function bakeUnavailable(html, reason) {
+  const value = JSON.stringify(String(reason)).replace(/</g, '\\u003c');
+  return `<script>window.__MOTU_NATIVE_BROWSER_UNAVAILABLE__=${value}</script>\n${html}`;
+}
+
+/**
  * The trees of a staged web build. Returns the page's URL on a host, every blob to send (parts and the
  * trees themselves), and how many bytes the build holds.
  */
+export const WHOLE_FORMAT = 'native-web-tree/1';
+
+/** Files at least this large, and not a script or a page, get an address of their own (see above). */
+export const SHARED_AT = 1024 * 1024;
+const shareable = (name, entry) => entry.size >= SHARED_AT && !entry.isolate && !/\.(m?js|html?)$/i.test(name);
+
+/** A build staged as one directory (`motu-web.json`): one tree, served under its own paths. */
+function wholeTree(dir, spec) {
+  if (spec.motu !== WHOLE_FORMAT) throw new Error(`${join(dir, 'motu-web.json')}: not ${WHOLE_FORMAT}`);
+  const page = String(spec.renderer ?? '').split('?')[0];
+  const inside = (name) => typeof name === 'string' && name !== '' && !name.startsWith('/') && !name.split('/').includes('..');
+  if (!inside(page)) throw new Error(`${join(dir, 'motu-web.json')}: renderer must be a path inside the build`);
+  const encoded = new Set(spec.encoded ?? []);
+  const isolate = new Set(spec.isolate ?? []);
+  for (const name of [...encoded, ...isolate]) {
+    if (!inside(name) || !existsSync(join(dir, name))) throw new Error(`${join(dir, 'motu-web.json')}: ${name} is not a file of the build`);
+    if (encoded.has(name) && !existsSync(join(dir, `${name}.br`))) throw new Error(`${join(dir, name)}: marked encoded, no ${name}.br beside it`);
+  }
+  const blobs = new Map();
+  let bytes = 0;
+  const files = {};
+  for (const name of filesUnder(dir)) {
+    if (name === 'motu-web.json' || (name.endsWith('.br') && encoded.has(name.slice(0, -3)))) continue;
+    // An encoded file travels and is stored compressed: its .br copy IS the file, marked as such.
+    const { size, parts } = partsOf(realpathSync(join(dir, encoded.has(name) ? `${name}.br` : name)));
+    for (const p of parts) blobs.set(p.hash, p);
+    // The host refuses a whole tree for one name it does not serve (host manifest.mjs, NAME), and only says so as a 404.
+    if (!/^[A-Za-z0-9._@+-][A-Za-z0-9._@+/-]*$/.test(name) || name.includes('..')) throw new Error(`${join(dir, name)}: a lagoon host serves no file of this name (letters, digits and . _ @ + - only)`);
+    const entry = { size, parts: parts.map((p) => p.hash), ...(encoded.has(name) ? { encoding: 'br' } : {}), ...(isolate.has(name) ? { isolate: true } : {}) };
+    if (shareable(name, entry)) {
+      const own = Buffer.from(JSON.stringify({ motu: TREE_FORMAT, part: PART, files: { [name.split('/').pop()]: entry } }));
+      const at = sha256(own);
+      blobs.set(at, { bytes: own });
+      files[name] = { ...entry, at };
+    } else files[name] = entry;
+    bytes += size;
+  }
+  if (!files[page]) throw new Error(`${join(dir, page)}: the renderer page is not in the build`);
+  const json = Buffer.from(JSON.stringify({ motu: TREE_FORMAT, part: PART, files }));
+  const h = sha256(json);
+  blobs.set(h, { bytes: json });
+  return { rendererUrl: `/__motu_tree/${h}/${spec.renderer}`, blobs, bytes };
+}
+
 export function nativeWebTrees(dir) {
+  if (existsSync(join(dir, 'motu-web.json'))) return wholeTree(dir, JSON.parse(readFileSync(join(dir, 'motu-web.json'), 'utf8')));
   if (!existsSync(join(dir, 'classpath.json')) || !existsSync(join(dir, 'index.html'))) {
-    throw new Error(`${dir} is not a staged native web build (no classpath.json / index.html) — stage it first`);
+    throw new Error(`${dir} is not a staged native web build (no motu-web.json, nor classpath.json / index.html) — stage it first`);
   }
   const cp = JSON.parse(readFileSync(join(dir, 'classpath.json'), 'utf8'));
   const blobs = new Map(); // hash -> { bytes } | { file, start, end }
@@ -117,7 +199,7 @@ export function nativeWebTrees(dir) {
   blobs.set(page, { bytes: pageJson });
 
   return {
-    // The renderer, as the lagoon's native islands address it (packages/native: a page, not ws:).
+    // The renderer, as the lagoon's native islands address it (packages/native-islands: a page, not ws:).
     rendererUrl: `/__motu_tree/${page}/index.html?native&bridge`,
     blobs,
     bytes,

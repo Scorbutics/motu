@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { designMeeting } from '../shared/scrums';
 
 // The app's DetailScreen, as the list pushes it for a scrum (motu's ScrumIslands.Detail, ../../Islands/Screens.swift):

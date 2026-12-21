@@ -14,12 +14,12 @@ import { lostMarker, parseEvidence } from '../../lib/evidence-json.mjs';
 import { lagoonEnv, nodeAliasEnv } from '../../lib/node-aliases.mjs';
 import { sourceFileAt } from '../../lib/ts-project.mjs';
 import { HOST, MOTU_CHECKOUT, REPO_ROOT, ensureNoInstallLinks, lagoonA11y, lagoonAliases, lagoonViewports, paths } from '../../lib/util.mjs';
-import { axeLagoon, differentiateLagoon, responsiveLagoon, runLagoon } from '../../playwright-lagoon.mjs';
+import { axeLagoon, differentiateLagoon, responsiveLagoon, runLagoon } from '../../lagoon/playwright.mjs';
 import { declaredReach, portalNote, reportRuntimeDiagnostics } from './reach.mjs';
 import { couldNotRun, environmentalCause, lagoonFailure, step } from './report.mjs';
 import { CHROMIUM_INSTALL } from '../../lib/framework.mjs';
 
-export const HARNESS = resolve(dirname(fileURLToPath(import.meta.url)), '../../runtime-harness.mjs');
+export const HARNESS = resolve(dirname(fileURLToPath(import.meta.url)), '../../lagoon/runtime-harness.mjs');
 
 // The CLI package root — used as cwd for the harness so `--import tsx` and the @motujs/* workspace
 // symlinks resolve from packages/cli/node_modules (tsx is not hoisted to the repo root).
@@ -35,7 +35,7 @@ export const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
  */
 export async function spawnHarness(args) {
   ensureNoInstallLinks(REPO_ROOT, MOTU_CHECKOUT);
-  const ALIAS_REGISTER = resolve(dirname(fileURLToPath(import.meta.url)), '../../alias-register.mjs');
+  const ALIAS_REGISTER = resolve(dirname(fileURLToPath(import.meta.url)), '../../loader/alias-register.mjs');
   return spawnSync(process.execPath, ['--import', 'tsx', '--import', pathToFileURL(ALIAS_REGISTER).href, ...args], {
     encoding: 'utf8',
     cwd: CLI_PKG,
@@ -51,7 +51,7 @@ export async function spawnHarness(args) {
 /** Fast in-process lagoon mount under happy-dom for one fit (used with --fast). */
 export async function runtimeCheckFast(report, tag, fixturesPath, fit) {
   // The alias hook goes AFTER tsx so tsx compiles what it resolves.
-  const ALIAS_LOADER = resolve(dirname(fileURLToPath(import.meta.url)), '../../alias-register.mjs');
+  const ALIAS_LOADER = resolve(dirname(fileURLToPath(import.meta.url)), '../../loader/alias-register.mjs');
   const args = ['--import', 'tsx', '--import', pathToFileURL(ALIAS_LOADER).href, HARNESS, tag, fixturesPath || '', fit];
   // Node has to be able to resolve @motujs/* from the project's own files before it can load them.
   ensureNoInstallLinks(REPO_ROOT, MOTU_CHECKOUT);
@@ -349,12 +349,12 @@ export async function runtimeErrorCheck(report, tag, port) {
 // Known adapter packages -> their verify contribution's export specifier. Discovery is by the adapter
 // the island actually imports (read from element.ts), resolved via the package's `./verify` export.
 export const ADAPTER_VERIFY = {
-  '@motujs/adapter-angularjs': '@motujs/adapter-angularjs/verify',
-  '@motujs/adapter-next': '@motujs/adapter-next/verify',
+  '@motujs/angularjs': '@motujs/angularjs/verify',
+  '@motujs/next': '@motujs/next/verify',
 };
 
 // Fallback discovery for hosts whose islands don't import an adapter at the mount point.
-export const HOST_ADAPTER_VERIFY = { next: '@motujs/adapter-next/verify' };
+export const HOST_ADAPTER_VERIFY = { next: '@motujs/next/verify' };
 
 /** Extract the structured `contract.coupling` from an island's element.ts (AST, not regex). */
 export function extractCoupling(elementPath) {
@@ -400,7 +400,7 @@ export async function adapterChecks(report, kebab, componentPath) {
   // adapter-specific. A React host's mount point imports no adapter (the adapter lives at the
   // composition root), so fall back to the configured host: the coupling is a property of where the
   // island is going, not of what element.ts happens to import.
-  const pkgs = [...text.matchAll(/from\s+['"](@motujs\/adapter-[\w-]+)['"]/g)].map((m) => m[1]);
+  const pkgs = [...text.matchAll(/from\s+['"](@motujs\/(?:next|angularjs))['"]/g)].map((m) => m[1]);
   const specifier = pkgs.map((p) => ADAPTER_VERIFY[p]).find(Boolean) ?? HOST_ADAPTER_VERIFY[HOST];
   if (!specifier) return; // no adapter ships a verify contribution for this island/host
   const coupling = extractCoupling(elementPath);

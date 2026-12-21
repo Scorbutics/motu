@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own composable, unchanged: PeopleList(members: List<Member> = …, me: String? = null, onMe: (String) -> Unit)
 // in examples/android-hello/app/src/main/kotlin/dev/example/hello/PeopleList.kt.

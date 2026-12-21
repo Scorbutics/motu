@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's device probe (../LabProbes/Sources/DeviceProbe.swift), not a sample: what the device's
 // services answer (clipboard, Game Center, haptics, speech and microphone authorization), under the device's own

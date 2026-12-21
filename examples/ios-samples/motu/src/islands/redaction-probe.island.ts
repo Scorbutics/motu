@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's redaction probe (../LabProbes/Sources/RedactionProbe.swift), not a sample: texts set plain
 // and redacted as a placeholder side by side over colour fills whose frames the oracle reports, so the

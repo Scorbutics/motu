@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's AttendeeSection(attendees:), unchanged: the detail list's attendees, one row each.
 // ../upstream/Library/Sources/Scrum/Detail/Subviews/AttendeeSection.swift

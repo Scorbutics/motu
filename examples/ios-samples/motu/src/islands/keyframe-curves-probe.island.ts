@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's keyframe-curves probe (../LabProbes/Sources/KeyframeCurvesProbe.swift), not a sample:
 // KeyframeTimeline's values for every kind of keyframe, alone and beside the others.

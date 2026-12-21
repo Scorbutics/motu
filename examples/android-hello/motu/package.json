@@ -7,8 +7,10 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
+    "@motujs/android": "workspace:*",
+    "@motujs/android-browser": "workspace:*",
     "@motujs/core": "workspace:*",
-    "@motujs/native": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
     "@motujs/react": "workspace:*",
     "@motujs/runtime": "workspace:*"
   },

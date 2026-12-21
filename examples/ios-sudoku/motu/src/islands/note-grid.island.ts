@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's NoteGridView(notes: Set<Int>, size: CGFloat), unchanged: a cell's pencil notes, 1 to 9 in a
 // 3 by 3 grid. ../upstream/SudoSudoku/Views/Components/NoteGridView.swift

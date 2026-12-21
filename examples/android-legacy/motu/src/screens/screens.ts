@@ -4,7 +4,7 @@
 // Nothing about the Activities, their order or their results is declared here: the renderer reads them
 // from the app's manifest and the Intents it builds.
 import { screen, type ScreenConfig } from '@motujs/react';
-import { nativeApp } from '@motujs/native';
+import { nativeApp } from '@motujs/native-islands';
 
 export const SCREENS: ScreenConfig[] = [
   screen({

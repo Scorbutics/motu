@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's list-formatter probe (../LabProbes/Sources/ListFormatterProbe.swift), not a sample:
 // ListFormatter joining zero to four names in five locales, as text.

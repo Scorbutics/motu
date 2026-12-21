@@ -1,5 +1,9 @@
 # Hosts and adapters
 
+> The adapters on this page are **framework adapters**: they fit motu into a web host (`@motujs/next`,
+> `@motujs/angularjs`, `packages/frameworks/`). The lab's **product adapters** (Ruby, JS, Kotlin, inside a
+> product motu drives) are another thing; see [17 — The lab](17-lab.md).
+
 A *host* is the stack an island is embedded into. motu names it once, in `motu.config.json`'s `host`
 key, and that single value selects the adapter, the lagoon's build contribution, the scaffolding, the
 default isolation and whether the legacy-fit gate applies at all — so a project states its stack once
@@ -43,10 +47,10 @@ the ones the framework's own comments describe (`packages/cli/src/lib/config.mjs
 
 | `host` | what it means | what it selects |
 | --- | --- | --- |
-| `angularjs` | the reference *ocean* — a foreign framework an island has to cross into | `@motujs/adapter-angularjs` as a dependency (`init.mjs:232`) and as a lagoon alias (`init.mjs:64`); legacy fit ON (`config.mjs:136`); default isolation `shadow` (`init.mjs:169`); a `roots/bridge` root (`init.mjs:185`) |
-| `next` | a Next.js app — already React | `@motujs/adapter-next` (`init.mjs:232`, `init.mjs:65`); the lagoon inherits the host's `@/…` alias, `globals.css` and Tailwind (`init.mjs:281`, `init.mjs:269`, `packages/adapters/next/vite.mjs:47`); `"mount": "react"` in the scaffolded lagoon config (`init.mjs:279`); legacy fit OFF |
+| `angularjs` | the reference *ocean* — a foreign framework an island has to cross into | `@motujs/angularjs` as a dependency (`init.mjs:232`) and as a lagoon alias (`init.mjs:64`); legacy fit ON (`config.mjs:136`); default isolation `shadow` (`init.mjs:169`); a `roots/bridge` root (`init.mjs:185`) |
+| `next` | a Next.js app — already React | `@motujs/next` (`init.mjs:232`, `init.mjs:65`); the lagoon inherits the host's `@/…` alias, `globals.css` and Tailwind (`init.mjs:281`, `init.mjs:269`, `packages/frameworks/next/vite.mjs:47`); `"mount": "react"` in the scaffolded lagoon config (`init.mjs:279`); legacy fit OFF |
 | `none` | plain React — nothing host-specific | no adapter dependency (`init.mjs:232`); no Vite contribution (`packages/cli/src/lib/lagoon-vite.mjs:219`); legacy fit OFF |
-| `vite` | a Vite application, whose build *is* its `vite.config.ts` | no runtime adapter package — it contributes at BUILD time only (`init.mjs:231`), through `packages/adapters/vite/vite.mjs` |
+| `vite` | a Vite application, whose build *is* its `vite.config.ts` | no runtime adapter package — it contributes at BUILD time only (`init.mjs:231`), through `packages/frameworks/vite/vite.mjs` |
 
 `host` is the discriminator for a question the skills ask constantly: does a React component for this
 region **already exist**? On `next` / `vite` / `none` it does, so an island wraps the app's own
@@ -56,7 +60,7 @@ component; on `angularjs` there is nothing to wrap and one has to be authored un
 ### The Vite adapter states nothing
 
 Every other adapter restates its framework. A Vite application is not conventional enough for that, so
-`packages/adapters/vite/vite.mjs:1-18` loads the **host's own config** with Vite's own loader
+`packages/frameworks/vite/vite.mjs:1-18` loads the **host's own config** with Vite's own loader
 (`vite.mjs:39`) and borrows two things from it: the plugins that transform the host's source and the
 aliases that resolve it. Build reporters are dropped (`vite.mjs:23`) and motu's React plugin is skipped
 when the host already has one (`vite.mjs:46`) — two React transforms in one pipeline is a duplicated
@@ -99,12 +103,12 @@ declaration itself is documented on the option type at
 
 ---
 
-## `@motujs/adapter-next`
+## `@motujs/next`
 
 Deliberately small, and the smallness is the claim: a Next host is already React, so an island mounts
 directly and there is no framework boundary to cross
-(`packages/adapters/next/src/index.ts:1-10`). The whole export surface is
-`packages/adapters/next/src/index.ts:11-24`:
+(`packages/frameworks/next/src/index.ts:1-10`). The whole export surface is
+`packages/frameworks/next/src/index.ts:11-24`:
 
 | Export | What it is |
 | --- | --- |
@@ -112,14 +116,14 @@ directly and there is no framework boundary to cross
 | `Archipelago` | the React component that mounts a region in a page (`src/archipelago.tsx`) |
 | `defineServices` / `createContract` | the contract seam (`src/services.ts`, `src/contract.ts`) |
 | `createRegion`, `Island`, `useMotuStore` | re-exported from `@motujs/react` so a page has one import site (`index.ts:15`, `:19`) |
-| `@motujs/adapter-next/server` | the server dispatcher, behind its own entry so a client bundle can never pull it in (`index.ts:10`, `package.json:12`) |
-| `@motujs/adapter-next/verify` | the adapter-owned verify layer (`package.json:16`) |
+| `@motujs/next/server` | the server dispatcher, behind its own entry so a client bundle can never pull it in (`index.ts:10`, `package.json:12`) |
+| `@motujs/next/verify` | the adapter-owned verify layer (`package.json:16`) |
 
 ### What it is NOT
 
 - **There is no `defineNextElement`** and no bridge root
-  (`packages/adapters/next/src/host-bridge.ts:8-10`). The AngularJS adapter needs a custom-element
-  definer and channels because AngularJS is foreign (`packages/adapters/angularjs/src/index.ts:1-9`);
+  (`packages/frameworks/next/src/host-bridge.ts:8-10`). The AngularJS adapter needs a custom-element
+  definer and channels because AngularJS is foreign (`packages/frameworks/angularjs/src/index.ts:1-9`);
   none of that applies here.
 - **It is not an authorization layer.** The registry's entries are the app's own functions, and
   whatever they already use decides what a caller may see. See
@@ -132,7 +136,7 @@ directly and there is no framework boundary to cross
 Islands are forbidden from touching `history` / `location` — that rule is what lets the same component
 mount in a lagoon with no router at all — so something at the composition root has to turn an intent
 into a navigation, and on a Next host that something is the App Router
-(`packages/adapters/next/src/host-bridge.ts:1-6`).
+(`packages/frameworks/next/src/host-bridge.ts:1-6`).
 
 ```tsx
 'use client';
@@ -151,10 +155,10 @@ an island's outward contract does not change when the ocean recedes (`host-bridg
 Where there is no router — server rendering, a test, a page not yet wired — `collectingHostBridge()`
 collects intents instead of performing them, so nothing silently no-ops (`host-bridge.ts:59-70`).
 
-### `@motujs/adapter-next/verify`
+### `@motujs/next/verify`
 
 The RSC boundary is Next's analogue of AngularJS's host-scope coupling: both police the one way an
-island can silently bind itself to its host (`packages/adapters/next/verify.mjs:1-15`). The core
+island can silently bind itself to its host (`packages/frameworks/next/verify.mjs:1-15`). The core
 `motu island verify` runs the framework-neutral checks and hands this adapter the component's source
 text plus the structured `mount` + `{ scope }` effects it extracted by AST — the CLI owns parsing, the adapter owns
 semantics (`verify.mjs:12-15`).
@@ -164,7 +168,7 @@ semantics (`verify.mjs:12-15`).
   can render, and the lagoon is a plain Vite SPA with no Next runtime at all.
 - **Errors** on hooks without `'use client'`.
 - **Warns** on `next/link` / `next/image` / `next/navigation`, which the lagoon stubs as inert
-  (`verify.mjs:26-27`, stubs at `packages/adapters/next/lagoon/next-stubs.tsx`).
+  (`verify.mjs:26-27`, stubs at `packages/frameworks/next/lagoon/next-stubs.tsx`).
 
 Type-only imports are stripped before judging, because importing the server's service-map *type* is
 exactly how a typed contract is declared and judging it as a runtime import would make the correct
@@ -176,7 +180,7 @@ pattern unusable (`verify.mjs:41-45`).
 
 ### `mount` — which tree the island renders in
 
-`<Archipelago mount>` (`packages/adapters/next/src/archipelago.tsx:54-55`, documented at
+`<Archipelago mount>` (`packages/frameworks/next/src/archipelago.tsx:54-55`, documented at
 `archipelago.tsx:10-16`):
 
 | `mount` | |
@@ -243,7 +247,7 @@ one by attribute (`packages/core/src/archipelago-element.ts:100-103`).
   in. Right for an ocean whose legacy sheet would otherwise bleed into the islands; **wrong for a
   React host, where the app's stylesheet is the point** — a shadow root there leaves the app's own
   components unstyled inside their own page, which is why `<Archipelago>` defaults to `light`
-  regardless of the framework default (`packages/adapters/next/src/archipelago.tsx:46-53`).
+  regardless of the framework default (`packages/frameworks/next/src/archipelago.tsx:46-53`).
 - `light` — the island renders into the element itself and inherits the host's styles, forms and
   events. There is no shadow to adopt into, so its `css` is injected once globally, deduped by exact
   content (`island.ts:252-264`), and motu installs a three-part scoped reset to reproduce what the
@@ -464,7 +468,18 @@ The [design and limits](15-design-and-limits.md#known-limits) page lists the hea
   and exact-match alias keys, or `@motujs/runtime` swallows `@motujs/runtime/mock`.
 - **A Next host is not necessarily a Tailwind host.** The adapter used to assume it was and served a
   500 naming a generated file the project never wrote; it now looks for a config first
-  (`packages/adapters/next/vite.mjs:30-44`).
+  (`packages/frameworks/next/vite.mjs:30-44`).
+- **Next 14 works; drop `--turbo`.** Next 14.2 on webpack (its default — `--webpack` is a Next 15+
+  flag) is proven on a FastAPI + Next 14 app: `next dev`, `next build`, the lagoon, `removal-check`.
+  `next dev --turbo` must become `next dev`.
+- **`moduleResolution: "node"` (Next 14's default tsconfig) needs `typesVersions`** for subpath imports
+  such as `@motujs/runtime/mock`; the published packages carry it. In CHECKOUT mode the app also sees
+  the checkout's own `@types/react`; if the versions differ (React 18 app, React 19 checkout) JSX fails
+  to typecheck with two `ReactElement`s — add `"preserveSymlinks": true` to the app's tsconfig, or use
+  installed mode. `motu link` writes `file:` paths into `package.json` that are specific to your
+  machine: do not merge them.
+- **A JavaScript Tailwind config** (`tailwind.config.js`) is read by the lagoon's TypeScript config,
+  which types it loosely so a strict host `tsc` passes.
 - **The lagoon cannot reproduce host CSS collisions or auth expiry.** An integration test alongside it
   is still necessary. See also [07 — Checks and verification](07-checks-and-verification.md) on what
   `integrate check` can and cannot see.

@@ -1,0 +1,70 @@
+diff -ru a/bionic/libc/bionic/bionic_elf_tls.cpp b/bionic/libc/bionic/bionic_elf_tls.cpp
+--- a/bionic/libc/bionic/bionic_elf_tls.cpp	2026-12-17 11:47:50.348616150 +1000
++++ b/bionic/libc/bionic/bionic_elf_tls.cpp	2026-12-17 11:47:54.429774493 +1000
+@@ -341,7 +341,8 @@
+ // On most targets, this accessor function is __tls_get_addr and
+ // TLS_GET_ADDR_CCONV is unset. 32-bit x86 uses ___tls_get_addr instead and a
+ // regparm() calling convention.
+-extern "C" void* TLS_GET_ADDR(const TlsIndex* ti) TLS_GET_ADDR_CCONV {
++// motu: bionic's own, which reads bionic's thread control block; glibc's threads have none (see TLS_GET_ADDR).
++extern "C" void* bionic_tls_get_addr_unused(const TlsIndex* ti) TLS_GET_ADDR_CCONV {
+   TlsDtv* dtv = __get_tcb_dtv(__get_bionic_tcb());
+ 
+   // TODO: See if we can use a relaxed memory ordering here instead.
+diff -ru a/bionic/libc/private/bionic_elf_tls.h b/bionic/libc/private/bionic_elf_tls.h
+--- a/bionic/libc/private/bionic_elf_tls.h	2026-12-17 11:44:23.916512089 +1000
++++ b/bionic/libc/private/bionic_elf_tls.h	2026-12-17 11:44:23.933756873 +1000
+@@ -204,7 +204,8 @@
+ #define TLS_GET_ADDR ___tls_get_addr
+ #else
+ #define TLS_GET_ADDR_CCONV
+-#define TLS_GET_ADDR __tls_get_addr
++#define TLS_GET_ADDR motu_tls_get_addr // motu: glibc's __tls_get_addr knows only glibc's modules
++extern "C" void* motu_tls_get_addr(const TlsIndex* ti);
+ #endif
+ 
+ extern "C" void* TLS_GET_ADDR(const TlsIndex* ti) TLS_GET_ADDR_CCONV;
+diff -ru a/linker.cpp b/linker.cpp
+--- a/linker.cpp	2026-12-17 11:44:23.886770648 +1000
++++ b/linker.cpp	2026-12-17 11:45:12.615780238 +1000
+@@ -2420,6 +2420,15 @@
+     sym = dlsym_handle_lookup(si, &found, sym_name, vi);
+   }
+ 
++  if (sym == nullptr) {
++    void* host = motu_host_dlsym(si, sym_name);
++    if (host != nullptr) {
++      failure_guard.Disable();
++      *symbol = host;
++      return true;
++    }
++  }
++
+   if (sym != nullptr) {
+     uint32_t bind = ELF_ST_BIND(sym->st_info);
+     uint32_t type = ELF_ST_TYPE(sym->st_info);
+@@ -2967,6 +2976,10 @@
+         if (!soinfo_do_lookup(this, sym_name, vi, &lsi, global_group, local_group, &s)) {
+           return false;
+         }
++        if (s == nullptr) {
++          sym_addr = reinterpret_cast<ElfW(Addr)>(motu_host_symbol(sym_name, &local_group,
++              ELF_ST_TYPE(symtab_[sym].st_info) == STT_FUNC));
++        }
+       }
+ #ifdef WANT_ARM_TRACING
+       else if (_wrapping_enabled)
+diff -ru a/linker_globals.h b/linker_globals.h
+--- a/linker_globals.h	2026-12-17 11:44:23.897520879 +1000
++++ b/linker_globals.h	2026-12-17 11:45:12.615893415 +1000
+@@ -81,6 +81,10 @@
+ char* linker_get_error_buffer();
+ size_t linker_get_error_buffer_size();
+ extern void* (*_get_hooked_symbol)(const char *sym, const char *requester);
++// motu: what the host answers for a name no library loaded here defines, after the linker's own lookup;
++// and for dlsym on a library that stands in for a host one.
++extern "C" void* motu_host_symbol(const char* sym, const void* local_group, int is_function);
++extern "C" void* motu_host_dlsym(const void* handle_soinfo, const char* sym); // null: RTLD_DEFAULT/NEXT
+ 
+ #ifdef WANT_ARM_TRACING
+ extern void *(*_create_wrapper)(const char *symbol, void *function, int wrapper_type);

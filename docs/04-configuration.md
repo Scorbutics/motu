@@ -261,7 +261,7 @@ is the ocean's: one shadow root per region, so a legacy page's global CSS cannot
 ## `host` and `legacyFit`
 
 `host` is the stack the islands are embedded INTO (`config.mjs:101-105`). It selects the adapter
-(`packages/adapters/{angularjs,next,vite}`, chosen at `lagoon-vite.mjs:219`) and decides whether the
+(`packages/frameworks/{angularjs,next,vite}`, chosen at `lagoon-vite.mjs:219`) and decides whether the
 legacy-fit gate applies:
 
 > fitting an island to a legacy skin is only meaningful when there IS a legacy skin. `'angularjs'` = the
@@ -418,7 +418,7 @@ default.
 | `env` | `{ NAME: value }` | `{}` | Merged into `process.env` for the lagoon build, over `NODE_ENV: 'development'` | `scaffold.mjs:264` |
 | `defaultTheme` | string | `"motu"` | The theme axis the lagoon opens on | `lagoon-bootstrap.ts:466` |
 | `title` | string | derived | The project's name in a lagoon host's listing. Prefer this over `motu lagoon publish --title`: a republish that forgets the flag renames the project back | `commands/lagoon.mjs:161-168`, `:219-221` |
-| `native` | `{ web, server }` | none | What renders a NATIVE island once the lagoon is published: `web`, a native renderer's staged web build (a directory, relative to this file) sent with the lagoon so the viewer's browser runs it; `server`, a renderer process (`wss://…`, or a path on the lagoon host such as `/__motu_renderer`). With both, the viewer picks on the phone's bezel. Prefer this over `motu lagoon publish --native-web/--native-server`: a republish that forgot `--native-server` used to drop the server silently, and the bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave one out | `commands/lagoon.mjs` (`publishChunked`) |
+| `native` | `{ web, server }` | none | What renders a NATIVE island once the lagoon is published: `web`, a native renderer's staged web build (a directory, relative to this file) sent with the lagoon so the viewer's browser runs it. That is either `@motujs/android-browser`'s staging (`classpath.json`), or one directory served as it is, described by a `motu-web.json` (`{ motu: "native-web-tree/1", renderer, encoded, isolate }`: the renderer page by its relative path, the files sent and served brotli-compressed from their `.br` copies, and the page that needs `Document-Isolation-Policy`), as WjASM's `tools/stage-web.js` writes it; `server`, a renderer process (`wss://…`, or a path on the lagoon host such as `/__motu_renderer`). With both, the viewer picks on the phone's bezel. Prefer this over `motu lagoon publish --native-web/--native-server`: a republish that forgot `--native-server` used to drop the server silently, and the bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave one out | `commands/lagoon.mjs` (`publishChunked`) |
 
 **What does NOT go here.** Anything that is a function or a live object — `layout`, `seed`, `channels`,
 `providers`, `setup`, `transportFor` — belongs in `<lagoon>/src/lagoon.tsx`, the overrides module. A

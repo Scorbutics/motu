@@ -13,7 +13,7 @@
     "@motujs/core": "workspace:*",
     "@motujs/react": "workspace:*",
     "@motujs/runtime": "workspace:*",
-    "@motujs/adapter-next": "workspace:*"
+    "@motujs/next": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18",

@@ -228,7 +228,7 @@ export interface RegionScenario {
 The seed is applied **once per scenario, not per step**. Re-seeding before every step silently undid
 what the previous steps did — a booking flow that picked two seats and then applied a promo asserted
 the discounted total against a fare whose seats had been reset to zero. Every flow written before that
-had a single step, so nothing noticed (`packages/cli/src/playwright-lagoon.mjs:540`). A journey is a
+had a single step, so nothing noticed (`packages/cli/src/lagoon/playwright.mjs:540`). A journey is a
 sequence or it is three unrelated assertions wearing one name.
 
 ### What a step may do
@@ -260,14 +260,14 @@ record page, whose two widgets both read `editingWidgetId` owned by the app, was
 
 A step must do at least one of `emit`, `provide`, or `expectRender`, and must assert at least one of
 `expect`, `expectRender` or `expectCalls`; both are runtime errors from the driver
-(`packages/cli/src/playwright-lagoon.mjs:565`, `packages/cli/src/playwright-lagoon.mjs:673`). A step
+(`packages/cli/src/lagoon/playwright.mjs:565`, `packages/cli/src/lagoon/playwright.mjs:673`). A step
 that leaves nothing on screen fails even when every key it asserted holds the right value —
 `document.querySelectorAll('[data-motu-slot]').length > 0`
-(`packages/cli/src/playwright-lagoon.mjs:677`).
+(`packages/cli/src/lagoon/playwright.mjs:677`).
 
 Assertions are **polled**, not sampled once: 2000 ms for a real step, 300 ms for a mutant, because a
 mutant that still holds holds immediately and the long budget made `flow-mutation` 30% of a whole
-`check --runtime` run (`packages/cli/src/playwright-lagoon.mjs:577`).
+`check --runtime` run (`packages/cli/src/lagoon/playwright.mjs:577`).
 
 ### `expectCalls`: what a state asks the backend for
 
@@ -287,7 +287,7 @@ An entry is `METHOD /path` (the query is ignored), `/path` (any method), or the 
 must be named and every name must have been called; how often one repeated is not the claim. Step 1
 counts the calls the mount made, and the mount happens in the flow's own seeded state: the runner seeds
 BEFORE it remounts the region, so a flow never starts by mounting in the region's default state.
-(`packages/cli/src/lib/expect-calls.mjs`, `packages/cli/src/playwright-lagoon.mjs`.)
+(`packages/cli/src/lib/expect-calls.mjs`, `packages/cli/src/lagoon/playwright.mjs`.)
 
 `flow-mutation` does not judge it. "Asks for nothing" rarely depends on the step's input, so a mutant
 held to it would report every such step as a constant; mutants are judged on `expect` and
@@ -297,7 +297,7 @@ held to it would report every such step as a constant; mutants are judged on `ex
 
 `expectRender` is read off the `[data-motu-slot]` markers the lagoon already places, so it needs no
 selector from the project and cannot drift from where the region actually mounted
-(`packages/cli/src/playwright-lagoon.mjs:595`). The haystack is not `innerText`:
+(`packages/cli/src/lagoon/playwright.mjs:595`). The haystack is not `innerText`:
 
 - the element's text,
 - its own `aria-label`,
@@ -308,7 +308,7 @@ selector from the project and cannot drift from where the region actually mounte
   is `true` or that carries `aria-current` — a toggle group's or a tab list's value, which is not text
   (`corpus-filter`'s "Not yet accepted (3) pressed").
 
-— `packages/cli/src/playwright-lagoon.mjs:610`
+— `packages/cli/src/lagoon/playwright.mjs:610`
 
 `innerText` alone could not see a passenger's name in an input or a seat's identity in an aria-label,
 which left an island made of form controls with almost nothing assertable. Widening the haystack does
@@ -318,7 +318,7 @@ not weaken the check — a wrong value and another island's text both still fail
 Matching is **case-insensitive**, deliberately: `innerText` reports what `text-transform` produced, and
 an assertion that breaks when a caption is restyled is asserting the wrong thing. Found the day the
 focused lagoon started applying the project's stylesheet, when every flow asserting `"changed"` failed
-against `"CHANGED"` (`packages/cli/src/playwright-lagoon.mjs:708-712`). `notText` is the negative form.
+against `"CHANGED"` (`packages/cli/src/lagoon/playwright.mjs:708-712`). `notText` is the negative form.
 
 ### `in` and a flow's `dock`: where a docked island renders
 
@@ -348,7 +348,7 @@ booted. Reach that state with a `world` that re-answers the source, named on the
 `dock` compose.
 
 The lane re-aims its page to the region view with that dock composed for the flow, and back afterwards
-(`packages/cli/src/playwright-lagoon.mjs`, `composeFor`). A mismatch reads `expected: rendered inside
+(`packages/cli/src/lagoon/playwright.mjs`, `composeFor`). A mismatch reads `expected: rendered inside
 dock quay.quay-aside`, `actual: rendered outside every dock`. Statically, a `dock` the region does not
 declare, or an `in` on a flow without `dock`, is a `dock` error before any browser boots. The second
 step above is what makes the flow able to fail on the right thing: an island that docks but answers the
@@ -402,7 +402,7 @@ makes it visible — which is why an island on a host that owns the component *i
 **A step may assert with no stimulus at all.** Some islands take no input, so `provide`ing something
 just to have a stimulus produces a constant that `flow-mutation` will correctly reject. Write the bare
 claim — "this slot renders THIS island" — which is not a data flow and is still worth making
-(`packages/cli/src/playwright-lagoon.mjs:558`, the `motu-evidence` skill):
+(`packages/cli/src/lagoon/playwright.mjs:558`, the `motu-evidence` skill):
 
 ```ts
 {

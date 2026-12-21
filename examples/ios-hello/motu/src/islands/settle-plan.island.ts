@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own view, unchanged: SettlePlan(members: [Member] = [], expenses: [Expense] = [],
 // onSettle: (Transfer) -> Void, onShare: () -> Void) in examples/ios-hello/Sources/SettleKit/SettlePlan.swift.

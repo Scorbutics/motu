@@ -31,14 +31,14 @@ const COMPILED = [
   'packages/coverage',
   'packages/react',
   'packages/debug-overlay',
-  'packages/native',
-  'packages/adapters/angularjs',
-  'packages/adapters/next',
+  'packages/native-islands',
+  'packages/frameworks/angularjs',
+  'packages/frameworks/next',
 ];
 
 // Already JavaScript with hand-written declarations; there is nothing to compile, and running tsc
 // over them would only produce a worse copy of what is already there.
-const AS_IS = ['packages/chrome', 'packages/cli', 'packages/host'];
+const AS_IS = ['packages/chrome', 'packages/cli', 'packages/host', 'packages/lab'];
 
 // A package that ships as authored AND has one compiled corner.
 //
@@ -133,7 +133,7 @@ for (const p of AS_IS) {
 // WHAT THE CLI READS FROM OUTSIDE ITS OWN PACKAGE, copied into it.
 //
 // In a checkout the CLI reads its agent skills from `.github/`, the host rules from
-// `.github/host-rules.md`, and each host adapter's Vite contribution from `packages/adapters/*/vite.mjs`
+// `.github/host-rules.md`, and each host adapter's Vite contribution from `packages/frameworks/*/vite.mjs`
 // — files beside it, not in it. A published `@motujs/cli` is only `packages/cli`, so installed from npm
 // every one of those reads missed: `motu init` wrote a rules block telling the agent to load skills it
 // had installed none of, and a Next lagoon lost its `next/*` stubs with no error at all (the adapter
@@ -148,10 +148,10 @@ const BUNDLE = [
   ['.github/agents', 'github/agents'],
   ['.github/prompts', 'github/prompts'],
   ['.github/host-rules.md', 'github/host-rules.md'],
-  ['packages/adapters/angularjs/vite.mjs', 'packages/adapters/angularjs/vite.mjs'],
-  ['packages/adapters/next/vite.mjs', 'packages/adapters/next/vite.mjs'],
-  ['packages/adapters/next/lagoon', 'packages/adapters/next/lagoon'],
-  ['packages/adapters/vite/vite.mjs', 'packages/adapters/vite/vite.mjs'],
+  ['packages/frameworks/angularjs/vite.mjs', 'packages/frameworks/angularjs/vite.mjs'],
+  ['packages/frameworks/next/vite.mjs', 'packages/frameworks/next/vite.mjs'],
+  ['packages/frameworks/next/lagoon', 'packages/frameworks/next/lagoon'],
+  ['packages/frameworks/vite/vite.mjs', 'packages/frameworks/vite/vite.mjs'],
 ];
 rmSync(CLI_BUNDLED, { recursive: true, force: true });
 for (const [from, to] of BUNDLE) {

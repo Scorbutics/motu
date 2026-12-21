@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's ThemeRow(theme: Theme), unchanged: the detail list's theme row, its name on its colour.
 // ../upstream/Library/Sources/Scrum/Detail/Subviews/ThemeRow.swift. A theme by its raw value, as

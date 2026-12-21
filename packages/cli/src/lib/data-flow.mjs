@@ -1,5 +1,5 @@
-// The `data-flow` judgement, shared by both lanes (the browser in playwright-lagoon.mjs and the
-// browser-free `--fast` harness in runtime-harness.mjs) so they cannot disagree about one island.
+// The `data-flow` judgement, shared by both lanes (the browser in lagoon/playwright.mjs and the
+// browser-free `--fast` harness in lagoon/runtime-harness.mjs) so they cannot disagree about one island.
 //
 // DISTINCT INPUTS MUST PRODUCE DISTINCT OUTPUT, and a scenario that renders NOTHING cannot be compared
 // — unless it says so. `blank: 'why'` on a scenario declares that rendering nothing IS its answer (a

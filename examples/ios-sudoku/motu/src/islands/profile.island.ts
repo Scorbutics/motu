@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's UserProfileView(commandPrefix: String), unchanged: the player's profile: rank, rating and achievements.
 // ../upstream/SudoSudoku/Views/UserProfileView.swift

@@ -53,6 +53,32 @@ export interface LagoonEvidence {
    * derived from the archipelagos' own `slots`, never authored.
    */
   docks?: { region: string; state: string; slot: string; claimant: string }[];
+  /**
+   * Each SCREEN's states, by its station id (`screen:<id>`): its flows (`screens.evidence.ts`
+   * `scenarios`), and for a native app's screen the RECIPE that reaches the snapshot it opens on and the
+   * recipes that start from it (`recipes`, `motu renderer reach`) — their verbs, never their params.
+   */
+  screens?: Record<string, ScreenStates>;
+}
+
+/** A recipe as the lagoon carries it: what it does, never its params (they can be paths on one computer). */
+export interface LagoonRecipe {
+  name: string;
+  from: string | null;
+  enter: string;
+  steps: { verb: string; name: string; expects: string[] }[];
+  /** The screens that open on this recipe's snapshot. */
+  screens: string[];
+}
+
+export interface ScreenStates {
+  flows: { name: string; steps: number }[];
+  /** The snapshot a native screen opens on (null: the app's own data, as it was last left); undefined for a web screen. */
+  snapshot?: string | null;
+  /** The recipe that makes the snapshot this screen opens on (null: a fresh install, or none declared). */
+  reachedBy: LagoonRecipe | null;
+  /** The recipes that start from this screen's state. */
+  leadsTo: LagoonRecipe[];
 }
 
 /** What the URL asked for. All three absent is the ordinary case — the lagoon's own seeded view. */
@@ -83,7 +109,8 @@ export interface StateOutcome {
    * named state. Without it `__motuLagoonState` stayed undefined, which a driver cannot tell from a
    * page that has not booted.
    */
-  kind: 'scenario' | 'flow' | 'dock' | 'region' | 'none';
+  /** `recipe`: a recipe was played live on the screen on view (the dock's "Leads to"). */
+  kind: 'scenario' | 'flow' | 'dock' | 'region' | 'recipe' | 'none';
   /** For a dock state: the docked island's slot, once it is INSIDE the dock. */
   placed?: string;
   /** For the plain region view: which view was mounted (`region`, `mountpoints`, `page`). */
@@ -290,6 +317,7 @@ export function publishStates(
   evidence: LagoonEvidence | undefined,
   archipelagos: LagoonRegionEntry[] = [],
   docks: NonNullable<LagoonEvidence['docks']> = [],
+  screens: NonNullable<LagoonEvidence['screens']> = {},
 ): void {
   if (typeof window === 'undefined') return;
   window.__motuLagoonStates = {
@@ -297,6 +325,7 @@ export function publishStates(
     flows: evidence?.flows ?? {},
     archipelagos,
     docks,
+    screens,
   };
 }
 

@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's segmented-picker probe (../LabProbes/Sources/SegmentProbe.swift), not a sample: segmented
 // pickers at set widths with titles short and long, so the oracle's view tree says how a segmented

@@ -27,6 +27,16 @@
       "default": "./dist/postgrest-fetch.js"
     }
   },
+  "typesVersions": {
+    "*": {
+      "mock": [
+        "dist/mock.d.ts"
+      ],
+      "postgrest-fetch": [
+        "dist/postgrest-fetch.d.ts"
+      ]
+    }
+  },
   "dependencies": {
     "@motujs/core": "workspace:*"
   },

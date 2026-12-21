@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own composable, unchanged: SplitPreview(members: List<Member> = …, draft: Draft = Draft())
 // in examples/android-hello/app/src/main/kotlin/dev/example/hello/SplitPreview.kt.

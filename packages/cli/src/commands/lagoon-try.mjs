@@ -24,7 +24,8 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { color, paths } from '../lib/util.mjs';
 import { readRegions } from '../lib/eject.mjs';
-import { runRegionFlows, closeLagoonPool } from '../playwright-lagoon.mjs';
+import { appendRegionFlow } from '../lib/evidence-writer.mjs';
+import { runRegionFlows, closeLagoonPool } from '../lagoon/playwright.mjs';
 
 const USAGE = `motu lagoon try <region> [step…] [--world <id>] [--shot <dir>] [--keep "<flow name>"] [--json]
 
@@ -256,16 +257,13 @@ export async function lagoonTryCommand(argv) {
       process.exit(1);
     }
     const kept = { name: argv.keep, ...(flow.world ? { world: flow.world } : {}), ...(Object.keys(flow.seed).length ? { seed: flow.seed } : {}), steps: flow.steps.map(({ look, ...st }) => st).filter((st) => Object.keys(st).length) };
-    const literal = `  ${JSON.stringify(kept)},\n`;
     const file = paths.archipelagoEvidence(id);
-    const text = existsSync(file) ? readFileSync(file, 'utf8') : null;
-    const at = text ? text.lastIndexOf('];') : -1;
-    if (!text || !/export const scenarios/.test(text) || at < 0) {
-      console.log(color.yellow(`\n! could not find the scenarios array in ${paths.rel(file)} — add this flow by hand:`));
-      console.log(literal);
+    const r = appendRegionFlow(file, kept);
+    if (!r.ok) {
+      console.log(color.yellow(`\n! ${r.why} — add this flow to the scenarios of ${paths.rel(file)} by hand:`));
+      console.log(r.literal ?? `  ${JSON.stringify(kept)},`);
       process.exit(1);
     }
-    writeFileSync(file, `${text.slice(0, at)}${literal}${text.slice(at)}`);
     console.log(color.green(`\n✓ kept as "${argv.keep}" in ${paths.rel(file)}`) + color.dim(' — `motu archipelago verify ' + id + ' --runtime` now judges it like any flow (flow-mutation included)'));
   }
   process.exit(asserted && !held ? 1 : 0);

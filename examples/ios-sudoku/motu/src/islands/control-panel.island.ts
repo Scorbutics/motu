@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { twoLeft } from '../shared/records';
 
 // The app's ControlPanelView(game:) over a game loaded from a saved record (motu's

@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { twoLeft } from '../shared/records';
 
 // The app's BoardView(game:) over a game the app's SudokuGame loads from a saved record, a cell selected,

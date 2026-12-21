@@ -24,7 +24,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource/league-gothic": "^5.3.0",
-    "@motujs/adapter-angularjs": "workspace:*",
+    "@motujs/angularjs": "workspace:*",
     "@motujs/contract": "workspace:*",
     "@motujs/core": "workspace:*",
     "@motujs/react": "workspace:*",

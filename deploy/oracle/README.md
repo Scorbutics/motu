@@ -201,6 +201,24 @@ falls back to the browser by itself. One person can hold the live phone at a tim
 is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
 `bench` and `frames`: stop it on its own machine.
 
+### Several apps' renderers behind the one tunnel
+
+A renderer process runs one app, and the host has one tunnel. The tunnel ends at a renderer HUB
+(docs/16-android.md, "One port for every app"): every page says its app (`?app=<applicationId>`, the
+host keeps the query), and the hub starts that app's renderer on its first connection, on a port of its
+own. A page from before the hub names none and goes to `--default`:
+
+    MOTU_RENDERER_PORT=8786 motu renderer hub --public --default dev.example.hello --warm dev.example.hello \
+      examples/android-hello/motu examples/android-legacy/motu       # every app this machine serves
+    deploy/oracle/renderer-tunnel.sh ubuntu@<host> 8786              # the tunnel ends at the hub
+    motu lagoon publish --remote --native-server /__motu_renderer    # in each app: no port, no app to name
+
+`--public` starts every renderer with `-Pmotu.renderer.public=true`. An app the hub does not know is
+answered 404 with the ones it serves; a lagoon published as `?app=<slug>` reaches its app by its
+`publishAs.slug`. The old Android example is published this way, and
+without `--native-web`: its database (SQLite) does not run in the browser JVM, whose native runtime
+leaves the database natives out.
+
 With `ffmpeg` (libvpx-vp9) on the renderer's machine, live frames go to a page that can decode them
 (WebCodecs) as VP9: 10–35x fewer bytes than the PNG rectangles, which is what a phone's link waits for.
 Without it, or in a browser without a VP9 decoder, they stay PNG rectangles (exact pixels).

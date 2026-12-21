@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own composable, unchanged: GroupSummary(groupName: String = "", members: List<Member> = …, expenses: List<Expense> = …, me: String? = null)
 // in examples/android-hello/app/src/main/kotlin/dev/example/hello/GroupSummary.kt.

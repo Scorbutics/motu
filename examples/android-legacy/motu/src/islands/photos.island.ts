@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's own Fragment, unchanged: PhotosFragment and its OnTakePhotoListener, in
 // examples/android-legacy/app/src/main/java/com/example/inspect/PhotosFragment.java. The photos it lists are

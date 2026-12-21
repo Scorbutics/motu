@@ -12,7 +12,7 @@ import { dockRootFindings, docksOfRegion } from '../../lib/docks.mjs';
 import { readRegions } from '../../lib/eject.mjs';
 import { exclusiveProblems, undeclaredAlternatives } from '@motujs/core';
 import { blankComments, islandComponentExport, islandComponentPath, lagoonViewports, names, paths, resolveAppImport } from '../../lib/util.mjs';
-import { auditRegionLagoon } from '../../playwright-lagoon.mjs';
+import { auditRegionLagoon } from '../../lagoon/playwright.mjs';
 import { declaredWrites, readScenariosFor } from './region-flows.mjs';
 import { environmentalCause, step } from './report.mjs';
 

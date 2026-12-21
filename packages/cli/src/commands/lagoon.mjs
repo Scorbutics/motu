@@ -27,12 +27,12 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
 import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig } from '../lib/remote.mjs';
-import { nativeWebTrees, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
 
 /** The framework's own lagoon build runner — replaces the vite.config.ts each project used to carry. */
-const LAGOON_BUILD = fileURLToPath(new URL('../lagoon-build.mjs', import.meta.url));
+const LAGOON_BUILD = fileURLToPath(new URL('../lagoon/build.mjs', import.meta.url));
 
 
 /**
@@ -194,7 +194,7 @@ export async function lagoonPublishCommand(argv) {
   const { entry, target } = resolved;
   // Same override as `serve`, and it has to be BOTH: publishing under one slug while the dev server
   // registers itself under another is a live member the gallery can never match to a published one.
-  // --slug: the same lagoon under another name (the iOS example's Linux engine beside its oracle).
+  // --slug: the same lagoon under another name (one app's recorded renderer beside its live one).
   const slug = (typeof argv.slug === 'string' && argv.slug) || (paths.publishAs?.slug ?? resolved.slug);
   // The derived title says WHAT was built ('Motu Lagoon'); in a composed view listing several repos'
   // switcher entries it says nothing, so a project can name its own.
@@ -271,12 +271,13 @@ export async function lagoonPublishCommand(argv) {
  */
 /**
  * A RECORDED renderer, carried by the page: `--native-recorded <file>`, or lagoon.config.json's
- * `native.recorded` (relative to that file). The file is what a renderer recorded while the checks drove
- * it (JSON lines, `.jsonl`: the iOS renderer's MOTU_RECORD) or a recording already built from them. The
- * page's native islands then answer from it, with no renderer anywhere (@motujs/native/recorded): the
- * frames CI saw, for the states and flow steps CI went through.
+ * `native.recorded` (relative to that file). The file is what a renderer recorded while the checks and
+ * the crawl drove it (JSON lines, `.jsonl`: MOTU_RECORD, the same for every platform's renderer) or a
+ * recording already built from them. The page's native islands then answer from it, with no renderer
+ * anywhere (@motujs/native-islands/recorded): the frames the renderer gave, for the states and flow
+ * steps it was asked.
  *
- * A DECLARED recording that is not there yet (no CI run has produced it on this machine) is said and
+ * A DECLARED recording that is not there yet (no run has produced it on this machine) is said and
  * skipped: the page still publishes, its native islands waiting for a renderer. One passed by flag must exist.
  */
 async function withRecording(html, argv, json) {
@@ -291,7 +292,7 @@ async function withRecording(html, argv, json) {
     if (!json) console.log(color.yellow(`! the declared recording ${paths.rel(file)} is not there: published without it (its native islands wait for a renderer)`));
     return html;
   }
-  const { buildRecording } = await import('@motujs/native/recorded');
+  const { buildRecording } = await import('@motujs/native-islands/recorded');
   const text = readFileSync(file, 'utf8');
   const recording = /\.jsonl$/.test(file) ? buildRecording(text) : JSON.parse(text);
   const answers = Object.keys(recording.answers ?? {}).length;
@@ -367,12 +368,23 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   // viewer's bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave
   // the declared one out for this publish.
   const declaredNative = readLagoonConfig()?.native ?? {};
+  // A RECORDED lagoon answers from its recording and nothing else (rendererUrl): neither the in-browser
+  // build nor a renderer process goes with it — sending a build nobody runs, or demanding it be staged,
+  // is what this skips.
+  const recorded = typeof argv['native-recorded'] === 'string'
+    || (argv['native-recorded'] !== false && typeof declaredNative.recorded === 'string' && existsSync(resolve(paths.lagoonDir, declaredNative.recorded)));
   let refs = {};
   let nativeWeb = null;
-  const nativeWebDir = typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
+  const nativeWebDir = recorded ? null : typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
     : argv['native-web'] !== false && typeof declaredNative.web === 'string' ? resolve(paths.lagoonDir, declaredNative.web)
     : null;
-  if (nativeWebDir) {
+  const unavailable = nativeWebDir && nativeWebUnavailable(nativeWebDir);
+  if (unavailable) {
+    // Staged as unavailable (the app ships native libraries): the bezel shows the in-browser renderer
+    // greyed out, with why, instead of offering one that cannot start.
+    if (!json) console.log(color.dim(`native web build ${shownDir(nativeWebDir)}: not available — ${unavailable.reason}`));
+    bundle = { ...bundle, html: bakeUnavailable(bundle.html, unavailable.reason) };
+  } else if (nativeWebDir) {
     const dir = nativeWebDir;
     try {
       const trees = nativeWebTrees(dir);
@@ -392,7 +404,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   }
   // --native-server <url>: a renderer PROCESS (wss://, or a path on the lagoon host the host forwards to
   // one) beside — or instead of — the in-browser build; the viewer picks on the phone's bezel.
-  const nativeServer = typeof argv['native-server'] === 'string' ? argv['native-server']
+  const nativeServer = recorded ? null : typeof argv['native-server'] === 'string' ? argv['native-server']
     : argv['native-server'] !== false && typeof declaredNative.server === 'string' ? declaredNative.server
     : null;
   if (nativeServer) {
@@ -878,17 +890,23 @@ export async function lagoonServeCommand(argv) {
   // it — and stopping the lagoon stops it. `--no-renderer` leaves it to `motu renderer`, or to nobody.
   let renderer = null;
   if (argv.renderer !== false) {
-    const { declaredRenderer, startRenderer, listening } = await import('./renderer.mjs');
+    const { declaredRenderer, startRenderer, listening, otherAppOnPort, PORT } = await import('./renderer.mjs');
+    const { hubAt } = await import('../lib/renderer-hub.mjs');
     if (declaredRenderer()) {
-      if (await listening()) console.log(color.dim('  native renderer: already running on this computer (port 8787)'));
+      if ((await listening()) && !(await hubAt(PORT))) {
+        const other = await otherAppOnPort();
+        if (other) console.log(color.yellow(`  ⚠ native renderer: ${other}. The lagoon refuses it until then.`));
+        else console.log(color.dim('  native renderer: already running on this computer (port ' + PORT + ')'));
+      }
       else {
-        console.log(color.dim('  native renderer: starting this project\'s, on this computer (the first start builds it)'));
+        console.log(color.dim('  native renderer: starting this project\'s behind the hub on this computer (the first start builds it)'));
         startRenderer()
-          .then((child) => {
-            if (!child) return;
-            renderer = child;
-            if (stopping) child.kill('SIGTERM');
-            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim('(port 8787; --no-renderer to leave it out)')}`);
+          .then((started) => {
+            if (!started) return;
+            // A hub started HERE lives with this lagoon; one another process runs keeps serving after it.
+            renderer = started.hub;
+            if (stopping) void started.hub?.close();
+            else console.log(`${color.green('✓')} native renderer ready on this computer ${color.dim(`(${started.app.id}, hub on port ${PORT}${started.hub ? '' : ', already running'}; --no-renderer to leave it out)`)}`);
           })
           .catch((err) => console.error(color.yellow(`⚠ native renderer did not start — native islands will wait for one: ${err.message}`)));
       }
@@ -1186,7 +1204,8 @@ export async function lagoonServeCommand(argv) {
     stopping = true;
     console.log('');
     await sayGoodbye();
-    renderer?.kill('SIGTERM');
+    // The hub this lagoon started, with every renderer it ran (asked to shut down, then ended).
+    if (renderer) await Promise.race([renderer.close(), new Promise((done) => setTimeout(done, 15_000))]);
     for (const res of viewers) res.end();
     server.close(() => process.exit(0));
     // If the server has open connections that will not close, do not hang for ever on the way out.
@@ -1253,6 +1272,7 @@ function detach(cfg) {
   }
   // The same argv minus the flag that got us here, so the child does the ordinary thing.
   const args = process.argv.slice(2).filter((a) => a !== '--detach');
+  mkdirSync(cfg.cacheDir, { recursive: true }); // a project's first detached serve has no cache yet
   const out = openSync(resolve(cfg.cacheDir, 'lagoon-serve.log'), 'a');
   // `process.argv[1]` is the CLI entry that is running us — the only path guaranteed to be the same
   // motu the caller invoked, which matters when several checkouts exist on one machine.
@@ -1362,6 +1382,7 @@ export async function lagoonStatesCommand(argv) {
   const { listIslands } = await import('../lib/islands.mjs');
   const { readRegions } = await import('../lib/eject.mjs');
   const { declaredScreens } = await import('../lib/screens.mjs');
+  const { screenEvidence } = await import('../lib/screen-evidence.mjs');
 
   const base = typeof argv.base === 'string' ? argv.base.replace(/\/$/, '') : '';
   const only = argv._[0];
@@ -1510,10 +1531,13 @@ export async function lagoonStatesCommand(argv) {
   // SCREENS — a route, the app's layout, a region per slot. The bare address opens the first one, so
   // these are the addresses a person lands on before they pick anything.
   const declared = only ? null : declaredScreens();
+  // A screen's declared flows (screens.evidence.ts) are addresses too: the dock plays them.
+  const screenFlows = declared?.screens?.length ? screenEvidence()?.flows ?? {} : {};
   const screens = (declared?.screens ?? []).map((sc) => ({
     id: sc.id,
     path: sc.path,
     url: `${base}/?${q({ screen: sc.id })}`,
+    flows: (screenFlows[sc.id] ?? []).map((f) => ({ name: f.name, url: `${base}/?${q({ screen: sc.id, flow: f.name })}` })),
   }));
 
   if (argv.json) {
@@ -1530,6 +1554,7 @@ export async function lagoonStatesCommand(argv) {
     for (const sc of screens) {
       console.log(`  ${sc.id}${color.dim(` · ${sc.path}`)}`);
       console.log(color.dim(`    ${sc.url}`));
+      for (const f of sc.flows) console.log(`    flow ${f.name}${color.dim(` · ${f.url}`)}`);
     }
   }
   if (declared?.unread)

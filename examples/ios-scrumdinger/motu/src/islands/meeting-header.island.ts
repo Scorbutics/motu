@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's MeetingHeaderView (motu's ScrumIslands.MeetingHeader only calls it, ../../Islands/MeetingHeader.swift):
 // the meeting's progress, seconds elapsed and minutes remaining.

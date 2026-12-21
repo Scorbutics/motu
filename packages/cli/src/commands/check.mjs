@@ -131,6 +131,22 @@ export async function checkCommand(argv) {
     ...regionsToRun.map((id) => ({ kind: 'region', id, argv: inScope('regions', id) ? sub : staticOnly })),
   ];
   const drives = await drivingTasks(plan);
+  // ANOTHER APP'S RENDERER ON THIS COMPUTER — or none — is the environment, not the project: every native island
+  // would be refused (the page holds its renderer to this app) and each refusal would read as a broken
+  // flow. Said once, as could-not-run — start this project's renderer and run again.
+  if (drives.length) {
+    const { declaredRenderer, rendererFor } = await import('./renderer.mjs');
+    // NO RENDERER AT ALL is the same: every native island would wait for one until each step's budget
+    // ran out (ten minutes on a four-island region before saying anything). Behind a hub, this
+    // project's renderer is started here, before any page waits on it.
+    const other = !declaredRenderer() ? null
+      : await rendererFor({ onStart: (app) => !argv.json && console.log(color.dim(`  native renderer: ${app.id}'s, through the hub (a first start builds it)`)) });
+    if (other) {
+      if (argv.json) console.log(JSON.stringify({ pass: false, inconclusive: true, reason: other }, null, 2));
+      else console.log(`\n${color.yellow(color.bold('INCONCLUSIVE'))}  ${other}\n${color.dim('  the environment, not the project: retry once the right renderer runs, do not repair')}`);
+      process.exit(2);
+    }
+  }
   const lanes = laneCount(argv, drives.length);
   const remote = lanes > 1 ? await laneResults(drives, lanes, argv) : new Map();
   const islandResults = [];

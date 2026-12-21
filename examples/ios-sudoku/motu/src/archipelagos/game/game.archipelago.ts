@@ -14,7 +14,7 @@
 //   play       OWNED by controls: the app's game is shared by reference in GameView; here the control      inferred
 //              panel reports each position as the record the app saves of it, and the board draws it.
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { GameRegion, ProducedGameKeys } from './game.region';
 

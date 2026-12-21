@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's rounded-corner probe (../LabProbes/Sources/CornerProbe.swift), not a sample: continuous
 // and circular rounded rectangles side by side, solid over white, so the oracle's pixels trace the

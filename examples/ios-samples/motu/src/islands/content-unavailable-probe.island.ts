@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's content-unavailable probe (../LabProbes/Sources/ContentUnavailableProbe.swift), not a
 // sample: ContentUnavailableView in each of its forms, each in its own frame, so where its parts are

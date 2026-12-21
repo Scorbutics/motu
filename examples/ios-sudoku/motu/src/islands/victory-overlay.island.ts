@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's MatrixVictoryOverlay(ratingGained:newRating:unlockedAchievements:onDismiss:), unchanged: the
 // "ACCESS GRANTED" screen a solved game ends on, the rating counting up, the achievements just unlocked.

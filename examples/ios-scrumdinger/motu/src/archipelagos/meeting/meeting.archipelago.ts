@@ -14,7 +14,7 @@
 //              OWNED by footer: in the app the skip moves MeetingScreen's clock to the next speaker's     inferred
 //              turn; here the footer reports that speaker, and the timer and the footer show it.
 import { archipelago } from '@motujs/core';
-import { nativeRoot } from '@motujs/native';
+import { nativeRoot } from '@motujs/native-islands';
 import type { ElementTypes } from '../../islands/registry';
 import type { MeetingRegion, ProducedMeetingKeys } from './meeting.region';
 

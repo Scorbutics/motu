@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { solvedIn300 } from '../shared/records';
 
 // The app's game screen opened on a saved record: GameView(record:), as the archive opens one (motu's

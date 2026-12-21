@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 import { mockHistory } from '../shared/scrums';
 
 // The app's HistoryScreen, as the detail screen pushes it for a past meeting (motu's ScrumIslands.HistoryDetail,

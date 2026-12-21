@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's canvas probe (../LabProbes/Sources/CanvasProbe.swift), not a sample: canvases filling,
 // stroking, transforming, fading and clipping, each over a fill of its own frame, so where and how

@@ -28,6 +28,17 @@ import { mountFitToggle } from './fit-toggle';
 import type { TideFlow, TideLens, TideView } from './tideline';
 import { mountReactLagoon, regionAddress, type DockGuest, type ReactLagoonOptions, type RegionRefOptions } from './lagoon-react-mount';
 import { mountScreen, unmountScreen } from './lagoon-screen';
+
+/** What the build baked from `src/screens/screens.evidence.ts` (cli lib/screen-evidence.mjs). */
+interface ScreenEvidence {
+  flows: Record<string, { name: string; world?: string; steps: unknown[] }[]>;
+  recipes: LagoonRecipe[];
+  /** Each native screen's snapshot (null: a fresh install). */
+  snapshots: Record<string, string | null>;
+}
+declare const __MOTU_SCREEN_EVIDENCE__: ScreenEvidence | null | undefined;
+import { runScreenStep, type ScreenStep } from './lagoon-screen-flow';
+import type { LagoonRecipe, ScreenStates } from './lagoon-states';
 import { matchScreen, type ScreenConfig } from './screens';
 import { regionOverrides, type RegionOverrideMaps } from './lagoon-overrides';
 import { currentWorld, declaredWorlds, describeWorld, installWorlds, onWorldChange, setWorld, worldExists, DEFAULT_WORLD, type Worlds } from './lagoon-worlds';
@@ -418,7 +429,9 @@ markSandbox();
   // address that opened this page and a later click in the dock resolve through one path.
   let currentFlowName: string | null = request.flow;
   let currentFlowStep: number | null = request.step;
-  if (request.flow) {
+  // A SCREEN's flow (`?screen=<id>&flow=<name>`) is the screen's, played once it is open (below).
+  const screenAddressed = new URLSearchParams(location.search).has('screen');
+  if (request.flow && !screenAddressed) {
     const resolved = resolveFlowRegion(opts.evidence, request);
     if ('region' in resolved && ids.includes(resolved.region)) flowRegion = resolved.region;
     else {
@@ -623,6 +636,121 @@ markSandbox();
   const screens = opts.screens ?? overrides.screens ?? [];
   const SCREEN = 'screen:';
   const screenStations = screens.map((sc) => ({ id: SCREEN + sc.id, label: `\u25A3 ${sc.label ?? sc.id}` }));
+  // THE SCREENS' FLOWS AND RECIPES, baked by the build (lib/screen-evidence.mjs): each screen's flows,
+  // and around a native app's snapshot the recipe that makes it and those that start from it.
+  const screenEv: ScreenEvidence | null = typeof __MOTU_SCREEN_EVIDENCE__ !== 'undefined' ? __MOTU_SCREEN_EVIDENCE__ : null;
+  const screenStatesOf = (id: string): ScreenStates => {
+    const snapshot = screenEv?.snapshots?.[id];
+    const native = !!screenEv && snapshot !== undefined;
+    return {
+      flows: (screenEv?.flows?.[id] ?? []).map((f) => ({ name: f.name, steps: f.steps.length })),
+      ...(native ? { snapshot: snapshot ?? null } : {}),
+      reachedBy: native && snapshot ? screenEv!.recipes.find((r) => r.name === snapshot) ?? null : null,
+      leadsTo: native ? screenEv!.recipes.filter((r) => (r.from ?? null) === (snapshot ?? null)) : [],
+    };
+  };
+  if (typeof window !== 'undefined' && window.__motuLagoonStates) {
+    window.__motuLagoonStates.screens = Object.fromEntries(screens.map((sc) => [SCREEN + sc.id, screenStatesOf(sc.id)]));
+  }
+  /** The screen flow playing or played on the screen on view, and the recipe last played there. */
+  type ScreenRun = { flow: string; step: number; of: number; ok: boolean | null; error: string | null };
+  type RecipeRun = { name: string; ok: boolean | null; error: string | null; screens: string[] };
+  let screenRun: ScreenRun | null = null;
+  let recipeRun: RecipeRun | null = null;
+
+  /**
+   * PLAY A SCREEN FLOW, from the screen as it opens: the screen is opened again first (an app screen
+   * gets a phone of its own, started from its snapshot), then each step runs as `motu screen verify`
+   * runs it. Null: the screen as it opens, nothing played.
+   */
+  async function playScreenFlow(name: string | null): Promise<void> {
+    const id = current.slice(SCREEN.length);
+    const sc = screens.find((x) => x.id === id);
+    const url = new URL(location.href);
+    if (name) url.searchParams.set('flow', name);
+    else url.searchParams.delete('flow');
+    history.replaceState(null, '', url);
+    const flow = name ? screenEv?.flows?.[id]?.find((f) => f.name === name) : null;
+    if (name && !flow) {
+      reportState({ ok: false, target: current, kind: 'flow', name, error: `screen "${id}" declares no flow "${name}"`, available: (screenEv?.flows?.[id] ?? []).map((f) => f.name) });
+      return;
+    }
+    const run: ScreenRun | null = (screenRun = flow ? { flow: flow.name, step: 0, of: flow.steps.length, ok: null, error: null } : null);
+    recipeRun = null;
+    shownFlow = name;
+    if (sc) {
+      unmountScreen(root!);
+      openScreen(lastScreenPath ?? sc.example ?? sc.path);
+      // openScreen forgets the flow on view, and writes the screen's own address: this flow is on view.
+      shownFlow = name;
+      if (name) {
+        const again = new URL(location.href);
+        again.searchParams.set('flow', name);
+        history.replaceState(null, '', again);
+      }
+    }
+    controlChanged();
+    if (!flow || !run) return;
+    for (const [i, st] of flow.steps.entries()) {
+      if (screenRun !== run) return; // another flow, or the screen as it opens, was asked for meanwhile
+      run.step = i + 1;
+      controlChanged();
+      const r = await runScreenStep(st as ScreenStep, (path) => openScreen(path));
+      if (screenRun !== run) return;
+      const bad = r.error ?? (r.mismatches?.length ? r.mismatches.map((m) => `${m.key}: expected ${String(m.expected)}, saw ${String(m.actual).slice(0, 160)}`).join('; ') : null);
+      if (bad) {
+        run.ok = false;
+        run.error = `step ${i + 1}: ${bad}`;
+        reportState({ ok: false, target: current, kind: 'flow', name: flow.name, applied: i, of: run.of, error: run.error ?? undefined });
+        controlChanged();
+        return;
+      }
+    }
+    run.ok = true;
+    reportState({ ok: true, target: current, kind: 'flow', name: flow.name, applied: run.of, of: run.of });
+    controlChanged();
+  }
+
+  /** The app screen on view (native-islands' element), wherever it is drawn. */
+  const nativeScreen = (): { playRecipe?: (name: string) => Promise<{ ok: boolean; error?: string }> } | null => {
+    const roots: (Document | ShadowRoot)[] = [document];
+    for (let i = 0; i < roots.length; i++) {
+      const hit = roots[i]!.querySelector('[data-motu-native-screen][app]');
+      if (hit) return hit as never;
+      for (const el of roots[i]!.querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot);
+    }
+    return null;
+  };
+
+  /**
+   * PLAY A RECIPE on the app on view: the renderer hub runs it, params and all, on this page's own phone
+   * (`/__hub/play`), through the app's lab — so the screen shows the app walking to the recipe's state.
+   */
+  async function playRecipe(name: string): Promise<void> {
+    const recipe = screenEv?.recipes.find((r) => r.name === name);
+    const screensOf = recipe?.screens ?? [];
+    const el = nativeScreen();
+    if (!recipe || !el?.playRecipe) {
+      recipeRun = { name, ok: false, error: !recipe ? `no recipe "${name}"` : 'no app screen is on view to play it on', screens: screensOf };
+      controlChanged();
+      return;
+    }
+    const run: RecipeRun = (recipeRun = { name, ok: null, error: null, screens: screensOf });
+    // The app leaves the state its address names: no flow is on view any more, and the state says so.
+    screenRun = null;
+    shownFlow = null;
+    const url = new URL(location.href);
+    url.searchParams.delete('flow');
+    history.replaceState(null, '', url);
+    controlChanged();
+    const r = await el.playRecipe(name).catch((e: Error) => ({ ok: false, error: e.message }));
+    if (recipeRun !== run) return;
+    run.ok = r.ok;
+    run.error = r.ok ? null : (r.error ?? 'the recipe did not hold');
+    reportState({ ok: r.ok, target: current, kind: 'recipe', name, ...(run.error ? { error: run.error } : {}) });
+    controlChanged();
+  }
+
   /** The path the screen on view was opened at, so a world change can reopen the same one. */
   let lastScreenPath: string | null = null;
   // A WORLD CHANGE REBUILDS WHAT IS ON SCREEN: the regions' channels are reinstalled with the new
@@ -1345,7 +1473,13 @@ markSandbox();
             ? ['region', 'mountpoints', 'page']
             : ['region', 'mountpoints'],
       setView: (next: TideView) => onView(next),
-      runFlow: (name: string | null) => onFlow(name),
+      runFlow: (name: string | null) => (current.startsWith(SCREEN) ? void playScreenFlow(name) : onFlow(name)),
+      /** On a screen: the flow playing or played, and the recipe last played on its app. */
+      screenRun: () => (current.startsWith(SCREEN) ? { flow: screenRun, recipe: recipeRun } : null),
+      /** Play a recipe on the app screen on view (the hub runs it on this page's phone). */
+      playRecipe: (name: string) => playRecipe(name),
+      /** One screen flow step, played in this page — what `motu screen verify` drives. */
+      screenStep: (st: ScreenStep) => runScreenStep(st, (path) => openScreen(path)),
       /**
        * The mounted ISLAND's declared scenarios, and how to open one. Empty for a region target,
        * which has no scenarios — the dock hides the list rather than showing an empty one.
@@ -1812,7 +1946,11 @@ markSandbox();
       // a lagoon address that names nothing must not render something else.
       reportState({ ok: false, target: 'this lagoon', kind: 'none', error: `no screen "${q.get('screen')}"`, available: screens.map((x) => x.id) });
       root.replaceChildren();
-    } else openScreen(q.get('path') ?? sc.example ?? sc.path);
+    } else {
+      openScreen(q.get('path') ?? sc.example ?? sc.path);
+      // `&flow=<name>`: one of the screen's flows, played from the screen as it opens.
+      if (q.get('flow')) void playScreenFlow(q.get('flow'));
+    }
   } else if (screens.length && !targeted && !flowRegion && !(request.region && ids.includes(request.region)) && !new URLSearchParams(location.search).has('state')) {
     // THE BARE ADDRESS OPENS A SCREEN, when the lagoon declares any. It used to open whichever
     // REGION came first (or the one this browser last looked at), so the lagoon's own URL landed on

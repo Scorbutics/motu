@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // Game2048's TileView(value: Int), unchanged: one tile, its colour and its number set by its value.
 // ../upstream/Samples/Game2048/Sources/Views/TileView.swift.

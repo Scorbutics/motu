@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // sudo sudoku as it starts: ContentView, what its App's window shows (SudoSudokuApp's WindowGroup), the
 // landing screen in a NavigationStack, dark. The whole app, on the whole screen.

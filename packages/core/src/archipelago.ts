@@ -296,7 +296,7 @@ export interface ArchipelagoConfig<TRegion = Record<string, unknown>, TTag exten
    * islands in the same props and writes no JSX at all.
    *
    * A root the browser does not render — a native app's own screen composable — is an ELEMENT ROOT
-   * (`elementRoot`, e.g. `nativeRoot` from @motujs/native): the lagoon renders its custom element with
+   * (`elementRoot`, e.g. `nativeRoot` from @motujs/native-islands): the lagoon renders its custom element with
    * each island inside a child marked with the prop it fills, and the element composes them.
    */
   root?: unknown;

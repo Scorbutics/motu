@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The app's StatsView(commandPrefix: String), unchanged: the statistics screen.
 // ../upstream/SudoSudoku/Views/StatsView.swift

@@ -1,0 +1,96 @@
+{
+  "$generated": "by `motu lab` from the product's own `describe` — do not edit; refreshed on every run that reaches it",
+  "protocol": 1,
+  "product": "settle",
+  "states": {
+    "fresh": {
+      "params": {
+        "me": {
+          "optional": [
+            "ana",
+            "ben",
+            "chloe",
+            "dev"
+          ]
+        }
+      }
+    }
+  },
+  "actions": {
+    "tap": {
+      "params": {
+        "text": "string",
+        "role": "string?",
+        "selected": "bool?",
+        "checked": "string?",
+        "after": "string?"
+      }
+    },
+    "type": {
+      "params": {
+        "text": "string",
+        "into": "string?"
+      }
+    },
+    "back": {
+      "params": {}
+    },
+    "markPaid": {
+      "params": {
+        "from": [
+          "ana",
+          "ben",
+          "chloe",
+          "dev"
+        ],
+        "to": [
+          "ana",
+          "ben",
+          "chloe",
+          "dev"
+        ]
+      }
+    }
+  },
+  "facts": {
+    "screen": {
+      "type": "string?",
+      "push": false
+    },
+    "toast": {
+      "type": "string?",
+      "push": false
+    },
+    "me": {
+      "type": "string?",
+      "push": false
+    },
+    "members": {
+      "type": {
+        "list": "string"
+      },
+      "push": false
+    },
+    "expenses": {
+      "type": "int",
+      "push": false
+    },
+    "balances": {
+      "type": "json",
+      "push": false
+    },
+    "transfers": {
+      "type": {
+        "list": {
+          "from": "string",
+          "to": "string",
+          "cents": "int"
+        }
+      },
+      "push": false
+    }
+  },
+  "capabilities": [
+    "reset"
+  ]
+}

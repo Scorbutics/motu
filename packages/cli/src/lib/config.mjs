@@ -46,7 +46,7 @@ const DEFAULTS = {
   // fine and renders every island unstyled.
   shared: 'src/shared',
   // The module that exports ELEMENT_REGISTRY. It is the app's PUBLIC entry: the runtime harness
-  // imports it by path (`runtime-harness.mjs:88`), the lagoon aliases the bare package specifier onto
+  // imports it by path (`lagoon/runtime-harness.mjs:88`), the lagoon aliases the bare package specifier onto
   // it (`lagoon-vite.mjs:213`), and `archipelago init` edits it to add re-exports
   // (`archipelago.mjs:97`). Wrong, and every `--runtime` check fails to import the registry at all.
   barrel: 'src/index.ts',

@@ -5,7 +5,7 @@ import { configure, HttpTransport } from '@motujs/runtime';
 import { absorbHostTheme, setDefaultIsolation } from '@motujs/core';
 import { defineMotuApp } from '@motujs/react';
 import { mountDebugOverlay } from '@motujs/debug-overlay';
-import { angularHostBridge, angularHttpChannel, installMotuProvide } from '@motujs/adapter-angularjs';
+import { angularHostBridge, angularHttpChannel, installMotuProvide } from '@motujs/angularjs';
 import { ELEMENT_REGISTRY, membersArchipelago, usersArchipelago } from 'demo-app';
 import css from 'demo-app/styles.css?inline';
 

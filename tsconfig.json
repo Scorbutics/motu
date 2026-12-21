@@ -14,10 +14,10 @@
       "path": "./packages/coverage"
     },
     {
-      "path": "./packages/adapters/angularjs"
+      "path": "./packages/frameworks/angularjs"
     },
     {
-      "path": "./packages/adapters/next"
+      "path": "./packages/frameworks/next"
     },
     {
       "path": "./packages/react"
@@ -26,7 +26,7 @@
       "path": "./packages/debug-overlay"
     },
     {
-      "path": "./packages/native"
+      "path": "./packages/native-islands"
     },
     {
       "path": "./demo-app"

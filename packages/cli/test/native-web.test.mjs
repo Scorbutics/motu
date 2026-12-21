@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createLagoonHost } from '../../host/src/server.mjs';
-import { nativeWebTrees, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
 
 const put = (root, rel, body) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -74,4 +74,125 @@ test('a staged web build is published as trees the bridge page can read', async 
 
 test('a directory that is not a staged build is refused by name', () => {
   assert.throws(() => nativeWebTrees(mkdtempSync(join(tmpdir(), 'motu-not-web-'))), /not a staged native web build/);
+});
+
+test('a build staged as unavailable is read back, and its reason is baked where the bezel reads it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-web-'));
+  assert.equal(nativeWebUnavailable(dir), null, 'a build with no unavailable.json is available');
+  const reason = 'This renderer is not available because the app contains native libraries (libgame.so)';
+  put(dir, 'unavailable.json', JSON.stringify({ reason, nativeLibraries: ['libgame.so'], setAside: [] }));
+  assert.equal(nativeWebUnavailable(dir).reason, reason);
+  const html = bakeUnavailable('<!doctype html><p>lagoon</p>', reason);
+  const g = {};
+  new Function('window', html.match(/<script>([\s\S]*?)<\/script>/)[1])(g);
+  assert.equal(g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__, reason);
+  assert.ok(html.endsWith('<!doctype html><p>lagoon</p>'));
+  // A reason cannot close the script it is baked into.
+  const hostile = bakeUnavailable('<p/>', 'x</script><script>alert(1)</script>');
+  assert.equal(hostile.match(/<\/script>/g).length, 1);
+});
+
+test('a build staged as one directory (motu-web.json) is one tree: compressed files go encoded, the page isolates itself', async () => {
+  const { brotliCompressSync } = await import('node:zlib');
+  const { createHash } = await import('node:crypto');
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-whole-'));
+  const snapshot = Buffer.from('SNAP'.repeat(50000));
+  put(dir, 'snap/web/index.html', '<!doctype html><p>wjasm</p>');
+  put(dir, 'snap/app.snap', snapshot);
+  put(dir, 'snap/app.snap.br', brotliCompressSync(snapshot));
+  put(dir, 'site/java.wasm', 'WASM');
+  put(dir, 'host.json', '{"mounts":[]}');
+  put(dir, 'motu-web.json', JSON.stringify({
+    motu: 'native-web-tree/1',
+    renderer: 'snap/web/index.html?mode=restore&site=../../site&snap=../app.snap&bridge',
+    encoded: ['snap/app.snap'],
+    isolate: ['snap/web/index.html'],
+  }));
+
+  const { server } = createLagoonHost({ dir: mkdtempSync(join(tmpdir(), 'motu-native-host-')), token: 'T' });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const trees = nativeWebTrees(dir);
+    assert.match(trees.rendererUrl, /^\/__motu_tree\/[0-9a-f]{64}\/snap\/web\/index\.html\?mode=restore&site=\.\.\/\.\.\/site&snap=\.\.\/app\.snap&bridge$/);
+    // The raw snapshot is not sent: only its brotli copy, stored as the file.
+    assert.ok(!trees.blobs.has(createHash('sha256').update(snapshot).digest('hex')));
+    await sendNativeWeb({ base, token: 'T', blobs: trees.blobs });
+
+    const page = new URL(trees.rendererUrl, base);
+    const res = await fetch(page);
+    assert.equal(await res.text(), '<!doctype html><p>wjasm</p>');
+    assert.equal(res.headers.get('document-isolation-policy'), 'isolate-and-require-corp');
+
+    // Resolved from the page, as the page resolves it; fetch decodes the encoding as a browser does.
+    const snap = await fetch(new URL('../app.snap', page), { headers: { range: 'bytes=0-3' } });
+    assert.equal(snap.status, 200, 'an encoded file is sent whole, a range is not honoured');
+    assert.equal(snap.headers.get('content-encoding'), 'br');
+    assert.equal(snap.headers.get('accept-ranges'), null);
+    assert.ok(Buffer.from(await snap.arrayBuffer()).equals(snapshot));
+
+    const wasm = await fetch(new URL('../../site/java.wasm', page));
+    assert.equal(wasm.headers.get('content-type'), 'application/wasm');
+    assert.equal(wasm.headers.get('document-isolation-policy'), null);
+    assert.equal(await wasm.text(), 'WASM');
+    assert.equal((await fetch(new URL('../../motu-web.json', page))).status, 404, 'the description is not published');
+  } finally {
+    server.close();
+  }
+});
+
+test('motu-web.json that names a file outside the build, or an encoded file without its .br, is refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-whole-'));
+  put(dir, 'index.html', 'x');
+  put(dir, 'big.bin', 'raw');
+  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: '../index.html' }));
+  assert.throws(() => nativeWebTrees(dir), /inside the build/);
+  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'index.html', encoded: ['big.bin'] }));
+  assert.throws(() => nativeWebTrees(dir), /no big\.bin\.br/);
+});
+
+test('a file the host would not serve is refused, instead of a tree that is never found', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-name-'));
+  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'index.html?bridge' }));
+  put(dir, 'index.html', '<!doctype html>');
+  assert.match(nativeWebTrees(dir).rendererUrl, /index\.html\?bridge$/);
+  put(dir, 'host/Outer$Inner.class', 'CAFE');
+  assert.throws(() => nativeWebTrees(dir), /Outer\$Inner\.class: a lagoon host serves no file of this name/);
+});
+
+test('a large file of a one-directory build has an address of its own: two builds share it, scripts and pages stay', async () => {
+  const { SHARED_AT } = await import('../src/lib/native-web.mjs');
+  const jvm = Buffer.alloc(SHARED_AT + 5, 7);
+  const script = Buffer.alloc(SHARED_AT + 5, 1);
+  const build = (app) => {
+    const dir = mkdtempSync(join(tmpdir(), 'motu-native-share-'));
+    put(dir, 'snap/web/index.html', `<!doctype html><p>${app}</p>`);
+    put(dir, 'site/java.wasm', jvm);
+    put(dir, 'site/java.js', script);
+    put(dir, 'site/small.bin', 'tiny');
+    put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'snap/web/index.html?bridge', isolate: ['snap/web/index.html'] }));
+    return nativeWebTrees(dir);
+  };
+  const one = build('one'), two = build('two');
+  const { server } = createLagoonHost({ dir: mkdtempSync(join(tmpdir(), 'motu-native-host-')), token: 'T' });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await sendNativeWeb({ base, token: 'T', blobs: one.blobs });
+    await sendNativeWeb({ base, token: 'T', blobs: two.blobs });
+    const at = (t, rel) => fetch(new URL(rel, new URL(t.rendererUrl, base)), { redirect: 'manual' });
+    const [a, b] = [await at(one, '../../site/java.wasm'), await at(two, '../../site/java.wasm')];
+    assert.notEqual(one.rendererUrl, two.rendererUrl, 'two builds');
+    assert.equal(a.status, 308);
+    assert.equal(a.headers.get('location'), b.headers.get('location'), 'one address for the same JVM');
+    assert.match(a.headers.get('location'), /^\/__motu_tree\/[0-9a-f]{64}\/java\.wasm$/);
+    const wasm = await fetch(new URL(a.headers.get('location'), base));
+    assert.equal(wasm.headers.get('content-type'), 'application/wasm');
+    assert.ok(Buffer.from(await wasm.arrayBuffer()).equals(jvm));
+    assert.equal((await at(one, '../../site/java.js')).status, 200, 'a script stays beside what it loads');
+    assert.equal((await at(one, '../../site/small.bin')).status, 200, 'a small file is not worth a request more');
+    assert.equal((await at(one, '')).status, 200, 'the page stays');
+  } finally {
+    server.close();
+  }
 });

@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's phase-animator probe (../LabProbes/Sources/PhaseAnimatorProbe.swift), not a sample:
 // phase animators at rest, each saying the phase it rests at.

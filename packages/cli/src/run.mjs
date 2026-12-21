@@ -6,6 +6,8 @@
 //                                `--all` sweeps every island; one line each, findings only where there are any
 //
 // Kept dependency-light and plain-ESM (like @motujs/codegen) so it runs with a bare `node`.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCommand } from './commands/create.mjs';
 import { verifyCommand, archipelagoVerifyCommand } from './commands/verify.mjs';
 import { checkCommand } from './commands/check.mjs';
@@ -18,15 +20,18 @@ import { coverageCommand } from './commands/coverage.mjs';
 import { diffCommand, flowsTraceCommand } from './commands/diff.mjs';
 import { assuranceCommand } from './commands/assurance.mjs';
 import { screenVerifyCommand } from './commands/verify/screens-runtime.mjs';
-import { closeLagoonPool } from './playwright-lagoon.mjs';
+import { closeLagoonPool } from './lagoon/playwright.mjs';
 import { archipelagoAdoptRootCommand } from './commands/adopt-root.mjs';
 import { codegenCommand } from './commands/codegen.mjs';
 import { fixturesRecordCommand } from './commands/fixtures.mjs';
+import { fixturesCaptureCommand } from './commands/fixtures-capture.mjs';
 import { islandDefaultsCommand } from './commands/defaults.mjs';
 import { syncCommand } from './commands/sync.mjs';
 import { removalCheckCommand } from './commands/removal-check.mjs';
 import { lagoonPublishCommand, lagoonServeCommand, lagoonEjectCommand, lagoonStatesCommand } from './commands/lagoon.mjs';
+import { lagoonCrawlCommand } from './commands/lagoon-crawl.mjs';
 import { lagoonTryCommand } from './commands/lagoon-try.mjs';
+import { labCommand } from './commands/lab/index.mjs';
 import { loadMotuConfig, assertProject } from './lib/config.mjs';
 import { initCommand } from './commands/init.mjs';
 import { skillsInstallCommand, skillsListCommand } from './commands/skills.mjs';
@@ -81,13 +86,20 @@ ${color.bold('Usage:')}
     --json --ids --accept <id> --fail-above <n>     machine-readable · print ids · accept one · gate
     --forget <id> | --forget-all                    remove a state the instrument recorded wrongly
   motu fixtures record <island>                     capture backend responses into request-keyed fixtures
+  motu fixtures capture --openapi <f> --calls <f>   a REST backend's own answers, keyed as the generated contract calls
   motu lagoon states [island|region]                every state the lagoon can be OPENED in, as a URL
   motu lagoon try <region> [step…]                  "what happens if…?" — each step's keys, slots and calls
+  motu lab describe|check|try (--spawn|--connect)   a product that answers the LAB PROTOCOL: states it is told, facts it reports
+  motu lab probe --spawn "<cmd>" [step…]           a product's channels from its system calls (Linux, strace)
+  motu lab console [evidence] (--spawn|--connect)   a dev console from the product's manifest: complete, watch, expect, keep
   motu lagoon eject                                 write the framework's lagoon entries into the project
   motu lagoon publish [island]                      build the lagoon as one self-contained page to publish
   motu lagoon publish --remote <url>                ...or upload it to a lagoon host as chunks (see motu-host)
   motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
-                                                    (lagoon.config.json native.recorded; the iOS oracle's MOTU_RECORD)
+                                                    (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)
+  motu lagoon publish ... --slug <slug>             ...under another name (a recorded lagoon beside the live one)
+  motu lagoon crawl [--page <html>]                 open every declared state against the live renderer, once
+                                                    (while it records: the recording then replays them all)
   motu lagoon serve [island]                        build that same page and serve it (preview it in a browser)
   motu lagoon serve --watch [--host]                ...and keep it current: rebuild on save, reload viewers (the loop)
   motu lagoon serve --watch --detach | --stop       ...left running after the shell exits, and stopped
@@ -95,8 +107,18 @@ ${color.bold('Usage:')}
   motu renderer [--origin <url>]                    this project's native renderer on this computer (lagoon.config.json
                                                     native.renderer): a served lagoon uses it by itself, a published one
                                                     offers it as "This computer" — also \`npx @motujs/cli renderer\`
+  motu renderer hub [<project>…] [--public] [--idle <s>] [--warm <id,…>] [--default <id>] [--host <addr>]
+                                                    one port (8787) for every app's renderer: each started on its first
+                                                    connection (?app=<id>), on a port it picks; stopped 60 s after its last page
+  motu renderer status | stop [<id>]                what the hub on this computer runs; stop one app's renderer
+  motu renderer snapshot <name> [--from <snapshot>] keep the running app's data as a starting state: a page opens
+                                                    the app from it with nativeApp({ snapshot: '<name>' })
+  motu renderer snapshot <name> --recipe           make it by its recipe (screens.evidence.ts \`recipes\`, in the app's lab verbs)
+  motu renderer reach [<state>…] [--json]          replay every recipe from a fresh install; compare each with its snapshot
+  motu renderer states [--live] [--json]           each state: how it is set, how it is reached, which verbs are wired
   motu removal-check [--force]                      prove motu is removable from the host app (C2)
   motu codegen [manifest] [outDir]                  regenerate @motujs/contract from motu-manifest.json
+  motu codegen --openapi <file> [--out <file>]      a typed contract + RestTransport routes from an OpenAPI document
   motu skills install [dir]                         install the motu agent skills into a repo (Copilot + Claude Code)
   motu skills list                                  list the skills this motu checkout ships
 
@@ -232,12 +254,15 @@ async function main() {
   // cause. (bun and pnpm left them alone, so this is invisible on the machines motu grew up on.)
   // Re-linking is a handful of existsSync calls and makes the mechanism survive the host's package
   // manager instead of losing to it.
+  const [, , group, sub, ...rest] = process.argv;
+  // Not for `motu lab` outside a motu project: it drives a product (a game, an app) from that product's
+  // own repository, and a node_modules/@motujs appearing there is motu writing into someone else's tree.
+  const labElsewhere = group === 'lab' && !existsSync(join(REPO_ROOT, 'motu.config.json'));
   try {
-    ensureNoInstallLinks(REPO_ROOT, MOTU_CHECKOUT);
+    if (!labElsewhere) ensureNoInstallLinks(REPO_ROOT, MOTU_CHECKOUT);
   } catch {
     // Not a motu project, or a read-only checkout — the commands that need the links say so themselves.
   }
-  const [, , group, sub, ...rest] = process.argv;
   const argv = parse(rest);
 
   if (!group || group === '--help' || group === '-h' || group === 'help') {
@@ -270,10 +295,11 @@ async function main() {
 
   // AM I EVEN IN A PROJECT? Asked once, here, after the verbs that legitimately run outside one:
   // `init` creates the config, `skills install` copies agent skills into a repo motu has not touched,
-  // and `link` repairs a package.json the package manager stripped. Every other verb reads a layout,
+  // `link` repairs a package.json the package manager stripped, and `lab` drives a product that is not
+  // a motu web project at all (a game, an app) from evidence it is handed. Every other verb reads a layout,
   // and reading the WRONG layout is silent — an empty islands glob is not an error, it is a check
   // that examined nothing and passed. See `assertProject`.
-  if (!['skills', 'link'].includes(group)) assertProject(loadMotuConfig(), { color });
+  if (!['skills', 'link', 'lab'].includes(group)) assertProject(loadMotuConfig(), { color });
 
   // `motu link` — record @motujs/* in package.json so the package manager stops deleting them.
   // `--check` asserts instead of writing, which is the CI half of the same question.
@@ -331,6 +357,7 @@ async function main() {
 
   if (group === 'fixtures') {
     if (sub === 'record') return fixturesRecordCommand(argv);
+    if (sub === 'capture') return fixturesCaptureCommand(argv);
     console.error(color.red(`unknown: motu fixtures ${sub ?? ''}`));
     console.log(USAGE);
     process.exit(2);
@@ -354,12 +381,19 @@ async function main() {
     }
     if (sub === 'states') return lagoonStatesCommand(argv);
     if (sub === 'try') return lagoonTryCommand(argv);
+    if (sub === 'crawl') return process.exit(await lagoonCrawlCommand(argv));
     if (sub === 'eject') return lagoonEjectCommand(argv);
     if (sub === 'publish') return lagoonPublishCommand(argv);
     if (sub === 'serve') return lagoonServeCommand(argv);
     console.error(color.red(`unknown: motu lagoon ${sub ?? ''}`));
     console.log(USAGE);
     process.exit(2);
+  }
+
+  if (group === 'lab') {
+    // A product that declares ITSELF over the lab protocol (docs/proposals/lab-protocol.md). It parses
+    // its own arguments: `try` steps are positional and must never be taken as a flag's value.
+    process.exit(await labCommand(sub, rest));
   }
 
   if (group === 'assurance') {

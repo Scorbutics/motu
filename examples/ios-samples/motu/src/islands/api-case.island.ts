@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's API cases (../ApiCases), not a sample: one case per SwiftUI symbol, generated from its
 // declaration by oracle/coverage/generate.mjs. The view shows the case named by `name`; each case is

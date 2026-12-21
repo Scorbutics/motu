@@ -1,5 +1,8 @@
 # Android lagoon — a live WebGL surface (scope)
 
+**Reference:** [16 — Android](../16-android.md). The in-browser renderer now lives in `packages/android-browser`,
+experimental.
+
 Status: step 0 done — GO, plan reordered; step 4 (the frame loop) works on the CPU pipeline; step 1 (Skia on WebGL2, alone) done — GO (2026-12-14; see "Step 1 — result"); steps 2 and 3 (hwui's live frame on WebGL2, evidence on the CPU) done; step 5 (the pointer as the app's finger) done; the follow-up plan — the live phone in the lagoon, app timers, the wheel, the keyboard, emoji/CJK fonts, other browsers, boot and caching, rotate/resize — done (2026-12-15; see "After step 5"); the boot class archive (−22% warm boot) and the lagoon published with the in-browser renderer — done (see the last two result sections). Follows [android-lagoon-wasm-spike.md](android-lagoon-wasm-spike.md).
 
 ## The question
@@ -60,7 +63,7 @@ Total: about 1½–2½ weeks after step 0, which can stop it on day one.
 
 Measured with NRP `frames` (the renderer advances the clock N frames of 16 ms and times each one; see
 `Protocol.kt`), on CheerpJ in headless Chromium, warm (second pass), 30 frames per case, full screen
-720×1280. The animations are the renderer's own ([FrameBench.kt](../../examples/android-hello/motu/android/src/dev/motu/android/FrameBench.kt)),
+720×1280. The animations are the renderer's own ([FrameBench.kt](../../packages/android/renderer/dev/motu/android/FrameBench.kt)),
 not the app's. `frame` is the Choreographer frame (clock, Compose recompose and layout); `capture` is
 what draws it to pixels today (record, sync, CPU raster, PixelCopy into a bitmap).
 
@@ -105,7 +108,7 @@ The spike page with `?native&live` ticks the renderer once per `requestAnimation
 the real time elapsed), and puts every frame it draws on the phone's canvas. "Spin a square" shows the
 bench animation live; a tap on Add starts the loop and it stops by itself when nothing moves.
 
-How a frame is drawn ([LiveSurface.kt](../../examples/android-hello/motu/android/src/dev/motu/android/LiveSurface.kt)):
+How a frame is drawn ([LiveSurface.kt](../../packages/android/renderer/dev/motu/android/LiveSurface.kt)):
 one `HardwareRenderer` and one `ImageReader` for the window's lifetime (the capture builds a reader per
 frame), record the root, `syncAndDraw` at the sandbox's clock, take the plane's bytes as they are.
 
@@ -179,7 +182,7 @@ take ~1.7 ms of raster away — not worth their weeks while the frame is this sh
   - CanvasKit's WebGL interface (`GrGLMakeNativeInterface_webgl.cpp`).
 
   That is 819 compile steps, which compiled with no patches. The CPU build is untouched.
-- `web/native/gl/build-bench.sh` links a bench against it. Skia's dependencies come from the CPU
+- `packages/android-browser/aosp-wasm/gl/build-bench.sh` links a bench against it. Skia's dependencies come from the CPU
   build's archives. The bench wasm, with Skia included, is 4.3 MB.
 
 **What the bench draws.** Android's own ripple shader: `RippleShader.SHADER`, read at build time from
@@ -221,7 +224,7 @@ pipeline) is worth its days for animation, though not for plain frames: their ra
 
 **What changed from the plan.** It does not port `SkiaOpenGLPipeline`, `EglManager` or Emscripten's
 EGL. hwui's frame already goes through one interface, `IRenderPipeline`, and the host build implements
-it with `SkiaCpuPipeline`. `web/native/gl/SkiaWebGLPipeline.cpp` is a sibling of that class:
+it with `SkiaCpuPipeline`. `packages/android-browser/aosp-wasm/gl/SkiaWebGLPipeline.cpp` is a sibling of that class:
 - a `SkiaPipeline`, so recording, display lists, damage and layers stay hwui's own;
 - it renders into a Ganesh surface that wraps the page's `#gl` WebGL2 canvas (framebuffer 0);
 - layers are Ganesh render targets on the same context;
@@ -230,7 +233,7 @@ it with `SkiaCpuPipeline`. `web/native/gl/SkiaWebGLPipeline.cpp` is a sibling of
 
 So the EGL extensions the plan worried about never come up.
 
-**Step 3 came with it.** `CanvasContext::create` (a patched copy under `web/native/patches/`) asks a
+**Step 3 came with it.** `CanvasContext::create` (a patched copy under `packages/android-browser/aosp-wasm/patches/`) asks a
 weak hook, `motu_live_pipeline`, for each new renderer:
 - The page arms it (`motu_webgl_arm`) just before the live view's renderer is made. That one renderer
   takes the WebGL pipeline.
@@ -362,7 +365,7 @@ Two things decided along the way:
 Each item drives the platform's own mechanism, never a second copy of it. Checks are headless Chromium
 against the in-browser page (`web/index.html`, :8790) or the desktop renderer (:8787) and the lagoon.
 
-**The live phone in the lagoon** (`packages/native`, `motu-native-screen`). A `○ live` bezel button, off
+**The live phone in the lagoon** (`packages/native-islands`, `motu-native-screen`). A `○ live` bezel button, off
 by default so a flow's `click` stays a settled tap. Live: the pointer is the finger (multi-touch,
 Ctrl+wheel pinch, the wheel), frames are ticked per animation frame, and every island reads its nodes
 again once they go still. *Checked:* held on Add, 6 different frames in 0.8 s; the summary (another
@@ -506,7 +509,7 @@ renderer can be the in-browser one, published with the lagoon.
   and answers each NRP message posted to it as the renderer process would — events one by one, then
   the terminal reply, frames as PNG. Evidence frames are the CPU raster's (as everywhere); live frames
   come from Skia on WebGL2, snapshotted off its canvas as each is flushed.
-- **packages/native:** a renderer address that is not `ws:`/`wss:` is a page; `FrameSocket` frames it
+- **packages/native-islands:** a renderer address that is not `ws:`/`wss:` is a page; `FrameSocket` frames it
   and speaks postMessage in place of the WebSocket. Every island, the bezel's controls and the live
   phone are unchanged on top.
 - **Paths:** the page reads what is beside it relative to itself, and passes its location to the JVM
@@ -746,7 +749,9 @@ over the link.
     `lagoon.config.json` (`native.renderer`). `motu lagoon serve` starts it too (`--no-renderer` leaves
     it out) and stops it with the lagoon. A published lagoon offers it on the bezel as "This computer".
     It is looked for only once chosen, because a public page reaching localhost makes a browser ask
-    first. Until it answers, the page says how to start it and connects the moment it does.
+    first. Until it answers, the page says how to start it and connects the moment it does. A renderer
+    running another app is refused the same way: the page names the app that runs and waits for this
+    one (see "Which app a renderer runs" in android-lagoon-poc.md).
   - **Only lagoon pages may drive it.** A renderer on a person's machine is reachable by every site
     their browser opens, so `motu.renderer.origins` (`MOTU_RENDERER_ORIGINS`) refuses any other
     Origin at the handshake. `motu renderer` always sets it: localhost and the lagoon hosts it knows.

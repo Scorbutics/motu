@@ -85,7 +85,7 @@ function frameworkInputs(h) {
     }
   } else {
     const req = createRequire(resolve(REPO_ROOT, 'package.json'));
-    for (const name of ['core', 'react', 'runtime', 'chrome', 'types', 'adapter-next', 'adapter-angularjs', 'coverage']) {
+    for (const name of ['core', 'react', 'runtime', 'chrome', 'types', 'next', 'angularjs', 'coverage']) {
       try {
         h.update(`motujs:${name}@${JSON.parse(readFileSync(req.resolve(`@motujs/${name}/package.json`), 'utf8')).version}\n`);
       } catch {

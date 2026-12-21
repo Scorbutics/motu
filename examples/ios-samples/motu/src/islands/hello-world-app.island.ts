@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // HelloWorld's App, as the system starts it: its WindowGroup shows ContentView. The whole app, on the whole screen, safe areas included.
 // ../upstream/Samples/HelloWorld/Sources/HelloWorld.swift

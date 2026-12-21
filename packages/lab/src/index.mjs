@@ -1,0 +1,11 @@
+// @motujs/lab — the lab protocol: states a product is told, facts it reports, motu judges.
+// See docs/proposals/lab-protocol.md.
+export { parseType, check, mutants, show } from './types.mjs';
+export { PROTOCOL, VERBS, CAPABILITIES, ERRORS, readManifest, plainManifest, has } from './manifest.mjs';
+export { defineLabFlows, flowList, checkFlows } from './evidence.mjs';
+export { LabClient, LabRefusal, LabUnreachable } from './client.mjs';
+export { createLab, Refuse } from './adapter.mjs';
+export { channelPair } from './channel.mjs';
+export { runLabFlows, formatReport } from './judge.mjs';
+export { settle, matches, isMatcher, unknownMatchers, judgeExpect, mutateJson, mutantOutcome, mutationVerdict, MUTANT_STRING } from './verdict.mjs';
+export { createProbe, formatProbe, straceArgs, PROBE_SYSCALLS } from './probe.mjs';

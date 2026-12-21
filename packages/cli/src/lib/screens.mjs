@@ -114,7 +114,11 @@ function readScreens(sf) {
         regions.push(v.getText());
       }
     }
-    if (id && path) out.push({ id, path, regions, line: call.getStartLineNumber() });
+    // A native app's screen (nativeApp(...)), and the starting state it opens (its `snapshot`).
+    const layout = spec.getProperty('layout')?.getInitializer?.()?.getText() ?? '';
+    const native = /\bnativeApp\s*\(/.test(layout);
+    const snapshot = native ? /\bsnapshot\s*:\s*['"]([^'"]+)['"]/.exec(layout)?.[1] ?? null : null;
+    if (id && path) out.push({ id, path, regions, line: call.getStartLineNumber(), ...(native ? { native, snapshot } : {}) });
     else out.push({ unread: true, line: call.getStartLineNumber(), text: (spec.getProperty('id')?.getText?.() ?? spec.getText()).slice(0, 60) });
   }
   return out;

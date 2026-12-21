@@ -3,10 +3,10 @@
 // pass proved against the old ones as "inputs unchanged".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, relative, resolve } from 'node:path';
-import { gradleRoot, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
+import { gradleRoot, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
 
 /** Two Android projects side by side: an app, and a shared renderer it applies from the other's tree. */
 function fixture() {
@@ -108,4 +108,43 @@ test('an iOS renderer: the app\'s Swift package and the local packages its lagoo
   for (const not of ['renderer/.build/debug/R.o', 'app/App/Settle.xcodeproj/project.pbxproj', 'app/motu/ios/build/dd/Lagoon.app/Info.plist']) {
     assert.ok(!got.includes(not), `${not} is a build output`);
   }
+});
+
+// Two apps' renderers answer on one port and one hosted path: the lagoon is built holding to its own
+// app, read from the build the declared renderer runs — never restated in motu's config.
+test('the app a lagoon holds its renderer to is the application module of the renderer\'s build', () => {
+  const { base, lagoonDir } = fixture();
+  assert.equal(nativeAppId(lagoonDir), null, 'no application module: nothing to hold it to');
+  writeFileSync(resolve(base, 'app/app/build.gradle'), "plugins {\n  id 'com.android.application'\n}\nandroid {\n  namespace 'com.example.ns'\n  defaultConfig { applicationId 'com.example.inspect' }\n}");
+  assert.equal(nativeAppId(lagoonDir), 'com.example.inspect');
+  writeFileSync(resolve(base, 'app/app/build.gradle'), "plugins { id 'com.android.application' }\nandroid { namespace 'com.example.ns' }");
+  assert.equal(nativeAppId(lagoonDir), 'com.example.ns', 'no applicationId: the namespace is the package');
+  mkdirSync(resolve(base, 'app/lib'), { recursive: true });
+  writeFileSync(resolve(base, 'app/lib/build.gradle.kts'), 'plugins { id("com.android.library") }\nandroid { namespace = "com.example.lib" }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.ns', 'a library module is not the app');
+  mkdirSync(resolve(base, 'app/wear'), { recursive: true });
+  writeFileSync(resolve(base, 'app/wear/build.gradle.kts'), 'plugins { id("com.android.application") }\nandroid { defaultConfig { applicationId = "com.example.wear" } }');
+  assert.equal(nativeAppId(lagoonDir), null, 'two apps: which one the renderer runs is not knowable here');
+});
+
+test("the renderer an app takes through its motu project's node_modules is part of the key, with its native layer", () => {
+  const base = mkdtempSync(resolve(tmpdir(), 'motu-native-link-'));
+  const files = {
+    'pkgs/android/motu.gradle': 'dependencies {}',
+    'pkgs/android/renderer/dev/motu/android/Renderer.kt': 'class Renderer',
+    'pkgs/android/ndk/window.c': 'int x;',
+    'app/settings.gradle': "include ':app'",
+    'app/app/build.gradle': "android {}\napply from: '../motu/node_modules/@motujs/android/motu.gradle'",
+    'app/motu/android/run-renderer.sh': 'exec ../node_modules/@motujs/android/run-renderer.sh',
+    'app/motu/roots/lagoon/lagoon.config.json': JSON.stringify({ native: { renderer: '../../android/run-renderer.sh' } }),
+  };
+  for (const [f, text] of Object.entries(files)) {
+    mkdirSync(dirname(resolve(base, f)), { recursive: true });
+    writeFileSync(resolve(base, f), text);
+  }
+  mkdirSync(resolve(base, 'app/motu/node_modules/@motujs'), { recursive: true });
+  symlinkSync(resolve(base, 'pkgs/android'), resolve(base, 'app/motu/node_modules/@motujs/android'), 'dir');
+  const got = nativeSourceFiles(resolve(base, 'app/motu/roots/lagoon')).map((f) => relative(realpathSync(base), realpathSync(f)));
+  assert.ok(got.includes('pkgs/android/renderer/dev/motu/android/Renderer.kt'), got.join('\n'));
+  assert.ok(got.includes('pkgs/android/ndk/window.c'), got.join('\n'));
 });

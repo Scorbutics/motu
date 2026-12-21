@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // The lab's canvas gradient probe (../LabProbes/Sources/CanvasGradientProbe.swift), not a sample:
 // canvases filling and stroking with linear, radial and conic gradients, under transforms and at an

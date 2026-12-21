@@ -8,7 +8,7 @@
   "types": "src/index.ts",
   "dependencies": {
     "@motujs/core": "workspace:*",
-    "@motujs/native": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
     "@motujs/react": "workspace:*",
     "@motujs/runtime": "workspace:*"
   },

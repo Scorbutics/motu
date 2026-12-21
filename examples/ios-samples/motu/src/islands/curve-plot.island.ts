@@ -1,4 +1,4 @@
-import { nativeElement } from '@motujs/native';
+import { nativeElement } from '@motujs/native-islands';
 
 // TimingCurves' CurvePlot(preset: TimingPreset, time: Double, position: Double), unchanged: the curve,
 // its grid and a marker at (time, position). ../upstream/Samples/TimingCurves/Sources/CurvePlot.swift.

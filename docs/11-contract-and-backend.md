@@ -237,7 +237,7 @@ configure(
 `packages/react/src/lagoon-bootstrap.ts:285-289`, and the same choice again in the re-aim harness at
 `lagoon-bootstrap.ts:123-127`, where "the transport is part of what is being asked for: 'the same
 island, but the backend fails'". The headless harness used by `island verify` does the same
-(`packages/cli/src/runtime-harness.mjs:82`, `105`).
+(`packages/cli/src/lagoon/runtime-harness.mjs:82`, `105`).
 
 ### The trade — the most important thing on this page
 
@@ -281,13 +281,13 @@ That is the whole point of the seam, and also its exact limit. §3 is where that
 
 ### The server-side variant
 
-When the work genuinely must run on a server (a service-role key, a secret), `@motujs/adapter-next`
+When the work genuinely must run on a server (a service-role key, a secret), `@motujs/next`
 ships a route handler whose URL shape *is* `HttpTransport`'s, so no Next-specific transport is needed
-(`packages/adapters/next/src/server.ts:44-91`):
+(`packages/frameworks/next/src/server.ts:44-91`):
 
 ```ts
 // app/api/motu/[...call]/route.ts
-import { createMotuRoute } from '@motujs/adapter-next/server'
+import { createMotuRoute } from '@motujs/next/server'
 import { services } from '@/motu/server/services'
 export const { POST } = createMotuRoute(services)
 export const dynamic = 'force-dynamic'
@@ -517,8 +517,8 @@ The safety net is that failure mode, not a deploy-time gate ([design and limits]
 **On a TypeScript host there is no codegen at all.** "The Java seam needs an annotation processor
 because it has to DISCOVER which methods are callable across a whole compiled codebase. TypeScript
 needs no such thing: the callable surface is an object literal the app writes, and its type IS the
-contract" (`packages/adapters/next/src/contract.ts:3-6`). `defineServices` is identity at runtime and
-exists only to fix the type (`packages/adapters/next/src/services.ts:38-40`); `createContract<S>()`
+contract" (`packages/frameworks/next/src/contract.ts:3-6`). `defineServices` is identity at runtime and
+exists only to fix the type (`packages/frameworks/next/src/services.ts:38-40`); `createContract<S>()`
 returns a lazy two-level Proxy that turns `contract.directory.getSectors(…)` into
 `call('directory', 'getSectors', args)` (`contract.ts:33-53`). Non-string property reads return
 `undefined` so "a bundler probing for `then`" is not mistaken for a service name (`contract.ts:39-41`).
@@ -527,6 +527,73 @@ That is strictly better here: "there is no regeneration step to forget, and a si
 (`contract.ts:7-8`).
 
 ---
+
+## 6b. A REST backend described by OpenAPI (FastAPI, Django Ninja, Spring, …)
+
+A backend that publishes an OpenAPI document — FastAPI does it by default at `/openapi.json` — has no
+`motu-manifest.json`, and its routes are REST (`GET /orders?limit=100`), not the
+`POST /api/<service>/<method>` shape `HttpTransport` speaks. Three pieces cover it.
+
+**`motu codegen --openapi <doc>`** writes ONE file, typically beside the app's own API client:
+
+```sh
+motu codegen --openapi lib/generated/openapi.json --out lib/generated/contract.ts \
+             [--overlay lib/generated/contract-overlay.json] [--check]
+```
+
+- one `const` per service (the operation's first tag, camel-cased; a JavaScript reserved word gets an
+  `Api` suffix), one method per operation (FastAPI's default `name_path_verb` operationId is trimmed to
+  `name`). A method takes ONE object — path and query parameters by name, plus `body`:
+  `orders.list({ limit: 100, status: 'open' })`.
+- the schemas as TypeScript types (3.0 and 3.1: `nullable`, `type: [..., 'null']`, `anyOf`, `$ref`,
+  `additionalProperties`, enums).
+- `export const routes` — the route table the runtime's `RestTransport` and `fixtures capture` read.
+- **its own REST client, and no import at all.** The generated file is application code that happens
+  to be generated: deleting motu does not touch it, so `removal-check` passes with the contract in
+  place. `configureContract({ base, fetch, headers })` points it at the app's own fetch wrapper (where
+  auth lives); failures are a `ContractError` with `status` and the response text as `message`.
+- When `@motujs/runtime`'s `configure()` installs a transport — which the lagoon does — it registers a
+  seam the generated client checks first, so the SAME call is answered by the lagoon's
+  `MockTransport`, keyed `orders.list`, and lands in the call ledger like any contract call.
+
+**The overlay** is a small JSON file for what the document does not say:
+
+```json
+{ "services": { "default": "core" },
+  "types": { "orders.summary": { "from": "@/lib/orders", "type": "OrderSummary" } } }
+```
+
+`types` gives a response the type the app already wrote by hand when the backend declares none — a
+FastAPI route without `response_model` documents `{}`. `codegen` prints every untyped operation;
+the honest fix is `response_model` on the route, and the overlay is the bridge until then.
+`--check` exits 1 when the file on disk is stale, for CI. Exit 2: the document could not be read.
+
+**`RestTransport`** (`@motujs/runtime`) is the transport form of the same route table, for a project
+that wants motu's `call()` rather than the generated client:
+`new RestTransport(routes, { base, fetch, headers, onSessionLost })`. 401 → `SessionExpiredError`,
+any other non-2xx → `MotuError(status, body)`, 204 → `undefined`. Bodies are `json`, `form` or
+`multipart` as the document declares them.
+
+**Polling** needs no model of its own: a fixture is matched per call, so a sequence of answers is a
+sequence of fixtures — a fixture with `after: n` applies from the n-th identical call on ("pending,
+then done") — and a world can re-answer the port with a different capture.
+
+### Fixtures from the real backend — `motu fixtures capture`
+
+```sh
+motu fixtures capture --openapi lib/generated/openapi.json \
+     --calls tests/fixtures/orders/list.calls.json \
+     --out tests/fixtures/orders/list.active.ts \
+     [--base http://127.0.0.1:8000] [--token-env API_TOKEN] [--overlay …]
+```
+
+`--calls` is a JSON list of `{ "service": "orders", "method": "list", "args": {…} }`. Each is sent through
+`RestTransport` to a RUNNING backend and recorded as a `Fixture` — the response, or `status` +
+`message` for a refusal, which is itself evidence (a 403 is a state the island must render). `.ts`
+output is `export const captured: Fixture[]` with a header naming the command that refreshes it;
+`.json` is plain. The token is read from the named environment variable and never written. Exit 2 —
+the backend was unreachable — writes nothing. Seed the backend with the app's own seed script, so the
+vocabulary in the capture is the application's and not yours.
 
 ## 7. Fixtures — `motu fixtures record`
 
@@ -539,15 +606,15 @@ motu fixtures record <island> [--transport http|mock] [--out <path>]
 **What it does.** Boots the focused lagoon on that island, drives the island's declared `scenarios`
 through the archipelago boundary, and records each contract call's request **and** response at the
 `call()` seam (`fixtures.mjs:1-7`). Mechanically
-(`packages/cli/src/playwright-lagoon.mjs:1347-1408`):
+(`packages/cli/src/lagoon/playwright.mjs:1347-1408`):
 
 1. an init script polls for `window.__motuRecorder` and starts it *before* the island's mount fetch,
-   so the default request is captured too (`playwright-lagoon.mjs:1354-1362`);
-2. it waits for the island to upgrade and paint (`playwright-lagoon.mjs:1364-1381`);
+   so the default request is captured too (`lagoon/playwright.mjs:1354-1362`);
+2. it waits for the island to upgrade and paint (`lagoon/playwright.mjs:1364-1381`);
 3. for each scenario it first `provide()`s a **sentinel** value for the scenario's keys, then the real
    seed — because a scenario equal to the current store (the empty default) would not re-fetch on its
-   own, and the change makes the request deterministic (`playwright-lagoon.mjs:1383-1402`). Sentinel
-   calls are filtered out afterwards (`playwright-lagoon.mjs:1406-1407`).
+   own, and the change makes the request deterministic (`lagoon/playwright.mjs:1383-1402`). Sentinel
+   calls are filtered out afterwards (`lagoon/playwright.mjs:1406-1407`).
 
 **Preconditions.** No `scenarios` export in `fixtures.mock.ts` → hard error, exit 1
 (`fixtures.mjs:49-53`). The island failing to mount → `island did not mount — nothing recorded`
@@ -558,7 +625,7 @@ through the archipelago boundary, and records each contract call's request **and
 **`--transport http` is the point of it, and it is the only caller of the HTTP transport left.** It
 records the **real backend**; the default records the mock, which is a self-consistency check of the
 pipeline (`fixtures.mjs:4-6`, `55`). The flag is passed through to the lagoon process as the
-`MOTU_TRANSPORT` env var (`packages/cli/src/playwright-lagoon.mjs:246`).
+`MOTU_TRANSPORT` env var (`packages/cli/src/lagoon/playwright.mjs:246`).
 
 This is the one place live data is legitimate, and the distinction is what it PRODUCES: a file on
 disk, declared, that every downstream check compares against — the capture-refresh shape, not a live
@@ -680,7 +747,7 @@ ocean**: `java/endpoint/pom.xml` takes `jakarta.jakartaee-api` 10.0.0 as `provid
 WildFly container. This module never bundles the EE API." A Next/React host needs none of it: no
 annotation processor (the service map's type is the contract), and no dispatcher unless you choose
 `HttpTransport`, in which case `createMotuRoute` is the Next equivalent
-(`packages/adapters/next/src/contract.ts:1-8`, `packages/adapters/next/src/server.ts:44-52`). A host
+(`packages/frameworks/next/src/contract.ts:1-8`, `packages/frameworks/next/src/server.ts:44-52`). A host
 using `DirectTransport` has no dispatcher at all, on either stack.
 
 One live caveat, recorded in the build itself: the `maven-resources-plugin` execution that bundles
@@ -707,7 +774,7 @@ expensive thing to take back. On the Jakarta side, annotating a *class* instead 
 exposes every public method on it (`MotuRegistry.java:108-118`; the processor mirrors it at
 `MotuManifestProcessor.java:80-90`) — a permanently reachable HTTP surface added to satisfy one
 island. On a TS host, adding an entry to `defineServices` is one line and equally permanent
-(`packages/adapters/next/src/services.ts:10-12`).
+(`packages/frameworks/next/src/services.ts:10-12`).
 
 The design makes it *possible* to notice, which is why the rule is enforceable rather than
 aspirational:
@@ -717,7 +784,7 @@ aspirational:
   (`services.ts:10-12`; the acme instance says the same at
   `acme:motu/src/services/index.ts:8-9`);
 - and an unexposed method is a 404 indistinguishable from a nonexistent one, on all three dispatchers
-  (`MotuEndpoint.java:51-54`, `packages/adapters/next/src/server.ts:26`,
+  (`MotuEndpoint.java:51-54`, `packages/frameworks/next/src/server.ts:26`,
   `packages/runtime/src/direct-transport.ts:33-39`) — so "just try it" is not a discovery channel.
 
 A related rule from the same files, for the same reason: keep the *stand-in* out of the shipped
@@ -736,7 +803,7 @@ An island needs server data. Six steps, in order.
 *TypeScript host* (`acme:motu/src/services/index.ts:14-25`):
 
 ```ts
-import { defineServices } from '@motujs/adapter-next';
+import { defineServices } from '@motujs/next';
 import { fetchDirectorySectors, fetchDirectoryTags } from '@/lib/services/directory';
 
 export const services = defineServices({
@@ -752,13 +819,13 @@ export type AppServices = typeof services;
 These are "the app's OWN service functions, referenced rather than reimplemented — the same ones the
 directory page calls, hitting Supabase with the caller's session so row-level security decides what
 comes back exactly as it does everywhere else" (`services/index.ts:11-13`). Keep the returned type;
-widening it to `MotuServiceMap` loses every signature (`packages/adapters/next/src/services.ts:23-25`).
+widening it to `MotuServiceMap` loses every signature (`packages/frameworks/next/src/services.ts:23-25`).
 
 The island side is one file
 (`acme:motu/src/contract.ts:8-11`):
 
 ```ts
-import { createContract } from '@motujs/adapter-next';
+import { createContract } from '@motujs/next';
 import type { AppServices } from './services/index';   // type-only: erased at build
 
 export const contract = createContract<AppServices>();
@@ -834,5 +901,5 @@ carry, so a method that was never exposed cannot be reached from an island
 - [07 — Checks and verification](07-checks-and-verification.md) — `no-bare-fetch`, `contract-only-io`, `host-stubs`.
 - [08 — The lagoon](08-lagoon.md) — the transport toggle, forced-error states, `lagoon.config.json`'s `alias` table.
 - [10 — Evidence and testing](10-evidence-and-testing.md) — scenarios, flows, and the unit tests a source still needs.
-- [12 — Hosts and adapters](12-hosts-and-adapters.md) — `@motujs/adapter-next`, `createMotuRoute`, the AngularJS bridge.
+- [12 — Hosts and adapters](12-hosts-and-adapters.md) — `@motujs/next`, `createMotuRoute`, the AngularJS bridge.
 - [13 — Agents and skills](13-agents-and-skills.md) — the host rules quoted here, and where they are enforced.

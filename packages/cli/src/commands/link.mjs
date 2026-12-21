@@ -32,8 +32,9 @@ const PACKAGES = {
   chrome: 'chrome',
   coverage: 'coverage',
   'debug-overlay': 'debug-overlay',
-  'adapter-next': 'adapters/next',
-  'adapter-angularjs': 'adapters/angularjs',
+  lab: 'lab',
+  next: 'frameworks/next',
+  angularjs: 'frameworks/angularjs',
 };
 
 /** The `file:` specifiers this project would need, relative to its own package.json. */

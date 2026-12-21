@@ -2,6 +2,7 @@
 // the build-injected target/fit and hands this the project's element registry + fixtures + archipelago
 // resolver. Everything else — mock transport wiring, the default host, target resolution, mount — is
 // generic and lives here so every project's lagoon entry stays 3 lines.
+import { installLagoonLab } from './lagoon-lab';
 import { currentWorld, declaredWorlds, installWorlds, onWorldChange, setWorld, worldExists, DEFAULT_WORLD, type Worlds } from './lagoon-worlds';
 import { configure } from '@motujs/runtime';
 import { MockTransport, type Fixture } from '@motujs/runtime/mock';
@@ -164,6 +165,8 @@ function installHarness(opts: LagoonBootstrapOptions, host: HostBridge): void {
   };
   w.__motuLagoonHarness = harness;
   onWorldChange(() => harness.mount(last.target, last.options));
+  // The lab protocol's page end: the flow runner enters, fires and reads through it.
+  installLagoonLab();
 }
 
 /**

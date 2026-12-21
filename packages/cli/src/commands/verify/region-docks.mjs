@@ -4,7 +4,7 @@
 // "Rendered" is not the claim. A docked island that renders at its fallback while the dock stands
 // empty beside it renders perfectly well — every island check is green, every flow in the mountpoints
 // view is green — and the page is wrong. This check reads WHERE it rendered.
-import { dockPlacementLagoon } from '../../playwright-lagoon.mjs';
+import { dockPlacementLagoon } from '../../lagoon/playwright.mjs';
 import { docksOfRegion } from '../../lib/docks.mjs';
 import { paths } from '../../lib/util.mjs';
 import { step } from './report.mjs';

@@ -100,8 +100,8 @@ Set by the CLI for its own build/harness children, not user-facing input: `MOTU_
 `MOTU_TRANSPORT`, `MOTU_TARGET`, `MOTU_FIT`, `MOTU_NO_SSL` (`commands/lagoon.mjs:77-86`),
 `MOTU_ALLOW_ANY_HOST` (`commands/lagoon.mjs:661`), `MOTU_NODE_ALIASES` (`commands/verify/reach.mjs:45`),
 `MOTU_CATALOGUE_DECLARED` (`commands/verify/island.mjs:106`). Two are read from your environment by the
-Vite runners as an escape hatch: `MOTU_VITE_LOGLEVEL` (`src/lagoon-build.mjs:24`,
-`src/lagoon-dev.mjs:28`) and `MOTU_DEBUG` (`lib/scaffold.mjs:479`).
+Vite runners as an escape hatch: `MOTU_VITE_LOGLEVEL` (`src/lagoon/build.mjs:24`,
+`src/lagoon/dev.mjs:28`) and `MOTU_DEBUG` (`lib/scaffold.mjs:479`).
 
 ### Exit codes
 
@@ -113,7 +113,7 @@ cause is classified — are in [checks and verification](07-checks-and-verificat
 
 | Writes files | Read-only |
 | --- | --- |
-| `init`, `island create`, `motu sync`, `island integrate`, `island snapshot --update`, `archipelago init`, `archipelago adopt-root`, `fixtures record`, `lagoon eject`, `lagoon publish`, `codegen`, `skills install`, `lagoon try --keep` | `check`, `island verify`, `island defaults`, `archipelago verify`, `integrate check`, `lagoon serve`, `lagoon states`, `lagoon try` (without `--keep`), `archipelago coverage` (unless `--save`), `skills list` |
+| `init`, `island create`, `motu sync`, `island integrate`, `island snapshot --update`, `archipelago init`, `archipelago adopt-root`, `fixtures record`, `fixtures capture`, `lagoon eject`, `lagoon publish`, `codegen`, `skills install`, `lagoon try --keep` | `check`, `island verify`, `island defaults`, `archipelago verify`, `integrate check`, `lagoon serve`, `lagoon states`, `lagoon try` (without `--keep`), `archipelago coverage` (unless `--save`), `skills list` |
 
 Two that need a footnote. `removal-check` **temporarily** deletes and rewrites host files, then always
 restores them from a backup in a `finally` block (`packages/cli/src/commands/removal-check.mjs:512-526`);
@@ -808,6 +808,18 @@ throws, the island did not mount, or nothing was captured; `0` otherwise.
 motu fixtures record week-actions --transport http
 ```
 
+
+## `motu fixtures capture`
+
+```console
+motu fixtures capture --openapi <doc> --calls <calls.json> --out <file.ts|file.json> [--base <url>] [--token-env <VAR>] [--overlay <file>]
+```
+
+Sends each `{ service, method, args }` of `--calls` to a running REST backend through `RestTransport` and writes
+what came back as `Fixture[]` — an error answer is recorded as `status` + `message`. The token is read
+from `$VAR` and never written. **Exit** — `1` on a bad document or calls file, `2` when the backend is
+unreachable (nothing is written).
+
 ---
 
 ## `motu lagoon`
@@ -1038,6 +1050,23 @@ motu lagoon serve --watch --host
 
 ---
 
+## `motu renderer`
+
+A native app's renderer, its hub, and its states. The detail is in
+[16 — Android](16-android.md#one-port-for-every-app-the-renderer-hub).
+
+| Command | What it does |
+|---|---|
+| `motu renderer` | joins the hub on `MOTU_RENDERER_PORT` (8787), or starts one, with this project's app kept warm |
+| `motu renderer hub <project>…` | the hub in the foreground (`--idle <s>`, `--warm <id,…>`, `--default <id>`, `--no-spare`, `--verbose`) |
+| `motu renderer status` | which apps it serves, which run, on which port, with their snapshots and labs |
+| `motu renderer stop [<id>]` | stops a renderer (the next connection starts it again) |
+| `motu renderer snapshot <name> [--from <s>]` | keeps the data of the running app as a starting state |
+| `motu renderer snapshot <name> --recipe` | makes it by its recipe instead (the parent first, if missing) |
+| `motu renderer reach [<state>…] [--json]` | replays the recipes from a fresh install and compares each result with its snapshot: 0 reached, 1 a recipe failed, 2 could not run; a stale snapshot warns |
+| `motu renderer states [--live] [--json]` | each state: how it is set, the recipe that reaches it, whether its verbs are wired, and the app's own verbs |
+| `motu renderer recipes --json [--full]` | each recipe's parent and the verbs it uses (what the hub gives a page's Lab panel); `--full` prints the whole recipes, params included, for the hub's `/__hub/play` only |
+
 ## `motu check`
 
 Every island, every region, integration and removal — one verdict. Static by default (~1.4s), because
@@ -1205,6 +1234,14 @@ passed through (`:18-19`). See [contract and backend](11-contract-and-backend.md
 ```console
 motu codegen target/motu-manifest.json contract/src
 ```
+
+### `motu codegen --openapi <doc> [--out <file>] [--overlay <file>] [--check]`
+
+The contract for a REST backend that publishes OpenAPI 3.0/3.1 (FastAPI, …): types, a route table and
+one service object per tag, in a single file that imports NOTHING — it carries its own client, so it
+survives motu's removal. Needs no checkout. `--overlay` renames services and types untyped responses;
+`--check` exits `1` when `--out` is stale. **Exit** — `2` when the document cannot be read.
+See [contract and backend §6b](11-contract-and-backend.md#6b-a-rest-backend-described-by-openapi-fastapi-django-ninja-spring-).
 
 ---
 

@@ -17,3 +17,5 @@ packages:
   # is a Gradle project; this package holds its native islands, region and lagoon root.
   - 'examples/android-hello/motu'
   - 'examples/android-legacy/motu'
+  # PSDK's engine (arm64 libraries) on the app's SurfaceView: native libraries in the lagoon (packages/android-browser/native-libs).
+  - 'examples/psdk-engine/motu'

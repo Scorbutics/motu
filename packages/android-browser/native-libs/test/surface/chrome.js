@@ -14,7 +14,7 @@ const server = spawn(process.execPath, [path.join(S, "snap/web/serve.js"), Strin
 process.on("exit", () => server.kill());
 (async () => {
   await new Promise((go, no) => { server.stdout.once("data", go); server.once("exit", (c) => no(new Error("serve.js ended: " + c))); });
-  const browser = await chromium.launch({ channel: "chrome", headless: !process.env.HEADED });
+  const browser = await chromium.launch({ channel: "chrome", headless: !process.env.HEADED, args: ["--autoplay-policy=no-user-gesture-required"] });
   const page = await browser.newPage();
   let stop; const stopped = new Promise((go) => { stop = go; });
   page.on("console", (m) => { if (process.env.STOP_AT && m.text().includes(process.env.STOP_AT)) stop(true); });

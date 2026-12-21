@@ -4,6 +4,8 @@
 . "$S/env.sh"
 JDK=${JDK:-$S/build/host/images/jdk}
 SURFACE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# motu's packages/android-browser/wjasm (its robo/): MOTU_WJASM, default this checkout's.
+W=$(cd "${MOTU_WJASM:-$SURFACE/../../../wjasm}" && pwd)
 ANDROID_JAR=$(ls "${ANDROID_HOME:-$HOME/Android/Sdk}"/platforms/android-3[56]*/android.jar | head -n 1)
 CAP() { systemd-run --user --scope -q -p MemoryMax="$1" -p MemorySwapMax=1G "${@:2}"; }
 mkdir -p "$T"
@@ -26,7 +28,7 @@ renderer() {  # MODE SCRIPT [SNAPSHOT]
   # What Java answers on an arm64 phone; the wasm JVM says "emscripten", which an app's own checks refuse.
   EXTRA_PROPS="-Dos.name=Linux -Dos.arch=aarch64 ${EXTRA_PROPS:-}" \
   DIRECT=1 NATIVE=1 CLASSPATH_FILE=$T/classpath.txt NODE_FLAGS="--liftoff-only --experimental-wasm-jspi" CAP 8G timeout "${LIMIT:-400}" \
-    bash "$S/robo/run-node.sh" "$1" "$SITE" "${@:2}"
+    bash "$W/robo/run-node.sh" "$1" "$SITE" "${@:2}"
 }
 ticks() {  # COMPOSABLE COUNT: the screen, then that many live frames
   echo '{"type":"mount","seq":3,"slot":"p","target":"'"$1"'","seed":{},"frame":"none"}'
@@ -45,7 +47,7 @@ in_node() {  # NAME COMPOSABLE COUNT: $T/NAME.txt; the files read go to $T/NAME-
 in_chrome() {  # NAME COMPOSABLE COUNT READS: $T/NAME.txt
   ticks "$2" "$3" > "$T/$1.nrp"
   [[ $T/warm.snap.gz -nt $T/warm.snap ]] || gzip -1 -c "$T/warm.snap" > "$T/warm.snap.gz"
-  node "$S/robo/pack-reads.js" "$4" "$T/warm.snap" "$T/warm.files"
+  node "$W/robo/pack-reads.js" "$4" "$T/warm.snap" "$T/warm.files"
   CLASSPATH_FILE=$T/classpath.txt timeout "${LIMIT:-400}" node "$SURFACE/chrome.js" "$SITE" "$T" "$1" > "$T/$1.txt" 2> "$T/$1.err"
 }
 judge() {  # NAME

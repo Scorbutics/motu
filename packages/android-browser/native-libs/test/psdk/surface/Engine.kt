@@ -38,9 +38,11 @@ import java.util.concurrent.CountDownLatch
 /** At a game's 60 frames a second, and as fast as it goes (what a frame costs). */
 @Composable fun Game() = Screen(60)
 @Composable fun Uncapped() = Screen(0)
+/** played.rb: sound, and the touches it is given. */
+@Composable fun Played() = Screen(60, "played.rb")
 
 /** The app's own SurfaceView and interpreter classes, as GameActivity uses them, with drawing.rb as the game. */
-@Composable private fun Screen(rate: Int) {
+@Composable private fun Screen(rate: Int, script: String = "drawing.rb") {
     Column {
         BasicText("above")
         AndroidView(modifier = Modifier.fillMaxWidth().height(200.dp), factory = { context ->
@@ -55,7 +57,7 @@ import java.util.concurrent.CountDownLatch
                             override fun onLogMessage(message: LogMessage) = say(message.toString())
                         })
                         vm.enableLogging()
-                        val code = "RATE = $rate\n" + Thread.currentThread().contextClassLoader!!.getResource("drawing.rb")!!.readText()
+                        val code = "RATE = $rate\n" + Thread.currentThread().contextClassLoader!!.getResource(script)!!.readText()
                         vm.execute(code, CountDownLatch(1)) { say("the script ended: $it") }
                     }.start()
                 }

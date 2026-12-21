@@ -10,7 +10,7 @@ and `../site.sh` once (WjASM's `java.wasm` with the Android extension, `out/nl-a
 - `engine-node.sh librgss_runtime.so`: the engine alone, translated, under Node (`enginetest.cpp`). The first run takes about
   half an hour and 9 GB; later ones only relink. WjASM's `nativelib/c/test/run.sh` must have run before.
 - `engine-jvm.sh [SITE] [-v]`: the engine inside `java.wasm`, started from Java as the app does (`src/nativelib/EngineProbe.java`).
-- `surface.sh classes|snapshot|chrome [COUNT]|speed [FRAMES]`: the engine drawing on the app's own `SurfaceView`, with the app's published
+- `surface.sh classes|snapshot|chrome [COUNT]|speed [FRAMES]|played`: the engine drawing on the app's own `SurfaceView`, with the app's published
   classes, in motu's renderer inside `java.wasm` (`surface/Engine.kt`, `surface/drawing.rb`). `GL_TRACE=1` logs its WebGL calls.
 - `src/nativelib/KdfProbe.java`: `libepsakdf.so` from Java.
 - `src/com/`: stand-ins for the app's classes whose native methods the libraries export.
@@ -61,7 +61,20 @@ every app, `out/nl-loader`; see "Libraries loaded while the program runs" in `do
 - 1.3 GB of memory, 0.1 more: each module's bytes stay, for threads that come to it later.
 - The engine's module is 91 MB, from a 27 MB library, and takes 12 minutes to build.
 
-**Not tested:** sound (the layer has no OpenSL ES), touch, a real game, the app's own screens.
+**In pieces** (2026-12-21; `translate_app.py --modules --profile`, see "Loading a library in pieces" there): 9.41, 9.49 and
+9.38 ms a frame. The cold part (36.9 MB) loads 12 s after the start, before the first frame; one of the first 60 frames takes 0.6 s.
 
-**Open risk:** Ruby may free a texture from whichever thread collects garbage; a second thread using the WebGL context stops
-the program with a message.
+**Sound, touch, faster frames** (2026-12-21; `java.wasm` from `test/site.sh`, which adds libOpenSLES; the app's classpath with
+motu's `SurfaceLayers.post`):
+
+- `surface.sh played` (`played.rb`, from the sample's jar): a 440 Hz tone made in Ruby, played in a loop through OpenAL, then
+  libOpenSLES, then the page's AudioWorklet, for 4 minutes: 48,000 frames a second, peak 0.218, no underrun. A press, a
+  move and a release from the page reach Ruby's `on_touch_*` at the right places.
+- `surface.sh speed 5400`: 5.92 ms a frame (two runs), 169 frames a second: 3.5 ms reading the frame back from the GPU, 0.6
+  arranging it, 0.4 handing it to the SurfaceView, the rest the engine.
+- `surface.sh chrome`: 132 right, 18 black, none wrong.
+
+**Not tested:** a real game, the app's own screens, several sounds at once.
+
+**Was an open risk:** Ruby may free a texture from whichever thread collects garbage. WjASM's `gles.inc` now lets another
+thread of the same context group free what it no longer uses, deleted by the drawing thread at its next swap.

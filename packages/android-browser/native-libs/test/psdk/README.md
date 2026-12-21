@@ -12,6 +12,8 @@ and `../site.sh` once (WjASM's `java.wasm` with the Android extension, `out/nl-a
 - `engine-jvm.sh [SITE] [-v]`: the engine inside `java.wasm`, started from Java as the app does (`src/nativelib/EngineProbe.java`).
 - `surface.sh classes|snapshot|chrome [COUNT]|speed [FRAMES]|played`: the engine drawing on the app's own `SurfaceView`, with the app's published
   classes, in motu's renderer inside `java.wasm` (`surface/Engine.kt`, `surface/drawing.rb`). `GL_TRACE=1` logs its WebGL calls.
+- `jit.sh libs APK|link|snapshot|node [N]|chrome [N]`: the same with the APK's libraries as they are, translated while they
+  run by sowasm's JIT (no module made for them): `site.sh` with `JIT=1`, then `surface.sh`'s steps.
 - `src/nativelib/KdfProbe.java`: `libepsakdf.so` from Java.
 - `src/com/`: stand-ins for the app's classes whose native methods the libraries export.
 
@@ -73,6 +75,15 @@ motu's `SurfaceLayers.post`):
 - `surface.sh speed 5400`: 5.92 ms a frame (two runs), 169 frames a second: 3.5 ms reading the frame back from the GPU, 0.6
   arranging it, 0.4 handing it to the SurfaceView, the rest the engine.
 - `surface.sh chrome`: 132 right, 18 black, none wrong.
+
+**With the JIT** (2026-12-21; `jit.sh`, WjASM's engine with `libandroid_runtime.so` as a separate module, no module made
+for the APK's libraries):
+- Node: 3,059 functions translated before the first GL call, 311,583 instructions (2,809 left to the interpreter), 19.8 MB of
+  wasm, 3.1 s translating.
+- `jit.sh chrome 4000`: 814 frames right, 33 black, none wrong; the window at about 27 s (Ruby starting while it is
+  translated), then 17.3 ms a frame with the engine's limit of 60 a second, as with modules.
+- The page had been taking minutes: its `<pre>` laid out again at each line of output made its own thread 60 to 90 ms late
+  (`MEM_LOG`'s "late"), and every call proxied to it (each file read) waited as long. WjASM's page now keeps 500 lines.
 
 **Not tested:** a real game, the app's own screens, several sounds at once.
 

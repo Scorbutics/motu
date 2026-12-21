@@ -243,8 +243,12 @@ final class MotionSampler: NSObject {
             }
             now["touch"] = witness?.last ?? "-"
         }
-        if let root = window?.rootViewController, let nav = Self.navigation(in: root) {
-            now["nav"] = "\(nav.viewControllers.count),\(nav.interactivePopGestureRecognizer?.state.rawValue ?? -1)"
+        // The navigation controller the pushed marker is shown by (its responder chain), else the first
+        // one under the root.
+        let marked = markers["pushed"].flatMap { Self.navigation(responding: $0) }
+        if let root = window?.rootViewController, let nav = marked ?? Self.navigation(in: root) {
+            let frame = nav.view.convert(nav.view.bounds, to: nil)
+            now["nav"] = "\(nav.viewControllers.count),\(nav.interactivePopGestureRecognizer?.state.rawValue ?? -1),\(marked == nil ? "first" : "marker"),\(Self.rect(frame))"
             witness?.watched = nav.interactivePopGestureRecognizer
             witness?.within = nav.view
         }
@@ -275,6 +279,16 @@ final class MotionSampler: NSObject {
             resting = (!scroll.isTracking && !scroll.isDecelerating) ? resting + 1 : 0
             if resting > 15 { flush() }
         }
+    }
+
+    private static func navigation(responding view: UIView) -> UINavigationController? {
+        var next: UIResponder? = view
+        while let r = next {
+            if let nav = r as? UINavigationController { return nav }
+            if let vc = r as? UIViewController, let nav = vc.navigationController { return nav }
+            next = r.next
+        }
+        return nil
     }
 
     private static func navigation(in controller: UIViewController) -> UINavigationController? {
@@ -365,7 +379,11 @@ final class TouchWitness: UIGestureRecognizer, UIGestureRecognizerDelegate {
         let at = touch.location(in: view)
         // Where it lands (the hit view, inside the watched view or not) and whether the watched recognizer
         // is among those it is delivered to, and enabled.
-        let hit = touch.view.map { "\(type(of: $0))" } ?? "nil"
+        // The hit view and its ancestors up to the window, innermost first.
+        var chain: [String] = []
+        var up = touch.view
+        while let v = up, chain.count < 12 { chain.append("\(type(of: v))"); up = v.superview }
+        let hit = chain.joined(separator: "<")
         let inside = within.map { touch.view?.isDescendant(of: $0) == true ? "in" : "out" } ?? "?"
         let delivered = watched.map { w in (touch.gestureRecognizers ?? []).contains { $0 === w } ? "got" : "not" } ?? "?"
         let enabled = watched.map { $0.isEnabled ? "on" : "off" } ?? "?"

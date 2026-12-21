@@ -5,6 +5,8 @@
 # APP: the app's Gradle root, built and staged first (./gradlew :app:motuClasspath, then MOTU_NATIVE_LIBS=translate
 # node packages/android-browser/stage.mjs). READY: a composable (package.FileKt.Name) that loads the app's libraries and
 # starts no thread of its own: a snapshot cannot hold one, so whatever starts one runs after the restore, in the page.
+# LAUNCH=1: a lagoon of app screens (nativeApp), whose page launches the app after the restore: the replay launches it
+# too (its native threads run there, after the snapshot), so the files a launch reads are packed with the snapshot.
 # OUT: the staged directory (default WjASM's out/web-lagoon-<app folder>).
 # SITE: the java.wasm site (default WjASM's out/nl-android-jit: ../test/site.sh with NAME=android-jit JIT=1). WJASM:
 # WjASM's checkout. Work files go to WjASM's build/nativelib/lagoon/<app folder>.
@@ -15,8 +17,8 @@ S=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); SITE=$(cd "${SITE:-$S/out/nl-andr
 OUT=$(realpath -m "${3:-$S/out/web-lagoon-$NAME}"); T=$S/build/nativelib/lagoon/$NAME; mkdir -p "$T"
 WEB=$APP/motu/android/build/web
 [[ -d $WEB/lib && -d $WEB/native ]] || { echo "stage.sh: $WEB has no lib/ or native/: MOTU_NATIVE_LIBS=translate node $P/stage.mjs first" >&2; exit 1; }
-ID=$(sed -n 's/.*applicationId *= *"\([^"]*\)".*/\1/p' "$APP/app/build.gradle.kts" | head -n 1)
-[[ -n $ID ]] || { echo "stage.sh: no applicationId in $APP/app/build.gradle.kts" >&2; exit 1; }
+ID=$(sed -n 's/.*applicationId *=\{0,1\} *["'"'"']\([^"'"'"']*\)["'"'"'].*/\1/p' "$APP"/app/build.gradle* 2>/dev/null | head -n 1)
+[[ -n $ID ]] || { echo "stage.sh: no applicationId in $APP/app/build.gradle(.kts)" >&2; exit 1; }
 
 # The libraries without their debug sections (sowasm reads the dynamic symbols and .eh_frame, not DWARF): the host files
 # a published lagoon may serve.
@@ -38,8 +40,12 @@ tour() {  # the messages a lagoon's first visit sends, READY mounted
   echo '{"type":"tick","dtMs":16,"slot":"ready","seq":4}'
   echo '{"type":"unmount","slot":"ready","seq":5}'
 }
+launch() {  # the app launched as a page launches it, and given 6 s
+  echo '{"type":"app","action":"launch","fresh":true,"picture":true,"slot":"app","seq":10}'
+  for i in $(seq 11 70); do echo '{"type":"tick","dtMs":100,"slot":"app","seq":'"$i"'}'; done
+}
 { tour; echo '!snapshot'; } > "$T/warm.nrp"
-{ tour | sed 's/"seq":\([0-9]*\)/"seq":1\1/'; echo '{"type":"shutdown","seq":99}'; } > "$T/replay.nrp"
+{ tour | sed 's/"seq":\([0-9]*\)/"seq":1\1/'; [[ ${LAUNCH:-0} == 1 ]] && launch | sed 's/"seq":\([0-9]*\)/"seq":2\1/'; echo '{"type":"shutdown","seq":99}'; } > "$T/replay.nrp"
 
 SNAP=$T/warm.snap; rm -f "$SNAP"
 DIRECT=1 NATIVE=1 PAGE=1 NODE_FLAGS=--no-warnings timeout 1500 bash "$R/run-node.sh" snapshot "$SITE" "$T/warm.nrp" "$SNAP" > "$T/snapshot.log" 2>&1 ||
@@ -47,7 +53,8 @@ DIRECT=1 NATIVE=1 PAGE=1 NODE_FLAGS=--no-warnings timeout 1500 bash "$R/run-node
 grep -a '"type":"error"' "$T/snapshot.log" && { echo "stage.sh: the renderer answered an error (see $T/snapshot.log)"; exit 1; }
 grep -a "snapshot at" "$T/snapshot.log" | cut -c1-160
 # Which host files a restore reads: the same tour again on the restored snapshot.
-JVM_READS=$T/reads.json DIRECT=1 NATIVE=1 PAGE=1 NODE_FLAGS=--no-warnings timeout 900 bash "$R/run-node.sh" restore "$SITE" "$T/replay.nrp" "$SNAP" > "$T/replay.out" 2> "$T/replay.err" ||
+WS=$(ls -d "$P"/../../node_modules/.pnpm/ws@*/node_modules 2>/dev/null | tail -n 1)
+JVM_READS=$T/reads.json NODE_PATH=$WS${NODE_PATH:+:$NODE_PATH} DIRECT=1 NATIVE=1 PAGE=1 NODE_FLAGS=--no-warnings timeout 900 bash "$R/run-node.sh" restore "$SITE" "$T/replay.nrp" "$SNAP" > "$T/replay.out" 2> "$T/replay.err" ||
   { tail -n 25 "$T/replay.err" | cut -c1-260; exit 1; }
 grep -a '"type":"error"' "$T/replay.out" && { echo "stage.sh: the restored renderer answered an error (see $T/replay.out)"; exit 1; }
 node "$R/pack-reads.js" "$T/reads.json" "$SNAP" "$T/warm.files" | tail -n 1

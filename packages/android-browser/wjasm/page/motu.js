@@ -14,6 +14,17 @@ export default function motu(api) {
   const { q, mode, spike, mark, status, line } = api;
   const BRIDGE = q.has("bridge") && window.parent !== window;
   const toParent = (m, transfer) => { if (BRIDGE) window.parent.postMessage(m, "*", transfer || []); };
+  // Into the JVM's standard input, in pieces its inbox holds: WjASM's api.push copies a whole text into the stdin shim's
+  // inbox (64 KB, jvm_stdin_inbox_size()), and a longer one wrote past it into the JVM's memory (a picked file's piece
+  // stopped the renderer: "memory access out of bounds"). 16384 UTF-16 units are at most 48 KB of UTF-8.
+  const push = (text) => {
+    for (let at = 0; at < text.length;) {
+      let end = Math.min(text.length, at + 16384);
+      if (end < text.length && /[\ud800-\udbff]/.test(text[end - 1])) end--; // never half a surrogate pair
+      api.push(text.slice(at, end));
+      at = end;
+    }
+  };
   const scriptUrl = q.get("script");
   const scriptLoad = scriptUrl && mode === "restore" ? fetch(scriptUrl).then((r) => r.text()) : null;
   let onNrp = null;
@@ -169,7 +180,7 @@ export default function motu(api) {
       const msg = JSON.parse(e.data.motuNrp);
       const s = ++ours;
       theirs.set(s, { seq: msg.seq, type: msg.type });
-      api.push(JSON.stringify({ ...msg, seq: s }) + "\n");
+      push(JSON.stringify({ ...msg, seq: s }) + "\n");
     });
     toParent({ motuNrpProgress: { step: "screen", at: Math.round(performance.now()) } });
     toParent({ motuNrpReady: true });
@@ -184,7 +195,7 @@ export default function motu(api) {
       if (at >= script.length) return;
       const l = script[at++];
       waiting = JSON.parse(l).seq;
-      api.push(l + "\n");
+      push(l + "\n");
     };
     onNrp = (m) => {
       if (m.seq !== waiting) return;

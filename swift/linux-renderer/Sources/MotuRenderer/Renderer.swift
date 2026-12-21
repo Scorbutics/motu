@@ -255,12 +255,18 @@ final class Renderer {
 
     /// The slot's arrangement once still, drawn: its frame, its text and what lies under them.
     /// Without a picture when not `pictured` (a live page, whose stream already shows the pixels).
-    func settled(_ slot: Slot, seq: Int, pictured: Bool = true) -> Nrp.Message {
+    func settled(_ slot: Slot, seq: Int, pictured: Bool = true, moving: Bool = false) -> Nrp.Message {
         let started = Date()
-        let frame: Frame
+        var frame: Frame
         var at: CGRect?
         var places: [String: CGRect] = [:]
-        if let screen = slot.screen {
+        if moving, let engine = slot.screen?.renderer ?? slot.renderer {
+            // Live, what moves is left moving: the view as it is now, its animations not run to their end
+            // (a lifted finger's push slides in on the stream's frames, not at once in this reply).
+            frame = slot.screen?.render(live: 0) ?? slot.render(live: 0)
+            frame.nodes = engine.accessibilityNodes()
+            if slot.screen != nil { at = frame.places[slot.place ?? ""] ?? .zero }
+        } else if let screen = slot.screen {
             frame = screen.render()
             for (key, other) in slots where other.screen === screen {
                 places[String(key.split(separator: "/", maxSplits: 1).last ?? "")] = frame.places[other.place ?? ""] ?? .zero

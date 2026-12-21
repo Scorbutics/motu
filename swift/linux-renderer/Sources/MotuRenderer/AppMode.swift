@@ -65,7 +65,9 @@ extension Renderer {
         }
         let slot = try running(key)
         // `picture`: the screen as it is, in the reply (a page not live, or one that wants it now).
-        var out = settled(slot, seq: seq, pictured: msg["picture"] as? Bool ?? false)
+        // Live (the stream on this app): the state as it is, what the action set in motion (a lifted
+        // finger's push, the phone's Back) left to the stream's frames rather than run to its end here.
+        var out = settled(slot, seq: seq, pictured: msg["picture"] as? Bool ?? false, moving: live?.key == key)
         out["slot"] = Self.appSlot
         out["activity"] = slot.target
         out["title"] = String(slot.target.split(separator: ".").first ?? Substring(slot.target))

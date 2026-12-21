@@ -40,5 +40,31 @@ public class Ndk {
     public static boolean sensorDisable(Object q, int type, int unused) { return type == 1; }
     public static boolean sensorRate(Object q, int type, int us) { return us == 5000; }
     public static boolean sensorClose(Object q, int a, int b) { return ((Queue) q).closed = true; }
+    /** An AudioTrack: what it was opened with, what it was told, the bytes written to it. */
+    public static class Track {
+        public final String api; public final int rate, channels, encoding;
+        public final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        public final StringBuilder calls = new StringBuilder();
+        Track(String api, int rate, int channels, int encoding) { this.api = api; this.rate = rate; this.channels = channels; this.encoding = encoding; }
+    }
+    public static final java.util.List<Track> tracks = new java.util.concurrent.CopyOnWriteArrayList<>();
+    public static final java.util.List<String> refused = new java.util.concurrent.CopyOnWriteArrayList<>();
+    public static Object audioOpen(String api, int rate, int channels, int encoding, boolean lowLatency) {
+        Track t = new Track(api, rate, channels, encoding);
+        tracks.add(t);
+        return t;
+    }
+    public static void audioWrite(Object t, ByteBuffer pcm) {
+        byte[] b = new byte[pcm.remaining()];
+        pcm.get(b);
+        synchronized (t) { ((Track) t).bytes.write(b, 0, b.length); }
+    }
+    public static void audioPlay(Object t) { ((Track) t).calls.append("play "); }
+    public static void audioPause(Object t) { ((Track) t).calls.append("pause "); }
+    public static void audioFlush(Object t) { ((Track) t).calls.append("flush "); }
+    public static void audioStop(Object t) { ((Track) t).calls.append("stop "); }
+    public static void audioRelease(Object t) { ((Track) t).calls.append("release"); }
+    public static void audioVolume(Object t, float left, float right) { ((Track) t).calls.append("volume " + left + " " + right + " "); }
+    public static void audioRefused(String api, String what) { refused.add(api + ": " + what); }
     public static native void sensorEvent(long queue, int type, int accuracy, long timestamp, float[] values);
 }

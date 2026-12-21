@@ -5,6 +5,9 @@
 #include <android/looper.h>
 #include <android/native_window_jni.h>
 #include <android/sensor.h>
+#include <SLES/OpenSLES.h>
+#include <SLES/OpenSLES_Android.h>
+#include <dlfcn.h>
 #include <jni.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -167,7 +170,79 @@ static void looper(void) {
   ASensorManager_destroyEventQueue(m, q2);
 }
 
+// OpenSL ES as OpenAL Soft's backend reaches it (dlopen, dlsym) and as a library that links it: a PCM player fed by a buffer
+// queue. Buffer i holds 441 stereo frames of (i << 8 | k) and its negation: NdkTest.java reads them back from the AudioTrack.
+enum { BUFFERS = 20, FRAMES = 441 };
+static int16_t pcm[BUFFERS][FRAMES * 2];
+static SLAndroidSimpleBufferQueueItf queue;
+static int next, handed;
+static void on_buffer(SLAndroidSimpleBufferQueueItf q, void *context) {
+  __atomic_add_fetch(&handed, 1, __ATOMIC_SEQ_CST);
+  if (q == queue && context == pcm && next < BUFFERS) (*q)->Enqueue(q, pcm[next], sizeof pcm[0]), next++;
+}
+static void audio(void) {
+  for (int i = 0; i < BUFFERS; i++)
+    for (int k = 0; k < FRAMES; k++) pcm[i][2 * k] = (int16_t) (i << 8 | (k & 0xff)), pcm[i][2 * k + 1] = (int16_t) -pcm[i][2 * k];
+  void *lib = dlopen("libOpenSLES.so", RTLD_NOW);
+  SLresult (*create)(SLObjectItf *, SLuint32, const SLEngineOption *, SLuint32, const SLInterfaceID *, const SLboolean *) =
+      lib ? dlsym(lib, "slCreateEngine") : NULL;
+  const SLInterfaceID *engine_id = lib ? dlsym(lib, "SL_IID_ENGINE") : NULL;
+  check(create && engine_id && *engine_id == SL_IID_ENGINE, "OpenSL ES by dlopen", "%p %p", (void *) create, (void *) engine_id);
+  if (!create) return;
+  SLObjectItf engine, mix, player;
+  SLEngineItf e;
+  SLresult r = create(&engine, 0, NULL, 0, NULL, NULL);
+  SLresult r2 = (*engine)->Realize(engine, SL_BOOLEAN_FALSE);
+  SLresult r3 = (*engine)->GetInterface(engine, *engine_id, &e);
+  check(!r && !r2 && !r3 && create(&mix, 0, NULL, 0, NULL, NULL) == SL_RESULT_RESOURCE_ERROR, "the engine", "%u %u %u", r, r2, r3);
+  r = (*e)->CreateOutputMix(e, &mix, 0, NULL, NULL);
+  r2 = (*mix)->Realize(mix, SL_BOOLEAN_FALSE);
+  SLDataLocator_AndroidSimpleBufferQueue in_loc = {SL_DATALOCATOR_ANDROIDSIMPLEBUFFERQUEUE, 2};
+  SLDataFormat_PCM format = {SL_DATAFORMAT_PCM, 2, SL_SAMPLINGRATE_44_1, SL_PCMSAMPLEFORMAT_FIXED_16, SL_PCMSAMPLEFORMAT_FIXED_16,
+                             SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT, SL_BYTEORDER_LITTLEENDIAN};
+  SLDataSource source = {&in_loc, &format};
+  SLDataLocator_OutputMix out_loc = {SL_DATALOCATOR_OUTPUTMIX, mix};
+  SLDataSink sink = {&out_loc, NULL};
+  SLDataLocator_URI uri = {SL_DATALOCATOR_URI, (SLchar *) "file:///a.ogg"};
+  SLDataFormat_MIME mime = {SL_DATAFORMAT_MIME, NULL, SL_CONTAINERTYPE_UNSPECIFIED};
+  SLDataSource file = {&uri, &mime};
+  r3 = (*e)->CreateAudioPlayer(e, &player, &file, &sink, 0, NULL, NULL);
+  check(!r && !r2 && r3 == SL_RESULT_CONTENT_UNSUPPORTED, "a mix; a player of a file refused", "%u %u %u", r, r2, r3);
+  const SLInterfaceID ids[] = {SL_IID_ANDROIDSIMPLEBUFFERQUEUE, SL_IID_VOLUME, SL_IID_ANDROIDCONFIGURATION};
+  const SLboolean required[] = {SL_BOOLEAN_TRUE, SL_BOOLEAN_TRUE, SL_BOOLEAN_FALSE};
+  r = (*e)->CreateAudioPlayer(e, &player, &source, &sink, 3, ids, required);
+  SLAndroidConfigurationItf config;
+  SLuint32 mode = SL_ANDROID_PERFORMANCE_NONE;
+  r2 = (*player)->GetInterface(player, SL_IID_ANDROIDCONFIGURATION, &config);
+  r3 = r2 ? r2 : (*config)->SetConfiguration(config, SL_ANDROID_KEY_PERFORMANCE_MODE, &mode, sizeof mode);
+  SLresult r4 = (*player)->Realize(player, SL_BOOLEAN_FALSE);
+  SLPlayItf play;
+  SLVolumeItf volume;
+  SLSeekItf seek;
+  SLresult r5 = (*player)->GetInterface(player, SL_IID_PLAY, &play) | (*player)->GetInterface(player, SL_IID_ANDROIDSIMPLEBUFFERQUEUE, &queue) |
+                (*player)->GetInterface(player, SL_IID_VOLUME, &volume);
+  SLresult r6 = (*player)->GetInterface(player, SL_IID_SEEK, &seek);
+  check(!r && !r2 && !r3 && !r4 && !r5 && r6 == SL_RESULT_FEATURE_UNSUPPORTED, "a player of a buffer queue", "%u %u %u %u %u %u", r, r2, r3, r4, r5, r6);
+  r = (*queue)->RegisterCallback(queue, on_buffer, pcm);
+  r2 = (*volume)->SetVolumeLevel(volume, -600);
+  r3 = (*queue)->Enqueue(queue, pcm[0], sizeof pcm[0]) | (*queue)->Enqueue(queue, pcm[1], sizeof pcm[1]);
+  r4 = (*queue)->Enqueue(queue, pcm[2], sizeof pcm[2]);
+  next = 2;
+  r5 = (*play)->SetPlayState(play, SL_PLAYSTATE_PLAYING);
+  check(!r && !r2 && !r3 && r4 == SL_RESULT_BUFFER_INSUFFICIENT && !r5, "buffers queued, playing", "%u %u %u %u %u", r, r2, r3, r4, r5);
+  for (int i = 0; i < 300 && __atomic_load_n(&handed, __ATOMIC_SEQ_CST) < BUFFERS; i++) usleep(10000);
+  SLAndroidSimpleBufferQueueState state;
+  SLuint32 ms, playing;
+  r = (*queue)->GetState(queue, &state) | (*play)->GetPosition(play, &ms) | (*play)->GetPlayState(play, &playing);
+  check(!r && handed == BUFFERS && state.count == 0 && state.index == BUFFERS && ms >= 150 && ms <= 200 && playing == SL_PLAYSTATE_PLAYING,
+        "every buffer played and handed back, in time", "%u handed %d count %u index %u %u ms", r, handed, state.count, state.index, ms);
+  r = (*play)->SetPlayState(play, SL_PLAYSTATE_STOPPED);
+  (*player)->Destroy(player), (*mix)->Destroy(mix), (*engine)->Destroy(engine);
+  check(!r && create(&engine, 0, NULL, 0, NULL, NULL) == 0, "stopped; a new engine after the first", "%u", r);
+  (*engine)->Destroy(engine);
+}
+
 JNIEXPORT jstring JNICALL Java_nativelib_NdkTest_run(JNIEnv *env, jclass cls, jobject am, jobject surface) {
-  jni(env, cls), assets(env, am), window(env, surface), looper();
+  jni(env, cls), assets(env, am), window(env, surface), looper(), audio();
   return (*env)->NewStringUTF(env, report);
 }

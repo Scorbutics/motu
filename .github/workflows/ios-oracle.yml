@@ -239,6 +239,21 @@ jobs:
           grep motu-lab-font "$RUNNER_TEMP/renderer-lab.log" || { echo "::error::the lab font was not loaded"; exit 1; }
           test -s "$MOTU_RECORD"
 
+      # MOTION: how iOS moves views over time (push and pop, the back swipe, scrolling, sheets, alerts, the
+      # animation curves), sampled frame by frame by the lab's motion probes against the lab renderer still
+      # running; idb sends the fingers. Never blocks the capture: oracle/motion/run.mjs says what it missed.
+      - name: Motion — the motion probes, sampled frame by frame on the Simulator
+        if: ${{ matrix.example == 'ios-samples' && !matrix.device }}
+        continue-on-error: true
+        working-directory: examples/ios-samples/motu
+        run: |
+          brew tap facebook/fb
+          brew install idb-companion
+          python3 -m pip install --user --break-system-packages fb-idb || python3 -m pip install --user fb-idb
+          export PATH="$(python3 -m site --user-base)/bin:$PATH"
+          idb --help > /dev/null
+          node ../../../oracle/motion/run.mjs 8787 "$RUNNER_TEMP/motion"
+
       - name: Publish the recorded lagoon
         if: ${{ always() && !matrix.device }}
         working-directory: examples/${{ matrix.example }}/motu
@@ -273,6 +288,7 @@ jobs:
             ${{ runner.temp }}/ios-lab-recording.jsonl
             ${{ runner.temp }}/renderer.log
             ${{ runner.temp }}/renderer-lab.log
+            ${{ runner.temp }}/motion
           if-no-files-found: warn
 
   # The public interfaces of the Apple frameworks motu stubs on Linux (oracle/stubs/frameworks.json),

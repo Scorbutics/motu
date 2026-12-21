@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// Measure how iOS moves views over time (oracle role), with the lab's motion probes (LabProbes/Sources/
+// Motion.swift and the *MotionProbe / BackSwipeProbe / AnimationCurvesProbe views):
+//
+//   node run.mjs [port] <out-dir>      port: the renderer's (the hub's), else MOTU_RENDERER_PORT, else 8787
+//
+// Each probe is mounted with `run` straight over the renderer protocol: it moves by itself (a push and a pop,
+// a sheet and an alert, the animation curves), or waits for the fingers this script sends the booted
+// Simulator with idb (`idb ui swipe`: the pull past a scroll view's edge, the flings, the back swipe). Then
+// the probe is asked again with `round` 1, and reports every line it sampled as its `onReport` event, which
+// is written to <out-dir>/<probe>.txt. Outputs only: positions and public animation parameters of the
+// running app. Exits 0 when every probe reported, 1 when one did not, 2 when it cannot connect.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const argv = process.argv.slice(2);
+const port = Number(argv.find((a) => /^\d+$/.test(a)) ?? process.env.MOTU_RENDERER_PORT ?? 8787);
+const out = argv.find((a) => !/^\d+$/.test(a));
+if (!out) { console.error('usage: run.mjs [port] <out-dir>'); process.exit(2); }
+mkdirSync(out, { recursive: true });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The booted Simulator's id, for idb. */
+function booted() {
+  const r = spawnSync('xcrun', ['simctl', 'list', 'devices', 'booted', '-j'], { encoding: 'utf8' });
+  const devices = Object.values(JSON.parse(r.stdout || '{}').devices ?? {}).flat();
+  return devices.find((d) => d.state === 'Booted')?.udid;
+}
+
+/** A finger from (x1, y1) to (x2, y2) over `duration` seconds (screen points), on the booted Simulator. */
+function swipe(udid, [x1, y1, x2, y2], duration) {
+  const r = spawnSync('idb', ['ui', 'swipe', '--udid', udid, '--duration', String(duration), '--delta', '5',
+    String(x1), String(y1), String(x2), String(y2)], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`idb ui swipe failed: ${(r.stderr || r.stdout || r.error?.message || '').trim()}`);
+}
+
+/** The renderer: request() answers each message with its events, or {type: 'closed'}. */
+function connect() {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+    const waiting = new Map();
+    let seq = 0;
+    ws.onmessage = (event) => {
+      if (typeof event.data !== 'string') return;
+      const msg = JSON.parse(event.data);
+      const w = waiting.get(msg.seq);
+      if (!w) return;
+      if (msg.type === 'event') { w.events.push(msg); return; }
+      if (msg.type === 'progress') return;
+      waiting.delete(msg.seq);
+      clearTimeout(w.timer);
+      w.done({ ...msg, events: w.events });
+    };
+    ws.onclose = () => { for (const w of waiting.values()) w.done({ type: 'closed', events: w.events }); waiting.clear(); };
+    ws.onerror = () => reject(new Error(`cannot connect to ws://127.0.0.1:${port}`));
+    ws.onopen = () => resolve({
+      request(msg, ms = 60_000) {
+        const n = ++seq;
+        return new Promise((done) => {
+          const timer = setTimeout(() => { waiting.delete(n); done({ type: 'error', message: `no answer in ${ms / 1000} s`, events: [] }); }, ms);
+          waiting.set(n, { done, timer, events: [] });
+          ws.send(JSON.stringify({ ...msg, seq: n }));
+        });
+      },
+      close: () => ws.close(),
+    });
+  });
+}
+
+// What each probe needs: how long it moves by itself, and the fingers (from, to, seconds; then the wait
+// for the motion they start to end). Screen points on the iPhone the oracle boots (393 × 852 or larger):
+// a probe fills the screen.
+const probes = [
+  { target: 'LabProbes.NavigationMotionProbe', wait: 3200 },
+  { target: 'LabProbes.AnimationCurvesProbe', wait: 3300 },
+  { target: 'LabProbes.SheetMotionProbe', wait: 5600 },
+  {
+    target: 'LabProbes.ScrollMotionProbe', wait: 1000, swipes: [
+      { from: [196, 250, 196, 550], duration: 1.0, then: 3500 }, // a slow pull past the top edge
+      { from: [196, 650, 196, 350], duration: 0.3, then: 4500 }, // flings, ~1000, ~2000, ~3750 points a second
+      { from: [196, 650, 196, 350], duration: 0.15, then: 5000 },
+      { from: [196, 650, 196, 350], duration: 0.08, then: 5500 },
+    ],
+  },
+  {
+    target: 'LabProbes.BackSwipeProbe', wait: 1200, swipes: [
+      { from: [2, 420, 330, 420], duration: 0.4, then: 2500 }, // from the leading edge, past the middle
+    ],
+  },
+];
+
+let renderer;
+try {
+  renderer = await connect();
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
+const udid = booted();
+console.log(`renderer on ${port}; Simulator ${udid ?? 'none booted'}`);
+await renderer.request({ type: 'display', reset: true });
+let failed = 0;
+for (const probe of probes) {
+  const name = probe.target.split('.').pop();
+  const slot = 'x-motion#m';
+  const lines = [];
+  try {
+    const mounted = await renderer.request({ type: 'mount', slot, target: probe.target, seed: { run: true, round: 0 } });
+    if (mounted.type !== 'settled') throw new Error(`mount: ${mounted.message ?? mounted.type}`);
+    await sleep(probe.wait);
+    for (const s of probe.swipes ?? []) {
+      if (!udid) throw new Error('no booted Simulator to swipe on');
+      swipe(udid, s.from, s.duration);
+      await sleep(s.then);
+    }
+    const asked = await renderer.request({ type: 'keys', slot, values: { run: true, round: 1 } });
+    if (asked.type !== 'settled') throw new Error(`keys: ${asked.message ?? asked.type}`);
+    const report = asked.events.find((e) => e.name === 'onReport');
+    if (!report) throw new Error('the probe did not report');
+    lines.push(String(report.detail?.[0] ?? ''));
+  } catch (e) {
+    failed++;
+    lines.push(`# failed: ${e.message}`);
+    console.log(`${name}: ${e.message}`);
+  }
+  await renderer.request({ type: 'unmount', slot });
+  writeFileSync(join(out, `${name}.txt`), lines.join('\n') + '\n');
+  console.log(`${name}: ${lines.join('\n').split('\n').length} line(s)`);
+}
+renderer.close();
+process.exit(failed ? 1 : 0);

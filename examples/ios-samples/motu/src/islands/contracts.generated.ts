@@ -11,12 +11,22 @@ import { islandElement } from '@motujs/react';
 
 
 export const CONTRACTS = {
+  'x-animation-curves-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-api-case': {
     input: [],
     output: {  },
     effects: [],
   },
   'x-asset-color-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-back-swipe-probe': {
     input: [],
     output: {  },
     effects: [],
@@ -111,6 +121,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-navigation-motion-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-navigation-probe': {
     input: [],
     output: {  },
@@ -136,6 +151,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-scroll-motion-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-section-probe': {
     input: [],
     output: {  },
@@ -147,6 +167,11 @@ export const CONTRACTS = {
     effects: [],
   },
   'x-shapes-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-sheet-motion-probe': {
     input: [],
     output: {  },
     effects: [],

@@ -1,0 +1,46 @@
+// The lab's back-swipe probe: not a sample. A stack shown pushed (its link active as it appears); mounted with
+// `run` (oracle/motion/run.mjs), it samples every frame where something moved (Motion.swift) while the script
+// swipes from the screen's leading edge: the interactive pop following the finger, and finishing once it
+// lifts. At rest (every other capture) it shows the pushed level.
+#if OpenSwiftUI
+import OpenSwiftUI
+#else
+import SwiftUI
+#endif
+import Foundation
+
+struct BackSwipeProbe: View {
+    var run: Bool = false
+    var round: Int = 0
+    var onReport: (String) -> Void = { _ in }
+    @State var pushed = true
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                MotionMarker(id: "root")
+                NavigationLink(destination: destination, isActive: $pushed) { Text("Push") }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding()
+            .navigationTitle("Root")
+        }
+        .modifier(MotionReport(round: round, report: onReport))
+        .onAppear {
+            guard run, round == 0 else { return }
+            Motion.start()
+            Motion.after(0.5) { MotionSampler.shared.begin("swipe", changesOnly: true) }
+        }
+    }
+
+    private var destination: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            MotionMarker(id: "pushed")
+            Text("Swipe from the leading edge")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding()
+        .navigationTitle("Level")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

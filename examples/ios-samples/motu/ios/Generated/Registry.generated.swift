@@ -15,38 +15,10 @@ import SwiftUI
 import UIKit
 @testable import ApiCases
 @testable import Game2048
+@testable import LabProbes
 @testable import TimingCurves
 @testable import struct HelloWorld.ContentView
 @testable import struct HelloWorld.HelloWorld
-@testable import struct LabProbes.AssetColorProbe
-@testable import struct LabProbes.CanvasGradientProbe
-@testable import struct LabProbes.CanvasProbe
-@testable import struct LabProbes.ColorNameProbe
-@testable import struct LabProbes.ContentUnavailableProbe
-@testable import struct LabProbes.ControlsProbe
-@testable import struct LabProbes.CoreDataProbe
-@testable import struct LabProbes.CornerProbe
-@testable import struct LabProbes.DeviceProbe
-@testable import struct LabProbes.FontFallbackProbe
-@testable import struct LabProbes.KeyframeAnimatorProbe
-@testable import struct LabProbes.KeyframeCurvesProbe
-@testable import struct LabProbes.LayoutProbe
-@testable import struct LabProbes.ListFormatterProbe
-@testable import struct LabProbes.NavigationMotionProbe
-@testable import struct LabProbes.NavigationProbe
-@testable import struct LabProbes.ObjectsProbe
-@testable import struct LabProbes.PhaseAnimatorAppearProbe
-@testable import struct LabProbes.PhaseAnimatorProbe
-@testable import struct LabProbes.RedactionProbe
-@testable import struct LabProbes.SectionProbe
-@testable import struct LabProbes.SegmentProbe
-@testable import struct LabProbes.ShapesProbe
-@testable import struct LabProbes.StyleProbe
-@testable import struct LabProbes.SwiftDataProbe
-@testable import struct LabProbes.SymbolPhaseProbe
-@testable import struct LabProbes.SymbolProbe
-@testable import struct LabProbes.UIKitProbe
-@testable import struct LabProbes.WeightProbe
 @testable import struct Wiggles.Wiggles_iOSApp
 
 let motuRegistry: [String: MotuIsland] = [
@@ -71,8 +43,22 @@ let motuRegistry: [String: MotuIsland] = [
         AnyView(ContentView())
     },
     "HelloWorld.HelloWorld": MotuIsland(app: { HelloWorld() }),
+    "LabProbes.AnimationCurvesProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
+        AnyView(AnimationCurvesProbe(
+            run: try seed.value("run", or: false as Bool),
+            round: try seed.value("round", or: 0 as Int),
+            onReport: { a0 in emit("onReport", [a0]) }
+        ))
+    },
     "LabProbes.AssetColorProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(AssetColorProbe())
+    },
+    "LabProbes.BackSwipeProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
+        AnyView(BackSwipeProbe(
+            run: try seed.value("run", or: false as Bool),
+            round: try seed.value("round", or: 0 as Int),
+            onReport: { a0 in emit("onReport", [a0]) }
+        ))
     },
     "LabProbes.CanvasGradientProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(CanvasGradientProbe())
@@ -113,8 +99,12 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.ListFormatterProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ListFormatterProbe())
     },
-    "LabProbes.NavigationMotionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
-        AnyView(NavigationMotionProbe())
+    "LabProbes.NavigationMotionProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
+        AnyView(NavigationMotionProbe(
+            run: try seed.value("run", or: false as Bool),
+            round: try seed.value("round", or: 0 as Int),
+            onReport: { a0 in emit("onReport", [a0]) }
+        ))
     },
     "LabProbes.NavigationProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(NavigationProbe())
@@ -131,6 +121,13 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.RedactionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(RedactionProbe())
     },
+    "LabProbes.ScrollMotionProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
+        AnyView(ScrollMotionProbe(
+            run: try seed.value("run", or: false as Bool),
+            round: try seed.value("round", or: 0 as Int),
+            onReport: { a0 in emit("onReport", [a0]) }
+        ))
+    },
     "LabProbes.SectionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(SectionProbe())
     },
@@ -139,6 +136,13 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.ShapesProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ShapesProbe())
+    },
+    "LabProbes.SheetMotionProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
+        AnyView(SheetMotionProbe(
+            run: try seed.value("run", or: false as Bool),
+            round: try seed.value("round", or: 0 as Int),
+            onReport: { a0 in emit("onReport", [a0]) }
+        ))
     },
     "LabProbes.StyleProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(StyleProbe())

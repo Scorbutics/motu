@@ -4,8 +4,10 @@
 // application imports through its own bundler, and `import.meta.glob` is Vite-only.
 import type { ElementSpec } from '@motujs/react';
 import { setDefaultIsolation } from '@motujs/core';
+import { element as animationCurvesProbeElement } from './animation-curves-probe.island';
 import { element as apiCaseElement } from './api-case.island';
 import { element as assetColorProbeElement } from './asset-color-probe.island';
+import { element as backSwipeProbeElement } from './back-swipe-probe.island';
 import { element as boardElement } from './board.island';
 import { element as canvasGradientProbeElement } from './canvas-gradient-probe.island';
 import { element as canvasProbeElement } from './canvas-probe.island';
@@ -24,14 +26,17 @@ import { element as keyframeAnimatorProbeElement } from './keyframe-animator-pro
 import { element as keyframeCurvesProbeElement } from './keyframe-curves-probe.island';
 import { element as layoutProbeElement } from './layout-probe.island';
 import { element as listFormatterProbeElement } from './list-formatter-probe.island';
+import { element as navigationMotionProbeElement } from './navigation-motion-probe.island';
 import { element as navigationProbeElement } from './navigation-probe.island';
 import { element as objectsProbeElement } from './objects-probe.island';
 import { element as phaseAnimatorAppearProbeElement } from './phase-animator-appear-probe.island';
 import { element as phaseAnimatorProbeElement } from './phase-animator-probe.island';
 import { element as redactionProbeElement } from './redaction-probe.island';
+import { element as scrollMotionProbeElement } from './scroll-motion-probe.island';
 import { element as sectionProbeElement } from './section-probe.island';
 import { element as segmentProbeElement } from './segment-probe.island';
 import { element as shapesProbeElement } from './shapes-probe.island';
+import { element as sheetMotionProbeElement } from './sheet-motion-probe.island';
 import { element as styleProbeElement } from './style-probe.island';
 import { element as swiftDataProbeElement } from './swift-data-probe.island';
 import { element as symbolPhaseProbeElement } from './symbol-phase-probe.island';
@@ -54,7 +59,7 @@ import { element as wigglesAppElement } from './wiggles-app.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, navigationProbeElement, objectsProbeElement, phaseAnimatorAppearProbeElement, phaseAnimatorProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement, wigglesAppElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [animationCurvesProbeElement, apiCaseElement, assetColorProbeElement, backSwipeProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, navigationMotionProbeElement, navigationProbeElement, objectsProbeElement, phaseAnimatorAppearProbeElement, phaseAnimatorProbeElement, redactionProbeElement, scrollMotionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, sheetMotionProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement, wigglesAppElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -62,8 +67,10 @@ export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeE
  * the same information in a form the compiler can look up by tag.
  */
 export interface ElementTypes {
+  'x-animation-curves-probe': typeof animationCurvesProbeElement;
   'x-api-case': typeof apiCaseElement;
   'x-asset-color-probe': typeof assetColorProbeElement;
+  'x-back-swipe-probe': typeof backSwipeProbeElement;
   'x-board': typeof boardElement;
   'x-canvas-gradient-probe': typeof canvasGradientProbeElement;
   'x-canvas-probe': typeof canvasProbeElement;
@@ -82,14 +89,17 @@ export interface ElementTypes {
   'x-keyframe-curves-probe': typeof keyframeCurvesProbeElement;
   'x-layout-probe': typeof layoutProbeElement;
   'x-list-formatter-probe': typeof listFormatterProbeElement;
+  'x-navigation-motion-probe': typeof navigationMotionProbeElement;
   'x-navigation-probe': typeof navigationProbeElement;
   'x-objects-probe': typeof objectsProbeElement;
   'x-phase-animator-appear-probe': typeof phaseAnimatorAppearProbeElement;
   'x-phase-animator-probe': typeof phaseAnimatorProbeElement;
   'x-redaction-probe': typeof redactionProbeElement;
+  'x-scroll-motion-probe': typeof scrollMotionProbeElement;
   'x-section-probe': typeof sectionProbeElement;
   'x-segment-probe': typeof segmentProbeElement;
   'x-shapes-probe': typeof shapesProbeElement;
+  'x-sheet-motion-probe': typeof sheetMotionProbeElement;
   'x-style-probe': typeof styleProbeElement;
   'x-swift-data-probe': typeof swiftDataProbeElement;
   'x-symbol-phase-probe': typeof symbolPhaseProbeElement;

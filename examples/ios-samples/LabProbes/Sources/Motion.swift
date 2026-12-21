@@ -1,0 +1,285 @@
+// The lab's motion sampler, shared by the motion probes (NavigationMotionProbe, ScrollMotionProbe,
+// AnimationCurvesProbe, SheetMotionProbe, BackSwipeProbe): how iOS moves views over time, which no frame at
+// rest shows and, for UIKit's own transitions, no public curve gives as a value.
+//
+// A motion probe is still unless its seed says `run`: the regular capture, which opens every state once,
+// draws it at rest and the same every time. Mounted with `run` (oracle/motion/run.mjs), it turns UIKit's
+// animations on (the lab turns them off for every probe) and moves (pushes, presents, animates), or waits
+// for the fingers the script sends (idb). A display link samples, each frame:
+//   - every marker (a 24-point UIKit square in the probe): where its presentation layer is on screen, how
+//     opaque, and its scale;
+//   - the top presented view controller's view (a sheet, an alert): the same;
+//   - a watched scroll view: its offset, and whether a finger holds it or it decelerates, and the
+//     velocity a finger left it with;
+// and, as each phase begins, the Core Animation animations running in the window: key path, duration,
+// timing function or spring parameters, from and to values. Outputs only: public API on the running app.
+// When the seed's `round` changes the probe reports every line as its `onReport` event.
+#if OpenSwiftUI
+import OpenSwiftUI
+#else
+import SwiftUI
+#endif
+#if canImport(Darwin)
+import UIKit
+import QuartzCore
+#endif
+import Foundation
+
+/// Sends what the sampler saw as the probe's `onReport` event when its round changes.
+struct MotionReport: ViewModifier {
+    var round: Int
+    var report: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content.onChange(of: round) { report(Motion.text) }
+    }
+}
+
+#if canImport(Darwin)
+enum Motion {
+    /// Which run the scheduled steps belong to: a probe that leaves ends its run.
+    @MainActor private static var generation = 0
+
+    @MainActor static var text: String { MotionSampler.shared.lines.joined(separator: "\n") }
+
+    /// A run starts: the sampler emptied, UIKit's animations on.
+    @MainActor static func start() {
+        generation += 1
+        MotionSampler.shared.reset()
+        UIView.setAnimationsEnabled(true)
+    }
+
+    /// `step` after `delay` seconds, unless the run ended first.
+    @MainActor static func after(_ delay: Double, _ step: @escaping @MainActor () -> Void) {
+        let run = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            MainActor.assumeIsolated { if run == generation { step() } }
+        }
+    }
+
+    /// The run ends: sampling stops, UIKit's animations off again as the lab keeps them.
+    @MainActor static func stop() {
+        generation += 1
+        MotionSampler.shared.end()
+        UIView.setAnimationsEnabled(false)
+    }
+}
+
+/// A 24-point square whose UIKit view the sampler follows by its id.
+struct MotionMarker: UIViewRepresentable {
+    var id: String
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .systemOrange
+        MotionSampler.shared.markers[id] = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        MotionSampler.shared.markers[id] = view
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? {
+        CGSize(width: 24, height: 24)
+    }
+}
+
+@MainActor
+final class MotionSampler: NSObject {
+    static let shared = MotionSampler()
+
+    var markers: [String: UIView] = [:]
+    private(set) var lines: [String] = []
+    private var link: CADisplayLink?
+    private var phase = ""
+    private var start: CFTimeInterval = 0
+    private var ticks = 0
+    private var samples: [String: [String]] = [:]
+    /// Each frame of a phase, or only the frames where something moved (a phase a finger starts).
+    private var changesOnly = false
+    private var last = ""
+    private var scroll: UIScrollView?
+    private var drags = 0
+    private var resting = 0
+
+    func reset() {
+        end()
+        lines = []
+        drags = 0
+        scroll = nil
+    }
+
+    func log(_ line: String) {
+        lines.append(line)
+        print("MOTU_MOTION \(line)")
+    }
+
+    /// A phase: every frame from now, until the next phase or the end.
+    func begin(_ name: String, changesOnly: Bool = false) {
+        flush()
+        phase = name
+        self.changesOnly = changesOnly
+        start = CACurrentMediaTime()
+        ticks = 0
+        samples = [:]
+        last = ""
+        if link == nil {
+            let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+    }
+
+    func end() {
+        flush()
+        link?.invalidate()
+        link = nil
+        scroll?.panGestureRecognizer.removeTarget(self, action: #selector(pan(_:)))
+    }
+
+    /// Each drag of the scroll view the marker `id` is in: a phase from the finger's first move until the
+    /// content rests.
+    func watchScroll(under id: String) {
+        var view = markers[id]?.superview
+        while let current = view, !(current is UIScrollView) { view = current.superview }
+        guard let scroll = view as? UIScrollView else { log("scroll: none found"); return }
+        self.scroll = scroll
+        scroll.panGestureRecognizer.addTarget(self, action: #selector(pan(_:)))
+        let frame = scroll.convert(scroll.bounds, to: nil)
+        log("scroll frame \(Self.rect(frame)) content \(Self.n(scroll.contentSize.width))x\(Self.n(scroll.contentSize.height)) deceleration \(scroll.decelerationRate.rawValue) bounces \(scroll.bounces)")
+    }
+
+    @objc private func pan(_ gesture: UIPanGestureRecognizer) {
+        guard let scroll else { return }
+        switch gesture.state {
+        case .began:
+            drags += 1
+            begin("drag \(drags)")
+            resting = 0
+        case .ended, .cancelled:
+            let v = gesture.velocity(in: scroll)
+            log("drag \(drags) release t=\(String(format: "%.3f", CACurrentMediaTime() - start)) velocity \(Self.n(v.x)),\(Self.n(v.y)) offset \(Self.n(scroll.contentOffset.x)),\(Self.n(scroll.contentOffset.y))")
+        default:
+            break
+        }
+    }
+
+    static func n(_ v: CGFloat) -> String { String(format: "%.2f", Double(v)) }
+    static func n(_ v: Double) -> String { String(format: "%.3f", v) }
+    static func n(_ v: Float) -> String { String(format: "%.3f", Double(v)) }
+    static func rect(_ r: CGRect) -> String { "\(n(r.minX)),\(n(r.minY)),\(n(r.width)),\(n(r.height))" }
+
+    /// Where a view is drawn now: its presentation layer's frame on screen, its opacity (with its
+    /// ancestors') and its horizontal scale.
+    private static func shown(_ view: UIView) -> String {
+        let layer = view.layer.presentation() ?? view.layer
+        let frame = layer.convert(layer.bounds, to: nil)
+        var opacity = Double(layer.opacity)
+        var up = layer.superlayer
+        while let current = up { opacity *= Double(current.opacity); up = current.superlayer }
+        return "\(n(frame.minX)),\(n(frame.minY)),\(n(frame.width)),\(n(frame.height)),\(String(format: "%.3f", opacity))"
+    }
+
+    private var window: UIWindow? {
+        markers.values.first { $0.window != nil }?.window ?? scroll?.window
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        guard !phase.isEmpty else { return }
+        var now: [String: String] = [:]
+        for id in markers.keys.sorted() {
+            guard let view = markers[id], view.window != nil else { now[id] = "-"; continue }
+            now[id] = Self.shown(view)
+        }
+        if let root = window?.rootViewController {
+            var top = root
+            while let presented = top.presentedViewController { top = presented }
+            if top !== root, let view = top.view { now["presented \(type(of: top))"] = Self.shown(view) }
+        }
+        if let scroll {
+            now["scroll"] = "\(Self.n(scroll.contentOffset.y)),\(scroll.isTracking ? 1 : 0),\(scroll.isDecelerating ? 1 : 0)"
+        }
+        let look = now.keys.sorted().map { "\($0)=\(now[$0]!)" }.joined(separator: ";")
+        if changesOnly, look == last { return }
+        if changesOnly, last.isEmpty { last = look; start = CACurrentMediaTime(); return }
+        last = look
+        ticks += 1
+        samples["t", default: []].append(String(format: "%.4f", link.timestamp - start))
+        for (key, value) in now { samples[key, default: []].append(value) }
+        // The animations, once they have begun (the frame after the change).
+        if ticks == 2, let window {
+            var found: [String] = []
+            Self.animations(in: window.layer, into: &found)
+            log("\(phase) animations \(found.count)")
+            for line in found.prefix(60) { log("\(phase) anim \(line)") }
+        }
+        // A drag's phase ends once its content has rested for a quarter of a second.
+        if let scroll, phase.hasPrefix("drag") {
+            resting = (!scroll.isTracking && !scroll.isDecelerating) ? resting + 1 : 0
+            if resting > 15 { flush() }
+        }
+    }
+
+    private func flush() {
+        guard !phase.isEmpty else { return }
+        if let times = samples["t"] { log("\(phase) t: " + times.joined(separator: " ")) }
+        for key in samples.keys.sorted() where key != "t" {
+            log("\(phase) \(key): " + samples[key]!.joined(separator: " "))
+        }
+        phase = ""
+    }
+
+    private static func animations(in layer: CALayer, into out: inout [String]) {
+        for key in layer.animationKeys() ?? [] {
+            guard let animation = layer.animation(forKey: key) else { continue }
+            var parts = ["\(type(of: layer))", rect(layer.frame)]
+            if let property = animation as? CAPropertyAnimation { parts.append(property.keyPath ?? "?") }
+            parts.append("\(type(of: animation)) d=\(n(animation.duration)) begin=\(n(animation.beginTime)) speed=\(n(animation.speed))")
+            if let spring = animation as? CASpringAnimation {
+                parts.append("mass=\(n(spring.mass)) k=\(n(spring.stiffness)) c=\(n(spring.damping)) v0=\(n(spring.initialVelocity)) settle=\(n(spring.settlingDuration))")
+            }
+            if let timing = animation.timingFunction {
+                var points: [String] = []
+                for index in 1 ... 2 {
+                    var point = [Float](repeating: 0, count: 2)
+                    timing.getControlPoint(at: index, values: &point)
+                    points.append("\(n(point[0])),\(n(point[1]))")
+                }
+                parts.append("curve=" + points.joined(separator: " "))
+            }
+            if let basic = animation as? CABasicAnimation {
+                let from = basic.fromValue.map { "\($0)" } ?? "nil"
+                let to = basic.toValue.map { "\($0)" } ?? "nil"
+                parts.append("from=\(from) to=\(to) additive=\(basic.isAdditive)")
+            }
+            out.append(parts.joined(separator: " ").replacingOccurrences(of: "\n", with: " "))
+        }
+        for sublayer in layer.sublayers ?? [] { animations(in: sublayer, into: &out) }
+    }
+}
+#else
+/// On OpenSwiftUI nothing is sampled: the motion probes are measurements of iOS.
+enum Motion {
+    @MainActor static var text: String { "not sampled: the motion probes measure iOS" }
+    @MainActor static func start() {}
+    @MainActor static func after(_ delay: Double, _ step: @escaping @MainActor () -> Void) {}
+    @MainActor static func stop() {}
+}
+
+/// A 24-point square (nothing samples it here).
+struct MotionMarker: View {
+    var id: String
+
+    var body: some View { Color.orange.frame(width: 24, height: 24) }
+}
+
+@MainActor
+final class MotionSampler {
+    static let shared = MotionSampler()
+    func begin(_ name: String, changesOnly: Bool = false) {}
+    func end() {}
+    func watchScroll(under id: String) {}
+    func log(_ line: String) {}
+}
+#endif

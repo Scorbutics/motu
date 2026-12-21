@@ -261,6 +261,14 @@ jobs:
             export PATH="$RUNNER_TEMP/idb:$(python3 -m site --user-base)/bin:$PATH"
           fi
           idb --help > /dev/null && idb_companion --version || echo "::warning::idb is not usable: the swipes are skipped"
+          # The back swipe is XCTest's finger (oracle/motion/edge): UIKit's pop gesture fails idb's at once.
+          if (cd ../../../oracle/motion/edge && xcodegen generate --quiet \
+                && xcodebuild build-for-testing -project EdgeSwipe.xcodeproj -scheme EdgeSwipe \
+                     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/edge-dd" -quiet); then
+            export MOTU_EDGE_XCTESTRUN="$(ls "$RUNNER_TEMP"/edge-dd/Build/Products/*.xctestrun | head -1)"
+          else
+            echo "::warning::the edge swipe did not build: the back swipe is skipped"
+          fi
           node ../../../oracle/motion/run.mjs 8787 "$RUNNER_TEMP/motion"
 
       - name: Publish the recorded lagoon

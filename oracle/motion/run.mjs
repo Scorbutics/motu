@@ -6,7 +6,7 @@
 //
 // Each probe is mounted with `run` straight over the renderer protocol: it moves by itself (a push and a pop,
 // a sheet and an alert, the animation curves), or waits for the fingers this script sends the booted
-// Simulator with idb (`idb ui swipe`: the pull past a scroll view's edge, the flings, the back swipe). Then
+// Simulator with idb (`idb ui swipe`: the pull past a scroll view's edge, the flings) or XCTest (the back swipe). Then
 // the probe is asked again with `round` 1, and reports every line it sampled as its `onReport` event, which
 // is written to <out-dir>/<probe>.txt. Outputs only: positions and public animation parameters of the
 // running app. Exits 0 when every probe reported, 1 when one did not, 2 when it cannot connect.
@@ -36,6 +36,22 @@ function swipe(udid, [x1, y1, x2, y2], duration, delta = 5) {
   const r = spawnSync('idb', ['ui', 'swipe', '--udid', udid, '--duration', String(duration), '--delta', String(delta),
     String(x1), String(y1), String(x2), String(y2)], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`idb ui swipe failed: ${(r.stderr || r.stdout || r.error?.message || '').trim()}`);
+}
+
+/** A finger from the leading edge, with XCTest (oracle/motion/edge, built for testing by the oracle job:
+ *  MOTU_EDGE_XCTESTRUN names its .xctestrun). idb's touches reach UIKit's pop gesture and it fails them at once
+ *  (captures 50836690256, 50879039715). Returns when the finger has lifted. */
+function edgeSwipe(udid, { y, to, speed }) {
+  const xctestrun = process.env.MOTU_EDGE_XCTESTRUN;
+  if (!xctestrun) throw new Error('no MOTU_EDGE_XCTESTRUN: the edge swipe was not built');
+  const r = spawnSync('xcodebuild', ['test-without-building', '-xctestrun', xctestrun,
+    '-destination', `platform=iOS Simulator,id=${udid}`, '-only-testing:EdgeSwipe/EdgeSwipeTests/testBackSwipe'], {
+    encoding: 'utf8', timeout: 240_000,
+    env: { ...process.env, TEST_RUNNER_MOTU_SWIPE_Y: String(y), TEST_RUNNER_MOTU_SWIPE_TO: String(to), TEST_RUNNER_MOTU_SWIPE_SPEED: String(speed) },
+  });
+  const said = `${r.stdout ?? ''}${r.stderr ?? ''}`;
+  console.log(said.split('\n').filter((l) => /MOTU_EDGE_SWIPE|error|failed|passed/i.test(l)).slice(0, 20).join('\n'));
+  if (r.status !== 0) throw new Error(`the edge swipe failed (xcodebuild ${r.status ?? r.error?.message})`);
 }
 
 /** The renderer: request() answers each message with its events, or {type: 'closed'}. */
@@ -89,9 +105,9 @@ const probes = [
   },
   {
     target: 'LabProbes.BackSwipeProbe', wait: 2000, swipes: [
-      // From the leading edge, past the middle, inside the probe's 700 points. At x=2 (capture 50836690256)
-      // the pop gesture received the touch and failed at once; this starts on the edge itself.
-      { from: [0, 420, 330, 420], duration: 0.4, then: 2500 },
+      // From the leading edge, past the middle, inside the probe's 700 points, with XCTest (edgeSwipe): idb's
+      // touches, at x=2 and at x=0, were failed by the pop gesture at once.
+      { edge: { y: 420, to: 330, speed: 800 }, then: 3000 },
     ],
   },
 ];
@@ -117,7 +133,8 @@ for (const probe of probes) {
     await sleep(probe.wait);
     for (const s of probe.swipes ?? []) {
       if (!udid) throw new Error('no booted Simulator to swipe on');
-      swipe(udid, s.from, s.duration, s.delta);
+      if (s.edge) edgeSwipe(udid, s.edge);
+      else swipe(udid, s.from, s.duration, s.delta);
       await sleep(s.then);
     }
     const asked = await renderer.request({ type: 'keys', slot, values: { run: true, round: 1 } });

@@ -1,0 +1,45 @@
+# The EDGE SWIPE (XcodeGen; the oracle job writes EdgeSwipe.xcodeproj, which is not committed): a UI test that
+# drags a finger from the Simulator's leading edge on the lab host already running (dev.motu.lagoon.samples),
+# for oracle/motion/run.mjs's BackSwipeProbe. idb's synthesized touches reach UIKit's pop gesture and it fails
+# them at once (captures 50836690256, 50879039715); XCTest's own event synthesis is the one Apple documents
+# for driving an app's gestures. The Host app only exists because a UI test target needs one: it is never shown.
+name: EdgeSwipe
+options:
+  bundleIdPrefix: dev.motu
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    SWIFT_VERSION: "5.0"
+targets:
+  EdgeHost:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.motu.edge.host
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  EdgeSwipe:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Swipe]
+    dependencies:
+      - target: EdgeHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.motu.edge.swipe
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: EdgeHost
+schemes:
+  EdgeSwipe:
+    build:
+      targets:
+        EdgeHost: all
+        EdgeSwipe: [test]
+    test:
+      targets: [EdgeSwipe]

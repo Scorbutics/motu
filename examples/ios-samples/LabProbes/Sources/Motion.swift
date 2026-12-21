@@ -230,6 +230,11 @@ final class MotionSampler: NSObject {
             while let presented = top.presentedViewController { top = presented }
             if top !== root, let view = top.view { now["presented \(type(of: top))"] = Self.shown(view) }
         }
+        // The navigation controller a stack is shown by: its levels and its pop gesture's state (whether a
+        // swipe from the edge began it, capture 50766778562's back swipe moved nothing).
+        if let root = window?.rootViewController, let nav = Self.navigation(in: root) {
+            now["nav"] = "\(nav.viewControllers.count),\(nav.interactivePopGestureRecognizer?.state.rawValue ?? -1)"
+        }
         if let scroll {
             now["scroll"] = "\(Self.n(scroll.contentOffset.y)),\(scroll.isTracking ? 1 : 0),\(scroll.isDecelerating ? 1 : 0)"
             // How far the finger has moved since the drag began (in the scroll view's own superview,
@@ -257,6 +262,14 @@ final class MotionSampler: NSObject {
             resting = (!scroll.isTracking && !scroll.isDecelerating) ? resting + 1 : 0
             if resting > 15 { flush() }
         }
+    }
+
+    private static func navigation(in controller: UIViewController) -> UINavigationController? {
+        if let nav = controller as? UINavigationController { return nav }
+        for child in controller.children {
+            if let nav = navigation(in: child) { return nav }
+        }
+        return nil
     }
 
     private func flush() {

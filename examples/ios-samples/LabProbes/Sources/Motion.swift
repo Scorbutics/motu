@@ -230,6 +230,25 @@ final class MotionSampler: NSObject {
         phase = ""
     }
 
+    private static func transform(_ t: CATransform3D) -> String {
+        "[\(n(t.m11)),\(n(t.m12)),\(n(t.m21)),\(n(t.m22)),\(n(t.m41)),\(n(t.m42))]"
+    }
+
+    private static func color(_ c: CGColor) -> String {
+        let rgb = c.converted(to: CGColorSpace(name: CGColorSpace.sRGB)!, intent: .defaultIntent, options: nil) ?? c
+        return "rgba(" + (rgb.components ?? []).map { n($0) }.joined(separator: ",") + ")"
+    }
+
+    /// An animation's from or to value, decoded: a transform as its scale and translation, a colour.
+    private static func value(_ v: Any) -> String {
+        if let value = v as? NSValue, String(cString: value.objCType).contains("CATransform3D") {
+            return transform(value.caTransform3DValue)
+        }
+        let object = v as AnyObject
+        if CFGetTypeID(object) == CGColor.typeID { return color(object as! CGColor) }
+        return "\(v)".replacingOccurrences(of: "\n", with: " ")
+    }
+
     private static func animations(in layer: CALayer, into out: inout [String]) {
         for key in layer.animationKeys() ?? [] {
             guard let animation = layer.animation(forKey: key) else { continue }
@@ -249,10 +268,12 @@ final class MotionSampler: NSObject {
                 parts.append("curve=" + points.joined(separator: " "))
             }
             if let basic = animation as? CABasicAnimation {
-                let from = basic.fromValue.map { "\($0)" } ?? "nil"
-                let to = basic.toValue.map { "\($0)" } ?? "nil"
+                let from = basic.fromValue.map { value($0) } ?? "nil"
+                let to = basic.toValue.map { value($0) } ?? "nil"
                 parts.append("from=\(from) to=\(to) additive=\(basic.isAdditive)")
             }
+            // Where the layer is going (its model values): the end of an animation whose `to` is nil.
+            parts.append("model opacity=\(n(layer.opacity)) background=\(layer.backgroundColor.map { color($0) } ?? "nil") transform=\(transform(layer.transform)) corner=\(n(layer.cornerRadius))")
             out.append(parts.joined(separator: " ").replacingOccurrences(of: "\n", with: " "))
         }
         for sublayer in layer.sublayers ?? [] { animations(in: sublayer, into: &out) }

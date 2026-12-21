@@ -111,6 +111,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-navigation-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-objects-probe': {
     input: [],
     output: {  },

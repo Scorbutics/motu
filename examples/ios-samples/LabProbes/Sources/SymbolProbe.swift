@@ -27,7 +27,8 @@ struct SymbolProbe: View {
     /// (headline bold), its footer (callout) and its 2048 banner (headline); TimingCurves' play and
     /// pause button (body semibold); the generated API cases' star (body, as an image in a row; bold, in a
     /// label made bold); ContentUnavailableView's icon (48 points: its star and the search's
-    /// magnifying glass).
+    /// magnifying glass); the back button OpenSwiftUI draws for a pushed view (body semibold), and the
+    /// chevron as an app draws it (body).
     static let cases: [Case] = [
         Case(name: "globe", font: .body, scale: .large),
         Case(name: "arrow.clockwise", font: .headline.weight(.bold), scale: .medium),
@@ -43,6 +44,8 @@ struct SymbolProbe: View {
         Case(name: "square.and.arrow.up", font: .body, scale: .medium),
         Case(name: "star", font: .system(size: 48), scale: .medium),
         Case(name: "magnifyingglass", font: .system(size: 48), scale: .medium),
+        Case(name: "chevron.backward", font: .body, scale: .medium),
+        Case(name: "chevron.backward", font: .body.weight(.semibold), scale: .medium),
     ]
 
     var body: some View {

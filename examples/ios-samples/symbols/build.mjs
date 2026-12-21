@@ -25,6 +25,7 @@ export const standIns = {
   'chevron.up.chevron.down': 'unfold_more',
   'square.and.arrow.up': 'ios_share',
   magnifyingglass: 'search',
+  'chevron.backward': 'arrow_back_ios_new',
 };
 
 /** SVG path data (any commands but arcs) → absolute M/L/C/Z segments. */
@@ -86,7 +87,10 @@ export function bounds(segments) {
 /** The icon's drawn path (the one that is not the 24×24 "fill=none" frame). */
 function iconPath(svg) {
   const paths = [...svg.matchAll(/<path([^>]*)\/>/g)].map((m) => m[1]).filter((a) => !/fill="none"/.test(a));
-  return paths.map((a) => a.match(/\sd="([^"]+)"/)[1]).join(' ');
+  // A polygon is a closed path through its points.
+  const polygons = [...svg.matchAll(/<polygon([^>]*)\/>/g)].map((m) => m[1].match(/\spoints="([^"]+)"/)[1].trim())
+    .map((points) => `M${points.split(/\s+/).join('L')}Z`);
+  return [...paths.map((a) => a.match(/\sd="([^"]+)"/)[1]), ...polygons].join(' ');
 }
 
 const round = (v) => Math.round(v * 1000) / 1000;

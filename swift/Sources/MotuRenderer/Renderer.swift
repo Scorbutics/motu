@@ -16,11 +16,11 @@ import UIKit
 /// Android renderer answers.
 @MainActor
 final class Renderer {
-    private let registry: [String: MotuIsland]
+    let registry: [String: MotuIsland]
     private let roots: [String: MotuRoot]
-    private let stage: UIViewController
+    let stage: UIViewController
     private let recorder: Recorder
-    private var slots: [String: Slot] = [:]
+    var slots: [String: Slot] = [:]
     private var screens: [String: Screen] = [:]
     private var queue: [(conn: Int, msg: Nrp.Message, send: (Nrp.Message) -> Void)] = []
     private var draining = false
@@ -121,13 +121,16 @@ final class Renderer {
             }
             try Semantics.tap(in: slot, node: msg["node"] as? Int, text: msg["text"] as? String)
             return try await settled(slot, seq: seq)
+        case "app":
+            // A whole app on the lagoon's phone screen (`nativeApp`), as the Android renderer answers it.
+            return try await app(conn: conn, msg, seq: seq)
         case "unmount":
             if let slot = slots.removeValue(forKey: key) { remove(slot) }
             return ["type": "settled", "seq": seq, "slot": name, "unmounted": true]
         case "shutdown":
             exit(0)
         default:
-            throw Contradicted("the iOS renderer does not answer '\(type)': it renders settled frames of islands and screens (display, mount, keys, input tap, unmount)")
+            throw Contradicted("the iOS renderer does not answer '\(type)': it renders settled frames of islands, screens and apps (display, mount, keys, input tap, app, unmount)")
         }
     }
 
@@ -180,7 +183,7 @@ final class Renderer {
         return screen
     }
 
-    private func remove(_ slot: Slot) {
+    func remove(_ slot: Slot) {
         if let screen = slot.screen, let place = slot.place {
             screen.model.views[place] = nil
             if !slots.values.contains(where: { $0.screen === screen }) {
@@ -192,7 +195,7 @@ final class Renderer {
         }
     }
 
-    private func emitter(for slot: String) -> MotuEmit {
+    func emitter(for slot: String) -> MotuEmit {
         { [weak self] name, args in
             guard let self, let current = self.current else { return } // called outside a request: nobody to tell
             current.send(Nrp.event(seq: current.seq, slot: slot, name: name, detail: args))
@@ -229,7 +232,7 @@ final class Renderer {
     }
 
     /// Waits until the slot's arrangement is still, then answers with its frame, its tree and what lies under them.
-    private func settled(_ slot: Slot, seq: Int) async throws -> Nrp.Message {
+    func settled(_ slot: Slot, seq: Int) async throws -> Nrp.Message {
         let started = Date()
         let shown = slot.container
         for s in slots.values { s.host?.view.isHidden = true }

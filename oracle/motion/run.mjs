@@ -89,8 +89,9 @@ const probes = [
   },
   {
     target: 'LabProbes.BackSwipeProbe', wait: 2000, swipes: [
-      // From the leading edge, past the middle, inside the probe's 700 points.
-      { from: [2, 420, 330, 420], duration: 0.4, then: 2500 },
+      // From the leading edge, past the middle, inside the probe's 700 points. At x=2 (capture 50836690256)
+      // the pop gesture received the touch and failed at once; this starts on the edge itself.
+      { from: [0, 420, 330, 420], duration: 0.4, then: 2500 },
     ],
   },
 ];

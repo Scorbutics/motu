@@ -207,7 +207,10 @@ jobs:
       # The LAB build: the same states again, the system UI font drawn as Inter (swift/ios-lab-font), the
       # font the Linux engine draws with. The engine is scored against this recording; the published
       # lagoon stays the real one, SF Pro.
+      # Run even when a state above did not settle (one flaky state, capture 50741893023): the job still
+      # fails, and what this records is kept.
       - name: The lab build — every declared state again, the system font drawn as Inter (recorded)
+        if: ${{ !cancelled() }}
         continue-on-error: true
         working-directory: examples/${{ matrix.example }}/motu
         run: |
@@ -243,7 +246,7 @@ jobs:
       # animation curves), sampled frame by frame by the lab's motion probes against the lab renderer still
       # running; idb sends the fingers. Never blocks the capture: oracle/motion/run.mjs says what it missed.
       - name: Motion — the motion probes, sampled frame by frame on the Simulator
-        if: ${{ matrix.example == 'ios-samples' && !matrix.device }}
+        if: ${{ !cancelled() && matrix.example == 'ios-samples' && !matrix.device }}
         continue-on-error: true
         working-directory: examples/ios-samples/motu
         run: |

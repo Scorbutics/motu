@@ -1,9 +1,11 @@
 import './coverage.generated';
 
 import type { ArchipelagoConfig } from '@motujs/core';
+import { engineArchipelago } from './engine/engine.archipelago';
 
-// No region: the example is one island.
-export const ARCHIPELAGOS: Record<string, ArchipelagoConfig> = {};
+export const ARCHIPELAGOS: Record<string, ArchipelagoConfig> = {
+  [engineArchipelago.id]: engineArchipelago,
+};
 
 export function getArchipelago(id: string): ArchipelagoConfig | undefined {
   return ARCHIPELAGOS[id];

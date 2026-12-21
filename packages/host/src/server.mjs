@@ -308,8 +308,18 @@ const NO_STORE = { 'cache-control': 'no-store' };
 // A page in a cross-origin isolated shell must itself require that what it embeds agrees to be
 // embedded: `credentialless` asks nothing of other origins' images and fonts (they come without
 // cookies), so every frame and tree file says it, isolated shell or not.
-const EMBEDDABLE = { 'cross-origin-embedder-policy': 'credentialless', 'cross-origin-resource-policy': 'same-origin' };
-const ISOLATED_SHELL = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' };
+//
+// A browser without `credentialless` (Safari; Firefox for Android, behind an origin trial there) reads
+// it as no policy at all: the shell is not isolated, and an app run in the page stops for want of
+// SharedArrayBuffer. The shell then sets COEP_COOKIE and reloads (views.mjs, lagoonPage), and the shell
+// and its frames answer with `require-corp`, which every browser that isolates knows; the answer
+// varies by cookie. A tree's files say `require-corp` always: a native build's page and workers load
+// nothing from another origin, and each of its files says `cross-origin-resource-policy`.
+export const COEP_COOKIE = 'motu-coep';
+const coepOf = (req) => cookieValue(req.headers.cookie, COEP_COOKIE) === 'require-corp' ? 'require-corp' : 'credentialless';
+const embeddable = (req) => ({ 'cross-origin-embedder-policy': coepOf(req), 'cross-origin-resource-policy': 'same-origin', vary: 'cookie' });
+const isolatedShell = (req) => ({ 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': coepOf(req), vary: 'cookie' });
+const IN_TREE = { 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-resource-policy': 'same-origin' };
 /** Whether a lagoon's page runs its app in the viewer's browser (the CLI names its renderer so: lagoon.mjs). */
 const runsInBrowser = (page) => String(page).includes('window.__MOTU_NATIVE_URL__=');
 
@@ -815,10 +825,10 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       // build that has it. Anything else (no such tree on this host, another file) is served here.
       const own = file.at ? sharedAt(tree, file, name) : null;
       if (own) {
-        res.writeHead(308, { location: own, ...IMMUTABLE, ...EMBEDDABLE });
+        res.writeHead(308, { location: own, ...IMMUTABLE, ...IN_TREE });
         return res.end();
       }
-      const head = { 'content-type': contentTypeOf(name), ...IMMUTABLE, ...EMBEDDABLE };
+      const head = { 'content-type': contentTypeOf(name), ...IMMUTABLE, ...IN_TREE };
       if (file.encoding) head['content-encoding'] = file.encoding;
       else head['accept-ranges'] = 'bytes';
       if (file.isolate && url.searchParams.get('motu-coi') !== '1') head['document-isolation-policy'] = 'isolate-and-require-corp';
@@ -1053,12 +1063,12 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
           // Android schedules as background work, on the slow cores: 5 s a frame where 50 ms was possible.
           const own = store.read(repo, rec.id, rec.hash);
           const isolated = own && runsInBrowser(pageOf(own, rec.hash));
-          return html(res, 200, lagoonPage({ members: all, focus: 0, live: true, docTitle: self.title }), isolated ? { ...NO_STORE, ...ISOLATED_SHELL } : NO_STORE);
+          return html(res, 200, lagoonPage({ members: all, focus: 0, live: true, docTitle: self.title, isolated }), isolated ? { ...NO_STORE, ...isolatedShell(req) } : NO_STORE);
         }
 
         const bytes = store.read(repo, rec.id, rec.hash);
         if (!bytes) return html(res, 410, errorPage(410, 'the object behind this URL has been swept'), NO_STORE);
-        return html(res, 200, withRepoMeta(wrapFragment(pageOf(bytes, rec.hash), { title: rec.title }), repo), { ...(rec.mutable ? NO_STORE : IMMUTABLE), ...EMBEDDABLE });
+        return html(res, 200, withRepoMeta(wrapFragment(pageOf(bytes, rec.hash), { title: rec.title }), repo), { ...(rec.mutable ? NO_STORE : IMMUTABLE), ...embeddable(req) });
       }
     }
 

@@ -24,6 +24,11 @@ namespace android {
 namespace uirenderer {
 namespace renderthread {
 
+// MOTU_WASM_JVM: WjASM's snapshot runtime (snap/snap.c), when linked. This thread parks for a
+// snapshot only while it waits for work: the GPU backend it alone runs is left out of Asyncify.
+extern "C" __attribute__((weak)) void snap_park_only_idle(void);
+extern "C" __attribute__((weak)) void snap_set_idle(int idle);
+
 static bool gHasRenderThreadInstance = false;
 static JVMAttachHook gOnStartHook = nullptr;
 
@@ -45,7 +50,7 @@ JVMAttachHook RenderThread::getOnStartHook() {
 RenderThread& RenderThread::getInstance() {
     [[clang::no_destroy]] static sp<RenderThread> sInstance = []() {
         sp<RenderThread> thread = sp<RenderThread>::make();
-#ifdef MOTU_WASM
+#if defined(MOTU_WASM) && !defined(MOTU_WASM_JVM)
         // motu wasm build: the render thread is the caller. Do what threadLoop() does on start.
         thread->start("RenderThread");
         thread->initThreadLocals();
@@ -112,9 +117,12 @@ bool RenderThread::threadLoop() {
         gOnStartHook("RenderThread");
     }
     initThreadLocals();
+    if (snap_park_only_idle) snap_park_only_idle();
 
     while (true) {
+        if (snap_set_idle) snap_set_idle(1);
         waitForWork();
+        if (snap_set_idle) snap_set_idle(0);
         processQueue();
         mCacheManager->onThreadIdle();
     }

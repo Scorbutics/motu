@@ -54,11 +54,31 @@ extern int register_libcore_util_NativeAllocationRegistry(JNIEnv* env);
 
 typedef void (*FreeFunction)(void*);
 
+#ifdef MOTU_WASM_JVM
+// A free function whose wasm type is not void(void*) traps on wasm's typed call: void(jlong) is
+// called as such; any other type is reported (table index) and leaked.
+__attribute__((target("gc")))
+#endif
 static void NativeAllocationRegistry_applyFreeFunction(JNIEnv*, jclass, jlong freeFunction,
                                                        jlong ptr) {
     void* nativePtr = reinterpret_cast<void*>(static_cast<uintptr_t>(ptr));
     FreeFunction nativeFreeFunction =
             reinterpret_cast<FreeFunction>(static_cast<uintptr_t>(freeFunction));
+#ifdef MOTU_WASM_JVM
+    // Some free functions take the handle as a jlong (android::releaseFamily, FontFamily's finalizer).
+    using FreeFunction64 = void (*)(jlong);
+    FreeFunction64 free64 = reinterpret_cast<FreeFunction64>(static_cast<uintptr_t>(freeFunction));
+    if (nativeFreeFunction != nullptr && !__builtin_wasm_test_function_pointer_signature(nativeFreeFunction) &&
+        __builtin_wasm_test_function_pointer_signature(free64)) {
+        free64(ptr);
+        return;
+    }
+    if (nativeFreeFunction == nullptr || !__builtin_wasm_test_function_pointer_signature(nativeFreeFunction)) {
+        static int reported = 0;
+        if (reported++ < 20) fprintf(stderr, "[motu] free function %u has another type; leaked\n", (unsigned)freeFunction);
+        return;
+    }
+#endif
     nativeFreeFunction(nativePtr);
 }
 
@@ -123,14 +143,17 @@ static const std::unordered_map<std::string, RegJNIRec> gRegJNIMap = {
         {"android.content.res.AssetManager", REG_JNI(register_android_content_AssetManager)},
         {"android.content.res.StringBlock", REG_JNI(register_android_content_StringBlock)},
         {"android.content.res.XmlBlock", REG_JNI(register_android_content_XmlBlock)},
-#ifdef __linux__
+#if defined(__linux__) || defined(MOTU_WASM_JVM)
+        // MOTU_WASM_JVM: Android's own SQLite (build.py --jvm, libsqlite), on this host too.
         {"android.database.CursorWindow", REG_JNI(register_android_database_CursorWindow)},
         {"android.database.sqlite.SQLiteConnection",
          REG_JNI(register_android_database_SQLiteConnection)},
-        {"android.database.sqlite.SQLiteGlobal", REG_JNI(register_android_database_SQLiteGlobal)},
-        {"android.database.sqlite.SQLiteDebug", REG_JNI(register_android_database_SQLiteDebug)},
         {"android.database.sqlite.SQLiteRawStatement",
          REG_JNI(register_android_database_SQLiteRawStatement)},
+#endif
+#ifdef __linux__
+        {"android.database.sqlite.SQLiteGlobal", REG_JNI(register_android_database_SQLiteGlobal)},
+        {"android.database.sqlite.SQLiteDebug", REG_JNI(register_android_database_SQLiteDebug)},
         {"android.os.Binder", REG_JNI(register_android_os_Binder)},
         {"android.os.FileObserver", REG_JNI(register_android_os_FileObserver)},
         {"android.os.MessageQueue", REG_JNI(register_android_os_MessageQueue)},

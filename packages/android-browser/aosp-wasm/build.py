@@ -1,7 +1,13 @@
 """Generate build.ninja that compiles AOSP's host libandroid_runtime (hwui, Skia, minikin, ...) with emcc.
 
-    python3 -I build.py <aosp-root> <out-dir> [--only mod,mod]
+    python3 -I build.py <aosp-root> <out-dir> [--only mod,mod] [--gl] [--jvm]
     ninja -C <out-dir>
+
+--jvm: built to be linked into WjASM's java.wasm (a JVM compiled to wasm) rather than loaded beside
+CheerpJ: with threads (-pthread; hwui's render thread is a real thread again, MOTU_WASM_JVM), with
+Emscripten's own JS exceptions and setjmp (Asyncify, which WjASM's snapshots use, cannot unwind wasm
+exception handling), and with Android's own SQLite (external/sqlite: fetch.sh, or SQLITE_DIR).
+SIMD_MODULES=libskia,... builds those with wasm SIMD (Skia's SSE paths, translated by Emscripten).
 
 Sources, flags and include dirs come from the projects' own Android.bp (bp.py); what Soong would have
 generated (aconfig flag headers) is generated here; what the browser has no use for (binder, input,
@@ -18,6 +24,7 @@ import shlex
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+JVM = "--jvm" in sys.argv
 import bp  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +48,20 @@ PRUNE = {
 _DNG = ["-DqMacOS=0", "-DqWinOS=0", "-DqLinux=1"]
 EXTRA_FLAGS = {"libdng_sdk": _DNG, "libskia": _DNG,
                "libutils": ["-frtti"], "libutils_binder": ["-frtti"]}  # hwui dynamic_casts RefBase subclasses
+# --jvm: Android's SQLite, with the flags of its dist/Android.bp.
+SQLITE = os.path.abspath(os.environ.get("SQLITE_DIR") or os.path.join(sys.argv[1], "external/sqlite"))
+SQLITE_SRCS = ["dist/sqlite-default/sqlite3.c", "android/sqlite3_android.cpp", "android/PhoneNumberUtils.cpp",
+               "android/OldPhoneNumberUtils.cpp"]
+SQLITE_FLAGS = [
+    "-DHAVE_USLEEP=1", "-DSQLITE_HAVE_ISNAN", "-DSQLITE_DEFAULT_JOURNAL_SIZE_LIMIT=1048576", "-DSQLITE_THREADSAFE=2",
+    "-DSQLITE_TEMP_STORE=3", "-DSQLITE_POWERSAFE_OVERWRITE=1", "-DSQLITE_DEFAULT_FILE_FORMAT=4",
+    "-DSQLITE_DEFAULT_AUTOVACUUM=1", "-DSQLITE_ENABLE_MEMORY_MANAGEMENT=1", "-DSQLITE_ENABLE_FTS3",
+    "-DSQLITE_ENABLE_FTS3_BACKWARDS", "-DSQLITE_ENABLE_FTS4", "-DSQLITE_OMIT_BUILTIN_TEST",
+    "-DSQLITE_OMIT_COMPILEOPTION_DIAGS", "-DSQLITE_OMIT_LOAD_EXTENSION", "-DSQLITE_DEFAULT_FILE_PERMISSIONS=0600",
+    "-DSQLITE_SECURE_DELETE", "-DSQLITE_ENABLE_BATCH_ATOMIC_WRITE", "-DSQLITE_DEFAULT_LEGACY_ALTER_TABLE",
+    "-DSQLITE_ALLOW_ROWID_IN_VIEW", "-DSQLITE_ENABLE_BYTECODE_VTAB", "-DSQLITE_ENABLE_ICU",
+    "-ftrivial-auto-var-init=pattern",
+]
 # Sources a module needs on this host that its Android.bp selects elsewhere (root-relative), or that
 # stand in for what was pruned (motu_stubs/, absolute).
 EXTRA_SRCS = {
@@ -60,6 +81,16 @@ EXTRA_SRCS = {
 }
 # Per-module include dirs (root-relative) Soong reaches through dependencies we do not model.
 EXTRA_INCLUDES = {"libandroid_runtime": ["system/core/libgrallocusage/include", "frameworks/native/libs/tracing_perfetto/include"], "libharfbuzz_ng": ["external/icu/icu4c/source/common"]}
+if JVM:  # SQLite's JNI (android_database_*) and the CursorWindow it fills
+    EXTRA_SRCS["libandroidfw"].append("frameworks/base/libs/androidfw/CursorWindow.cpp")
+    _at = EXTRA_SRCS["libandroid_runtime"].index("frameworks/base/core/jni/android_text_Hyphenator.cpp") + 1
+    EXTRA_SRCS["libandroid_runtime"][_at:_at] = [
+        "frameworks/base/core/jni/android_database_CursorWindow.cpp",
+        "frameworks/base/core/jni/android_database_SQLiteCommon.cpp",
+        "frameworks/base/core/jni/android_database_SQLiteConnection.cpp",
+        "frameworks/base/core/jni/android_database_SQLiteRawStatement.cpp",
+    ]
+    EXTRA_INCLUDES["libandroid_runtime"][:0] = [os.path.join(SQLITE, "dist/sqlite-default"), os.path.join(SQLITE, "android")]
 
 # Branches beyond TARGETS a module needs: Skia keeps its host config (and RAW codec) under host_linux.
 EXTRA_TARGETS = {"libskia": ["host_linux"]}
@@ -89,7 +120,9 @@ RUNTIME_DROP = {
 
 BASE_FLAGS = [
     "-w", "-O2", "-g0", "-DNDEBUG", "-D__STDC_FORMAT_MACROS", "-D__STDC_CONSTANT_MACROS",
-    "-D_FILE_OFFSET_BITS=64", "-DMOTU_WASM=1", "-DFMT_CONSTEVAL=", "-fno-exceptions", "-sSUPPORT_LONGJMP=wasm",
+    "-D_FILE_OFFSET_BITS=64", "-DMOTU_WASM=1", "-DFMT_CONSTEVAL=", "-fno-exceptions",
+    # --jvm: threads (shared memory, atomics) and Emscripten's own setjmp/longjmp, as java.wasm is built.
+    *(["-pthread", "-DMOTU_WASM_JVM=1"] if JVM else ["-sSUPPORT_LONGJMP=wasm"]),
     # glibc reaches <stdlib.h> through other headers; AOSP code relies on that.
     "-include", "stdlib.h",
     "-DXML_DEV_URANDOM",  # expat: entropy from /dev/urandom (emscripten provides it)
@@ -249,7 +282,11 @@ class Build:
         # Exceptions are wasm's own (-fwasm-exceptions), never emscripten's JS ones: those route every
         # call inside a try through a JS `invoke_*` import, which JSPI then treats as suspending — and
         # a suspension through Skia's global constructors has no WebAssembly.promising to land in.
-        fl += ["-fwasm-exceptions"] if "-fexceptions" in fl else []
+        # With --jvm, -fexceptions stays Emscripten's JS exceptions, as java.wasm's (see BASE_FLAGS).
+        if not JVM:
+            fl += ["-fwasm-exceptions"] if "-fexceptions" in fl else []
+        if name in os.environ.get("SIMD_MODULES", "").split(","):
+            fl += ["-msimd128", "-msse4.1"]
         incs = [os.path.join(HERE, "patches", "include"), os.path.join(HERE, "motu_stubs", "include")]
         incs += [os.path.join(self.root, d) for d in EXTRA_INCLUDES.get(name, [])]
         incs.append(self.mod(name).dir)
@@ -295,6 +332,14 @@ class Build:
                 actual = patched if os.path.exists(patched) else src
                 obj = os.path.join(self.out, "obj", name, rel + ".o")
                 flags = self.flags(name, p, cxx)
+                # --jvm: Skia without exceptions but where they are used: Android builds all of libskia with
+                # -fexceptions for SkRawCodec alone (its Android.bp says so, FIXME included). Here they are
+                # Emscripten's JS exceptions: every call under a destructor's cleanup would go out to a JS
+                # invoke_* and back, all through Skia's drawing.
+                if JVM and name == "libskia" and not src.endswith("SkRawCodec.cpp"):
+                    flags = [f for f in flags if f != "-fexceptions"]
+                if src.endswith("skcms.cc"):  # SIMD through clang vectors; __SSE__ would pull in AVX headers
+                    flags = [f for f in flags if f != "-msse4.1"]
                 if actual != src:  # a patched copy still resolves "quoted" includes beside the original
                     flags = ["-iquote", os.path.dirname(src)] + flags
                 if not cxx:
@@ -308,6 +353,20 @@ class Build:
             lines.append(f"build {name}: phony {esc(lib)}")
             libs.append(lib)
             summary[name] = len(objs)
+        if JVM and (not only or "libsqlite" in only):
+            objs = []
+            incs = [os.path.join(HERE, "motu_stubs", "include"), os.path.join(SQLITE, "dist/sqlite-default"), os.path.join(SQLITE, "android")]
+            incs += [os.path.join(self.root, d) for d in ("external/icu/icu4c/source/common", "external/icu/icu4c/source/i18n", *GLOBAL_INCLUDES)]
+            for rel in SQLITE_SRCS:
+                own = ["-std=gnu++20", "-include", CXX_PRELUDE] if rel.endswith(".cpp") else ["-std=gnu17"]
+                flags = BASE_FLAGS + SQLITE_FLAGS + own + ["-I" + i for i in incs]
+                obj = os.path.join(self.out, "obj", "libsqlite", rel + ".o")
+                lines.append(f"build {esc(obj)}: cc {esc(os.path.join(SQLITE, rel))}\n  flags = {' '.join(map(shell, flags))}")
+                objs.append(obj)
+            lib = os.path.join(self.out, "lib", "libsqlite.a")
+            lines.append(f"build {esc(lib)}: ar {' '.join(esc(o) for o in objs)}")
+            libs.append(lib)
+            summary["libsqlite"] = len(objs)
         lines.append(f"build all: phony {' '.join(esc(l) for l in libs)}\ndefault all")
         with open(os.path.join(self.out, "build.ninja"), "w") as f:
             f.write("\n".join(lines) + "\n")

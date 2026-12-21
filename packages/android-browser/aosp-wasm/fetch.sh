@@ -17,6 +17,7 @@ FULL="bionic external/dng_sdk external/expat external/fmtlib external/freetype e
   system/libziparchive system/logging system/server_configurable_flags system/unwinding"
 SPARSE_base="core/jni include libs/androidfw libs/hostgraphics libs/hwui libs/nativehelper_jvm media/jni native/android native/graphics"
 SPARSE_av="media/ndk/include"
+SPARSE_sqlite="android dist"
 
 get() { # path [sparse dirs]
   p=$1; shift
@@ -32,5 +33,6 @@ get() { # path [sparse dirs]
 for p in $FULL; do get "$p" & done
 get frameworks/base $SPARSE_base &
 get frameworks/av $SPARSE_av &
+get external/sqlite $SPARSE_sqlite &
 wait
 echo ALL_DONE

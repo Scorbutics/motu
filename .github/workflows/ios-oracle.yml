@@ -247,13 +247,16 @@ jobs:
         continue-on-error: true
         working-directory: examples/ios-samples/motu
         run: |
-          # idb sends the fingers; without it the probes that move by themselves are still measured.
-          brew tap facebook/fb || true
-          brew trust facebook/fb || true
-          brew install idb-companion || echo "::warning::idb-companion did not install: the swipes are skipped"
-          python3 -m pip install --user --break-system-packages fb-idb || python3 -m pip install --user fb-idb || true
-          export PATH="$(python3 -m site --user-base)/bin:$PATH"
-          idb --help > /dev/null || echo "::warning::idb is not usable: the swipes are skipped"
+          # idb sends the fingers; without it the probes that move by themselves are still measured. Its
+          # prebuilt release: Homebrew's formula is compiled, and needs an Xcode newer than the pinned one
+          # (checked on the runner: the idb-smoke branch, run 50737837791).
+          idb_release=https://github.com/facebook/idb/releases/download/v1.8.0
+          mkdir -p "$RUNNER_TEMP/idb"
+          if curl -fsSL "$idb_release/idb-companion.macos-arm64.tar.gz" | tar -xz -C "$RUNNER_TEMP/idb" \
+            && python3 -m pip install --user --break-system-packages "$idb_release/fb_idb-1.8.0-py3-none-any.whl"; then
+            export PATH="$RUNNER_TEMP/idb:$(python3 -m site --user-base)/bin:$PATH"
+          fi
+          idb --help > /dev/null && idb_companion --version || echo "::warning::idb is not usable: the swipes are skipped"
           node ../../../oracle/motion/run.mjs 8787 "$RUNNER_TEMP/motion"
 
       - name: Publish the recorded lagoon

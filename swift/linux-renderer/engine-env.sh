@@ -42,6 +42,8 @@ motu_engine_changed() {
         [ -d "$dir" ] && rm -rf "${dir:?}/${target:?}.build"
       done
     done
+    # The build plan names the dropped products' files: it is made again with them.
+    rm -f "$scratch/debug.yaml" "$scratch/release.yaml"
   fi
   mkdir -p "$scratch"
   echo "$stamp" > "$scratch/.engine-stamp"

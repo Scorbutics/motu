@@ -22,6 +22,7 @@ import SwiftUI
 #endif
 #if canImport(Darwin)
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 import QuartzCore
 #endif
 import Foundation
@@ -108,6 +109,7 @@ final class MotionSampler: NSObject {
     private var scroll: UIScrollView?
     private var drags = 0
     private var resting = 0
+    private var witness: TouchWitness?
 
     func reset() {
         end()
@@ -232,6 +234,15 @@ final class MotionSampler: NSObject {
         }
         // The navigation controller a stack is shown by: its levels and its pop gesture's state (whether a
         // swipe from the edge began it, capture 50766778562's back swipe moved nothing).
+        // Every touch on the window (capture 50779482068's swipes moved nothing: did a finger arrive?).
+        if let window {
+            if witness == nil || witness?.view !== window {
+                let seen = TouchWitness(target: nil, action: nil)
+                window.addGestureRecognizer(seen)
+                witness = seen
+            }
+            now["touch"] = witness?.last ?? "-"
+        }
         if let root = window?.rootViewController, let nav = Self.navigation(in: root) {
             now["nav"] = "\(nav.viewControllers.count),\(nav.interactivePopGestureRecognizer?.state.rawValue ?? -1)"
         }
@@ -329,6 +340,39 @@ final class MotionSampler: NSObject {
         }
         for sublayer in layer.sublayers ?? [] { animations(in: sublayer, into: &out) }
     }
+}
+
+/// Sees every touch on the window and keeps where the last one is, never recognizing, cancelling or
+/// delaying one: whether a script's finger reaches the app at all.
+final class TouchWitness: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    private(set) var last = "-"
+
+    override init(target: Any?, action: Selector?) {
+        super.init(target: target, action: action)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        delegate = self
+    }
+
+    private func note(_ touches: Set<UITouch>, _ phase: String) {
+        guard let touch = touches.first else { return }
+        let at = touch.location(in: view)
+        last = "\(phase)@\(Int(at.x.rounded())),\(Int(at.y.rounded()))"
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { note(touches, "began") }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) { note(touches, "moved") }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        note(touches, "ended")
+        state = .failed
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        note(touches, "cancelled")
+        state = .failed
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }
 #else
 /// On OpenSwiftUI nothing is sampled: the motion probes are measurements of iOS.

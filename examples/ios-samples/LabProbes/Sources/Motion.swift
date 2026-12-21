@@ -131,6 +131,33 @@ final class MotionSampler: NSObject {
         }
     }
 
+    /// The presented view controller's view, as it rests: every view under it, with what it draws
+    /// (text and font, colours, corner radius) and where (on screen), one line each.
+    func dumpPresented(_ label: String) {
+        guard let root = window?.rootViewController else { return }
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+        guard top !== root, let view = top.view else { log("\(label) presented: none"); return }
+        log("\(label) presented \(type(of: top)) window \(Self.rect(view.window?.bounds ?? .zero)) safe \(Self.n(view.window?.safeAreaInsets.top ?? 0)),\(Self.n(view.window?.safeAreaInsets.bottom ?? 0))")
+        var lines: [String] = []
+        Self.tree(view, depth: 0, into: &lines)
+        for line in lines.prefix(150) { log("\(label) view \(line)") }
+    }
+
+    private static func tree(_ view: UIView, depth: Int, into out: inout [String]) {
+        guard !view.isHidden, view.alpha > 0.01 else { return }
+        var parts = [String(repeating: ".", count: depth) + "\(type(of: view))", rect(view.convert(view.bounds, to: nil))]
+        if let label = view as? UILabel {
+            parts.append("text=\"\(label.text ?? "")\" font=\(label.font.fontName),\(n(label.font.pointSize)) color=\(label.textColor.map { color($0.cgColor) } ?? "nil") align=\(label.textAlignment.rawValue) lines=\(label.numberOfLines)")
+        }
+        if let background = view.backgroundColor { parts.append("background=\(color(background.cgColor))") }
+        if view.layer.cornerRadius > 0 { parts.append("corner=\(n(view.layer.cornerRadius)) curve=\(view.layer.cornerCurve.rawValue)") }
+        if let effect = view as? UIVisualEffectView { parts.append("effect=\(effect.effect.map { "\(type(of: $0))" } ?? "nil")") }
+        if view.layer.shadowOpacity > 0 { parts.append("shadow=\(n(view.layer.shadowOpacity)),\(n(view.layer.shadowRadius))") }
+        out.append(parts.joined(separator: " "))
+        for subview in view.subviews { tree(subview, depth: depth + 1, into: &out) }
+    }
+
     func end() {
         flush()
         link?.invalidate()
@@ -301,6 +328,7 @@ final class MotionSampler {
     func begin(_ name: String, changesOnly: Bool = false) {}
     func end() {}
     func watchScroll(under id: String) {}
+    func dumpPresented(_ label: String) {}
     func log(_ line: String) {}
 }
 #endif

@@ -27,6 +27,10 @@ struct BackSwipeProbe: View {
             .padding()
             .navigationTitle("Root")
         }
+        // A height of its own: the lab sizes an island to fit, and a stack that only fills what it is given
+        // is a few points high there; a finger lower down is outside it (capture 50799040697: idb's touches
+        // landed on the lab's stage, never on the navigation controller).
+        .frame(height: 700)
         .modifier(MotionReport(round: round, report: onReport))
         .onAppear {
             guard round == 0 else { return }

@@ -89,11 +89,8 @@ const probes = [
   },
   {
     target: 'LabProbes.BackSwipeProbe', wait: 2000, swipes: [
-      // From the leading edge, past the middle; then from the very edge; then from the content (iOS 26 pops
-      // from anywhere). The first that pops is the one sampled; the sampler's `nav` says which began.
+      // From the leading edge, past the middle, inside the probe's 700 points.
       { from: [2, 420, 330, 420], duration: 0.4, then: 2500 },
-      { from: [0, 560, 330, 560], duration: 0.4, then: 2500 },
-      { from: [120, 420, 380, 420], duration: 0.4, then: 2500 },
     ],
   },
 ];

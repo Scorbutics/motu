@@ -128,6 +128,10 @@ for (const probe of probes) {
   await renderer.request({ type: 'unmount', slot });
   writeFileSync(join(out, `${name}.txt`), lines.join('\n') + '\n');
   console.log(`${name}: ${lines.join('\n').split('\n').length} line(s)`);
+  // In the job's log too, readable before the run's artifacts are.
+  console.log(`::group::${name}`);
+  console.log(lines.join('\n'));
+  console.log('::endgroup::');
 }
 renderer.close();
 process.exit(failed ? 1 : 0);

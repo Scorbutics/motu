@@ -52,26 +52,27 @@ classes are loaded and their code compiled in the snapshot. On a laptop, the fir
 goes from about 780 to about 50 ms; the page is ready 0.2 s later.
 
 ```sh
-# the tour with gestures; take the snapshot (about 2.5 min), compress it, then pack the host files a replay reads
+# the JIT (AOT off), motu's page transport (PAGE=1, robo/build-page.sh first), and the engine above
+export EXTRA_PROPS="-Djit=true -Daot.off=true" DIRECT=1 NATIVE=1 PAGE=1
+# the tour with gestures; take the snapshot (about 2 min), then pack the host files a replay reads
 node $M/robo/warm-gestures.js $M/robo/warm-lagoon.nrp > build/warm-lagoon-gestures.nrp
-DIRECT=1 NATIVE=1 bash $M/robo/run-node.sh snapshot out/snap-q build/warm-lagoon-gestures.nrp $PWD/out/aot/snaps/direct-snap-q-lagoon.snap
-node aot/compress-site.js out/aot/snaps/direct-snap-q-lagoon.snap
-grep -v '^!snapshot' $M/robo/warm-lagoon.nrp > out/aot/lagoon-replay.nrp; echo '{"type":"shutdown","seq":156}' >> out/aot/lagoon-replay.nrp
-JVM_READS=$PWD/out/aot/lagoon-reads.json DIRECT=1 NATIVE=1 bash $M/robo/run-node.sh restore out/snap-q out/aot/lagoon-replay.nrp $PWD/out/aot/snaps/direct-snap-q-lagoon.snap
-node $M/robo/pack-reads.js out/aot/lagoon-reads.json out/aot/snaps/direct-snap-q-lagoon.snap out/aot/direct-snap-q-lagoon.files
+bash $M/robo/run-node.sh snapshot out/snap-android build/warm-lagoon-gestures.nrp $PWD/out/aot/snaps/lagoon.snap
+grep -v '^!snapshot' build/warm-lagoon-gestures.nrp > out/aot/lagoon-replay.nrp; echo '{"type":"shutdown","seq":999999}' >> out/aot/lagoon-replay.nrp
+JVM_READS=$PWD/out/aot/lagoon-reads.json bash $M/robo/run-node.sh restore out/snap-android out/aot/lagoon-replay.nrp $PWD/out/aot/snaps/lagoon.snap
+node $M/robo/pack-reads.js out/aot/lagoon-reads.json out/aot/snaps/lagoon.snap out/aot/lagoon.files
 
 # serve it, and build the lagoon against it (from the app's motu folder)
 SERVE_ALSO=/motu=$M/page node snap/web/serve.js &
-VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/snap-q&snap=../../out/aot/snaps/direct-snap-q-lagoon.snap&files=../../out/aot/direct-snap-q-lagoon.files&plugin=/motu/motu.js&bridge' \
+VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/snap-android&snap=../../out/aot/snaps/lagoon.snap&files=../../out/aot/lagoon.files&plugin=/motu/motu.js&bridge' \
   motu lagoon serve --port 8851 --no-renderer
 ```
 
-The snapshot is 363 MB stored and 64 MB with brotli; the People-only snapshot is 250 MB and 60 MB.
+android-hello's snapshot is about 325 MB stored and 74 MB with brotli; the legacy example's, 455 MB.
 To publish it with the lagoon, stage it as one directory and hand that to motu. motu reads it as a
 `native-web-tree/1` build (`packages/cli/src/lib/native-web.mjs`).
 
 ```sh
-node $M/stage-web.js out/web-lagoon out/aot/snaps/direct-snap-q-lagoon.snap out/aot/direct-snap-q-lagoon.files
+node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.files
 motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
 ```
 
@@ -81,8 +82,10 @@ The staged directory holds:
 - `motu-web.json`, which tells motu which page is the renderer, which files go brotli-compressed, and
   which page needs its own isolation.
 
-android-hello's lagoon sends 96 MB to the host this way. Published, it launches in 7 s and navigates
-like the local one.
+The snapshot is staged in parts of 16 MiB (`SNAP_PART`), each with its brotli copy, which a browser
+keeps in its cache; the host keeps each file of 1 MB or more at an address of its own, shared by every
+lagoon that has the same file. A first visit of android-hello's public lagoon downloads about 107 MB,
+a second lagoon on the same engine about 71 MB, and a second visit nothing.
 
 `host.json` and the snapshot name host paths of the machine that took it: the mounts and the
 classpath directories.
@@ -112,7 +115,7 @@ request. It now names the groups it needs and parses each call site once: 0.1 s,
 
 ### A site compiled for one app (a stopgap)
 
-Superseded by the JIT (`docs/jit.md`, site `out/snap-jit`): code compiled while the snapshot's tour
+Superseded by the JIT (WjASM's `docs/jit.md`): code compiled while the snapshot's tour
 runs, kept in the snapshot, one `java.wasm` for every app. The lagoon runs on it. What follows is kept
 for comparison:
 

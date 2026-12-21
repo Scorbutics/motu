@@ -72,6 +72,7 @@ EM_JS(void, motu_gl_present, (), {
 // A frame drawn without the GPU (no context could be made: see useGpu), to the main thread as pixels,
 // RGBA premultiplied (the window is opaque); the frame's main thread makes them a bitmap.
 EM_JS(void, motu_gl_present_pixels, (const void* ptr, int w, int h, int rowBytes), {
+    ptr >>>= 0;  // a pointer reaches JS signed: above 2 GB (WjASM's memory goes to 4 GB) it is negative
     const n = h * rowBytes, copy = new Uint8ClampedArray(n);
     copy.set(HEAPU8.subarray(ptr, ptr + n));
     postMessage({ motuGLPixels: copy.buffer, width: w, height: h, rowBytes: rowBytes }, [copy.buffer]);

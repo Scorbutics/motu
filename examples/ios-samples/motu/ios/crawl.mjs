@@ -35,6 +35,8 @@ const port = server.address().port;
 // How long a state may take to settle before it counts as broken. A first render on a slow CI runner
 // (the Linux engine drawing a probe of many controls) can take half a minute.
 const settleMs = Number(process.env.MOTU_CRAWL_TIMEOUT) || 90_000;
+// A screen (`?screen=`) launches a whole app on the Simulator first: twice that. hello-world settled
+// past 90 s on the iPhone (capture 50741893023), game-2048 on the iPad (capture 50748798611).
 const browser = await chromium.launch();
 let failed = 0;
 let leftOutStates = 0;
@@ -60,7 +62,7 @@ for (const url of [...new Set(urls)].filter((u) => !only || only.test(decodeURIC
       ? islands.map((e) => e.dataset.motuNativeState).join(',') : null;
     if (now !== w.__crawlLast) { w.__crawlLast = now; w.__crawlSince = Date.now(); return false; }
     return now && Date.now() - w.__crawlSince > 1000 ? now : false;
-  }, null, { timeout: settleMs, polling: 250 }).then((h) => h.jsonValue(), () => 'never settled');
+  }, null, { timeout: url.includes('screen=') ? 2 * settleMs : settleMs, polling: 250 }).then((h) => h.jsonValue(), () => 'never settled');
   let bad = /error|never/.test(verdict);
   if (bad && leftOut && !/never/.test(verdict)) {
     const errors = await tab.$$eval('[data-motu-native-state="error"]', (es) => es.map((e) => e.textContent ?? ''));

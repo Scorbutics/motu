@@ -3,7 +3,7 @@ import MotuRaster
 @_spi(Headless) import OpenSwiftUI
 
 /// A drawing's items on a surface (MotuRaster's own canvas or Skia), in the order they were drawn.
-/// What the engine drew but no surface draws yet (images) is left out of the pixels and listed in
+/// What the engine drew but no surface draws yet (images not from a catalog) is left out of the pixels and listed in
 /// `inspect`.
 enum Paint {
     static func draw(_ items: [_HeadlessSnapshot.Item], on canvas: any Surface, fonts: FontSource) {
@@ -67,7 +67,14 @@ enum Paint {
                     font: fonts, opacity: Double(item.opacity)
                 )
             }
-        case .image, .other:
+        case .image:
+            // A catalog image (its file); other images (a CGImage, a UIImage) are not drawn yet.
+            guard let file = item.image else { return }
+            canvas.image(
+                file: file, x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
+                tint: item.color.map(rgba), opacity: Double(item.opacity)
+            )
+        case .other:
             return
         }
     }
@@ -86,7 +93,8 @@ enum Paint {
             // A system symbol's stand-in: its box is the symbol's, its drawing an open icon's.
             if let s = item.symbol { j["symbol"] = s }
             if let s = item.shadow { j["shadow"] = ["radius": Double(s.radius), "offset": s.offset.map { Double($0) }] }
-            if item.kind == .image || (item.outline == .path && item.path == nil) { j["drawn"] = false }
+            if let file = item.image { j["image"] = (file as NSString).lastPathComponent }
+            if (item.kind == .image && item.image == nil) || (item.outline == .path && item.path == nil) { j["drawn"] = false }
             return j
         }
         return [

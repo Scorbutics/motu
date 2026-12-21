@@ -204,4 +204,25 @@ final class SkiaTests: XCTestCase {
         XCTAssertEqual(be(20), 40)
         XCTAssertEqual(png[25], 2, "RGB, no alpha: the picture is opaque")
     }
+
+    /// A catalog image's file is drawn stretched to its rect; a template in its colour; an unreadable file
+    /// draws nothing; MotuRaster's canvas draws no images.
+    func testAnImageFileIsDrawnStretchedToItsRect() throws {
+        // 2 × 1 pixels: red, then blue.
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("skia-image-\(getpid()).png")
+        try PNG.encode(rgb: [255, 0, 0, 0, 0, 255], width: 2, height: 1).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let skia = try XCTUnwrap(SkiaSurface(width: 60, height: 30, scale: 3, mode: .draw, typefaces: typefaces))
+        XCTAssertTrue(skia.image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
+        let px = skia.rgb()
+        func at(_ x: Int, _ y: Int) -> [UInt8] { Array(px[(y * 60 + x) * 3 ..< (y * 60 + x) * 3 + 3]) }
+        XCTAssertEqual(at(5, 15), [255, 0, 0])
+        XCTAssertEqual(at(55, 15), [0, 0, 255])
+        // A template: the image's alpha in the tint.
+        let tinted = try XCTUnwrap(SkiaSurface(width: 60, height: 30, scale: 3, mode: .draw, typefaces: typefaces))
+        tinted.image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: RGBA(red: 0, green: 1, blue: 0, alpha: 1), opacity: 1)
+        XCTAssertEqual(Array(tinted.rgb()[(15 * 60 + 5) * 3 ..< (15 * 60 + 5) * 3 + 3]), [0, 255, 0])
+        XCTAssertFalse(skia.image(file: "/nonexistent.png", x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
+        XCTAssertFalse(Canvas(width: 60, height: 30, scale: 3).image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
+    }
 }

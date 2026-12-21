@@ -27,6 +27,10 @@ public protocol Surface: AnyObject {
         bounds: (x: Double, y: Double, width: Double, height: Double),
         caster: (any Surface) -> Void
     )
+    /// Draws the image file (PNG or JPEG) stretched to the rect (points); a template (`tint` given) in
+    /// that colour. False when this surface draws no images, or cannot read the file.
+    @discardableResult
+    func image(file: String, x: Double, y: Double, width: Double, height: Double, tint: RGBA?, opacity: Double) -> Bool
     /// The picture, RGB, row after row.
     func rgb() -> [UInt8]
     /// The picture as a PNG file.
@@ -34,6 +38,11 @@ public protocol Surface: AnyObject {
 }
 
 extension Canvas: Surface {
+    /// MotuRaster draws no images yet.
+    public func image(file: String, x: Double, y: Double, width: Double, height: Double, tint: RGBA?, opacity: Double) -> Bool {
+        false
+    }
+
     public func fill(path svg: String, evenOdd: Bool, shading: Shading, opacity: Double) {
         fill(VectorPath(svg: svg, scale: scale), evenOdd: evenOdd, shading: shading, opacity: opacity)
     }

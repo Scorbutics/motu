@@ -236,6 +236,16 @@ public final class SkiaSurface: Surface {
         motu_sk_draw_glyphs(surface, typeface, Float(shaped.size), Int32(ids.count), ids, origins, &color, Float(opacity))
     }
 
+    /// Skia decodes and draws it, inside Skia's clips; measured (`exact`), MotuRaster draws, and it draws
+    /// no images.
+    public func image(file: String, x: Double, y: Double, width w: Double, height h: Double, tint: RGBA?, opacity: Double) -> Bool {
+        guard measured == nil else { return false }
+        guard var c = tint.map({ [Float($0.red), Float($0.green), Float($0.blue), Float($0.alpha)] }) else {
+            return motu_sk_draw_image_file(surface, file, Float(x), Float(y), Float(w), Float(h), nil, Float(opacity))
+        }
+        return motu_sk_draw_image_file(surface, file, Float(x), Float(y), Float(w), Float(h), &c, Float(opacity))
+    }
+
     public func shadow(
         color: RGBA, radius: Double, dx: Double, dy: Double,
         bounds: (x: Double, y: Double, width: Double, height: Double),

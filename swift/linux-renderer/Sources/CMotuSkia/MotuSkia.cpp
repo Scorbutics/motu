@@ -5,6 +5,13 @@
 #include <vector>
 
 #include "include/core/SkCanvas.h"
+#include "include/core/SkColorFilter.h"
+#include "include/codec/SkCodec.h"
+#include "include/codec/SkJpegDecoder.h"
+#include "include/codec/SkPngDecoder.h"
+#include <mutex>
+#include <string>
+#include <unordered_map>
 #include "include/core/SkColorSpace.h"
 #include "include/core/SkData.h"
 #include "include/core/SkFont.h"
@@ -381,3 +388,45 @@ void motu_sk_begin_damage(motu_sk_surface *s, int x, int y, int width, int heigh
 }
 
 void motu_sk_end_damage(motu_sk_surface *s) { canvas(s)->restore(); }
+
+namespace {
+
+/// Each image file decoded once, to raster pixels, for every surface and thread.
+sk_sp<SkImage> decoded(const char *path) {
+    static std::mutex lock;
+    static std::unordered_map<std::string, sk_sp<SkImage>> images;
+    std::lock_guard<std::mutex> guard(lock);
+    static bool registered = [] {
+        SkCodecs::Register(SkPngDecoder::Decoder());
+        SkCodecs::Register(SkJpegDecoder::Decoder());
+        return true;
+    }();
+    (void)registered;
+    auto found = images.find(path);
+    if (found != images.end()) return found->second;
+    sk_sp<SkImage> image;
+    if (auto data = SkData::MakeFromFileName(path)) {
+        if (auto codec = SkCodec::MakeFromData(data)) {
+            auto [img, result] = codec->getImage();
+            if (img && result == SkCodec::kSuccess) image = img->makeRasterImage(nullptr);
+        }
+    }
+    images.emplace(path, image);
+    return image;
+}
+
+} // namespace
+
+bool motu_sk_draw_image_file(motu_sk_surface *s, const char *path, float x, float y, float width, float height,
+                             const float *tint, float opacity) {
+    auto image = decoded(path);
+    if (!image) return false;
+    if (opacity <= 0 || width <= 0 || height <= 0) return true;
+    SkPaint p;
+    p.setAntiAlias(true);
+    p.setAlphaf(opacity);
+    if (tint) p.setColorFilter(SkColorFilters::Blend(color4(tint), nullptr, SkBlendMode::kSrcIn));
+    canvas(s)->drawImageRect(image, SkRect::MakeXYWH(x, y, width, height),
+                             SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kNone), &p);
+    return true;
+}

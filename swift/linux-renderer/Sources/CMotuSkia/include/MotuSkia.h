@@ -96,6 +96,12 @@ void motu_sk_begin_shadow(motu_sk_surface *surface, const float color[4], float 
                           float x, float y, float width, float height);
 void motu_sk_end_shadow(motu_sk_surface *surface);
 
+/// Draws the image file at `path` (PNG or JPEG, decoded once and kept) stretched to the rect
+/// (points), smoothly sampled, times `opacity`; when `tint` is given, as a template: its alpha in
+/// `tint`. False when the file cannot be decoded (nothing is drawn).
+bool motu_sk_draw_image_file(motu_sk_surface *surface, const char *path, float x, float y, float width,
+                             float height, const float *tint, float opacity);
+
 /// A font file at a weight (CSS 100…900 on its `wght` axis, when it has one); NULL if it cannot be read.
 motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight);
 void motu_sk_typeface_free(motu_sk_typeface *typeface);

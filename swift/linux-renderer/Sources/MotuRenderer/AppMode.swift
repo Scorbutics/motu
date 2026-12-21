@@ -13,7 +13,8 @@ import MotuProtocol
 /// Answers as the Android renderer's AppMode does: the frame and the app's readable nodes, and around
 /// them the app's place on the device (`activity`, `title`, `stack`) and what it asked of the device
 /// (`happened`, `device`). What iOS has no counterpart for here is not invented: there is one window,
-/// so the stack is the app, and Back (a gesture an app draws itself on iOS) changes nothing.
+/// so the stack is the app; Back is iOS's back gesture (an edge swipe): it pops the view a navigation
+/// link pushed last, and changes nothing where none is pushed.
 extension Renderer {
     static let appSlot = "app"
 
@@ -29,14 +30,17 @@ extension Renderer {
             Knobs.reset()
             _ = Witnesses.take()
             motu_lab_random_reset()
+            MainActor.assumeIsolated { _HeadlessNavigation.reset() }
             let slot = Slot(name: Self.appSlot, target: entry, island: registry[entry]!, seed: [:])
             slot.touches = true
             slot.view = try slot.island.make(Seed([:]), emitter(for: Self.appSlot))
             slots[key] = slot
             if let live, live.key == key { live.forceFrame() }
-        case "state", "answer", "back":
-            // `answer`: no system sheet is shown over an iOS app here. `back`: iOS has no system Back.
+        case "state", "answer":
+            // `answer`: no system sheet is shown over an iOS app here.
             break
+        case "back":
+            if MainActor.assumeIsolated({ _HeadlessNavigation.back() }), let live, live.key == key { live.forceFrame() }
         case "tap":
             try tap(try running(key), node: msg["node"] as? Int, text: msg["text"] as? String)
             if let live, live.key == key { live.forceFrame(whole: false) }

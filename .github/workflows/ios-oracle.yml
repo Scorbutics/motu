@@ -247,11 +247,13 @@ jobs:
         continue-on-error: true
         working-directory: examples/ios-samples/motu
         run: |
-          brew tap facebook/fb
-          brew install idb-companion
-          python3 -m pip install --user --break-system-packages fb-idb || python3 -m pip install --user fb-idb
+          # idb sends the fingers; without it the probes that move by themselves are still measured.
+          brew tap facebook/fb || true
+          brew trust facebook/fb || true
+          brew install idb-companion || echo "::warning::idb-companion did not install: the swipes are skipped"
+          python3 -m pip install --user --break-system-packages fb-idb || python3 -m pip install --user fb-idb || true
           export PATH="$(python3 -m site --user-base)/bin:$PATH"
-          idb --help > /dev/null
+          idb --help > /dev/null || echo "::warning::idb is not usable: the swipes are skipped"
           node ../../../oracle/motion/run.mjs 8787 "$RUNNER_TEMP/motion"
 
       - name: Publish the recorded lagoon

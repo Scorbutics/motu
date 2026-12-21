@@ -6,7 +6,7 @@ only the JVM: everything that makes it run motu's Android renderer is here.
 | Path | What |
 | :-- | :-- |
 | `../aosp-wasm/` | AOSP's graphics natives (hwui, Skia, minikin, SQLite). `build.py --jvm` builds them for WjASM: threads, Emscripten's own exceptions, Android's SQLite |
-| `link/` | `link.sh`: `java.wasm` with those natives in it, through WjASM's `build.sh` (`SHIMS`, `EXTRA_LINK`); `android_onload.c` makes them the built-in library `android_runtime` |
+| `link/` | `side.sh`: those natives as their own wasm module, `libandroid_runtime.so`. `link.sh`: `java.wasm` through WjASM's `build.sh` (`SHIMS`, `EXTRA_LINK`), loading that module (`ANDROID_SO`; `android_onload_side.c` opens it at start and makes it the library `android_runtime`), or, without `ANDROID_SO`, with the natives linked in (`android_onload.c`) |
 | `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore; `nrp-node.js`, its plugin of WjASM's Node runner), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
 | `stage-web.js` | A lagoon's build as one directory, for `motu lagoon publish --native-web` |
 | `bench/`, `aot-lists/` | Benches of the example apps, and the hot lists of the ahead-of-time stopgap |
@@ -22,13 +22,27 @@ export WJASM=~/dev/WjASM M=<motu>/packages/android-browser/wjasm; cd $WJASM
 
 An engine with Android's natives (WjASM built once, `./build.sh host`, `configure`):
 
+AOSP's natives are Apache-2.0 and HotSpot is GPL-2.0-only, so they are a module of their own, loaded
+the way a JVM loads a JNI library (`--side` builds them position-independent):
+
 ```sh
-python3 -I <motu>/packages/android-browser/aosp-wasm/build.py <aosp checkout> build/aosp-native --jvm && ninja -C build/aosp-native
-python3 -I <motu>/packages/android-browser/aosp-wasm/build.py <aosp checkout> build/aosp-native-gl --jvm --gl && ninja -C build/aosp-native-gl
-SNAP=1 AOSP_LIBS=$PWD/build/aosp-native AOSP_GL=$PWD/build/aosp-native-gl AOSP_GL_LDFLAGS=-sFULL_ES2=1 $M/link/link.sh make static-jdk-image
-JMODS_EXTRA=$PWD/build/desktop-jmod ./package.sh snap-android java.desktop     # -> out/snap-android
+python3 -I <motu>/packages/android-browser/aosp-wasm/build.py <aosp checkout> build/aosp-native-side --jvm --side && ninja -C build/aosp-native-side
+python3 -I <motu>/packages/android-browser/aosp-wasm/build.py <aosp checkout> build/aosp-native-gl-side --jvm --gl --side && ninja -C build/aosp-native-gl-side
+AOSP_SIDE=$PWD/build/aosp-native-side AOSP_GL_SIDE=$PWD/build/aosp-native-gl-side $M/link/side.sh   # -> build/aosp-native-side/libandroid_runtime.so
+SNAP=1 ANDROID_SO=$PWD/build/aosp-native-side/libandroid_runtime.so AOSP_GL=1 AOSP_GL_LDFLAGS=-sFULL_ES2=1 $M/link/link.sh make static-jdk-image
+./package.sh snap-android java.desktop                                          # -> out/snap-android
+cp build/aosp-native-side/libandroid_runtime.so out/snap-android/ && (cd out/snap-android && sha256sum libandroid_runtime.so >> SHA256SUMS)
 bash $M/robo/build-patches.sh                                                   # the loader, first on the class path
 ```
+
+`run-node.sh` loads the module the site holds (`MOTU_ANDROID_RUNTIME`). A snapshot keeps it in memory, so
+a restore, in Node or in the page, never reads the file again; the page compiles it before the restored
+program starts, since Chrome compiles nothing over 8 MB on its main thread. `link.sh` fails the link if
+`java.wasm` imports anything the module defines.
+
+The natives linked into `java.wasm` instead (`AOSP_LIBS=…/aosp-native AOSP_GL=…/aosp-native-gl`, both built
+without `--side`, and no `ANDROID_SO`) still work, but such a `java.wasm` combines Apache-2.0 code with
+GPL-2.0-only HotSpot in one binary: see WjASM's LICENSES.md before publishing one.
 
 ## A lagoon on it
 

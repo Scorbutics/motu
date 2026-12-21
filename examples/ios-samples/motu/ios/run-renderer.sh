@@ -25,6 +25,15 @@ port="${MOTU_RENDERER_PORT:-8787}"
 mkdir -p "$build"
 say() { echo "motu-ios: $*" >&2; }
 
+# A spare (the renderer hub's MOTU_RENDERER_SPARE): not on a Simulator. Every renderer here is one installed
+# app on one device, and launching it again ends the one running: say ready at once, launch nothing, and
+# the hub, seeing a renderer that does not wait as a spare, stops it and asks for none again.
+if [ -n "${MOTU_RENDERER_SPARE:-}" ]; then
+  say "no spare: one Simulator runs one copy of the app"
+  echo "MOTU_RENDERER_READY port=$port"
+  exec sleep 86400
+fi
+
 # The samples' sources (fetched at their pin), and their modules whose views can be islands.
 "$here/../../upstream.sh"
 samples="$here/../../upstream/Samples"

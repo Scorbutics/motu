@@ -13,7 +13,9 @@ struct BackSwipeProbe: View {
     var run: Bool = false
     var round: Int = 0
     var onReport: (String) -> Void = { _ in }
-    @State var pushed = true
+    // Pushed once it appears: a link active as it appears does not push (capture 50755749498's probe
+    // showed its root, and the swipe moved nothing).
+    @State var pushed = false
 
     var body: some View {
         NavigationStack {
@@ -27,9 +29,13 @@ struct BackSwipeProbe: View {
         }
         .modifier(MotionReport(round: round, report: onReport))
         .onAppear {
-            guard run, round == 0 else { return }
+            guard round == 0 else { return }
+            var instantly = Transaction()
+            instantly.disablesAnimations = true
+            withTransaction(instantly) { pushed = true }
+            guard run else { return }
             Motion.start()
-            Motion.after(0.5) { MotionSampler.shared.begin("swipe", changesOnly: true) }
+            Motion.after(1.0) { MotionSampler.shared.begin("swipe", changesOnly: true) }
         }
     }
 

@@ -88,7 +88,7 @@ const probes = [
     ],
   },
   {
-    target: 'LabProbes.BackSwipeProbe', wait: 1200, swipes: [
+    target: 'LabProbes.BackSwipeProbe', wait: 2000, swipes: [
       { from: [2, 420, 330, 420], duration: 0.4, then: 2500 }, // from the leading edge, past the middle
     ],
   },

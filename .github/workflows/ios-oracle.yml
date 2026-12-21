@@ -35,6 +35,7 @@ on:
       - 'packages/cli/src/**'
       - 'oracle/coverage/prune.mjs'
       - 'oracle/coverage/record-cases.mjs'
+      - 'oracle/motion/**'
       - 'oracle/stubs/frameworks.json'
       - '.github/workflows/ios-oracle.yml'
   pull_request:

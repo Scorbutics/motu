@@ -245,6 +245,8 @@ final class MotionSampler: NSObject {
         }
         if let root = window?.rootViewController, let nav = Self.navigation(in: root) {
             now["nav"] = "\(nav.viewControllers.count),\(nav.interactivePopGestureRecognizer?.state.rawValue ?? -1)"
+            witness?.watched = nav.interactivePopGestureRecognizer
+            witness?.within = nav.view
         }
         if let scroll {
             now["scroll"] = "\(Self.n(scroll.contentOffset.y)),\(scroll.isTracking ? 1 : 0),\(scroll.isDecelerating ? 1 : 0)"
@@ -346,6 +348,9 @@ final class MotionSampler: NSObject {
 /// delaying one: whether a script's finger reaches the app at all.
 final class TouchWitness: UIGestureRecognizer, UIGestureRecognizerDelegate {
     private(set) var last = "-"
+    /// The recognizer to look for among those a touch is delivered to (the navigation controller's pop).
+    weak var watched: UIGestureRecognizer?
+    weak var within: UIView?
 
     override init(target: Any?, action: Selector?) {
         super.init(target: target, action: action)
@@ -358,7 +363,13 @@ final class TouchWitness: UIGestureRecognizer, UIGestureRecognizerDelegate {
     private func note(_ touches: Set<UITouch>, _ phase: String) {
         guard let touch = touches.first else { return }
         let at = touch.location(in: view)
-        last = "\(phase)@\(Int(at.x.rounded())),\(Int(at.y.rounded()))"
+        // Where it lands (the hit view, inside the watched view or not) and whether the watched recognizer
+        // is among those it is delivered to, and enabled.
+        let hit = touch.view.map { "\(type(of: $0))" } ?? "nil"
+        let inside = within.map { touch.view?.isDescendant(of: $0) == true ? "in" : "out" } ?? "?"
+        let delivered = watched.map { w in (touch.gestureRecognizers ?? []).contains { $0 === w } ? "got" : "not" } ?? "?"
+        let enabled = watched.map { $0.isEnabled ? "on" : "off" } ?? "?"
+        last = "\(phase)@\(Int(at.x.rounded())),\(Int(at.y.rounded())),\(hit),\(inside),pop-\(delivered),\(enabled)"
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { note(touches, "began") }

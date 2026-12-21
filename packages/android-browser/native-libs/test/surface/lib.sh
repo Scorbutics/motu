@@ -1,11 +1,14 @@
 # For a screen that a translated library draws on: the steps ../surface.sh and an app's own probe (../psdk/) share.
 # The caller sets S (WjASM's checkout), T (its build folder, inside S), SITE (a java.wasm site that loads translated libraries
 # and has the Android extension: ../site.sh), JARS (its classes and what they need besides the renderer's classpath).
-. "$S/env.sh"
-JDK=${JDK:-$S/build/host/images/jdk}
 SURFACE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# motu's packages/android-browser/wjasm (its robo/): MOTU_WJASM, default this checkout's.
+# motu's packages/android-browser/wjasm (its robo/, its env.sh: APP, CLASSPATH_FILE, JVM_MOUNTS): MOTU_WJASM, default this
+# checkout's.
 W=$(cd "${MOTU_WJASM:-$SURFACE/../../../wjasm}" && pwd)
+_S=$S _CP=${CLASSPATH_FILE:-}
+WJASM=$S . "$W/env.sh"
+S=$_S CLASSPATH_FILE=${_CP:-$CLASSPATH_FILE}
+JDK=${JDK:-$S/build/host/images/jdk}
 ANDROID_JAR=$(ls "${ANDROID_HOME:-$HOME/Android/Sdk}"/platforms/android-3[56]*/android.jar | head -n 1)
 CAP() { systemd-run --user --scope -q -p MemoryMax="$1" -p MemorySwapMax=1G "${@:2}"; }
 mkdir -p "$T"

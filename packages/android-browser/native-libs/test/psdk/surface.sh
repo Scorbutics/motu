@@ -7,10 +7,11 @@
 #   surface.sh played   sound and touch (surface/played.rb): a tone in the page's speaker, and a finger down, moved and up
 # LIBS: the app's libraries and their modules (../../apk/translate_apk.py APK DIR: DIR/lib; default WjASM's
 # build/nativelib/c/app-psdk-modules/lib), loaded by WjASM's out/nl-android (../site.sh). WJASM: WjASM's checkout.
-# MOTU_WJASM: motu's packages/android-browser/wjasm (default this checkout's).
+# MOTU_WJASM: motu's packages/android-browser/wjasm (default this checkout's). SITE: another java.wasm site (default
+# WjASM's out/nl-android); WORK: the work folder (its snapshot belongs to the site).
 set -euo pipefail
-A=$(cd "$(dirname "$0")" && pwd); S=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); T=$S/build/nativelib/c/psdk-surface-modules
-SITE=$S/out/nl-android; LIBS=${LIBS:-$S/build/nativelib/c/app-psdk-modules/lib}
+A=$(cd "$(dirname "$0")" && pwd); S=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); T=${WORK:-$S/build/nativelib/c/psdk-surface-modules}
+SITE=${SITE:-$S/out/nl-android}; LIBS=${LIBS:-$S/build/nativelib/c/app-psdk-modules/lib}
 EXTRA_PROPS="-Djava.library.path=$(cd "$LIBS" && pwd -P) ${EXTRA_PROPS:-}"
 LITERGSS=${LITERGSS:-1.17.12}
 JARS=("$T/probe.jar" "$T/rubyvm.jar" "$T/host.jar")
@@ -33,6 +34,9 @@ case ${1:-} in
     judge chrome || r=1
     exit $r
     ;;
+  node)  # The game's first COUNT frames (default 150) in Node, from the snapshot: game.txt, game.err (as for a profile of
+    # the libraries, EXTRA_PROPS=-Dsowasm.jit=on,profile)
+    in_node game psdk.probe.EngineKt.Game "${2:-150}" ;;
   speed)  # It ends before the script's "shutdown": the renderer then takes no more frames, and the engine's fill the memory.
     n=${2:-6000}
     in_node reads psdk.probe.EngineKt.Ready 1

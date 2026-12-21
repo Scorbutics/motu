@@ -1287,7 +1287,11 @@ class MotuRenderer {
             .put("sync", sync)
             .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
             .put("width", surface.width).put("height", surface.height)
-        wakeInMs()?.let { out.put("wakeInMs", it) }
+        // A SurfaceView on screen has a producer of its own (a game's GL thread, a video) that posts buffers
+        // whatever the app's views do: the page comes back within a frame to take them, as a device's
+        // compositor would. Without it the page stopped ticking before the producer's first buffer, and
+        // showed nothing until a tap.
+        (listOfNotNull(wakeInMs()) + listOfNotNull(16L.takeIf { SurfaceLayers.any(view) })).minOrNull()?.let { out.put("wakeInMs", it) }
         out.put("keyboard", keyboard.wanted(view)) // the app asked for a keyboard: the page shows its own
         if (benchKind == "text") out.put("text", FrameBench.text)
         if (benchKind == "timer") out.put("timer", JSONObject().put("delay", FrameBench.delayTicks).put("handler", FrameBench.handlerTicks))

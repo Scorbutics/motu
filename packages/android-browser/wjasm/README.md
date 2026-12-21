@@ -1,0 +1,131 @@
+# WjASM, for Android
+
+[WjASM](https://github.com/Scorbutics/WjASM) is OpenJDK in WebAssembly that starts from a snapshot. It is
+only the JVM: everything that makes it run motu's Android renderer is here.
+
+| Path | What |
+| :-- | :-- |
+| `../aosp-wasm/` | AOSP's graphics natives (hwui, Skia, minikin, SQLite). `build.py --jvm` builds them for WjASM: threads, Emscripten's own exceptions, Android's SQLite |
+| `link/` | `link.sh`: `java.wasm` with those natives in it, through WjASM's `build.sh` (`SHIMS`, `EXTRA_LINK`); `android_onload.c` makes them the built-in library `android_runtime` |
+| `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
+| `stage-web.js` | A lagoon's build as one directory, for `motu lagoon publish --native-web` |
+| `bench/`, `aot-lists/` | Benches of the example apps, and the hot lists of the ahead-of-time stopgap |
+| `wjasm.js` | Where WjASM is, for the Node scripts |
+
+Every script finds WjASM through `WJASM` (default `~/dev/WjASM`); its build outputs (`build/`, `out/`) stay
+there, and the commands below run from its root, with `M` this folder:
+
+```sh
+export WJASM=~/dev/WjASM M=<motu>/packages/android-browser/wjasm; cd $WJASM
+```
+
+An engine with Android's natives (WjASM built once, `./build.sh host`, `configure`):
+
+```sh
+python3 -I <motu>/packages/android-browser/aosp-wasm/build.py <aosp checkout> build/aosp-native --jvm && ninja -C build/aosp-native
+python3 -I <motu>/packages/android-browser/aosp-wasm/build.py <aosp checkout> build/aosp-native-gl --jvm --gl && ninja -C build/aosp-native-gl
+SNAP=1 AOSP_LIBS=$PWD/build/aosp-native AOSP_GL=$PWD/build/aosp-native-gl AOSP_GL_LDFLAGS=-sFULL_ES2=1 $M/link/link.sh make static-jdk-image
+JMODS_EXTRA=$PWD/build/desktop-jmod ./package.sh snap-android java.desktop     # -> out/snap-android
+bash $M/robo/build-patches.sh                                                   # the loader, first on the class path
+```
+
+## A lagoon on it
+
+`snap/web/index.html?mode=restore&…&bridge` answers a lagoon the way motu's in-browser renderer does
+(`@motujs/native-islands`, FrameSocket). Point the lagoon at it with `VITE_MOTU_NATIVE_URL` at build
+time, or with `window.__MOTU_NATIVE_URL__`.
+
+In Chrome the page isolates itself (`Document-Isolation-Policy`), so its threads get
+SharedArrayBuffer inside a lagoon that is not cross-origin isolated. Other browsers need the lagoon
+page itself to send COOP and COEP.
+
+A lagoon wants a snapshot warmed on what the lagoon itself asks: its app screen sends
+`launch fresh`, which a snapshot that only mounted one island answers cold (18 s in Chrome).
+`robo/warm-lagoon.nrp` is android-hello's lagoon recorded (launch, then People, Balances and Add
+expense, each with Back), ending in `!snapshot`. With it, launch takes 6.8 s and the first People tap
+3.2 s, down from 17.9 s and 6.9 s, on a loaded machine. Every screen then renders as on a phone.
+
+That recording never scrolls, and launches the app once. `robo/warm-gestures.js` adds what any page does
+(drags up and down, a fling, a second fresh launch over the running app) to any recorded tour, so those
+classes are loaded and their code compiled in the snapshot. On a laptop, the first drag's first picture
+goes from about 780 to about 50 ms; the page is ready 0.2 s later.
+
+```sh
+# the tour with gestures; take the snapshot (about 2.5 min), compress it, then pack the host files a replay reads
+node $M/robo/warm-gestures.js $M/robo/warm-lagoon.nrp > build/warm-lagoon-gestures.nrp
+DIRECT=1 NATIVE=1 bash $M/robo/run-node.sh snapshot out/snap-q build/warm-lagoon-gestures.nrp $PWD/out/aot/snaps/direct-snap-q-lagoon.snap
+node aot/compress-site.js out/aot/snaps/direct-snap-q-lagoon.snap
+grep -v '^!snapshot' $M/robo/warm-lagoon.nrp > out/aot/lagoon-replay.nrp; echo '{"type":"shutdown","seq":156}' >> out/aot/lagoon-replay.nrp
+JVM_READS=$PWD/out/aot/lagoon-reads.json DIRECT=1 NATIVE=1 bash $M/robo/run-node.sh restore out/snap-q out/aot/lagoon-replay.nrp $PWD/out/aot/snaps/direct-snap-q-lagoon.snap
+node $M/robo/pack-reads.js out/aot/lagoon-reads.json out/aot/snaps/direct-snap-q-lagoon.snap out/aot/direct-snap-q-lagoon.files
+
+# serve it, and build the lagoon against it (from the app's motu folder)
+node snap/web/serve.js &
+VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/snap-q&snap=../../out/aot/snaps/direct-snap-q-lagoon.snap&files=../../out/aot/direct-snap-q-lagoon.files&bridge' \
+  motu lagoon serve --port 8851 --no-renderer
+```
+
+The snapshot is 363 MB stored and 64 MB with brotli; the People-only snapshot is 250 MB and 60 MB.
+To publish it with the lagoon, stage it as one directory and hand that to motu. motu reads it as a
+`native-web-tree/1` build (`packages/cli/src/lib/native-web.mjs`).
+
+```sh
+node $M/stage-web.js out/web-lagoon out/aot/snaps/direct-snap-q-lagoon.snap out/aot/direct-snap-q-lagoon.files
+motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
+```
+
+The staged directory holds:
+- the page, the runtime, the snapshot and its pack, at the paths the page uses;
+- `host.json`, which answers ahead what the page asked `/host-mounts` and `/host-stat/` for;
+- `motu-web.json`, which tells motu which page is the renderer, which files go brotli-compressed, and
+  which page needs its own isolation.
+
+android-hello's lagoon sends 96 MB to the host this way. Published, it launches in 7 s and navigates
+like the local one.
+
+`host.json` and the snapshot name host paths of the machine that took it: the mounts and the
+classpath directories.
+
+Take the lagoon's snapshot with `PAGE=1` (with `DIRECT=1 NATIVE=1`; build `robo/build-page.sh` first).
+It runs motu's page transport, as CheerpJ's page does: frames leave the JVM raw through
+`/dev/motu-frames`, and the page encodes the PNGs with the browser's own encoder. The stdio transport
+encodes, hashes and base64s every frame in Java and prints it on stdout: about 350 ms a frame. Page
+transport: 40–80 ms (22 ms in the renderer).
+
+The staged build links every host file the snapshot may read under `host/`. The page reads a 4 KB
+page its pack lacks from there by byte range, for a tap on something the replay never touched.
+
+A motu page that says so (`motuNrpBitmaps`, motu's FrameSocket once the page is ready) gets each
+picture as an `ImageBitmap` moved to it beside the answer, not as a PNG: nothing to encode here and
+decode there. A page that does not say so keeps getting PNGs.
+
+On the GPU (docs/gl.md), a page that also says `motuNrpPictures` gets a tick's answer as soon as the
+JVM has made the frame (`frame: "follows"`), and its picture after it, alone, once the render thread
+has drawn it (`{ motuNrpPicture: { seq, width, height }, motuNrpBitmap }`, in order). The page sends
+the next request meanwhile: the JVM's thread makes frame N+1 while the render thread draws frame N.
+
+A release or state answer took 0.9 s, most of it motu's renderer reading the app's composition
+through Compose's tooling tree (`asTree()`), which parses every group's source information on every
+request. It now names the groups it needs and parses each call site once: 0.1 s, same answers
+(`robo/lagoon-session.nrp` replayed in Node).
+
+### A site compiled for one app (a stopgap)
+
+Superseded by the JIT (`docs/jit.md`, site `out/snap-jit`): code compiled while the snapshot's tour
+runs, kept in the snapshot, one `java.wasm` for every app. The lagoon runs on it. What follows is kept
+for comparison:
+
+The base hot list holds what every app runs: the JDK, Robolectric, Compose and motu's renderer. An
+app's own methods run interpreted unless its session is profiled into the list.
+`bench/app-site.sh` does that from the two recordings a lagoon has anyway: the tour its snapshot is
+taken on, and a session recorded from its page.
+
+```sh
+$M/bench/app-site.sh hello $M/robo/warm-lagoon.nrp $M/robo/lagoon-session.nrp   # -> out/snap-hello
+```
+
+It profiles both on the base site, keeps the methods covering 95% (`SHARE`) of the session's
+interpreted work beyond the tour, appends them to the base list, compiles them and builds the site.
+The build rewrites `deps/jdksrc`'s `cpu/zero`, which other builds share, so it refuses to start
+while one runs.
+

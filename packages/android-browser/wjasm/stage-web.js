@@ -8,7 +8,7 @@
 //   snap/web/…             the page (snap-web.js, `&bridge` answers the lagoon)
 //   browser-jvm/web/…      the JDK host it loads
 //   site/…                 java.wasm, java.js, the JDK bundle (+ .br copies)
-//   snap/app.snap, .files  the snapshot (+ .br) and its host-file pack
+//   snap/app.snap.<i>      the snapshot in parts (+ .br; SNAP_PART), and app.files its host-file pack
 //   host.json              what the page asked /host-mounts and /host-stat/ for, answered ahead
 //   host/<absolute path>   every host file the snapshot may read (symbolic links: motu publishes
 //                          what they point at); the page reads the 4 KB pages its pack lacks from
@@ -67,7 +67,31 @@ place(path.join(ROOT, "browser-jvm/web/jvm-host.js"), "browser-jvm/web/jvm-host.
 for (const f of ["java.wasm", "java.js"]) encoded.push(...withBr(path.join(site, f), `site/${f}`));
 place(path.join(site, "jdk.bundle.gz"), "site/jdk.bundle.gz");
 if (fs.existsSync(path.join(site, "SHA256SUMS"))) place(path.join(site, "SHA256SUMS"), "site/SHA256SUMS");
-encoded.push(...withBr(snapFile, "snap/app.snap"));
+// The snapshot in parts of SNAP_PART bytes (default 16 MB; 0: one file), each compressed apart: a browser
+// keeps pieces of a few MB in its cache where it would not keep one file of 70 MB, and a host shares each
+// piece that did not change. The page puts them back together (snap-web.js, &snapsplit). The parts and
+// their brotli copies are kept beside the snapshot (<snapshot>.parts/) for the next staging.
+const PART = Number(process.env.SNAP_PART ?? 16 * 1048576);
+const snapSize = fs.statSync(snapFile).size;
+let snapQuery = "snap=../app.snap";
+if (PART > 0 && snapSize > PART) {
+  const zlib = require("zlib"), dir = `${snapFile}.parts`, whole = fs.readFileSync(snapFile);
+  fs.mkdirSync(dir, { recursive: true });
+  const n = Math.ceil(snapSize / PART);
+  for (let i = 0; i < n; i++) {
+    const bytes = whole.subarray(i * PART, Math.min(snapSize, (i + 1) * PART)), f = path.join(dir, `app.snap.${i}`);
+    let kept = false;
+    try { kept = fs.readFileSync(f).equals(bytes) && zlib.brotliDecompressSync(fs.readFileSync(f + ".br")).equals(bytes); } catch { /* not there, or damaged */ }
+    if (!kept) {
+      fs.writeFileSync(f, bytes);
+      // As aot/compress-site.js: quality 9, a 16 MB window.
+      fs.writeFileSync(f + ".br", zlib.brotliCompressSync(bytes, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } }));
+    }
+    encoded.push(...withBr(f, `snap/app.snap.${i}`));
+  }
+  for (const f of fs.readdirSync(dir)) if (Number(f.split(".")[2]) >= n) fs.rmSync(path.join(dir, f)); // parts of an older, longer snapshot
+  snapQuery = `snap=../app.snap&snapsplit=${PART},${snapSize}`;
+} else encoded.push(...withBr(snapFile, "snap/app.snap"));
 
 // host.json: the mounts, and a listing of every directory the JVM may look into that the pack does not
 // create: the classpath's directories, whole, and the way down to each from its mount (only the next
@@ -156,7 +180,7 @@ for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) 
   hostBytes += fs.statSync(f.path).size;
 }
 
-const renderer = "snap/web/index.html?mode=restore&site=../../site&snap=../app.snap&files=../app.files&hoststat=../../host.json&host=../../host&bridge";
+const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}&files=../app.files&hoststat=../../host.json&host=../../host&bridge`;
 fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   motu: "native-web-tree/1",
   renderer,

@@ -182,6 +182,18 @@ const DISPLAY_PRESETS: ReadonlyArray<readonly [string, number, number]> = [
  * children, as React rendered them; a <slot> lays them over the frame, each where its place is.
  */
 /** The keys that go to the app as KeyEvents (DOM `KeyboardEvent.code`); everything else typed is text. */
+/** A picked file's piece in one `app upload` request: 2 MB, some 2.7 MB of base64. */
+const UPLOAD_PIECE = 2 << 20;
+async function base64Of(blob: Blob): Promise<string> {
+  const url = await new Promise<string>((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result));
+    r.onerror = () => fail(r.error);
+    r.readAsDataURL(blob);
+  });
+  return url.slice(url.indexOf(',') + 1);
+}
+
 const KEYS = new Set(['Backspace', 'Delete', 'Enter', 'NumpadEnter', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 
 function defineScreen(): void {
@@ -1304,7 +1316,7 @@ function defineScreen(): void {
           system.hidden = true;
           screen.append(system);
           this.#system = new SystemUi(system,
-            (m) => void this.#whileWorking(this.#appRequest({ action: 'answer', ...m })).then(() => this.frames()),
+            (m, progress) => void this.#whileWorking(this.#answerWithFiles(m, progress)).then(() => this.frames()),
             () => void this.#whileWorking(this.#appRequest({ action: 'back' })).then(() => this.frames()));
         }
         // Shown again (a remount for another state): the last frame until this state's own is drawn.
@@ -1665,6 +1677,37 @@ function defineScreen(): void {
         } catch {
           return null;
         }
+      }
+
+      /**
+       * A device answer, its picked files (`blob`) first sent in pieces (`app upload`): the renderer writes each to a
+       * file the app then reads as a stream, so neither side holds a whole file in one message (a game's archive of
+       * hundreds of MB ran the in-browser renderer out of memory as one base64 string).
+       */
+      async #answerWithFiles(m: Record<string, unknown>, progress?: (sent: number, total: number) => void): Promise<AppReply | null> {
+        const files = Array.isArray(m.files) ? (m.files as Record<string, unknown>[]) : [];
+        if (!files.some((f) => f.blob instanceof Blob)) return this.#appRequest({ action: 'answer', ...m });
+        const total = files.reduce((n, f) => n + (f.blob instanceof Blob ? f.blob.size : 0), 0);
+        let sent = 0;
+        const out: Record<string, unknown>[] = [];
+        for (const f of files) {
+          const blob = f.blob;
+          if (!(blob instanceof Blob)) { out.push(f); continue; }
+          const upload = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+          for (let offset = 0; offset === 0 || offset < blob.size; offset += UPLOAD_PIECE) {
+            const data = await base64Of(blob.slice(offset, offset + UPLOAD_PIECE));
+            const r = (await this.#send({ type: 'app', action: 'upload', upload, offset, data, last: offset + UPLOAD_PIECE >= blob.size })) as
+              AppReply | NrpError | null;
+            if (!r || r.type === 'error') {
+              this.#showApp(r ?? ({ type: 'error', seq: -1, code: 2, message: `could not send ${String(f.name)}` } as NrpError));
+              return null;
+            }
+            sent += Math.min(UPLOAD_PIECE, blob.size - offset);
+            progress?.(sent, total);
+          }
+          out.push({ name: f.name, type: f.type, size: blob.size, upload });
+        }
+        return this.#appRequest({ action: 'answer', ...m, files: out });
       }
 
       async #appRequest(msg: Record<string, unknown>, pictured = true): Promise<AppReply | null> {

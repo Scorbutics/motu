@@ -111,6 +111,11 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true)
             }
             "back" -> back()
+            "upload" -> {
+                // A piece of a picked file, ahead of the answer that names it: nothing on screen changes.
+                device.upload(m)
+                return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app")
+            }
             "state" -> {}
             "answer" -> answer(m)
             "device" -> {
@@ -118,7 +123,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 m.optJSONObject("set")?.let { device.set(it) }
                 m.optString("notification").ifEmpty { null }?.let { device.tapNotification(it) }
             }
-            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, answer, device, state (the display: NRP display)")
+            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, answer, upload, device, state (the display: NRP display)")
         }
         follow(lenient = m.optBoolean("lenient"))
         return reply(seq)

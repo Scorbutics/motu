@@ -10,12 +10,13 @@ WjASM (its `nativelib/`) translates arm64 `.so` files into WebAssembly modules t
 - `ndk/opensles.inc`: libOpenSLES (an engine, an output mix, players fed by a buffer queue), motu's `packages/android/ndk/opensles.c`
   for the guest's LP64 layout, each player a stream of that folder's `audio.c` (linked in by `test/site.sh`). In a page the sound
   goes to the page's speaker: a ring in the program's memory, read by an AudioWorklet, with nothing on the page's main thread.
-- `apk/translate_apk.py APP.apk OUT`: the APK's `lib/arm64-v8a/*.so` translated by WjASM's `nativelib/c/translate.py`
+- `apk/translate_apk.py APP.apk OUT`: the APK's `lib/arm64-v8a/*.so` translated by [sowasm](https://github.com/Scorbutics/sowasm)'s `translate.py`
   (cached by content): `OUT/lib` is the folder for `java.library.path`.
 - `test/ndk.sh`: libandroid and libOpenSLES against stand-in classes, in a desktop JVM. `test/surface.sh`: a translated library drawing on
   a `SurfaceView` in the renderer. `test/psdk/`: a whole app's engine (see its README).
 
-Every script finds WjASM through `WJASM` (default `~/dev/WjASM`); their work files go to WjASM's `build/nativelib/c/`.
+Every script finds WjASM through `WJASM` (default `~/dev/WjASM`) and sowasm through `SOWASM` (default WjASM's submodule,
+`nativelib/sowasm`); their work files go to WjASM's `build/nativelib/c/`.
 
 The frame checks (`test/surface.sh`, `test/psdk/surface.sh`) need a renderer from motu 8892bbd or later (a SurfaceView's
 frames no longer tear): an app's unit-test classpath built since then, given as `CLASSPATH_FILE` (WjASM's `tools/env.js`).

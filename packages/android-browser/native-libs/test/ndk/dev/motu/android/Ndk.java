@@ -4,7 +4,7 @@ import android.content.res.AssetManager;
 import android.view.Surface;
 import java.nio.ByteBuffer;
 
-/** A stand-in for motu's class of this name, with the same signatures, for nativelib/c/test/ndk.sh. */
+/** A stand-in for motu's class of this name, with the same signatures, for test/ndk.sh. */
 public class Ndk {
     public static byte[] assetBytes(AssetManager am, String name) { return am.files.get(name); }
     public static String[] assetFiles(AssetManager am, String dir) {

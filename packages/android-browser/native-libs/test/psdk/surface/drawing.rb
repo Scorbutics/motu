@@ -1,4 +1,4 @@
-# RATE: frames a second, 0 for no limit. What nativelib/c/test/surface/check.py expects, drawn by the engine: four quadrants and a moving black bar.
+# RATE: frames a second, 0 for no limit. What ../../surface/check.py expects, drawn by the engine: four quadrants and a moving black bar.
 require 'LiteRGSS'
 window = LiteRGSS::DisplayWindow.new('probe', 720, 400, 1, 32, RATE, false, false, true)
 box = lambda do |x, y, w, h, *color|

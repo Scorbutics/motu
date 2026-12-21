@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # libandroid and libOpenSLES (../ndk/android.inc, ../ndk/opensles.inc: WjASM runtime extensions) and JNI: ndktest.c, translated by WjASM, in the host's JVM, with
 # stand-ins for Android's classes and for dev.motu.android.Ndk (ndk/). Every line must begin with "ok".
-#   ndk.sh    WJASM: WjASM's checkout (default ~/dev/WjASM), whose nativelib/c translates; JDK: a JDK (default WjASM's host build)
+#   ndk.sh    WJASM: WjASM's checkout (default ~/dev/WjASM); SOWASM: sowasm's, which translates
+#   (default WjASM's submodule, nativelib/sowasm); JDK: a JDK (default WjASM's host build)
 set -euo pipefail
-H=$(cd "$(dirname "$0")" && pwd); WJASM=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); N=$WJASM/nativelib/c
-B=$WJASM/build/nativelib/c; T=$B/motu-ndk; mkdir -p "$T"  # (WjASM's toolchain sees /mnt/dev and the home only)
+H=$(cd "$(dirname "$0")" && pwd); WJASM=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); N=$(cd "${SOWASM:-$WJASM/nativelib/sowasm}" && pwd -P); SB=${SOWASM_BUILD:-$N/build}
+B=$WJASM/build/nativelib/c; T=$B/motu-ndk; mkdir -p "$T"
 NDK=${NDK:-$HOME/Android/Sdk/ndk/28.2.13676358}/toolchains/llvm/prebuilt/linux-x86_64
 JDK=${JDK:-$WJASM/build/host/images/jdk}
 printf '#include "%s"\n' "$H/../ndk/android.inc" "$H/../ndk/opensles.inc" > "$T/extensions.h"
-INC="-std=c++20 -I$JDK/include -I$JDK/include/linux -I$N/rt -I$B/elfconv/backend/remill/include -Wno-deprecated-declarations"
+INC="-std=c++20 -I$JDK/include -I$JDK/include/linux -I$N/rt -I$SB/elfconv/backend/remill/include -Wno-deprecated-declarations"
 (
   "$NDK/bin/clang" --target=aarch64-linux-android30 -O2 -w -shared -fPIC "$H/ndktest.c" -o "$T/libndktest.so" -landroid -llog -lOpenSLES
   W=$T "$N/lift.sh" "$T/libndktest.so" ndktest 0x7e5700000000 Java_nativelib_NdkTest_run > "$T/lift.log" 2>&1 || { tail -n 5 "$T/lift.log"; exit 1; }

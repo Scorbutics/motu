@@ -8,7 +8,7 @@ First `../../apk/translate_apk.py APK $WJASM/build/nativelib/c/app-psdk-modules`
 and `../site.sh` once (WjASM's `java.wasm` with the Android extension, `out/nl-android`).
 
 - `engine-node.sh librgss_runtime.so`: the engine alone, translated, under Node (`enginetest.cpp`). The first run takes about
-  half an hour and 9 GB; later ones only relink. WjASM's `nativelib/c/test/run.sh` must have run before.
+  half an hour and 9 GB; later ones only relink. sowasm's `test/run.sh` must have run before.
 - `engine-jvm.sh [SITE] [-v]`: the engine inside `java.wasm`, started from Java as the app does (`src/nativelib/EngineProbe.java`).
 - `surface.sh classes|snapshot|chrome [COUNT]|speed [FRAMES]|played`: the engine drawing on the app's own `SurfaceView`, with the app's published
   classes, in motu's renderer inside `java.wasm` (`surface/Engine.kt`, `surface/drawing.rb`). `GL_TRACE=1` logs its WebGL calls.

@@ -9,7 +9,7 @@
 "use strict";
 const { chromium } = require("../wjasm.js").env.playwright();
 const [site, snap, files, profile, runsArg = "3", script = "out/aot/startup.nrp"] = process.argv.slice(2);
-const U = `http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/${site}&snap=../../${snap}&files=../../${files}&script=../../${script}`;
+const U = `http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/${site}&snap=../../${snap}&files=../../${files}&script=../../${script}&plugin=/motu/motu.js`;
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });

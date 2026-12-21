@@ -7,10 +7,11 @@ only the JVM: everything that makes it run motu's Android renderer is here.
 | :-- | :-- |
 | `../aosp-wasm/` | AOSP's graphics natives (hwui, Skia, minikin, SQLite). `build.py --jvm` builds them for WjASM: threads, Emscripten's own exceptions, Android's SQLite |
 | `link/` | `link.sh`: `java.wasm` with those natives in it, through WjASM's `build.sh` (`SHIMS`, `EXTRA_LINK`); `android_onload.c` makes them the built-in library `android_runtime` |
-| `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
+| `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore; `nrp-node.js`, its plugin of WjASM's Node runner), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
 | `stage-web.js` | A lagoon's build as one directory, for `motu lagoon publish --native-web` |
 | `bench/`, `aot-lists/` | Benches of the example apps, and the hot lists of the ahead-of-time stopgap |
-| `wjasm.js` | Where WjASM is, for the Node scripts |
+| `page/` | motu's protocol on WjASM's page, as its plugin (`&plugin=`): `motu.js` answers the lagoon (`&bridge`) or plays a script (`&script`); `frames-device.js` is `/dev/motu-frames` and `/dev/motu-gl` |
+| `wjasm.js`, `app.js`, `env.sh` | Where WjASM is, and the app (`APP`, `CLASSPATH_FILE`, `WEBN`, `JVM_MOUNTS`: the environment, then `local.env` here, not committed) |
 
 Every script finds WjASM through `WJASM` (default `~/dev/WjASM`); its build outputs (`build/`, `out/`) stay
 there, and the commands below run from its root, with `M` this folder:
@@ -60,8 +61,8 @@ JVM_READS=$PWD/out/aot/lagoon-reads.json DIRECT=1 NATIVE=1 bash $M/robo/run-node
 node $M/robo/pack-reads.js out/aot/lagoon-reads.json out/aot/snaps/direct-snap-q-lagoon.snap out/aot/direct-snap-q-lagoon.files
 
 # serve it, and build the lagoon against it (from the app's motu folder)
-node snap/web/serve.js &
-VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/snap-q&snap=../../out/aot/snaps/direct-snap-q-lagoon.snap&files=../../out/aot/direct-snap-q-lagoon.files&bridge' \
+SERVE_ALSO=/motu=$M/page node snap/web/serve.js &
+VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&site=../../out/snap-q&snap=../../out/aot/snaps/direct-snap-q-lagoon.snap&files=../../out/aot/direct-snap-q-lagoon.files&plugin=/motu/motu.js&bridge' \
   motu lagoon serve --port 8851 --no-renderer
 ```
 

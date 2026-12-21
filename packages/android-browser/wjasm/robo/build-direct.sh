@@ -3,8 +3,7 @@
 # copied into robo/direct-patches; MotuClassFix there gates its CheerpJ workaround (-Dmotu.classfix.inner).
 set -euo pipefail
 R="$(cd "$(dirname "$0")/.." && pwd)"  # packages/android-browser/wjasm
-S="$(cd "${WJASM:-$HOME/dev/WjASM}" 2>/dev/null && pwd -P)"; [[ -f $S/build.sh && -f $S/snap/jvm-node.js ]] || { echo "WJASM=<the WjASM checkout>: $S is not one" >&2; exit 2; }
-. "$S/env.sh"
+. "$R/env.sh"  # S (WjASM), CLASSPATH_FILE
 CP=$(grep -v "^$" "$CLASSPATH_FILE" | paste -sd:)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 "$S/build/host/images/jdk/bin/javac" --release 11 -nowarn -d "$T" -cp "$CP" $(find "$R/robo/direct-patches" -name '*.java')

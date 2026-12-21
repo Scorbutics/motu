@@ -5,8 +5,7 @@
 #                                      Android's own SQLite; run-node.sh takes it when the engine has SQLite)
 set -euo pipefail
 R="$(cd "$(dirname "$0")/.." && pwd)"  # packages/android-browser/wjasm
-S="$(cd "${WJASM:-$HOME/dev/WjASM}" 2>/dev/null && pwd -P)"; [[ -f $S/build.sh && -f $S/snap/jvm-node.js ]] || { echo "WJASM=<the WjASM checkout>: $S is not one" >&2; exit 2; }
-. "$S/env.sh"  # CLASSPATH_FILE
+. "$R/env.sh"  # S (WjASM), CLASSPATH_FILE
 OUT="${1:-$S/build/robo-patches-sqlite.jar}"
 AJ=$(ls "$S"/build/direct-deps/*.jar | head -1)  # robo/build-direct.sh
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT

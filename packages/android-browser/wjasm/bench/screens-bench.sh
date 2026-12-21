@@ -3,10 +3,9 @@
 # people: the people list (frames-chrome-mid.nrp); expense: ExpenseForm, "ready to save" (expense-long.nrp).
 # Each: two passes of draw + recompose (30 frames), then 5 draw passes of 60; "steady" = median of those 5.
 R="$(cd "$(dirname "$0")/.." && pwd)"  # packages/android-browser/wjasm
-S="$(cd "${WJASM:-$HOME/dev/WjASM}" 2>/dev/null && pwd -P)"; [[ -f $S/build.sh && -f $S/snap/jvm-node.js ]] || { echo "WJASM=<the WjASM checkout>: $S is not one" >&2; exit 2; }
+. "$R/env.sh"
 cd "$S" || exit 2
-. ./env.sh
-CHEERPJ_URL=${CHEERPJ_URL:-$(node tools/env.js CHEERPJ_URL)} || exit 2
+CHEERPJ_URL=${CHEERPJ_URL:-$(node "$R/app.js" CHEERPJ_URL)} || exit 2
 rounds=$1 tag=$2; P=$PWD/out/aot/screens-$tag; mkdir -p "$P"
 CORES=${CORES:-6-11}; SNAP=out/aot/snaps/direct-snap-q-max1100.snap
 for r in $(seq 1 "$rounds"); do

@@ -5,9 +5,8 @@
 # Host paths are mounted at the same paths: the classpath and test_config use absolute ones.
 set -euo pipefail
 R="$(cd "$(dirname "$0")/.." && pwd)"  # packages/android-browser/wjasm
-S="$(cd "${WJASM:-$HOME/dev/WjASM}" 2>/dev/null && pwd -P)"; [[ -f $S/build.sh && -f $S/snap/jvm-node.js ]] || { echo "WJASM=<the WjASM checkout>: $S is not one" >&2; exit 2; }
 MODE="$1"; SITE="$2"; SCRIPT="$3"; FILE="${4:-}"
-. "$S/env.sh"  # APP, CLASSPATH_FILE, WEBN, JVM_MOUNTS (local.env)
+. "$R/env.sh"  # S (WjASM); APP, CLASSPATH_FILE, WEBN, JVM_MOUNTS (app.js, local.env)
 CP=$(grep -v "^$" "$CLASSPATH_FILE" | paste -sd:)
 # NATIVE=1: Robolectric's native graphics, linked into java.wasm (Phase 4; the site must be an AOSP_LIBS
 # build). The loader patch (robo/patches, built into build/robo-patches.jar) goes first on the path.
@@ -54,8 +53,9 @@ fi
 VM="-XX:+UseSerialGC -XX:+ReduceSignalUsage -XX:-UsePerfData -XX:ReservedCodeCacheSize=16m -XX:CompressedClassSpaceSize=128m -XX:MaxMetaspaceSize=256m -Xmx${XMX:-512m} -Xms${XMS:-64m} --enable-native-access=ALL-UNNAMED"
 PROPS="-Djava.awt.headless=true -Drobolectric.graphicsMode=$GRAPHICS -Drobolectric.sqliteMode=$SQLITE -Drobolectric.offline=true -Drobolectric.dependency.dir=$ALL -Dmotu.transport=$TRANSPORT -Dmotu.renderer= -Dmotu.phases=false -Dmotu.witness=false -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en --add-opens=java.base/java.io=ALL-UNNAMED ${EXTRA_PROPS:-}"
 export JVM_CWD=${JVM_CWD:-$APP/app}
-# The script is fed live (one message per answer; "!snapshot" lines take the snapshot), see jvm-node.js.
-export JVM_SCRIPT="$SCRIPT"
+# The script is fed live (one message per answer; "!snapshot" lines take the snapshot): motu's protocol, a
+# plugin of WjASM's runner (robo/nrp-node.js), which also takes the page transport's frames.
+export JVM_SCRIPT="$SCRIPT" JVM_PLUGIN="$R/robo/nrp-node.js"
 case "$MODE" in
   restore) exec node ${NODE_FLAGS:---liftoff-only} "$S/snap/jvm-node.js" restore "$SITE" "$S" "$FILE" ;;
   snapshot) exec node ${NODE_FLAGS:---liftoff-only} "$S/snap/jvm-node.js" snapshot "$SITE" "$S" "$FILE" $VM $PROPS -cp "$CP" org.junit.runner.JUnitCore dev.motu.android.MotuRenderer ;;

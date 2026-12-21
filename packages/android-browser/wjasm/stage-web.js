@@ -5,7 +5,7 @@
 //
 //   motu-web.json          what motu publishes (motu lagoon publish --native-web <out dir>): the
 //                          renderer page, the file that needs its own isolation, the brotli copies
-//   snap/web/…             the page (snap-web.js, `&bridge` answers the lagoon)
+//   snap/web/…             the page (snap-web.js) and its plugin, motu/motu.js (`&bridge` answers the lagoon)
 //   browser-jvm/web/…      the JDK host it loads
 //   site/…                 java.wasm, java.js, the JDK bundle (+ .br copies)
 //   snap/app.snap.<i>      the snapshot in parts (+ .br; SNAP_PART), and app.files its host-file pack
@@ -18,7 +18,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const env = require("./wjasm.js").env;
+const env = require("./wjasm.js").env, app = require("./app.js");
 
 const [outArg, snapArg, filesArg] = process.argv.slice(2);
 if (!outArg || !snapArg || !filesArg) {
@@ -62,7 +62,8 @@ const withBr = (from, to) => {
 fs.mkdirSync(out, { recursive: true });
 const encoded = [];
 for (const f of ["index.html", "snap-web.js"]) place(path.join(ROOT, "snap/web", f), `snap/web/${f}`);
-place(path.join(ROOT, "snap/frames-device.js"), "snap/frames-device.js");
+// motu's protocol, the page's plugin (page/: the lagoon bridge, the frames), beside it.
+for (const f of ["motu.js", "frames-device.js"]) place(path.join(__dirname, "page", f), `snap/web/motu/${f}`);
 place(path.join(ROOT, "browser-jvm/web/jvm-host.js"), "browser-jvm/web/jvm-host.js");
 for (const f of ["java.wasm", "java.js"]) encoded.push(...withBr(path.join(site, f), `site/${f}`));
 place(path.join(site, "jdk.bundle.gz"), "site/jdk.bundle.gz");
@@ -96,7 +97,7 @@ if (PART > 0 && snapSize > PART) {
 // host.json: the mounts, and a listing of every directory the JVM may look into that the pack does not
 // create: the classpath's directories, whole, and the way down to each from its mount (only the next
 // directory on the way: nothing else of the machine is listed).
-const mounts = env.mounts();
+const mounts = app.mounts();
 const stats = {};
 const listing = (dir) => {
   const entries = [];
@@ -124,12 +125,12 @@ const wayDown = (dir) => {
 };
 const pack = fs.readFileSync(path.resolve(filesArg));
 const packed = JSON.parse(pack.toString("utf8", 8, 8 + pack.readUInt32LE(4)));
-// Staged with another app's settings than the snapshot was taken with (local.env, APP, CLASSPATH_FILE,
+// Staged with another app's settings than the snapshot was taken with (app.js: APP, CLASSPATH_FILE,
 // JVM_MOUNTS), the page would look for classes where there are none: only what the snapshot had already
 // loaded would work. The files the snapshot read say where its app is.
 const astray = packed.find((f) => !mounts.some((m) => f.path.startsWith(m + "/")));
 if (astray) throw new Error(`${astray.path}: the snapshot reads it, and it is in none of the mounts (${mounts.join(", ")}): stage with the APP, CLASSPATH_FILE and JVM_MOUNTS the snapshot was taken with`);
-const classpath = env.classpath().filter((e) => fs.existsSync(e));
+const classpath = app.classpath().filter((e) => fs.existsSync(e));
 const known = new Set(packed.map((f) => f.path));
 const jars = []; // the classpath's jars the snapshot never opened: served like the packed ones, by range
 const loose = []; // its files in directories (classes): small, so whole in the pack, no request for each
@@ -180,7 +181,7 @@ for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) 
   hostBytes += fs.statSync(f.path).size;
 }
 
-const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}&files=../app.files&hoststat=../../host.json&host=../../host&bridge`;
+const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}&files=../app.files&hoststat=../../host.json&host=../../host&plugin=motu/motu.js&bridge`;
 fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   motu: "native-web-tree/1",
   renderer,

@@ -12,7 +12,7 @@
 #                (-Dzero.profile), so what the base list already compiles does not show again.
 #
 # Produces out/aot/app-<tag>/ (profiles, the list, the generated C++) and the site out/snap-<tag>, with its
-# .br copies. APP / CLASSPATH_FILE / WEBN (env.sh) name the app. SHARE (default 0.95): the part of the
+# .br copies. APP / CLASSPATH_FILE / WEBN (app.js) name the app. SHARE (default 0.95): the part of the
 # session's interpreted work the added methods cover; MAX (default 1000): at most that many methods
 # added, the hottest first. A session whose work is a long tail (android-hello's: 170 methods cover half
 # of it, 950 70%, 5,000 95%) would otherwise grow java.wasm by thousands of methods for a few % more.
@@ -21,12 +21,11 @@
 # any build running in this checkout to end first.
 set -euo pipefail
 R="$(cd "$(dirname "$0")/.." && pwd)"  # packages/android-browser/wjasm
-S="$(cd "${WJASM:-$HOME/dev/WjASM}" 2>/dev/null && pwd -P)"; [[ -f $S/build.sh && -f $S/snap/jvm-node.js ]] || { echo "WJASM=<the WjASM checkout>: $S is not one" >&2; exit 2; }
+. "$R/env.sh"  # S (WjASM); APP, CLASSPATH_FILE, WEBN
 TAG="$1"; WARM="$(realpath "$2")"; SESSION="$(realpath "$3")"
 BASE_LIST="$(realpath "${4:-$R/aot-lists/hot-lagoon.list}")"; BASE_SITE="${5:-out/snap-r}"
 SHARE=${SHARE:-0.95}; MAX=${MAX:-1000}
 cd "$S"
-. "$S/env.sh"
 O="$S/out/aot/app-$TAG"; mkdir -p "$O"
 
 # A build tool (by its program name, not by a command line that merely mentions one) working in this

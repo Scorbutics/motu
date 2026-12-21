@@ -1,5 +1,5 @@
 // Where WjASM is (the JVM these scripts run Android on): $WJASM, else ~/dev/WjASM. Its tools/env.js reads
-// this machine's paths (local.env) and finds Playwright.
+// its own settings (local.env there: PLAYWRIGHT, …); the app's are app.js's.
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path");
 const given = path.resolve(process.env.WJASM || path.join(os.homedir(), "dev/WjASM"));

@@ -2,14 +2,14 @@
 // Phase 3 and 4 in Chrome: restores the warm renderer snapshot (taken by robo/run-node.sh snapshot) in a new
 // tab N times, feeds the after-restore NRP script, and prints each run's marks, the medians, and whether
 // every run answered with the same semantics.
-//   node robo/drive-chrome.js [runs=5]   (snap/web/serve.js on 8870; files in out/robo/)
+//   node robo/drive-chrome.js [runs=5]   (snap/web/serve.js on 8870, SERVE_ALSO=/motu=<this>/page; files in out/robo/)
 //   ROBO=robo-native SITE=snap-native node robo/drive-chrome.js 5    Phase 4: frames drawn on the canvas
 "use strict";
 const { chromium } = require("../wjasm.js").env.playwright();
 const runs = Number(process.argv[2] || 5);
 const ROBO = process.env.ROBO || "robo";
 const U = (process.env.SPIKE_URL || "http://127.0.0.1:8870/snap/web/index.html") +
-  `?mode=restore&site=../../out/${process.env.SITE || "snap-desktop"}&snap=../../out/${ROBO}/warm.snap.gz&files=../../out/${ROBO}/after.files&script=../../out/${ROBO}/after.nrp`;
+  `?mode=restore&site=../../out/${process.env.SITE || "snap-desktop"}&snap=../../out/${ROBO}/warm.snap.gz&files=../../out/${ROBO}/after.files&script=../../out/${ROBO}/after.nrp&plugin=/motu/motu.js`;
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 
 (async () => {

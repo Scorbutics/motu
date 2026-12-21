@@ -8,6 +8,9 @@ R="$(cd "$(dirname "$0")/.." && pwd)"  # packages/android-browser/wjasm
 MODE="$1"; SITE="$2"; SCRIPT="$3"; FILE="${4:-}"
 . "$R/env.sh"  # S (WjASM); APP, CLASSPATH_FILE, WEBN, JVM_MOUNTS (app.js, local.env)
 CP=$(grep -v "^$" "$CLASSPATH_FILE" | paste -sd:)
+# An engine whose Android natives are a separate module (link/side.sh) has it in its site: the program loads
+# it from there before main (robo/nrp-node.js passes the path; the site's directory is under the mounts).
+[[ -f "$SITE/libandroid_runtime.so" ]] && export MOTU_ANDROID_RUNTIME="$(cd "$SITE" && pwd -P)/libandroid_runtime.so"
 # NATIVE=1: Robolectric's native graphics, linked into java.wasm (Phase 4; the site must be an AOSP_LIBS
 # build). The loader patch (robo/patches, built into build/robo-patches.jar) goes first on the path.
 # Fonts and ICU data are the copies the CheerpJ stage serves.
@@ -18,7 +21,7 @@ if [[ "${NATIVE:-0}" == 1 ]]; then
   GRAPHICS=NATIVE
   # Android's own SQLite (aosp-wasm/build.py --jvm), when this engine was linked with it: its registration names it.
   # (Its loader patch has its own file: a snapshot taken before reads the other one.)
-  if grep -qa "android.database.sqlite.SQLiteRawStatement" "$SITE/java.wasm"; then
+  if grep -qa "android.database.sqlite.SQLiteRawStatement" "$SITE/java.wasm" ${MOTU_ANDROID_RUNTIME:+"$MOTU_ANDROID_RUNTIME"}; then
     SQLITE=NATIVE
     CP="$S/build/robo-patches-sqlite.jar:${CP#"$S/build/robo-patches.jar:"}"
   fi

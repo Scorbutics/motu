@@ -17,7 +17,7 @@ ALLV=15-robolectric-14663667-2-i7; ALLJ=android-all-instrumented-$ALLV.jar
 SRC=$HOME/.m2/repository/org/robolectric/android-all-instrumented/$ALLV/$ALLJ
 (cd "$(dirname "$SRC")" && echo "$(cat "$ALLJ.sha512" | cut -c1-128)  $ALLJ" | sha512sum --quiet -c -) || { echo "$SRC does not match its .sha512" >&2; exit 1; }
 "$S/build/host/images/jdk/bin/javac" --release 11 -nowarn -d "$T" -cp "$T:$CP" "$R/robo/direct-tools/MotuPrefix.java"
-OUTJ="$S/build/direct-deps/$ALLJ"
+OUTJ="$S/build/direct-deps/$ALLJ"; mkdir -p "$S/build/direct-deps"
 # Only when what it depends on changed: a restaged jar under an existing snapshot breaks its restore.
 P="$R/robo/direct-patches/org/robolectric/internal/bytecode"
 if [[ -f "$OUTJ" && "$OUTJ" -nt "$P/MotuClassFix.java" && "$OUTJ" -nt "$P/MotuDirect.java" && "$OUTJ" -nt "$R/robo/direct-tools/MotuPrefix.java" && "$OUTJ" -nt "$SRC" ]]; then

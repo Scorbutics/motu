@@ -17,6 +17,9 @@ module.exports = (api) => {
   const script = process.env.JVM_SCRIPT ? fs.readFileSync(process.env.JVM_SCRIPT, "utf8").split("\n").filter((l) => l.trim()) : [];
   let framesSeen = 0;
   const preRun = (FS) => {
+    // Robolectric's native runtime as a separate module (link/side.sh): where it is, loaded before main
+    // (link/android_onload_side.c). Only a run that starts the JVM reads it; a restore reloads it by itself.
+    if (process.env.MOTU_ANDROID_RUNTIME) api.Module.ENV.MOTU_ANDROID_RUNTIME = process.env.MOTU_ANDROID_RUNTIME;
     frameDevice(FS, () => { framesSeen++; });
     process.on("exit", () => { if (framesSeen) console.error(`[jvm-node] ${framesSeen} raw frames on /dev/motu-frames`); });
   };

@@ -25,6 +25,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 JVM = "--jvm" in sys.argv
+# --side: relocatable code (-fPIC), for a SIDE_MODULE that java.wasm loads at run time (wjasm/link/side.sh)
+# instead of linking it in: AOSP (Apache-2.0) stays out of HotSpot (GPL-2.0-only).
+SIDE = "--side" in sys.argv
 import bp  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -123,6 +126,7 @@ BASE_FLAGS = [
     "-D_FILE_OFFSET_BITS=64", "-DMOTU_WASM=1", "-DFMT_CONSTEVAL=", "-fno-exceptions",
     # --jvm: threads (shared memory, atomics) and Emscripten's own setjmp/longjmp, as java.wasm is built.
     *(["-pthread", "-DMOTU_WASM_JVM=1"] if JVM else ["-sSUPPORT_LONGJMP=wasm"]),
+    *(["-fPIC"] if SIDE else []),
     # glibc reaches <stdlib.h> through other headers; AOSP code relies on that.
     "-include", "stdlib.h",
     "-DXML_DEV_URANDOM",  # expat: entropy from /dev/urandom (emscripten provides it)

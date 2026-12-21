@@ -8,12 +8,37 @@
 #   <dir>, in place of the CPU-only one, and the pipeline compiled with hwui's own flags. Evidence frames stay
 #   on the CPU raster either way (only the renderer the page arms takes the pipeline).
 #   AOSP_GL_LDFLAGS: more link options, e.g. -sFULL_ES2=1.
+# ANDROID_SO=<libandroid_runtime.so> (link/side.sh): the runtime as a separate wasm module instead. java.wasm
+#   is linked against it without it (MAIN_MODULE=2 exports what it imports; AUTOLOAD_DYLIBS=0) and
+#   android_onload_side.c loads it before main. AOSP_GL here only adds the WebGL link options.
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"            # wjasm/link
 A="$(cd "$H/../../aosp-wasm" && pwd)"          # packages/android-browser/aosp-wasm
 S="$(cd "${WJASM:-$HOME/dev/WjASM}" 2>/dev/null && pwd -P)"; [[ -f $S/build.sh && -f $S/snap/jvm-node.js ]] || { echo "WJASM=<the WjASM checkout>: $S is not one" >&2; exit 2; }
-: "${AOSP_LIBS:?AOSP_LIBS=<the out dir of aosp-wasm/build.py --jvm>}"
+: "${AOSP_LIBS:=}"; [[ -n "$AOSP_LIBS" || -n "${ANDROID_SO:-}" ]] || { echo "AOSP_LIBS=<the out dir of aosp-wasm/build.py --jvm>, or ANDROID_SO=<libandroid_runtime.so>" >&2; exit 2; }
 source "$HOME/emsdk/emsdk_env.sh" >/dev/null 2>&1
+if [[ -n "${ANDROID_SO:-}" ]]; then
+  L="$(dirname "$ANDROID_SO")/wjasm-link-side.txt"
+  {
+    echo "# written by $H/link.sh (ANDROID_SO)"
+    # libc++ before the module: what the module also defines (android_onload_side.c's libcxx_kept) comes
+    # from it, not from the module, which is not there yet when the program starts; the check after the
+    # link names any other. (The variant emcc links at -O2, -pthread, Emscripten's exceptions.)
+    echo "-Wl,-lc++-mt"; echo "-Wl,-lc++abi-mt"
+    echo "$ANDROID_SO"
+    for o in -sMAIN_MODULE=2 -sAUTOLOAD_DYLIBS=0 -fexceptions -Wno-experimental; do echo "$o"; done
+    if [[ -n "${AOSP_GL:-}" ]]; then for o in -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 ${AOSP_GL_LDFLAGS:-}; do echo "$o"; done; fi
+  } > "$L"
+  SHIMS="$H/android_onload_side.c ${SHIMS:-}" EXTRA_LINK="$L" bash "$S/build.sh" "$@"
+  # java.wasm runs before the module is loaded: nothing it needs may come from the module.
+  W="$S/build/wasm/images/static-jdk/bin/java.wasm"
+  [[ -f "$W" ]] && node -e '
+    const fs = require("fs"), [w, so] = process.argv.slice(1);
+    const has = new Set(WebAssembly.Module.exports(new WebAssembly.Module(fs.readFileSync(so))).map((e) => e.name));
+    const from = [...new Set(WebAssembly.Module.imports(new WebAssembly.Module(fs.readFileSync(w))).filter((i) => has.has(i.name)).map((i) => i.name))];
+    if (from.length) { console.error("link.sh: java.wasm takes from " + so + ": " + from.join(" ")); process.exit(1); }' "$W" "$ANDROID_SO"
+  exit $?
+fi
 L="$AOSP_LIBS/wjasm-link.txt"
 OTHER=$(ls "$AOSP_LIBS"/lib/*.a | grep -v '/libandroid_runtime\.a$')
 {

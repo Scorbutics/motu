@@ -225,6 +225,9 @@ importers:
       '@motujs/android':
         specifier: workspace:*
         version: link:../../../packages/android
+      '@motujs/android-browser':
+        specifier: workspace:*
+        version: link:../../../packages/android-browser
       '@motujs/core':
         specifier: workspace:*
         version: link:../../../packages/core

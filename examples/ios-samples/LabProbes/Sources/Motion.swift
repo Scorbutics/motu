@@ -9,7 +9,8 @@
 //   - every marker (a 24-point UIKit square in the probe): where its presentation layer is on screen, how
 //     opaque, and its scale;
 //   - the top presented view controller's view (a sheet, an alert): the same;
-//   - a watched scroll view: its offset, and whether a finger holds it or it decelerates, and the
+//   - a watched scroll view: its offset, and whether a finger holds it or it decelerates (and while it
+//     holds it, how far the finger has moved), and the
 //     velocity a finger left it with;
 // and, as each phase begins, the Core Animation animations running in the window: key path, duration,
 // timing function or spring parameters, from and to values. Outputs only: public API on the running app.
@@ -231,6 +232,11 @@ final class MotionSampler: NSObject {
         }
         if let scroll {
             now["scroll"] = "\(Self.n(scroll.contentOffset.y)),\(scroll.isTracking ? 1 : 0),\(scroll.isDecelerating ? 1 : 0)"
+            // How far the finger has moved since the drag began (in the scroll view's own superview,
+            // which does not move with the content): what the offset is to be set beside.
+            if scroll.isTracking, let base = scroll.superview {
+                now["finger"] = Self.n(scroll.panGestureRecognizer.translation(in: base).y)
+            }
         }
         let look = now.keys.sorted().map { "\($0)=\(now[$0]!)" }.joined(separator: ";")
         if changesOnly, look == last { return }

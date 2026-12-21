@@ -29,9 +29,11 @@ function booted() {
   return devices.find((d) => d.state === 'Booted')?.udid;
 }
 
-/** A finger from (x1, y1) to (x2, y2) over `duration` seconds (screen points), on the booted Simulator. */
-function swipe(udid, [x1, y1, x2, y2], duration) {
-  const r = spawnSync('idb', ['ui', 'swipe', '--udid', udid, '--duration', String(duration), '--delta', '5',
+/** A finger from (x1, y1) to (x2, y2) over `duration` seconds (screen points), on the booted Simulator, in
+ *  steps of `delta` points. idb spends about as long on each step whatever the duration asked (capture
+ *  50748798611: 300 points in 5-point steps took 0.4 to 8 s), so a fling is made of few, long steps. */
+function swipe(udid, [x1, y1, x2, y2], duration, delta = 5) {
+  const r = spawnSync('idb', ['ui', 'swipe', '--udid', udid, '--duration', String(duration), '--delta', String(delta),
     String(x1), String(y1), String(x2), String(y2)], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`idb ui swipe failed: ${(r.stderr || r.stdout || r.error?.message || '').trim()}`);
 }
@@ -78,10 +80,11 @@ const probes = [
   { target: 'LabProbes.SheetMotionProbe', wait: 5600 },
   {
     target: 'LabProbes.ScrollMotionProbe', wait: 1000, swipes: [
-      { from: [196, 250, 196, 550], duration: 1.0, then: 3500 }, // a slow pull past the top edge
-      { from: [196, 650, 196, 350], duration: 0.3, then: 4500 }, // flings, ~1000, ~2000, ~3750 points a second
-      { from: [196, 650, 196, 350], duration: 0.15, then: 5000 },
-      { from: [196, 650, 196, 350], duration: 0.08, then: 5500 },
+      // Inside the probe's 600-point scroll view, at the window's top.
+      { from: [196, 150, 196, 450], duration: 1.0, then: 3500 }, // a slow pull past the top edge
+      { from: [196, 500, 196, 200], duration: 0.3, delta: 20, then: 4500 }, // flings, ever faster
+      { from: [196, 500, 196, 200], duration: 0.15, delta: 50, then: 5000 },
+      { from: [196, 500, 196, 200], duration: 0.08, delta: 100, then: 5500 },
     ],
   },
   {
@@ -112,7 +115,7 @@ for (const probe of probes) {
     await sleep(probe.wait);
     for (const s of probe.swipes ?? []) {
       if (!udid) throw new Error('no booted Simulator to swipe on');
-      swipe(udid, s.from, s.duration);
+      swipe(udid, s.from, s.duration, s.delta);
       await sleep(s.then);
     }
     const asked = await renderer.request({ type: 'keys', slot, values: { run: true, round: 1 } });

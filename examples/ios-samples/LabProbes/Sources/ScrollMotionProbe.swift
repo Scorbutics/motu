@@ -26,6 +26,9 @@ struct ScrollMotionProbe: View {
                 }
             }
         }
+        // A viewport shorter than the content, as a screen's: unbounded, the scroll view is as tall as its
+        // rows and every drag pulls past an edge (capture 50748798611: frame and content both 6624).
+        .frame(height: 600)
         .modifier(MotionReport(round: round, report: onReport))
         .onAppear {
             guard run, round == 0 else { return }

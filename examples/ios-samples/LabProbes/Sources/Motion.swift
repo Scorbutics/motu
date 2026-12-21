@@ -31,7 +31,12 @@ struct MotionReport: ViewModifier {
     var report: (String) -> Void
 
     func body(content: Content) -> some View {
-        content.onChange(of: round) { report(Motion.text) }
+        // Stopped first: what is still being sampled (a probe the fingers drive has no stop of its own,
+        // capture 50748798611's BackSwipeProbe reported nothing) is flushed into the report.
+        content.onChange(of: round) {
+            Motion.stop()
+            report(Motion.text)
+        }
     }
 }
 

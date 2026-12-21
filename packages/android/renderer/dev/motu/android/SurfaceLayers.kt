@@ -149,6 +149,21 @@ object SurfaceLayers {
     /** The SurfaceViews with a queue in the window whose root view is [root]. */
     private fun of(root: View): List<Layer> = synchronized(layers) { layers.values.filter { it.view.rootView === root } }
 
+    /**
+     * A native producer's whole frame for [surface] (ANativeWindow_unlockAndPost, an EGL window's swap), in a Bitmap's own byte
+     * order and the queue's size: queued as [take] queues a buffer, without a canvas, hwui and the reader in between. False
+     * when [surface] is no queue of this renderer's, or another size: the caller draws it through the Surface then.
+     */
+    fun post(surface: Surface, pixels: java.nio.ByteBuffer, width: Int, height: Int): Boolean {
+        val layer = synchronized(layers) { layers.values.firstOrNull { surfaceOf(it.view) === surface } } ?: return false
+        if (layer.reader.width != width || layer.reader.height != height || !surface.isValid) return false
+        val next = layer.spare(width, height)
+        next.copyPixelsFromBuffer(pixels)
+        synchronized(layer) { layer.bitmap = next }
+        layer.fresh.set(true)
+        return true
+    }
+
     /** The last buffer latched from [view]'s queue. */
     fun latest(view: SurfaceView): Bitmap? = synchronized(layers) { layers[view] }?.bitmap
 

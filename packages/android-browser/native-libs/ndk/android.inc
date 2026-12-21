@@ -205,12 +205,16 @@ static int n_ANativeWindow_setBuffersGeometry(Window *w, int width, int height, 
   if (!width != !height) return -EINVAL;
   return w->width = width, w->height = height, w->format = format, 0;
 }
-static bool window_post(Window *w, uint8_t *bits, int width, int height, int format) {  // Android's bytes: R first
+static bool bitmap_swaps_rb(JNIEnv *env) {
+  static const bool swap = ndk_true(env, "bitmapSwapsRB", "()Z");  // a Bitmap's may be B first
+  return swap;
+}
+// [ordered]: the bytes already are in the Bitmap's order.
+static bool window_post(Window *w, uint8_t *bits, int width, int height, int format, bool ordered = false) {  // Android's bytes: R first
   JNIEnv *env = android_env();
   if (!env) return false;
   const size_t size = (size_t) width * height * (format == WINDOW_RGB_565 ? 2 : 4);
-  static const bool swap = ndk_true(env, "bitmapSwapsRB", "()Z");  // a Bitmap's may be B first
-  if (swap && format != WINDOW_RGB_565)
+  if (!ordered && bitmap_swaps_rb(env) && format != WINDOW_RGB_565)
     for (uint8_t *p = bits; p < bits + size; p += 4) std::swap(p[0], p[2]);
   jobject buffer = env->NewDirectByteBuffer(bits, (jlong) size);
   bool ok = buffer && ndk_true(env, "post", "(Landroid/view/Surface;Ljava/nio/ByteBuffer;III)Z", w->surface, buffer, (jint) width, (jint) height, (jint) format);
@@ -235,11 +239,30 @@ static int n_ANativeWindow_unlockAndPost(Window *w) {
 #ifdef ECV_GLES
 static void egl_window_size(uint64_t window, int *w, int *h) { window_size((Window *) (uintptr_t) window, w, h); }
 static void egl_window_post(uint64_t window, int w, int h, const void *rgba) {  // from the bottom up
-  thread_local std::vector<uint8_t> rows;
-  const size_t line = (size_t) w * 4;
-  rows.resize(line * h);
-  for (int y = 0; y < h; y++) memcpy(&rows[line * y], (const uint8_t *) rgba + line * (h - 1 - y), line);
-  window_post((Window *) (uintptr_t) window, rows.data(), w, h, WINDOW_RGBA);
+  // One pass: the rows turned top down, and R and B exchanged when a Bitmap is B first, a pixel at a time.
+  thread_local std::vector<uint32_t> rows;
+  JNIEnv *env = android_env();
+  if (!env) return;
+  rows.resize((size_t) w * h);
+  const bool swap = bitmap_swaps_rb(env);
+  double t0 = emscripten_get_now();
+  for (int y = 0; y < h; y++) {
+    const uint32_t *from = (const uint32_t *) rgba + (size_t) w * (h - 1 - y);
+    uint32_t *to = &rows[(size_t) w * y];
+    if (!swap) memcpy(to, from, (size_t) w * 4);
+    else
+      for (int x = 0; x < w; x++) {
+        uint32_t p = from[x];
+        to[x] = (p & 0xff00ff00u) | (p >> 16 & 0xffu) | (p & 0xffu) << 16;
+      }
+  }
+  double t1 = emscripten_get_now();
+  window_post((Window *) (uintptr_t) window, (uint8_t *) rows.data(), w, h, WINDOW_RGBA, true);
+  // Where the handing over goes, now and then: arranging the bytes, and the Java side (Ndk.post).
+  static thread_local double arrange, java;
+  static thread_local int frames;
+  arrange += t1 - t0, java += emscripten_get_now() - t1;
+  if (++frames == 1800) say("libandroid: %d frames: %.2f ms a frame arranged, %.2f in Ndk.post", frames, arrange / frames, java / frames), arrange = java = frames = 0;
 }
 #endif
 

@@ -145,6 +145,8 @@ object Ndk {
 
     /** ANativeWindow_unlockAndPost: the CPU buffer, drawn into the Surface by the framework's own lockCanvas. */
     @JvmStatic fun post(surface: Surface, pixels: ByteBuffer, width: Int, height: Int, format: Int): Boolean = try {
+        // A SurfaceView's queue of this renderer takes the frame as it is, as its compositor takes a buffer.
+        if (format != 4 && SurfaceLayers.post(surface, pixels, width, height)) return true
         val bitmap = Bitmap.createBitmap(width, height, if (format == 4) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888)
         bitmap.copyPixelsFromBuffer(pixels)
         val canvas = surface.lockCanvas(null)

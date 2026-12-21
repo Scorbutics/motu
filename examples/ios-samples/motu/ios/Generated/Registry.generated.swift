@@ -32,6 +32,8 @@ import UIKit
 @testable import struct LabProbes.KeyframeCurvesProbe
 @testable import struct LabProbes.LayoutProbe
 @testable import struct LabProbes.ListFormatterProbe
+@testable import struct LabProbes.NavigationMotionProbe
+@testable import struct LabProbes.NavigationProbe
 @testable import struct LabProbes.ObjectsProbe
 @testable import struct LabProbes.PhaseAnimatorAppearProbe
 @testable import struct LabProbes.PhaseAnimatorProbe
@@ -110,6 +112,12 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.ListFormatterProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ListFormatterProbe())
+    },
+    "LabProbes.NavigationMotionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(NavigationMotionProbe())
+    },
+    "LabProbes.NavigationProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(NavigationProbe())
     },
     "LabProbes.ObjectsProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ObjectsProbe())

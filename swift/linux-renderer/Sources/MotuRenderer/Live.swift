@@ -403,10 +403,18 @@ extension Renderer {
         self.live = nil
     }
 
-    /// The finger, live: a press and release in about the same place is a tap on what lies under it, the
-    /// node's own action as a tap names it. Drags and the wheel move nothing yet.
+    /// The finger, live. On the app (a slot made to take touches): each phase a touch on the app's
+    /// gestures, as the device's touch screen sends it, a drag and a swipe included. On an island: a press
+    /// and release in about the same place is a tap on what lies under it, the node's own action as a tap
+    /// names it, and drags move nothing.
     func pointer(_ msg: Nrp.Message, slot: Slot, live: LiveStream) throws {
         let phase = msg["phase"] as? String ?? ""
+        let streamed = slots[live.key] ?? slot
+        if streamed.touches, let engine = streamed.renderer {
+            touch(msg, phase: phase, engine: engine)
+            live.forceFrame(whole: false)
+            return
+        }
         let point = (x: msg["x"] as? Double ?? Double(msg["x"] as? Int ?? 0), y: msg["y"] as? Double ?? Double(msg["y"] as? Int ?? 0))
         switch phase {
         case "down":
@@ -431,6 +439,27 @@ extension Renderer {
             }
         default:
             break
+        }
+    }
+
+    /// One phase of the finger as touches on the engine: `down` and `up` (and `cancel`) carry the finger,
+    /// `move` every finger that moved (`pointers`). Device pixels on the page, points in the view.
+    private func touch(_ msg: Nrp.Message, phase: String, engine: _HeadlessRenderer) {
+        func number(_ v: Any?) -> Double { v as? Double ?? Double(v as? Int ?? 0) }
+        func at(_ m: [String: Any]) -> CGPoint {
+            CGPoint(x: number(m["x"]) / Double(Device.scale), y: number(m["y"]) / Double(Device.scale))
+        }
+        let fingers: [[String: Any]] = phase == "move" ? (msg["pointers"] as? [[String: Any]] ?? []) : [msg]
+        let touchPhase: _HeadlessRenderer.TouchPhase
+        switch phase {
+        case "down": touchPhase = .began
+        case "move": touchPhase = .moved
+        case "up": touchPhase = .ended
+        case "cancel": touchPhase = .cancelled
+        default: return
+        }
+        for finger in fingers {
+            engine.touch(touchPhase, id: finger["id"] as? Int ?? 0, at: at(finger))
         }
     }
 }

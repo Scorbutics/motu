@@ -51,8 +51,12 @@ export function nativeRoot(spec: NativeRootSpec): ElementRoot {
 }
 
 export interface NativeAppSpec {
-  platform: 'android';
-  /** An Activity of the app (`.SettingsActivity`, or its full class name); the manifest's LAUNCHER by default. */
+  platform: NativePlatform;
+  /**
+   * Where the app starts. Android: an Activity of the app (`.SettingsActivity`, or its full class name);
+   * the manifest's LAUNCHER by default. iOS: the island that IS the app (its `App`, whose `body` puts its
+   * first window on the screen, e.g. `Game2048.Game`); the renderer's only such island by default.
+   */
   activity?: string;
   /**
    * What a page that opens the app finds: `'fresh'` (default) a first launch, its stored data cleared, so
@@ -323,7 +327,7 @@ function defineScreen(): void {
           net.replaceChildren(...rows);
         }
         const note = box.querySelector('.boot-note')!;
-        note.textContent = drawing ? 'Android is running' : b.inBrowser && !b.failed ? 'A first visit downloads the runtime; later ones start from this browser\'s cache.' : '';
+        note.textContent = drawing ? `${this.getAttribute('platform') === 'ios' ? 'The app' : 'Android'} is running` : b.inBrowser && !b.failed ? 'A first visit downloads the runtime; later ones start from this browser\'s cache.' : '';
         this.#bootTrouble(trouble);
         // Said once per step, not once a second: the live region holds the step's name only.
         const now$ = box.querySelector('.boot-now')!;

@@ -70,7 +70,7 @@ enum Device {
 /// app's arrangement at the device's size, safe areas included. Its semantics are the engine's
 /// accessibility tree, and a tap is a node's action, as VoiceOver's double tap is on iOS.
 final class Renderer {
-    private let registry: [String: MotuIsland]
+    let registry: [String: MotuIsland]
     private let roots: [String: MotuRoot]
     private let recorder: Recorder
     let fonts = FontSource()
@@ -192,13 +192,15 @@ final class Renderer {
             }
             try tap(slot, node: msg["node"] as? Int, text: msg["text"] as? String)
             return settled(slot, seq: seq)
+        case "app":
+            return try app(msg, conn: conn, seq: seq)
         case "unmount":
             if let slot = slots.removeValue(forKey: key) { remove(slot) }
             return ["type": "settled", "seq": seq, "slot": name, "unmounted": true]
         case "shutdown":
             exit(0)
         default:
-            throw Contradicted("the Linux renderer does not answer '\(type)': it renders settled frames of islands and screens (display, mount, keys, unmount)")
+            throw Contradicted("the Linux renderer does not answer '\(type)': it renders islands, screens and the app (display, mount, keys, input, stream, app, unmount)")
         }
     }
 
@@ -224,7 +226,7 @@ final class Renderer {
         return screen
     }
 
-    private func remove(_ slot: Slot) {
+    func remove(_ slot: Slot) {
         guard let screen = slot.screen, let place = slot.place else { return }
         screen.views[place] = nil
         if !slots.values.contains(where: { $0.screen === screen }) { screens[screen.id] = nil }
@@ -242,7 +244,7 @@ final class Renderer {
         return out
     }
 
-    private func emitter(for slot: String) -> MotuEmit {
+    func emitter(for slot: String) -> MotuEmit {
         { [weak self] name, args in
             guard let self, let current = self.current else { return } // called outside a request: nobody to tell
             current.send(Nrp.event(seq: current.seq, slot: slot, name: name, detail: args))
@@ -253,7 +255,7 @@ final class Renderer {
 
     /// The slot's arrangement once still, drawn: its frame, its text and what lies under them.
     /// Without a picture when not `pictured` (a live page, whose stream already shows the pixels).
-    private func settled(_ slot: Slot, seq: Int, pictured: Bool = true) -> Nrp.Message {
+    func settled(_ slot: Slot, seq: Int, pictured: Bool = true) -> Nrp.Message {
         let started = Date()
         let frame: Frame
         var at: CGRect?
@@ -319,7 +321,7 @@ final class Renderer {
 
     /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
     /// answered, or by its text (exact first, then contained).
-    private func tap(_ slot: Slot, node: Int?, text: String?) throws {
+    func tap(_ slot: Slot, node: Int?, text: String?) throws {
         let nodes = slot.nodes
         let target: Semantics.Node?
         if let node {
@@ -388,8 +390,9 @@ func onPhone(_ view: AnyView) -> AnyView {
 }
 
 /// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
-private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets()) -> _HeadlessRenderer {
-    let renderer = _HeadlessRenderer(rootView: onPhone(view), width: width, height: height, scale: Device.scale, safeArea: safeArea)
+/// `touches`: the finger reaches the view's gestures (the app on the phone screen, used live).
+private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets(), touches: Bool = false) -> _HeadlessRenderer {
+    let renderer = _HeadlessRenderer(rootView: onPhone(view), width: width, height: height, scale: Device.scale, safeArea: safeArea, touches: touches)
     renderer.enableAccessibility()
     return renderer
 }
@@ -504,6 +507,9 @@ final class Slot {
     var place: String?
     /// The tree last answered: what a tap names.
     var nodes: [Semantics.Node] = []
+    /// The finger reaches the view's gestures (a whole app on the phone screen, NRP `app`); otherwise a
+    /// live tap is the node's action, as for every island the checks render.
+    var touches = false
     private(set) var renderer: _HeadlessRenderer?
     /// How far down the view was moved to centre it in its frame, last drawn (points).
     private(set) var liveOffset: CGFloat = 0
@@ -535,7 +541,7 @@ final class Slot {
         if let renderer {
             renderer.update(rootView: onPhone(view))
         } else if island.fillsScreen {
-            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
+            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea, touches: touches)
         } else {
             renderer = makeRenderer(view, width: Device.width)
             renderer?.roundsFittingHeightUp = true

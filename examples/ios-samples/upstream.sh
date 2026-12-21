@@ -8,9 +8,18 @@ here="$(cd "$(dirname "$0")" && pwd)"
 url=https://github.com/OpenSwiftUIProject/OpenSwiftUI-Samples.git
 pin=53e73be49e592928cb4d2b16fbcd85ec4c3ba027
 dir="$here/upstream"
-if [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)" = "$pin" ]; then exit 0; fi
-rm -rf "$dir"
-git init -q "$dir"
-git -C "$dir" fetch -q --depth 1 "$url" "$pin"
-git -C "$dir" -c advice.detachedHead=false checkout -q FETCH_HEAD
-echo "ios-samples: OpenSwiftUI-Samples at ${pin:0:7} in $dir" >&2
+# fetch <url> <pin> <dir> <name>: the repository at the pin, once.
+fetch() {
+  if [ "$(git -C "$3" rev-parse HEAD 2>/dev/null || true)" = "$2" ]; then return 0; fi
+  rm -rf "$3"
+  git init -q "$3"
+  git -C "$3" fetch -q --depth 1 "$1" "$2"
+  git -C "$3" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  echo "ios-samples: $4 at ${2:0:7} in $3" >&2
+}
+fetch "$url" "$pin" "$dir" OpenSwiftUI-Samples
+# Wiggles (Apache-2.0, https://github.com/sameersyd/Wiggles-iOS): a real app with navigation — a list
+# that pushes a detail screen — beside the samples, which have none. Its own sources, unchanged, in
+# ./upstream-wiggles; nothing of it is copied into motu. Its font (Sailec, commercial) is not used on
+# either side: both draw the system font in its place.
+fetch https://github.com/sameersyd/Wiggles-iOS.git 351cdd2030296ba731a7d94a81a022b891e8ea6f "$here/upstream-wiggles" Wiggles

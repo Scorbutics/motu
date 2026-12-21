@@ -193,9 +193,15 @@ public func generate(targets: [String], roots: [String] = [], sources: [String: 
     }
     if !problems.isEmpty { throw RegistryError(problems.joined(separator: "\n")) }
 
+    // A module whose islands take nothing (an App, a view with no parameters) and arrange nothing (no
+    // root) is imported by those declarations alone (`@testable import struct M.T`): nothing else of it is
+    // in scope, so two apps that each declare a `ContentView` do not collide in this file, whatever their
+    // modules are named (`M.ContentView` cannot say it when M also declares a type named M). A module whose
+    // islands take values is imported whole: their parameter types and defaults are written in its names.
     var imports = Set(["import MotuRenderer", "import SwiftUI"])
+    let whole = Set(decls.filter { !$0.parameters.isEmpty }.map(\.module) + rootDecls.map(\.module))
     for d in decls + rootDecls {
-        imports.insert("@testable import \(d.module)")
+        imports.insert(whole.contains(d.module) ? "@testable import \(d.module)" : "@testable import struct \(d.module).\(d.name)")
         for i in d.imports where !i.hasSuffix(" \(d.module)") { imports.insert(i) }
     }
     var out = """

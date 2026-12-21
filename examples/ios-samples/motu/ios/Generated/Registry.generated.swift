@@ -15,9 +15,37 @@ import SwiftUI
 import UIKit
 @testable import ApiCases
 @testable import Game2048
-@testable import HelloWorld
-@testable import LabProbes
 @testable import TimingCurves
+@testable import struct HelloWorld.ContentView
+@testable import struct HelloWorld.HelloWorld
+@testable import struct LabProbes.AssetColorProbe
+@testable import struct LabProbes.CanvasGradientProbe
+@testable import struct LabProbes.CanvasProbe
+@testable import struct LabProbes.ColorNameProbe
+@testable import struct LabProbes.ContentUnavailableProbe
+@testable import struct LabProbes.ControlsProbe
+@testable import struct LabProbes.CoreDataProbe
+@testable import struct LabProbes.CornerProbe
+@testable import struct LabProbes.DeviceProbe
+@testable import struct LabProbes.FontFallbackProbe
+@testable import struct LabProbes.KeyframeAnimatorProbe
+@testable import struct LabProbes.KeyframeCurvesProbe
+@testable import struct LabProbes.LayoutProbe
+@testable import struct LabProbes.ListFormatterProbe
+@testable import struct LabProbes.ObjectsProbe
+@testable import struct LabProbes.PhaseAnimatorAppearProbe
+@testable import struct LabProbes.PhaseAnimatorProbe
+@testable import struct LabProbes.RedactionProbe
+@testable import struct LabProbes.SectionProbe
+@testable import struct LabProbes.SegmentProbe
+@testable import struct LabProbes.ShapesProbe
+@testable import struct LabProbes.StyleProbe
+@testable import struct LabProbes.SwiftDataProbe
+@testable import struct LabProbes.SymbolPhaseProbe
+@testable import struct LabProbes.SymbolProbe
+@testable import struct LabProbes.UIKitProbe
+@testable import struct LabProbes.WeightProbe
+@testable import struct Wiggles.Wiggles_iOSApp
 
 let motuRegistry: [String: MotuIsland] = [
     "ApiCases.ApiCase": MotuIsland(inputs: ["name"], outputs: []) { seed, emit in
@@ -130,6 +158,7 @@ let motuRegistry: [String: MotuIsland] = [
         ))
     },
     "TimingCurves.TimingCurves": MotuIsland(app: { TimingCurves() }),
+    "Wiggles.Wiggles_iOSApp": MotuIsland(app: { Wiggles_iOSApp() }),
 ]
 
 let motuRoots: [String: MotuRoot] = [:]

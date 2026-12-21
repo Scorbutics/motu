@@ -108,7 +108,33 @@ final class RegistryTests: XCTestCase {
         """
         let out = try generate(targets: ["G.Game"], sources: ["G": [src]])
         XCTAssertTrue(out.contains("\"G.Game\": MotuIsland(app: { Game() }),"), out)
-        XCTAssertTrue(out.contains("@testable import G"), out)
+        XCTAssertTrue(out.contains("@testable import struct G.Game"), out)
+    }
+
+    func testTwoAppsThatEachDeclareAContentViewDoNotCollide() throws {
+        let hello = """
+        import SwiftUI
+        public struct Hello: App { public var body: some Scene { WindowGroup { ContentView() } } }
+        struct ContentView: View { var body: some View { Text("hi") } }
+        """
+        let dogs = """
+        import SwiftUI
+        struct Dogs: App { var body: some Scene { WindowGroup { ContentView() } } }
+        struct ContentView: View { var body: some View { Text("dogs") } }
+        """
+        let board = """
+        import SwiftUI
+        struct Board: View { var size: Int = 4; var body: some View { Text("x") } }
+        """
+        let out = try generate(targets: ["Hello.Hello", "Hello.ContentView", "Dogs.Dogs", "B.Board"],
+                               sources: ["Hello": [hello], "Dogs": [dogs], "B": [board]])
+        // Taking nothing: imported by the islands' declarations only, so Dogs' ContentView is not in scope.
+        XCTAssertTrue(out.contains("@testable import struct Hello.ContentView"), out)
+        XCTAssertTrue(out.contains("@testable import struct Hello.Hello"), out)
+        XCTAssertTrue(out.contains("@testable import struct Dogs.Dogs"), out)
+        XCTAssertFalse(out.contains("@testable import Dogs\n"), out)
+        // Taking values: imported whole, its parameter types in scope.
+        XCTAssertTrue(out.contains("@testable import B\n"), out)
     }
 
     func testARootNeedsDefaultsAndPlaces() {

@@ -3,3 +3,6 @@
 import type { LagoonOverrides } from '@motujs/react';
 
 export const regions: LagoonOverrides['regions'] = {};
+
+// The apps' screens (src/screens/screens.ts): each sample app on the phone, used live.
+export { SCREENS as screens } from '../../../src/screens/screens';

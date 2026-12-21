@@ -186,6 +186,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-wiggles-app': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
 } as const;
 
 type Tag = keyof typeof CONTRACTS;

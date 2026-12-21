@@ -39,6 +39,23 @@ let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "
 // says why).
 let combineByAlias: [SwiftSetting] = [.unsafeFlags(["-module-alias", "Combine=MotuCombine"])]
 
+// Wiggles (../../upstream-wiggles), a real app: `import SwiftUI` is the engine's SwiftUI, as for the held-out
+// apps (their linux/Package.swift), not the samples' `OpenSwiftUI` define. On iOS, Foundation brings Combine
+// (`ObservableObject`, `@Published` in a file importing Foundation alone) and Observation: imported implicitly
+// here. Swift 5 mode, as the held-out apps on Linux. Its `@main` renamed, so the lagoon host's main is the
+// process's (as on iOS: ../../Package.swift); its Info.plist and its font (Sailec, commercial) left out.
+let wiggles: Target = .target(
+    name: "Wiggles",
+    dependencies: ["SwiftUI", "Combine", "Observation", "AppleAdditions"].map { .product(name: $0, package: "linux-renderer") },
+    path: sources("Wiggles"),
+    exclude: ["Info.plist", "sailec", "Preview Content"],
+    resources: [.copy("Assets.xcassets")],
+    swiftSettings: [.swiftLanguageMode(.v5)] + foundationBringsObservation + combineByAlias + [
+        .unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "MotuCombine"]),
+        .unsafeFlags(["-Xfrontend", "-entry-point-function-name", "-Xfrontend", "wiggles_main"]),
+    ]
+)
+
 let package = Package(
     name: "SamplesLagoonLinux",
     dependencies: [
@@ -50,7 +67,7 @@ let package = Package(
         // ObservableObject, as an app's is.
         .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
     ],
-    targets: samples.map {
+    targets: [wiggles] + samples.map {
         .target(
             name: $0,
             dependencies: sampleDependencies + ($0 == "LabProbes" ? [
@@ -71,8 +88,8 @@ let package = Package(
                 .product(name: "CoreData", package: "linux-renderer"),
             ] : []),
             path: sources($0),
-            // CoreDataProbe's model: the CoreDataModels plugin reads it (its classes, its ProbeModel.momd).
             exclude: $0 == "LabProbes" ? ["ProbeModel.xcdatamodeld"] : [],
+            // CoreDataProbe's model: the CoreDataModels plugin reads it (its classes, its ProbeModel.momd).
             // AssetColorProbe's colour sets: the catalog's source, which the engine reads (Color(_:bundle:)).
             resources: $0 == "LabProbes" ? [.copy("Probe.xcassets")] : nil,
             swiftSettings: [.define("OpenSwiftUI")],
@@ -94,7 +111,7 @@ let package = Package(
         .executableTarget(
             name: "motu-lagoon-linux",
             // AppImports too, so every build of the host checks it.
-            dependencies: samples.map { .target(name: $0) } + ["AppImports", "ManagedAccessors"] + [
+            dependencies: (samples + ["Wiggles"]).map { .target(name: $0) } + ["AppImports", "ManagedAccessors"] + [
                 .product(name: "SwiftUI", package: "linux-renderer"),
                 .product(name: "MotuRenderer", package: "linux-renderer"),
             ],

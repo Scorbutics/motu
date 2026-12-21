@@ -39,6 +39,7 @@ import { element as tileElement } from './tile.island';
 import { element as timingCurvesAppElement } from './timing-curves-app.island';
 import { element as uikitProbeElement } from './uikit-probe.island';
 import { element as weightProbeElement } from './weight-probe.island';
+import { element as wigglesAppElement } from './wiggles-app.island';
 
 // ISOLATION, from motu.config.json, applied by IMPORTING this file.
 //
@@ -52,7 +53,7 @@ import { element as weightProbeElement } from './weight-probe.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, objectsProbeElement, phaseAnimatorAppearProbeElement, phaseAnimatorProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [apiCaseElement, assetColorProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, objectsProbeElement, phaseAnimatorAppearProbeElement, phaseAnimatorProbeElement, redactionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement, wigglesAppElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -95,4 +96,5 @@ export interface ElementTypes {
   'x-timing-curves-app': typeof timingCurvesAppElement;
   'x-uikit-probe': typeof uikitProbeElement;
   'x-weight-probe': typeof weightProbeElement;
+  'x-wiggles-app': typeof wigglesAppElement;
 }

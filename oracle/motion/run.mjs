@@ -107,6 +107,8 @@ const probes = [
     target: 'LabProbes.BackSwipeProbe', wait: 2000, swipes: [
       // From the leading edge, past the middle, inside the probe's 700 points, with XCTest (edgeSwipe): idb's
       // touches, at x=2 and at x=0, were failed by the pop gesture at once.
+      // First lifted before the middle, slowly (it goes back, still pushed), then past it.
+      { edge: { y: 420, to: 120, speed: 200 }, then: 3000 },
       { edge: { y: 420, to: 330, speed: 800 }, then: 3000 },
     ],
   },

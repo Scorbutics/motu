@@ -463,6 +463,55 @@ static int64_t n_ASensorEventQueue_getEvents(SensorQueue *q, SensorEvent *out, u
   return n;
 }
 
+// android.system.Os's environment (motu's dev.motu.android.ProcessEnv): this process's, which the translated libraries'
+// getenv reads. On a desktop JVM motu's native bridge answers these; here nothing did, so an app's Os.setenv("X", ...)
+// for its native code went nowhere. ProcessEnv.builtin says they are bound.
+static jint penv_set(JNIEnv *env, jclass, jstring name, jstring value, jboolean overwrite) {
+  const char *n = env->GetStringUTFChars(name, nullptr), *v = env->GetStringUTFChars(value, nullptr);
+  int r = setenv(n, v, overwrite) == 0 ? 0 : errno;
+  environ_changed();
+  env->ReleaseStringUTFChars(value, v), env->ReleaseStringUTFChars(name, n);
+  return r;
+}
+static jint penv_unset(JNIEnv *env, jclass, jstring name) {
+  const char *n = env->GetStringUTFChars(name, nullptr);
+  int r = unsetenv(n) == 0 ? 0 : errno;
+  environ_changed();
+  env->ReleaseStringUTFChars(name, n);
+  return r;
+}
+static jstring penv_get(JNIEnv *env, jclass, jstring name) {
+  const char *n = env->GetStringUTFChars(name, nullptr), *v = getenv(n);
+  env->ReleaseStringUTFChars(name, n);
+  return v ? env->NewStringUTF(v) : nullptr;
+}
+static jobjectArray penv_all(JNIEnv *env, jclass) {
+  int n = 0;
+  while (environ[n]) n++;
+  jobjectArray out = env->NewObjectArray(n, env->FindClass("java/lang/String"), nullptr);
+  for (int i = 0; i < n; i++) {
+    jstring s = env->NewStringUTF(environ[i]);
+    env->SetObjectArrayElement(out, i, s), env->DeleteLocalRef(s);
+  }
+  return out;
+}
+static void attach_process_env(JNIEnv *env) {
+  static std::atomic<bool> done{false};
+  if (done) return;
+  jclass c = env->FindClass("dev/motu/android/ProcessEnv");
+  if (!c) return (void) env->ExceptionClear();  // a renderer from before it
+  JNINativeMethod m[] = {
+    {(char *) "set", (char *) "(Ljava/lang/String;Ljava/lang/String;Z)I", (void *) penv_set},
+    {(char *) "unset", (char *) "(Ljava/lang/String;)I", (void *) penv_unset},
+    {(char *) "get", (char *) "(Ljava/lang/String;)Ljava/lang/String;", (void *) penv_get},
+    {(char *) "all", (char *) "()[Ljava/lang/String;", (void *) penv_all},
+  };
+  jfieldID builtin = env->GetStaticFieldID(c, "builtin", "Z");
+  if (!builtin || env->RegisterNatives(c, m, 4)) java_failed(env);
+  else env->SetStaticBooleanField(c, builtin, JNI_TRUE), done = true;
+  env->DeleteLocalRef(c);
+}
+
 // Gives the class (a reference of any kind) whose static methods answer. Without this call, the first JNI_OnLoad looks for
 // it with FindClass.
 extern "C" void ecv_android_attach(JNIEnv *env, jclass ndk);
@@ -472,6 +521,7 @@ void ecv_android_attach(JNIEnv *env, jclass ndk) {
   JNINativeMethod m = {(char *) "sensorEvent", (char *) "(JIIJ[F)V", (void *) sensor_event};
   if (env->RegisterNatives(ndk, &m, 1)) java_failed(env);
   ndk_class = (jclass) env->NewGlobalRef(ndk);
+  attach_process_env(env);
 }
 static void android_onload(JavaVM *vm) {
   host_vm = vm;

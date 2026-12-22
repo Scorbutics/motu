@@ -13,6 +13,7 @@ const texts = new Map(); // the same|text → {glyphs, positions}
 const paths = new Map(); // evenOdd|SVG data → path
 const blurs = new Map(); // sigma → mask filter
 const images = new Map(); // file → image
+const recorded = []; // display lists to draw before the app does
 
 /** Caches of what frames draw, kept while small: an app that draws ever new text would fill them. */
 const cached = (map, key, make, limit = 4000) => {
@@ -61,6 +62,9 @@ async function start(base) {
   }));
   paint = new CK.Paint();
   paint.setAntiAlias(true);
+  for (const file of images.keys()) recorded.push({ scale: 1, items: [{ kind: 'image', opacity: 1, frame: [0, 0, 60, 40], image: file }] });
+  const frames = Object.keys(index).filter((p) => p.startsWith('/warm/'));
+  for (const path of frames) recorded.push(decodeDisplayList(new Uint8Array(bytes.slice(index[path][0], index[path][0] + index[path][1]))));
 }
 
 function sized(width, height) {
@@ -241,6 +245,14 @@ function draw(sk, item) {
   }
 }
 
+function drawClipped(sk, item) {
+  const clips = item.clips ?? [];
+  if (clips.length) sk.save();
+  for (const c of clips) clip(sk, c);
+  draw(sk, item);
+  if (clips.length) sk.restore();
+}
+
 function frame(bytes) {
   const list = decodeDisplayList(bytes);
   sized(Math.max(1, Math.round(list.width * list.scale)), Math.max(1, Math.round(list.height * list.scale)));
@@ -248,48 +260,34 @@ function frame(bytes) {
   sk.clear(CK.WHITE);
   sk.save();
   sk.scale(list.scale, list.scale);
-  for (const item of list.items) {
-    const clips = item.clips ?? [];
-    if (clips.length) sk.save();
-    for (const c of clips) clip(sk, c);
-    draw(sk, item);
-    if (clips.length) sk.restore();
-  }
+  for (const item of list.items) drawClipped(sk, item);
   sk.restore();
   surface.flush();
   return canvas.transferToImageBitmap();
 }
 
-/** What the first frames would otherwise wait for, done before the app opens: Skia's programs for the shapes
- * apps draw, and every picture on the GPU (drawn once each, unseen). */
-function warm() {
-  if (!gr) return;
+/** What frames would otherwise wait for the first time they draw it, drawn once unseen while the engine
+ * loads: every picture (it goes to the GPU), and the frames recorded of these apps that made Skia build a
+ * program (record-warm.mjs). One a step: a frame that comes in between is drawn at once. */
+function warm(lists) {
+  if (!gr || globalThis.motuCold || !lists.length) return;
+  const { items, scale } = lists.shift();
   const sk = surface.getCanvas();
-  const ink = { red: 0.2, green: 0.4, blue: 0.6, alpha: 1 }, frame = [8, 8, 60, 40];
-  const round = 'M8 20 C8 10 10 8 20 8 L60 8 C66 8 68 10 68 20 L68 48 L8 48 Z';
-  const fill = { kind: 'fill', opacity: 1, color: ink, frame };
-  const stops = [{ location: 0, color: ink }, { location: 1, color: BLACK }];
-  const gradient = { kind: 'linear', start: [8, 8], end: [68, 48], stops };
-  const shapes = [{ outline: 'rect' }, { outline: 'roundedRect', cornerRadius: 8 }, { outline: 'ellipse' }, { outline: 'path', path: round }];
-  const words = { kind: 'text', opacity: 1, frame, color: ink, glyphs: [{ x: 0, baseline: 16, pointSize: 17, weight: 0, text: 'Aa' }] };
-  const items = shapes.flatMap((s) => [{ ...fill, ...s }, { ...fill, ...s, gradient }, { ...fill, ...s, shadow: { color: BLACK, radius: 4, offset: [0, 2] } }]);
-  for (const clipped of [false, true]) {
-    sk.save();
-    if (clipped) clip(sk, { path: round });
-    for (const item of [...items, words]) draw(sk, item);
-    sk.restore();
-    surface.flush();
-  }
-  for (const file of images.keys()) { draw(sk, { kind: 'image', opacity: 1, frame, image: file }); surface.flush(); }
-  sk.clear(CK.WHITE);
+  sk.save();
+  try {
+    sk.scale(scale, scale);
+    for (const item of items) drawClipped(sk, item);
+  } catch (e) { console.warn(`motu ios-wasm: not warmed: ${e.message}`); }
+  sk.restore();
   surface.flush();
+  setTimeout(warm, 0, lists);
 }
 
 onmessage = async ({ data: m }) => {
   if (m.type !== 'start') return;
   try {
     await start(m.base);
-    try { sized(390, 844); warm(); } catch (e) { console.warn(`motu ios-wasm: not warmed: ${e.message}`); }
+    sized(1206, 2622);
   } catch (e) {
     postMessage({ type: 'failed', message: `the painter did not start: ${e?.stack ?? e}` });
     return;
@@ -301,4 +299,5 @@ onmessage = async ({ data: m }) => {
     postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height, ms: performance.now() - began, bytes: data.frame?.length }, bitmap ? [bitmap] : []);
   };
   postMessage({ type: 'ready' });
+  warm(recorded);
 };

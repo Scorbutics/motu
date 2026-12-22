@@ -17,7 +17,7 @@ const SCENARIOS = {
 };
 const q = (a, f) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * f))] : NaN);
 const r1 = (x) => Math.round(x * 10) / 10;
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist', ...(process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean)] });
 const open = async (app) => {
   const p = await browser.newPage({ viewport: { width: 460, height: 960 } });
   await p.goto(`http://127.0.0.1:${port}/?app=${app}`);

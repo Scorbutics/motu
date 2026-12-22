@@ -163,3 +163,30 @@ two runs each, ms (the range is the two runs):
 - Not measured: the phone.
 
 Raw: `apps/2026-12-23-laptop/`.
+
+### The same day, a second round: the first push, 2048's paint spikes, the download
+
+Against the round above, alternated, two runs each, ms:
+
+| | Before | After |
+| --- | --- | --- |
+| Wiggles, first push of a detail screen: longest frame | 234–254 | 152–162 |
+| of which the engine's requests | 176–189 | 111–132 |
+| 2048: longest paint | 31–68 | 19–20 |
+| TimingCurves: longest frame | 80–103 | 54–67 |
+| Download: engine / painter / files, MB | 21.2 / 2.6 / 8.3 | 7.7 / 2.3 / 6.9 |
+
+Typical frames did not change beyond the noise (Wiggles push p50 16.3–16.6 → 15.1–15.9), nor did a local open (1.3–1.4 s).
+
+- **The first push**: Compute asked Swift whether each new type is Equatable, about 1 ms each to hear no. It now
+  knows (the fork's `Docs/Wasm.md`); the four apps' 1,650 types were checked against Swift's own answers.
+  The asset catalogs are walked once, not once a name (30 ms of it).
+- **2048**: Skia builds a program for each new kind of drawing, 15–40 ms in the middle of a move. The frames
+  that make it do so are recorded (`packages/ios-wasm/record-warm.mjs`, 14 frames, 56 kB) and drawn unseen while
+  the engine loads. Record them again when the apps' looks change.
+- **The download**: ICU's data for English only (`--locales`), binaryen's `-O2` and no function names, brotli
+  at 11, and no HEIC photo (nothing reads it).
+- The pictures: the screens at rest are identical; of 775 million pixels in motion 181 differ, by 1 of 255.
+- What remains of the first push is the engine building the screen itself, spread over many small costs.
+
+Raw: `apps/2026-12-23-laptop/before-after-2.txt`, `first-push/`.

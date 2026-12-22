@@ -33,4 +33,4 @@ Milliseconds of work a frame (engine and drawing), and between frames, while a s
 | 2048, swipes | 7.8 | 13.2 | 50 | 16.7 | 16.8 |
 | TimingCurves, play | 10.6 | 20.1 | 83 | 16.7 | 21.0 |
 
-A Linux build was running at the time. Not measured on a phone. 32 MB to download.
+A Linux build was running at the time. Not measured on a phone. 17 MB to download (32 before 2026-12-23).

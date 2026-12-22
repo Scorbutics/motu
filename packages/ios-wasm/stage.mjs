@@ -5,6 +5,11 @@
 //
 //   node stage.mjs --module <app.wasm> --font <InterVariable.ttf> --out <dir>
 //                  [--catalog <name>=<Assets.xcassets>]… [--symbols <symbols.json>]
+//                  [--warm <frames>] [--locales en,fr] [--optimize no] [--quality 9]
+//
+// --locales keeps ICU's data for these languages only (shrink.mjs); without it, every language stays. The
+// module is optimised (wasm-opt on the PATH, or WASM_OPT) and loses its function names; `--optimize no` leaves it as built, for a profile.
+// --warm ships the frames record-warm.mjs kept, which the painter draws before the app opens.
 //
 // PYTHON names a python3 with fonttools (fonts.py). The app's files (fonts, catalogs, the symbol table) are
 // packed in one: files.json, {path: [offset, length]}, and files.bin.
@@ -15,7 +20,9 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brotliCompressSync, constants } from 'node:zlib';
+import { promisify } from 'node:util';
+import { brotliCompress, constants } from 'node:zlib';
+import { optimize, trimLocales } from './shrink.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = { catalog: [] };
@@ -35,9 +42,9 @@ if (args.serve) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache', ...(br ? { 'content-encoding': 'br' } : {}) });
     createReadStream(br ? `${file}.br` : file).pipe(res);
   }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`));
-} else stage();
+} else await stage();
 
-function stage() {
+async function stage() {
   for (const k of ['module', 'font', 'out']) if (!args[k]) { console.error(`stage: --${k} is required`); process.exit(2); }
   const out = resolve(args.out);
   rmSync(out, { recursive: true, force: true });
@@ -49,7 +56,13 @@ function stage() {
   const kit = dirname(createRequire(import.meta.url).resolve('canvaskit-wasm/bin/canvaskit.js'));
   writeFileSync(join(out, 'canvaskit.mjs'), `${readFileSync(join(kit, 'canvaskit.js'), 'utf8')}\nexport default CanvasKitInit;\n`);
   cpSync(join(kit, 'canvaskit.wasm'), join(out, 'canvaskit.wasm'));
-  cpSync(args.module, join(out, 'app.wasm'));
+  const app = join(out, 'app.wasm');
+  if (args.locales) {
+    const trimmed = trimLocales(readFileSync(args.module), args.locales.split(','));
+    writeFileSync(app, trimmed.bytes);
+    console.log(`stage: ICU data for ${args.locales}: ${trimmed.kept} of ${trimmed.of} items`);
+  } else cpSync(args.module, app);
+  if (args.optimize !== 'no') optimize(app, app);
 
   const packed = [];
   const fonts = mkdtempSync(join(tmpdir(), 'motu-ios-fonts-'));
@@ -58,10 +71,13 @@ function stage() {
   rmSync(fonts, { recursive: true });
   packed.push(['/fonts/Inter.ttf', readFileSync(args.font)]);
   if (args.symbols) packed.push(['/symbols.json', readFileSync(args.symbols)]);
+  if (args.warm) for (const f of readdirSync(args.warm).filter((f) => f.endsWith('.osdl')).sort()) packed.push([`/warm/${f}`, readFileSync(join(args.warm, f))]);
   for (const c of args.catalog) {
     const [name, dir] = c.split(/=(.*)/s);
     for (const f of readdirSync(dir, { recursive: true }).map(String).sort()) {
       if (/\.appiconset(\/|$)/.test(f) || !statSync(join(dir, f)).isFile()) continue;
+      // Neither the engine nor the painter reads these: a photo in one is not shown, and is not sent.
+      if (/\.(heic|heif|pdf|svg)$/i.test(f)) continue;
       packed.push([`/catalogs/${name}.xcassets/${f}`, readFileSync(join(dir, f))]);
     }
   }
@@ -72,11 +88,11 @@ function stage() {
   writeFileSync(join(out, 'files.bin'), Buffer.concat(packed.map(([, b]) => b)));
 
   const encoded = ['app.wasm', 'canvaskit.wasm', 'files.bin'];
-  for (const f of encoded) {
+  await Promise.all(encoded.map(async (f) => {
     const bytes = readFileSync(join(out, f));
-    const br = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: Number(args.quality ?? 9), [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } });
+    const br = await promisify(brotliCompress)(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: Number(args.quality ?? 9), [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } });
     writeFileSync(join(out, `${f}.br`), br);
     console.log(`stage: ${f} ${(bytes.length / 1e6).toFixed(1)} MB, ${(br.length / 1e6).toFixed(1)} MB sent`);
-  }
+  }));
   writeFileSync(join(out, 'motu-web.json'), JSON.stringify({ motu: 'native-web-tree/1', renderer: 'index.html?native&bridge&platform=ios', encoded }, null, 2));
 }

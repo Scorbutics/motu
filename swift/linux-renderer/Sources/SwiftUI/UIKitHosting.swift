@@ -248,3 +248,14 @@ enum UIKitColors {
         return color
     }
 }
+
+extension UIColor {
+    /// SwiftUI's bridge the other way (its interface: UIColor.init(_: Color)): the colour's components, as it
+    /// resolves with no view around it (a colour of the scheme's, in the light one).
+    public convenience init(_ color: Color) {
+        let resolved = color.resolve(in: EnvironmentValues())
+        // The engine gives them linear; UIKit's are sRGB's.
+        func sRGB(_ linear: Float) -> CGFloat { CGFloat(linear <= 0.0031308 ? linear * 12.92 : 1.055 * pow(linear, 1 / 2.4) - 0.055) }
+        self.init(red: sRGB(resolved.linearRed), green: sRGB(resolved.linearGreen), blue: sRGB(resolved.linearBlue), alpha: CGFloat(resolved.opacity))
+    }
+}

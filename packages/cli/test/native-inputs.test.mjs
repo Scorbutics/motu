@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, relative, resolve } from 'node:path';
-import { gradleRoot, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
+import { gradleRoot, hubAppId, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
 
 /** Two Android projects side by side: an app, and a shared renderer it applies from the other's tree. */
 function fixture() {
@@ -177,4 +177,14 @@ test("the renderer an app takes through its motu project's node_modules is part 
   const got = nativeSourceFiles(resolve(base, 'app/motu/roots/lagoon')).map((f) => relative(realpathSync(base), realpathSync(f)));
   assert.ok(got.includes('pkgs/android/renderer/dev/motu/android/Renderer.kt'), got.join('\n'));
   assert.ok(got.includes('pkgs/android/ndk/window.c'), got.join('\n'));
+});
+
+test('an app with no Android build is known to a hub by its slug, else its folder', () => {
+  const { base, lagoonDir } = fixture();
+  const config = resolve(base, 'app/motu/motu.config.json');
+  writeFileSync(config, JSON.stringify({ publishAs: { slug: 'my-ios-app' } }));
+  assert.equal(nativeAppId(lagoonDir), null);
+  assert.equal(hubAppId(lagoonDir), 'my-ios-app');
+  writeFileSync(config, '{}');
+  assert.equal(hubAppId(lagoonDir), 'motu');
 });

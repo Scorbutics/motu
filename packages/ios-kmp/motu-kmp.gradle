@@ -1,0 +1,57 @@
+// motu for a Kotlin Multiplatform app's iOS side, on Linux (packages/ios-kmp/README.md). The app's SHARED
+// module applies it with one line, at the end of its build file:
+//     apply(from = "../../../../packages/ios-kmp/motu-kmp.gradle")
+// It adds a Linux target built from the module's OWN sources: commonMain, and iosMain as it is (what its
+// iOS targets compile), and the processor that writes the Swift module. Without -Pmotu.kmp it adds nothing:
+// every other build of the app is what it was. No source of the app is changed or copied.
+//
+//   -Pmotu.kmp=<dir>               what build.sh built: the processor, and libraries/*.klib
+//   -Pmotu.kmp.libraries=<g:a,…>   dependencies with no Linux build, taken from libraries/ instead
+//   -Pmotu.kmp.defaultArguments    write calls without trailing default arguments too (README.md)
+def built = project.findProperty('motu.kmp')
+if (built) {
+    def here = buildscript.sourceFile.parentFile
+    def kotlin = project.extensions.getByName('kotlin')
+    def apple = kotlin.targets.matching { it.platformType.name == 'native' && it.konanTarget.family.appleFamily }
+    // The name Swift imports: the module's own framework's.
+    def framework = apple.collectMany { t -> t.binaries.findAll { it.class.simpleName.startsWith('Framework') }.collect { it.baseName } }.find() ?: project.name
+
+    kotlin.linuxX64 {
+        binaries.sharedLib { baseName = 'motu_kmp' }
+        // The machine's own libraries that iOS has built in (SQLite: build.sh puts it there), whose C library
+        // is newer than the one Kotlin/Native links against.
+        binaries.configureEach { linkerOpts("-L${built}/system-libraries", '--allow-shlib-undefined') }
+    }
+    kotlin.sourceSets.getByName('linuxX64Main') { set ->
+        // What only iOS compiles, compiled here: Kotlin/Native's own API and any library with a Linux build
+        // are there; Apple's frameworks (platform.UIKit…) are not, and the compiler says which.
+        ['appleMain', 'iosMain'].each { name -> set.kotlin.srcDir("src/$name/kotlin") }
+        set.kotlin.srcDir(new File(here, 'runtime'))
+        set.dependencies { implementation(project.files(new File(built as String, 'libraries').listFiles()?.findAll { it.name.endsWith('.klib') } ?: [])) }
+    }
+    kotlin.sourceSets.getByName('linuxX64Test') { set -> ['appleTest', 'iosTest'].each { set.kotlin.srcDir("src/$it/kotlin") } }
+    project.configurations.configureEach { c ->
+        if (c.name.startsWith('linuxX64') || c.name.startsWith('kspLinuxX64') || c.name.startsWith('kotlinCompilerPluginClasspathLinuxX64')) {
+            (project.findProperty('motu.kmp.libraries') ?: '').split(',').findAll { it }.each { l ->
+                def (group, artifact) = l.split(':')
+                c.exclude(group: group, module: artifact)
+            }
+        }
+    }
+
+    // iosMain's dependencies, for its sources.
+    [Main: ['appleMain', 'iosMain'], Test: ['appleTest', 'iosTest']].each { kind, names ->
+        names.each { n -> kotlin.sourceSets.matching { it.name == n }.configureEach { set ->
+            project.configurations.getByName("linuxX64${kind}Implementation").extendsFrom(project.configurations.getByName(set.implementationConfigurationName))
+            project.configurations.getByName("linuxX64${kind}Implementation").extendsFrom(project.configurations.getByName(set.apiConfigurationName))
+        } }
+    }
+
+    if (!project.pluginManager.hasPlugin('com.google.devtools.ksp')) throw new GradleException("motu: ${project.path} needs the KSP plugin (com.google.devtools.ksp) for motu-kmp.gradle")
+    project.dependencies.add('kspLinuxX64', project.files(new File(built as String, 'motu-kmp-processor.jar')))
+    project.extensions.getByName('ksp').with {
+        arg('motu.module', framework)
+        arg('motu.sources', new File(project.projectDir, 'src').path.replace('\\', '/') + '/')
+        arg('motu.defaultArguments', project.hasProperty('motu.kmp.defaultArguments').toString())
+    }
+}

@@ -8,7 +8,8 @@
 | Licence | Apache-2.0 (`LICENSE` at the pinned commit) |
 
 Nothing of the app is stored here: `upstream.sh` fetches it at the pin into `./upstream` and adds the
-lines that apply `motu.gradle` to `app/build.gradle.kts` (tests only). A lagoon published from this
+lines that apply `motu.gradle` to `app/build.gradle.kts` (tests only) and `motu-kmp.gradle` to
+`shared/build.gradle.kts` (nothing unless asked). A lagoon published from this
 example does carry the app's compiled code, under the licence above.
 
 Why this one: it is a shipped app, not a sample. A `:shared` KMP module (entities, repositories,
@@ -58,13 +59,49 @@ the fold. `/?screen=app` is where to see the app's real screens.
 - `classic-list` fails `null-island` on `sort`: the app shows the chosen order by colour only, with
   nothing in its semantics (what TalkBack reads), so no assertion can tell one order from another.
 
-## iOS: not done
+## iOS
 
-`iosApp` was read, not ported. Its SwiftUI views import the Kotlin framework `shared` (23 of 62 files),
-which Kotlin builds for Apple targets only, while motu's iOS renderer is OpenSwiftUI on Linux. It needs:
+`motu-ios` is the app's iOS side, drawn on Linux: **its own SwiftUI (`iosApp`) over its own Kotlin
+(`shared`)**, both from `./upstream`. No source of either is copied, rewritten by hand or kept here.
 
-1. a Linux Swift module named `shared` giving the views the types they read (`WishEntity`, `TagEntity`,
-   …): a small hand-written one, or a `linuxX64` target added to the app's shared module with a C bridge;
-2. the pure views first (`WishItemView`, `TagItemView`, `MainContentView`), laid out like
-   `examples/ios-scrumdinger` (`Package.swift`, `Islands/`, `motu/ios`, `motu/linux/excluded.json`);
-3. what uses UIKit, WebKit, StoreKit, MessageUI or SwiftUIIntrospect named in `excluded.json`.
+```sh
+export ANDROID_HOME=<the Android SDK>       # the app's Gradle build has an Android module
+cd examples/kmp-wishapp/motu-ios
+motu lagoon serve --watch                   # then /?screen=app
+```
+
+On Linux x86_64 with a JDK 17+, Swift 6.3 and `libsqlite3-dev libharfbuzz-dev libfreetype-dev zlib1g-dev
+pkg-config`. The engine must have what this example added to it (typing, `NavigationPath`, the bottom
+toolbar): until `linux/text` has them, set `MOTU_OPENSWIFTUI` to a checkout of the fork that does.
+`linux/run-renderer.sh` says what each step does:
+
+1. **The Kotlin**: `packages/ios-kmp` compiles `commonMain` and `iosMain` with Kotlin/Native and writes the
+   Swift module `shared` from them.
+2. **The SwiftUI**: `iosApp/WishApp` compiles as it is, less two leftovers that are not in its Xcode project
+   either (`linux/excluded.json`). One rewrite is made on the way, by a tool: `@objc` and `#selector`, which
+   need Objective-C (`swift/linux-renderer/objc-free.mjs`).
+3. **Its Swift packages**: KMP-NativeCoroutines, SwiftUIFlowLayout and SwiftUISnackbar, at the app's own pins,
+   unchanged. `linux/Standins` has what cannot be: the Amplitude SDK, DeviceKit, SwiftUIIntrospect, WebKit and
+   MessageUI (its README says what each does instead).
+
+`linux/drive.mjs` uses the running app as a person would (writes a wish, goes back, finds it in the list) and
+holds the screens to what its Kotlin stored.
+
+### How far this is from an iPhone
+
+- **The Kotlin is compiled for `linuxX64`, not for an iOS target.** The sources are the iOS ones, `iosMain`
+  included, but a program built for iOS cannot run on Linux, and linking the real framework takes Apple's
+  linker. A module that uses `platform.UIKit` or another Apple framework would not compile this way; this
+  app's does not.
+- **The app at this commit would not build on a Mac as it is**, as far as its sources tell (not tried): its
+  Swift calls `TagEntity(id:title:)` and a `WishEntity` without parameters `shared` has since added, and
+  Kotlin's export has no default arguments. `--default-arguments` accepts those calls here.
+- iCloud is absent (no backup is ever found), mail cannot be sent, a web page is not shown, nothing is sent
+  to the app's analytics.
+- Typing goes at the end of a field: no moving the caret, no selection. `@FocusState` does not follow it.
+- **Menus do not open.** The wish's "…" button (mark done, delete) is not drawn, and a long press on a link or a
+  tag opens nothing. So a wish cannot be marked done or deleted from its page.
+- A link in a list is blue with no chevron; an iPhone draws it black with one. Markdown in a text shows as written.
+- Text is in DejaVu Sans or Inter, not San Francisco. The symbols are Material's, at estimated sizes
+  (`symbols/`), not Apple's.
+- Relaunching from the page keeps the app's data; a new renderer starts it empty.

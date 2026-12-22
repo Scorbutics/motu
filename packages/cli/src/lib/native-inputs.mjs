@@ -18,7 +18,7 @@
 // THE DIRECTION TO BE WRONG IN is "re-run", as for the rest of the fingerprint: a file here that does
 // not reach a render only costs a re-proof.
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
-import { dirname, extname, resolve, sep } from 'node:path';
+import { basename, dirname, extname, resolve, sep } from 'node:path';
 
 const SKIP_DIRS = new Set(['build', '.gradle', '.git', 'node_modules', '.motu', '.idea', '.cxx', '.kotlin', '.externalNativeBuild']);
 // C and C++: a renderer's native layer (an NDK it answers an app's libraries with) changes what renders.
@@ -232,4 +232,18 @@ export function nativeAppId(lagoonDir) {
     }
   }
   return ids.size === 1 ? [...ids][0] : null;
+}
+
+/**
+ * The name a renderer hub knows a project's app by: its Android `applicationId`, else (an iOS app) the
+ * project's published slug, else its folder. The page asks the hub for it, and `motu renderer` registers it.
+ */
+export function hubAppId(lagoonDir, project) {
+  const app = nativeAppId(lagoonDir);
+  if (app) return app;
+  let dir = resolve(lagoonDir);
+  while (dir !== dirname(dir) && !existsSync(resolve(dir, 'motu.config.json'))) dir = dirname(dir);
+  let slug;
+  try { slug = JSON.parse(readFileSync(resolve(dir, 'motu.config.json'), 'utf8')).publishAs?.slug; } catch { /* defaults */ }
+  return slug || basename(project ?? (dir === dirname(dir) ? resolve(lagoonDir) : dir));
 }

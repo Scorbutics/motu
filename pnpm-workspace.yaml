@@ -20,6 +20,8 @@ packages:
   # A real Kotlin Multiplatform app, fetched at a pin (examples/kmp-wishapp/upstream.sh): its Android side
   # drawn by the renderer, its shared module's own types seeding the islands.
   - 'examples/kmp-wishapp/motu'
+  # Its iOS side: the same shared Kotlin, compiled by Kotlin/Native under the app's own SwiftUI.
+  - 'examples/kmp-wishapp/motu-ios'
   # The iOS example's motu project (docs/proposals/ios-oracle.md): native islands over a SwiftUI app,
   # rendered in the iOS Simulator on macOS CI and replayed in a published lagoon.
   - 'examples/ios-hello/motu'

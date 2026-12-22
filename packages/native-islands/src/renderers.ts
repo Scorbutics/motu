@@ -56,6 +56,12 @@ export function expectedApp(): string | undefined {
   return g.__MOTU_NATIVE_APP__ || baked || undefined;
 }
 
+declare const __MOTU_NATIVE_HUB_APP__: string | undefined;
+/** The name this project's app has at a renderer hub, for an app with no `applicationId` (an iOS app). */
+function hubApp(): string | undefined {
+  return expectedApp() ?? ((typeof __MOTU_NATIVE_HUB_APP__ === 'string' && __MOTU_NATIVE_HUB_APP__) || undefined);
+}
+
 /**
  * The renderers this page can use. A lagoon may carry BOTH: the in-browser renderer
  * (`__MOTU_NATIVE_URL__`, any non-`ws:` address) and a renderer process (`__MOTU_NATIVE_SERVER__`, a
@@ -123,7 +129,7 @@ export function withSession(url: string, session: string): string {
  * A renderer of its own ignores it; an address that already names an app keeps its own.
  */
 export function forApp(url: string | undefined): string | undefined {
-  const app = expectedApp();
+  const app = hubApp();
   if (!url || !app || !/^wss?:/i.test(url)) return url;
   try {
     const u = new URL(url);

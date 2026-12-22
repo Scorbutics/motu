@@ -385,6 +385,7 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
 }
 @preconcurrency @MainActor public protocol UIApplicationDelegate {
     @available(iOS 2.0, *) func applicationDidFinishLaunching(_ application: UIApplication)
+    @available(iOS 3.0, *) func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]?) -> Bool
     @available(iOS 2.0, *) func applicationDidBecomeActive(_ application: UIApplication)
     @available(iOS 2.0, *) func applicationWillResignActive(_ application: UIApplication)
     @available(iOS, introduced: 2.0, deprecated: 9.0) func application(_ application: UIApplication, handleOpen url: URL) -> Bool
@@ -437,6 +438,7 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
 }
 extension UIApplicationDelegate {
     @available(iOS 2.0, *) public func applicationDidFinishLaunching(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationDidFinishLaunching(_:)", [application]) }
+    @available(iOS 3.0, *) public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]?) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:didFinishLaunchingWithOptions:)", [application, launchOptions]), "UIKit.UIApplicationDelegate.application(_:didFinishLaunchingWithOptions:)") }
     @available(iOS 2.0, *) public func applicationDidBecomeActive(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationDidBecomeActive(_:)", [application]) }
     @available(iOS 2.0, *) public func applicationWillResignActive(_ application: UIApplication) { Behaviour.call("UIKit.UIApplicationDelegate.applicationWillResignActive(_:)", [application]) }
     @available(iOS, introduced: 2.0, deprecated: 9.0) public func application(_ application: UIApplication, handleOpen url: URL) -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplicationDelegate.application(_:handleOpen:)", [application, url]), "UIKit.UIApplicationDelegate.application(_:handleOpen:)") }

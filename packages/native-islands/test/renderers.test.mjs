@@ -1,7 +1,7 @@
 // Which renderer a page takes by default, and that it is always one the page offers (the bezel's list shows it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderer, renderers, rendererUrl } from '../dist/renderers.js';
+import { expectedApp, renderer, renderers, rendererUrl } from '../dist/renderers.js';
 
 const page = (globals, stored = {}) => {
   delete globalThis.__MOTU_NATIVE_URL__;
@@ -31,4 +31,11 @@ test('with both, the server unless the person chose the browser', () => {
 test('with neither, the renderer on the host that served the page', () => {
   page({});
   assert.equal(renderer(), 'server');
+});
+
+test('an app with no applicationId asks the hub for itself by its project name, and is held to no renderer', () => {
+  page({ location: { hostname: 'localhost', protocol: 'http:' }, __MOTU_NATIVE_HUB_APP__: 'my-ios-app' });
+  assert.equal(rendererUrl(), 'ws://localhost:8787/?app=my-ios-app');
+  assert.equal(expectedApp(), undefined);
+  delete globalThis.__MOTU_NATIVE_HUB_APP__;
 });

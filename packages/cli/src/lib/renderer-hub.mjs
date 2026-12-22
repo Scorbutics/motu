@@ -99,9 +99,9 @@ export async function projectApp(projectDir) {
   let script;
   try { script = JSON.parse(readFileSync(resolve(lagoonDir, 'lagoon.config.json'), 'utf8'))?.native?.renderer; } catch { /* none */ }
   if (typeof script !== 'string' || !script) return null;
-  const { nativeAppId } = await import('./native-inputs.mjs');
+  const { hubAppId } = await import('./native-inputs.mjs');
   const slug = config.publishAs?.slug;
-  const id = nativeAppId(lagoonDir) || slug || basename(dir);
+  const id = hubAppId(lagoonDir, dir);
   return { id, script: resolve(lagoonDir, script), project: dir, aliases: slug && slug !== id ? [slug] : [] };
 }
 

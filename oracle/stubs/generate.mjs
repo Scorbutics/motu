@@ -17,7 +17,7 @@
 // Writes swift/linux-renderer/Sources/Device/<F>/<F>.generated.swift, the manifest's list of them
 // (swift/linux-renderer/Package.swift) and oracle/stubs/<F>.json (what was kept, what was dropped and why).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +33,9 @@ const only = opt('--only')?.split(',');
 const scratch = resolve(opt('--scratch') ?? join(repo, '.scratch-logs/stubs'));
 const rounds = Number(opt('--rounds') ?? 40);
 const check = args.includes('--check');
+// `--host <linux package>`: compile in a host's own build (examples/ios-samples/motu/linux), which has the
+// engine built already; for the frameworks built on SwiftUI.
+const hostPackage = opt('--host');
 // Frameworks with at most this many public types are generated whole.
 const WHOLE = 120;
 mkdirSync(scratch, { recursive: true });
@@ -56,6 +59,25 @@ const writeList = () => {
   writeFileSync(manifest, head + BEGIN + body + END + tail);
 };
 
+// The held-out apps are never mined.
+const heldOut = new Set(JSON.parse(readFileSync(join(repo, 'oracle/apps/held-out.json'), 'utf8')).apps.map((a) => a.replace('/', '__')));
+const minedApps = appsDir ? readdirSync(appsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && !heldOut.has(d.name)).map((d) => join(appsDir, d.name)) : [];
+// The words, and the argument labels, the apps' Swift files write.
+const words = new Set(), labels = new Set();
+const read = (dir) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) { if (!e.name.startsWith('.')) read(join(dir, e.name)); continue; }
+    if (!e.isFile() || !e.name.endsWith('.swift')) continue;
+    const text = readFileSync(join(dir, e.name), 'utf8');
+    for (const [w] of text.matchAll(/\b[A-Za-z_]\w*\b/g)) words.add(w);
+    // A label is written at a call, or before the parameter's own name where a method is overridden.
+    for (const m of text.matchAll(/\b([A-Za-z_]\w*)(?=\s*:|\s+[a-z_]\w*\s*:)/g)) labels.add(m[1]);
+  }
+};
+if (!usedOverride) minedApps.forEach(read);
+
+// The module a framework is on Linux (Package.swift, `module`).
+const moduleOf = (f) => (['QuartzCore', 'ImageIO'].includes(f) ? `Motu${f}` : f);
 const run = (cmd, argv, extra = {}) => spawnSync(cmd, argv, { encoding: 'utf8', maxBuffer: 1 << 28, ...extra });
 
 for (const name of names) {
@@ -71,13 +93,27 @@ for (const name of names) {
     const inventory = run(tool, ['--framework', name, 'inventory', ...files]);
     if (inventory.status !== 0) { console.error(`${name}: inventory failed\n${inventory.stderr}`); process.exit(2); }
     writeFileSync(join(work, 'inventory.json'), inventory.stdout);
-    const apps = readdirSync(appsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join(appsDir, d.name));
     // An app that imports a framework re-exporting this one uses it too (AVFoundation brings AVFAudio).
     const importers = [name, ...catalog.filter((f) => (f.exports ?? []).includes(name)).map((f) => f.name)];
-    const usage = run(tool, ['--framework', name, ...importers.flatMap((m) => ['--imports', m]), 'usage', '--inventory', join(work, 'inventory.json'), ...apps]);
+    const usage = run(tool, ['--framework', name, ...importers.flatMap((m) => ['--imports', m]), 'usage', '--inventory', join(work, 'inventory.json'), ...minedApps]);
     if (usage.status !== 0) { console.error(`${name}: usage failed\n${usage.stderr}`); process.exit(2); }
     used = JSON.parse(usage.stdout);
   }
+  // The count needs the receiver's type, which `window.rootViewController = …` does not show: a member of
+  // a type the stub has anyway is kept too when the apps write its name (and its labels).
+  const named = (types) => {
+    if (usedOverride) return 0;
+    const has = (t) => t && (types.has(t) || words.has(t.split('.')[0]));
+    let more = 0;
+    for (const s of JSON.parse(readFileSync(join(work, 'inventory.json'), 'utf8'))) {
+      if ((used[s.id] ?? 0) > 0 || !s.owner || !has(s.owner)) continue;
+      const parts = s.id.match(/\(([^)]*)\)$/)?.[1].split(':').filter((l) => l && l !== '_') ?? [];
+      if (s.name !== 'init' && s.name !== 'subscript' && !words.has(s.name)) continue;
+      if (!parts.every((l) => labels.has(l))) continue;
+      used[s.id] = 1; more++;
+    }
+    return more;
+  };
   // What motu's own code reads (frameworks.json `keep`: the views SwiftUI's UIKitHosting draws).
   for (const id of catalog.find((f) => f.name === name)?.keep ?? []) used[id] = Math.max(used[id] ?? 0, 1);
   writeFileSync(join(work, 'used.json'), JSON.stringify(used));
@@ -89,8 +125,12 @@ for (const name of names) {
   for (const e of exports) imported.add(e);
   // An import the interface leaves out (frameworks.json `imports`: Speech's API names AVFAudio's types).
   for (const i of catalog.find((f) => f.name === name)?.imports ?? []) imported.add(i);
+  // An Objective-C framework re-exports what its headers import (MapKit brings CoreLocation).
+  const reexported = new Set([...(catalog.find((f) => f.name === name)?.imports ?? []), ...files.filter((f) => f.endsWith('.synthesized.swift')).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^import\s+(\w+)/gm)].map((m) => m[1]))]);
+  const swiftUI = !!catalog.find((f) => f.name === name)?.swiftUI;
   const entry = { name, dependencies: list.filter((f) => f.name !== name && imported.has(f.name)).map((f) => f.name) };
   const at = list.findIndex((f) => f.name === name);
+  if (swiftUI) entry.dependencies.push('SwiftUI');
   if (at >= 0) list[at] = entry; else list.push(entry);
   writeList();
 
@@ -102,15 +142,31 @@ for (const name of names) {
   const fallback = join(out, `${name}.behaviour.generated.swift`);
   if (existsSync(join(out, 'Behaviour.swift'))) rmSync(fallback, { force: true });
   else writeFileSync(fallback, `// Generated by oracle/stubs/generate.mjs: ${name} has no Behaviour.swift (knobs, witnesses), so its stub\n// answers nothing beyond its empty values.\nenum Behaviour {\n    static func call(_ symbol: String, _ arguments: [Any]) {}\n    static func value(_ symbol: String, _ arguments: [Any]) -> Any? { nil }\n}\n`);
-  const dropped = new Map();
+  // (`leave`: what motu declares itself, AppleAdditions.)
+  const dropped = new Map((catalog.find((f) => f.name === name)?.leave ?? []).map((id) => [id, 'motu declares it (frameworks.json leave)']));
+  // The generated frameworks it sees: those it imports, and what they import.
+  const reachable = (from, seen = new Set()) => { for (const d of from) if (!seen.has(d)) { seen.add(d); reachable(list.find((f) => f.name === d)?.dependencies ?? [], seen); } return [...seen]; };
+  const generate = () => {
+    writeFileSync(join(work, 'used.json'), JSON.stringify(used));
+    writeFileSync(join(work, 'drop.json'), JSON.stringify([...dropped.keys()]));
+    return run(tool, ['--framework', name, 'stubs', '--whole-under', String(WHOLE), ...(swiftUI ? ['--import', 'SwiftUI'] : []), ...reachable(entry.dependencies.filter((d) => d !== 'SwiftUI')).flatMap((d) => ['--external', join(renderer, 'Sources/Device', d, `${d}.generated.swift`)]), ...entry.dependencies.filter((d) => d !== 'SwiftUI').flatMap((d) => [exports.includes(d) || reexported.has(d) ? '--export' : '--import', moduleOf(d)]), ...(catalog.find((f) => f.name === name)?.engineExports ?? []).flatMap((m) => ['--export', m]), '--used', join(work, 'used.json'), '--drop', join(work, 'drop.json'), '--map', join(work, 'map.json'), ...files]);
+  };
+  // The members kept by name bring the types they name, whose own members are then kept by name.
+  for (let pass = 1; pass <= 4; pass++) {
+    const gen = generate();
+    if (gen.status !== 0) { console.error(`${name}: stubs failed\n${gen.stderr}`); process.exit(2); }
+    if (gen.stderr.includes('(whole)')) break;
+    const more = named(new Set(JSON.parse(readFileSync(join(work, 'map.json'), 'utf8')).map((m) => m.id.replace(/^extension /, ''))));
+    console.error(`${name}: ${more} more symbol(s) used by name`);
+    if (!more) break;
+  }
   let ok = false, summary = '';
   for (let round = 1; round <= rounds; round++) {
-    writeFileSync(join(work, 'drop.json'), JSON.stringify([...dropped.keys()]));
-    const gen = run(tool, ['--framework', name, 'stubs', '--whole-under', String(WHOLE), ...entry.dependencies.flatMap((d) => [exports.includes(d) ? '--export' : '--import', d]), '--used', join(work, 'used.json'), '--drop', join(work, 'drop.json'), '--map', join(work, 'map.json'), ...files]);
+    const gen = generate();
     if (gen.status !== 0) { console.error(`${name}: stubs failed\n${gen.stderr}`); process.exit(2); }
     writeFileSync(generated, gen.stdout);
     summary = gen.stderr.trim();
-    const build = run('swift', ['build', '--package-path', renderer, '--scratch-path', join(scratch, '.build'), '--target', name], { env: process.env });
+    const build = run('swift', ['build', '--package-path', hostPackage ?? renderer, '--scratch-path', hostPackage ? join(hostPackage, '.build/host') : join(scratch, '.build'), '--target', moduleOf(name), ...(hostPackage ? ['-Xswiftc', '-disable-incremental-imports'] : [])], { env: process.env });
     if (build.status === 0) { ok = true; break; }
     const map = JSON.parse(readFileSync(join(work, 'map.json'), 'utf8'));
     const errors = [...(build.stdout + build.stderr).matchAll(/^(.*?):(\d+):\d+: error: (.*)$/gm)];
@@ -119,20 +175,33 @@ for (const name of names) {
       console.error(`${name}: the build failed outside the generated file (round ${round}):\n${errors.slice(0, 10).map((e) => e[0]).join('\n') || (build.stdout + build.stderr).slice(-3000)}`);
       process.exit(2);
     }
+    copyFileSync(generated, join(work, `round-${round}.swift`));
     let progress = false;
+    const hits = [], again = new Set(), conformances = new Set();
     for (const [, , line, message] of mine) {
       const n = Number(line);
       // The innermost declaration written on that line: a member before the type around it.
       // (else the nearest declaration written above it).
       const hit = map.filter((r) => r.from <= n && n <= r.to).sort((a, b) => (a.to - a.from) - (b.to - b.from))[0]
         ?? map.filter((r) => r.from <= n).sort((a, b) => b.from - a.from)[0];
-      if (!hit) { console.error(`${name}: error on line ${n}, no declaration there: ${message}`); process.exit(2); }
-      let id = hit.id.startsWith('extension ') ? hit.id.slice('extension '.length) : hit.id;
+      // (A line of no declaration: the consequence of another error, or no progress at all, said below.)
+      if (!hit) { hits.push(`${line}: no declaration: ${message}`); continue; }
+      // An extension that does not compile goes; the type it extends stays.
+      let id = hit.id;
+      // Two printings of one declaration (a type's own and an extension's): the first stays.
+      if (/^invalid redeclaration of /.test(message) && (!dropped.has(`again: ${id}`) || again.has(id))) { again.add(id); id = `again: ${id}`; }
       // A type that does not conform: the conformance goes, not the type.
       const conformance = message.match(/^type '([^']+)' does not conform to protocol '([^']+)'/);
-      if (conformance && conformance[1].split('.').pop() === id.split('.').pop()) id = `${id}: ${conformance[2].split('.').pop()}`;
-      if (!dropped.has(id)) { dropped.set(id, message); progress = true; }
+      // (Hashable and Comparable are Equatable: one that is not Equatable is not them either.)
+      if (conformance && conformance[1].split('.').pop() === id.replace(/^extension /, '').split('.').pop()) {
+        const without = `${id}: ${conformance[2].split('.').pop()}`;
+        // Dropped in an earlier round and still asked for (another protocol implies it): the type goes.
+        if (!dropped.has(without) || conformances.has(without)) { conformances.add(without); id = without; }
+      }
+      for (const d of id.endsWith(': Equatable') ? [id, id.replace(/Equatable$/, 'Hashable'), id.replace(/Equatable$/, 'Comparable')] : [id]) if (!dropped.has(d)) { dropped.set(d, message); progress = true; }
+      hits.push(`${line}: ${id}: ${message}`);
     }
+    writeFileSync(join(work, `errors-${round}.txt`), hits.join('\n'));
     console.error(`${name}: round ${round}, ${mine.length} error(s), ${dropped.size} dropped`);
     if (!progress) { console.error(`${name}: no progress: ${mine.slice(0, 5).map((e) => e[0]).join('\n')}`); process.exit(2); }
   }
@@ -140,7 +209,7 @@ for (const name of names) {
 
   const pin = existsSync(join(interfaces, 'pin.json')) ? JSON.parse(readFileSync(join(interfaces, 'pin.json'), 'utf8')) : null;
   const report = {
-    about: `The ${name} stub (swift/linux-renderer/Sources/Device/${name}), generated by oracle/stubs/generate.mjs. used: symbols the mined apps use; dropped: declarations that do not compile on Linux, with the compiler's reason.`,
+    about: `The ${name} stub (swift/linux-renderer/Sources/Device/${name}), generated by oracle/stubs/generate.mjs. used: symbols the mined apps use, or name (generate.mjs); dropped: declarations that do not compile on Linux, with the compiler's reason.`,
     pin,
     interfaces: files.map((f) => f.slice(interfaces.length + 1)),
     summary,

@@ -2,251 +2,776 @@
 // (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
+import AppleAdditions
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @_exported import AVFAudio
+@_exported import CoreMedia
 
-@available(iOS 4.0, *) open class AVAsset: NSObject, AVAsynchronousKeyValueLoading {
+public struct AVLayerVideoGravity: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+open class AVAsset: NSObject, AVAsynchronousKeyValueLoading {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsset() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsset() } }
+    public convenience init(url URL: URL) { self.init(); Behaviour.call("AVFoundation.AVAsset.init(url:)", [self, URL]) }
+    open var duration: CMTime { get { _stubValues.get("AVAsset.duration", "AVFoundation.AVAsset.duration", Behaviour.value("AVFoundation.AVAsset.duration", [self])) } }
+    open var tracks: [AVAssetTrack] { get { _stubValues.get("AVAsset.tracks", "AVFoundation.AVAsset.tracks", Behaviour.value("AVFoundation.AVAsset.tracks", [self])) } }
+    open func tracks(withMediaType mediaType: AVMediaType) -> [AVAssetTrack] { Stub.answer(Behaviour.value("AVFoundation.AVAsset.tracks(withMediaType:)", [self, mediaType]), "AVFoundation.AVAsset.tracks(withMediaType:)") }
+    open func loadTracks(withMediaType mediaType: AVMediaType, completionHandler: @escaping @Sendable ([AVAssetTrack]?, (any Error)?) -> Void) { Behaviour.call("AVFoundation.AVAsset.loadTracks(withMediaType:completionHandler:)", [self, mediaType, completionHandler]) }
+    open func loadTracks(withMediaType mediaType: AVMediaType) async throws -> [AVAssetTrack] { Stub.answer(Behaviour.value("AVFoundation.AVAsset.loadTracks(withMediaType:)", [self, mediaType]), "AVFoundation.AVAsset.loadTracks(withMediaType:)") }
+    open func tracks(withMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic) -> [AVAssetTrack] { Stub.answer(Behaviour.value("AVFoundation.AVAsset.tracks(withMediaCharacteristic:)", [self, mediaCharacteristic]), "AVFoundation.AVAsset.tracks(withMediaCharacteristic:)") }
+    open func loadTracks(withMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic, completionHandler: @escaping @Sendable ([AVAssetTrack]?, (any Error)?) -> Void) { Behaviour.call("AVFoundation.AVAsset.loadTracks(withMediaCharacteristic:completionHandler:)", [self, mediaCharacteristic, completionHandler]) }
+    open func loadTracks(withMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic) async throws -> [AVAssetTrack] { Stub.answer(Behaviour.value("AVFoundation.AVAsset.loadTracks(withMediaCharacteristic:)", [self, mediaCharacteristic]), "AVFoundation.AVAsset.loadTracks(withMediaCharacteristic:)") }
+    open var creationDate: AVMetadataItem? { get { _stubValues.get("AVAsset.creationDate", "AVFoundation.AVAsset.creationDate", Behaviour.value("AVFoundation.AVAsset.creationDate", [self])) } }
+    open var metadata: [AVMetadataItem] { get { _stubValues.get("AVAsset.metadata", "AVFoundation.AVAsset.metadata", Behaviour.value("AVFoundation.AVAsset.metadata", [self])) } }
+    open var hasProtectedContent: Bool { get { _stubValues.get("AVAsset.hasProtectedContent", "AVFoundation.AVAsset.hasProtectedContent", Behaviour.value("AVFoundation.AVAsset.hasProtectedContent", [self])) } }
+    open var isPlayable: Bool { get { _stubValues.get("AVAsset.isPlayable", "AVFoundation.AVAsset.isPlayable", Behaviour.value("AVFoundation.AVAsset.isPlayable", [self])) } }
+    open var isExportable: Bool { get { _stubValues.get("AVAsset.isExportable", "AVFoundation.AVAsset.isExportable", Behaviour.value("AVFoundation.AVAsset.isExportable", [self])) } }
+    open var isReadable: Bool { get { _stubValues.get("AVAsset.isReadable", "AVFoundation.AVAsset.isReadable", Behaviour.value("AVFoundation.AVAsset.isReadable", [self])) } }
 }
 extension AVAsset: _StubMakeable {}
-@available(iOS 4.0, *) open class AVURLAsset: AVAsset, @unchecked Sendable {
+open class AVURLAsset: AVAsset, @unchecked Sendable {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVURLAsset() } }
-    public init(url URL: URL, options: [String : Any]? = nil) { super.init(); Behaviour.call("AVFoundation.AVURLAsset.init(url:options:)", [self, URL, options]) }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVURLAsset() } }
+    public init(url URL: URL, options: [String : Any]? = nil) { super.init(); _stubValues.set("AVURLAsset.url", URL as URL); Behaviour.call("AVFoundation.AVURLAsset.init(url:options:)", [self, URL, options]) }
+    open var url: URL { get { _stubValues.get("AVURLAsset.url", "AVFoundation.AVURLAsset.url", Behaviour.value("AVFoundation.AVURLAsset.url", [self])) } }
+    open var variants: [AVAssetVariant] { get { _stubValues.get("AVURLAsset.variants", "AVFoundation.AVURLAsset.variants", Behaviour.value("AVFoundation.AVURLAsset.variants", [self])) } }
 }
-@available(iOS 4.0, *) open class AVAssetExportSession: NSObject {
+open class AVAssetExportSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetExportSession() } }
-    public init?(asset: AVAsset, presetName: String) { super.init(); Behaviour.call("AVFoundation.AVAssetExportSession.init(asset:presetName:)", [self, asset, presetName]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetExportSession() } }
+    public init?(asset: AVAsset, presetName: String) { super.init(); _stubValues.set("AVAssetExportSession.asset", asset as AVAsset); _stubValues.set("AVAssetExportSession.presetName", presetName as String); Behaviour.call("AVFoundation.AVAssetExportSession.init(asset:presetName:)", [self, asset, presetName]) }
+    open var presetName: String { get { _stubValues.get("AVAssetExportSession.presetName", "AVFoundation.AVAssetExportSession.presetName", Behaviour.value("AVFoundation.AVAssetExportSession.presetName", [self])) } }
+    open var asset: AVAsset { get { _stubValues.get("AVAssetExportSession.asset", "AVFoundation.AVAssetExportSession.asset", Behaviour.value("AVFoundation.AVAssetExportSession.asset", [self])) } }
+    open var outputFileType: AVFileType? { get { _stubValues.get("AVAssetExportSession.outputFileType", "AVFoundation.AVAssetExportSession.outputFileType", Behaviour.value("AVFoundation.AVAssetExportSession.outputFileType", [self])) } set { _stubValues.set("AVAssetExportSession.outputFileType", newValue); Behaviour.call("AVFoundation.AVAssetExportSession.outputFileType=", [self, newValue]) } }
+    open var outputURL: URL? { get { _stubValues.get("AVAssetExportSession.outputURL", "AVFoundation.AVAssetExportSession.outputURL", Behaviour.value("AVFoundation.AVAssetExportSession.outputURL", [self])) } set { _stubValues.set("AVAssetExportSession.outputURL", newValue); Behaviour.call("AVFoundation.AVAssetExportSession.outputURL=", [self, newValue]) } }
+    open var shouldOptimizeForNetworkUse: Bool { get { _stubValues.get("AVAssetExportSession.shouldOptimizeForNetworkUse", "AVFoundation.AVAssetExportSession.shouldOptimizeForNetworkUse", Behaviour.value("AVFoundation.AVAssetExportSession.shouldOptimizeForNetworkUse", [self])) } set { _stubValues.set("AVAssetExportSession.shouldOptimizeForNetworkUse", newValue); Behaviour.call("AVFoundation.AVAssetExportSession.shouldOptimizeForNetworkUse=", [self, newValue]) } }
+    open var status: AVAssetExportSession.Status { get { _stubValues.get("AVAssetExportSession.status", "AVFoundation.AVAssetExportSession.status", Behaviour.value("AVFoundation.AVAssetExportSession.status", [self])) } }
+    open var error: (any Error)? { get { _stubValues.get("AVAssetExportSession.error", "AVFoundation.AVAssetExportSession.error", Behaviour.value("AVFoundation.AVAssetExportSession.error", [self])) } }
+    open func export() async { Behaviour.call("AVFoundation.AVAssetExportSession.export()", [self]) }
+    open var progress: Float { get { _stubValues.get("AVAssetExportSession.progress", "AVFoundation.AVAssetExportSession.progress", Behaviour.value("AVFoundation.AVAssetExportSession.progress", [self])) } }
+    public func export(to url: URL, as fileType: AVFileType, isolation: isolated (any Actor)? = #isolation) async throws { Behaviour.call("AVFoundation.AVAssetExportSession.export(to:as:isolation:)", [self, url, fileType, isolation]) }
+    open class func allExportPresets() -> [String] { Stub.answer(Behaviour.value("AVFoundation.AVAssetExportSession.allExportPresets()", []), "AVFoundation.AVAssetExportSession.allExportPresets()") }
+    open class func compatibility(ofExportPreset presetName: String, with asset: AVAsset, outputFileType: AVFileType?) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetExportSession.compatibility(ofExportPreset:with:outputFileType:)", [presetName, asset, outputFileType]), "AVFoundation.AVAssetExportSession.compatibility(ofExportPreset:with:outputFileType:)") }
+    open var timeRange: CMTimeRange { get { _stubValues.get("AVAssetExportSession.timeRange", "AVFoundation.AVAssetExportSession.timeRange", Behaviour.value("AVFoundation.AVAssetExportSession.timeRange", [self])) } set { _stubValues.set("AVAssetExportSession.timeRange", newValue); Behaviour.call("AVFoundation.AVAssetExportSession.timeRange=", [self, newValue]) } }
+    open var maxDuration: CMTime { get { _stubValues.get("AVAssetExportSession.maxDuration", "AVFoundation.AVAssetExportSession.maxDuration", Behaviour.value("AVFoundation.AVAssetExportSession.maxDuration", [self])) } }
+    open var metadata: [AVMetadataItem]? { get { _stubValues.get("AVAssetExportSession.metadata", "AVFoundation.AVAssetExportSession.metadata", Behaviour.value("AVFoundation.AVAssetExportSession.metadata", [self])) } set { _stubValues.set("AVAssetExportSession.metadata", newValue); Behaviour.call("AVFoundation.AVAssetExportSession.metadata=", [self, newValue]) } }
+    open var videoComposition: AVVideoComposition? { get { _stubValues.get("AVAssetExportSession.videoComposition", "AVFoundation.AVAssetExportSession.videoComposition", Behaviour.value("AVFoundation.AVAssetExportSession.videoComposition", [self])) } set { _stubValues.set("AVAssetExportSession.videoComposition", newValue); Behaviour.call("AVFoundation.AVAssetExportSession.videoComposition=", [self, newValue]) } }
+    open var customVideoCompositor: (any AVVideoCompositing)? { get { _stubValues.get("AVAssetExportSession.customVideoCompositor", "AVFoundation.AVAssetExportSession.customVideoCompositor", Behaviour.value("AVFoundation.AVAssetExportSession.customVideoCompositor", [self])) } }
+    public enum Status: Int, @unchecked Sendable {
+        case unknown = 0
+        case waiting = 1
+        case exporting = 2
+        case completed = 3
+        case failed = 4
+        case cancelled = 5
+    }
+    public enum State: Sendable {
+        case pending
+        case waiting
+        case exporting(progress: Progress)
+    }
 }
 extension AVAssetExportSession: _StubMakeable {}
-@available(iOS 4.0, *) open class AVAssetImageGenerator: NSObject {
+open class AVAssetImageGenerator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetImageGenerator() } }
-    public init(asset: AVAsset) { super.init(); Behaviour.call("AVFoundation.AVAssetImageGenerator.init(asset:)", [self, asset]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetImageGenerator() } }
+    open var asset: AVAsset { get { _stubValues.get("AVAssetImageGenerator.asset", "AVFoundation.AVAssetImageGenerator.asset", Behaviour.value("AVFoundation.AVAssetImageGenerator.asset", [self])) } }
+    open var appliesPreferredTrackTransform: Bool { get { _stubValues.get("AVAssetImageGenerator.appliesPreferredTrackTransform", "AVFoundation.AVAssetImageGenerator.appliesPreferredTrackTransform", Behaviour.value("AVFoundation.AVAssetImageGenerator.appliesPreferredTrackTransform", [self])) } set { _stubValues.set("AVAssetImageGenerator.appliesPreferredTrackTransform", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.appliesPreferredTrackTransform=", [self, newValue]) } }
+    open var maximumSize: CGSize { get { _stubValues.get("AVAssetImageGenerator.maximumSize", "AVFoundation.AVAssetImageGenerator.maximumSize", Behaviour.value("AVFoundation.AVAssetImageGenerator.maximumSize", [self])) } set { _stubValues.set("AVAssetImageGenerator.maximumSize", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.maximumSize=", [self, newValue]) } }
+    open var videoComposition: AVVideoComposition? { get { _stubValues.get("AVAssetImageGenerator.videoComposition", "AVFoundation.AVAssetImageGenerator.videoComposition", Behaviour.value("AVFoundation.AVAssetImageGenerator.videoComposition", [self])) } set { _stubValues.set("AVAssetImageGenerator.videoComposition", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.videoComposition=", [self, newValue]) } }
+    open var customVideoCompositor: (any AVVideoCompositing)? { get { _stubValues.get("AVAssetImageGenerator.customVideoCompositor", "AVFoundation.AVAssetImageGenerator.customVideoCompositor", Behaviour.value("AVFoundation.AVAssetImageGenerator.customVideoCompositor", [self])) } }
+    open var requestedTimeToleranceBefore: CMTime { get { _stubValues.get("AVAssetImageGenerator.requestedTimeToleranceBefore", "AVFoundation.AVAssetImageGenerator.requestedTimeToleranceBefore", Behaviour.value("AVFoundation.AVAssetImageGenerator.requestedTimeToleranceBefore", [self])) } set { _stubValues.set("AVAssetImageGenerator.requestedTimeToleranceBefore", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.requestedTimeToleranceBefore=", [self, newValue]) } }
+    open var requestedTimeToleranceAfter: CMTime { get { _stubValues.get("AVAssetImageGenerator.requestedTimeToleranceAfter", "AVFoundation.AVAssetImageGenerator.requestedTimeToleranceAfter", Behaviour.value("AVFoundation.AVAssetImageGenerator.requestedTimeToleranceAfter", [self])) } set { _stubValues.set("AVAssetImageGenerator.requestedTimeToleranceAfter", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.requestedTimeToleranceAfter=", [self, newValue]) } }
+    public init(asset: AVAsset) { super.init(); _stubValues.set("AVAssetImageGenerator.asset", asset as AVAsset); Behaviour.call("AVFoundation.AVAssetImageGenerator.init(asset:)", [self, asset]) }
+    public func images(for times: [CMTime]) -> AVAssetImageGenerator.Images { Stub.answer(Behaviour.value("AVFoundation.AVAssetImageGenerator.images(for:)", [self, times]), "AVFoundation.AVAssetImageGenerator.images(for:)") }
+    public struct ApertureMode: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public struct DynamicRangePolicy: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public enum Result: Int, @unchecked Sendable {
+        case succeeded = 0
+        case failed = 1
+        case cancelled = 2
+    }
+    public struct Images {
+        public init() {}
+        public func makeAsyncIterator() -> AVAssetImageGenerator.Images { Stub.answer(Behaviour.value("AVFoundation.AVAssetImageGenerator.Images.makeAsyncIterator()", [self]), "AVFoundation.AVAssetImageGenerator.Images.makeAsyncIterator()") }
+        public mutating func next() async -> AVAssetImageGenerator.Images.Element? { Stub.answer(Behaviour.value("AVFoundation.AVAssetImageGenerator.Images.next()", [self]), "AVFoundation.AVAssetImageGenerator.Images.next()") }
+        @frozen public enum Element: Sendable {
+            case failure(requestedTime: CMTime, error: any Error)
+        }
+    }
 }
+extension AVAssetImageGenerator.Images: StubDefault { public static var stubDefault: AVAssetImageGenerator.Images { AVAssetImageGenerator.Images() } }
 extension AVAssetImageGenerator: _StubMakeable {}
-@available(iOS 4.1, *) open class AVAssetReader: NSObject {
+open class AVAssetReader: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReader() } }
-    public init(asset: AVAsset) throws { super.init(); Behaviour.call("AVFoundation.AVAssetReader.init(asset:)", [self, asset]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReader() } }
+    public init(asset: AVAsset) throws { super.init(); _stubValues.set("AVAssetReader.asset", asset as AVAsset); Behaviour.call("AVFoundation.AVAssetReader.init(asset:)", [self, asset]) }
+    open var asset: AVAsset { get { _stubValues.get("AVAssetReader.asset", "AVFoundation.AVAssetReader.asset", Behaviour.value("AVFoundation.AVAssetReader.asset", [self])) } }
+    open var status: AVAssetReader.Status { get { _stubValues.get("AVAssetReader.status", "AVFoundation.AVAssetReader.status", Behaviour.value("AVFoundation.AVAssetReader.status", [self])) } }
+    open var error: (any Error)? { get { _stubValues.get("AVAssetReader.error", "AVFoundation.AVAssetReader.error", Behaviour.value("AVFoundation.AVAssetReader.error", [self])) } }
+    open var timeRange: CMTimeRange { get { _stubValues.get("AVAssetReader.timeRange", "AVFoundation.AVAssetReader.timeRange", Behaviour.value("AVFoundation.AVAssetReader.timeRange", [self])) } set { _stubValues.set("AVAssetReader.timeRange", newValue); Behaviour.call("AVFoundation.AVAssetReader.timeRange=", [self, newValue]) } }
+    open var outputs: [AVAssetReaderOutput] { get { _stubValues.get("AVAssetReader.outputs", "AVFoundation.AVAssetReader.outputs", Behaviour.value("AVFoundation.AVAssetReader.outputs", [self])) } }
+    open func canAdd(_ output: AVAssetReaderOutput) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetReader.canAdd(_:)", [self, output]), "AVFoundation.AVAssetReader.canAdd(_:)") }
+    open func add(_ output: AVAssetReaderOutput) { Behaviour.call("AVFoundation.AVAssetReader.add(_:)", [self, output]) }
+    open func startReading() -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetReader.startReading()", [self]), "AVFoundation.AVAssetReader.startReading()") }
+    open func cancelReading() { Behaviour.call("AVFoundation.AVAssetReader.cancelReading()", [self]) }
+    public enum Status: Int, @unchecked Sendable {
+        case unknown = 0
+        case reading = 1
+        case completed = 2
+        case failed = 3
+        case cancelled = 4
+    }
 }
 extension AVAssetReader: _StubMakeable {}
-@available(iOS 4.1, *) open class AVAssetReaderOutput: NSObject {
+open class AVAssetReaderOutput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderOutput() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderOutput() } }
+    open var mediaType: AVMediaType { get { _stubValues.get("AVAssetReaderOutput.mediaType", "AVFoundation.AVAssetReaderOutput.mediaType", Behaviour.value("AVFoundation.AVAssetReaderOutput.mediaType", [self])) } }
+    open var alwaysCopiesSampleData: Bool { get { _stubValues.get("AVAssetReaderOutput.alwaysCopiesSampleData", "AVFoundation.AVAssetReaderOutput.alwaysCopiesSampleData", Behaviour.value("AVFoundation.AVAssetReaderOutput.alwaysCopiesSampleData", [self])) } set { _stubValues.set("AVAssetReaderOutput.alwaysCopiesSampleData", newValue); Behaviour.call("AVFoundation.AVAssetReaderOutput.alwaysCopiesSampleData=", [self, newValue]) } }
+    open func copyNextSampleBuffer() -> CMSampleBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVAssetReaderOutput.copyNextSampleBuffer()", [self]), "AVFoundation.AVAssetReaderOutput.copyNextSampleBuffer()") }
 }
 extension AVAssetReaderOutput: _StubMakeable {}
-@available(iOS 4.1, *) open class AVAssetReaderTrackOutput: AVAssetReaderOutput {
+open class AVAssetReaderTrackOutput: AVAssetReaderOutput {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderTrackOutput() } }
-    public init(track: AVAssetTrack, outputSettings: [String : Any]?) { super.init(); Behaviour.call("AVFoundation.AVAssetReaderTrackOutput.init(track:outputSettings:)", [self, track, outputSettings]) }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderTrackOutput() } }
+    public init(track: AVAssetTrack, outputSettings: [String : Any]?) { super.init(); _stubValues.set("AVAssetReaderTrackOutput.track", track as AVAssetTrack); _stubValues.set("AVAssetReaderTrackOutput.outputSettings", outputSettings as [String : Any]?); Behaviour.call("AVFoundation.AVAssetReaderTrackOutput.init(track:outputSettings:)", [self, track, outputSettings]) }
+    open var track: AVAssetTrack { get { _stubValues.get("AVAssetReaderTrackOutput.track", "AVFoundation.AVAssetReaderTrackOutput.track", Behaviour.value("AVFoundation.AVAssetReaderTrackOutput.track", [self])) } }
+    open var outputSettings: [String : Any]? { get { _stubValues.get("AVAssetReaderTrackOutput.outputSettings", "AVFoundation.AVAssetReaderTrackOutput.outputSettings", Behaviour.value("AVFoundation.AVAssetReaderTrackOutput.outputSettings", [self])) } }
 }
-@available(iOS 4.1, *) open class AVAssetReaderVideoCompositionOutput: AVAssetReaderOutput {
+open class AVAssetReaderVideoCompositionOutput: AVAssetReaderOutput {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderVideoCompositionOutput() } }
-    public init(videoTracks: [AVAssetTrack], videoSettings: [String : Any]?) { super.init(); Behaviour.call("AVFoundation.AVAssetReaderVideoCompositionOutput.init(videoTracks:videoSettings:)", [self, videoTracks, videoSettings]) }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderVideoCompositionOutput() } }
+    public init(videoTracks: [AVAssetTrack], videoSettings: [String : Any]?) { super.init(); _stubValues.set("AVAssetReaderVideoCompositionOutput.videoTracks", videoTracks as [AVAssetTrack]); _stubValues.set("AVAssetReaderVideoCompositionOutput.videoSettings", videoSettings as [String : Any]?); Behaviour.call("AVFoundation.AVAssetReaderVideoCompositionOutput.init(videoTracks:videoSettings:)", [self, videoTracks, videoSettings]) }
+    open var videoTracks: [AVAssetTrack] { get { _stubValues.get("AVAssetReaderVideoCompositionOutput.videoTracks", "AVFoundation.AVAssetReaderVideoCompositionOutput.videoTracks", Behaviour.value("AVFoundation.AVAssetReaderVideoCompositionOutput.videoTracks", [self])) } }
+    open var videoSettings: [String : Any]? { get { _stubValues.get("AVAssetReaderVideoCompositionOutput.videoSettings", "AVFoundation.AVAssetReaderVideoCompositionOutput.videoSettings", Behaviour.value("AVFoundation.AVAssetReaderVideoCompositionOutput.videoSettings", [self])) } }
+    open var videoComposition: AVVideoComposition? { get { _stubValues.get("AVAssetReaderVideoCompositionOutput.videoComposition", "AVFoundation.AVAssetReaderVideoCompositionOutput.videoComposition", Behaviour.value("AVFoundation.AVAssetReaderVideoCompositionOutput.videoComposition", [self])) } set { _stubValues.set("AVAssetReaderVideoCompositionOutput.videoComposition", newValue); Behaviour.call("AVFoundation.AVAssetReaderVideoCompositionOutput.videoComposition=", [self, newValue]) } }
+    open var customVideoCompositor: (any AVVideoCompositing)? { get { _stubValues.get("AVAssetReaderVideoCompositionOutput.customVideoCompositor", "AVFoundation.AVAssetReaderVideoCompositionOutput.customVideoCompositor", Behaviour.value("AVFoundation.AVAssetReaderVideoCompositionOutput.customVideoCompositor", [self])) } }
 }
-@available(iOS 4.0, *) open class AVAssetTrack: NSObject, AVAsynchronousKeyValueLoading {
+public enum AVAssetSegmentType: Int, @unchecked Sendable {
+    case initialization = 1
+    case separable = 2
+}
+open class AVAssetSegmentReport: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetTrack() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetSegmentReport() } }
+}
+extension AVAssetSegmentReport: _StubMakeable {}
+open class AVAssetTrack: NSObject, AVAsynchronousKeyValueLoading {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetTrack() } }
+    open var asset: AVAsset? { get { _stubValues.get("AVAssetTrack.asset", "AVFoundation.AVAssetTrack.asset", Behaviour.value("AVFoundation.AVAssetTrack.asset", [self])) } }
+    open var trackID: CMPersistentTrackID { get { _stubValues.get("AVAssetTrack.trackID", "AVFoundation.AVAssetTrack.trackID", Behaviour.value("AVFoundation.AVAssetTrack.trackID", [self])) } }
+    open var mediaType: AVMediaType { get { _stubValues.get("AVAssetTrack.mediaType", "AVFoundation.AVAssetTrack.mediaType", Behaviour.value("AVFoundation.AVAssetTrack.mediaType", [self])) } }
+    open var formatDescriptions: [Any] { get { _stubValues.get("AVAssetTrack.formatDescriptions", "AVFoundation.AVAssetTrack.formatDescriptions", Behaviour.value("AVFoundation.AVAssetTrack.formatDescriptions", [self])) } }
+    open var isPlayable: Bool { get { _stubValues.get("AVAssetTrack.isPlayable", "AVFoundation.AVAssetTrack.isPlayable", Behaviour.value("AVFoundation.AVAssetTrack.isPlayable", [self])) } }
+    open var isDecodable: Bool { get { _stubValues.get("AVAssetTrack.isDecodable", "AVFoundation.AVAssetTrack.isDecodable", Behaviour.value("AVFoundation.AVAssetTrack.isDecodable", [self])) } }
+    open var isEnabled: Bool { get { _stubValues.get("AVAssetTrack.isEnabled", "AVFoundation.AVAssetTrack.isEnabled", Behaviour.value("AVFoundation.AVAssetTrack.isEnabled", [self])) } }
+    open var timeRange: CMTimeRange { get { _stubValues.get("AVAssetTrack.timeRange", "AVFoundation.AVAssetTrack.timeRange", Behaviour.value("AVFoundation.AVAssetTrack.timeRange", [self])) } }
+    open var naturalTimeScale: CMTimeScale { get { _stubValues.get("AVAssetTrack.naturalTimeScale", "AVFoundation.AVAssetTrack.naturalTimeScale", Behaviour.value("AVFoundation.AVAssetTrack.naturalTimeScale", [self])) } }
+    open var estimatedDataRate: Float { get { _stubValues.get("AVAssetTrack.estimatedDataRate", "AVFoundation.AVAssetTrack.estimatedDataRate", Behaviour.value("AVFoundation.AVAssetTrack.estimatedDataRate", [self])) } }
+    open var languageCode: String? { get { _stubValues.get("AVAssetTrack.languageCode", "AVFoundation.AVAssetTrack.languageCode", Behaviour.value("AVFoundation.AVAssetTrack.languageCode", [self])) } }
+    open var naturalSize: CGSize { get { _stubValues.get("AVAssetTrack.naturalSize", "AVFoundation.AVAssetTrack.naturalSize", Behaviour.value("AVFoundation.AVAssetTrack.naturalSize", [self])) } }
+    open var nominalFrameRate: Float { get { _stubValues.get("AVAssetTrack.nominalFrameRate", "AVFoundation.AVAssetTrack.nominalFrameRate", Behaviour.value("AVFoundation.AVAssetTrack.nominalFrameRate", [self])) } }
+    open var minFrameDuration: CMTime { get { _stubValues.get("AVAssetTrack.minFrameDuration", "AVFoundation.AVAssetTrack.minFrameDuration", Behaviour.value("AVFoundation.AVAssetTrack.minFrameDuration", [self])) } }
+    open var segments: [AVAssetTrackSegment] { get { _stubValues.get("AVAssetTrack.segments", "AVFoundation.AVAssetTrack.segments", Behaviour.value("AVFoundation.AVAssetTrack.segments", [self])) } }
+    open var metadata: [AVMetadataItem] { get { _stubValues.get("AVAssetTrack.metadata", "AVFoundation.AVAssetTrack.metadata", Behaviour.value("AVFoundation.AVAssetTrack.metadata", [self])) } }
+    public struct AssociationType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
 }
 extension AVAssetTrack: _StubMakeable {}
-@available(iOS 4.1, *) open class AVAssetWriter: NSObject {
+open class AVFragmentedAssetTrack: AVAssetTrack, @unchecked Sendable {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVFragmentedAssetTrack() } }
+}
+open class AVAssetTrackSegment: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriter() } }
-    public init(outputURL: URL, fileType outputFileType: AVFileType) throws { super.init(); Behaviour.call("AVFoundation.AVAssetWriter.init(outputURL:fileType:)", [self, outputURL, outputFileType]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetTrackSegment() } }
+    open var isEmpty: Bool { get { _stubValues.get("AVAssetTrackSegment.isEmpty", "AVFoundation.AVAssetTrackSegment.isEmpty", Behaviour.value("AVFoundation.AVAssetTrackSegment.isEmpty", [self])) } }
+}
+extension AVAssetTrackSegment: _StubMakeable {}
+open class AVAssetVariant: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetVariant() } }
+}
+extension AVAssetVariant: _StubMakeable {}
+open class AVAssetWriter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriter() } }
+    public convenience init(url outputURL: URL, fileType outputFileType: AVFileType) throws { self.init(); Behaviour.call("AVFoundation.AVAssetWriter.init(url:fileType:)", [self, outputURL, outputFileType]) }
+    public init(outputURL: URL, fileType outputFileType: AVFileType) throws { super.init(); _stubValues.set("AVAssetWriter.outputURL", outputURL as URL); Behaviour.call("AVFoundation.AVAssetWriter.init(outputURL:fileType:)", [self, outputURL, outputFileType]) }
+    open var outputURL: URL { get { _stubValues.get("AVAssetWriter.outputURL", "AVFoundation.AVAssetWriter.outputURL", Behaviour.value("AVFoundation.AVAssetWriter.outputURL", [self])) } }
+    open var outputFileType: AVFileType { get { _stubValues.get("AVAssetWriter.outputFileType", "AVFoundation.AVAssetWriter.outputFileType", Behaviour.value("AVFoundation.AVAssetWriter.outputFileType", [self])) } }
+    open var status: AVAssetWriter.Status { get { _stubValues.get("AVAssetWriter.status", "AVFoundation.AVAssetWriter.status", Behaviour.value("AVFoundation.AVAssetWriter.status", [self])) } }
+    open var error: (any Error)? { get { _stubValues.get("AVAssetWriter.error", "AVFoundation.AVAssetWriter.error", Behaviour.value("AVFoundation.AVAssetWriter.error", [self])) } }
+    open var metadata: [AVMetadataItem] { get { _stubValues.get("AVAssetWriter.metadata", "AVFoundation.AVAssetWriter.metadata", Behaviour.value("AVFoundation.AVAssetWriter.metadata", [self])) } set { _stubValues.set("AVAssetWriter.metadata", newValue); Behaviour.call("AVFoundation.AVAssetWriter.metadata=", [self, newValue]) } }
+    open var shouldOptimizeForNetworkUse: Bool { get { _stubValues.get("AVAssetWriter.shouldOptimizeForNetworkUse", "AVFoundation.AVAssetWriter.shouldOptimizeForNetworkUse", Behaviour.value("AVFoundation.AVAssetWriter.shouldOptimizeForNetworkUse", [self])) } set { _stubValues.set("AVAssetWriter.shouldOptimizeForNetworkUse", newValue); Behaviour.call("AVFoundation.AVAssetWriter.shouldOptimizeForNetworkUse=", [self, newValue]) } }
+    open var inputs: [AVAssetWriterInput] { get { _stubValues.get("AVAssetWriter.inputs", "AVFoundation.AVAssetWriter.inputs", Behaviour.value("AVFoundation.AVAssetWriter.inputs", [self])) } }
+    open func canAdd(_ input: AVAssetWriterInput) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetWriter.canAdd(_:)", [self, input]), "AVFoundation.AVAssetWriter.canAdd(_:)") }
+    open func add(_ input: AVAssetWriterInput) { Behaviour.call("AVFoundation.AVAssetWriter.add(_:)", [self, input]) }
+    open func startWriting() -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetWriter.startWriting()", [self]), "AVFoundation.AVAssetWriter.startWriting()") }
+    open func startSession(atSourceTime startTime: CMTime) { Behaviour.call("AVFoundation.AVAssetWriter.startSession(atSourceTime:)", [self, startTime]) }
+    open func endSession(atSourceTime endTime: CMTime) { Behaviour.call("AVFoundation.AVAssetWriter.endSession(atSourceTime:)", [self, endTime]) }
+    open func finishWriting(completionHandler handler: @escaping @Sendable () -> Void) { Behaviour.call("AVFoundation.AVAssetWriter.finishWriting(completionHandler:)", [self, handler]) }
+    open func finishWriting() async { Behaviour.call("AVFoundation.AVAssetWriter.finishWriting()", [self]) }
+    open func canAdd(_ inputGroup: AVAssetWriterInputGroup) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetWriter.canAdd(_:)", [self, inputGroup]), "AVFoundation.AVAssetWriter.canAdd(_:)") }
+    open func add(_ inputGroup: AVAssetWriterInputGroup) { Behaviour.call("AVFoundation.AVAssetWriter.add(_:)", [self, inputGroup]) }
+    open var delegate: (any AVAssetWriterDelegate)? { get { _stubValues.get("AVAssetWriter.delegate", "AVFoundation.AVAssetWriter.delegate", Behaviour.value("AVFoundation.AVAssetWriter.delegate", [self])) } set { _stubValues.set("AVAssetWriter.delegate", newValue); Behaviour.call("AVFoundation.AVAssetWriter.delegate=", [self, newValue]) } }
+    public enum Status: Int, @unchecked Sendable {
+        case unknown = 0
+        case writing = 1
+        case completed = 2
+        case failed = 3
+        case cancelled = 4
+    }
 }
 extension AVAssetWriter: _StubMakeable {}
-@available(iOS 4.1, *) open class AVAssetWriterInput: NSObject {
+open class AVAssetWriterInputGroup: AVMediaSelectionGroup {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInputGroup() } }
+    open var inputs: [AVAssetWriterInput] { get { _stubValues.get("AVAssetWriterInputGroup.inputs", "AVFoundation.AVAssetWriterInputGroup.inputs", Behaviour.value("AVFoundation.AVAssetWriterInputGroup.inputs", [self])) } }
+}
+public protocol AVAssetWriterDelegate: AnyObject, Sendable {
+    func assetWriter(_ writer: AVAssetWriter, didOutputSegmentData segmentData: Data, segmentType: AVAssetSegmentType, segmentReport: AVAssetSegmentReport?)
+    func assetWriter(_ writer: AVAssetWriter, didOutputSegmentData segmentData: Data, segmentType: AVAssetSegmentType)
+}
+extension AVAssetWriterDelegate {
+    public func assetWriter(_ writer: AVAssetWriter, didOutputSegmentData segmentData: Data, segmentType: AVAssetSegmentType, segmentReport: AVAssetSegmentReport?) { Behaviour.call("AVFoundation.AVAssetWriterDelegate.assetWriter(_:didOutputSegmentData:segmentType:segmentReport:)", [writer, segmentData, segmentType, segmentReport]) }
+    public func assetWriter(_ writer: AVAssetWriter, didOutputSegmentData segmentData: Data, segmentType: AVAssetSegmentType) { Behaviour.call("AVFoundation.AVAssetWriterDelegate.assetWriter(_:didOutputSegmentData:segmentType:)", [writer, segmentData, segmentType]) }
+}
+open class AVAssetWriterInput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInput() } }
-    public convenience init(mediaType: AVMediaType, outputSettings: [String : Any]?) { self.init(); Behaviour.call("AVFoundation.AVAssetWriterInput.init(mediaType:outputSettings:)", [self, mediaType, outputSettings]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInput() } }
+    public convenience init(mediaType: AVMediaType, outputSettings: [String : Any]?) { self.init(); _stubValues.set("AVAssetWriterInput.mediaType", mediaType as AVMediaType); _stubValues.set("AVAssetWriterInput.outputSettings", outputSettings as [String : Any]?); Behaviour.call("AVFoundation.AVAssetWriterInput.init(mediaType:outputSettings:)", [self, mediaType, outputSettings]) }
+    open var mediaType: AVMediaType { get { _stubValues.get("AVAssetWriterInput.mediaType", "AVFoundation.AVAssetWriterInput.mediaType", Behaviour.value("AVFoundation.AVAssetWriterInput.mediaType", [self])) } }
+    open var outputSettings: [String : Any]? { get { _stubValues.get("AVAssetWriterInput.outputSettings", "AVFoundation.AVAssetWriterInput.outputSettings", Behaviour.value("AVFoundation.AVAssetWriterInput.outputSettings", [self])) } }
+    open var metadata: [AVMetadataItem] { get { _stubValues.get("AVAssetWriterInput.metadata", "AVFoundation.AVAssetWriterInput.metadata", Behaviour.value("AVFoundation.AVAssetWriterInput.metadata", [self])) } set { _stubValues.set("AVAssetWriterInput.metadata", newValue); Behaviour.call("AVFoundation.AVAssetWriterInput.metadata=", [self, newValue]) } }
+    open var isReadyForMoreMediaData: Bool { get { _stubValues.get("AVAssetWriterInput.isReadyForMoreMediaData", "AVFoundation.AVAssetWriterInput.isReadyForMoreMediaData", Behaviour.value("AVFoundation.AVAssetWriterInput.isReadyForMoreMediaData", [self])) } }
+    open var expectsMediaDataInRealTime: Bool { get { _stubValues.get("AVAssetWriterInput.expectsMediaDataInRealTime", "AVFoundation.AVAssetWriterInput.expectsMediaDataInRealTime", Behaviour.value("AVFoundation.AVAssetWriterInput.expectsMediaDataInRealTime", [self])) } set { _stubValues.set("AVAssetWriterInput.expectsMediaDataInRealTime", newValue); Behaviour.call("AVFoundation.AVAssetWriterInput.expectsMediaDataInRealTime=", [self, newValue]) } }
+    open func append(_ sampleBuffer: CMSampleBuffer) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetWriterInput.append(_:)", [self, sampleBuffer]), "AVFoundation.AVAssetWriterInput.append(_:)") }
+    open func markAsFinished() { Behaviour.call("AVFoundation.AVAssetWriterInput.markAsFinished()", [self]) }
+    open var languageCode: String? { get { _stubValues.get("AVAssetWriterInput.languageCode", "AVFoundation.AVAssetWriterInput.languageCode", Behaviour.value("AVFoundation.AVAssetWriterInput.languageCode", [self])) } set { _stubValues.set("AVAssetWriterInput.languageCode", newValue); Behaviour.call("AVFoundation.AVAssetWriterInput.languageCode=", [self, newValue]) } }
+    open var naturalSize: CGSize { get { _stubValues.get("AVAssetWriterInput.naturalSize", "AVFoundation.AVAssetWriterInput.naturalSize", Behaviour.value("AVFoundation.AVAssetWriterInput.naturalSize", [self])) } set { _stubValues.set("AVAssetWriterInput.naturalSize", newValue); Behaviour.call("AVFoundation.AVAssetWriterInput.naturalSize=", [self, newValue]) } }
+    public struct MediaDataLocation: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
 }
 extension AVAssetWriterInput: _StubMakeable {}
-@available(iOS 4.1, *) open class AVAssetWriterInputPixelBufferAdaptor: NSObject {
+open class AVAssetWriterInputPixelBufferAdaptor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInputPixelBufferAdaptor() } }
-    public init(assetWriterInput input: AVAssetWriterInput, sourcePixelBufferAttributes: [String : Any]? = nil) { super.init(); Behaviour.call("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.init(assetWriterInput:sourcePixelBufferAttributes:)", [self, input, sourcePixelBufferAttributes]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInputPixelBufferAdaptor() } }
+    public init(assetWriterInput input: AVAssetWriterInput, sourcePixelBufferAttributes: [String : Any]? = nil) { super.init(); _stubValues.set("AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", input as AVAssetWriterInput); _stubValues.set("AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", sourcePixelBufferAttributes as [String : Any]?); Behaviour.call("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.init(assetWriterInput:sourcePixelBufferAttributes:)", [self, input, sourcePixelBufferAttributes]) }
+    open var assetWriterInput: AVAssetWriterInput { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", [self])) } }
+    open var sourcePixelBufferAttributes: [String : Any]? { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", [self])) } }
 }
 extension AVAssetWriterInputPixelBufferAdaptor: _StubMakeable {}
+public enum AVKeyValueStatus: Int, @unchecked Sendable {
+    case unknown = 0
+    case loading = 1
+    case loaded = 2
+    case failed = 3
+    case cancelled = 4
+}
 public protocol AVAsynchronousKeyValueLoading {
-    @available(iOS, introduced: 4.0, deprecated: 16.0, message: "Use load(_:) instead.  For non-deprecated properties that do not have an AVAsyncProperty equivalent, continue to query these properties synchronously") func loadValues(forKeys keys: [String]) async
+    func statusOfValue(forKey key: String, error outError: NSErrorPointer) -> AVKeyValueStatus
+    func loadValuesAsynchronously(forKeys keys: [String], completionHandler handler: (@Sendable () -> Void)?)
+    func loadValues(forKeys keys: [String]) async
 }
 extension AVAsynchronousKeyValueLoading {
-    @available(iOS, introduced: 4.0, deprecated: 16.0, message: "Use load(_:) instead.  For non-deprecated properties that do not have an AVAsyncProperty equivalent, continue to query these properties synchronously") public func loadValues(forKeys keys: [String]) async { Behaviour.call("AVFoundation.AVAsynchronousKeyValueLoading.loadValues(forKeys:)", [keys]) }
+    public func statusOfValue(forKey key: String, error outError: NSErrorPointer) -> AVKeyValueStatus { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.statusOfValue(forKey:error:)", [key, outError]), "AVFoundation.AVAsynchronousKeyValueLoading.statusOfValue(forKey:error:)") }
+    public func loadValuesAsynchronously(forKeys keys: [String], completionHandler handler: (@Sendable () -> Void)? = nil) { Behaviour.call("AVFoundation.AVAsynchronousKeyValueLoading.loadValuesAsynchronously(forKeys:completionHandler:)", [keys, handler]) }
+    public func loadValues(forKeys keys: [String]) async { Behaviour.call("AVFoundation.AVAsynchronousKeyValueLoading.loadValues(forKeys:)", [keys]) }
 }
-@available(iOS 4.0, *) open class AVCaptureDevice: NSObject {
+open class AVCaptureControl: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDevice() } }
-    @available(iOS 4.0, *) public enum Position: Int, @unchecked Sendable {
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureControl() } }
+    open var isEnabled: Bool { get { _stubValues.get("AVCaptureControl.isEnabled", "AVFoundation.AVCaptureControl.isEnabled", Behaviour.value("AVFoundation.AVCaptureControl.isEnabled", [self])) } set { _stubValues.set("AVCaptureControl.isEnabled", newValue); Behaviour.call("AVFoundation.AVCaptureControl.isEnabled=", [self, newValue]) } }
+}
+extension AVCaptureControl: _StubMakeable {}
+open class AVCaptureDevice: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDevice() } }
+    open class func devices() -> [AVCaptureDevice] { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.devices()", []), "AVFoundation.AVCaptureDevice.devices()") }
+    open class func devices(for mediaType: AVMediaType) -> [AVCaptureDevice] { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.devices(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.devices(for:)") }
+    open var modelID: String { get { _stubValues.get("AVCaptureDevice.modelID", "AVFoundation.AVCaptureDevice.modelID", Behaviour.value("AVFoundation.AVCaptureDevice.modelID", [self])) } }
+    open var localizedName: String { get { _stubValues.get("AVCaptureDevice.localizedName", "AVFoundation.AVCaptureDevice.localizedName", Behaviour.value("AVFoundation.AVCaptureDevice.localizedName", [self])) } }
+    open var manufacturer: String { get { _stubValues.get("AVCaptureDevice.manufacturer", "AVFoundation.AVCaptureDevice.manufacturer", Behaviour.value("AVFoundation.AVCaptureDevice.manufacturer", [self])) } }
+    open func lockForConfiguration() throws { Behaviour.call("AVFoundation.AVCaptureDevice.lockForConfiguration()", [self]) }
+    open func unlockForConfiguration() { Behaviour.call("AVFoundation.AVCaptureDevice.unlockForConfiguration()", [self]) }
+    open var isConnected: Bool { get { _stubValues.get("AVCaptureDevice.isConnected", "AVFoundation.AVCaptureDevice.isConnected", Behaviour.value("AVFoundation.AVCaptureDevice.isConnected", [self])) } }
+    open var formats: [AVCaptureDevice.Format] { get { _stubValues.get("AVCaptureDevice.formats", "AVFoundation.AVCaptureDevice.formats", Behaviour.value("AVFoundation.AVCaptureDevice.formats", [self])) } }
+    open var position: AVCaptureDevice.Position { get { _stubValues.get("AVCaptureDevice.position", "AVFoundation.AVCaptureDevice.position", Behaviour.value("AVFoundation.AVCaptureDevice.position", [self])) } }
+    open var virtualDeviceSwitchOverVideoZoomFactors: [NSNumber] { get { _stubValues.get("AVCaptureDevice.virtualDeviceSwitchOverVideoZoomFactors", "AVFoundation.AVCaptureDevice.virtualDeviceSwitchOverVideoZoomFactors", Behaviour.value("AVFoundation.AVCaptureDevice.virtualDeviceSwitchOverVideoZoomFactors", [self])) } }
+    open var hasTorch: Bool { get { _stubValues.get("AVCaptureDevice.hasTorch", "AVFoundation.AVCaptureDevice.hasTorch", Behaviour.value("AVFoundation.AVCaptureDevice.hasTorch", [self])) } }
+    open var torchMode: AVCaptureDevice.TorchMode { get { _stubValues.get("AVCaptureDevice.torchMode", "AVFoundation.AVCaptureDevice.torchMode", Behaviour.value("AVFoundation.AVCaptureDevice.torchMode", [self])) } set { _stubValues.set("AVCaptureDevice.torchMode", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.torchMode=", [self, newValue]) } }
+    open func isFocusModeSupported(_ focusMode: AVCaptureDevice.FocusMode) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.isFocusModeSupported(_:)", [self, focusMode]), "AVFoundation.AVCaptureDevice.isFocusModeSupported(_:)") }
+    open var focusMode: AVCaptureDevice.FocusMode { get { _stubValues.get("AVCaptureDevice.focusMode", "AVFoundation.AVCaptureDevice.focusMode", Behaviour.value("AVFoundation.AVCaptureDevice.focusMode", [self])) } set { _stubValues.set("AVCaptureDevice.focusMode", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.focusMode=", [self, newValue]) } }
+    open var focusPointOfInterest: CGPoint { get { _stubValues.get("AVCaptureDevice.focusPointOfInterest", "AVFoundation.AVCaptureDevice.focusPointOfInterest", Behaviour.value("AVFoundation.AVCaptureDevice.focusPointOfInterest", [self])) } set { _stubValues.set("AVCaptureDevice.focusPointOfInterest", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.focusPointOfInterest=", [self, newValue]) } }
+    open var isAutoFocusRangeRestrictionSupported: Bool { get { _stubValues.get("AVCaptureDevice.isAutoFocusRangeRestrictionSupported", "AVFoundation.AVCaptureDevice.isAutoFocusRangeRestrictionSupported", Behaviour.value("AVFoundation.AVCaptureDevice.isAutoFocusRangeRestrictionSupported", [self])) } }
+    open var autoFocusRangeRestriction: AVCaptureDevice.AutoFocusRangeRestriction { get { _stubValues.get("AVCaptureDevice.autoFocusRangeRestriction", "AVFoundation.AVCaptureDevice.autoFocusRangeRestriction", Behaviour.value("AVFoundation.AVCaptureDevice.autoFocusRangeRestriction", [self])) } set { _stubValues.set("AVCaptureDevice.autoFocusRangeRestriction", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.autoFocusRangeRestriction=", [self, newValue]) } }
+    open var exposureMode: AVCaptureDevice.ExposureMode { get { _stubValues.get("AVCaptureDevice.exposureMode", "AVFoundation.AVCaptureDevice.exposureMode", Behaviour.value("AVFoundation.AVCaptureDevice.exposureMode", [self])) } set { _stubValues.set("AVCaptureDevice.exposureMode", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.exposureMode=", [self, newValue]) } }
+    open var exposurePointOfInterest: CGPoint { get { _stubValues.get("AVCaptureDevice.exposurePointOfInterest", "AVFoundation.AVCaptureDevice.exposurePointOfInterest", Behaviour.value("AVFoundation.AVCaptureDevice.exposurePointOfInterest", [self])) } set { _stubValues.set("AVCaptureDevice.exposurePointOfInterest", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.exposurePointOfInterest=", [self, newValue]) } }
+    open var iso: Float { get { _stubValues.get("AVCaptureDevice.iso", "AVFoundation.AVCaptureDevice.iso", Behaviour.value("AVFoundation.AVCaptureDevice.iso", [self])) } }
+    open var videoZoomFactor: CGFloat { get { _stubValues.get("AVCaptureDevice.videoZoomFactor", "AVFoundation.AVCaptureDevice.videoZoomFactor", Behaviour.value("AVFoundation.AVCaptureDevice.videoZoomFactor", [self])) } set { _stubValues.set("AVCaptureDevice.videoZoomFactor", newValue); Behaviour.call("AVFoundation.AVCaptureDevice.videoZoomFactor=", [self, newValue]) } }
+    open func ramp(toVideoZoomFactor factor: CGFloat, withRate rate: Float) { Behaviour.call("AVFoundation.AVCaptureDevice.ramp(toVideoZoomFactor:withRate:)", [self, factor, rate]) }
+    open class func authorizationStatus(for mediaType: AVMediaType) -> AVAuthorizationStatus { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.authorizationStatus(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.authorizationStatus(for:)") }
+    open class func requestAccess(for mediaType: AVMediaType, completionHandler handler: @escaping (Bool) -> Void) { Behaviour.call("AVFoundation.AVCaptureDevice.requestAccess(for:completionHandler:)", [mediaType, handler]) }
+    open class func requestAccess(for mediaType: AVMediaType) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.requestAccess(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.requestAccess(for:)") }
+    open var minAvailableVideoZoomFactor: CGFloat { get { _stubValues.get("AVCaptureDevice.minAvailableVideoZoomFactor", "AVFoundation.AVCaptureDevice.minAvailableVideoZoomFactor", Behaviour.value("AVFoundation.AVCaptureDevice.minAvailableVideoZoomFactor", [self])) } }
+    open var maxAvailableVideoZoomFactor: CGFloat { get { _stubValues.get("AVCaptureDevice.maxAvailableVideoZoomFactor", "AVFoundation.AVCaptureDevice.maxAvailableVideoZoomFactor", Behaviour.value("AVFoundation.AVCaptureDevice.maxAvailableVideoZoomFactor", [self])) } }
+    public enum Position: Int, @unchecked Sendable {
         case unspecified = 0
         case back = 1
         case front = 2
     }
-    @available(iOS 10.0, *) public struct DeviceType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public struct DeviceType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
     }
-    @available(iOS 4.0, *) public enum ExposureMode: Int, @unchecked Sendable {
+    public enum PrimaryConstituentDeviceSwitchingBehavior: Int, @unchecked Sendable {
+        case unsupported = 0
+        case auto = 1
+        case restricted = 2
+        case locked = 3
+    }
+    public struct PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var videoZoomChanged: AVCaptureDevice.PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions { AVCaptureDevice.PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions(rawValue: 1 << 0) }
+        public static var focusModeChanged: AVCaptureDevice.PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions { AVCaptureDevice.PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions(rawValue: 1 << 1) }
+        public static var exposureModeChanged: AVCaptureDevice.PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions { AVCaptureDevice.PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions(rawValue: 1 << 2) }
+    }
+    public enum FlashMode: Int, @unchecked Sendable {
+        case off = 0
+        case on = 1
+        case auto = 2
+    }
+    public enum TorchMode: Int, @unchecked Sendable {
+        case off = 0
+        case on = 1
+        case auto = 2
+    }
+    public enum FocusMode: Int, @unchecked Sendable {
+        case locked = 0
+        case autoFocus = 1
+        case continuousAutoFocus = 2
+    }
+    public enum AutoFocusRangeRestriction: Int, @unchecked Sendable {
+        case none = 0
+        case near = 1
+        case far = 2
+    }
+    public enum ExposureMode: Int, @unchecked Sendable {
         case locked = 0
         case autoExpose = 1
         case continuousAutoExposure = 2
-        @available(iOS 8.0, *) case custom = 3
+        case custom = 3
     }
-    @available(iOS 10.0, *) open class DiscoverySession: NSObject {
+    public enum WhiteBalanceMode: Int, @unchecked Sendable {
+        case locked = 0
+        case autoWhiteBalance = 1
+        case continuousAutoWhiteBalance = 2
+    }
+    public struct WhiteBalanceGains {
+        public init() {}
+        public var redGain: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceGains.redGain")
+        public var greenGain: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceGains.greenGain")
+        public var blueGain: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceGains.blueGain")
+    }
+    public struct WhiteBalanceChromaticityValues {
+        public init() {}
+        public init(x: Float, y: Float) { self.x = x ; self.y = y }
+        public var x: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceChromaticityValues.x")
+        public var y: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceChromaticityValues.y")
+    }
+    public struct WhiteBalanceTemperatureAndTintValues {
+        public init() {}
+        public init(temperature: Float, tint: Float) { self.temperature = temperature ; self.tint = tint }
+        public var temperature: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceTemperatureAndTintValues.temperature")
+        public var tint: Float = Stub.value("AVFoundation.AVCaptureDevice.WhiteBalanceTemperatureAndTintValues.tint")
+    }
+    public enum CenterStageControlMode: Int, @unchecked Sendable {
+        case user = 0
+        case app = 1
+        case cooperative = 2
+    }
+    public enum MicrophoneMode: Int, @unchecked Sendable {
+        case standard = 0
+        case wideSpectrum = 1
+        case voiceIsolation = 2
+    }
+    open class DiscoverySession: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { DiscoverySession() } }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { DiscoverySession() } }
         public convenience init(deviceTypes: [AVCaptureDevice.DeviceType], mediaType: AVMediaType?, position: AVCaptureDevice.Position) { self.init(); Behaviour.call("AVFoundation.AVCaptureDevice.DiscoverySession.init(deviceTypes:mediaType:position:)", [self, deviceTypes, mediaType, position]) }
+        open var devices: [AVCaptureDevice] { get { _stubValues.get("AVCaptureDevice.DiscoverySession.devices", "AVFoundation.AVCaptureDevice.DiscoverySession.devices", Behaviour.value("AVFoundation.AVCaptureDevice.DiscoverySession.devices", [self])) } }
     }
-    @available(iOS 17.0, *) open class RotationCoordinator: NSObject {
+    open class RotationCoordinator: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { RotationCoordinator() } }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { RotationCoordinator() } }
+        open var device: AVCaptureDevice? { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.device", "AVFoundation.AVCaptureDevice.RotationCoordinator.device", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.device", [self])) } }
+        open var videoRotationAngleForHorizonLevelPreview: CGFloat { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelPreview", "AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelPreview", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelPreview", [self])) } }
+        open var videoRotationAngleForHorizonLevelCapture: CGFloat { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture", "AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture", [self])) } }
+    }
+    open class Format: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Format() } }
+        open var mediaType: AVMediaType { get { _stubValues.get("AVCaptureDevice.Format.mediaType", "AVFoundation.AVCaptureDevice.Format.mediaType", Behaviour.value("AVFoundation.AVCaptureDevice.Format.mediaType", [self])) } }
+        open var formatDescription: CMFormatDescription { get { _stubValues.get("AVCaptureDevice.Format.formatDescription", "AVFoundation.AVCaptureDevice.Format.formatDescription", Behaviour.value("AVFoundation.AVCaptureDevice.Format.formatDescription", [self])) } }
+        public enum AutoFocusSystem: Int, @unchecked Sendable {
+            case none = 0
+            case contrastDetection = 1
+            case phaseDetection = 2
+        }
+    }
+    public enum LensStabilizationStatus: Int, @unchecked Sendable {
+        case unsupported = 0
+        case off = 1
+        case active = 2
+        case outOfRange = 3
+        case unavailable = 4
+    }
+    open class SystemPressureState: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SystemPressureState() } }
+        open var level: AVCaptureDevice.SystemPressureState.Level { get { _stubValues.get("AVCaptureDevice.SystemPressureState.level", "AVFoundation.AVCaptureDevice.SystemPressureState.level", Behaviour.value("AVFoundation.AVCaptureDevice.SystemPressureState.level", [self])) } }
+        open var factors: AVCaptureDevice.SystemPressureState.Factors { get { _stubValues.get("AVCaptureDevice.SystemPressureState.factors", "AVFoundation.AVCaptureDevice.SystemPressureState.factors", Behaviour.value("AVFoundation.AVCaptureDevice.SystemPressureState.factors", [self])) } }
+        public struct Level: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+            public let rawValue: String
+            public init(rawValue: String) { self.rawValue = rawValue }
+        }
+        public struct Factors: OptionSet, @unchecked Sendable {
+            public let rawValue: UInt
+            public init(rawValue: UInt) { self.rawValue = rawValue }
+            public static var systemTemperature: AVCaptureDevice.SystemPressureState.Factors { AVCaptureDevice.SystemPressureState.Factors(rawValue: 1 << 0) }
+            public static var peakPower: AVCaptureDevice.SystemPressureState.Factors { AVCaptureDevice.SystemPressureState.Factors(rawValue: 1 << 1) }
+            public static var depthModuleTemperature: AVCaptureDevice.SystemPressureState.Factors { AVCaptureDevice.SystemPressureState.Factors(rawValue: 1 << 2) }
+            public static var cameraTemperature: AVCaptureDevice.SystemPressureState.Factors { AVCaptureDevice.SystemPressureState.Factors(rawValue: 1 << 3) }
+        }
     }
 }
+extension AVCaptureDevice.WhiteBalanceGains: StubDefault { public static var stubDefault: AVCaptureDevice.WhiteBalanceGains { AVCaptureDevice.WhiteBalanceGains() } }
+extension AVCaptureDevice.WhiteBalanceChromaticityValues: StubDefault { public static var stubDefault: AVCaptureDevice.WhiteBalanceChromaticityValues { AVCaptureDevice.WhiteBalanceChromaticityValues() } }
+extension AVCaptureDevice.WhiteBalanceTemperatureAndTintValues: StubDefault { public static var stubDefault: AVCaptureDevice.WhiteBalanceTemperatureAndTintValues { AVCaptureDevice.WhiteBalanceTemperatureAndTintValues() } }
 extension AVCaptureDevice.DiscoverySession: _StubMakeable {}
 extension AVCaptureDevice.RotationCoordinator: _StubMakeable {}
+extension AVCaptureDevice.Format: _StubMakeable {}
+extension AVCaptureDevice.SystemPressureState: _StubMakeable {}
 extension AVCaptureDevice: _StubMakeable {}
-@available(iOS 7.0, *) public enum AVAuthorizationStatus: Int, @unchecked Sendable {
+public enum AVAuthorizationStatus: Int, @unchecked Sendable {
     case notDetermined = 0
     case restricted = 1
     case denied = 2
     case authorized = 3
 }
-@available(iOS 8.0, *) public enum AVCaptureVideoStabilizationMode: Int, @unchecked Sendable {
+public enum AVCaptureVideoStabilizationMode: Int, @unchecked Sendable {
     case off = 0
     case standard = 1
     case cinematic = 2
-    @available(iOS 13.0, *) case cinematicExtended = 3
-    @available(iOS 17.0, *) case previewOptimized = 4
-    @available(iOS 18.0, *) case cinematicExtendedEnhanced = 5
+    case cinematicExtended = 3
+    case previewOptimized = 4
+    case cinematicExtendedEnhanced = 5
     case auto = -1
 }
-@available(iOS 4.0, *) open class AVCaptureInput: NSObject {
+open class AVCaptureInput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureInput() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureInput() } }
+    open var ports: [AVCaptureInput.Port] { get { _stubValues.get("AVCaptureInput.ports", "AVFoundation.AVCaptureInput.ports", Behaviour.value("AVFoundation.AVCaptureInput.ports", [self])) } }
+    open class Port: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Port() } }
+        open var input: AVCaptureInput { get { _stubValues.get("AVCaptureInput.Port.input", "AVFoundation.AVCaptureInput.Port.input", Behaviour.value("AVFoundation.AVCaptureInput.Port.input", [self])) } }
+        open var mediaType: AVMediaType { get { _stubValues.get("AVCaptureInput.Port.mediaType", "AVFoundation.AVCaptureInput.Port.mediaType", Behaviour.value("AVFoundation.AVCaptureInput.Port.mediaType", [self])) } }
+        open var formatDescription: CMFormatDescription? { get { _stubValues.get("AVCaptureInput.Port.formatDescription", "AVFoundation.AVCaptureInput.Port.formatDescription", Behaviour.value("AVFoundation.AVCaptureInput.Port.formatDescription", [self])) } }
+        open var isEnabled: Bool { get { _stubValues.get("AVCaptureInput.Port.isEnabled", "AVFoundation.AVCaptureInput.Port.isEnabled", Behaviour.value("AVFoundation.AVCaptureInput.Port.isEnabled", [self])) } set { _stubValues.set("AVCaptureInput.Port.isEnabled", newValue); Behaviour.call("AVFoundation.AVCaptureInput.Port.isEnabled=", [self, newValue]) } }
+        open var clock: CMClock? { get { _stubValues.get("AVCaptureInput.Port.clock", "AVFoundation.AVCaptureInput.Port.clock", Behaviour.value("AVFoundation.AVCaptureInput.Port.clock", [self])) } }
+    }
 }
+extension AVCaptureInput.Port: _StubMakeable {}
 extension AVCaptureInput: _StubMakeable {}
-@available(iOS 4.0, *) open class AVCaptureDeviceInput: AVCaptureInput {
+open class AVCaptureDeviceInput: AVCaptureInput {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeviceInput() } }
-    public init(device: AVCaptureDevice) throws { super.init(); Behaviour.call("AVFoundation.AVCaptureDeviceInput.init(device:)", [self, device]) }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeviceInput() } }
+    public init(device: AVCaptureDevice) throws { super.init(); _stubValues.set("AVCaptureDeviceInput.device", device as AVCaptureDevice); Behaviour.call("AVFoundation.AVCaptureDeviceInput.init(device:)", [self, device]) }
+    open var device: AVCaptureDevice { get { _stubValues.get("AVCaptureDeviceInput.device", "AVFoundation.AVCaptureDeviceInput.device", Behaviour.value("AVFoundation.AVCaptureDeviceInput.device", [self])) } }
 }
-@available(iOS 4.0, *) open class AVCaptureOutput: NSObject {
+open class AVCaptureOutput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureOutput() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureOutput() } }
+    open var connections: [AVCaptureConnection] { get { _stubValues.get("AVCaptureOutput.connections", "AVFoundation.AVCaptureOutput.connections", Behaviour.value("AVFoundation.AVCaptureOutput.connections", [self])) } }
+    open func connection(with mediaType: AVMediaType) -> AVCaptureConnection? { Stub.answer(Behaviour.value("AVFoundation.AVCaptureOutput.connection(with:)", [self, mediaType]), "AVFoundation.AVCaptureOutput.connection(with:)") }
+    public enum DataDroppedReason: Int, @unchecked Sendable {
+        case none = 0
+        case lateData = 1
+        case outOfBuffers = 2
+        case discontinuity = 3
+    }
 }
 extension AVCaptureOutput: _StubMakeable {}
-@available(iOS 10.0, *) open class AVCapturePhotoOutput: AVCaptureOutput {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoOutput() } }
+open class AVCapturePhotoOutput: AVCaptureOutput {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoOutput() } }
+    open func capturePhoto(with settings: AVCapturePhotoSettings, delegate: any AVCapturePhotoCaptureDelegate) { Behaviour.call("AVFoundation.AVCapturePhotoOutput.capturePhoto(with:delegate:)", [self, settings, delegate]) }
+    open var maxPhotoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization { get { _stubValues.get("AVCapturePhotoOutput.maxPhotoQualityPrioritization", "AVFoundation.AVCapturePhotoOutput.maxPhotoQualityPrioritization", Behaviour.value("AVFoundation.AVCapturePhotoOutput.maxPhotoQualityPrioritization", [self])) } set { _stubValues.set("AVCapturePhotoOutput.maxPhotoQualityPrioritization", newValue); Behaviour.call("AVFoundation.AVCapturePhotoOutput.maxPhotoQualityPrioritization=", [self, newValue]) } }
+    public enum QualityPrioritization: Int, @unchecked Sendable {
+        case speed = 1
+        case balanced = 2
+        case quality = 3
+    }
+    public enum CaptureReadiness: Int, @unchecked Sendable {
+        case sessionNotRunning = 0
+        case ready = 1
+        case notReadyMomentarily = 2
+        case notReadyWaitingForCapture = 3
+        case notReadyWaitingForProcessing = 4
+    }
 }
-@available(iOS 10.0, *) public protocol AVCapturePhotoCaptureDelegate {
+public protocol AVCapturePhotoCaptureDelegate: AnyObject {
     func photoOutput(_ output: AVCapturePhotoOutput, willBeginCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings)
     func photoOutput(_ output: AVCapturePhotoOutput, willCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings)
     func photoOutput(_ output: AVCapturePhotoOutput, didCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings)
-    @available(iOS 11.0, *) func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?)
-    @available(iOS 17.0, *) func photoOutput(_ output: AVCapturePhotoOutput, didFinishCapturingDeferredPhotoProxy deferredPhotoProxy: AVCaptureDeferredPhotoProxy?, error: (any Error)?)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishCapturingDeferredPhotoProxy deferredPhotoProxy: AVCaptureDeferredPhotoProxy?, error: (any Error)?)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photoSampleBuffer: CMSampleBuffer?, previewPhoto previewPhotoSampleBuffer: CMSampleBuffer?, resolvedSettings: AVCaptureResolvedPhotoSettings, bracketSettings: AVCaptureBracketedStillImageSettings?, error: (any Error)?)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingRawPhoto rawSampleBuffer: CMSampleBuffer?, previewPhoto previewPhotoSampleBuffer: CMSampleBuffer?, resolvedSettings: AVCaptureResolvedPhotoSettings, bracketSettings: AVCaptureBracketedStillImageSettings?, error: (any Error)?)
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishRecordingLivePhotoMovieForEventualFileAt outputFileURL: URL, resolvedSettings: AVCaptureResolvedPhotoSettings)
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingLivePhotoToMovieFileAt outputFileURL: URL, duration: CMTime, photoDisplayTime: CMTime, resolvedSettings: AVCaptureResolvedPhotoSettings, error: (any Error)?)
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: (any Error)?)
 }
 extension AVCapturePhotoCaptureDelegate {
     public func photoOutput(_ output: AVCapturePhotoOutput, willBeginCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:willBeginCaptureFor:)", [output, resolvedSettings]) }
     public func photoOutput(_ output: AVCapturePhotoOutput, willCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:willCapturePhotoFor:)", [output, resolvedSettings]) }
     public func photoOutput(_ output: AVCapturePhotoOutput, didCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didCapturePhotoFor:)", [output, resolvedSettings]) }
-    @available(iOS 11.0, *) public func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingPhoto:error:)", [output, photo, error]) }
-    @available(iOS 17.0, *) public func photoOutput(_ output: AVCapturePhotoOutput, didFinishCapturingDeferredPhotoProxy deferredPhotoProxy: AVCaptureDeferredPhotoProxy?, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishCapturingDeferredPhotoProxy:error:)", [output, deferredPhotoProxy, error]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingPhoto:error:)", [output, photo, error]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishCapturingDeferredPhotoProxy deferredPhotoProxy: AVCaptureDeferredPhotoProxy?, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishCapturingDeferredPhotoProxy:error:)", [output, deferredPhotoProxy, error]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photoSampleBuffer: CMSampleBuffer?, previewPhoto previewPhotoSampleBuffer: CMSampleBuffer?, resolvedSettings: AVCaptureResolvedPhotoSettings, bracketSettings: AVCaptureBracketedStillImageSettings?, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingPhoto:previewPhoto:resolvedSettings:bracketSettings:error:)", [output, photoSampleBuffer, previewPhotoSampleBuffer, resolvedSettings, bracketSettings, error]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingRawPhoto rawSampleBuffer: CMSampleBuffer?, previewPhoto previewPhotoSampleBuffer: CMSampleBuffer?, resolvedSettings: AVCaptureResolvedPhotoSettings, bracketSettings: AVCaptureBracketedStillImageSettings?, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingRawPhoto:previewPhoto:resolvedSettings:bracketSettings:error:)", [output, rawSampleBuffer, previewPhotoSampleBuffer, resolvedSettings, bracketSettings, error]) }
     public func photoOutput(_ output: AVCapturePhotoOutput, didFinishRecordingLivePhotoMovieForEventualFileAt outputFileURL: URL, resolvedSettings: AVCaptureResolvedPhotoSettings) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishRecordingLivePhotoMovieForEventualFileAt:resolvedSettings:)", [output, outputFileURL, resolvedSettings]) }
+    public func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingLivePhotoToMovieFileAt outputFileURL: URL, duration: CMTime, photoDisplayTime: CMTime, resolvedSettings: AVCaptureResolvedPhotoSettings, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishProcessingLivePhotoToMovieFileAt:duration:photoDisplayTime:resolvedSettings:error:)", [output, outputFileURL, duration, photoDisplayTime, resolvedSettings, error]) }
     public func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: (any Error)?) { Behaviour.call("AVFoundation.AVCapturePhotoCaptureDelegate.photoOutput(_:didFinishCaptureFor:error:)", [output, resolvedSettings, error]) }
 }
-@available(iOS 10.0, *) open class AVCapturePhotoSettings: NSObject {
+open class AVCapturePhotoSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoSettings() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoSettings() } }
+    public convenience init(format: [String : Any]?) { self.init(); _stubValues.set("AVCapturePhotoSettings.format", format as [String : Any]?); Behaviour.call("AVFoundation.AVCapturePhotoSettings.init(format:)", [self, format]) }
+    public convenience init(from photoSettings: AVCapturePhotoSettings) { self.init(); Behaviour.call("AVFoundation.AVCapturePhotoSettings.init(from:)", [self, photoSettings]) }
+    open var format: [String : Any]? { get { _stubValues.get("AVCapturePhotoSettings.format", "AVFoundation.AVCapturePhotoSettings.format", Behaviour.value("AVFoundation.AVCapturePhotoSettings.format", [self])) } }
+    open var metadata: [String : Any] { get { _stubValues.get("AVCapturePhotoSettings.metadata", "AVFoundation.AVCapturePhotoSettings.metadata", Behaviour.value("AVFoundation.AVCapturePhotoSettings.metadata", [self])) } set { _stubValues.set("AVCapturePhotoSettings.metadata", newValue); Behaviour.call("AVFoundation.AVCapturePhotoSettings.metadata=", [self, newValue]) } }
+    open var previewPhotoFormat: [String : Any]? { get { _stubValues.get("AVCapturePhotoSettings.previewPhotoFormat", "AVFoundation.AVCapturePhotoSettings.previewPhotoFormat", Behaviour.value("AVFoundation.AVCapturePhotoSettings.previewPhotoFormat", [self])) } set { _stubValues.set("AVCapturePhotoSettings.previewPhotoFormat", newValue); Behaviour.call("AVFoundation.AVCapturePhotoSettings.previewPhotoFormat=", [self, newValue]) } }
+    public var availablePreviewPhotoPixelFormatTypes: [OSType] { get { _stubValues.get("AVCapturePhotoSettings.availablePreviewPhotoPixelFormatTypes", "AVFoundation.AVCapturePhotoSettings.availablePreviewPhotoPixelFormatTypes", Behaviour.value("AVFoundation.AVCapturePhotoSettings.availablePreviewPhotoPixelFormatTypes", [self])) } }
 }
 extension AVCapturePhotoSettings: _StubMakeable {}
-@available(iOS 10.0, *) open class AVCaptureResolvedPhotoSettings: NSObject {
+open class AVCaptureResolvedPhotoSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureResolvedPhotoSettings() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureResolvedPhotoSettings() } }
 }
 extension AVCaptureResolvedPhotoSettings: _StubMakeable {}
-@available(iOS 11.0, *) open class AVCapturePhoto: NSObject {
+open class AVCapturePhoto: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhoto() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhoto() } }
+    open var timestamp: CMTime { get { _stubValues.get("AVCapturePhoto.timestamp", "AVFoundation.AVCapturePhoto.timestamp", Behaviour.value("AVFoundation.AVCapturePhoto.timestamp", [self])) } }
+    open var depthData: AVDepthData? { get { _stubValues.get("AVCapturePhoto.depthData", "AVFoundation.AVCapturePhoto.depthData", Behaviour.value("AVFoundation.AVCapturePhoto.depthData", [self])) } }
+    open var metadata: [String : Any] { get { _stubValues.get("AVCapturePhoto.metadata", "AVFoundation.AVCapturePhoto.metadata", Behaviour.value("AVFoundation.AVCapturePhoto.metadata", [self])) } }
+    open func fileDataRepresentation() -> Data? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.fileDataRepresentation()", [self]), "AVFoundation.AVCapturePhoto.fileDataRepresentation()") }
+    open func fileDataRepresentation(with customizer: any AVCapturePhotoFileDataRepresentationCustomizer) -> Data? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.fileDataRepresentation(with:)", [self, customizer]), "AVFoundation.AVCapturePhoto.fileDataRepresentation(with:)") }
 }
 extension AVCapturePhoto: _StubMakeable {}
-@available(iOS 17.0, *) open class AVCaptureDeferredPhotoProxy: AVCapturePhoto {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeferredPhotoProxy() } }
+open class AVCaptureDeferredPhotoProxy: AVCapturePhoto {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeferredPhotoProxy() } }
 }
-@available(iOS, introduced: 4.0, deprecated: 17.0, message: "Use AVCaptureDeviceRotationCoordinator instead") public enum AVCaptureVideoOrientation: Int, @unchecked Sendable {
+public protocol AVCapturePhotoFileDataRepresentationCustomizer: AnyObject {
+    func replacementMetadata(for photo: AVCapturePhoto) -> [String : Any]?
+    func replacementDepthData(for photo: AVCapturePhoto) -> AVDepthData?
+    func replacementPortraitEffectsMatte(for photo: AVCapturePhoto) -> AVPortraitEffectsMatte?
+    func replacementSemanticSegmentationMatte(ofType semanticSegmentationMatteType: AVSemanticSegmentationMatte.MatteType, for photo: AVCapturePhoto) -> AVSemanticSegmentationMatte?
+    func replacementAppleProRAWCompressionSettings(for photo: AVCapturePhoto, defaultSettings: [String : Any], maximumBitDepth: Int) -> [String : Any]
+}
+extension AVCapturePhotoFileDataRepresentationCustomizer {
+    public func replacementMetadata(for photo: AVCapturePhoto) -> [String : Any]? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementMetadata(for:)", [photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementMetadata(for:)") }
+    public func replacementDepthData(for photo: AVCapturePhoto) -> AVDepthData? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementDepthData(for:)", [photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementDepthData(for:)") }
+    public func replacementPortraitEffectsMatte(for photo: AVCapturePhoto) -> AVPortraitEffectsMatte? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementPortraitEffectsMatte(for:)", [photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementPortraitEffectsMatte(for:)") }
+    public func replacementSemanticSegmentationMatte(ofType semanticSegmentationMatteType: AVSemanticSegmentationMatte.MatteType, for photo: AVCapturePhoto) -> AVSemanticSegmentationMatte? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementSemanticSegmentationMatte(ofType:for:)", [semanticSegmentationMatteType, photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementSemanticSegmentationMatte(ofType:for:)") }
+    public func replacementAppleProRAWCompressionSettings(for photo: AVCapturePhoto, defaultSettings: [String : Any], maximumBitDepth: Int) -> [String : Any] { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementAppleProRAWCompressionSettings(for:defaultSettings:maximumBitDepth:)", [photo, defaultSettings, maximumBitDepth]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementAppleProRAWCompressionSettings(for:defaultSettings:maximumBitDepth:)") }
+}
+public enum AVCaptureVideoOrientation: Int, @unchecked Sendable {
     case portrait = 1
     case portraitUpsideDown = 2
     case landscapeRight = 3
     case landscapeLeft = 4
 }
-@available(iOS 4.0, *) open class AVCaptureSession: NSObject {
+open class AVCaptureSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureSession() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureSession() } }
+    open var sessionPreset: AVCaptureSession.Preset { get { _stubValues.get("AVCaptureSession.sessionPreset", "AVFoundation.AVCaptureSession.sessionPreset", Behaviour.value("AVFoundation.AVCaptureSession.sessionPreset", [self])) } set { _stubValues.set("AVCaptureSession.sessionPreset", newValue); Behaviour.call("AVFoundation.AVCaptureSession.sessionPreset=", [self, newValue]) } }
+    open var inputs: [AVCaptureInput] { get { _stubValues.get("AVCaptureSession.inputs", "AVFoundation.AVCaptureSession.inputs", Behaviour.value("AVFoundation.AVCaptureSession.inputs", [self])) } }
+    open func canAddInput(_ input: AVCaptureInput) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureSession.canAddInput(_:)", [self, input]), "AVFoundation.AVCaptureSession.canAddInput(_:)") }
+    open func addInput(_ input: AVCaptureInput) { Behaviour.call("AVFoundation.AVCaptureSession.addInput(_:)", [self, input]) }
+    open var outputs: [AVCaptureOutput] { get { _stubValues.get("AVCaptureSession.outputs", "AVFoundation.AVCaptureSession.outputs", Behaviour.value("AVFoundation.AVCaptureSession.outputs", [self])) } }
+    open func canAddOutput(_ output: AVCaptureOutput) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureSession.canAddOutput(_:)", [self, output]), "AVFoundation.AVCaptureSession.canAddOutput(_:)") }
+    open func addOutput(_ output: AVCaptureOutput) { Behaviour.call("AVFoundation.AVCaptureSession.addOutput(_:)", [self, output]) }
+    open var connections: [AVCaptureConnection] { get { _stubValues.get("AVCaptureSession.connections", "AVFoundation.AVCaptureSession.connections", Behaviour.value("AVFoundation.AVCaptureSession.connections", [self])) } }
+    open var controls: [AVCaptureControl] { get { _stubValues.get("AVCaptureSession.controls", "AVFoundation.AVCaptureSession.controls", Behaviour.value("AVFoundation.AVCaptureSession.controls", [self])) } }
+    open func beginConfiguration() { Behaviour.call("AVFoundation.AVCaptureSession.beginConfiguration()", [self]) }
+    open func commitConfiguration() { Behaviour.call("AVFoundation.AVCaptureSession.commitConfiguration()", [self]) }
+    open var isRunning: Bool { get { _stubValues.get("AVCaptureSession.isRunning", "AVFoundation.AVCaptureSession.isRunning", Behaviour.value("AVFoundation.AVCaptureSession.isRunning", [self])) } }
+    open func startRunning() { Behaviour.call("AVFoundation.AVCaptureSession.startRunning()", [self]) }
+    open func stopRunning() { Behaviour.call("AVFoundation.AVCaptureSession.stopRunning()", [self]) }
+    public struct Preset: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
 }
 extension AVCaptureSession: _StubMakeable {}
-@available(iOS 4.0, *) open class AVCaptureConnection: NSObject {
+open class AVCaptureConnection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureConnection() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureConnection() } }
+    open var output: AVCaptureOutput? { get { _stubValues.get("AVCaptureConnection.output", "AVFoundation.AVCaptureConnection.output", Behaviour.value("AVFoundation.AVCaptureConnection.output", [self])) } }
+    open var videoPreviewLayer: AVCaptureVideoPreviewLayer? { get { _stubValues.get("AVCaptureConnection.videoPreviewLayer", "AVFoundation.AVCaptureConnection.videoPreviewLayer", Behaviour.value("AVFoundation.AVCaptureConnection.videoPreviewLayer", [self])) } }
+    open var isEnabled: Bool { get { _stubValues.get("AVCaptureConnection.isEnabled", "AVFoundation.AVCaptureConnection.isEnabled", Behaviour.value("AVFoundation.AVCaptureConnection.isEnabled", [self])) } set { _stubValues.set("AVCaptureConnection.isEnabled", newValue); Behaviour.call("AVFoundation.AVCaptureConnection.isEnabled=", [self, newValue]) } }
+    open var isActive: Bool { get { _stubValues.get("AVCaptureConnection.isActive", "AVFoundation.AVCaptureConnection.isActive", Behaviour.value("AVFoundation.AVCaptureConnection.isActive", [self])) } }
+    open func isVideoRotationAngleSupported(_ videoRotationAngle: CGFloat) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureConnection.isVideoRotationAngleSupported(_:)", [self, videoRotationAngle]), "AVFoundation.AVCaptureConnection.isVideoRotationAngleSupported(_:)") }
+    open var videoRotationAngle: CGFloat { get { _stubValues.get("AVCaptureConnection.videoRotationAngle", "AVFoundation.AVCaptureConnection.videoRotationAngle", Behaviour.value("AVFoundation.AVCaptureConnection.videoRotationAngle", [self])) } set { _stubValues.set("AVCaptureConnection.videoRotationAngle", newValue); Behaviour.call("AVFoundation.AVCaptureConnection.videoRotationAngle=", [self, newValue]) } }
+    open var isVideoOrientationSupported: Bool { get { _stubValues.get("AVCaptureConnection.isVideoOrientationSupported", "AVFoundation.AVCaptureConnection.isVideoOrientationSupported", Behaviour.value("AVFoundation.AVCaptureConnection.isVideoOrientationSupported", [self])) } }
+    open var videoOrientation: AVCaptureVideoOrientation { get { _stubValues.get("AVCaptureConnection.videoOrientation", "AVFoundation.AVCaptureConnection.videoOrientation", Behaviour.value("AVFoundation.AVCaptureConnection.videoOrientation", [self])) } set { _stubValues.set("AVCaptureConnection.videoOrientation", newValue); Behaviour.call("AVFoundation.AVCaptureConnection.videoOrientation=", [self, newValue]) } }
+    open var preferredVideoStabilizationMode: AVCaptureVideoStabilizationMode { get { _stubValues.get("AVCaptureConnection.preferredVideoStabilizationMode", "AVFoundation.AVCaptureConnection.preferredVideoStabilizationMode", Behaviour.value("AVFoundation.AVCaptureConnection.preferredVideoStabilizationMode", [self])) } set { _stubValues.set("AVCaptureConnection.preferredVideoStabilizationMode", newValue); Behaviour.call("AVFoundation.AVCaptureConnection.preferredVideoStabilizationMode=", [self, newValue]) } }
 }
 extension AVCaptureConnection: _StubMakeable {}
-@available(iOS 4.0, *) open class AVCaptureVideoDataOutput: AVCaptureOutput {
+open class AVCaptureBracketedStillImageSettings: NSObject {
+    public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoDataOutput() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureBracketedStillImageSettings() } }
 }
-@available(iOS 4.0, *) public protocol AVCaptureVideoDataOutputSampleBufferDelegate {
+extension AVCaptureBracketedStillImageSettings: _StubMakeable {}
+open class AVCaptureVideoDataOutput: AVCaptureOutput {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoDataOutput() } }
+    open var videoSettings: [String : Any]! { get { _stubValues.get("AVCaptureVideoDataOutput.videoSettings", "AVFoundation.AVCaptureVideoDataOutput.videoSettings", Behaviour.value("AVFoundation.AVCaptureVideoDataOutput.videoSettings", [self])) } set { _stubValues.set("AVCaptureVideoDataOutput.videoSettings", newValue); Behaviour.call("AVFoundation.AVCaptureVideoDataOutput.videoSettings=", [self, newValue]) } }
 }
-@available(iOS 4.0, *) open class AVCaptureVideoPreviewLayer {
+public protocol AVCaptureVideoDataOutputSampleBufferDelegate: AnyObject {
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection)
+    func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection)
+}
+extension AVCaptureVideoDataOutputSampleBufferDelegate {
+    public func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) { Behaviour.call("AVFoundation.AVCaptureVideoDataOutputSampleBufferDelegate.captureOutput(_:didOutput:from:)", [output, sampleBuffer, connection]) }
+    public func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) { Behaviour.call("AVFoundation.AVCaptureVideoDataOutputSampleBufferDelegate.captureOutput(_:didDrop:from:)", [output, sampleBuffer, connection]) }
+}
+open class AVCaptureVideoPreviewLayer {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoPreviewLayer() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoPreviewLayer() } }
+    public init(session: AVCaptureSession) { _stubValues.set("AVCaptureVideoPreviewLayer.session", session as AVCaptureSession?); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.init(session:)", [self, session]) }
+    open var session: AVCaptureSession? { get { _stubValues.get("AVCaptureVideoPreviewLayer.session", "AVFoundation.AVCaptureVideoPreviewLayer.session", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.session", [self])) } set { _stubValues.set("AVCaptureVideoPreviewLayer.session", newValue); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.session=", [self, newValue]) } }
+    open var connection: AVCaptureConnection? { get { _stubValues.get("AVCaptureVideoPreviewLayer.connection", "AVFoundation.AVCaptureVideoPreviewLayer.connection", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.connection", [self])) } }
+    open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVCaptureVideoPreviewLayer.videoGravity", "AVFoundation.AVCaptureVideoPreviewLayer.videoGravity", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.videoGravity", [self])) } set { _stubValues.set("AVCaptureVideoPreviewLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.videoGravity=", [self, newValue]) } }
+    open func captureDevicePointConverted(fromLayerPoint pointInLayer: CGPoint) -> CGPoint { Stub.answer(Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)", [self, pointInLayer]), "AVFoundation.AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)") }
 }
 extension AVCaptureVideoPreviewLayer: _StubMakeable {}
-@available(iOS 4.0, *) open class AVComposition: AVAsset {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVComposition() } }
+open class AVComposition: AVAsset {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVComposition() } }
+    open var naturalSize: CGSize { get { _stubValues.get("AVComposition.naturalSize", "AVFoundation.AVComposition.naturalSize", Behaviour.value("AVFoundation.AVComposition.naturalSize", [self])) } }
+    open override var duration: CMTime { get { _stubValues.get("AVComposition.duration", "AVFoundation.AVComposition.duration", Behaviour.value("AVFoundation.AVComposition.duration", [self])) } }
+    open override var creationDate: AVMetadataItem? { get { _stubValues.get("AVComposition.creationDate", "AVFoundation.AVComposition.creationDate", Behaviour.value("AVFoundation.AVComposition.creationDate", [self])) } }
+    open override var metadata: [AVMetadataItem] { get { _stubValues.get("AVComposition.metadata", "AVFoundation.AVComposition.metadata", Behaviour.value("AVFoundation.AVComposition.metadata", [self])) } }
+    open override var hasProtectedContent: Bool { get { _stubValues.get("AVComposition.hasProtectedContent", "AVFoundation.AVComposition.hasProtectedContent", Behaviour.value("AVFoundation.AVComposition.hasProtectedContent", [self])) } }
+    open override var isPlayable: Bool { get { _stubValues.get("AVComposition.isPlayable", "AVFoundation.AVComposition.isPlayable", Behaviour.value("AVFoundation.AVComposition.isPlayable", [self])) } }
+    open override var isExportable: Bool { get { _stubValues.get("AVComposition.isExportable", "AVFoundation.AVComposition.isExportable", Behaviour.value("AVFoundation.AVComposition.isExportable", [self])) } }
+    open override var isReadable: Bool { get { _stubValues.get("AVComposition.isReadable", "AVFoundation.AVComposition.isReadable", Behaviour.value("AVFoundation.AVComposition.isReadable", [self])) } }
 }
-@available(iOS 4.0, *) open class AVMutableComposition: AVComposition {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableComposition() } }
-    @available(iOS 9.0, *) public convenience init(urlAssetInitializationOptions URLAssetInitializationOptions: [String : Any]? = nil) { self.init(); Behaviour.call("AVFoundation.AVMutableComposition.init(urlAssetInitializationOptions:)", [self, URLAssetInitializationOptions]) }
+open class AVMutableComposition: AVComposition {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableComposition() } }
+    open override var naturalSize: CGSize { get { _stubValues.get("AVMutableComposition.naturalSize", "AVFoundation.AVMutableComposition.naturalSize", Behaviour.value("AVFoundation.AVMutableComposition.naturalSize", [self])) } set { _stubValues.set("AVMutableComposition.naturalSize", newValue); Behaviour.call("AVFoundation.AVMutableComposition.naturalSize=", [self, newValue]) } }
+    public convenience init(urlAssetInitializationOptions URLAssetInitializationOptions: [String : Any]? = nil) { self.init(); Behaviour.call("AVFoundation.AVMutableComposition.init(urlAssetInitializationOptions:)", [self, URLAssetInitializationOptions]) }
+    final public func insertTimeRange(_ timeRange: CMTimeRange, of asset: AVAsset, at time: CMTime, isolation: isolated (any Actor)? = #isolation) async throws { Behaviour.call("AVFoundation.AVMutableComposition.insertTimeRange(_:of:at:isolation:)", [self, timeRange, asset, time, isolation]) }
+    open func insertTimeRange(_ timeRange: CMTimeRange, of asset: AVAsset, at startTime: CMTime) throws { Behaviour.call("AVFoundation.AVMutableComposition.insertTimeRange(_:of:at:)", [self, timeRange, asset, startTime]) }
+    open func insertTimeRange(_ timeRange: CMTimeRange, of asset: AVAsset, at startTime: CMTime, completionHandler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("AVFoundation.AVMutableComposition.insertTimeRange(_:of:at:completionHandler:)", [self, timeRange, asset, startTime, completionHandler]) }
+    open func removeTimeRange(_ timeRange: CMTimeRange) { Behaviour.call("AVFoundation.AVMutableComposition.removeTimeRange(_:)", [self, timeRange]) }
+    open func scaleTimeRange(_ timeRange: CMTimeRange, toDuration duration: CMTime) { Behaviour.call("AVFoundation.AVMutableComposition.scaleTimeRange(_:toDuration:)", [self, timeRange, duration]) }
+    open func addMutableTrack(withMediaType mediaType: AVMediaType, preferredTrackID: CMPersistentTrackID) -> AVMutableCompositionTrack? { Stub.answer(Behaviour.value("AVFoundation.AVMutableComposition.addMutableTrack(withMediaType:preferredTrackID:)", [self, mediaType, preferredTrackID]), "AVFoundation.AVMutableComposition.addMutableTrack(withMediaType:preferredTrackID:)") }
 }
-@available(iOS 4.0, *) open class AVCompositionTrack: AVAssetTrack {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCompositionTrack() } }
+open class AVCompositionTrack: AVAssetTrack {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCompositionTrack() } }
+    open override var formatDescriptions: [Any] { get { _stubValues.get("AVCompositionTrack.formatDescriptions", "AVFoundation.AVCompositionTrack.formatDescriptions", Behaviour.value("AVFoundation.AVCompositionTrack.formatDescriptions", [self])) } }
+    open override var isPlayable: Bool { get { _stubValues.get("AVCompositionTrack.isPlayable", "AVFoundation.AVCompositionTrack.isPlayable", Behaviour.value("AVFoundation.AVCompositionTrack.isPlayable", [self])) } }
+    open override var isDecodable: Bool { get { _stubValues.get("AVCompositionTrack.isDecodable", "AVFoundation.AVCompositionTrack.isDecodable", Behaviour.value("AVFoundation.AVCompositionTrack.isDecodable", [self])) } }
+    open override var isEnabled: Bool { get { _stubValues.get("AVCompositionTrack.isEnabled", "AVFoundation.AVCompositionTrack.isEnabled", Behaviour.value("AVFoundation.AVCompositionTrack.isEnabled", [self])) } }
+    open override var timeRange: CMTimeRange { get { _stubValues.get("AVCompositionTrack.timeRange", "AVFoundation.AVCompositionTrack.timeRange", Behaviour.value("AVFoundation.AVCompositionTrack.timeRange", [self])) } }
+    open override var naturalTimeScale: CMTimeScale { get { _stubValues.get("AVCompositionTrack.naturalTimeScale", "AVFoundation.AVCompositionTrack.naturalTimeScale", Behaviour.value("AVFoundation.AVCompositionTrack.naturalTimeScale", [self])) } }
+    open override var estimatedDataRate: Float { get { _stubValues.get("AVCompositionTrack.estimatedDataRate", "AVFoundation.AVCompositionTrack.estimatedDataRate", Behaviour.value("AVFoundation.AVCompositionTrack.estimatedDataRate", [self])) } }
+    open override var languageCode: String? { get { _stubValues.get("AVCompositionTrack.languageCode", "AVFoundation.AVCompositionTrack.languageCode", Behaviour.value("AVFoundation.AVCompositionTrack.languageCode", [self])) } }
+    open override var naturalSize: CGSize { get { _stubValues.get("AVCompositionTrack.naturalSize", "AVFoundation.AVCompositionTrack.naturalSize", Behaviour.value("AVFoundation.AVCompositionTrack.naturalSize", [self])) } }
+    open override var nominalFrameRate: Float { get { _stubValues.get("AVCompositionTrack.nominalFrameRate", "AVFoundation.AVCompositionTrack.nominalFrameRate", Behaviour.value("AVFoundation.AVCompositionTrack.nominalFrameRate", [self])) } }
+    open override var minFrameDuration: CMTime { get { _stubValues.get("AVCompositionTrack.minFrameDuration", "AVFoundation.AVCompositionTrack.minFrameDuration", Behaviour.value("AVFoundation.AVCompositionTrack.minFrameDuration", [self])) } }
+    open override var metadata: [AVMetadataItem] { get { _stubValues.get("AVCompositionTrack.metadata", "AVFoundation.AVCompositionTrack.metadata", Behaviour.value("AVFoundation.AVCompositionTrack.metadata", [self])) } }
 }
-@available(iOS 4.0, *) open class AVMutableCompositionTrack: AVCompositionTrack {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableCompositionTrack() } }
+open class AVMutableCompositionTrack: AVCompositionTrack {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableCompositionTrack() } }
+    open override var isEnabled: Bool { get { _stubValues.get("AVMutableCompositionTrack.isEnabled", "AVFoundation.AVMutableCompositionTrack.isEnabled", Behaviour.value("AVFoundation.AVMutableCompositionTrack.isEnabled", [self])) } set { _stubValues.set("AVMutableCompositionTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVMutableCompositionTrack.isEnabled=", [self, newValue]) } }
+    open override var naturalTimeScale: CMTimeScale { get { _stubValues.get("AVMutableCompositionTrack.naturalTimeScale", "AVFoundation.AVMutableCompositionTrack.naturalTimeScale", Behaviour.value("AVFoundation.AVMutableCompositionTrack.naturalTimeScale", [self])) } set { _stubValues.set("AVMutableCompositionTrack.naturalTimeScale", newValue); Behaviour.call("AVFoundation.AVMutableCompositionTrack.naturalTimeScale=", [self, newValue]) } }
+    open override var languageCode: String? { get { _stubValues.get("AVMutableCompositionTrack.languageCode", "AVFoundation.AVMutableCompositionTrack.languageCode", Behaviour.value("AVFoundation.AVMutableCompositionTrack.languageCode", [self])) } set { _stubValues.set("AVMutableCompositionTrack.languageCode", newValue); Behaviour.call("AVFoundation.AVMutableCompositionTrack.languageCode=", [self, newValue]) } }
+    open func insertTimeRange(_ timeRange: CMTimeRange, of track: AVAssetTrack, at startTime: CMTime) throws { Behaviour.call("AVFoundation.AVMutableCompositionTrack.insertTimeRange(_:of:at:)", [self, timeRange, track, startTime]) }
+    open func removeTimeRange(_ timeRange: CMTimeRange) { Behaviour.call("AVFoundation.AVMutableCompositionTrack.removeTimeRange(_:)", [self, timeRange]) }
+    open func scaleTimeRange(_ timeRange: CMTimeRange, toDuration duration: CMTime) { Behaviour.call("AVFoundation.AVMutableCompositionTrack.scaleTimeRange(_:toDuration:)", [self, timeRange, duration]) }
 }
-public struct AVError: Hashable, Error {
+open class AVCompositionTrackSegment: AVAssetTrackSegment, @unchecked Sendable {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCompositionTrackSegment() } }
+    public init(timeRange: CMTimeRange) { super.init(); Behaviour.call("AVFoundation.AVCompositionTrackSegment.init(timeRange:)", [self, timeRange]) }
+    open override var isEmpty: Bool { get { _stubValues.get("AVCompositionTrackSegment.isEmpty", "AVFoundation.AVCompositionTrackSegment.isEmpty", Behaviour.value("AVFoundation.AVCompositionTrackSegment.isEmpty", [self])) } }
+    open var sourceURL: URL? { get { _stubValues.get("AVCompositionTrackSegment.sourceURL", "AVFoundation.AVCompositionTrackSegment.sourceURL", Behaviour.value("AVFoundation.AVCompositionTrackSegment.sourceURL", [self])) } }
+    open var sourceTrackID: CMPersistentTrackID { get { _stubValues.get("AVCompositionTrackSegment.sourceTrackID", "AVFoundation.AVCompositionTrackSegment.sourceTrackID", Behaviour.value("AVFoundation.AVCompositionTrackSegment.sourceTrackID", [self])) } }
+}
+open class AVDepthData: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVDepthData() } }
+    public enum Quality: Int, @unchecked Sendable {
+        case low = 0
+        case high = 1
+    }
+}
+extension AVDepthData: _StubMakeable {}
+public struct AVError: Hashable, Swift.Error {
     public init() {}
+    public static var errorDomain: String { get { Stub.statics.get("AVError.errorDomain", "AVFoundation.AVError.errorDomain", Behaviour.value("AVFoundation.AVError.errorDomain", [])) } }
+    public static var unknown: AVError.Code { get { Stub.statics.get("AVError.unknown", "AVFoundation.AVError.unknown", Behaviour.value("AVFoundation.AVError.unknown", [])) } }
     public static var exportFailed: AVError.Code { get { Stub.statics.get("AVError.exportFailed", "AVFoundation.AVError.exportFailed", Behaviour.value("AVFoundation.AVError.exportFailed", [])) } }
-    @available(iOS 15.0, *) public static var operationCancelled: AVError.Code { get { Stub.statics.get("AVError.operationCancelled", "AVFoundation.AVError.operationCancelled", Behaviour.value("AVFoundation.AVError.operationCancelled", [])) } }
+    public static var operationCancelled: AVError.Code { get { Stub.statics.get("AVError.operationCancelled", "AVFoundation.AVError.operationCancelled", Behaviour.value("AVFoundation.AVError.operationCancelled", [])) } }
     public enum Code: Int, @unchecked Sendable, Equatable {
         case unknown = -11800
         case outOfMemory = -11801
@@ -283,7 +808,7 @@ public struct AVError: Hashable, Error {
         case encoderNotFound = -11834
         case contentIsNotAuthorized = -11835
         case applicationIsNotAuthorized = -11836
-        @available(iOS, introduced: 4.3, deprecated: 9.0, message: "AVCaptureSession no longer produces an AVCaptureSessionRuntimeErrorNotification with this error. See AVCaptureSessionInterruptionReasonVideoDeviceNotAvailableInBackground.") case deviceIsNotAvailableInBackground = -11837
+        case deviceIsNotAvailableInBackground = -11837
         case operationNotSupportedForAsset = -11838
         case decoderTemporarilyUnavailable = -11839
         case encoderTemporarilyUnavailable = -11840
@@ -298,103 +823,339 @@ public struct AVError: Hashable, Error {
         case failedToLoadMediaData = -11849
         case serverIncorrectlyConfigured = -11850
         case applicationIsNotAuthorizedToUseDevice = -11852
-        @available(iOS 8.0, *) case failedToParse = -11853
-        @available(iOS 8.0, *) case fileTypeDoesNotSupportSampleReferences = -11854
-        @available(iOS 8.0, *) case undecodableMediaData = -11855
-        @available(iOS 8.3, *) case airPlayControllerRequiresInternet = -11856
-        @available(iOS 8.3, *) case airPlayReceiverRequiresInternet = -11857
-        @available(iOS 9.0, *) case videoCompositorFailed = -11858
-        @available(iOS 9.0, *) case recordingAlreadyInProgress = -11859
-        @available(iOS 10.0, *) case unsupportedOutputSettings = -11861
-        @available(iOS 10.0, *) case operationNotAllowed = -11862
-        @available(iOS 11.0, *) case contentIsUnavailable = -11863
-        @available(iOS 11.0, *) case formatUnsupported = -11864
-        @available(iOS 11.0, *) case malformedDepth = -11865
-        @available(iOS 11.0, *) case contentNotUpdated = -11866
-        @available(iOS 11.0, *) case noLongerPlayable = -11867
-        @available(iOS 11.0, *) case noCompatibleAlternatesForExternalDisplay = -11868
-        @available(iOS 11.2, *) case noSourceTrack = -11869
-        @available(iOS 12.0, *) case externalPlaybackNotSupportedForAsset = -11870
-        @available(iOS 13.0, *) case operationNotSupportedForPreset = -11871
-        @available(iOS 13.0, *) case sessionHardwareCostOverage = -11872
-        @available(iOS 13.0, *) case unsupportedDeviceActiveFormat = -11873
-        @available(iOS 14.0, *) case incorrectlyConfigured = -11875
-        @available(iOS 14.0, *) case segmentStartedWithNonSyncSample = -11876
-        @available(iOS 14.0, *) case rosettaNotInstalled = -11877
-        @available(iOS 15.0, *) case operationCancelled = -11878
-        @available(iOS 14.6, *) case contentKeyRequestCancelled = -11879
-        @available(iOS 16.0, *) case invalidSampleCursor = -11880
-        @available(iOS 16.0, *) case failedToLoadSampleData = -11881
-        @available(iOS 16.0, *) case airPlayReceiverTemporarilyUnavailable = -11882
-        @available(iOS 16.0, *) case encodeFailed = -11883
-        @available(iOS 16.0, *) case sandboxExtensionDenied = -11884
-        @available(iOS 18.0, *) case toneMappingFailed = -11885
+        case failedToParse = -11853
+        case fileTypeDoesNotSupportSampleReferences = -11854
+        case undecodableMediaData = -11855
+        case airPlayControllerRequiresInternet = -11856
+        case airPlayReceiverRequiresInternet = -11857
+        case videoCompositorFailed = -11858
+        case recordingAlreadyInProgress = -11859
+        case unsupportedOutputSettings = -11861
+        case operationNotAllowed = -11862
+        case contentIsUnavailable = -11863
+        case formatUnsupported = -11864
+        case malformedDepth = -11865
+        case contentNotUpdated = -11866
+        case noLongerPlayable = -11867
+        case noCompatibleAlternatesForExternalDisplay = -11868
+        case noSourceTrack = -11869
+        case externalPlaybackNotSupportedForAsset = -11870
+        case operationNotSupportedForPreset = -11871
+        case sessionHardwareCostOverage = -11872
+        case unsupportedDeviceActiveFormat = -11873
+        case incorrectlyConfigured = -11875
+        case segmentStartedWithNonSyncSample = -11876
+        case rosettaNotInstalled = -11877
+        case operationCancelled = -11878
+        case contentKeyRequestCancelled = -11879
+        case invalidSampleCursor = -11880
+        case failedToLoadSampleData = -11881
+        case airPlayReceiverTemporarilyUnavailable = -11882
+        case encodeFailed = -11883
+        case sandboxExtensionDenied = -11884
+        case toneMappingFailed = -11885
     }
 }
 extension AVError: StubDefault { public static var stubDefault: AVError { AVError() } }
 public struct AVMediaType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
+public struct AVMediaCharacteristic: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
 }
 public struct AVFileType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
 }
-@available(iOS 4.0, *) @preconcurrency @MainActor open class AVPlayer: NSObject {
+open class AVMediaSelectionGroup: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayer() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMediaSelectionGroup() } }
+    open var options: [AVMediaSelectionOption] { get { _stubValues.get("AVMediaSelectionGroup.options", "AVFoundation.AVMediaSelectionGroup.options", Behaviour.value("AVFoundation.AVMediaSelectionGroup.options", [self])) } }
+    open var defaultOption: AVMediaSelectionOption? { get { _stubValues.get("AVMediaSelectionGroup.defaultOption", "AVFoundation.AVMediaSelectionGroup.defaultOption", Behaviour.value("AVFoundation.AVMediaSelectionGroup.defaultOption", [self])) } }
+}
+extension AVMediaSelectionGroup: _StubMakeable {}
+open class AVMediaSelectionOption: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMediaSelectionOption() } }
+    open var mediaType: AVMediaType { get { _stubValues.get("AVMediaSelectionOption.mediaType", "AVFoundation.AVMediaSelectionOption.mediaType", Behaviour.value("AVFoundation.AVMediaSelectionOption.mediaType", [self])) } }
+    open var isPlayable: Bool { get { _stubValues.get("AVMediaSelectionOption.isPlayable", "AVFoundation.AVMediaSelectionOption.isPlayable", Behaviour.value("AVFoundation.AVMediaSelectionOption.isPlayable", [self])) } }
+    open var locale: Locale? { get { _stubValues.get("AVMediaSelectionOption.locale", "AVFoundation.AVMediaSelectionOption.locale", Behaviour.value("AVFoundation.AVMediaSelectionOption.locale", [self])) } }
+    open func propertyList() -> Any { Stub.answer(Behaviour.value("AVFoundation.AVMediaSelectionOption.propertyList()", [self]), "AVFoundation.AVMediaSelectionOption.propertyList()") }
+    open func displayName(with locale: Locale) -> String { Stub.answer(Behaviour.value("AVFoundation.AVMediaSelectionOption.displayName(with:)", [self, locale]), "AVFoundation.AVMediaSelectionOption.displayName(with:)") }
+    open var displayName: String { get { _stubValues.get("AVMediaSelectionOption.displayName", "AVFoundation.AVMediaSelectionOption.displayName", Behaviour.value("AVFoundation.AVMediaSelectionOption.displayName", [self])) } }
+}
+extension AVMediaSelectionOption: _StubMakeable {}
+public struct AVMetadataIdentifier: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
+open class AVMetadataItem: NSObject, AVAsynchronousKeyValueLoading {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMetadataItem() } }
+    open var identifier: AVMetadataIdentifier? { get { _stubValues.get("AVMetadataItem.identifier", "AVFoundation.AVMetadataItem.identifier", Behaviour.value("AVFoundation.AVMetadataItem.identifier", [self])) } }
+    open var locale: Locale? { get { _stubValues.get("AVMetadataItem.locale", "AVFoundation.AVMetadataItem.locale", Behaviour.value("AVFoundation.AVMetadataItem.locale", [self])) } }
+    open var time: CMTime { get { _stubValues.get("AVMetadataItem.time", "AVFoundation.AVMetadataItem.time", Behaviour.value("AVFoundation.AVMetadataItem.time", [self])) } }
+    open var duration: CMTime { get { _stubValues.get("AVMetadataItem.duration", "AVFoundation.AVMetadataItem.duration", Behaviour.value("AVFoundation.AVMetadataItem.duration", [self])) } }
+    open var dataType: String? { get { _stubValues.get("AVMetadataItem.dataType", "AVFoundation.AVMetadataItem.dataType", Behaviour.value("AVFoundation.AVMetadataItem.dataType", [self])) } }
+    open var value: (any NSCopying & NSObjectProtocol)? { get { _stubValues.get("AVMetadataItem.value", "AVFoundation.AVMetadataItem.value", Behaviour.value("AVFoundation.AVMetadataItem.value", [self])) } }
+    open var startDate: Date? { get { _stubValues.get("AVMetadataItem.startDate", "AVFoundation.AVMetadataItem.startDate", Behaviour.value("AVFoundation.AVMetadataItem.startDate", [self])) } }
+    open var stringValue: String? { get { _stubValues.get("AVMetadataItem.stringValue", "AVFoundation.AVMetadataItem.stringValue", Behaviour.value("AVFoundation.AVMetadataItem.stringValue", [self])) } }
+    open var numberValue: NSNumber? { get { _stubValues.get("AVMetadataItem.numberValue", "AVFoundation.AVMetadataItem.numberValue", Behaviour.value("AVFoundation.AVMetadataItem.numberValue", [self])) } }
+    open var dateValue: Date? { get { _stubValues.get("AVMetadataItem.dateValue", "AVFoundation.AVMetadataItem.dateValue", Behaviour.value("AVFoundation.AVMetadataItem.dateValue", [self])) } }
+    open var dataValue: Data? { get { _stubValues.get("AVMetadataItem.dataValue", "AVFoundation.AVMetadataItem.dataValue", Behaviour.value("AVFoundation.AVMetadataItem.dataValue", [self])) } }
+    open class func key(forIdentifier identifier: AVMetadataIdentifier) -> Any? { Stub.answer(Behaviour.value("AVFoundation.AVMetadataItem.key(forIdentifier:)", [identifier]), "AVFoundation.AVMetadataItem.key(forIdentifier:)") }
+    open var key: (any NSCopying & NSObjectProtocol)? { get { _stubValues.get("AVMetadataItem.key", "AVFoundation.AVMetadataItem.key", Behaviour.value("AVFoundation.AVMetadataItem.key", [self])) } }
+}
+extension AVMetadataItem: _StubMakeable {}
+open class AVMovieTrack: AVAssetTrack {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMovieTrack() } }
+}
+open class AVMutableMovieTrack: AVMovieTrack {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableMovieTrack() } }
+    open override var isEnabled: Bool { get { _stubValues.get("AVMutableMovieTrack.isEnabled", "AVFoundation.AVMutableMovieTrack.isEnabled", Behaviour.value("AVFoundation.AVMutableMovieTrack.isEnabled", [self])) } set { _stubValues.set("AVMutableMovieTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.isEnabled=", [self, newValue]) } }
+    open var hasProtectedContent: Bool { get { _stubValues.get("AVMutableMovieTrack.hasProtectedContent", "AVFoundation.AVMutableMovieTrack.hasProtectedContent", Behaviour.value("AVFoundation.AVMutableMovieTrack.hasProtectedContent", [self])) } }
+    open var timescale: CMTimeScale { get { _stubValues.get("AVMutableMovieTrack.timescale", "AVFoundation.AVMutableMovieTrack.timescale", Behaviour.value("AVFoundation.AVMutableMovieTrack.timescale", [self])) } set { _stubValues.set("AVMutableMovieTrack.timescale", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.timescale=", [self, newValue]) } }
+    open override var languageCode: String? { get { _stubValues.get("AVMutableMovieTrack.languageCode", "AVFoundation.AVMutableMovieTrack.languageCode", Behaviour.value("AVFoundation.AVMutableMovieTrack.languageCode", [self])) } set { _stubValues.set("AVMutableMovieTrack.languageCode", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.languageCode=", [self, newValue]) } }
+    open override var naturalSize: CGSize { get { _stubValues.get("AVMutableMovieTrack.naturalSize", "AVFoundation.AVMutableMovieTrack.naturalSize", Behaviour.value("AVFoundation.AVMutableMovieTrack.naturalSize", [self])) } set { _stubValues.set("AVMutableMovieTrack.naturalSize", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.naturalSize=", [self, newValue]) } }
+    open var layer: Int { get { _stubValues.get("AVMutableMovieTrack.layer", "AVFoundation.AVMutableMovieTrack.layer", Behaviour.value("AVFoundation.AVMutableMovieTrack.layer", [self])) } set { _stubValues.set("AVMutableMovieTrack.layer", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.layer=", [self, newValue]) } }
+    open func removeTimeRange(_ timeRange: CMTimeRange) { Behaviour.call("AVFoundation.AVMutableMovieTrack.removeTimeRange(_:)", [self, timeRange]) }
+    open func scaleTimeRange(_ timeRange: CMTimeRange, toDuration duration: CMTime) { Behaviour.call("AVFoundation.AVMutableMovieTrack.scaleTimeRange(_:toDuration:)", [self, timeRange, duration]) }
+    open override var metadata: [AVMetadataItem] { get { _stubValues.get("AVMutableMovieTrack.metadata", "AVFoundation.AVMutableMovieTrack.metadata", Behaviour.value("AVFoundation.AVMutableMovieTrack.metadata", [self])) } set { _stubValues.set("AVMutableMovieTrack.metadata", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.metadata=", [self, newValue]) } }
+    open override var formatDescriptions: [Any] { get { _stubValues.get("AVMutableMovieTrack.formatDescriptions", "AVFoundation.AVMutableMovieTrack.formatDescriptions", Behaviour.value("AVFoundation.AVMutableMovieTrack.formatDescriptions", [self])) } }
+    open override var isPlayable: Bool { get { _stubValues.get("AVMutableMovieTrack.isPlayable", "AVFoundation.AVMutableMovieTrack.isPlayable", Behaviour.value("AVFoundation.AVMutableMovieTrack.isPlayable", [self])) } }
+    open override var isDecodable: Bool { get { _stubValues.get("AVMutableMovieTrack.isDecodable", "AVFoundation.AVMutableMovieTrack.isDecodable", Behaviour.value("AVFoundation.AVMutableMovieTrack.isDecodable", [self])) } }
+    open override var timeRange: CMTimeRange { get { _stubValues.get("AVMutableMovieTrack.timeRange", "AVFoundation.AVMutableMovieTrack.timeRange", Behaviour.value("AVFoundation.AVMutableMovieTrack.timeRange", [self])) } }
+    open override var naturalTimeScale: CMTimeScale { get { _stubValues.get("AVMutableMovieTrack.naturalTimeScale", "AVFoundation.AVMutableMovieTrack.naturalTimeScale", Behaviour.value("AVFoundation.AVMutableMovieTrack.naturalTimeScale", [self])) } }
+    open override var estimatedDataRate: Float { get { _stubValues.get("AVMutableMovieTrack.estimatedDataRate", "AVFoundation.AVMutableMovieTrack.estimatedDataRate", Behaviour.value("AVFoundation.AVMutableMovieTrack.estimatedDataRate", [self])) } }
+    open override var nominalFrameRate: Float { get { _stubValues.get("AVMutableMovieTrack.nominalFrameRate", "AVFoundation.AVMutableMovieTrack.nominalFrameRate", Behaviour.value("AVFoundation.AVMutableMovieTrack.nominalFrameRate", [self])) } }
+    open override var minFrameDuration: CMTime { get { _stubValues.get("AVMutableMovieTrack.minFrameDuration", "AVFoundation.AVMutableMovieTrack.minFrameDuration", Behaviour.value("AVFoundation.AVMutableMovieTrack.minFrameDuration", [self])) } }
+    open override var segments: [AVAssetTrackSegment] { get { _stubValues.get("AVMutableMovieTrack.segments", "AVFoundation.AVMutableMovieTrack.segments", Behaviour.value("AVFoundation.AVMutableMovieTrack.segments", [self])) } }
+}
+open class AVFragmentedMovieTrack: AVMovieTrack, @unchecked Sendable {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVFragmentedMovieTrack() } }
+}
+@preconcurrency @MainActor open class AVPlayer: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayer() } }
     nonisolated public init(url URL: URL) { super.init(); Behaviour.call("AVFoundation.AVPlayer.init(url:)", [self, URL]) }
+    nonisolated public init(playerItem item: AVPlayerItem?) { super.init(); Behaviour.call("AVFoundation.AVPlayer.init(playerItem:)", [self, item]) }
+    nonisolated open var status: AVPlayer.Status { get { _stubValues.get("AVPlayer.status", "AVFoundation.AVPlayer.status", Behaviour.value("AVFoundation.AVPlayer.status", [self])) } }
+    nonisolated open var error: (any Error)? { get { _stubValues.get("AVPlayer.error", "AVFoundation.AVPlayer.error", Behaviour.value("AVFoundation.AVPlayer.error", [self])) } }
+    nonisolated open var rate: Float { get { _stubValues.get("AVPlayer.rate", "AVFoundation.AVPlayer.rate", Behaviour.value("AVFoundation.AVPlayer.rate", [self])) } set { _stubValues.set("AVPlayer.rate", newValue); Behaviour.call("AVFoundation.AVPlayer.rate=", [self, newValue]) } }
+    nonisolated open var defaultRate: Float { get { _stubValues.get("AVPlayer.defaultRate", "AVFoundation.AVPlayer.defaultRate", Behaviour.value("AVFoundation.AVPlayer.defaultRate", [self])) } set { _stubValues.set("AVPlayer.defaultRate", newValue); Behaviour.call("AVFoundation.AVPlayer.defaultRate=", [self, newValue]) } }
+    nonisolated open func play() { Behaviour.call("AVFoundation.AVPlayer.play()", [self]) }
+    nonisolated open func pause() { Behaviour.call("AVFoundation.AVPlayer.pause()", [self]) }
+    nonisolated open func playImmediately(atRate rate: Float) { Behaviour.call("AVFoundation.AVPlayer.playImmediately(atRate:)", [self, rate]) }
+    nonisolated open var currentItem: AVPlayerItem? { get { _stubValues.get("AVPlayer.currentItem", "AVFoundation.AVPlayer.currentItem", Behaviour.value("AVFoundation.AVPlayer.currentItem", [self])) } }
+    nonisolated open func replaceCurrentItem(with item: AVPlayerItem?) { Behaviour.call("AVFoundation.AVPlayer.replaceCurrentItem(with:)", [self, item]) }
+    nonisolated open var actionAtItemEnd: AVPlayer.ActionAtItemEnd { get { _stubValues.get("AVPlayer.actionAtItemEnd", "AVFoundation.AVPlayer.actionAtItemEnd", Behaviour.value("AVFoundation.AVPlayer.actionAtItemEnd", [self])) } set { _stubValues.set("AVPlayer.actionAtItemEnd", newValue); Behaviour.call("AVFoundation.AVPlayer.actionAtItemEnd=", [self, newValue]) } }
+    nonisolated open func currentTime() -> CMTime { Stub.answer(Behaviour.value("AVFoundation.AVPlayer.currentTime()", [self]), "AVFoundation.AVPlayer.currentTime()") }
+    nonisolated open func seek(to date: Date) { Behaviour.call("AVFoundation.AVPlayer.seek(to:)", [self, date]) }
+    nonisolated open func seek(to date: Date, completionHandler: @escaping @Sendable (Bool) -> Void) { Behaviour.call("AVFoundation.AVPlayer.seek(to:completionHandler:)", [self, date, completionHandler]) }
+    nonisolated open func seek(to date: Date) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayer.seek(to:)", [self, date]), "AVFoundation.AVPlayer.seek(to:)") }
+    nonisolated open func seek(to time: CMTime) { Behaviour.call("AVFoundation.AVPlayer.seek(to:)", [self, time]) }
+    nonisolated open func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime) { Behaviour.call("AVFoundation.AVPlayer.seek(to:toleranceBefore:toleranceAfter:)", [self, time, toleranceBefore, toleranceAfter]) }
+    nonisolated open func seek(to time: CMTime, completionHandler: @escaping @Sendable (Bool) -> Void) { Behaviour.call("AVFoundation.AVPlayer.seek(to:completionHandler:)", [self, time, completionHandler]) }
+    nonisolated open func seek(to time: CMTime) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayer.seek(to:)", [self, time]), "AVFoundation.AVPlayer.seek(to:)") }
+    nonisolated open func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime, completionHandler: @escaping @Sendable (Bool) -> Void) { Behaviour.call("AVFoundation.AVPlayer.seek(to:toleranceBefore:toleranceAfter:completionHandler:)", [self, time, toleranceBefore, toleranceAfter, completionHandler]) }
+    nonisolated open func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayer.seek(to:toleranceBefore:toleranceAfter:)", [self, time, toleranceBefore, toleranceAfter]), "AVFoundation.AVPlayer.seek(to:toleranceBefore:toleranceAfter:)") }
+    nonisolated open func removeTimeObserver(_ observer: Any) { Behaviour.call("AVFoundation.AVPlayer.removeTimeObserver(_:)", [self, observer]) }
+    nonisolated open var volume: Float { get { _stubValues.get("AVPlayer.volume", "AVFoundation.AVPlayer.volume", Behaviour.value("AVFoundation.AVPlayer.volume", [self])) } set { _stubValues.set("AVPlayer.volume", newValue); Behaviour.call("AVFoundation.AVPlayer.volume=", [self, newValue]) } }
+    nonisolated open var isMuted: Bool { get { _stubValues.get("AVPlayer.isMuted", "AVFoundation.AVPlayer.isMuted", Behaviour.value("AVFoundation.AVPlayer.isMuted", [self])) } set { _stubValues.set("AVPlayer.isMuted", newValue); Behaviour.call("AVFoundation.AVPlayer.isMuted=", [self, newValue]) } }
+    public struct RateDidChangeReason: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public enum TimeControlStatus: Int, @unchecked Sendable {
+        case paused = 0
+        case waitingToPlayAtSpecifiedRate = 1
+        case playing = 2
+    }
+    public struct WaitingReason: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public enum ActionAtItemEnd: Int, @unchecked Sendable {
+        case advance = 0
+        case pause = 1
+        case none = 2
+    }
+    public struct HDRMode: OptionSet, @unchecked Sendable {
+        public let rawValue: Int
+        public init(rawValue: Int) { self.rawValue = rawValue }
+        public static var hlg: AVPlayer.HDRMode { AVPlayer.HDRMode(rawValue: 1 << 0) }
+        public static var hdr10: AVPlayer.HDRMode { AVPlayer.HDRMode(rawValue: 1 << 1) }
+        public static var dolbyVision: AVPlayer.HDRMode { AVPlayer.HDRMode(rawValue: 1 << 2) }
+    }
+    public enum Status: Int, @unchecked Sendable {
+        case unknown = 0
+        case readyToPlay = 1
+        case failed = 2
+    }
 }
 extension AVPlayer: _StubMakeable {}
-@available(iOS 4.0, *) @preconcurrency @MainActor open class AVPlayerItem: NSObject {
+@preconcurrency @MainActor open class AVPlayerItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItem() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItem() } }
     nonisolated public convenience init(url URL: URL) { self.init(); Behaviour.call("AVFoundation.AVPlayerItem.init(url:)", [self, URL]) }
+    public convenience init(asset: AVAsset) { self.init(); _stubValues.set("AVPlayerItem.asset", asset as AVAsset); Behaviour.call("AVFoundation.AVPlayerItem.init(asset:)", [self, asset]) }
+    nonisolated open func copy(with zone: NSZone? = nil) -> Any { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.copy(with:)", [self, zone]), "AVFoundation.AVPlayerItem.copy(with:)") }
+    nonisolated open var status: AVPlayerItem.Status { get { _stubValues.get("AVPlayerItem.status", "AVFoundation.AVPlayerItem.status", Behaviour.value("AVFoundation.AVPlayerItem.status", [self])) } }
+    nonisolated open var error: (any Error)? { get { _stubValues.get("AVPlayerItem.error", "AVFoundation.AVPlayerItem.error", Behaviour.value("AVFoundation.AVPlayerItem.error", [self])) } }
+    nonisolated open var template: AVPlayerItem? { get { _stubValues.get("AVPlayerItem.template", "AVFoundation.AVPlayerItem.template", Behaviour.value("AVFoundation.AVPlayerItem.template", [self])) } }
+    nonisolated public func seek(to date: Date) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.seek(to:)", [self, date]), "AVFoundation.AVPlayerItem.seek(to:)") }
+    open var asset: AVAsset { get { _stubValues.get("AVPlayerItem.asset", "AVFoundation.AVPlayerItem.asset", Behaviour.value("AVFoundation.AVPlayerItem.asset", [self])) } }
+    nonisolated open var tracks: [AVPlayerItemTrack] { get { _stubValues.get("AVPlayerItem.tracks", "AVFoundation.AVPlayerItem.tracks", Behaviour.value("AVFoundation.AVPlayerItem.tracks", [self])) } }
+    nonisolated open var duration: CMTime { get { _stubValues.get("AVPlayerItem.duration", "AVFoundation.AVPlayerItem.duration", Behaviour.value("AVFoundation.AVPlayerItem.duration", [self])) } }
+    nonisolated open var canPlayReverse: Bool { get { _stubValues.get("AVPlayerItem.canPlayReverse", "AVFoundation.AVPlayerItem.canPlayReverse", Behaviour.value("AVFoundation.AVPlayerItem.canPlayReverse", [self])) } }
+    nonisolated open func currentTime() -> CMTime { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.currentTime()", [self]), "AVFoundation.AVPlayerItem.currentTime()") }
+    nonisolated open var forwardPlaybackEndTime: CMTime { get { _stubValues.get("AVPlayerItem.forwardPlaybackEndTime", "AVFoundation.AVPlayerItem.forwardPlaybackEndTime", Behaviour.value("AVFoundation.AVPlayerItem.forwardPlaybackEndTime", [self])) } set { _stubValues.set("AVPlayerItem.forwardPlaybackEndTime", newValue); Behaviour.call("AVFoundation.AVPlayerItem.forwardPlaybackEndTime=", [self, newValue]) } }
+    nonisolated open var reversePlaybackEndTime: CMTime { get { _stubValues.get("AVPlayerItem.reversePlaybackEndTime", "AVFoundation.AVPlayerItem.reversePlaybackEndTime", Behaviour.value("AVFoundation.AVPlayerItem.reversePlaybackEndTime", [self])) } set { _stubValues.set("AVPlayerItem.reversePlaybackEndTime", newValue); Behaviour.call("AVFoundation.AVPlayerItem.reversePlaybackEndTime=", [self, newValue]) } }
+    nonisolated open func seek(to time: CMTime, completionHandler: (@Sendable (Bool) -> Void)? = nil) { Behaviour.call("AVFoundation.AVPlayerItem.seek(to:completionHandler:)", [self, time, completionHandler]) }
+    nonisolated open func seek(to time: CMTime) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.seek(to:)", [self, time]), "AVFoundation.AVPlayerItem.seek(to:)") }
+    nonisolated open func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime, completionHandler: (@Sendable (Bool) -> Void)? = nil) { Behaviour.call("AVFoundation.AVPlayerItem.seek(to:toleranceBefore:toleranceAfter:completionHandler:)", [self, time, toleranceBefore, toleranceAfter, completionHandler]) }
+    nonisolated open func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.seek(to:toleranceBefore:toleranceAfter:)", [self, time, toleranceBefore, toleranceAfter]), "AVFoundation.AVPlayerItem.seek(to:toleranceBefore:toleranceAfter:)") }
+    nonisolated open func currentDate() -> Date? { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.currentDate()", [self]), "AVFoundation.AVPlayerItem.currentDate()") }
+    nonisolated open func seek(to date: Date, completionHandler: (@Sendable (Bool) -> Void)? = nil) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.seek(to:completionHandler:)", [self, date, completionHandler]), "AVFoundation.AVPlayerItem.seek(to:completionHandler:)") }
+    nonisolated open var timebase: CMTimebase? { get { _stubValues.get("AVPlayerItem.timebase", "AVFoundation.AVPlayerItem.timebase", Behaviour.value("AVFoundation.AVPlayerItem.timebase", [self])) } }
+    open var videoComposition: AVVideoComposition? { get { _stubValues.get("AVPlayerItem.videoComposition", "AVFoundation.AVPlayerItem.videoComposition", Behaviour.value("AVFoundation.AVPlayerItem.videoComposition", [self])) } set { _stubValues.set("AVPlayerItem.videoComposition", newValue); Behaviour.call("AVFoundation.AVPlayerItem.videoComposition=", [self, newValue]) } }
+    nonisolated open var customVideoCompositor: (any AVVideoCompositing)? { get { _stubValues.get("AVPlayerItem.customVideoCompositor", "AVFoundation.AVPlayerItem.customVideoCompositor", Behaviour.value("AVFoundation.AVPlayerItem.customVideoCompositor", [self])) } }
+    nonisolated open func select(_ mediaSelectionOption: AVMediaSelectionOption?, in mediaSelectionGroup: AVMediaSelectionGroup) { Behaviour.call("AVFoundation.AVPlayerItem.select(_:in:)", [self, mediaSelectionOption, mediaSelectionGroup]) }
+    open func add(_ output: AVPlayerItemOutput) { Behaviour.call("AVFoundation.AVPlayerItem.add(_:)", [self, output]) }
+    open func remove(_ output: AVPlayerItemOutput) { Behaviour.call("AVFoundation.AVPlayerItem.remove(_:)", [self, output]) }
+    open var outputs: [AVPlayerItemOutput] { get { _stubValues.get("AVPlayerItem.outputs", "AVFoundation.AVPlayerItem.outputs", Behaviour.value("AVFoundation.AVPlayerItem.outputs", [self])) } }
+    nonisolated open func add(_ collector: AVPlayerItemMediaDataCollector) { Behaviour.call("AVFoundation.AVPlayerItem.add(_:)", [self, collector]) }
+    nonisolated open func remove(_ collector: AVPlayerItemMediaDataCollector) { Behaviour.call("AVFoundation.AVPlayerItem.remove(_:)", [self, collector]) }
+    open func seek(to time: CMTime) { Behaviour.call("AVFoundation.AVPlayerItem.seek(to:)", [self, time]) }
+    open func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime) { Behaviour.call("AVFoundation.AVPlayerItem.seek(to:toleranceBefore:toleranceAfter:)", [self, time, toleranceBefore, toleranceAfter]) }
+    open func seek(to date: Date) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.seek(to:)", [self, date]), "AVFoundation.AVPlayerItem.seek(to:)") }
+    public enum Status: Int, @unchecked Sendable {
+        case unknown = 0
+        case readyToPlay = 1
+        case failed = 2
+    }
 }
 extension AVPlayerItem: _StubMakeable {}
-@available(iOS 11.0, *) public protocol AVQueuedSampleBufferRendering {
+open class AVPlayerItemMediaDataCollector: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItemMediaDataCollector() } }
+}
+extension AVPlayerItemMediaDataCollector: _StubMakeable {}
+open class AVPlayerItemOutput: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItemOutput() } }
+}
+extension AVPlayerItemOutput: _StubMakeable {}
+@preconcurrency @MainActor open class AVPlayerItemTrack: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItemTrack() } }
+    open var assetTrack: AVAssetTrack? { get { _stubValues.get("AVPlayerItemTrack.assetTrack", "AVFoundation.AVPlayerItemTrack.assetTrack", Behaviour.value("AVFoundation.AVPlayerItemTrack.assetTrack", [self])) } }
+    nonisolated open var isEnabled: Bool { get { _stubValues.get("AVPlayerItemTrack.isEnabled", "AVFoundation.AVPlayerItemTrack.isEnabled", Behaviour.value("AVFoundation.AVPlayerItemTrack.isEnabled", [self])) } set { _stubValues.set("AVPlayerItemTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVPlayerItemTrack.isEnabled=", [self, newValue]) } }
+}
+extension AVPlayerItemTrack: _StubMakeable {}
+open class AVPortraitEffectsMatte: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPortraitEffectsMatte() } }
+    open var pixelFormatType: OSType { get { _stubValues.get("AVPortraitEffectsMatte.pixelFormatType", "AVFoundation.AVPortraitEffectsMatte.pixelFormatType", Behaviour.value("AVFoundation.AVPortraitEffectsMatte.pixelFormatType", [self])) } }
+}
+extension AVPortraitEffectsMatte: _StubMakeable {}
+public enum AVQueuedSampleBufferRenderingStatus: Int, @unchecked Sendable {
+    case unknown = 0
+    case rendering = 1
+    case failed = 2
+}
+public protocol AVQueuedSampleBufferRendering: AnyObject {
+    var timebase: CMTimebase { get }
+    func enqueue(_ sampleBuffer: CMSampleBuffer)
     func flush()
     var isReadyForMoreMediaData: Bool { get }
     func stopRequestingMediaData()
-    @available(iOS 14.5, *) var hasSufficientMediaDataForReliablePlaybackStart: Bool { get }
+    var hasSufficientMediaDataForReliablePlaybackStart: Bool { get }
 }
 extension AVQueuedSampleBufferRendering {
+    public var timebase: CMTimebase { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.timebase", [self]), "AVFoundation.AVQueuedSampleBufferRendering.timebase") } }
+    public func enqueue(_ sampleBuffer: CMSampleBuffer) { Behaviour.call("AVFoundation.AVQueuedSampleBufferRendering.enqueue(_:)", [sampleBuffer]) }
     public func flush() { Behaviour.call("AVFoundation.AVQueuedSampleBufferRendering.flush()", []) }
     public var isReadyForMoreMediaData: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.isReadyForMoreMediaData", [self]), "AVFoundation.AVQueuedSampleBufferRendering.isReadyForMoreMediaData") } }
     public func stopRequestingMediaData() { Behaviour.call("AVFoundation.AVQueuedSampleBufferRendering.stopRequestingMediaData()", []) }
-    @available(iOS 14.5, *) public var hasSufficientMediaDataForReliablePlaybackStart: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart", [self]), "AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart") } }
+    public var hasSufficientMediaDataForReliablePlaybackStart: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart", [self]), "AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart") } }
 }
-@available(iOS 8.0, *) open class AVSampleBufferDisplayLayer {
+open class AVSampleBufferDisplayLayer {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferDisplayLayer() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferDisplayLayer() } }
+    open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVSampleBufferDisplayLayer.videoGravity", "AVFoundation.AVSampleBufferDisplayLayer.videoGravity", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.videoGravity", [self])) } set { _stubValues.set("AVSampleBufferDisplayLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVSampleBufferDisplayLayer.videoGravity=", [self, newValue]) } }
+    open var isReadyForDisplay: Bool { get { _stubValues.get("AVSampleBufferDisplayLayer.isReadyForDisplay", "AVFoundation.AVSampleBufferDisplayLayer.isReadyForDisplay", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.isReadyForDisplay", [self])) } }
+    open var timebase: CMTimebase { get { _stubValues.get("AVSampleBufferDisplayLayer.timebase", "AVFoundation.AVSampleBufferDisplayLayer.timebase", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.timebase", [self])) } }
+    open var status: AVQueuedSampleBufferRenderingStatus { get { _stubValues.get("AVSampleBufferDisplayLayer.status", "AVFoundation.AVSampleBufferDisplayLayer.status", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.status", [self])) } }
+    open var error: (any Error)? { get { _stubValues.get("AVSampleBufferDisplayLayer.error", "AVFoundation.AVSampleBufferDisplayLayer.error", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.error", [self])) } }
+    open func enqueue(_ sampleBuffer: CMSampleBuffer) { Behaviour.call("AVFoundation.AVSampleBufferDisplayLayer.enqueue(_:)", [self, sampleBuffer]) }
+    open func flush() { Behaviour.call("AVFoundation.AVSampleBufferDisplayLayer.flush()", [self]) }
+    open var isReadyForMoreMediaData: Bool { get { _stubValues.get("AVSampleBufferDisplayLayer.isReadyForMoreMediaData", "AVFoundation.AVSampleBufferDisplayLayer.isReadyForMoreMediaData", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.isReadyForMoreMediaData", [self])) } }
+    open var sampleBufferRenderer: AVSampleBufferVideoRenderer { get { _stubValues.get("AVSampleBufferDisplayLayer.sampleBufferRenderer", "AVFoundation.AVSampleBufferDisplayLayer.sampleBufferRenderer", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.sampleBufferRenderer", [self])) } }
 }
 extension AVSampleBufferDisplayLayer: _StubMakeable {}
-@available(iOS 7.0, *) open class AVVideoCompositionRenderContext: NSObject, @unchecked Sendable {
+open class AVSampleBufferVideoRenderer: NSObject, AVQueuedSampleBufferRendering {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderContext() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferVideoRenderer() } }
+    open var status: AVQueuedSampleBufferRenderingStatus { get { _stubValues.get("AVSampleBufferVideoRenderer.status", "AVFoundation.AVSampleBufferVideoRenderer.status", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.status", [self])) } }
+    open var error: (any Error)? { get { _stubValues.get("AVSampleBufferVideoRenderer.error", "AVFoundation.AVSampleBufferVideoRenderer.error", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.error", [self])) } }
+}
+extension AVSampleBufferVideoRenderer: _StubMakeable {}
+open class AVSemanticSegmentationMatte: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSemanticSegmentationMatte() } }
+    open var matteType: AVSemanticSegmentationMatte.MatteType { get { _stubValues.get("AVSemanticSegmentationMatte.matteType", "AVFoundation.AVSemanticSegmentationMatte.matteType", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.matteType", [self])) } }
+    open var pixelFormatType: OSType { get { _stubValues.get("AVSemanticSegmentationMatte.pixelFormatType", "AVFoundation.AVSemanticSegmentationMatte.pixelFormatType", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.pixelFormatType", [self])) } }
+    public struct MatteType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+}
+extension AVSemanticSegmentationMatte: _StubMakeable {}
+open class AVVideoCompositionRenderContext: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderContext() } }
+    open var size: CGSize { get { _stubValues.get("AVVideoCompositionRenderContext.size", "AVFoundation.AVVideoCompositionRenderContext.size", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.size", [self])) } }
+    open var renderScale: Float { get { _stubValues.get("AVVideoCompositionRenderContext.renderScale", "AVFoundation.AVVideoCompositionRenderContext.renderScale", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.renderScale", [self])) } }
+    open var videoComposition: AVVideoComposition { get { _stubValues.get("AVVideoCompositionRenderContext.videoComposition", "AVFoundation.AVVideoCompositionRenderContext.videoComposition", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.videoComposition", [self])) } }
 }
 extension AVVideoCompositionRenderContext: _StubMakeable {}
-@available(iOS 13.0, *) open class AVVideoCompositionRenderHint: NSObject, @unchecked Sendable {
+open class AVVideoCompositionRenderHint: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderHint() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderHint() } }
 }
 extension AVVideoCompositionRenderHint: _StubMakeable {}
-@available(iOS 7.0, *) public protocol AVVideoCompositing: Sendable {
+public protocol AVVideoCompositing: AnyObject, Sendable {
     var sourcePixelBufferAttributes: [String : any Sendable]? { get }
     var requiredPixelBufferAttributesForRenderContext: [String : any Sendable] { get }
     func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext)
     func startRequest(_ asyncVideoCompositionRequest: AVAsynchronousVideoCompositionRequest)
     func cancelAllPendingVideoCompositionRequests()
-    @available(iOS 10.0, *) var supportsWideColorSourceFrames: Bool { get }
-    @available(iOS 14.0, *) var supportsHDRSourceFrames: Bool { get }
-    @available(iOS 15.0, *) var canConformColorOfSourceFrames: Bool { get }
-    @available(iOS 13.0, *) func anticipateRendering(using renderHint: AVVideoCompositionRenderHint)
-    @available(iOS 13.0, *) func prerollForRendering(using renderHint: AVVideoCompositionRenderHint)
+    var supportsWideColorSourceFrames: Bool { get }
+    var supportsHDRSourceFrames: Bool { get }
+    var canConformColorOfSourceFrames: Bool { get }
+    func anticipateRendering(using renderHint: AVVideoCompositionRenderHint)
+    func prerollForRendering(using renderHint: AVVideoCompositionRenderHint)
 }
 extension AVVideoCompositing {
     public var sourcePixelBufferAttributes: [String : any Sendable]? { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.sourcePixelBufferAttributes", [self]), "AVFoundation.AVVideoCompositing.sourcePixelBufferAttributes") } }
@@ -402,130 +1163,606 @@ extension AVVideoCompositing {
     public func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext) { Behaviour.call("AVFoundation.AVVideoCompositing.renderContextChanged(_:)", [newRenderContext]) }
     public func startRequest(_ asyncVideoCompositionRequest: AVAsynchronousVideoCompositionRequest) { Behaviour.call("AVFoundation.AVVideoCompositing.startRequest(_:)", [asyncVideoCompositionRequest]) }
     public func cancelAllPendingVideoCompositionRequests() { Behaviour.call("AVFoundation.AVVideoCompositing.cancelAllPendingVideoCompositionRequests()", []) }
-    @available(iOS 10.0, *) public var supportsWideColorSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.supportsWideColorSourceFrames", [self]), "AVFoundation.AVVideoCompositing.supportsWideColorSourceFrames") } }
-    @available(iOS 14.0, *) public var supportsHDRSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.supportsHDRSourceFrames", [self]), "AVFoundation.AVVideoCompositing.supportsHDRSourceFrames") } }
-    @available(iOS 15.0, *) public var canConformColorOfSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.canConformColorOfSourceFrames", [self]), "AVFoundation.AVVideoCompositing.canConformColorOfSourceFrames") } }
-    @available(iOS 13.0, *) public func anticipateRendering(using renderHint: AVVideoCompositionRenderHint) { Behaviour.call("AVFoundation.AVVideoCompositing.anticipateRendering(using:)", [renderHint]) }
-    @available(iOS 13.0, *) public func prerollForRendering(using renderHint: AVVideoCompositionRenderHint) { Behaviour.call("AVFoundation.AVVideoCompositing.prerollForRendering(using:)", [renderHint]) }
+    public var supportsWideColorSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.supportsWideColorSourceFrames", [self]), "AVFoundation.AVVideoCompositing.supportsWideColorSourceFrames") } }
+    public var supportsHDRSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.supportsHDRSourceFrames", [self]), "AVFoundation.AVVideoCompositing.supportsHDRSourceFrames") } }
+    public var canConformColorOfSourceFrames: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositing.canConformColorOfSourceFrames", [self]), "AVFoundation.AVVideoCompositing.canConformColorOfSourceFrames") } }
+    public func anticipateRendering(using renderHint: AVVideoCompositionRenderHint) { Behaviour.call("AVFoundation.AVVideoCompositing.anticipateRendering(using:)", [renderHint]) }
+    public func prerollForRendering(using renderHint: AVVideoCompositionRenderHint) { Behaviour.call("AVFoundation.AVVideoCompositing.prerollForRendering(using:)", [renderHint]) }
 }
-@available(iOS 7.0, *) open class AVAsynchronousVideoCompositionRequest: NSObject {
+open class AVAsynchronousVideoCompositionRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsynchronousVideoCompositionRequest() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsynchronousVideoCompositionRequest() } }
+    open var renderContext: AVVideoCompositionRenderContext { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.renderContext", "AVFoundation.AVAsynchronousVideoCompositionRequest.renderContext", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.renderContext", [self])) } }
+    open var compositionTime: CMTime { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.compositionTime", "AVFoundation.AVAsynchronousVideoCompositionRequest.compositionTime", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.compositionTime", [self])) } }
+    open var sourceTrackIDs: [NSNumber] { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.sourceTrackIDs", "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTrackIDs", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTrackIDs", [self])) } }
+    open var videoCompositionInstruction: any AVVideoCompositionInstructionProtocol { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.videoCompositionInstruction", "AVFoundation.AVAsynchronousVideoCompositionRequest.videoCompositionInstruction", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.videoCompositionInstruction", [self])) } }
+    open func finish(with error: any Error) { Behaviour.call("AVFoundation.AVAsynchronousVideoCompositionRequest.finish(with:)", [self, error]) }
+    open func finishCancelledRequest() { Behaviour.call("AVFoundation.AVAsynchronousVideoCompositionRequest.finishCancelledRequest()", [self]) }
 }
 extension AVAsynchronousVideoCompositionRequest: _StubMakeable {}
-@available(iOS 7.0, *) public protocol AVVideoCompositionInstructionProtocol {
+public protocol AVVideoCompositionInstructionProtocol: AnyObject {
+    var timeRange: CMTimeRange { get }
     var enablePostProcessing: Bool { get }
     var containsTweening: Bool { get }
     var requiredSourceTrackIDs: [NSValue]? { get }
-    @available(iOS 15.0, *) var requiredSourceSampleDataTrackIDs: [NSNumber] { get }
+    var passthroughTrackID: CMPersistentTrackID { get }
+    var requiredSourceSampleDataTrackIDs: [NSNumber] { get }
 }
 extension AVVideoCompositionInstructionProtocol {
+    public var timeRange: CMTimeRange { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.timeRange", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.timeRange") } }
     public var enablePostProcessing: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.enablePostProcessing", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.enablePostProcessing") } }
     public var containsTweening: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.containsTweening", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.containsTweening") } }
     public var requiredSourceTrackIDs: [NSValue]? { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceTrackIDs", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceTrackIDs") } }
-    @available(iOS 15.0, *) public var requiredSourceSampleDataTrackIDs: [NSNumber] { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceSampleDataTrackIDs", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceSampleDataTrackIDs") } }
+    public var passthroughTrackID: CMPersistentTrackID { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.passthroughTrackID", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.passthroughTrackID") } }
+    public var requiredSourceSampleDataTrackIDs: [NSNumber] { get { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceSampleDataTrackIDs", [self]), "AVFoundation.AVVideoCompositionInstructionProtocol.requiredSourceSampleDataTrackIDs") } }
 }
-@available(iOS 4.0, *) open class AVVideoComposition: NSObject {
+open class AVVideoComposition: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoComposition() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoComposition() } }
+    open var customVideoCompositorClass: (any AVVideoCompositing.Type)? { get { _stubValues.get("AVVideoComposition.customVideoCompositorClass", "AVFoundation.AVVideoComposition.customVideoCompositorClass", Behaviour.value("AVFoundation.AVVideoComposition.customVideoCompositorClass", [self])) } }
+    open var frameDuration: CMTime { get { _stubValues.get("AVVideoComposition.frameDuration", "AVFoundation.AVVideoComposition.frameDuration", Behaviour.value("AVFoundation.AVVideoComposition.frameDuration", [self])) } }
+    open var sourceTrackIDForFrameTiming: CMPersistentTrackID { get { _stubValues.get("AVVideoComposition.sourceTrackIDForFrameTiming", "AVFoundation.AVVideoComposition.sourceTrackIDForFrameTiming", Behaviour.value("AVFoundation.AVVideoComposition.sourceTrackIDForFrameTiming", [self])) } }
+    open var renderSize: CGSize { get { _stubValues.get("AVVideoComposition.renderSize", "AVFoundation.AVVideoComposition.renderSize", Behaviour.value("AVFoundation.AVVideoComposition.renderSize", [self])) } }
+    open var renderScale: Float { get { _stubValues.get("AVVideoComposition.renderScale", "AVFoundation.AVVideoComposition.renderScale", Behaviour.value("AVFoundation.AVVideoComposition.renderScale", [self])) } }
+    open var instructions: [any AVVideoCompositionInstructionProtocol] { get { _stubValues.get("AVVideoComposition.instructions", "AVFoundation.AVVideoComposition.instructions", Behaviour.value("AVFoundation.AVVideoComposition.instructions", [self])) } }
+    public struct PerFrameHDRDisplayMetadataPolicy: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
 }
 extension AVVideoComposition: _StubMakeable {}
-@available(iOS 4.0, *) open class AVVideoCompositionInstruction: NSObject, AVVideoCompositionInstructionProtocol {
+open class AVVideoCompositionInstruction: NSObject, AVVideoCompositionInstructionProtocol {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionInstruction() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionInstruction() } }
+    open var timeRange: CMTimeRange { get { _stubValues.get("AVVideoCompositionInstruction.timeRange", "AVFoundation.AVVideoCompositionInstruction.timeRange", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.timeRange", [self])) } }
+    open var layerInstructions: [AVVideoCompositionLayerInstruction] { get { _stubValues.get("AVVideoCompositionInstruction.layerInstructions", "AVFoundation.AVVideoCompositionInstruction.layerInstructions", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.layerInstructions", [self])) } }
     open var enablePostProcessing: Bool { get { _stubValues.get("AVVideoCompositionInstruction.enablePostProcessing", "AVFoundation.AVVideoCompositionInstruction.enablePostProcessing", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.enablePostProcessing", [self])) } }
-    @available(iOS 7.0, *) open var requiredSourceTrackIDs: [NSValue] { get { _stubValues.get("AVVideoCompositionInstruction.requiredSourceTrackIDs", "AVFoundation.AVVideoCompositionInstruction.requiredSourceTrackIDs", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.requiredSourceTrackIDs", [self])) } }
-    @available(iOS 15.0, *) open var requiredSourceSampleDataTrackIDs: [NSNumber] { get { _stubValues.get("AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", "AVFoundation.AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", [self])) } }
+    open var requiredSourceTrackIDs: [NSValue] { get { _stubValues.get("AVVideoCompositionInstruction.requiredSourceTrackIDs", "AVFoundation.AVVideoCompositionInstruction.requiredSourceTrackIDs", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.requiredSourceTrackIDs", [self])) } }
+    open var passthroughTrackID: CMPersistentTrackID { get { _stubValues.get("AVVideoCompositionInstruction.passthroughTrackID", "AVFoundation.AVVideoCompositionInstruction.passthroughTrackID", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.passthroughTrackID", [self])) } }
+    open var requiredSourceSampleDataTrackIDs: [NSNumber] { get { _stubValues.get("AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", "AVFoundation.AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.requiredSourceSampleDataTrackIDs", [self])) } }
 }
 extension AVVideoCompositionInstruction: _StubMakeable {}
-@available(iOS 4.0, *) open class AVVideoCompositionLayerInstruction: NSObject {
+open class AVVideoCompositionLayerInstruction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionLayerInstruction() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionLayerInstruction() } }
+    open var trackID: CMPersistentTrackID { get { _stubValues.get("AVVideoCompositionLayerInstruction.trackID", "AVFoundation.AVVideoCompositionLayerInstruction.trackID", Behaviour.value("AVFoundation.AVVideoCompositionLayerInstruction.trackID", [self])) } }
 }
 extension AVVideoCompositionLayerInstruction: _StubMakeable {}
 public struct AVVideoCodecType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
 }
-@available(iOS 4.0, *) extension AVAssetExportSession {
-    open class func allExportPresets() -> [String] { Stub.answer(Behaviour.value("AVFoundation.AVAssetExportSession.allExportPresets()", []), "AVFoundation.AVAssetExportSession.allExportPresets()") }
-    @available(iOS 6.0, *) open class func compatibility(ofExportPreset presetName: String, with asset: AVAsset, outputFileType: AVFileType?) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetExportSession.compatibility(ofExportPreset:with:outputFileType:)", [presetName, asset, outputFileType]), "AVFoundation.AVAssetExportSession.compatibility(ofExportPreset:with:outputFileType:)") }
+public class AVAnyAsyncProperty: CustomStringConvertible, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAnyAsyncProperty() } }
+    public var description: String { get { _stubValues.get("AVAnyAsyncProperty.description", "AVFoundation.AVAnyAsyncProperty.description", Behaviour.value("AVFoundation.AVAnyAsyncProperty.description", [self])) } }
+}
+extension AVAnyAsyncProperty: _StubMakeable {}
+public class AVAsyncProperty<Root, Value>: AVPartialAsyncProperty<Root> {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsyncProperty() } }
+    @frozen public enum Status {
+        case notYetLoaded
+        case loading
+        case loaded(Value)
+        case failed(NSError)
+    }
+}
+public class AVPartialAsyncProperty<Root>: AVAnyAsyncProperty {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVPartialAsyncProperty() } }
+    override public var description: String { get { _stubValues.get("AVPartialAsyncProperty.description", "AVFoundation.AVPartialAsyncProperty.description", Behaviour.value("AVFoundation.AVPartialAsyncProperty.description", [self])) } }
+}
+extension AVLayerVideoGravity {
+    public static var resizeAspect: AVLayerVideoGravity { AVLayerVideoGravity(rawValue: "resizeAspect") }
+    public static var resizeAspectFill: AVLayerVideoGravity { AVLayerVideoGravity(rawValue: "resizeAspectFill") }
+    public static var resize: AVLayerVideoGravity { AVLayerVideoGravity(rawValue: "resize") }
+}
+extension AVAssetImageGenerator.ApertureMode {
+    public static var cleanAperture: AVAssetImageGenerator.ApertureMode { AVAssetImageGenerator.ApertureMode(rawValue: "cleanAperture") }
+    public static var productionAperture: AVAssetImageGenerator.ApertureMode { AVAssetImageGenerator.ApertureMode(rawValue: "productionAperture") }
+    public static var encodedPixels: AVAssetImageGenerator.ApertureMode { AVAssetImageGenerator.ApertureMode(rawValue: "encodedPixels") }
+}
+extension AVAssetImageGenerator.DynamicRangePolicy {
+    public static var forceSDR: AVAssetImageGenerator.DynamicRangePolicy { AVAssetImageGenerator.DynamicRangePolicy(rawValue: "forceSDR") }
+    public static var matchSource: AVAssetImageGenerator.DynamicRangePolicy { AVAssetImageGenerator.DynamicRangePolicy(rawValue: "matchSource") }
+}
+extension AVAssetTrack.AssociationType {
+    public static var audioFallback: AVAssetTrack.AssociationType { AVAssetTrack.AssociationType(rawValue: "audioFallback") }
+    public static var chapterList: AVAssetTrack.AssociationType { AVAssetTrack.AssociationType(rawValue: "chapterList") }
+    public static var forcedSubtitlesOnly: AVAssetTrack.AssociationType { AVAssetTrack.AssociationType(rawValue: "forcedSubtitlesOnly") }
+    public static var selectionFollower: AVAssetTrack.AssociationType { AVAssetTrack.AssociationType(rawValue: "selectionFollower") }
+    public static var timecode: AVAssetTrack.AssociationType { AVAssetTrack.AssociationType(rawValue: "timecode") }
+    public static var metadataReferent: AVAssetTrack.AssociationType { AVAssetTrack.AssociationType(rawValue: "metadataReferent") }
+}
+extension AVAssetWriterInput.MediaDataLocation {
+    public static var interleavedWithMainMediaData: AVAssetWriterInput.MediaDataLocation { AVAssetWriterInput.MediaDataLocation(rawValue: "interleavedWithMainMediaData") }
+    public static var beforeMainMediaDataNotInterleaved: AVAssetWriterInput.MediaDataLocation { AVAssetWriterInput.MediaDataLocation(rawValue: "beforeMainMediaDataNotInterleaved") }
+}
+extension AVAsynchronousKeyValueLoading {
+    public func status<T>(of property: AVAsyncProperty<Self, T>) -> AVAsyncProperty<Self, T>.Status { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.status(of:)", [self, property]), "AVFoundation.AVAsynchronousKeyValueLoading.status(of:)") }
+    public func load<T>(_ property: AVAsyncProperty<Self, T>) async throws -> T { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:)", [self, property]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:)") }
+}
+extension AVAsynchronousKeyValueLoading {
+    public func load<A, B>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>) async throws -> (A, B) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:)", [self, propertyA, propertyB]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:)") }
+    public func load<A, B, C>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>, _ propertyC: AVAsyncProperty<Self, C>) async throws -> (A, B, C) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:)", [self, propertyA, propertyB, propertyC]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:)") }
+    public func load<A, B, C, D>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>, _ propertyC: AVAsyncProperty<Self, C>, _ propertyD: AVAsyncProperty<Self, D>) async throws -> (A, B, C, D) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:)", [self, propertyA, propertyB, propertyC, propertyD]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:)") }
+    public func load<A, B, C, D, E>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>, _ propertyC: AVAsyncProperty<Self, C>, _ propertyD: AVAsyncProperty<Self, D>, _ propertyE: AVAsyncProperty<Self, E>) async throws -> (A, B, C, D, E) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:)", [self, propertyA, propertyB, propertyC, propertyD, propertyE]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:)") }
+    public func load<A, B, C, D, E, F>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>, _ propertyC: AVAsyncProperty<Self, C>, _ propertyD: AVAsyncProperty<Self, D>, _ propertyE: AVAsyncProperty<Self, E>, _ propertyF: AVAsyncProperty<Self, F>) async throws -> (A, B, C, D, E, F) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:)", [self, propertyA, propertyB, propertyC, propertyD, propertyE, propertyF]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:)") }
+    public func load<A, B, C, D, E, F, G>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>, _ propertyC: AVAsyncProperty<Self, C>, _ propertyD: AVAsyncProperty<Self, D>, _ propertyE: AVAsyncProperty<Self, E>, _ propertyF: AVAsyncProperty<Self, F>, _ propertyG: AVAsyncProperty<Self, G>) async throws -> (A, B, C, D, E, F, G) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:_:)", [self, propertyA, propertyB, propertyC, propertyD, propertyE, propertyF, propertyG]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:_:)") }
+    public func load<A, B, C, D, E, F, G, H>(_ propertyA: AVAsyncProperty<Self, A>, _ propertyB: AVAsyncProperty<Self, B>, _ propertyC: AVAsyncProperty<Self, C>, _ propertyD: AVAsyncProperty<Self, D>, _ propertyE: AVAsyncProperty<Self, E>, _ propertyF: AVAsyncProperty<Self, F>, _ propertyG: AVAsyncProperty<Self, G>, _ propertyH: AVAsyncProperty<Self, H>) async throws -> (A, B, C, D, E, F, G, H) { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:_:_:)", [self, propertyA, propertyB, propertyC, propertyD, propertyE, propertyF, propertyG, propertyH]), "AVFoundation.AVAsynchronousKeyValueLoading.load(_:_:_:_:_:_:_:_:)") }
 }
 extension AVCaptureDevice.DeviceType {
-    @available(iOS 17.0, *) public static var external: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "external") }
-    @available(iOS 17.0, *) public static var microphone: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "microphone") }
-    @available(iOS 10.0, *) public static var builtInWideAngleCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInWideAngleCamera") }
-    @available(iOS 10.0, *) public static var builtInTelephotoCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTelephotoCamera") }
-    @available(iOS 13.0, *) public static var builtInUltraWideCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInUltraWideCamera") }
-    @available(iOS 10.2, *) public static var builtInDualCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDualCamera") }
-    @available(iOS 13.0, *) public static var builtInDualWideCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDualWideCamera") }
-    @available(iOS 13.0, *) public static var builtInTripleCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTripleCamera") }
-    @available(iOS 11.1, *) public static var builtInTrueDepthCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTrueDepthCamera") }
-    @available(iOS 15.4, *) public static var builtInLiDARDepthCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInLiDARDepthCamera") }
-    @available(iOS 17.0, *) public static var continuityCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "continuityCamera") }
-    @available(iOS, introduced: 10.0, deprecated: 10.2, message: "Use AVCaptureDeviceTypeBuiltInDualCamera instead.") public static var builtInDuoCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDuoCamera") }
-    @available(iOS, introduced: 10.0, deprecated: 17.0, renamed: "AVCaptureDevice.DeviceType.microphone") public static var builtInMicrophone: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInMicrophone") }
+    public static var external: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "external") }
+    public static var microphone: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "microphone") }
+    public static var builtInWideAngleCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInWideAngleCamera") }
+    public static var builtInTelephotoCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTelephotoCamera") }
+    public static var builtInUltraWideCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInUltraWideCamera") }
+    public static var builtInDualCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDualCamera") }
+    public static var builtInDualWideCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDualWideCamera") }
+    public static var builtInTripleCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTripleCamera") }
+    public static var builtInTrueDepthCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInTrueDepthCamera") }
+    public static var builtInLiDARDepthCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInLiDARDepthCamera") }
+    public static var continuityCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "continuityCamera") }
+    public static var builtInDuoCamera: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInDuoCamera") }
+    public static var builtInMicrophone: AVCaptureDevice.DeviceType { AVCaptureDevice.DeviceType(rawValue: "builtInMicrophone") }
 }
-@available(iOS 4.0, *) extension AVCaptureDevice {
-    @available(iOS 7.0, *) open class func authorizationStatus(for mediaType: AVMediaType) -> AVAuthorizationStatus { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.authorizationStatus(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.authorizationStatus(for:)") }
-    @available(iOS 7.0, *) open class func requestAccess(for mediaType: AVMediaType, completionHandler handler: @escaping (Bool) -> Void) { Behaviour.call("AVFoundation.AVCaptureDevice.requestAccess(for:completionHandler:)", [mediaType, handler]) }
-    @available(iOS 7.0, *) open class func requestAccess(for mediaType: AVMediaType) async -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.requestAccess(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.requestAccess(for:)") }
+extension AVCaptureSession.Preset {
+    public static var photo: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "photo") }
+    public static var high: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "high") }
+    public static var medium: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "medium") }
+    public static var low: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "low") }
+    public static var cif352x288: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "cif352x288") }
+    public static var vga640x480: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "vga640x480") }
+    public static var hd1280x720: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "hd1280x720") }
+    public static var hd1920x1080: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "hd1920x1080") }
+    public static var hd4K3840x2160: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "hd4K3840x2160") }
+    public static var iFrame960x540: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "iFrame960x540") }
+    public static var iFrame1280x720: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "iFrame1280x720") }
+    public static var inputPriority: AVCaptureSession.Preset { AVCaptureSession.Preset(rawValue: "inputPriority") }
 }
-@available(iOS 4.0, *) public func AVMakeRect(aspectRatio: CGSize, insideRect boundingRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("AVFoundation.AVMakeRect(aspectRatio:insideRect:)", [aspectRatio, boundingRect]), "AVFoundation.AVMakeRect(aspectRatio:insideRect:)") }
+extension AVCaptureDevice.SystemPressureState.Level {
+    public static var nominal: AVCaptureDevice.SystemPressureState.Level { AVCaptureDevice.SystemPressureState.Level(rawValue: "nominal") }
+    public static var fair: AVCaptureDevice.SystemPressureState.Level { AVCaptureDevice.SystemPressureState.Level(rawValue: "fair") }
+    public static var serious: AVCaptureDevice.SystemPressureState.Level { AVCaptureDevice.SystemPressureState.Level(rawValue: "serious") }
+    public static var critical: AVCaptureDevice.SystemPressureState.Level { AVCaptureDevice.SystemPressureState.Level(rawValue: "critical") }
+    public static var shutdown: AVCaptureDevice.SystemPressureState.Level { AVCaptureDevice.SystemPressureState.Level(rawValue: "shutdown") }
+}
+extension AVError {
+    @available(swift 4.2) public var device: AVCaptureDevice? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.device", [self]), "AVFoundation.AVError.device") } }
+    public var time: CMTime? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.time", [self]), "AVFoundation.AVError.time") } }
+    public var fileSize: Int64? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.fileSize", [self]), "AVFoundation.AVError.fileSize") } }
+    @available(swift 4.2) public var mediaType: AVMediaType? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.mediaType", [self]), "AVFoundation.AVError.mediaType") } }
+    public var mediaSubtypes: [Int]? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.mediaSubtypes", [self]), "AVFoundation.AVError.mediaSubtypes") } }
+    @available(swift 4.2) public var presentationTimeStamp: CMTime? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.presentationTimeStamp", [self]), "AVFoundation.AVError.presentationTimeStamp") } }
+    @available(swift 4.2) public var fileType: AVFileType? { get { Stub.answer(Behaviour.value("AVFoundation.AVError.fileType", [self]), "AVFoundation.AVError.fileType") } }
+}
+public func AVMakeRect(aspectRatio: CGSize, insideRect boundingRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("AVFoundation.AVMakeRect(aspectRatio:insideRect:)", [aspectRatio, boundingRect]), "AVFoundation.AVMakeRect(aspectRatio:insideRect:)") }
+extension NSValue {
+    public convenience init!(videoDimensions dimensions: CMVideoDimensions) { self.init(); Behaviour.call("AVFoundation.NSValue.init(videoDimensions:)", [self, dimensions]) }
+}
 extension AVMediaType {
-    @available(iOS 4.0, *) public static var video: AVMediaType { AVMediaType(rawValue: "video") }
-    @available(iOS 4.0, *) public static var audio: AVMediaType { AVMediaType(rawValue: "audio") }
-    @available(iOS 4.0, *) public static var text: AVMediaType { AVMediaType(rawValue: "text") }
-    @available(iOS 4.0, *) public static var closedCaption: AVMediaType { AVMediaType(rawValue: "closedCaption") }
-    @available(iOS 4.0, *) public static var subtitle: AVMediaType { AVMediaType(rawValue: "subtitle") }
-    @available(iOS 4.0, *) public static var timecode: AVMediaType { AVMediaType(rawValue: "timecode") }
-    @available(iOS 6.0, *) public static var metadata: AVMediaType { AVMediaType(rawValue: "metadata") }
-    @available(iOS 4.0, *) public static var muxed: AVMediaType { AVMediaType(rawValue: "muxed") }
-    @available(iOS 10.0, *) public static var haptic: AVMediaType { AVMediaType(rawValue: "haptic") }
-    @available(iOS 9.0, *) public static var metadataObject: AVMediaType { AVMediaType(rawValue: "metadataObject") }
-    @available(iOS 11.0, *) public static var depthData: AVMediaType { AVMediaType(rawValue: "depthData") }
-    @available(iOS 14.0, *) public static var auxiliaryPicture: AVMediaType { AVMediaType(rawValue: "auxiliaryPicture") }
+    public static var video: AVMediaType { AVMediaType(rawValue: "video") }
+    public static var audio: AVMediaType { AVMediaType(rawValue: "audio") }
+    public static var text: AVMediaType { AVMediaType(rawValue: "text") }
+    public static var closedCaption: AVMediaType { AVMediaType(rawValue: "closedCaption") }
+    public static var subtitle: AVMediaType { AVMediaType(rawValue: "subtitle") }
+    public static var timecode: AVMediaType { AVMediaType(rawValue: "timecode") }
+    public static var metadata: AVMediaType { AVMediaType(rawValue: "metadata") }
+    public static var muxed: AVMediaType { AVMediaType(rawValue: "muxed") }
+    public static var haptic: AVMediaType { AVMediaType(rawValue: "haptic") }
+    public static var metadataObject: AVMediaType { AVMediaType(rawValue: "metadataObject") }
+    public static var depthData: AVMediaType { AVMediaType(rawValue: "depthData") }
+    public static var auxiliaryPicture: AVMediaType { AVMediaType(rawValue: "auxiliaryPicture") }
+}
+extension AVMediaCharacteristic {
+    public static var visual: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "visual") }
+    public static var audible: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "audible") }
+    public static var legible: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "legible") }
+    public static var frameBased: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "frameBased") }
+    public static var usesWideGamutColorSpace: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "usesWideGamutColorSpace") }
+    public static var containsHDRVideo: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "containsHDRVideo") }
+    public static var containsAlphaChannel: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "containsAlphaChannel") }
+    public static var isMainProgramContent: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "isMainProgramContent") }
+    public static var isAuxiliaryContent: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "isAuxiliaryContent") }
+    public static var isOriginalContent: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "isOriginalContent") }
+    public static var containsOnlyForcedSubtitles: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "containsOnlyForcedSubtitles") }
+    public static var transcribesSpokenDialogForAccessibility: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "transcribesSpokenDialogForAccessibility") }
+    public static var describesMusicAndSoundForAccessibility: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "describesMusicAndSoundForAccessibility") }
+    public static var enhancesSpeechIntelligibility: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "enhancesSpeechIntelligibility") }
+    public static var easyToRead: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "easyToRead") }
+    public static var describesVideoForAccessibility: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "describesVideoForAccessibility") }
+    public static var languageTranslation: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "languageTranslation") }
+    public static var dubbedTranslation: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "dubbedTranslation") }
+    public static var voiceOverTranslation: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "voiceOverTranslation") }
+    public static var tactileMinimal: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "tactileMinimal") }
+    public static var containsStereoMultiviewVideo: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "containsStereoMultiviewVideo") }
+    public static var carriesVideoStereoMetadata: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "carriesVideoStereoMetadata") }
+    public static var indicatesHorizontalFieldOfView: AVMediaCharacteristic { AVMediaCharacteristic(rawValue: "indicatesHorizontalFieldOfView") }
 }
 extension AVFileType {
-    @available(iOS 4.0, *) public static var mov: AVFileType { AVFileType(rawValue: "mov") }
-    @available(iOS 4.0, *) public static var mp4: AVFileType { AVFileType(rawValue: "mp4") }
-    @available(iOS 4.0, *) public static var m4v: AVFileType { AVFileType(rawValue: "m4v") }
-    @available(iOS 4.0, *) public static var m4a: AVFileType { AVFileType(rawValue: "m4a") }
-    @available(iOS 4.0, *) public static var mobile3GPP: AVFileType { AVFileType(rawValue: "mobile3GPP") }
-    @available(iOS 4.0, *) public static var mobile3GPP2: AVFileType { AVFileType(rawValue: "mobile3GPP2") }
-    @available(iOS 4.0, *) public static var caf: AVFileType { AVFileType(rawValue: "caf") }
-    @available(iOS 4.0, *) public static var wav: AVFileType { AVFileType(rawValue: "wav") }
-    @available(iOS 4.0, *) public static var aiff: AVFileType { AVFileType(rawValue: "aiff") }
-    @available(iOS 4.0, *) public static var aifc: AVFileType { AVFileType(rawValue: "aifc") }
-    @available(iOS 4.0, *) public static var amr: AVFileType { AVFileType(rawValue: "amr") }
-    @available(iOS 7.0, *) public static var mp3: AVFileType { AVFileType(rawValue: "mp3") }
-    @available(iOS 7.0, *) public static var au: AVFileType { AVFileType(rawValue: "au") }
-    @available(iOS 7.0, *) public static var ac3: AVFileType { AVFileType(rawValue: "ac3") }
-    @available(iOS 9.0, *) public static var eac3: AVFileType { AVFileType(rawValue: "eac3") }
-    @available(iOS 11.0, *) public static var jpg: AVFileType { AVFileType(rawValue: "jpg") }
-    @available(iOS 11.0, *) public static var dng: AVFileType { AVFileType(rawValue: "dng") }
-    @available(iOS 11.0, *) public static var heic: AVFileType { AVFileType(rawValue: "heic") }
-    @available(iOS 11.0, *) public static var avci: AVFileType { AVFileType(rawValue: "avci") }
-    @available(iOS 11.0, *) public static var heif: AVFileType { AVFileType(rawValue: "heif") }
-    @available(iOS 11.0, *) public static var tif: AVFileType { AVFileType(rawValue: "tif") }
-    @available(iOS 18.0, *) public static var appleiTT: AVFileType { AVFileType(rawValue: "appleiTT") }
-    @available(iOS 18.0, *) public static var SCC: AVFileType { AVFileType(rawValue: "SCC") }
-    @available(iOS 17.0, *) public static var AHAP: AVFileType { AVFileType(rawValue: "AHAP") }
+    public static var mov: AVFileType { AVFileType(rawValue: "mov") }
+    public static var mp4: AVFileType { AVFileType(rawValue: "mp4") }
+    public static var m4v: AVFileType { AVFileType(rawValue: "m4v") }
+    public static var m4a: AVFileType { AVFileType(rawValue: "m4a") }
+    public static var mobile3GPP: AVFileType { AVFileType(rawValue: "mobile3GPP") }
+    public static var mobile3GPP2: AVFileType { AVFileType(rawValue: "mobile3GPP2") }
+    public static var caf: AVFileType { AVFileType(rawValue: "caf") }
+    public static var wav: AVFileType { AVFileType(rawValue: "wav") }
+    public static var aiff: AVFileType { AVFileType(rawValue: "aiff") }
+    public static var aifc: AVFileType { AVFileType(rawValue: "aifc") }
+    public static var amr: AVFileType { AVFileType(rawValue: "amr") }
+    public static var mp3: AVFileType { AVFileType(rawValue: "mp3") }
+    public static var au: AVFileType { AVFileType(rawValue: "au") }
+    public static var ac3: AVFileType { AVFileType(rawValue: "ac3") }
+    public static var eac3: AVFileType { AVFileType(rawValue: "eac3") }
+    public static var jpg: AVFileType { AVFileType(rawValue: "jpg") }
+    public static var dng: AVFileType { AVFileType(rawValue: "dng") }
+    public static var heic: AVFileType { AVFileType(rawValue: "heic") }
+    public static var avci: AVFileType { AVFileType(rawValue: "avci") }
+    public static var heif: AVFileType { AVFileType(rawValue: "heif") }
+    public static var tif: AVFileType { AVFileType(rawValue: "tif") }
+    public static var appleiTT: AVFileType { AVFileType(rawValue: "appleiTT") }
+    public static var SCC: AVFileType { AVFileType(rawValue: "SCC") }
+    public static var AHAP: AVFileType { AVFileType(rawValue: "AHAP") }
+}
+extension AVMetadataIdentifier {
+    public static var commonIdentifierTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierTitle") }
+    public static var commonIdentifierCreator: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierCreator") }
+    public static var commonIdentifierSubject: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierSubject") }
+    public static var commonIdentifierDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierDescription") }
+    public static var commonIdentifierPublisher: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierPublisher") }
+    public static var commonIdentifierContributor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierContributor") }
+    public static var commonIdentifierCreationDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierCreationDate") }
+    public static var commonIdentifierLastModifiedDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierLastModifiedDate") }
+    public static var commonIdentifierType: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierType") }
+    public static var commonIdentifierFormat: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierFormat") }
+    public static var commonIdentifierAssetIdentifier: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierAssetIdentifier") }
+    public static var commonIdentifierSource: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierSource") }
+    public static var commonIdentifierLanguage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierLanguage") }
+    public static var commonIdentifierRelation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierRelation") }
+    public static var commonIdentifierLocation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierLocation") }
+    public static var commonIdentifierCopyrights: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierCopyrights") }
+    public static var commonIdentifierAlbumName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierAlbumName") }
+    public static var commonIdentifierAuthor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierAuthor") }
+    public static var commonIdentifierArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierArtist") }
+    public static var commonIdentifierArtwork: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierArtwork") }
+    public static var commonIdentifierMake: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierMake") }
+    public static var commonIdentifierModel: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierModel") }
+    public static var commonIdentifierSoftware: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierSoftware") }
+    public static var commonIdentifierAccessibilityDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "commonIdentifierAccessibilityDescription") }
+    public static var quickTimeUserDataAlbum: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataAlbum") }
+    public static var quickTimeUserDataArranger: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataArranger") }
+    public static var quickTimeUserDataArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataArtist") }
+    public static var quickTimeUserDataAuthor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataAuthor") }
+    public static var quickTimeUserDataChapter: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataChapter") }
+    public static var quickTimeUserDataComment: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataComment") }
+    public static var quickTimeUserDataComposer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataComposer") }
+    public static var quickTimeUserDataCopyright: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataCopyright") }
+    public static var quickTimeUserDataCreationDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataCreationDate") }
+    public static var quickTimeUserDataDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataDescription") }
+    public static var quickTimeUserDataDirector: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataDirector") }
+    public static var quickTimeUserDataDisclaimer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataDisclaimer") }
+    public static var quickTimeUserDataEncodedBy: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataEncodedBy") }
+    public static var quickTimeUserDataFullName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataFullName") }
+    public static var quickTimeUserDataGenre: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataGenre") }
+    public static var quickTimeUserDataHostComputer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataHostComputer") }
+    public static var quickTimeUserDataInformation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataInformation") }
+    public static var quickTimeUserDataKeywords: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataKeywords") }
+    public static var quickTimeUserDataMake: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataMake") }
+    public static var quickTimeUserDataModel: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataModel") }
+    public static var quickTimeUserDataOriginalArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataOriginalArtist") }
+    public static var quickTimeUserDataOriginalFormat: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataOriginalFormat") }
+    public static var quickTimeUserDataOriginalSource: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataOriginalSource") }
+    public static var quickTimeUserDataPerformers: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataPerformers") }
+    public static var quickTimeUserDataProducer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataProducer") }
+    public static var quickTimeUserDataPublisher: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataPublisher") }
+    public static var quickTimeUserDataProduct: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataProduct") }
+    public static var quickTimeUserDataSoftware: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataSoftware") }
+    public static var quickTimeUserDataSpecialPlaybackRequirements: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataSpecialPlaybackRequirements") }
+    public static var quickTimeUserDataTrack: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataTrack") }
+    public static var quickTimeUserDataWarning: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataWarning") }
+    public static var quickTimeUserDataWriter: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataWriter") }
+    public static var quickTimeUserDataURLLink: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataURLLink") }
+    public static var quickTimeUserDataLocationISO6709: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataLocationISO6709") }
+    public static var quickTimeUserDataTrackName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataTrackName") }
+    public static var quickTimeUserDataCredits: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataCredits") }
+    public static var quickTimeUserDataPhonogramRights: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataPhonogramRights") }
+    public static var quickTimeUserDataTaggedCharacteristic: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataTaggedCharacteristic") }
+    public static var quickTimeUserDataAccessibilityDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeUserDataAccessibilityDescription") }
+    public static var isoUserDataCopyright: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "isoUserDataCopyright") }
+    public static var isoUserDataDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "isoUserDataDate") }
+    public static var isoUserDataTaggedCharacteristic: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "isoUserDataTaggedCharacteristic") }
+    public static var isoUserDataAccessibilityDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "isoUserDataAccessibilityDescription") }
+    public static var identifier3GPUserDataCopyright: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataCopyright") }
+    public static var identifier3GPUserDataAuthor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataAuthor") }
+    public static var identifier3GPUserDataPerformer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataPerformer") }
+    public static var identifier3GPUserDataGenre: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataGenre") }
+    public static var identifier3GPUserDataRecordingYear: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataRecordingYear") }
+    public static var identifier3GPUserDataLocation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataLocation") }
+    public static var identifier3GPUserDataTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataTitle") }
+    public static var identifier3GPUserDataDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataDescription") }
+    public static var identifier3GPUserDataCollection: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataCollection") }
+    public static var identifier3GPUserDataUserRating: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataUserRating") }
+    public static var identifier3GPUserDataThumbnail: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataThumbnail") }
+    public static var identifier3GPUserDataAlbumAndTrack: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataAlbumAndTrack") }
+    public static var identifier3GPUserDataKeywordList: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataKeywordList") }
+    public static var identifier3GPUserDataMediaClassification: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataMediaClassification") }
+    public static var identifier3GPUserDataMediaRating: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "identifier3GPUserDataMediaRating") }
+    public static var quickTimeMetadataAuthor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataAuthor") }
+    public static var quickTimeMetadataComment: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataComment") }
+    public static var quickTimeMetadataCopyright: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataCopyright") }
+    public static var quickTimeMetadataCreationDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataCreationDate") }
+    public static var quickTimeMetadataDirector: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDirector") }
+    public static var quickTimeMetadataDisplayName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDisplayName") }
+    public static var quickTimeMetadataInformation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataInformation") }
+    public static var quickTimeMetadataKeywords: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataKeywords") }
+    public static var quickTimeMetadataProducer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataProducer") }
+    public static var quickTimeMetadataPublisher: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataPublisher") }
+    public static var quickTimeMetadataAlbum: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataAlbum") }
+    public static var quickTimeMetadataArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataArtist") }
+    public static var quickTimeMetadataArtwork: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataArtwork") }
+    public static var quickTimeMetadataDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDescription") }
+    public static var quickTimeMetadataSoftware: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataSoftware") }
+    public static var quickTimeMetadataYear: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataYear") }
+    public static var quickTimeMetadataGenre: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataGenre") }
+    public static var quickTimeMetadataiXML: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataiXML") }
+    public static var quickTimeMetadataLocationISO6709: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationISO6709") }
+    public static var quickTimeMetadataMake: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataMake") }
+    public static var quickTimeMetadataModel: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataModel") }
+    public static var quickTimeMetadataArranger: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataArranger") }
+    public static var quickTimeMetadataEncodedBy: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataEncodedBy") }
+    public static var quickTimeMetadataOriginalArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataOriginalArtist") }
+    public static var quickTimeMetadataPerformer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataPerformer") }
+    public static var quickTimeMetadataComposer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataComposer") }
+    public static var quickTimeMetadataCredits: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataCredits") }
+    public static var quickTimeMetadataPhonogramRights: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataPhonogramRights") }
+    public static var quickTimeMetadataCameraIdentifier: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataCameraIdentifier") }
+    public static var quickTimeMetadataCameraFrameReadoutTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataCameraFrameReadoutTime") }
+    public static var quickTimeMetadataTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataTitle") }
+    public static var quickTimeMetadataCollectionUser: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataCollectionUser") }
+    public static var quickTimeMetadataRatingUser: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataRatingUser") }
+    public static var quickTimeMetadataLocationName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationName") }
+    public static var quickTimeMetadataLocationBody: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationBody") }
+    public static var quickTimeMetadataLocationNote: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationNote") }
+    public static var quickTimeMetadataLocationRole: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationRole") }
+    public static var quickTimeMetadataLocationDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationDate") }
+    public static var quickTimeMetadataDirectionFacing: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDirectionFacing") }
+    public static var quickTimeMetadataDirectionMotion: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDirectionMotion") }
+    public static var quickTimeMetadataPreferredAffineTransform: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataPreferredAffineTransform") }
+    public static var quickTimeMetadataDetectedFace: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDetectedFace") }
+    public static var quickTimeMetadataDetectedHumanBody: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDetectedHumanBody") }
+    public static var quickTimeMetadataDetectedCatBody: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDetectedCatBody") }
+    public static var quickTimeMetadataDetectedDogBody: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDetectedDogBody") }
+    public static var quickTimeMetadataDetectedSalientObject: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataDetectedSalientObject") }
+    public static var quickTimeMetadataVideoOrientation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataVideoOrientation") }
+    public static var quickTimeMetadataContentIdentifier: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataContentIdentifier") }
+    public static var quickTimeMetadataAccessibilityDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataAccessibilityDescription") }
+    public static var quickTimeMetadataIsMontage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataIsMontage") }
+    public static var quickTimeMetadataFullFrameRatePlaybackIntent: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataFullFrameRatePlaybackIntent") }
+    public static var quickTimeMetadataAutoLivePhoto: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataAutoLivePhoto") }
+    public static var quickTimeMetadataLivePhotoVitalityScore: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLivePhotoVitalityScore") }
+    public static var quickTimeMetadataLivePhotoVitalityScoringVersion: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLivePhotoVitalityScoringVersion") }
+    public static var quickTimeMetadataSpatialOverCaptureQualityScore: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataSpatialOverCaptureQualityScore") }
+    public static var quickTimeMetadataSpatialOverCaptureQualityScoringVersion: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataSpatialOverCaptureQualityScoringVersion") }
+    public static var quickTimeMetadataLocationHorizontalAccuracyInMeters: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "quickTimeMetadataLocationHorizontalAccuracyInMeters") }
+    public static var iTunesMetadataAlbum: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataAlbum") }
+    public static var iTunesMetadataArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataArtist") }
+    public static var iTunesMetadataUserComment: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataUserComment") }
+    public static var iTunesMetadataCoverArt: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataCoverArt") }
+    public static var iTunesMetadataCopyright: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataCopyright") }
+    public static var iTunesMetadataReleaseDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataReleaseDate") }
+    public static var iTunesMetadataEncodedBy: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataEncodedBy") }
+    public static var iTunesMetadataPredefinedGenre: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataPredefinedGenre") }
+    public static var iTunesMetadataUserGenre: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataUserGenre") }
+    public static var iTunesMetadataSongName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataSongName") }
+    public static var iTunesMetadataTrackSubTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataTrackSubTitle") }
+    public static var iTunesMetadataEncodingTool: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataEncodingTool") }
+    public static var iTunesMetadataComposer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataComposer") }
+    public static var iTunesMetadataAlbumArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataAlbumArtist") }
+    public static var iTunesMetadataAccountKind: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataAccountKind") }
+    public static var iTunesMetadataAppleID: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataAppleID") }
+    public static var iTunesMetadataArtistID: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataArtistID") }
+    public static var iTunesMetadataSongID: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataSongID") }
+    public static var iTunesMetadataDiscCompilation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataDiscCompilation") }
+    public static var iTunesMetadataDiscNumber: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataDiscNumber") }
+    public static var iTunesMetadataGenreID: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataGenreID") }
+    public static var iTunesMetadataGrouping: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataGrouping") }
+    public static var iTunesMetadataPlaylistID: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataPlaylistID") }
+    public static var iTunesMetadataContentRating: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataContentRating") }
+    public static var iTunesMetadataBeatsPerMin: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataBeatsPerMin") }
+    public static var iTunesMetadataTrackNumber: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataTrackNumber") }
+    public static var iTunesMetadataArtDirector: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataArtDirector") }
+    public static var iTunesMetadataArranger: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataArranger") }
+    public static var iTunesMetadataAuthor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataAuthor") }
+    public static var iTunesMetadataLyrics: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataLyrics") }
+    public static var iTunesMetadataAcknowledgement: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataAcknowledgement") }
+    public static var iTunesMetadataConductor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataConductor") }
+    public static var iTunesMetadataDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataDescription") }
+    public static var iTunesMetadataDirector: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataDirector") }
+    public static var iTunesMetadataEQ: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataEQ") }
+    public static var iTunesMetadataLinerNotes: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataLinerNotes") }
+    public static var iTunesMetadataRecordCompany: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataRecordCompany") }
+    public static var iTunesMetadataOriginalArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataOriginalArtist") }
+    public static var iTunesMetadataPhonogramRights: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataPhonogramRights") }
+    public static var iTunesMetadataProducer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataProducer") }
+    public static var iTunesMetadataPerformer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataPerformer") }
+    public static var iTunesMetadataPublisher: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataPublisher") }
+    public static var iTunesMetadataSoundEngineer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataSoundEngineer") }
+    public static var iTunesMetadataSoloist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataSoloist") }
+    public static var iTunesMetadataCredits: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataCredits") }
+    public static var iTunesMetadataThanks: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataThanks") }
+    public static var iTunesMetadataOnlineExtras: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataOnlineExtras") }
+    public static var iTunesMetadataExecProducer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "iTunesMetadataExecProducer") }
+    public static var id3MetadataAudioEncryption: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataAudioEncryption") }
+    public static var id3MetadataAttachedPicture: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataAttachedPicture") }
+    public static var id3MetadataAudioSeekPointIndex: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataAudioSeekPointIndex") }
+    public static var id3MetadataComments: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataComments") }
+    public static var id3MetadataCommercial: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataCommercial") }
+    public static var id3MetadataCommerical: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataCommerical") }
+    public static var id3MetadataEncryption: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEncryption") }
+    public static var id3MetadataEqualization: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEqualization") }
+    public static var id3MetadataEqualization2: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEqualization2") }
+    public static var id3MetadataEventTimingCodes: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEventTimingCodes") }
+    public static var id3MetadataGeneralEncapsulatedObject: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataGeneralEncapsulatedObject") }
+    public static var id3MetadataGroupIdentifier: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataGroupIdentifier") }
+    public static var id3MetadataInvolvedPeopleList_v23: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataInvolvedPeopleList_v23") }
+    public static var id3MetadataLink: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataLink") }
+    public static var id3MetadataMusicCDIdentifier: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataMusicCDIdentifier") }
+    public static var id3MetadataMPEGLocationLookupTable: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataMPEGLocationLookupTable") }
+    public static var id3MetadataOwnership: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOwnership") }
+    public static var id3MetadataPrivate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPrivate") }
+    public static var id3MetadataPlayCounter: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPlayCounter") }
+    public static var id3MetadataPopularimeter: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPopularimeter") }
+    public static var id3MetadataPositionSynchronization: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPositionSynchronization") }
+    public static var id3MetadataRecommendedBufferSize: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataRecommendedBufferSize") }
+    public static var id3MetadataRelativeVolumeAdjustment: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataRelativeVolumeAdjustment") }
+    public static var id3MetadataRelativeVolumeAdjustment2: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataRelativeVolumeAdjustment2") }
+    public static var id3MetadataReverb: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataReverb") }
+    public static var id3MetadataSeek: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSeek") }
+    public static var id3MetadataSignature: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSignature") }
+    public static var id3MetadataSynchronizedLyric: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSynchronizedLyric") }
+    public static var id3MetadataSynchronizedTempoCodes: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSynchronizedTempoCodes") }
+    public static var id3MetadataAlbumTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataAlbumTitle") }
+    public static var id3MetadataBeatsPerMinute: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataBeatsPerMinute") }
+    public static var id3MetadataComposer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataComposer") }
+    public static var id3MetadataContentType: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataContentType") }
+    public static var id3MetadataCopyright: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataCopyright") }
+    public static var id3MetadataDate: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataDate") }
+    public static var id3MetadataEncodingTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEncodingTime") }
+    public static var id3MetadataPlaylistDelay: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPlaylistDelay") }
+    public static var id3MetadataOriginalReleaseTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOriginalReleaseTime") }
+    public static var id3MetadataRecordingTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataRecordingTime") }
+    public static var id3MetadataReleaseTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataReleaseTime") }
+    public static var id3MetadataTaggingTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataTaggingTime") }
+    public static var id3MetadataEncodedBy: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEncodedBy") }
+    public static var id3MetadataLyricist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataLyricist") }
+    public static var id3MetadataFileType: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataFileType") }
+    public static var id3MetadataTime: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataTime") }
+    public static var id3MetadataInvolvedPeopleList_v24: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataInvolvedPeopleList_v24") }
+    public static var id3MetadataContentGroupDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataContentGroupDescription") }
+    public static var id3MetadataTitleDescription: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataTitleDescription") }
+    public static var id3MetadataSubTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSubTitle") }
+    public static var id3MetadataInitialKey: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataInitialKey") }
+    public static var id3MetadataLanguage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataLanguage") }
+    public static var id3MetadataLength: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataLength") }
+    public static var id3MetadataMusicianCreditsList: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataMusicianCreditsList") }
+    public static var id3MetadataMediaType: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataMediaType") }
+    public static var id3MetadataMood: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataMood") }
+    public static var id3MetadataOriginalAlbumTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOriginalAlbumTitle") }
+    public static var id3MetadataOriginalFilename: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOriginalFilename") }
+    public static var id3MetadataOriginalLyricist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOriginalLyricist") }
+    public static var id3MetadataOriginalArtist: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOriginalArtist") }
+    public static var id3MetadataOriginalReleaseYear: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOriginalReleaseYear") }
+    public static var id3MetadataFileOwner: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataFileOwner") }
+    public static var id3MetadataLeadPerformer: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataLeadPerformer") }
+    public static var id3MetadataBand: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataBand") }
+    public static var id3MetadataConductor: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataConductor") }
+    public static var id3MetadataModifiedBy: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataModifiedBy") }
+    public static var id3MetadataPartOfASet: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPartOfASet") }
+    public static var id3MetadataProducedNotice: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataProducedNotice") }
+    public static var id3MetadataPublisher: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPublisher") }
+    public static var id3MetadataTrackNumber: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataTrackNumber") }
+    public static var id3MetadataRecordingDates: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataRecordingDates") }
+    public static var id3MetadataInternetRadioStationName: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataInternetRadioStationName") }
+    public static var id3MetadataInternetRadioStationOwner: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataInternetRadioStationOwner") }
+    public static var id3MetadataSize: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSize") }
+    public static var id3MetadataAlbumSortOrder: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataAlbumSortOrder") }
+    public static var id3MetadataPerformerSortOrder: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPerformerSortOrder") }
+    public static var id3MetadataTitleSortOrder: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataTitleSortOrder") }
+    public static var id3MetadataInternationalStandardRecordingCode: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataInternationalStandardRecordingCode") }
+    public static var id3MetadataEncodedWith: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataEncodedWith") }
+    public static var id3MetadataSetSubtitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataSetSubtitle") }
+    public static var id3MetadataYear: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataYear") }
+    public static var id3MetadataUserText: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataUserText") }
+    public static var id3MetadataUniqueFileIdentifier: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataUniqueFileIdentifier") }
+    public static var id3MetadataTermsOfUse: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataTermsOfUse") }
+    public static var id3MetadataUnsynchronizedLyric: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataUnsynchronizedLyric") }
+    public static var id3MetadataCommercialInformation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataCommercialInformation") }
+    public static var id3MetadataCopyrightInformation: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataCopyrightInformation") }
+    public static var id3MetadataOfficialAudioFileWebpage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOfficialAudioFileWebpage") }
+    public static var id3MetadataOfficialArtistWebpage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOfficialArtistWebpage") }
+    public static var id3MetadataOfficialAudioSourceWebpage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOfficialAudioSourceWebpage") }
+    public static var id3MetadataOfficialInternetRadioStationHomepage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOfficialInternetRadioStationHomepage") }
+    public static var id3MetadataPayment: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataPayment") }
+    public static var id3MetadataOfficialPublisherWebpage: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataOfficialPublisherWebpage") }
+    public static var id3MetadataUserURL: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "id3MetadataUserURL") }
+    public static var icyMetadataStreamTitle: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "icyMetadataStreamTitle") }
+    public static var icyMetadataStreamURL: AVMetadataIdentifier { AVMetadataIdentifier(rawValue: "icyMetadataStreamURL") }
+}
+extension AVPlayer.RateDidChangeReason {
+    public static var setRateCalled: AVPlayer.RateDidChangeReason { AVPlayer.RateDidChangeReason(rawValue: "setRateCalled") }
+    public static var setRateFailed: AVPlayer.RateDidChangeReason { AVPlayer.RateDidChangeReason(rawValue: "setRateFailed") }
+    public static var audioSessionInterrupted: AVPlayer.RateDidChangeReason { AVPlayer.RateDidChangeReason(rawValue: "audioSessionInterrupted") }
+    public static var appBackgrounded: AVPlayer.RateDidChangeReason { AVPlayer.RateDidChangeReason(rawValue: "appBackgrounded") }
+}
+extension AVPlayer.WaitingReason {
+    public static var toMinimizeStalls: AVPlayer.WaitingReason { AVPlayer.WaitingReason(rawValue: "toMinimizeStalls") }
+    public static var evaluatingBufferingRate: AVPlayer.WaitingReason { AVPlayer.WaitingReason(rawValue: "evaluatingBufferingRate") }
+    public static var noItemToPlay: AVPlayer.WaitingReason { AVPlayer.WaitingReason(rawValue: "noItemToPlay") }
+    public static var waitingForCoordinatedPlayback: AVPlayer.WaitingReason { AVPlayer.WaitingReason(rawValue: "waitingForCoordinatedPlayback") }
+}
+extension AVPlayer.WaitingReason {
+    public static var interstitialEvent: AVPlayer.WaitingReason { AVPlayer.WaitingReason(rawValue: "interstitialEvent") }
+}
+extension AVPlayerItem {
+    nonisolated public convenience init(asset: any AVAsset & Sendable) { self.init(); Behaviour.call("AVFoundation.AVPlayerItem.init(asset:)", [self, asset]) }
+}
+extension AVSemanticSegmentationMatte.MatteType {
+    public static var skin: AVSemanticSegmentationMatte.MatteType { AVSemanticSegmentationMatte.MatteType(rawValue: "skin") }
+    public static var hair: AVSemanticSegmentationMatte.MatteType { AVSemanticSegmentationMatte.MatteType(rawValue: "hair") }
+    public static var teeth: AVSemanticSegmentationMatte.MatteType { AVSemanticSegmentationMatte.MatteType(rawValue: "teeth") }
+    public static var glasses: AVSemanticSegmentationMatte.MatteType { AVSemanticSegmentationMatte.MatteType(rawValue: "glasses") }
+}
+extension NSValue {
+    public convenience init(time: CMTime) { self.init(); Behaviour.call("AVFoundation.NSValue.init(time:)", [self, time]) }
+    open var timeValue: CMTime { get { Stub.answer(Behaviour.value("AVFoundation.NSValue.timeValue", [self]), "AVFoundation.NSValue.timeValue") } }
+    public convenience init(timeRange: CMTimeRange) { self.init(); Behaviour.call("AVFoundation.NSValue.init(timeRange:)", [self, timeRange]) }
+}
+extension NSCoder {
+    open func encode(_ time: CMTime, forKey key: String) { Behaviour.call("AVFoundation.NSCoder.encode(_:forKey:)", [self, time, key]) }
+    open func encode(_ timeRange: CMTimeRange, forKey key: String) { Behaviour.call("AVFoundation.NSCoder.encode(_:forKey:)", [self, timeRange, key]) }
+    open func encode(_ timeMapping: CMTimeMapping, forKey key: String) { Behaviour.call("AVFoundation.NSCoder.encode(_:forKey:)", [self, timeMapping, key]) }
+}
+extension AVVideoComposition.PerFrameHDRDisplayMetadataPolicy {
+    public static var propagate: AVVideoComposition.PerFrameHDRDisplayMetadataPolicy { AVVideoComposition.PerFrameHDRDisplayMetadataPolicy(rawValue: "propagate") }
+    public static var generate: AVVideoComposition.PerFrameHDRDisplayMetadataPolicy { AVVideoComposition.PerFrameHDRDisplayMetadataPolicy(rawValue: "generate") }
 }
 extension AVVideoCodecType {
-    @available(iOS 11.0, *) public static var hevc: AVVideoCodecType { AVVideoCodecType(rawValue: "hevc") }
-    @available(iOS 11.0, *) public static var h264: AVVideoCodecType { AVVideoCodecType(rawValue: "h264") }
-    @available(iOS 11.0, *) public static var jpeg: AVVideoCodecType { AVVideoCodecType(rawValue: "jpeg") }
-    @available(iOS 18.0, *) public static var JPEGXL: AVVideoCodecType { AVVideoCodecType(rawValue: "JPEGXL") }
-    @available(iOS 11.0, *) public static var proRes4444: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes4444") }
-    @available(iOS 18.0, *) public static var appleProRes4444XQ: AVVideoCodecType { AVVideoCodecType(rawValue: "appleProRes4444XQ") }
-    @available(iOS 11.0, *) public static var proRes422: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422") }
-    @available(iOS 13.0, *) public static var proRes422HQ: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422HQ") }
-    @available(iOS 13.0, *) public static var proRes422LT: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422LT") }
-    @available(iOS 13.0, *) public static var proRes422Proxy: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422Proxy") }
-    @available(iOS 13.0, *) public static var hevcWithAlpha: AVVideoCodecType { AVVideoCodecType(rawValue: "hevcWithAlpha") }
+    public static var hevc: AVVideoCodecType { AVVideoCodecType(rawValue: "hevc") }
+    public static var h264: AVVideoCodecType { AVVideoCodecType(rawValue: "h264") }
+    public static var jpeg: AVVideoCodecType { AVVideoCodecType(rawValue: "jpeg") }
+    public static var JPEGXL: AVVideoCodecType { AVVideoCodecType(rawValue: "JPEGXL") }
+    public static var proRes4444: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes4444") }
+    public static var appleProRes4444XQ: AVVideoCodecType { AVVideoCodecType(rawValue: "appleProRes4444XQ") }
+    public static var proRes422: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422") }
+    public static var proRes422HQ: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422HQ") }
+    public static var proRes422LT: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422LT") }
+    public static var proRes422Proxy: AVVideoCodecType { AVVideoCodecType(rawValue: "proRes422Proxy") }
+    public static var hevcWithAlpha: AVVideoCodecType { AVVideoCodecType(rawValue: "hevcWithAlpha") }
+}
+extension AVAsyncProperty.Status where Value : Equatable {
+    public static func ==(lhs: AVAsyncProperty<Root, Value>.Status, rhs: AVAsyncProperty<Root, Value>.Status) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAsyncProperty.Status.==(lhs:rhs:)", [lhs, rhs]), "AVFoundation.AVAsyncProperty.Status.==(lhs:rhs:)") }
+}
+extension AVAsyncProperty.Status {
+    public var description: String { get { Stub.answer(Behaviour.value("AVFoundation.AVAsyncProperty.Status.description", [self]), "AVFoundation.AVAsyncProperty.Status.description") } }
+}
+extension AVAudioSession.Location {
+    public static var orientationTop: AVAudioSession.Location { AVAudioSession.Location(rawValue: "orientationTop") }
+    public static var orientationBottom: AVAudioSession.Location { AVAudioSession.Location(rawValue: "orientationBottom") }
+    public static var orientationFront: AVAudioSession.Location { AVAudioSession.Location(rawValue: "orientationFront") }
+    public static var orientationBack: AVAudioSession.Location { AVAudioSession.Location(rawValue: "orientationBack") }
+    public static var orientationLeft: AVAudioSession.Location { AVAudioSession.Location(rawValue: "orientationLeft") }
+    public static var orientationRight: AVAudioSession.Location { AVAudioSession.Location(rawValue: "orientationRight") }
+}
+extension AVAudioSession.Location {
+    public static var polarPatternCardioid: AVAudioSession.Location { AVAudioSession.Location(rawValue: "polarPatternCardioid") }
+    public static var polarPatternOmnidirectional: AVAudioSession.Location { AVAudioSession.Location(rawValue: "polarPatternOmnidirectional") }
+    public static var polarPatternSubcardioid: AVAudioSession.Location { AVAudioSession.Location(rawValue: "polarPatternSubcardioid") }
+}
+extension NSNotification.Name {
+    public static var AVPlayerItemDidPlayToEndTime: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.AVPlayerItemDidPlayToEndTime", "AVFoundation.NSNotification.Name.AVPlayerItemDidPlayToEndTime", Behaviour.value("AVFoundation.NSNotification.Name.AVPlayerItemDidPlayToEndTime", [])) } }
 }

@@ -10,6 +10,9 @@
 // names are qualified with the target's module (the CoreDataModels plugin), and @NSManaged accessors are
 // supplied at link time (managed-accessors.mjs).
 //
+// Three more things the runtime does on iOS are written out: `#selector(f(_:))` is Selector("f(_:)"), a name
+// nothing calls, `#keyPath(T.a.b)` is "a.b", and @UIApplicationDelegateAdaptor is told how to make its delegate.
+//
 // Prints "mirror" when the target needs one (it is then at <mirror>), "none" when not (<mirror> is
 // removed): a host compiles the target from the mirror when it exists.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -49,7 +52,38 @@ export function stripped(text) {
       const stop = Math.min(text.length, j + close.length);
       out += text.slice(i, stop); i = stop; continue;
     }
+    // `#selector(Type.method(_:))` is its name: Selector("method(_:)"). It compiles; nothing on Linux calls
+    // a method by name, so what it is handed to (a target-action, a notification) never fires it.
+    if (text.startsWith('#selector', i)) {
+      const open = /^#selector\s*\(/.exec(text.slice(i, i + 40));
+      let j = i + (open?.[0].length ?? 0), depth = 1;
+      const start = j;
+      while (open && j < text.length && depth > 0) { if (text[j] === '(') depth++; else if (text[j] === ')') depth--; j++; }
+      if (open && depth === 0) {
+        const inside = text.slice(start, j - 1).trim().replace(/^[gs]etter:\s*/, '');
+        // The last name, its argument labels with it; its lines kept, so every line is still where it was.
+        const name = /([\w`]+\s*(?:\([^()]*\))?)(?:\s+as\s[\s\S]*)?$/.exec(inside)?.[1].replace(/[\s`]/g, '') ?? inside;
+        out += `Selector(${JSON.stringify(name)})${'\n'.repeat((text.slice(i, j).match(/\n/g) ?? []).length)}`;
+        i = j; changed = true; continue;
+      }
+    }
+    // `#keyPath(Type.a.b)` is the string "a.b".
+    if (text.startsWith('#keyPath', i)) {
+      const path = /^#keyPath\s*\(\s*([\w.`]+)\s*\)/.exec(text.slice(i, i + 300));
+      if (path) {
+        const parts = path[1].replaceAll('`', '').split('.');
+        while (parts.length > 1 && /^[A-Z]/.test(parts[0])) parts.shift();
+        out += JSON.stringify(parts.join('.')); i += path[0].length; changed = true; continue;
+      }
+    }
+    // The app's delegate, by its type: on iOS the runtime makes one. Here the source says how.
     if (text[i] === '@') {
+      const adaptor = /^@UIApplicationDelegateAdaptor\b(?:\s*\(\s*([\w.]+)\.self\s*\)|(?=\s+(?:(?:private|fileprivate|internal|public|static)(?:\(set\))?\s+)*var\s+\w+\s*:\s*([\w.]+)))/.exec(text.slice(i, i + 300));
+      if (adaptor) {
+        const type = adaptor[1] ?? adaptor[2];
+        out += `@UIApplicationDelegateAdaptor(${type}.self, make: { ${type}() })`;
+        i += adaptor[0].length; changed = true; continue;
+      }
       attribute.lastIndex = i;
       const m = attribute.exec(text);
       if (m && m.index === i) {
@@ -92,7 +126,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const path of all) {
     const target = join(mirror, relative(sources, path));
     mkdirSync(join(target, '..'), { recursive: true });
-    // The copy reports its diagnostics at the app's own file and lines (only attributes went, no line).
+    // The copy reports its diagnostics at the app's own file and lines (no line moved).
     if (rewritten.has(path)) writeFileSync(target, `#sourceLocation(file: ${JSON.stringify(path)}, line: 1)\n${rewritten.get(path)}`);
     else if (!existsSync(target)) symlinkSync(path, target);
   }

@@ -2,9 +2,13 @@
 // (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
+import AppleAdditions
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
-@available(iOS 13.0, *) public protocol CHHapticParameterAttributes {
+public protocol CHHapticParameterAttributes: AnyObject {
     var minValue: Float { get }
     var maxValue: Float { get }
     var defaultValue: Float { get }
@@ -14,7 +18,7 @@ extension CHHapticParameterAttributes {
     public var maxValue: Float { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticParameterAttributes.maxValue", [self]), "CoreHaptics.CHHapticParameterAttributes.maxValue") } }
     public var defaultValue: Float { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticParameterAttributes.defaultValue", [self]), "CoreHaptics.CHHapticParameterAttributes.defaultValue") } }
 }
-@available(iOS 13.0, *) public protocol CHHapticDeviceCapability {
+public protocol CHHapticDeviceCapability {
     var supportsHaptics: Bool { get }
     var supportsAudio: Bool { get }
     func attributes(forEventParameter inParameter: CHHapticEvent.ParameterID, eventType type: CHHapticEvent.EventType) throws -> any CHHapticParameterAttributes
@@ -26,16 +30,16 @@ extension CHHapticDeviceCapability {
     public func attributes(forEventParameter inParameter: CHHapticEvent.ParameterID, eventType type: CHHapticEvent.EventType) throws -> any CHHapticParameterAttributes { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)", [inParameter, type]), "CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)") }
     public func attributes(forDynamicParameter inParameter: CHHapticDynamicParameter.ID) throws -> any CHHapticParameterAttributes { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)", [inParameter]), "CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)") }
 }
-@available(iOS 13.0, *) open class CHHapticEngine {
+open class CHHapticEngine {
     public let _stubValues = StubValues()
     public init(_stub: Void) {  }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEngine(_stub: ()) } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEngine(_stub: ()) } }
     open class func capabilitiesForHardware() -> any CHHapticDeviceCapability { Stub.answer(Behaviour.value("CoreHaptics.CHHapticEngine.capabilitiesForHardware()", []), "CoreHaptics.CHHapticEngine.capabilitiesForHardware()") }
     open var currentTime: TimeInterval { get { _stubValues.get("CHHapticEngine.currentTime", "CoreHaptics.CHHapticEngine.currentTime", Behaviour.value("CoreHaptics.CHHapticEngine.currentTime", [self])) } }
     open var stoppedHandler: CHHapticEngine.StoppedHandler { get { _stubValues.get("CHHapticEngine.stoppedHandler", "CoreHaptics.CHHapticEngine.stoppedHandler", Behaviour.value("CoreHaptics.CHHapticEngine.stoppedHandler", [self])) } set { _stubValues.set("CHHapticEngine.stoppedHandler", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.stoppedHandler=", [self, newValue]) } }
     open var resetHandler: CHHapticEngine.ResetHandler { get { _stubValues.get("CHHapticEngine.resetHandler", "CoreHaptics.CHHapticEngine.resetHandler", Behaviour.value("CoreHaptics.CHHapticEngine.resetHandler", [self])) } set { _stubValues.set("CHHapticEngine.resetHandler", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.resetHandler=", [self, newValue]) } }
     open var playsHapticsOnly: Bool { get { _stubValues.get("CHHapticEngine.playsHapticsOnly", "CoreHaptics.CHHapticEngine.playsHapticsOnly", Behaviour.value("CoreHaptics.CHHapticEngine.playsHapticsOnly", [self])) } set { _stubValues.set("CHHapticEngine.playsHapticsOnly", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.playsHapticsOnly=", [self, newValue]) } }
-    @available(iOS 16.0, *) open var playsAudioOnly: Bool { get { _stubValues.get("CHHapticEngine.playsAudioOnly", "CoreHaptics.CHHapticEngine.playsAudioOnly", Behaviour.value("CoreHaptics.CHHapticEngine.playsAudioOnly", [self])) } set { _stubValues.set("CHHapticEngine.playsAudioOnly", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.playsAudioOnly=", [self, newValue]) } }
+    open var playsAudioOnly: Bool { get { _stubValues.get("CHHapticEngine.playsAudioOnly", "CoreHaptics.CHHapticEngine.playsAudioOnly", Behaviour.value("CoreHaptics.CHHapticEngine.playsAudioOnly", [self])) } set { _stubValues.set("CHHapticEngine.playsAudioOnly", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.playsAudioOnly=", [self, newValue]) } }
     open var isMutedForAudio: Bool { get { _stubValues.get("CHHapticEngine.isMutedForAudio", "CoreHaptics.CHHapticEngine.isMutedForAudio", Behaviour.value("CoreHaptics.CHHapticEngine.isMutedForAudio", [self])) } set { _stubValues.set("CHHapticEngine.isMutedForAudio", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.isMutedForAudio=", [self, newValue]) } }
     open var isMutedForHaptics: Bool { get { _stubValues.get("CHHapticEngine.isMutedForHaptics", "CoreHaptics.CHHapticEngine.isMutedForHaptics", Behaviour.value("CoreHaptics.CHHapticEngine.isMutedForHaptics", [self])) } set { _stubValues.set("CHHapticEngine.isMutedForHaptics", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.isMutedForHaptics=", [self, newValue]) } }
     open var isAutoShutdownEnabled: Bool { get { _stubValues.get("CHHapticEngine.isAutoShutdownEnabled", "CoreHaptics.CHHapticEngine.isAutoShutdownEnabled", Behaviour.value("CoreHaptics.CHHapticEngine.isAutoShutdownEnabled", [self])) } set { _stubValues.set("CHHapticEngine.isAutoShutdownEnabled", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.isAutoShutdownEnabled=", [self, newValue]) } }
@@ -67,7 +71,7 @@ extension CHHapticDeviceCapability {
     }
 }
 extension CHHapticEngine: _StubMakeable {}
-@available(iOS 13.0, *) public struct CHHapticError: Hashable, Error {
+public struct CHHapticError: Hashable, Swift.Error {
     public init() {}
     public init(_nsError: NSError) {}
     public static var errorDomain: String { get { Stub.statics.get("CHHapticError.errorDomain", "CoreHaptics.CHHapticError.errorDomain", Behaviour.value("CoreHaptics.CHHapticError.errorDomain", [])) } }
@@ -95,7 +99,7 @@ extension CHHapticEngine: _StubMakeable {}
     public static var insufficientPower: CHHapticError.Code { get { Stub.statics.get("CHHapticError.insufficientPower", "CoreHaptics.CHHapticError.insufficientPower", Behaviour.value("CoreHaptics.CHHapticError.insufficientPower", [])) } }
     public static var unknownError: CHHapticError.Code { get { Stub.statics.get("CHHapticError.unknownError", "CoreHaptics.CHHapticError.unknownError", Behaviour.value("CoreHaptics.CHHapticError.unknownError", [])) } }
     public static var memoryError: CHHapticError.Code { get { Stub.statics.get("CHHapticError.memoryError", "CoreHaptics.CHHapticError.memoryError", Behaviour.value("CoreHaptics.CHHapticError.memoryError", [])) } }
-    @available(iOS 13.0, *) public enum Code: Int, @unchecked Sendable, Equatable {
+    public enum Code: Int, @unchecked Sendable, Equatable {
         case engineNotRunning = -4805
         case operationNotPermitted = -4806
         case engineStartTimeout = -4808
@@ -123,10 +127,10 @@ extension CHHapticEngine: _StubMakeable {}
     }
 }
 extension CHHapticError: StubDefault { public static var stubDefault: CHHapticError { CHHapticError() } }
-@available(iOS 13.0, *) open class CHHapticEvent: NSObject {
+open class CHHapticEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEvent() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEvent() } }
     open var type: CHHapticEvent.EventType { get { _stubValues.get("CHHapticEvent.type", "CoreHaptics.CHHapticEvent.type", Behaviour.value("CoreHaptics.CHHapticEvent.type", [self])) } }
     open var eventParameters: [CHHapticEventParameter] { get { _stubValues.get("CHHapticEvent.eventParameters", "CoreHaptics.CHHapticEvent.eventParameters", Behaviour.value("CoreHaptics.CHHapticEvent.eventParameters", [self])) } }
     open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticEvent.relativeTime", "CoreHaptics.CHHapticEvent.relativeTime", Behaviour.value("CoreHaptics.CHHapticEvent.relativeTime", [self])) } set { _stubValues.set("CHHapticEvent.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticEvent.relativeTime=", [self, newValue]) } }
@@ -145,19 +149,19 @@ extension CHHapticError: StubDefault { public static var stubDefault: CHHapticEr
     }
 }
 extension CHHapticEvent: _StubMakeable {}
-@available(iOS 13.0, *) open class CHHapticEventParameter: NSObject {
+open class CHHapticEventParameter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEventParameter() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEventParameter() } }
     open var parameterID: CHHapticEvent.ParameterID { get { _stubValues.get("CHHapticEventParameter.parameterID", "CoreHaptics.CHHapticEventParameter.parameterID", Behaviour.value("CoreHaptics.CHHapticEventParameter.parameterID", [self])) } }
     open var value: Float { get { _stubValues.get("CHHapticEventParameter.value", "CoreHaptics.CHHapticEventParameter.value", Behaviour.value("CoreHaptics.CHHapticEventParameter.value", [self])) } set { _stubValues.set("CHHapticEventParameter.value", newValue); Behaviour.call("CoreHaptics.CHHapticEventParameter.value=", [self, newValue]) } }
     public init(parameterID: CHHapticEvent.ParameterID, value: Float) { super.init(); _stubValues.set("CHHapticEventParameter.parameterID", parameterID as CHHapticEvent.ParameterID); _stubValues.set("CHHapticEventParameter.value", value as Float); Behaviour.call("CoreHaptics.CHHapticEventParameter.init(parameterID:value:)", [self, parameterID, value]) }
 }
 extension CHHapticEventParameter: _StubMakeable {}
-@available(iOS 13.0, *) open class CHHapticDynamicParameter: NSObject {
+open class CHHapticDynamicParameter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticDynamicParameter() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticDynamicParameter() } }
     open var parameterID: CHHapticDynamicParameter.ID { get { _stubValues.get("CHHapticDynamicParameter.parameterID", "CoreHaptics.CHHapticDynamicParameter.parameterID", Behaviour.value("CoreHaptics.CHHapticDynamicParameter.parameterID", [self])) } }
     open var value: Float { get { _stubValues.get("CHHapticDynamicParameter.value", "CoreHaptics.CHHapticDynamicParameter.value", Behaviour.value("CoreHaptics.CHHapticDynamicParameter.value", [self])) } set { _stubValues.set("CHHapticDynamicParameter.value", newValue); Behaviour.call("CoreHaptics.CHHapticDynamicParameter.value=", [self, newValue]) } }
     open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticDynamicParameter.relativeTime", "CoreHaptics.CHHapticDynamicParameter.relativeTime", Behaviour.value("CoreHaptics.CHHapticDynamicParameter.relativeTime", [self])) } set { _stubValues.set("CHHapticDynamicParameter.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticDynamicParameter.relativeTime=", [self, newValue]) } }
@@ -171,15 +175,15 @@ extension CHHapticDynamicParameter: _StubMakeable {}
 open class CHHapticParameterCurve: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticParameterCurve() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticParameterCurve() } }
     open var parameterID: CHHapticDynamicParameter.ID { get { _stubValues.get("CHHapticParameterCurve.parameterID", "CoreHaptics.CHHapticParameterCurve.parameterID", Behaviour.value("CoreHaptics.CHHapticParameterCurve.parameterID", [self])) } }
     open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticParameterCurve.relativeTime", "CoreHaptics.CHHapticParameterCurve.relativeTime", Behaviour.value("CoreHaptics.CHHapticParameterCurve.relativeTime", [self])) } set { _stubValues.set("CHHapticParameterCurve.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticParameterCurve.relativeTime=", [self, newValue]) } }
     open var controlPoints: [CHHapticParameterCurve.ControlPoint] { get { _stubValues.get("CHHapticParameterCurve.controlPoints", "CoreHaptics.CHHapticParameterCurve.controlPoints", Behaviour.value("CoreHaptics.CHHapticParameterCurve.controlPoints", [self])) } }
     public init(parameterID: CHHapticDynamicParameter.ID, controlPoints: [CHHapticParameterCurve.ControlPoint], relativeTime: TimeInterval) { super.init(); _stubValues.set("CHHapticParameterCurve.parameterID", parameterID as CHHapticDynamicParameter.ID); _stubValues.set("CHHapticParameterCurve.controlPoints", controlPoints as [CHHapticParameterCurve.ControlPoint]); _stubValues.set("CHHapticParameterCurve.relativeTime", relativeTime as TimeInterval); Behaviour.call("CoreHaptics.CHHapticParameterCurve.init(parameterID:controlPoints:relativeTime:)", [self, parameterID, controlPoints, relativeTime]) }
-    @available(iOS 13.0, *) open class ControlPoint: NSObject {
+    open class ControlPoint: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ControlPoint() } }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ControlPoint() } }
         open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticParameterCurve.ControlPoint.relativeTime", "CoreHaptics.CHHapticParameterCurve.ControlPoint.relativeTime", Behaviour.value("CoreHaptics.CHHapticParameterCurve.ControlPoint.relativeTime", [self])) } set { _stubValues.set("CHHapticParameterCurve.ControlPoint.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticParameterCurve.ControlPoint.relativeTime=", [self, newValue]) } }
         open var value: Float { get { _stubValues.get("CHHapticParameterCurve.ControlPoint.value", "CoreHaptics.CHHapticParameterCurve.ControlPoint.value", Behaviour.value("CoreHaptics.CHHapticParameterCurve.ControlPoint.value", [self])) } set { _stubValues.set("CHHapticParameterCurve.ControlPoint.value", newValue); Behaviour.call("CoreHaptics.CHHapticParameterCurve.ControlPoint.value=", [self, newValue]) } }
         public init(relativeTime time: TimeInterval, value: Float) { super.init(); _stubValues.set("CHHapticParameterCurve.ControlPoint.relativeTime", time as TimeInterval); _stubValues.set("CHHapticParameterCurve.ControlPoint.value", value as Float); Behaviour.call("CoreHaptics.CHHapticParameterCurve.ControlPoint.init(relativeTime:value:)", [self, time, value]) }
@@ -187,15 +191,15 @@ open class CHHapticParameterCurve: NSObject {
 }
 extension CHHapticParameterCurve.ControlPoint: _StubMakeable {}
 extension CHHapticParameterCurve: _StubMakeable {}
-@available(iOS 13.0, *) open class CHHapticPattern: NSObject {
+open class CHHapticPattern: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticPattern() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticPattern() } }
     open var duration: TimeInterval { get { _stubValues.get("CHHapticPattern.duration", "CoreHaptics.CHHapticPattern.duration", Behaviour.value("CoreHaptics.CHHapticPattern.duration", [self])) } }
     public init(events: [CHHapticEvent], parameters: [CHHapticDynamicParameter]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(events:parameters:)", [self, events, parameters]) }
     public init(events: [CHHapticEvent], parameterCurves: [CHHapticParameterCurve]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(events:parameterCurves:)", [self, events, parameterCurves]) }
     public init(dictionary patternDict: [CHHapticPattern.Key : Any]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(dictionary:)", [self, patternDict]) }
-    @available(iOS 16.0, *) public init(contentsOf ahapURL: URL) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(contentsOf:)", [self, ahapURL]) }
+    public init(contentsOf ahapURL: URL) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(contentsOf:)", [self, ahapURL]) }
     open func exportDictionary() throws -> [CHHapticPattern.Key : Any] { Stub.answer(Behaviour.value("CoreHaptics.CHHapticPattern.exportDictionary()", [self]), "CoreHaptics.CHHapticPattern.exportDictionary()") }
     public struct Key: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
@@ -203,7 +207,7 @@ extension CHHapticParameterCurve: _StubMakeable {}
     }
 }
 extension CHHapticPattern: _StubMakeable {}
-@available(iOS 13.0, *) public protocol CHHapticPatternPlayer {
+public protocol CHHapticPatternPlayer: AnyObject {
     func start(atTime time: TimeInterval) throws
     func stop(atTime time: TimeInterval) throws
     func sendParameters(_ parameters: [CHHapticDynamicParameter], atTime time: TimeInterval) throws
@@ -219,7 +223,7 @@ extension CHHapticPatternPlayer {
     public func cancel() throws { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.cancel()", []) }
     public var isMuted: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticPatternPlayer.isMuted", [self]), "CoreHaptics.CHHapticPatternPlayer.isMuted") } set { Behaviour.call("CoreHaptics.CHHapticPatternPlayer.isMuted=", [self, newValue]) } }
 }
-@available(iOS 13.0, *) public protocol CHHapticAdvancedPatternPlayer: CHHapticPatternPlayer {
+public protocol CHHapticAdvancedPatternPlayer: CHHapticPatternPlayer {
     func pause(atTime time: TimeInterval) throws
     func resume(atTime time: TimeInterval) throws
     func seek(toOffset offsetTime: TimeInterval) throws
@@ -247,57 +251,57 @@ extension CHHapticEngine {
     public typealias ResetHandler = () -> Void
 }
 public typealias CHHapticAudioResourceKey = NSString
-@available(iOS 15.0, *) public var CHHapticAudioResourceKeyUseVolumeEnvelope: String { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAudioResourceKeyUseVolumeEnvelope", []), "CoreHaptics.CHHapticAudioResourceKeyUseVolumeEnvelope") } }
-@available(iOS 16.0, *) public var CHHapticAudioResourceKeyLoopEnabled: String { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAudioResourceKeyLoopEnabled", []), "CoreHaptics.CHHapticAudioResourceKeyLoopEnabled") } }
+public var CHHapticAudioResourceKeyUseVolumeEnvelope: String { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAudioResourceKeyUseVolumeEnvelope", []), "CoreHaptics.CHHapticAudioResourceKeyUseVolumeEnvelope") } }
+public var CHHapticAudioResourceKeyLoopEnabled: String { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticAudioResourceKeyLoopEnabled", []), "CoreHaptics.CHHapticAudioResourceKeyLoopEnabled") } }
 public var CoreHapticsErrorDomain: String { get { Stub.answer(Behaviour.value("CoreHaptics.CoreHapticsErrorDomain", []), "CoreHaptics.CoreHapticsErrorDomain") } }
 extension CHHapticEvent.EventType {
-    @available(iOS 13.0, *) public static var hapticTransient: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "hapticTransient") }
-    @available(iOS 13.0, *) public static var hapticContinuous: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "hapticContinuous") }
-    @available(iOS 13.0, *) public static var audioContinuous: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "audioContinuous") }
-    @available(iOS 13.0, *) public static var audioCustom: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "audioCustom") }
+    public static var hapticTransient: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "hapticTransient") }
+    public static var hapticContinuous: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "hapticContinuous") }
+    public static var audioContinuous: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "audioContinuous") }
+    public static var audioCustom: CHHapticEvent.EventType { CHHapticEvent.EventType(rawValue: "audioCustom") }
 }
 public typealias CHHapticAudioResourceID = Int
 extension CHHapticEvent.ParameterID {
-    @available(iOS 13.0, *) public static var hapticIntensity: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "hapticIntensity") }
-    @available(iOS 13.0, *) public static var hapticSharpness: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "hapticSharpness") }
-    @available(iOS 13.0, *) public static var attackTime: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "attackTime") }
-    @available(iOS 13.0, *) public static var decayTime: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "decayTime") }
-    @available(iOS 13.0, *) public static var releaseTime: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "releaseTime") }
-    @available(iOS 13.0, *) public static var sustained: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "sustained") }
-    @available(iOS 13.0, *) public static var audioVolume: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioVolume") }
-    @available(iOS 13.0, *) public static var audioPitch: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioPitch") }
-    @available(iOS 13.0, *) public static var audioPan: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioPan") }
-    @available(iOS 13.0, *) public static var audioBrightness: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioBrightness") }
+    public static var hapticIntensity: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "hapticIntensity") }
+    public static var hapticSharpness: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "hapticSharpness") }
+    public static var attackTime: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "attackTime") }
+    public static var decayTime: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "decayTime") }
+    public static var releaseTime: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "releaseTime") }
+    public static var sustained: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "sustained") }
+    public static var audioVolume: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioVolume") }
+    public static var audioPitch: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioPitch") }
+    public static var audioPan: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioPan") }
+    public static var audioBrightness: CHHapticEvent.ParameterID { CHHapticEvent.ParameterID(rawValue: "audioBrightness") }
 }
 extension CHHapticDynamicParameter.ID {
-    @available(iOS 13.0, *) public static var hapticIntensityControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticIntensityControl") }
-    @available(iOS 13.0, *) public static var hapticSharpnessControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticSharpnessControl") }
-    @available(iOS 13.0, *) public static var hapticAttackTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticAttackTimeControl") }
-    @available(iOS 13.0, *) public static var hapticDecayTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticDecayTimeControl") }
-    @available(iOS 13.0, *) public static var hapticReleaseTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticReleaseTimeControl") }
-    @available(iOS 13.0, *) public static var audioVolumeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioVolumeControl") }
-    @available(iOS 13.0, *) public static var audioPanControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioPanControl") }
-    @available(iOS 13.0, *) public static var audioBrightnessControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioBrightnessControl") }
-    @available(iOS 13.0, *) public static var audioPitchControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioPitchControl") }
-    @available(iOS 13.0, *) public static var audioAttackTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioAttackTimeControl") }
-    @available(iOS 13.0, *) public static var audioDecayTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioDecayTimeControl") }
-    @available(iOS 13.0, *) public static var audioReleaseTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioReleaseTimeControl") }
+    public static var hapticIntensityControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticIntensityControl") }
+    public static var hapticSharpnessControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticSharpnessControl") }
+    public static var hapticAttackTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticAttackTimeControl") }
+    public static var hapticDecayTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticDecayTimeControl") }
+    public static var hapticReleaseTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "hapticReleaseTimeControl") }
+    public static var audioVolumeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioVolumeControl") }
+    public static var audioPanControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioPanControl") }
+    public static var audioBrightnessControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioBrightnessControl") }
+    public static var audioPitchControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioPitchControl") }
+    public static var audioAttackTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioAttackTimeControl") }
+    public static var audioDecayTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioDecayTimeControl") }
+    public static var audioReleaseTimeControl: CHHapticDynamicParameter.ID { CHHapticDynamicParameter.ID(rawValue: "audioReleaseTimeControl") }
 }
 extension CHHapticPattern.Key {
-    @available(iOS 13.0, *) public static var version: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "version") }
-    @available(iOS 13.0, *) public static var pattern: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "pattern") }
-    @available(iOS 13.0, *) public static var event: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "event") }
-    @available(iOS 13.0, *) public static var eventType: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventType") }
-    @available(iOS 13.0, *) public static var time: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "time") }
-    @available(iOS 13.0, *) public static var eventDuration: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventDuration") }
-    @available(iOS 13.0, *) public static var eventWaveformPath: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventWaveformPath") }
-    @available(iOS 13.0, *) public static var eventParameters: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventParameters") }
-    @available(iOS 15.0, *) public static var eventWaveformUseVolumeEnvelope: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventWaveformUseVolumeEnvelope") }
-    @available(iOS 16.0, *) public static var eventWaveformLoopEnabled: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventWaveformLoopEnabled") }
-    @available(iOS 13.0, *) public static var parameter: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameter") }
-    @available(iOS 13.0, *) public static var parameterID: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterID") }
-    @available(iOS 13.0, *) public static var parameterValue: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterValue") }
-    @available(iOS 13.0, *) public static var parameterCurve: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterCurve") }
-    @available(iOS 13.0, *) public static var parameterCurveControlPoints: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterCurveControlPoints") }
+    public static var version: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "version") }
+    public static var pattern: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "pattern") }
+    public static var event: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "event") }
+    public static var eventType: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventType") }
+    public static var time: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "time") }
+    public static var eventDuration: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventDuration") }
+    public static var eventWaveformPath: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventWaveformPath") }
+    public static var eventParameters: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventParameters") }
+    public static var eventWaveformUseVolumeEnvelope: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventWaveformUseVolumeEnvelope") }
+    public static var eventWaveformLoopEnabled: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "eventWaveformLoopEnabled") }
+    public static var parameter: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameter") }
+    public static var parameterID: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterID") }
+    public static var parameterValue: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterValue") }
+    public static var parameterCurve: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterCurve") }
+    public static var parameterCurveControlPoints: CHHapticPattern.Key { CHHapticPattern.Key(rawValue: "parameterCurveControlPoints") }
 }
 public typealias CHHapticAdvancedPatternPlayerCompletionHandler = ((any Error)?) -> Void

@@ -50,10 +50,10 @@ shared.push('-I', modules, '-Xfrontend', '-load-plugin-executable', '-Xfrontend'
 // FoundationNetworking on Linux), @FetchRequest (SwiftUI's on iOS, in motu's CoreData module). OUR HOSTS
 // DO NOT GIVE THE LAST TWO: each is an implicit import to add there.
 for (const m of ['Foundation', 'FoundationNetworking', 'CoreData', 'Observation', 'AppleAdditions', 'MotuCombine']) shared.push('-Xfrontend', '-import-module', '-Xfrontend', m);
-shared.push('-module-alias', 'Combine=MotuCombine', '-parse-as-library', '-DDEBUG', '-suppress-warnings');
+shared.push('-module-alias', 'Combine=MotuCombine', '-module-alias', 'os=MotuOS', '-module-alias', 'OSLog=MotuOSLog', '-module-alias', 'CryptoKit=Crypto', '-module-alias', 'QuartzCore=MotuQuartzCore', '-module-alias', 'ImageIO=MotuImageIO', '-parse-as-library', '-DDEBUG', '-suppress-warnings');
 
 const toolchain = resolve(dirname(swiftc), '../lib/swift/linux');
-const have = new Set(['Combine', 'Swift', 'Glibc', 'CoreFoundation', ...readdirSync(modules).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12)),
+const have = new Set(['Combine', 'CryptoKit', 'os', 'OSLog', 'QuartzCore', 'ImageIO', 'Swift', 'Glibc', 'CoreFoundation', ...readdirSync(modules).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12)),
   ...readdirSync(toolchain).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
 
 // Which frameworks declare a name publicly.
@@ -150,6 +150,8 @@ async function survey(app) {
     const seen = new Set();
     for (const m of (r.stderr + r.stdout).matchAll(/^(\/[^\n:]+|<unknown>):(\d+):(\d+): error: (.*)$/gm)) { const k = m[0]; if (seen.has(k)) continue; seen.add(k); errors.push({ unit: u.name, file: m[1].replace(work + '/', ''), line: +m[2], message: m[4] }); }
     if (!u.app && !existsSync(join(work, 'modules', `${u.name}.swiftmodule`))) crashed ??= `${u.name}: no module emitted`;
+    // It failed and said nothing of a file: nothing was checked, so nothing is clean.
+    if (r.code && !seen.size && !unchecked.length) unchecked.push(...u.files.map((f) => f.replace(work + '/', '')));
     if (r.code && !seen.size) crashed ??= `${u.name}: ${(r.stderr + r.stdout).split('\n').filter((l) => /error/.test(l))[0] ?? 'failed'}`;
   }
 

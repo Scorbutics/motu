@@ -2,22 +2,26 @@
 // (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
+import AppleAdditions
 import Foundation
-import AVFAudio
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+@_exported import AVFAudio
 
-@available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public protocol DataInsertable {
+public protocol DataInsertable {
     func insert(data: SFCustomLanguageModelData)
 }
 extension DataInsertable {
     public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.DataInsertable.insert(data:)", [data]) }
 }
-@available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public protocol TemplateInsertable {
+public protocol TemplateInsertable {
     func insert(generator: SFCustomLanguageModelData.TemplatePhraseCountGenerator)
 }
 extension TemplateInsertable {
     public func insert(generator: SFCustomLanguageModelData.TemplatePhraseCountGenerator) { Behaviour.call("Speech.TemplateInsertable.insert(generator:)", [generator]) }
 }
-@available(macOS 14, iOS 17, watchOS 10, tvOS 17, visionOS 1.1, *) public class SFCustomLanguageModelData: Hashable, Codable {
+public class SFCustomLanguageModelData: Hashable, Codable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFCustomLanguageModelData() } }
@@ -40,7 +44,7 @@ extension TemplateInsertable {
         public init() {}
         public var phrase: String = Stub.value("Speech.SFCustomLanguageModelData.PhraseCount.phrase")
         public var count: Int = Stub.value("Speech.SFCustomLanguageModelData.PhraseCount.count")
-        public init(phrase: String, count: Int) {}
+        public init(phrase: String, count: Int) { self.phrase = phrase ; self.count = count }
         public var description: String { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCount.description", [self]), "Speech.SFCustomLanguageModelData.PhraseCount.description") } }
         public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCount.insert(data:)", [self, data]) }
         public static func ==(a: SFCustomLanguageModelData.PhraseCount, b: SFCustomLanguageModelData.PhraseCount) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCount.==(a:b:)", [a, b]), "Speech.SFCustomLanguageModelData.PhraseCount.==(a:b:)") }
@@ -53,7 +57,7 @@ extension TemplateInsertable {
         public init() {}
         public var grapheme: String = Stub.value("Speech.SFCustomLanguageModelData.CustomPronunciation.grapheme")
         public var phonemes: [String] = Stub.value("Speech.SFCustomLanguageModelData.CustomPronunciation.phonemes")
-        public init(grapheme: String, phonemes: [String]) {}
+        public init(grapheme: String, phonemes: [String]) { self.grapheme = grapheme ; self.phonemes = phonemes }
         public var description: String { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.CustomPronunciation.description", [self]), "Speech.SFCustomLanguageModelData.CustomPronunciation.description") } }
         public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.SFCustomLanguageModelData.CustomPronunciation.insert(data:)", [self, data]) }
         public static func ==(a: SFCustomLanguageModelData.CustomPronunciation, b: SFCustomLanguageModelData.CustomPronunciation) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.CustomPronunciation.==(a:b:)", [a, b]), "Speech.SFCustomLanguageModelData.CustomPronunciation.==(a:b:)") }
@@ -98,12 +102,12 @@ extension TemplateInsertable {
         public func define(className: String, values: [String]) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.define(className:values:)", [self, className, values]) }
         override public func makeAsyncIterator() -> SFCustomLanguageModelData.PhraseCountGenerator.Iterator { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.makeAsyncIterator()", [self]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.makeAsyncIterator()") }
         override public func hash(into hasher: inout Hasher) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.hash(into:)", [self, hasher]) }
-        public required init(from decoder: any Decoder) throws { super.init(); Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.init(from:)", [self, decoder]) }
+        public override required init(from decoder: any Decoder) throws { super.init(); Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.init(from:)", [self, decoder]) }
         public struct Template: Hashable, Codable, TemplateInsertable {
             public init() {}
             public var body: String = Stub.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.body")
             public var count: Int = Stub.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.count")
-            public init(_ body: String, count: Int) {}
+            public init(_ body: String, count: Int) { self.count = count }
             public func insert(generator: SFCustomLanguageModelData.TemplatePhraseCountGenerator) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.insert(generator:)", [self, generator]) }
             public static func ==(a: SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template, b: SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.==(a:b:)", [a, b]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.==(a:b:)") }
             public func encode(to encoder: any Encoder) throws { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.encode(to:)", [self, encoder]) }
@@ -148,7 +152,7 @@ extension SFCustomLanguageModelData.CompoundTemplate: StubDefault { public stati
 extension SFCustomLanguageModelData.TemplateInsertableBuilder: StubDefault { public static var stubDefault: SFCustomLanguageModelData.TemplateInsertableBuilder { SFCustomLanguageModelData.TemplateInsertableBuilder() } }
 extension SFCustomLanguageModelData.PhraseCountsFromTemplates: StubDefault { public static var stubDefault: SFCustomLanguageModelData.PhraseCountsFromTemplates { SFCustomLanguageModelData.PhraseCountsFromTemplates() } }
 extension SFCustomLanguageModelData: _StubMakeable {}
-@available(iOS 17, *) public struct SFSpeechError: Hashable, Error {
+public struct SFSpeechError: Hashable, Swift.Error {
     public init() {}
     public init(_nsError: NSError) {}
     public static var errorDomain: String { get { Stub.statics.get("SFSpeechError.errorDomain", "Speech.SFSpeechError.errorDomain", Behaviour.value("Speech.SFSpeechError.errorDomain", [])) } }
@@ -157,7 +161,7 @@ extension SFCustomLanguageModelData: _StubMakeable {}
     public static var undefinedTemplateClassName: SFSpeechError.Code { get { Stub.statics.get("SFSpeechError.undefinedTemplateClassName", "Speech.SFSpeechError.undefinedTemplateClassName", Behaviour.value("Speech.SFSpeechError.undefinedTemplateClassName", [])) } }
     public static var malformedSupplementalModel: SFSpeechError.Code { get { Stub.statics.get("SFSpeechError.malformedSupplementalModel", "Speech.SFSpeechError.malformedSupplementalModel", Behaviour.value("Speech.SFSpeechError.malformedSupplementalModel", [])) } }
     public static var timeout: SFSpeechError.Code { get { Stub.statics.get("SFSpeechError.timeout", "Speech.SFSpeechError.timeout", Behaviour.value("Speech.SFSpeechError.timeout", [])) } }
-    @available(iOS 17, *) public enum Code: Int, @unchecked Sendable, Equatable {
+    public enum Code: Int, @unchecked Sendable, Equatable {
         case internalServiceError = 1
         case audioReadFailed = 2
         case undefinedTemplateClassName = 7
@@ -166,18 +170,18 @@ extension SFCustomLanguageModelData: _StubMakeable {}
     }
 }
 extension SFSpeechError: StubDefault { public static var stubDefault: SFSpeechError { SFSpeechError() } }
-@available(iOS 17, *) open class SFSpeechLanguageModel: NSObject {
+open class SFSpeechLanguageModel: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechLanguageModel() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechLanguageModel() } }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration, completion: @escaping ((any Error)?) -> Void) { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:completion:)", [asset, clientIdentifier, configuration, completion]) }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration) async throws { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:)", [asset, clientIdentifier, configuration]) }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration, ignoresCache: Bool, completion: @escaping ((any Error)?) -> Void) { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:ignoresCache:completion:)", [asset, clientIdentifier, configuration, ignoresCache, completion]) }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration, ignoresCache: Bool) async throws { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:ignoresCache:)", [asset, clientIdentifier, configuration, ignoresCache]) }
-    @available(iOS 17, *) open class Configuration: NSObject, @unchecked Sendable {
+    open class Configuration: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
         open var languageModel: URL { get { _stubValues.get("SFSpeechLanguageModel.Configuration.languageModel", "Speech.SFSpeechLanguageModel.Configuration.languageModel", Behaviour.value("Speech.SFSpeechLanguageModel.Configuration.languageModel", [self])) } }
         open var vocabulary: URL? { get { _stubValues.get("SFSpeechLanguageModel.Configuration.vocabulary", "Speech.SFSpeechLanguageModel.Configuration.vocabulary", Behaviour.value("Speech.SFSpeechLanguageModel.Configuration.vocabulary", [self])) } }
         public init(languageModel: URL) { super.init(); _stubValues.set("SFSpeechLanguageModel.Configuration.languageModel", languageModel as URL); Behaviour.call("Speech.SFSpeechLanguageModel.Configuration.init(languageModel:)", [self, languageModel]) }
@@ -186,10 +190,10 @@ extension SFSpeechError: StubDefault { public static var stubDefault: SFSpeechEr
 }
 extension SFSpeechLanguageModel.Configuration: _StubMakeable {}
 extension SFSpeechLanguageModel: _StubMakeable {}
-@available(iOS 14.5, *) open class SFSpeechRecognitionMetadata: NSObject {
+open class SFSpeechRecognitionMetadata: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionMetadata() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionMetadata() } }
     open var speakingRate: Double { get { _stubValues.get("SFSpeechRecognitionMetadata.speakingRate", "Speech.SFSpeechRecognitionMetadata.speakingRate", Behaviour.value("Speech.SFSpeechRecognitionMetadata.speakingRate", [self])) } }
     open var averagePauseDuration: TimeInterval { get { _stubValues.get("SFSpeechRecognitionMetadata.averagePauseDuration", "Speech.SFSpeechRecognitionMetadata.averagePauseDuration", Behaviour.value("Speech.SFSpeechRecognitionMetadata.averagePauseDuration", [self])) } }
     open var speechStartTimestamp: TimeInterval { get { _stubValues.get("SFSpeechRecognitionMetadata.speechStartTimestamp", "Speech.SFSpeechRecognitionMetadata.speechStartTimestamp", Behaviour.value("Speech.SFSpeechRecognitionMetadata.speechStartTimestamp", [self])) } }
@@ -197,53 +201,53 @@ extension SFSpeechLanguageModel: _StubMakeable {}
     open var voiceAnalytics: SFVoiceAnalytics? { get { _stubValues.get("SFSpeechRecognitionMetadata.voiceAnalytics", "Speech.SFSpeechRecognitionMetadata.voiceAnalytics", Behaviour.value("Speech.SFSpeechRecognitionMetadata.voiceAnalytics", [self])) } }
 }
 extension SFSpeechRecognitionMetadata: _StubMakeable {}
-@available(iOS 10.0, *) open class SFSpeechRecognitionRequest: NSObject {
+open class SFSpeechRecognitionRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionRequest() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionRequest() } }
     open var taskHint: SFSpeechRecognitionTaskHint { get { _stubValues.get("SFSpeechRecognitionRequest.taskHint", "Speech.SFSpeechRecognitionRequest.taskHint", Behaviour.value("Speech.SFSpeechRecognitionRequest.taskHint", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.taskHint", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.taskHint=", [self, newValue]) } }
     open var shouldReportPartialResults: Bool { get { _stubValues.get("SFSpeechRecognitionRequest.shouldReportPartialResults", "Speech.SFSpeechRecognitionRequest.shouldReportPartialResults", Behaviour.value("Speech.SFSpeechRecognitionRequest.shouldReportPartialResults", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.shouldReportPartialResults", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.shouldReportPartialResults=", [self, newValue]) } }
     open var contextualStrings: [String] { get { _stubValues.get("SFSpeechRecognitionRequest.contextualStrings", "Speech.SFSpeechRecognitionRequest.contextualStrings", Behaviour.value("Speech.SFSpeechRecognitionRequest.contextualStrings", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.contextualStrings", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.contextualStrings=", [self, newValue]) } }
-    @available(iOS, introduced: 10.0, deprecated: 15.0, message: "Not used anymore") open var interactionIdentifier: String? { get { _stubValues.get("SFSpeechRecognitionRequest.interactionIdentifier", "Speech.SFSpeechRecognitionRequest.interactionIdentifier", Behaviour.value("Speech.SFSpeechRecognitionRequest.interactionIdentifier", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.interactionIdentifier", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.interactionIdentifier=", [self, newValue]) } }
-    @available(iOS 13, *) open var requiresOnDeviceRecognition: Bool { get { _stubValues.get("SFSpeechRecognitionRequest.requiresOnDeviceRecognition", "Speech.SFSpeechRecognitionRequest.requiresOnDeviceRecognition", Behaviour.value("Speech.SFSpeechRecognitionRequest.requiresOnDeviceRecognition", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.requiresOnDeviceRecognition", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.requiresOnDeviceRecognition=", [self, newValue]) } }
-    @available(iOS 16, *) open var addsPunctuation: Bool { get { _stubValues.get("SFSpeechRecognitionRequest.addsPunctuation", "Speech.SFSpeechRecognitionRequest.addsPunctuation", Behaviour.value("Speech.SFSpeechRecognitionRequest.addsPunctuation", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.addsPunctuation", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.addsPunctuation=", [self, newValue]) } }
-    @available(iOS 17, *) open var customizedLanguageModel: SFSpeechLanguageModel.Configuration? { get { _stubValues.get("SFSpeechRecognitionRequest.customizedLanguageModel", "Speech.SFSpeechRecognitionRequest.customizedLanguageModel", Behaviour.value("Speech.SFSpeechRecognitionRequest.customizedLanguageModel", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.customizedLanguageModel", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.customizedLanguageModel=", [self, newValue]) } }
+    open var interactionIdentifier: String? { get { _stubValues.get("SFSpeechRecognitionRequest.interactionIdentifier", "Speech.SFSpeechRecognitionRequest.interactionIdentifier", Behaviour.value("Speech.SFSpeechRecognitionRequest.interactionIdentifier", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.interactionIdentifier", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.interactionIdentifier=", [self, newValue]) } }
+    open var requiresOnDeviceRecognition: Bool { get { _stubValues.get("SFSpeechRecognitionRequest.requiresOnDeviceRecognition", "Speech.SFSpeechRecognitionRequest.requiresOnDeviceRecognition", Behaviour.value("Speech.SFSpeechRecognitionRequest.requiresOnDeviceRecognition", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.requiresOnDeviceRecognition", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.requiresOnDeviceRecognition=", [self, newValue]) } }
+    open var addsPunctuation: Bool { get { _stubValues.get("SFSpeechRecognitionRequest.addsPunctuation", "Speech.SFSpeechRecognitionRequest.addsPunctuation", Behaviour.value("Speech.SFSpeechRecognitionRequest.addsPunctuation", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.addsPunctuation", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.addsPunctuation=", [self, newValue]) } }
+    open var customizedLanguageModel: SFSpeechLanguageModel.Configuration? { get { _stubValues.get("SFSpeechRecognitionRequest.customizedLanguageModel", "Speech.SFSpeechRecognitionRequest.customizedLanguageModel", Behaviour.value("Speech.SFSpeechRecognitionRequest.customizedLanguageModel", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.customizedLanguageModel", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.customizedLanguageModel=", [self, newValue]) } }
 }
 extension SFSpeechRecognitionRequest: _StubMakeable {}
-@available(iOS 10.0, *) open class SFSpeechURLRecognitionRequest: SFSpeechRecognitionRequest {
+open class SFSpeechURLRecognitionRequest: SFSpeechRecognitionRequest {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechURLRecognitionRequest() } }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechURLRecognitionRequest() } }
     public init(url URL: URL) { super.init(); _stubValues.set("SFSpeechURLRecognitionRequest.url", URL as URL); Behaviour.call("Speech.SFSpeechURLRecognitionRequest.init(url:)", [self, URL]) }
     open var url: URL { get { _stubValues.get("SFSpeechURLRecognitionRequest.url", "Speech.SFSpeechURLRecognitionRequest.url", Behaviour.value("Speech.SFSpeechURLRecognitionRequest.url", [self])) } }
 }
-@available(iOS 10.0, *) open class SFSpeechAudioBufferRecognitionRequest: SFSpeechRecognitionRequest {
+open class SFSpeechAudioBufferRecognitionRequest: SFSpeechRecognitionRequest {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechAudioBufferRecognitionRequest() } }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechAudioBufferRecognitionRequest() } }
     open var nativeAudioFormat: AVAudioFormat { get { _stubValues.get("SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", "Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", Behaviour.value("Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", [self])) } }
     open func append(_ audioPCMBuffer: AVAudioPCMBuffer) { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.append(_:)", [self, audioPCMBuffer]) }
     open func endAudio() { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.endAudio()", [self]) }
 }
-@available(iOS 10.0, *) open class SFSpeechRecognitionResult: NSObject {
+open class SFSpeechRecognitionResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionResult() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionResult() } }
     open var bestTranscription: SFTranscription { get { _stubValues.get("SFSpeechRecognitionResult.bestTranscription", "Speech.SFSpeechRecognitionResult.bestTranscription", Behaviour.value("Speech.SFSpeechRecognitionResult.bestTranscription", [self])) } }
     open var transcriptions: [SFTranscription] { get { _stubValues.get("SFSpeechRecognitionResult.transcriptions", "Speech.SFSpeechRecognitionResult.transcriptions", Behaviour.value("Speech.SFSpeechRecognitionResult.transcriptions", [self])) } }
     open var isFinal: Bool { get { _stubValues.get("SFSpeechRecognitionResult.isFinal", "Speech.SFSpeechRecognitionResult.isFinal", Behaviour.value("Speech.SFSpeechRecognitionResult.isFinal", [self])) } }
-    @available(iOS 14.0, *) open var speechRecognitionMetadata: SFSpeechRecognitionMetadata? { get { _stubValues.get("SFSpeechRecognitionResult.speechRecognitionMetadata", "Speech.SFSpeechRecognitionResult.speechRecognitionMetadata", Behaviour.value("Speech.SFSpeechRecognitionResult.speechRecognitionMetadata", [self])) } }
+    open var speechRecognitionMetadata: SFSpeechRecognitionMetadata? { get { _stubValues.get("SFSpeechRecognitionResult.speechRecognitionMetadata", "Speech.SFSpeechRecognitionResult.speechRecognitionMetadata", Behaviour.value("Speech.SFSpeechRecognitionResult.speechRecognitionMetadata", [self])) } }
 }
 extension SFSpeechRecognitionResult: _StubMakeable {}
-@available(iOS 10.0, *) public enum SFSpeechRecognitionTaskState: Int, @unchecked Sendable {
+public enum SFSpeechRecognitionTaskState: Int, @unchecked Sendable {
     case starting = 0
     case running = 1
     case finishing = 2
     case canceling = 3
     case completed = 4
 }
-@available(iOS 10.0, *) open class SFSpeechRecognitionTask: NSObject {
+open class SFSpeechRecognitionTask: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionTask() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionTask() } }
     open var state: SFSpeechRecognitionTaskState { get { _stubValues.get("SFSpeechRecognitionTask.state", "Speech.SFSpeechRecognitionTask.state", Behaviour.value("Speech.SFSpeechRecognitionTask.state", [self])) } }
     open var isFinishing: Bool { get { _stubValues.get("SFSpeechRecognitionTask.isFinishing", "Speech.SFSpeechRecognitionTask.isFinishing", Behaviour.value("Speech.SFSpeechRecognitionTask.isFinishing", [self])) } }
     open func finish() { Behaviour.call("Speech.SFSpeechRecognitionTask.finish()", [self]) }
@@ -252,14 +256,14 @@ extension SFSpeechRecognitionResult: _StubMakeable {}
     open var error: (any Error)? { get { _stubValues.get("SFSpeechRecognitionTask.error", "Speech.SFSpeechRecognitionTask.error", Behaviour.value("Speech.SFSpeechRecognitionTask.error", [self])) } }
 }
 extension SFSpeechRecognitionTask: _StubMakeable {}
-@available(iOS 10.0, *) public protocol SFSpeechRecognitionTaskDelegate {
+public protocol SFSpeechRecognitionTaskDelegate: AnyObject {
     func speechRecognitionDidDetectSpeech(_ task: SFSpeechRecognitionTask)
     func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didHypothesizeTranscription transcription: SFTranscription)
     func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didFinishRecognition recognitionResult: SFSpeechRecognitionResult)
     func speechRecognitionTaskFinishedReadingAudio(_ task: SFSpeechRecognitionTask)
     func speechRecognitionTaskWasCancelled(_ task: SFSpeechRecognitionTask)
     func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didFinishSuccessfully successfully: Bool)
-    @available(iOS 10.0, *) func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didProcessAudioDuration duration: TimeInterval)
+    func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didProcessAudioDuration duration: TimeInterval)
 }
 extension SFSpeechRecognitionTaskDelegate {
     public func speechRecognitionDidDetectSpeech(_ task: SFSpeechRecognitionTask) { Behaviour.call("Speech.SFSpeechRecognitionTaskDelegate.speechRecognitionDidDetectSpeech(_:)", [task]) }
@@ -268,24 +272,24 @@ extension SFSpeechRecognitionTaskDelegate {
     public func speechRecognitionTaskFinishedReadingAudio(_ task: SFSpeechRecognitionTask) { Behaviour.call("Speech.SFSpeechRecognitionTaskDelegate.speechRecognitionTaskFinishedReadingAudio(_:)", [task]) }
     public func speechRecognitionTaskWasCancelled(_ task: SFSpeechRecognitionTask) { Behaviour.call("Speech.SFSpeechRecognitionTaskDelegate.speechRecognitionTaskWasCancelled(_:)", [task]) }
     public func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didFinishSuccessfully successfully: Bool) { Behaviour.call("Speech.SFSpeechRecognitionTaskDelegate.speechRecognitionTask(_:didFinishSuccessfully:)", [task, successfully]) }
-    @available(iOS 10.0, *) public func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didProcessAudioDuration duration: TimeInterval) { Behaviour.call("Speech.SFSpeechRecognitionTaskDelegate.speechRecognitionTask(_:didProcessAudioDuration:)", [task, duration]) }
+    public func speechRecognitionTask(_ task: SFSpeechRecognitionTask, didProcessAudioDuration duration: TimeInterval) { Behaviour.call("Speech.SFSpeechRecognitionTaskDelegate.speechRecognitionTask(_:didProcessAudioDuration:)", [task, duration]) }
 }
-@available(iOS 10.0, *) public enum SFSpeechRecognitionTaskHint: Int, @unchecked Sendable {
+public enum SFSpeechRecognitionTaskHint: Int, @unchecked Sendable {
     case unspecified = 0
     case dictation = 1
     case search = 2
     case confirmation = 3
 }
-@available(iOS 10.0, *) public enum SFSpeechRecognizerAuthorizationStatus: Int, @unchecked Sendable {
+public enum SFSpeechRecognizerAuthorizationStatus: Int, @unchecked Sendable {
     case notDetermined = 0
     case denied = 1
     case restricted = 2
     case authorized = 3
 }
-@available(iOS 10.0, *) open class SFSpeechRecognizer {
+open class SFSpeechRecognizer {
     public let _stubValues = StubValues()
     public init(_stub: Void) {  }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognizer(_stub: ()) } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognizer(_stub: ()) } }
     open class func supportedLocales() -> Set<Locale> { Stub.answer(Behaviour.value("Speech.SFSpeechRecognizer.supportedLocales()", []), "Speech.SFSpeechRecognizer.supportedLocales()") }
     open class func authorizationStatus() -> SFSpeechRecognizerAuthorizationStatus { Stub.answer(Behaviour.value("Speech.SFSpeechRecognizer.authorizationStatus()", []), "Speech.SFSpeechRecognizer.authorizationStatus()") }
     open class func requestAuthorization(_ handler: @escaping (SFSpeechRecognizerAuthorizationStatus) -> Void) { Behaviour.call("Speech.SFSpeechRecognizer.requestAuthorization(_:)", [handler]) }
@@ -293,7 +297,7 @@ extension SFSpeechRecognitionTaskDelegate {
     public init?(locale: Locale) { _stubValues.set("SFSpeechRecognizer.locale", locale as Locale); Behaviour.call("Speech.SFSpeechRecognizer.init(locale:)", [self, locale]) }
     open var isAvailable: Bool { get { _stubValues.get("SFSpeechRecognizer.isAvailable", "Speech.SFSpeechRecognizer.isAvailable", Behaviour.value("Speech.SFSpeechRecognizer.isAvailable", [self])) } }
     open var locale: Locale { get { _stubValues.get("SFSpeechRecognizer.locale", "Speech.SFSpeechRecognizer.locale", Behaviour.value("Speech.SFSpeechRecognizer.locale", [self])) } }
-    @available(iOS 13, *) open var supportsOnDeviceRecognition: Bool { get { _stubValues.get("SFSpeechRecognizer.supportsOnDeviceRecognition", "Speech.SFSpeechRecognizer.supportsOnDeviceRecognition", Behaviour.value("Speech.SFSpeechRecognizer.supportsOnDeviceRecognition", [self])) } set { _stubValues.set("SFSpeechRecognizer.supportsOnDeviceRecognition", newValue); Behaviour.call("Speech.SFSpeechRecognizer.supportsOnDeviceRecognition=", [self, newValue]) } }
+    open var supportsOnDeviceRecognition: Bool { get { _stubValues.get("SFSpeechRecognizer.supportsOnDeviceRecognition", "Speech.SFSpeechRecognizer.supportsOnDeviceRecognition", Behaviour.value("Speech.SFSpeechRecognizer.supportsOnDeviceRecognition", [self])) } set { _stubValues.set("SFSpeechRecognizer.supportsOnDeviceRecognition", newValue); Behaviour.call("Speech.SFSpeechRecognizer.supportsOnDeviceRecognition=", [self, newValue]) } }
     open var delegate: (any SFSpeechRecognizerDelegate)? { get { _stubValues.get("SFSpeechRecognizer.delegate", "Speech.SFSpeechRecognizer.delegate", Behaviour.value("Speech.SFSpeechRecognizer.delegate", [self])) } set { _stubValues.set("SFSpeechRecognizer.delegate", newValue); Behaviour.call("Speech.SFSpeechRecognizer.delegate=", [self, newValue]) } }
     open var defaultTaskHint: SFSpeechRecognitionTaskHint { get { _stubValues.get("SFSpeechRecognizer.defaultTaskHint", "Speech.SFSpeechRecognizer.defaultTaskHint", Behaviour.value("Speech.SFSpeechRecognizer.defaultTaskHint", [self])) } set { _stubValues.set("SFSpeechRecognizer.defaultTaskHint", newValue); Behaviour.call("Speech.SFSpeechRecognizer.defaultTaskHint=", [self, newValue]) } }
     open func recognitionTask(with request: SFSpeechRecognitionRequest, resultHandler: @escaping (SFSpeechRecognitionResult?, (any Error)?) -> Void) -> SFSpeechRecognitionTask { Stub.answer(Behaviour.value("Speech.SFSpeechRecognizer.recognitionTask(with:resultHandler:)", [self, request, resultHandler]), "Speech.SFSpeechRecognizer.recognitionTask(with:resultHandler:)") }
@@ -301,50 +305,51 @@ extension SFSpeechRecognitionTaskDelegate {
     open var queue: OperationQueue { get { _stubValues.get("SFSpeechRecognizer.queue", "Speech.SFSpeechRecognizer.queue", Behaviour.value("Speech.SFSpeechRecognizer.queue", [self])) } set { _stubValues.set("SFSpeechRecognizer.queue", newValue); Behaviour.call("Speech.SFSpeechRecognizer.queue=", [self, newValue]) } }
 }
 extension SFSpeechRecognizer: _StubMakeable {}
-@available(iOS 10.0, *) public protocol SFSpeechRecognizerDelegate {
+public protocol SFSpeechRecognizerDelegate: AnyObject {
     func speechRecognizer(_ speechRecognizer: SFSpeechRecognizer, availabilityDidChange available: Bool)
 }
 extension SFSpeechRecognizerDelegate {
     public func speechRecognizer(_ speechRecognizer: SFSpeechRecognizer, availabilityDidChange available: Bool) { Behaviour.call("Speech.SFSpeechRecognizerDelegate.speechRecognizer(_:availabilityDidChange:)", [speechRecognizer, available]) }
 }
-@available(iOS 10.0, *) open class SFTranscription: NSObject {
+open class SFTranscription: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFTranscription() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFTranscription() } }
     open var formattedString: String { get { _stubValues.get("SFTranscription.formattedString", "Speech.SFTranscription.formattedString", Behaviour.value("Speech.SFTranscription.formattedString", [self])) } }
     open var segments: [SFTranscriptionSegment] { get { _stubValues.get("SFTranscription.segments", "Speech.SFTranscription.segments", Behaviour.value("Speech.SFTranscription.segments", [self])) } }
-    @available(iOS, introduced: 13.0, deprecated: 14.5, message: "speakingRate is moved to SFSpeechRecognitionMetadata") open var speakingRate: Double { get { _stubValues.get("SFTranscription.speakingRate", "Speech.SFTranscription.speakingRate", Behaviour.value("Speech.SFTranscription.speakingRate", [self])) } }
-    @available(iOS, introduced: 13.0, deprecated: 14.5, message: "averagePauseDuration is moved to SFSpeechRecognitionMetadata") open var averagePauseDuration: TimeInterval { get { _stubValues.get("SFTranscription.averagePauseDuration", "Speech.SFTranscription.averagePauseDuration", Behaviour.value("Speech.SFTranscription.averagePauseDuration", [self])) } }
+    open var speakingRate: Double { get { _stubValues.get("SFTranscription.speakingRate", "Speech.SFTranscription.speakingRate", Behaviour.value("Speech.SFTranscription.speakingRate", [self])) } }
+    open var averagePauseDuration: TimeInterval { get { _stubValues.get("SFTranscription.averagePauseDuration", "Speech.SFTranscription.averagePauseDuration", Behaviour.value("Speech.SFTranscription.averagePauseDuration", [self])) } }
 }
 extension SFTranscription: _StubMakeable {}
-@available(iOS 10.0, *) open class SFTranscriptionSegment: NSObject {
+open class SFTranscriptionSegment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFTranscriptionSegment() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFTranscriptionSegment() } }
     open var substring: String { get { _stubValues.get("SFTranscriptionSegment.substring", "Speech.SFTranscriptionSegment.substring", Behaviour.value("Speech.SFTranscriptionSegment.substring", [self])) } }
     open var substringRange: NSRange { get { _stubValues.get("SFTranscriptionSegment.substringRange", "Speech.SFTranscriptionSegment.substringRange", Behaviour.value("Speech.SFTranscriptionSegment.substringRange", [self])) } }
     open var timestamp: TimeInterval { get { _stubValues.get("SFTranscriptionSegment.timestamp", "Speech.SFTranscriptionSegment.timestamp", Behaviour.value("Speech.SFTranscriptionSegment.timestamp", [self])) } }
     open var duration: TimeInterval { get { _stubValues.get("SFTranscriptionSegment.duration", "Speech.SFTranscriptionSegment.duration", Behaviour.value("Speech.SFTranscriptionSegment.duration", [self])) } }
     open var confidence: Float { get { _stubValues.get("SFTranscriptionSegment.confidence", "Speech.SFTranscriptionSegment.confidence", Behaviour.value("Speech.SFTranscriptionSegment.confidence", [self])) } }
     open var alternativeSubstrings: [String] { get { _stubValues.get("SFTranscriptionSegment.alternativeSubstrings", "Speech.SFTranscriptionSegment.alternativeSubstrings", Behaviour.value("Speech.SFTranscriptionSegment.alternativeSubstrings", [self])) } }
-    @available(iOS, introduced: 13.0, deprecated: 14.5, message: "voiceAnalytics is moved to SFSpeechRecognitionMetadata") open var voiceAnalytics: SFVoiceAnalytics? { get { _stubValues.get("SFTranscriptionSegment.voiceAnalytics", "Speech.SFTranscriptionSegment.voiceAnalytics", Behaviour.value("Speech.SFTranscriptionSegment.voiceAnalytics", [self])) } }
+    open var voiceAnalytics: SFVoiceAnalytics? { get { _stubValues.get("SFTranscriptionSegment.voiceAnalytics", "Speech.SFTranscriptionSegment.voiceAnalytics", Behaviour.value("Speech.SFTranscriptionSegment.voiceAnalytics", [self])) } }
 }
 extension SFTranscriptionSegment: _StubMakeable {}
-@available(iOS 13, *) open class SFAcousticFeature: NSObject {
+open class SFAcousticFeature: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFAcousticFeature() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFAcousticFeature() } }
     open var frameDuration: TimeInterval { get { _stubValues.get("SFAcousticFeature.frameDuration", "Speech.SFAcousticFeature.frameDuration", Behaviour.value("Speech.SFAcousticFeature.frameDuration", [self])) } }
+    public var acousticFeatureValuePerFrame: [Double] { get { _stubValues.get("SFAcousticFeature.acousticFeatureValuePerFrame", "Speech.SFAcousticFeature.acousticFeatureValuePerFrame", Behaviour.value("Speech.SFAcousticFeature.acousticFeatureValuePerFrame", [self])) } }
 }
 extension SFAcousticFeature: _StubMakeable {}
-@available(iOS 13, *) open class SFVoiceAnalytics: NSObject {
+open class SFVoiceAnalytics: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFVoiceAnalytics() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFVoiceAnalytics() } }
     open var jitter: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.jitter", "Speech.SFVoiceAnalytics.jitter", Behaviour.value("Speech.SFVoiceAnalytics.jitter", [self])) } }
     open var shimmer: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.shimmer", "Speech.SFVoiceAnalytics.shimmer", Behaviour.value("Speech.SFVoiceAnalytics.shimmer", [self])) } }
     open var pitch: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.pitch", "Speech.SFVoiceAnalytics.pitch", Behaviour.value("Speech.SFVoiceAnalytics.pitch", [self])) } }
     open var voicing: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.voicing", "Speech.SFVoiceAnalytics.voicing", Behaviour.value("Speech.SFVoiceAnalytics.voicing", [self])) } }
 }
 extension SFVoiceAnalytics: _StubMakeable {}
-@available(iOS 17, *) public var SFSpeechErrorDomain: String { get { Stub.answer(Behaviour.value("Speech.SFSpeechErrorDomain", []), "Speech.SFSpeechErrorDomain") } }
+public var SFSpeechErrorDomain: String { get { Stub.answer(Behaviour.value("Speech.SFSpeechErrorDomain", []), "Speech.SFSpeechErrorDomain") } }

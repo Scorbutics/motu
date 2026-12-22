@@ -450,7 +450,7 @@ class MotuRenderer {
                 liveStale = true
                 livePressed = true
             }
-            if (liveInput) stream?.takeIf { it.conn === req.conn }?.let { it.still = 0; it.lastInputNs = System.nanoTime() }
+            if (liveInput) stream?.takeIf { it.conn === req.conn }?.let { it.still = 0; it.quiet = 0; it.lastInputNs = System.nanoTime() }
             if (type != "tick" && !liveInput && type != "closed") {
                 try { finishAnimations() } catch (e: Contradicted) {
                     reply(req.conn, Nrp.error(req.msg.optInt("seq", -1), 2, e.message ?: "an animation never ends")); continue
@@ -1180,6 +1180,31 @@ class MotuRenderer {
         return listOfNotNull(looper, compose).map { maxOf(0, it) }.minOrNull()
     }
 
+    /**
+     * Whether an APP thread may still hand the main thread something to show: one that runs, waits for a
+     * monitor, is about to start, or sleeps or waits with a timeout (a fake network delay, a retry, a pool
+     * worker keeping itself alive). A thread waiting without a timeout only moves when another thread
+     * moves it, and those are counted. Not counted: this thread, the renderer's own (`motu-*`), the JVM's,
+     * outside the `main` group, and the platform's RenderThread — every app has it, it draws only what this
+     * thread hands it, and it waits in native code, which reads as RUNNABLE. Unknown (no `main` group):
+     * busy, so nothing is cut short.
+     */
+    private fun appThreadsBusy(): Boolean {
+        var g: ThreadGroup? = Thread.currentThread().threadGroup
+        while (g != null && g.name != "main") g = g.parent
+        val main = g ?: return true
+        val all = arrayOfNulls<Thread>(main.activeCount() + 16)
+        val n = main.enumerate(all, true)
+        if (n == all.size) return true // more than it could list
+        val me = Thread.currentThread()
+        for (i in 0 until n) {
+            val t = all[i] ?: continue
+            if (t === me || t.name.startsWith("motu-") || t.name == "RenderThread") continue
+            if (t.state != Thread.State.WAITING && t.state != Thread.State.TERMINATED) return true
+        }
+        return false
+    }
+
     private val schedulerEvents by lazy {
         kotlinx.coroutines.test.TestCoroutineScheduler::class.java.getDeclaredField("events").apply { isAccessible = true }
     }
@@ -1248,6 +1273,9 @@ class MotuRenderer {
         val animating = out.optBoolean("animating")
         val wasMoving = s.still < STREAM_REST
         s.still = if (animating) 0 else s.still + 1
+        // Two IDLE frames in a row (see liveFrame) end the rest period: nothing can come for the rest of it.
+        s.quiet = if (out.optBoolean("idle")) s.quiet + 1 else 0
+        if (s.quiet >= 2 && s.still < STREAM_REST) s.still = STREAM_REST
         s.wakeAtNs = out.optLong("wakeInMs", -1).takeIf { it >= 0 }?.let { now + it * 1_000_000 }
         if (s.lastSurface !== surface) { s.reset(); s.lastSurface = surface }
         if (sync != -1 || s.sent == 0) {
@@ -1342,7 +1370,13 @@ class MotuRenderer {
             .put("sync", sync)
             .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
             .put("width", surface.width).put("height", surface.height)
-        wakeInMs()?.let { out.put("wakeInMs", it) }
+        val wake = wakeInMs()
+        wake?.let { out.put("wakeInMs", it) }
+        // IDLE: nothing in this frame or after it can change the screen without new input — nothing moves
+        // or settles, nothing is due on the main looper or Compose's clock, no finger is down and no app
+        // thread may still post a result (see appThreadsBusy). A page may stop ticking at once then,
+        // rather than ticking a rest period through for a result that cannot come.
+        if (!surface.animating && !settling && wake == null && !finger.held && !appThreadsBusy()) out.put("idle", true)
         out.put("keyboard", keyboard.wanted(view)) // the app asked for a keyboard: the page shows its own
         if (benchKind == "text") out.put("text", FrameBench.text)
         if (benchKind == "timer") out.put("timer", JSONObject().put("delay", FrameBench.delayTicks).put("handler", FrameBench.handlerTicks))

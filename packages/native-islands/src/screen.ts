@@ -977,6 +977,9 @@ function defineScreen(): void {
         let last = waking && this.#lastTick ? this.#lastTick : performance.now();
         let wake = waking;
         let still = 0;
+        // Ticks in a row the renderer said were IDLE (nothing to come without new input, see MotuRenderer's
+        // liveFrame): two end the rest period. A renderer that never says so rests the whole ten, as before.
+        let idle = 0;
         // A tick's picture that comes after its answer (an in-browser renderer drawing it while this page
         // already sent the next): painted when it comes. A later frame's picture never comes first.
         this.#client ??= clientFor(this.#rendererUrl());
@@ -984,7 +987,7 @@ function defineScreen(): void {
           if (!this.#live) { p.bitmap.close(); return; }
           this.#showPicture(p.bitmap, p.width, p.height);
         });
-        while (this.#live && (this.#fingers.size > 0 || still < 10)) {
+        while (this.#live && (this.#fingers.size > 0 || (still < 10 && idle < 2))) {
           // In step with the display, unless this frame is late already: a tick answered in more than a
           // display frame (a renderer in this browser, on a phone) goes again at once, not one frame later.
           if (document.hidden || performance.now() - last < 16) await new Promise(requestAnimationFrame);
@@ -1001,13 +1004,14 @@ function defineScreen(): void {
           last = this.#lastTick = now;
           if (!this.isConnected) break; // this screen went away (another state is shown): nothing to tick
           if (!r || r.type !== 'settled') { console.error(`motu: live tick: ${(r as NrpError | null)?.message}`); break; }
-          const t = r as Settled & { animating?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply };
+          const t = r as Settled & { animating?: boolean; idle?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply };
           if (t.app) this.#showApp(t.app);
           this.#wakeIn = t.wakeInMs ?? null;
           if (t.keyboard != null && t.keyboard !== this.#keyboardWanted) this.#showKeyboard(t.keyboard);
           const pic = t.bitmap ?? t.png;
           if (pic) this.paintFrame(pic, t.width ?? 0, t.height ?? 0, this.#density);
           still = t.animating ? 0 : still + 1;
+          idle = t.idle && !t.animating ? idle + 1 : 0;
         }
       }
 

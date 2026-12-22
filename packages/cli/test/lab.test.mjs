@@ -296,3 +296,12 @@ test('a Kotlin product refuses as the protocol says: bad params, its own refusal
   assert.match(r.out, /refused \(failed\): fire: fire threw: IllegalStateException: boom/);
   assert.match(r.out, /player\.position = \{"x":1,"y":2\}/);
 });
+
+test('evidence may export `flows` as a function, which is handed what builds them', () => {
+  const flow = (y) => `export const flows = ({ faultSweep, declaredCalls }) => {
+    if (declaredCalls({ operations: { pay: { calls: ['GET a.test/b'] } } }).length !== 1 || !faultSweep) throw new Error('not handed over');
+    return { 'warp lands': { enter: { state: 'warp', params: { map: 5, x: 10, y: 12 } }, steps: [{ expect: { 'player.position': { x: 10, y: ${y} } } }] } };
+  };\n`;
+  assert.equal(motu('check', scratchEvidence(flow(12)), '--no-mutate', '--spawn', GAME).code, 0);
+  assert.equal(motu('check', scratchEvidence(flow(13)), '--no-mutate', '--spawn', GAME).code, 1);
+});

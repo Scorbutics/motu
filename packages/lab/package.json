@@ -21,12 +21,19 @@
     "./node": {
       "types": "./src/node.d.ts",
       "default": "./src/node.mjs"
+    },
+    "./backend": {
+      "types": "./src/backend.d.ts",
+      "default": "./src/backend.mjs"
     }
   },
   "typesVersions": {
     "*": {
       "node": [
         "src/node.d.ts"
+      ],
+      "backend": [
+        "src/backend.d.ts"
       ]
     }
   },

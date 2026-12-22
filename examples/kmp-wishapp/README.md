@@ -71,8 +71,8 @@ motu lagoon serve --watch                   # then /?screen=app
 ```
 
 On Linux x86_64 with a JDK 17+, Swift 6.3 and `libsqlite3-dev libharfbuzz-dev libfreetype-dev zlib1g-dev
-pkg-config`. The engine must have what this example added to it (typing, `NavigationPath`, the bottom
-toolbar): until `linux/text` has them, set `MOTU_OPENSWIFTUI` to a checkout of the fork that does.
+pkg-config`. The engine is the fork's `linux/text`, fetched by the build (`MOTU_OPENSWIFTUI`: a
+checkout of it instead).
 `linux/run-renderer.sh` says what each step does:
 
 1. **The Kotlin**: `packages/ios-kmp` compiles `commonMain` and `iosMain` with Kotlin/Native and writes the

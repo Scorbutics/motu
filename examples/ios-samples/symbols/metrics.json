@@ -17,6 +17,22 @@
      21.67
     ],
     "observed": 45
+   },
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.33,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
    }
   ],
   "arrow.clockwise": [
@@ -35,6 +51,22 @@
      18.67
     ],
     "observed": 45
+   },
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 17.33,
+    "height": 20,
+    "baseline": 17,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     14.67,
+     18
+    ],
+    "observed": 1
    }
   ],
   "arrow.up.and.down.and.arrow.left.and.right": [
@@ -89,6 +121,22 @@
      15
     ],
     "observed": 45
+   },
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 15,
+    "height": 16,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     12.67,
+     14
+    ],
+    "observed": 1
    }
   ],
   "pause.fill": [
@@ -207,6 +255,22 @@
      12.67
     ],
     "observed": 13
+   },
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 15.33,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     11.33,
+     16
+    ],
+    "observed": 1
    }
   ],
   "square.and.arrow.up": [
@@ -243,6 +307,1641 @@
      46.33
     ],
     "observed": 13
+   },
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.33,
+    "height": 18.67,
+    "baseline": 15.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16.33,
+     16.67
+    ],
+    "observed": 1
+   }
+  ],
+  "trash": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19,
+    "height": 20.67,
+    "baseline": 17,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     16.33,
+     18.67
+    ],
+    "observed": 1
+   }
+  ],
+  "plus": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18,
+    "height": 16,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14,
+     14
+    ],
+    "observed": 1
+   }
+  ],
+  "checkmark": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18.33,
+    "height": 16.33,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14.33,
+     14.33
+    ],
+    "observed": 1
+   }
+  ],
+  "ellipsis": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18.33,
+    "height": 5.33,
+    "baseline": 8.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     15.67,
+     3.33
+    ],
+    "observed": 1
+   }
+  ],
+  "exclamationmark.triangle.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     1.67,
+     1,
+     17.67,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.right": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 12.67,
+    "height": 16.67,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     3.33,
+     1,
+     8.33,
+     14.67
+    ],
+    "observed": 1
+   }
+  ],
+  "xmark": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 17.33,
+    "height": 15.33,
+    "baseline": 13.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     13.33,
+     13.33
+    ],
+    "observed": 1
+   }
+  ],
+  "checkmark.circle.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "info.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "clock": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.down": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18.67,
+    "height": 10.33,
+    "baseline": 11,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14.67,
+     8.33
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.left": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 12.67,
+    "height": 16.67,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     1,
+     1,
+     8.33,
+     14.67
+    ],
+    "observed": 1
+   }
+  ],
+  "ellipsis.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "exclamationmark.triangle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     1.67,
+     1,
+     17.67,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "folder": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 23,
+    "height": 17.33,
+    "baseline": 14.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     19,
+     15.33
+    ],
+    "observed": 1
+   }
+  ],
+  "gearshape": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.67,
+    "height": 20,
+    "baseline": 16,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     18,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "pencil": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 17.33,
+    "height": 15.33,
+    "baseline": 13.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     13.67,
+     13.33
+    ],
+    "observed": 1
+   }
+  ],
+  "plus.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "slider.horizontal.3": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 16.33,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     14.33
+    ],
+    "observed": 1
+   }
+  ],
+  "star.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 22,
+    "height": 20,
+    "baseline": 16.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.67,
+     1,
+     18.67,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "xmark.circle.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.up": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18.67,
+    "height": 10.33,
+    "baseline": 11.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14.67,
+     8.33
+    ],
+    "observed": 1
+   }
+  ],
+  "doc.on.doc": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21.33,
+    "height": 23,
+    "baseline": 17.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     21
+    ],
+    "observed": 1
+   }
+  ],
+  "plus.circle.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "square.and.arrow.down": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19,
+    "height": 21.33,
+    "baseline": 17.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     15,
+     19.33
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.counterclockwise": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 17.33,
+    "height": 20,
+    "baseline": 17,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     14.67,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.left.arrow.right": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.33,
+    "height": 21.67,
+    "baseline": 17,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16.33,
+     19.67
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.right": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 15,
+    "baseline": 13.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     15.67,
+     12.67
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.triangle.2.circlepath": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     -0.33,
+     1,
+     20.67,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.up.arrow.down": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 23.67,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     19.67,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.up.right": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 16.33,
+    "height": 14.67,
+    "baseline": 13.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     12.33,
+     12.33
+    ],
+    "observed": 1
+   }
+  ],
+  "bolt.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 16.67,
+    "height": 21.33,
+    "baseline": 16.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2.33,
+     1,
+     12,
+     19.33
+    ],
+    "observed": 1
+   }
+  ],
+  "checkmark.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.forward": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 12.67,
+    "height": 16.67,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     3.33,
+     1,
+     8.33,
+     14.67
+    ],
+    "observed": 1
+   },
+   {
+    "pointSize": 13,
+    "weight": 0.3,
+    "scale": "medium",
+    "width": 10.33,
+    "height": 13.33,
+    "baseline": 11.33,
+    "capHeight": 8.99,
+    "drawn": [
+     2.67,
+     0.67,
+     7,
+     12
+    ],
+    "observed": 12,
+    "from": "LabProbes.ListStyleProbe: a list row's disclosure indicator, its glyph 7 × 12 at 374.33, its box ending with the row's content at 382 and 8 from what is before it"
+   }
+  ],
+  "circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "clock.arrow.circlepath": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     -0.33,
+     1,
+     19,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "externaldrive": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 23.67,
+    "height": 16.33,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     19.67,
+     14.33
+    ],
+    "observed": 1
+   }
+  ],
+  "gear": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21.33,
+    "height": 20.33,
+    "baseline": 16.33,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     18.67,
+     18.33
+    ],
+    "observed": 1
+   }
+  ],
+  "heart": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.67,
+    "height": 17.33,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16.67,
+     15.33
+    ],
+    "observed": 1
+   }
+  ],
+  "heart.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.67,
+    "height": 17.33,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16.67,
+     15.33
+    ],
+    "observed": 1
+   }
+  ],
+  "line.3.horizontal.decrease": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 12,
+    "baseline": 12,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     10
+    ],
+    "observed": 1
+   }
+  ],
+  "square.and.pencil": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 20,
+    "baseline": 17.33,
+    "capHeight": 11.76,
+    "drawn": [
+     3,
+     1,
+     18,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "tag": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 22.33,
+    "height": 21,
+    "baseline": 16,
+    "capHeight": 11.76,
+    "drawn": [
+     1.67,
+     1,
+     19,
+     19
+    ],
+    "observed": 1
+   }
+  ],
+  "timer": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.down": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 16.33,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     12.67,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.up": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 17,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     12.67,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "arrow.uturn.forward": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 17.67,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16,
+     15.67
+    ],
+    "observed": 1
+   }
+  ],
+  "bell.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19,
+    "height": 19.67,
+    "baseline": 16,
+    "capHeight": 11.76,
+    "drawn": [
+     1.67,
+     1,
+     15.67,
+     17.67
+    ],
+    "observed": 1
+   }
+  ],
+  "calendar": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.33,
+    "height": 17.33,
+    "baseline": 14.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16.67,
+     15.33
+    ],
+    "observed": 1
+   }
+  ],
+  "calendar.badge.clock": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 20,
+    "baseline": 14.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     21.33,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "camera.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 24.33,
+    "height": 18,
+    "baseline": 15.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     20.67,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "character.cursor.ibeam": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 19.33,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     16.67,
+     17.33
+    ],
+    "observed": 1
+   }
+  ],
+  "chart.bar": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 25,
+    "height": 17.67,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     21.33,
+     15.67
+    ],
+    "observed": 1
+   }
+  ],
+  "chart.line.uptrend.xyaxis": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 22,
+    "height": 17.67,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     18,
+     15.67
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.backward": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 12.33,
+    "height": 16.67,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     1,
+     1,
+     8.33,
+     14.67
+    ],
+    "observed": 1
+   }
+  ],
+  "chevron.left.forwardslash.chevron.right": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 27.67,
+    "height": 18,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     23.33,
+     16
+    ],
+    "observed": 1
+   }
+  ],
+  "doc": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18,
+    "height": 20,
+    "baseline": 16,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "eye.slash": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 26.33,
+    "height": 20,
+    "baseline": 16.33,
+    "capHeight": 11.76,
+    "drawn": [
+     1.67,
+     1,
+     23,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "eyedropper": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21.33,
+    "height": 19.67,
+    "baseline": 16,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     18,
+     17.67
+    ],
+    "observed": 1
+   }
+  ],
+  "flame.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 16.67,
+    "height": 20,
+    "baseline": 16.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     14,
+     18
+    ],
+    "observed": 1
+   }
+  ],
+  "gearshape.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20.33,
+    "height": 19.67,
+    "baseline": 16,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17.67,
+     17.67
+    ],
+    "observed": 1
+   }
+  ],
+  "hand.tap.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19,
+    "height": 21,
+    "baseline": 17.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     19
+    ],
+    "observed": 1
+   }
+  ],
+  "icloud.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 23.67,
+    "height": 16.67,
+    "baseline": 15,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     21,
+     14.67
+    ],
+    "observed": 1
+   }
+  ],
+  "line.3.horizontal": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 10.67,
+    "baseline": 11.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     8.67
+    ],
+    "observed": 1
+   }
+  ],
+  "line.3.horizontal.decrease.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "list.bullet": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 14.33,
+    "baseline": 13.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     12.33
+    ],
+    "observed": 1
+   }
+  ],
+  "list.number": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 16,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     14
+    ],
+    "observed": 1
+   }
+  ],
+  "lock": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 16,
+    "height": 18.33,
+    "baseline": 15.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2.33,
+     1,
+     11.33,
+     16.33
+    ],
+    "observed": 1
+   }
+  ],
+  "lock.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 16,
+    "height": 18.33,
+    "baseline": 15.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2.33,
+     1,
+     11.33,
+     16.33
+    ],
+    "observed": 1
+   }
+  ],
+  "minus": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18,
+    "height": 3.67,
+    "baseline": 8,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14,
+     1.67
+    ],
+    "observed": 1
+   }
+  ],
+  "minus.circle.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "network": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "pause": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 11,
+    "height": 16,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     7,
+     14
+    ],
+    "observed": 1
+   }
+  ],
+  "pause.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 20,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "pause.circle.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.33,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "person.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 18,
+    "height": 17,
+    "baseline": 14.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     14,
+     15
+    ],
+    "observed": 1
+   }
+  ],
+  "pin.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 21.67,
+    "baseline": 16.67,
+    "capHeight": 11.76,
+    "drawn": [
+     3.33,
+     1,
+     13,
+     19.67
+    ],
+    "observed": 1
+   }
+  ],
+  "play": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 15,
+    "height": 16,
+    "baseline": 14,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     12.67,
+     14
+    ],
+    "observed": 1
+   }
+  ],
+  "questionmark.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.33,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "rectangle.on.rectangle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 25,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     20.67,
+     17
+    ],
+    "observed": 1
+   }
+  ],
+  "rectangle.stack": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21.33,
+    "height": 22,
+    "baseline": 16.33,
+    "capHeight": 11.76,
+    "drawn": [
+     0.67,
+     1,
+     20.33,
+     20
+    ],
+    "observed": 1
+   }
+  ],
+  "square.grid.2x2": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 17.33,
+    "baseline": 14.67,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     15.33,
+     15.33
+    ],
+    "observed": 1
+   }
+  ],
+  "square.stack.3d.up": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 22.33,
+    "baseline": 18,
+    "capHeight": 11.76,
+    "drawn": [
+     0,
+     1,
+     21,
+     20.33
+    ],
+    "observed": 1
+   }
+  ],
+  "square.stack.3d.up.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 22.33,
+    "baseline": 18,
+    "capHeight": 11.76,
+    "drawn": [
+     0,
+     1,
+     21,
+     20.33
+    ],
+    "observed": 1
+   }
+  ],
+  "text.alignleft": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 21,
+    "height": 16.67,
+    "baseline": 14.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     17,
+     14.67
+    ],
+    "observed": 1
+   }
+  ],
+  "textformat": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 23.33,
+    "height": 14.33,
+    "baseline": 13.33,
+    "capHeight": 11.76,
+    "drawn": [
+     2,
+     1,
+     19.33,
+     12.33
+    ],
+    "observed": 1
+   }
+  ],
+  "trash.fill": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19,
+    "height": 20.67,
+    "baseline": 17,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     16.33,
+     18.67
+    ],
+    "observed": 1
+   }
+  ],
+  "wave.3.right": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 15,
+    "height": 23,
+    "baseline": 17.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1,
+     1,
+     12.67,
+     21
+    ],
+    "observed": 1
+   }
+  ],
+  "xmark.circle": [
+   {
+    "pointSize": 17,
+    "weight": 0,
+    "scale": "medium",
+    "width": 19.67,
+    "height": 19,
+    "baseline": 15.67,
+    "capHeight": 11.76,
+    "drawn": [
+     1.33,
+     1,
+     17,
+     17
+    ],
+    "observed": 1
    }
   ]
  },
@@ -256,6 +1955,96 @@
   "star": "Favorite",
   "chevron.up.chevron.down": "Up And Down Chevrons",
   "square.and.arrow.up": "Share",
-  "magnifyingglass": "Search"
- }
+  "magnifyingglass": "Search",
+  "trash": "Trash",
+  "plus": "Add",
+  "checkmark": "Selected",
+  "ellipsis": "More",
+  "exclamationmark.triangle.fill": "Warning",
+  "chevron.right": "Forward",
+  "xmark": "Close",
+  "checkmark.circle.fill": "Selected",
+  "info.circle": "Info",
+  "clock": "Clock",
+  "chevron.down": "Go Down",
+  "chevron.left": "Back",
+  "ellipsis.circle": "More",
+  "exclamationmark.triangle": "Warning",
+  "folder": "Move",
+  "gearshape": "gearshape",
+  "pencil": "Edit",
+  "plus.circle": "Add",
+  "slider.horizontal.3": "Edit",
+  "star.fill": "Favorite",
+  "xmark.circle.fill": "Close",
+  "chevron.up": "Go Up",
+  "doc.on.doc": "Copy",
+  "plus.circle.fill": "Add",
+  "square.and.arrow.down": "Download",
+  "arrow.counterclockwise": "arrow.counterclockwise",
+  "arrow.left.arrow.right": "arrow.left.arrow.right",
+  "arrow.right": "Right",
+  "arrow.triangle.2.circlepath": "Syncing",
+  "arrow.up.arrow.down": "Sort",
+  "arrow.up.right": "arrow.up.right",
+  "bolt.fill": "Flash",
+  "checkmark.circle": "Selected",
+  "chevron.forward": "Forward",
+  "circle": "circle",
+  "clock.arrow.circlepath": "clock.arrow.circlepath",
+  "externaldrive": "externaldrive",
+  "gear": "Settings",
+  "heart": "Love",
+  "heart.fill": "Love",
+  "line.3.horizontal.decrease": "line.3.horizontal.decrease",
+  "square.and.pencil": "Compose",
+  "tag": "Tag",
+  "timer": "Timer",
+  "arrow.down": "Down",
+  "arrow.up": "Up",
+  "arrow.uturn.forward": "Redo",
+  "bell.fill": "Notifications",
+  "calendar": "Calendar",
+  "calendar.badge.clock": "Date And Time",
+  "camera.fill": "Camera",
+  "character.cursor.ibeam": "Insert Text",
+  "chart.bar": "Chart Column",
+  "chart.line.uptrend.xyaxis": "Chart Line",
+  "chevron.backward": "Back",
+  "chevron.left.forwardslash.chevron.right": "Embed Code",
+  "doc": "Document",
+  "eye.slash": "Hide",
+  "eyedropper": "Pick Color Empty",
+  "flame.fill": "Flame",
+  "gearshape.fill": "gearshape.fill",
+  "hand.tap.fill": "hand.tap.fill",
+  "icloud.fill": "Icloud",
+  "line.3.horizontal": "Drag",
+  "line.3.horizontal.decrease.circle": "Filter",
+  "list.bullet": "List",
+  "list.number": "Numbered List",
+  "lock": "Lock",
+  "lock.fill": "Lock",
+  "minus": "Remove",
+  "minus.circle.fill": "Remove",
+  "network": "network",
+  "pause": "Pause",
+  "pause.circle": "Pause",
+  "pause.circle.fill": "Pause",
+  "person.fill": "person.fill",
+  "pin.fill": "Pin",
+  "play": "Play",
+  "questionmark.circle": "questionmark.circle",
+  "rectangle.on.rectangle": "Screen Sharing",
+  "rectangle.stack": "rectangle.stack",
+  "square.grid.2x2": "Grid View",
+  "square.stack.3d.up": "Hdr",
+  "square.stack.3d.up.fill": "Hdr",
+  "text.alignleft": "Align Left",
+  "textformat": "Text Formatting",
+  "trash.fill": "Trash",
+  "wave.3.right": "wave.3.right",
+  "xmark.circle": "Close"
+ },
+ "sizes": "94 symbols from LabProbes.SymbolSizeProbe (51113133664/ios-oracle-ios-samples/ios-lab-recording.jsonl)."
 }

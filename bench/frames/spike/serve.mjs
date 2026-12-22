@@ -3,6 +3,7 @@
 //   GET  /frames/<scenario>  the scenario's recorded frames (MOTU_BENCH_RECORD's <dir>/<scenario>/*.bin), concatenated
 //   GET  /scenarios          the scenarios recorded
 //   GET  /font/Inter.ttf     the font the engine measured with (OPENSWIFTUI_FONT)
+//   GET  /engine/HeadlessWasmBench.wasm  the engine benchmark's module (ENGINE_WASM; engine.html runs it)
 //   POST /result             a run's timings, appended to <results.jsonl>
 //
 //   node serve.mjs <frames-dir> <results.jsonl> [port]
@@ -44,7 +45,9 @@ createServer((req, res) => {
       req.on('data', (c) => { body += c; });
       req.on('end', () => {
         appendFileSync(resultsFile, JSON.stringify(JSON.parse(body)) + '\n');
-        const s = JSON.parse(body).summary;
+        const parsed = JSON.parse(body);
+        if (parsed.engine) { console.log(`engine run: exit ${parsed.code}, ${parsed.lines.length} frames, ${parsed.ua}`); send(204, 'text/plain', ''); return; }
+        const s = parsed.summary;
         console.log(s ? `${s.mode} ${s.scenario} @${s.dpr} ${s.renderer}: cpu p95 ${s.cpu[1].toFixed(1)} ms, interval p95 ${s.interval[1].toFixed(1)} ms, dropped ${s.dropped}` : 'run done');
         send(204, 'text/plain', '');
       });
@@ -52,6 +55,8 @@ createServer((req, res) => {
     }
     if (url.pathname === '/scenarios') return send(200, 'application/json', JSON.stringify(readdirSync(framesDir).filter((d) => statSync(join(framesDir, d)).isDirectory()).sort()));
     if (url.pathname.startsWith('/frames/')) return send(200, 'application/octet-stream', framesOf(decodeURIComponent(url.pathname.slice(8))));
+    // The engine's wasm module (HeadlessWasmBench), from ENGINE_WASM.
+    if (url.pathname === '/engine/HeadlessWasmBench.wasm') return send(200, 'application/wasm', readFileSync(process.env.ENGINE_WASM ?? 'HeadlessWasmBench.wasm'));
     if (url.pathname === '/font/Inter.ttf') return send(200, 'font/ttf', readFileSync(font));
     const path = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname));
     if (!path.startsWith(root)) return send(403, 'text/plain', 'no');

@@ -109,3 +109,28 @@ displayList, in ms. With culling, the engine leaves out drawings that cannot sho
 Every scenario's engine p95 is now under the 17 ms engine budget natively. The scroll culled also
 draws in 6.1 ms p95 on the phone (spike above). What remains is Wiggles' one 3.3 s frame, on both
 runs, which is the next thing to look at.
+
+## 2026-12-22, the engine in WebAssembly (OpenSwiftUI `HeadlessWasmBench`, culled)
+
+One executable (`Sources/HeadlessWasmBench` in the fork, branch `linux/wasm-bench`) built natively and
+for wasm32-wasi in release. It runs the scroll, push-pop and springs scenarios back to back at 30 FPS
+on the renderer's clock, culled. `spike/engine.html` runs the module in a Chrome worker through
+browser_wasi_shim (`ENGINE_WASM=<module> node spike/serve.mjs …`). Engine + encode, ms, second pass
+(warm):
+
+| Scenario | Native p95 | Node 24 p95 | Chrome 158 (laptop) p95 | First frame: native / Node / Chrome |
+| --- | --- | --- | --- | --- |
+| scroll | 3.22 | 4.86 | 4.42 | 8.3 s / 10.3 s / 0.7 s |
+| push-pop | 0.61 | 0.82 | 1.51 | 55 / 76 / 56 ms |
+| springs | 0.18 | 0.28 | 1.16 | 2 / 3 / 3 ms |
+
+- WebAssembly costs about **1.5× native** in the warm frames. Every frame of every scenario is far
+  inside the 17 ms engine budget. On the first pass, 2 of 180 scroll frames in Chrome go over it
+  (max 24 ms), while the engine compiles in the browser.
+- The release module is 144 MB unstripped and compiles in 0.4 s in Chrome on the laptop.
+- The scroll's first frame (building a 150-row list) takes 8–10 s natively and under Node, and 0.7–1.4 s
+  in Chrome, where the font is in memory. The cost seems to be in reading the font or files, not in
+  WebAssembly. Not looked at yet.
+- Not measured yet: the phone.
+
+Raw: `engine/2026-12-22-native.jsonl`, `engine/2026-12-22-node.jsonl`, `engine/2026-12-22-chrome-laptop.json`.

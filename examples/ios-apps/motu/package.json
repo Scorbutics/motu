@@ -1,0 +1,19 @@
+{
+  "name": "motu-ios-apps",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The sample iOS apps (../../ios-samples) running in the viewer's browser: their Swift compiled to WebAssembly with OpenSwiftUI (../../ios-samples/motu/wasm), published with the lagoon.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

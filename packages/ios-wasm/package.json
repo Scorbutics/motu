@@ -4,15 +4,25 @@
   "private": true,
   "type": "module",
   "description": "EXPERIMENTAL — motu's iOS renderer in the browser: OpenSwiftUI compiled to wasm32-wasi, run in a worker, its display lists drawn on a canvas. Correctness only for now. See README.md.",
-  "keywords": ["motu", "ios", "swiftui", "webassembly", "experimental"],
+  "keywords": [
+    "motu",
+    "ios",
+    "swiftui",
+    "webassembly",
+    "experimental"
+  ],
   "license": "MIT",
   "scripts": {
     "serve": "node serve.mjs",
+    "stage": "node stage.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Scorbutics/motu.git",
     "directory": "packages/ios-wasm"
+  },
+  "dependencies": {
+    "canvaskit-wasm": "0.42.0"
   }
 }

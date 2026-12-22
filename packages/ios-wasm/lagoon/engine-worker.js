@@ -1,0 +1,59 @@
+// The app: the module (examples/ios-samples/motu/wasm), alone on this thread. A request comes as text from
+// the page; its answers go back, and the frame that follows one goes to the painter on `port`.
+import { Wasi, WasiExit } from './wasi.js';
+
+let x = null;
+let port = null;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/** The app's files, packed by stage.mjs: {path: [offset, length]} and their bytes. */
+export async function files(base) {
+  const [index, bytes] = await Promise.all([
+    fetch(new URL('files.json', base)).then((r) => r.json()),
+    fetch(new URL('files.bin', base)).then((r) => r.arrayBuffer()),
+  ]);
+  return Object.entries(index).map(([path, [at, length]]) => [path, new Uint8Array(bytes, at, length)]);
+}
+
+async function start(base) {
+  postMessage({ type: 'progress', step: 'download' });
+  const [module, all] = await Promise.all([WebAssembly.compileStreaming(fetch(new URL('app.wasm', base))), files(base)]);
+  postMessage({ type: 'progress', step: 'start' });
+  const log = (line) => postMessage({ type: 'log', line });
+  const wasi = new Wasi({
+    args: ['/app.wasm'], stdout: log, stderr: log,
+    env: { OPENSWIFTUI_FONT: '/fonts/Inter.ttf', OPENSWIFTUI_SYMBOLS: '/symbols.json', OPENSWIFTUI_ASSET_CATALOGS: '/catalogs' },
+  });
+  for (const [path, bytes] of all) wasi.writeFile(path, bytes);
+  const instance = await WebAssembly.instantiate(module, wasi.imports);
+  wasi.start(instance);
+  x = instance.exports;
+  x._initialize();
+  x.motu_start();
+  postMessage({ type: 'ready' });
+}
+
+function request(id, text) {
+  const bytes = encoder.encode(text);
+  const p = x.motu_alloc(bytes.length);
+  new Uint8Array(x.memory.buffer, p, bytes.length).set(bytes);
+  const n = x.motu_request(p, bytes.length);
+  x.motu_free(p);
+  const replies = JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.motu_out_ptr(), n)));
+  const follows = replies.some((r) => r.frame === 'follows');
+  if (follows) {
+    const frame = new Uint8Array(x.memory.buffer, x.motu_frame_ptr(), x.motu_frame_len()).slice();
+    port.postMessage({ id, frame }, [frame.buffer]);
+  }
+  postMessage({ type: 'replies', id, replies, follows });
+}
+
+onmessage = async ({ data: m }) => {
+  try {
+    if (m.type === 'start') { port = m.port; await start(m.base); }
+    else request(m.id, m.text);
+  } catch (e) {
+    postMessage({ type: 'failed', message: e instanceof WasiExit ? `the app exited with ${e.code}` : `the app stopped: ${e?.stack ?? e}` });
+  }
+};

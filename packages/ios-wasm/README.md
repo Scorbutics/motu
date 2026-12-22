@@ -7,6 +7,16 @@ wasm32-wasi; this package holds the platform layer around it. The Swift side is 
 **Status:** correctness only. Nothing here has been timed: timing and GPU work happen on real
 devices. The canvas path is a simple CPU one (Canvas 2D), and it is not tuned.
 
+## Two pages
+
+- `lagoon/`: what a **published lagoon** runs (`examples/ios-apps`). Whole apps, drawn by Skia (CanvasKit) on
+  WebGL. The app worker sends each display list to the paint worker as a transferred buffer, and the picture
+  goes to the lagoon as an `ImageBitmap`, so there is no SharedArrayBuffer and no cross-origin isolation.
+  The module's C ABI is `motu_start`, `motu_request` and the frame buffer
+  (`swift/linux-renderer/Sources/MotuRenderer/Browser`); the lagoon asks for each live frame (`tick`).
+  `stage.mjs` packs it.
+- `page/`: the test page around the fork's `HeadlessWasmBrowser`, described below.
+
 ## How it fits together
 
 ```

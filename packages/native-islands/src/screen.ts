@@ -263,7 +263,7 @@ function defineScreen(): void {
           ? 'The renderer could not start'
           : d?.trouble?.level === 'failed' ? 'This screen could not be drawn'
           : d?.trouble?.level === 'stuck' ? 'This screen seems stuck'
-          : drawing ? (this.#isApp() ? 'Opening the app' : 'Drawing the screen') : b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer';
+          : drawing ? (this.#isApp() ? 'Opening the app' : 'Drawing the screen') : b.inBrowser ? `Starting ${b.system} in this browser` : 'Waiting for the native renderer';
         const list = box.querySelector('.boot-steps')!;
         list.replaceChildren(
           ...(d ? d.steps.map((s: DrawingStep) => this.#bootRow(s.label, s.state, s.ms != null && s.state !== 'todo' ? secs(s.ms) : '')) : b.steps.map((step, i) => {
@@ -696,6 +696,11 @@ function defineScreen(): void {
         return p;
       }
 
+      /** The system the screen's app is written for. */
+      #systemName() {
+        return this.getAttribute('platform') === 'ios' ? 'iOS' : 'Android';
+      }
+
       #showHealth(h: NativeHealth) {
         const el = this.#health;
         if (!el) return;
@@ -709,8 +714,8 @@ function defineScreen(): void {
           el.textContent = 'Lost the connection to the renderer — reconnecting…';
           if (was !== 'lost') this.#say('Lost the connection to the renderer; reconnecting', 'error');
         } else if (h.state === 'stopped') {
-          el.textContent = `Android stopped in this browser${h.busy ? `: ${h.busy.slice(0, 200)}` : ''}. Reload the page to start it again.`;
-          if (was !== 'stopped') this.#say('Android stopped in this browser', 'error');
+          el.textContent = `${this.#systemName()} stopped in this browser${h.busy ? `: ${h.busy.slice(0, 200)}` : ''}. Reload the page to start it again.`;
+          if (was !== 'stopped') this.#say(`${this.#systemName()} stopped in this browser`, 'error');
         } else if (h.state === 'stuck') {
           el.textContent = `The renderer has been on “${h.busy}” for ${Math.round((h.ms ?? 0) / 1000)} s without answering: it is stuck. `
             + (this.shadowRoot?.querySelector('.where') ? 'Restart it, or choose another renderer below.' : 'It needs restarting.');
@@ -1392,15 +1397,15 @@ function defineScreen(): void {
           const where = document.createElement('select');
           where.className = 'where';
           where.setAttribute('part', 'renderer');
-          where.setAttribute('aria-label', 'Where Android runs');
+          where.setAttribute('aria-label', `Where ${this.#systemName()} runs`);
           for (const [k, label] of choices) where.append(new Option(label, k));
           if (offered.browserUnavailable) {
             const no = Object.assign(new Option('In this browser — not available', 'browser'), { disabled: true, title: offered.browserUnavailable });
             where.append(no);
           }
           where.value = renderer();
-          where.title = 'Server: Android runs on a machine and the frames are streamed. This computer: a renderer you start in the project ('
-            + LOCAL_RENDERER_COMMAND + '). In this browser: Android runs here (the first start downloads it).'
+          where.title = `Server: ${this.#systemName()} runs on a machine and the frames are streamed. This computer: a renderer you start in the project (`
+            + LOCAL_RENDERER_COMMAND + `). In this browser: ${this.#systemName()} runs here (the first start downloads it).`
             + (offered.browserUnavailable ? ` In this browser — not available: ${offered.browserUnavailable}.` : '');
           where.addEventListener('change', () => chooseRenderer(where.value as RendererKind));
           bar.append(where);

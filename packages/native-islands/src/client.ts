@@ -2,7 +2,7 @@
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { RecordedSocket } from './recorded.js';
-import { BROWSER_BOOT, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
+import { BROWSER_BOOT, IOS_BROWSER_BOOT, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
 import { type NativeRequest, STUCK_STEP_MS } from './drawing.js';
 import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
 
@@ -57,7 +57,7 @@ export class FrameSocket implements NrpSocket {
     if (self.crossOriginIsolated && at.origin === location.origin) at.searchParams.set('motu-coi', '1');
     const frame = (this.#frame = document.createElement('iframe'));
     frame.src = at.href;
-    frame.title = 'Android renderer (runs in this browser)';
+    frame.title = `${/[?&]platform=ios\b/.test(url) ? 'iOS' : 'Android'} renderer (runs in this browser)`;
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
     // Off screen but rendered: a display:none frame may be throttled, and this one does the work.
@@ -257,11 +257,13 @@ export class NrpClient {
   constructor(public url: string) {
     this.recorded = url.startsWith('recorded:');
     const inBrowser = !/^wss?:/i.test(url) && !this.recorded;
+    const system = /[?&]platform=ios\b/.test(url) ? 'iOS' as const : 'Android' as const;
     if (!inBrowser && !this.recorded) this.#releaseWhenHidden();
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     this.boot = {
       inBrowser,
-      steps: (inBrowser ? BROWSER_BOOT : PROCESS_BOOT).map(([id, label, weight]) => ({ id, label, weight })),
+      system,
+      steps: (inBrowser ? (system === 'iOS' ? IOS_BROWSER_BOOT : BROWSER_BOOT) : PROCESS_BOOT).map(([id, label, weight]) => ({ id, label, weight })),
       current: 0,
       started: now,
       since: now,

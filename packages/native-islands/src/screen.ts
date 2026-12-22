@@ -471,7 +471,7 @@ function defineScreen(): void {
       #fitTimer = 0;
       #onViewport = () => {
         clearTimeout(this.#fitTimer);
-        this.#fitTimer = window.setTimeout(() => this.#fit(), 250);
+        this.#fitTimer = window.setTimeout(() => { this.#scaleToFit(); this.#fit(); }, 250);
       };
 
       get immersive() {
@@ -490,15 +490,48 @@ function defineScreen(): void {
           this.#overflowBefore = html.style.overflow;
           html.style.overflow = 'hidden';
           (vv ?? window).addEventListener('resize', this.#onViewport);
+          this.#scaleToFit();
           this.#fit();
         } else {
           html.style.overflow = this.#overflowBefore;
           (vv ?? window).removeEventListener('resize', this.#onViewport);
+          this.#scaleToFit();
           // The display it had — or, entered before one was known (a small screen, at mount), the page's own.
           const d = this.#displayBefore;
           if (!d) void this.display(pageDisplay());
           else if (d.width !== this.#displayNow?.width || d.height !== this.#displayNow?.height) void this.display({ width: d.width, height: d.height });
         }
+      }
+
+      /**
+       * A renderer may keep its own display whatever the page asks for (the iOS ones draw one iPhone). Larger
+       * than the viewport, its screen is drawn smaller, whole and in its own proportions; one that took the
+       * size asked for is not scaled.
+       */
+      #scale = 1;
+      #scaleToFit() {
+        const screen = this.#screen;
+        if (!screen) return;
+        let scale = 1;
+        let left = 0;
+        if (this.#immersive) {
+          const bar = this.shadowRoot?.querySelector('.bar') as HTMLElement | null;
+          const vv = window.visualViewport;
+          const width = vv?.width ?? window.innerWidth;
+          const height = (vv?.height ?? window.innerHeight) - (bar?.offsetHeight ?? 44);
+          const w = parseFloat(screen.style.width);
+          const h = parseFloat(screen.style.height);
+          const fits = Math.min(width / w, height / h);
+          // Within 2%, a viewport between two sizes: not worth resampling the picture for.
+          if (fits > 0 && fits < 0.98) {
+            scale = fits;
+            left = Math.max(0, (width - w * scale) / 2);
+          }
+        }
+        this.#scale = scale;
+        screen.style.transformOrigin = scale === 1 ? '' : '0 0';
+        screen.style.transform = scale === 1 ? '' : `scale(${scale})`;
+        screen.style.marginLeft = scale === 1 ? '' : `${left}px`;
       }
 
       /** The display the viewport holds under the immersive bar, in dp (a CSS px is a dp here). */
@@ -672,7 +705,8 @@ function defineScreen(): void {
 
       #toWindow(e: PointerEvent | WheelEvent) {
         const b = this.#screen!.getBoundingClientRect();
-        const d = this.#density;
+        // Screen pixels a CSS px: the density, less what #scaleToFit drew the screen smaller by.
+        const d = this.#density / this.#scale;
         return { x: Math.round((e.clientX - b.left) * d), y: Math.round((e.clientY - b.top) * d), t: Math.round(e.timeStamp) };
       }
 
@@ -918,6 +952,7 @@ function defineScreen(): void {
           if (this.#boot) this.#endBoot();
           this.#screen!.style.width = `${f.width / this.#density}px`;
           this.#screen!.style.height = `${f.height / this.#density}px`;
+          this.#scaleToFit();
           canvas.hidden = false;
           if (f.keyboard != null && f.keyboard !== this.#keyboardWanted) this.#showKeyboard(f.keyboard);
           client.ack(f.frame);
@@ -939,6 +974,7 @@ function defineScreen(): void {
           this.#pictureSize = size;
           this.#screen!.style.width = `${width / this.#density}px`;
           this.#screen!.style.height = `${height / this.#density}px`;
+          this.#scaleToFit();
         }
         this.removeAttribute('data-motu-redrawing');
         canvas.hidden = false;
@@ -1212,7 +1248,7 @@ function defineScreen(): void {
 :host([data-motu-immersive]) .bar { order: -1; margin: 0; padding: 6px 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
   background: #1f2328; min-height: 32px; }
 :host([data-motu-immersive]) .bar > * { flex: none; white-space: nowrap; }
-:host([data-motu-immersive]) .screen { border-radius: 0; margin: 0 auto; }
+:host([data-motu-immersive]) .screen { border-radius: 0; margin: 0 auto; flex: none; }
 :host([data-motu-immersive]) :is(.rotate, .size, .immersive-in, .credit) { display: none; }
 :host([data-motu-immersive]) :is(.immersive-out, .sheet-toggle) { display: inline-block; flex: none; }
 :host([data-motu-immersive]) .immersive-out { margin-left: auto; }
@@ -1810,6 +1846,7 @@ function defineScreen(): void {
         if (this.#boot) this.#endBoot();
         this.#screen!.style.width = `${width / density}px`;
         this.#screen!.style.height = `${height / density}px`;
+        this.#scaleToFit();
         if (typeof png !== 'string') {
           // Decoded pixels: drawn on the canvas, over the last PNG, with nothing to decode.
           const canvas = (this.#canvas ??= this.#makeCanvas());

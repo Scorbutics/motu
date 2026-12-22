@@ -2,6 +2,10 @@
 // against `node packages/ios-wasm/stage.mjs --serve examples/ios-apps/motu/.web`. Each scenario runs twice:
 // once timed (engine and painter apart), once under the CPU profiler of both workers, whose sampling slows
 // the frames it explains. PLAYWRIGHT: playwright's index.js; SWIFT_DEMANGLE: the toolchain's swift-demangle.
+//
+// On a phone: `adb forward tcp:9222 localabstract:chrome_devtools_remote`, `adb reverse tcp:8921 tcp:8921`,
+// Chrome in front, then --cdp http://127.0.0.1:9222. The finger is then sent straight to the app, at the same
+// places of its screen whatever the page's size.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -17,12 +21,22 @@ const SCENARIOS = {
 };
 const q = (a, f) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * f))] : NaN);
 const r1 = (x) => Math.round(x * 10) / 10;
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist', ...(process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean)] });
+const cdp = arg('cdp', null);
+const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist', ...(process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean)] });
 const open = async (app) => {
-  const p = await browser.newPage({ viewport: { width: 460, height: 960 } });
+  const p = cdp ? await browser.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 460, height: 960 } });
   await p.goto(`http://127.0.0.1:${port}/?app=${app}`);
-  await p.waitForFunction(() => window.motuIos?.launched, null, { timeout: 45000 });
+  await p.waitForFunction(() => window.motuIos?.launched, null, { timeout: 90000 });
   await p.waitForTimeout(1200);
+  if (cdp) {
+    // The app's screen is at (29, 16) of the laptop's window, which the scenarios' places are from; 3 pixels a point.
+    let at = [0, 0];
+    const send = (phase) => p.evaluate(([phase, x, y]) => void window.motuIos.send({ type: 'app', action: 'pointer', phase, id: 0, x, y }), [phase, Math.round((at[0] - 29) * 3), Math.round((at[1] - 16) * 3)]);
+    let down = false;
+    const mouse = { move: async (x, y) => { at = [x, y]; if (down) await send('move'); }, down: () => { down = true; return send('down'); }, up: () => { down = false; return send('up'); },
+      click: async (x, y) => { at = [x, y]; await mouse.down(); await p.waitForTimeout(60); await mouse.up(); } };
+    Object.defineProperty(p, 'mouse', { value: mouse });
+  }
   return p;
 };
 /** The workers' profilers, through the page's session. */
@@ -91,5 +105,6 @@ for (const [name, [app, act]] of Object.entries(SCENARIOS)) {
   for (const w of ['engine', 'paint']) writeFileSync(`${out}/${name}-${w}.json`, JSON.stringify(digest((await call(w, 'Profiler.stop')).profile), null, 1));
   await p.close();
 }
-await browser.close();
+if (!cdp) await browser.close(); // the phone's own browser stays open
 if (out) writeFileSync(`${out}/frames.json`, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+if (cdp) process.exit(0);

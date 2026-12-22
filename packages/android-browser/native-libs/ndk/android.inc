@@ -576,6 +576,9 @@ static void init_android() {
   NOT_HERE(AMotionEvent_getYPrecision);
 #ifdef ECV_GLES
   if (!ecv_window_size) ecv_window_size = egl_window_size, ecv_window_post = egl_window_post;
+  // An EGL window surface holds its window, as Android's EGL does: a program releases its own reference once the surface
+  // is made, and the window must outlive it.
+  if (!ecv_window_hold) ecv_window_hold = [](uint64_t w, bool hold) { hold ? n_ANativeWindow_acquire((Window *) (uintptr_t) w) : n_ANativeWindow_release((Window *) (uintptr_t) w); };
 #endif
 }
 #undef NDK

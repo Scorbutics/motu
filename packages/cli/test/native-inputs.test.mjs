@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, relative, resolve } from 'node:path';
-import { gradleRoot, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
+import { gradleRoot, hubAppId, nativeAppId, nativeSourceFiles } from '../src/lib/native-inputs.mjs';
 
 /** Two Android projects side by side: an app, and a shared renderer it applies from the other's tree. */
 function fixture() {
@@ -127,6 +127,36 @@ test('the app a lagoon holds its renderer to is the application module of the re
   assert.equal(nativeAppId(lagoonDir), null, 'two apps: which one the renderer runs is not knowable here');
 });
 
+test("the debug build's suffix is part of the app a renderer answers as; another build type's is not", () => {
+  const { base, lagoonDir } = fixture();
+  const app = (types) => writeFileSync(resolve(base, 'app/app/build.gradle'),
+    `plugins { alias(libs.plugins.android.application) }\nandroid { defaultConfig { applicationId = "com.example.app" }\n buildTypes {\n${types}\n} }`);
+  app('  debug {\n isMinifyEnabled = false\n applicationIdSuffix = ".debug"\n }\n release { }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.app.debug');
+  app("  getByName('debug') { applicationIdSuffix '.dev' }");
+  assert.equal(nativeAppId(lagoonDir), 'com.example.app.dev');
+  app('  debug { }\n create("autotest") { initWith(getByName("release")); applicationIdSuffix = ".auto" }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.app');
+});
+
+test('an app beside its motu project is found where native.gradle says, never in a build above', () => {
+  const { base } = fixture();
+  const put = (f, text) => { mkdirSync(dirname(resolve(base, f)), { recursive: true }); writeFileSync(resolve(base, f), text); };
+  put('app/example/motu/android/run-renderer.sh', '');
+  put('app/example/motu/android/app/Providers.kt', 'fun MotuProviders() {}');
+  put('app/example/motu/roots/lagoon/lagoon.config.json', JSON.stringify({ native: { renderer: '../../android/run-renderer.sh', gradle: '../../../upstream' } }));
+  const lagoonDir = resolve(base, 'app/example/motu/roots/lagoon');
+  assert.equal(nativeAppId(lagoonDir), null, 'not fetched yet');
+  put('app/example/upstream/settings.gradle.kts', '');
+  put('app/example/upstream/shared/src/commonMain/kotlin/Wish.kt', 'class Wish');
+  put('app/example/upstream/app/build.gradle.kts', 'plugins { id("com.android.application") }\nandroid { defaultConfig { applicationId = "com.example.wish" } }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.wish');
+  const got = nativeSourceFiles(lagoonDir).map((f) => relative(base, f));
+  assert.ok(got.includes('app/example/upstream/shared/src/commonMain/kotlin/Wish.kt'), got.join('\n'));
+  assert.ok(got.includes('app/example/motu/android/app/Providers.kt'), got.join('\n'));
+  assert.ok(!got.includes('app/app/src/main/java/com/example/Main.java'), got.join('\n'));
+});
+
 test("the renderer an app takes through its motu project's node_modules is part of the key, with its native layer", () => {
   const base = mkdtempSync(resolve(tmpdir(), 'motu-native-link-'));
   const files = {
@@ -147,4 +177,14 @@ test("the renderer an app takes through its motu project's node_modules is part 
   const got = nativeSourceFiles(resolve(base, 'app/motu/roots/lagoon')).map((f) => relative(realpathSync(base), realpathSync(f)));
   assert.ok(got.includes('pkgs/android/renderer/dev/motu/android/Renderer.kt'), got.join('\n'));
   assert.ok(got.includes('pkgs/android/ndk/window.c'), got.join('\n'));
+});
+
+test('an app with no Android build is known to a hub by its slug, else its folder', () => {
+  const { base, lagoonDir } = fixture();
+  const config = resolve(base, 'app/motu/motu.config.json');
+  writeFileSync(config, JSON.stringify({ publishAs: { slug: 'my-ios-app' } }));
+  assert.equal(nativeAppId(lagoonDir), null);
+  assert.equal(hubAppId(lagoonDir), 'my-ios-app');
+  writeFileSync(config, '{}');
+  assert.equal(hubAppId(lagoonDir), 'motu');
 });

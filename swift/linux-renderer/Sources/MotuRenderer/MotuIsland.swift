@@ -1,4 +1,5 @@
 import MotuProtocol
+@_spi(Headless) import OpenSwiftUI
 import SwiftUI
 
 /// Reports one of the island's closures being called: its parameter name and the arguments.
@@ -25,16 +26,27 @@ public struct MotuIsland {
         outputs = []
         fillsScreen = true
         make = { _, _ in
-            guard let content = MotuApp.windowContent(of: app()) else {
-                throw MotuAppError(description: "\(A.self)'s body has no window whose content is a view")
-            }
-            return content
+            let app = app()
+            MainActor.assumeIsolated { MotuApp.launch(app) }
+            return AnyView(MotuAppWindow(app: _HeadlessInstalledApp(app)))
         }
     }
 }
 
-struct MotuAppError: Error, CustomStringConvertible {
-    let description: String
+/// The app's first window. Its `body` is read here, in a view that has the app's own state installed (its
+/// `@StateObject`s, `@AppStorage`…): read again, and its window updated, when one of them changes.
+struct MotuAppWindow<A: App>: View {
+    let app: _HeadlessInstalledApp<A>
+
+    var body: some View {
+        if let content = MotuApp.windowContent(of: app.app) {
+            content
+        } else {
+            let problem = "\(A.self)'s body has no window whose content is a view"
+            let _ = Log.say("motu-linux: \(problem)")
+            Text(verbatim: problem)
+        }
+    }
 }
 
 /// What an app shows, read from the app itself. SwiftUI hosts an app's scenes and gives no API for
@@ -42,6 +54,13 @@ struct MotuAppError: Error, CustomStringConvertible {
 /// modifiers the app put on it), then the window's content. That view is the one the app's own `body`
 /// built, its state and environment included.
 enum MotuApp {
+    /// The app's delegate, if it declares one (`@UIApplicationDelegateAdaptor`), made and told the app
+    /// launched before its body is read: apps set up there what their views use.
+    @MainActor
+    static func launch<A: App>(_ app: A) {
+        for child in Mirror(reflecting: app).children { (child.value as? any _LaunchesApp)?._launch() }
+    }
+
     static func windowContent<A: App>(of app: A) -> AnyView? {
         find(app.body, depth: 0)
     }

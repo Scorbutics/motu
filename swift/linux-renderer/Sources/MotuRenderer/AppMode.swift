@@ -30,10 +30,16 @@ extension Renderer {
             Knobs.reset()
             _ = Witnesses.take()
             motu_lab_random_reset()
-            MainActor.assumeIsolated { _HeadlessNavigation.reset() }
+            MainActor.assumeIsolated {
+                _HeadlessNavigation.reset()
+                Keyboard.attach()
+            }
             let slot = Slot(name: Self.appSlot, target: entry, island: registry[entry]!, seed: [:])
             slot.touches = true
-            slot.view = try slot.island.make(Seed([:]), emitter(for: Self.appSlot))
+            // An app reads the device's size classes (a sheet is a page on a phone, a card on an iPad).
+            slot.view = AnyView(try slot.island.make(Seed([:]), emitter(for: Self.appSlot))
+                .environment(\.horizontalSizeClass, Device.sizeClasses.0)
+                .environment(\.verticalSizeClass, Device.sizeClasses.1))
             slots[key] = slot
             if let live, live.key == key { live.forceFrame() }
         case "state", "answer":
@@ -59,11 +65,15 @@ extension Renderer {
                 return ["type": "settled", "seq": seq, "slot": Self.appSlot, "live": true, "phase": phase]
             }
         case "key", "text":
-            throw Contradicted("the Linux renderer sends no keyboard to an iOS app yet: the finger only")
+            // The page's keyboard on an app not live: what it types goes in, then the settled screen.
+            _ = try running(key)
+            try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
+            if let live, live.key == key { live.forceFrame(whole: false) }
         default:
-            throw Contradicted("app action '\(action)': one of launch, tap, pointer, back, answer, device, state")
+            throw Contradicted("app action '\(action)': one of launch, tap, pointer, key, text, back, answer, device, state")
         }
         let slot = try running(key)
+        if live?.key != key { quiesce(slot) }
         // `picture`: the screen as it is, in the reply (a page not live, or one that wants it now).
         // Live (the stream on this app): the state as it is, what the action set in motion (a lifted
         // finger's push, the phone's Back) left to the stream's frames rather than run to its end here.
@@ -74,6 +84,29 @@ extension Renderer {
         out["stack"] = [slot.target]
         if out["happened"] == nil { out["happened"] = [[String: Any]]() }
         return out
+    }
+
+    /// The app left to run until it is quiet, before a settled screen of it is read: what its other threads
+    /// hand the main queue (a database's answer, a `.task`'s next step) reaches its views, as it would by the
+    /// time a person looks. Until nothing came for `calm` seconds; `longest` at most, for an app that never
+    /// is (an animation that repeats, a ticking clock).
+    private func quiesce(_ slot: Slot, calm: TimeInterval = 0.25, longest: TimeInterval = 1.5) {
+        // The first render makes the view graph: what appears starts its work there.
+        _ = slot.render()
+        guard let engine = slot.renderer else { return }
+        let started = Date()
+        var moved = started, last = started
+        while true {
+            _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.005))
+            let now = Date()
+            if let next = engine.nextFrameIn, next <= now.timeIntervalSince(last) {
+                _ = engine.renderFrame(after: now.timeIntervalSince(last))
+                moved = now
+            }
+            last = now
+            if now.timeIntervalSince(moved) > calm || now.timeIntervalSince(started) > longest { return }
+            Thread.sleep(forTimeInterval: 0.002)
+        }
     }
 
     private func running(_ key: String) throws -> Slot {

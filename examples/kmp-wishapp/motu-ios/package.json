@@ -1,0 +1,19 @@
+{
+  "name": "motu-kmp-wishapp-ios",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "A real Kotlin Multiplatform app, its iOS side: WishApp's own SwiftUI over its own Kotlin (../upstream, fetched at a pin), compiled by Kotlin/Native and drawn by OpenSwiftUI on Linux (./linux).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/core": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

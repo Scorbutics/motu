@@ -28,7 +28,31 @@ export const standIns = {
   'chevron.backward': 'arrow_back_ios_new',
 };
 
-/** SVG path data (any commands but arcs) → absolute M/L/C/Z segments. */
+/** An SVG arc's cubic curves: [x1, y1, x2, y2, x, y] each (the SVG specification's conversion, F.6). */
+function arc(x0, y0, rx, ry, turn, large, sweep, x, y) {
+  if (!rx || !ry) return [[x0, y0, x, y, x, y]];
+  const phi = turn * Math.PI / 180, cos = Math.cos(phi), sin = Math.sin(phi);
+  const dx = (x0 - x) / 2, dy = (y0 - y) / 2, px = cos * dx + sin * dy, py = cos * dy - sin * dx;
+  const grow = Math.max(1, Math.sqrt((px / rx) ** 2 + (py / ry) ** 2));
+  rx *= grow; ry *= grow;
+  const d = (rx * py) ** 2 + (ry * px) ** 2;
+  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, ((rx * ry) ** 2 - d) / d));
+  const qx = k * rx * py / ry, qy = -k * ry * px / rx;
+  const cx = cos * qx - sin * qy + (x0 + x) / 2, cy = sin * qx + cos * qy + (y0 + y) / 2;
+  const from = Math.atan2((py - qy) / ry, (px - qx) / rx);
+  let by = Math.atan2((-py - qy) / ry, (-px - qx) / rx) - from;
+  if (sweep && by < 0) by += 2 * Math.PI;
+  if (!sweep && by > 0) by -= 2 * Math.PI;
+  const n = Math.ceil(Math.abs(by) / (Math.PI / 2) - 1e-9), step = by / n, t = 4 / 3 * Math.tan(step / 4);
+  const at = (u, v) => [cx + cos * rx * u - sin * ry * v, cy + sin * rx * u + cos * ry * v];
+  return Array.from({ length: n }, (_, i) => {
+    const a = from + i * step, b = a + step;
+    return [...at(Math.cos(a) - t * Math.sin(a), Math.sin(a) + t * Math.cos(a)),
+      ...at(Math.cos(b) + t * Math.sin(b), Math.sin(b) - t * Math.cos(b)), ...at(Math.cos(b), Math.sin(b))];
+  });
+}
+
+/** SVG path data → absolute M/L/C/Z segments. */
 export function absolute(d) {
   const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
   const out = [];
@@ -60,6 +84,15 @@ export function absolute(d) {
         out.push(['C', ...c1, ...c2, x, y]); lastC = c2;
         break;
       }
+      case 'A': {
+        // Its two flags may be packed with what follows them ("0 01.6").
+        const [rx, ry, turn] = [num(), num(), num()];
+        const flag = () => { const f = tokens[i][0]; tokens[i] = tokens[i].slice(1); if (!tokens[i]) i++; return f === '1'; };
+        const large = flag(), sweep = flag(), tx = ox + num(), ty = oy + num();
+        for (const c of arc(x, y, rx, ry, turn, large, sweep, tx, ty)) { out.push(['C', ...c]); lastC = null; }
+        x = tx; y = ty;
+        break;
+      }
       case 'Z': out.push(['Z']); x = sx; y = sy; lastC = null; break;
       default: throw new Error(`unsupported path command ${cmd}`);
     }
@@ -85,12 +118,15 @@ export function bounds(segments) {
 }
 
 /** The icon's drawn path (the one that is not the 24×24 "fill=none" frame). */
-function iconPath(svg) {
+export function iconPath(svg) {
   const paths = [...svg.matchAll(/<path([^>]*)\/>/g)].map((m) => m[1]).filter((a) => !/fill="none"/.test(a));
   // A polygon is a closed path through its points.
   const polygons = [...svg.matchAll(/<polygon([^>]*)\/>/g)].map((m) => m[1].match(/\spoints="([^"]+)"/)[1].trim())
     .map((points) => `M${points.split(/\s+/).join('L')}Z`);
-  return [...paths.map((a) => a.match(/\sd="([^"]+)"/)[1]), ...polygons].join(' ');
+  // A circle is two arcs.
+  const circles = [...svg.matchAll(/<circle([^>]*)\/>/g)].map((m) => ['cx', 'cy', 'r'].map((k) => Number(m[1].match(new RegExp(`\\s${k}="([^"]+)"`))[1])))
+    .map(([x, y, r]) => `M${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z`);
+  return [...paths.map((a) => a.match(/\sd="([^"]+)"/)[1]), ...polygons, ...circles].join(' ');
 }
 
 const round = (v) => Math.round(v * 1000) / 1000;

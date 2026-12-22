@@ -11,7 +11,7 @@
   "UIKit.swiftinterface",
   "UIKit.synthesized.swift"
  ],
- "summary": "UIKit: 378 types, 1589 members kept of 1149 types",
+ "summary": "UIKit: 378 types, 1590 members kept of 1149 types",
  "whole": false,
  "used": 537,
  "dropped": {
@@ -23,7 +23,6 @@
   "UIActivityItemSource.activityViewControllerLinkMetadata(_:)": "cannot find type 'LPLinkMetadata' in scope",
   "UIActivityItemSource.activityViewControllerShareRecipients(_:)": "cannot find type 'INPerson' in scope",
   "UIApplicationDelegate.application(_:continue:restorationHandler:)": "cannot find type 'NSUserActivity' in scope",
-  "UIApplicationDelegate.application(_:didFinishLaunchingWithOptions:)": "default argument not permitted in a protocol method",
   "UIApplicationDelegate.application(_:didUpdate:)": "cannot find type 'NSUserActivity' in scope",
   "UIApplicationDelegate.application(_:handle:)": "cannot find type 'INIntentResponse' in scope",
   "UIApplicationDelegate.application(_:handle:completionHandler:)": "cannot find type 'INIntent' in scope",

@@ -6,7 +6,7 @@
 // - any other, a box of the size it asks for (sizeThatFits, its intrinsic size), else the size
 //   proposed: its place in the layout is right, its content is not drawn.
 import Foundation
-import OpenSwiftUI
+@_spi(Headless) import OpenSwiftUI
 import UIKit
 
 // MARK: - UIViewRepresentable
@@ -220,14 +220,6 @@ enum UIKitColors {
         "blue": [0, 0, 1, 1], "cyan": [0, 1, 1, 1], "yellow": [1, 1, 0, 1], "magenta": [1, 0, 1, 1],
         "orange": [1, 0.5, 0, 1], "purple": [0.5, 0, 0.5, 1], "brown": [0.6, 0.4, 0.2, 1], "clear": [0, 0, 0, 0],
     ]
-    /// UIKit's system colours that SwiftUI names too (SwiftUI's `.red` is UIKit's `systemRed`).
-    static let system: [String: Color] = [
-        "systemRed": .red, "systemOrange": .orange, "systemYellow": .yellow, "systemGreen": .green,
-        "systemMint": .mint, "systemTeal": .teal, "systemCyan": .cyan, "systemBlue": .blue,
-        "systemIndigo": .indigo, "systemPurple": .purple, "systemPink": .pink, "systemBrown": .brown,
-        "systemGray": .gray, "label": .primary, "secondaryLabel": .secondary, "tintColor": .accentColor,
-    ]
-
     static func color(of uiColor: UIColor) -> Color {
         let values = uiColor._stubValues
         // withAlphaComponent(_:) replaces the alpha: of components, else of the colour named.
@@ -240,11 +232,21 @@ enum UIKitColors {
             color = Color(name, bundle: nil)
         } else if let name = values.stored("UIColor.system") as? String {
             if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }
-            else { color = system[name] ?? .clear }
+            // The engine's own, by UIKit's name for it (SwiftUI's `.red` is UIKit's `systemRed`).
+            else { color = name == "tintColor" ? .accentColor : Color(_headlessSystem: name) ?? .clear }
         } else {
             color = .clear
         }
         if let alpha { color = color.opacity(alpha) }
         return color
+    }
+}
+
+extension UIColor {
+    /// SwiftUI's bridge the other way (its interface: UIColor.init(_: Color)): the colour's components, as it
+    /// resolves with no view around it (a colour of the scheme's, in the light one).
+    public convenience init(_ color: Color) {
+        let c = color._headlessComponents
+        self.init(red: CGFloat(c.red), green: CGFloat(c.green), blue: CGFloat(c.blue), alpha: CGFloat(c.alpha))
     }
 }

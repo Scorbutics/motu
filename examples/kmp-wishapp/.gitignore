@@ -1,0 +1,14 @@
+# The app's sources, fetched at the pin by upstream.sh.
+upstream/
+node_modules/
+dist/
+.motu/
+motu/android/build/
+# iOS on Linux (motu-ios/linux/run-renderer.sh): the module made from the app's Kotlin, links to its Swift,
+# its packages at their pins (deps.sh), and the builds.
+motu-ios/linux/Generated/
+motu-ios/linux/App/
+motu-ios/linux/Sources/deps/
+motu-ios/linux/Package.resolved
+.build/
+.swiftpm/

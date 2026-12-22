@@ -9,6 +9,7 @@
 // written). What the attributes did on iOS is done otherwise on Linux: the model's unqualified class
 // names are qualified with the target's module (the CoreDataModels plugin), and @NSManaged accessors are
 // supplied at link time (managed-accessors.mjs).
+// `#selector(UIResponder.resignFirstResponder)` becomes `Selector("resignFirstResponder")`, the same name.
 //
 // Prints "mirror" when the target needs one (it is then at <mirror>), "none" when not (<mirror> is
 // removed): a host compiles the target from the mirror when it exists.
@@ -24,7 +25,10 @@ if (!sources || !mirror) {
 // An attribute, not text that only looks like one: outside comments and string literals.
 const attribute = /@objcMembers\b|@objc\b(\s*\([^)]*\))?/g;
 
-/** The Swift source with the Objective-C attributes taken out, or null when it has none. */
+/** `#selector(UIResponder.resignFirstResponder)`, `#selector(self.save(_:))`: the expression Swift checks. */
+const selector = /#selector\(\s*(?:(?:getter|setter):\s*)?[\w.]*?(\w+(?:\([\w:]*\))?)\s*\)/y;
+
+/** The Swift source without its Objective-C names, or null when it has none. */
 export function stripped(text) {
   let out = '';
   let changed = false;
@@ -57,6 +61,17 @@ export function stripped(text) {
         i += m[0].length;
         // The space after it goes too, so `@objc(Trip) public class` reads `public class`.
         while (text[i] === ' ') i++;
+        continue;
+      }
+    }
+    if (text[i] === '#') {
+      // By name: UIKit's stub answers the selectors it knows (Device/UIKit/Selector.swift).
+      selector.lastIndex = i;
+      const m = selector.exec(text);
+      if (m) {
+        changed = true;
+        out += `Selector(${JSON.stringify(m[1])})`;
+        i += m[0].length;
         continue;
       }
     }

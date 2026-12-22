@@ -1,0 +1,14 @@
+{
+  "name": "@motujs/ios-kmp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Kotlin Multiplatform app's shared module for motu's iOS renderer on Linux: its own commonMain and iosMain compiled by Kotlin/Native, and the Swift module its SwiftUI imports, written from them.",
+  "keywords": ["motu", "ios", "kotlin-multiplatform", "kotlin-native", "swift"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Scorbutics/motu.git",
+    "directory": "packages/ios-kmp"
+  },
+  "files": ["build.sh", "motu-kmp.gradle", "runtime", "processor", "linux-libs", "README.md"]
+}

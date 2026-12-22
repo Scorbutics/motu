@@ -26,6 +26,10 @@ enum Behaviour {
             color._stubValues.set("UIColor.alpha", Double(alpha))
             return color
         default:
+            // A notification's name, each its own (`UIResponder.keyboardWillShowNotification`).
+            if symbol.hasSuffix("Notification"), arguments.isEmpty, let last = symbol.split(separator: ".").last {
+                return NSNotification.Name("UI" + last.prefix(1).uppercased() + last.dropFirst())
+            }
             // A class colour (UIColor.systemBlue, .label…): one that knows its name.
             if symbol.hasPrefix("UIKit.UIColor."), arguments.isEmpty {
                 let color = UIColor()

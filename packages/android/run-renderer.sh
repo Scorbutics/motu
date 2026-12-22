@@ -30,7 +30,7 @@ for a in "$@"; do
     *) direct= ;;
   esac
 done
-for f in args env java classpath dir; do [ -f "$launch/$f" ] || direct=; done
+for f in args env java classpath dir home; do [ -f "$launch/$f" ] || direct=; done
 # A start that serves the app's lab (MOTU_LAB) needs a build that compiled it in.
 [ -n "${MOTU_LAB:-}" ] && ! [ -s "$launch/lab" ] && direct=
 if [ -n "$direct" ]; then
@@ -38,6 +38,9 @@ if [ -n "$direct" ]; then
   # motu/ project but its android/ part) and this package (the renderer, the native layer, motu.gradle).
   changed=$(find "$MOTU_APP_ROOT" \( -name build -o -name .gradle -o -name .git -o -name .cxx -o -name .idea -o -name node_modules \
       -o \( -path "$MOTU_APP_ROOT/motu/*" ! -path "$MOTU_APP_ROOT/motu/android" ! -path "$MOTU_APP_ROOT/motu/android/*" \) \) -prune \
+      -o -type f -newer "$launch/args" -print -quit 2>/dev/null)
+  # The app's motu side when it is not in the app's tree (motuHome: an app fetched beside its motu project).
+  [ -z "$changed" ] && changed=$(find "$(cat "$launch/home")" \( -name build -o -name node_modules \) -prune \
       -o -type f -newer "$launch/args" -print -quit 2>/dev/null)
   [ -z "$changed" ] && changed=$(find "$here" -name node_modules -prune -o -type f -newer "$launch/args" -print -quit 2>/dev/null)
   if [ -n "$changed" ]; then

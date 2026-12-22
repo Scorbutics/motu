@@ -99,13 +99,15 @@ let package = Package(
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
         // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
-        .target(name: "SwiftUI", dependencies: ["MotuCombine", "Observation", "UIKit", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "CMotuInit"),
+        .target(name: "SwiftUI", dependencies: ["CMotuInit", "MotuCombine", "Observation", "UIKit", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",
             providers: [.apt(["libharfbuzz-dev", "libfreetype-dev", "zlib1g-dev"])]
         ),
-        .target(name: "MotuRaster", dependencies: ["CMotuText"]),
+        // Optimised in debug builds too: it works pixel by pixel, 20 times slower without. Its pixels are the same.
+        .target(name: "MotuRaster", dependencies: ["CMotuText"], swiftSettings: [.unsafeFlags(["-O"])]),
         // The lab's determinism: Swift's random stream, fixed (shared with the iOS lab build).
         .target(name: "MotuLab"),
         .target(name: "MotuRenderer", dependencies: [
@@ -129,7 +131,8 @@ package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditio
 for framework in stubbed {
     package.targets.append(.target(
         name: framework.name,
-        dependencies: ["AppleStubs"] + framework.dependencies.map { .target(name: $0) },
+        // StoreKit extends SwiftUI's environment (Device/StoreKit/SwiftUI.swift).
+        dependencies: ["AppleStubs"] + framework.dependencies.map { .target(name: $0) } + (framework.name == "StoreKit" ? ["SwiftUI"] : []),
         path: "Sources/Device/\(framework.name)"
     ))
     package.products.append(.library(name: framework.name, targets: [framework.name]))

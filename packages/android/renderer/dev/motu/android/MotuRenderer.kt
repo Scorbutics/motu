@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.SideEffect
@@ -60,7 +61,7 @@ import org.robolectric.annotation.LooperMode
 @RunWith(AndroidJUnit4::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @LooperMode(LooperMode.Mode.PAUSED)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [KeyMap::class, WindowRenderer::class, LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
+@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [ManifestProviders::class, KeyMap::class, WindowRenderer::class, LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
 class MotuRenderer {
 
     /** -Dmotu.trace=true: where a slow JVM (a browser one) is spending its time. */
@@ -306,7 +307,9 @@ class MotuRenderer {
                                         val (slot, args) = entry
                                         key(name, slot.generation) {
                                             Box(Modifier.placedOnlyIf(name == frameFocus).testTag(tagOf(name))) {
-                                                MotuProviders { slot.binding.Render(args) }
+                                                CompositionLocalProvider(LocalIslandTarget provides slot.binding.target) {
+                                                    MotuProviders { slot.binding.Render(args) }
+                                                }
                                             }
                                         }
                                     }

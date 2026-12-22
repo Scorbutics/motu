@@ -393,7 +393,14 @@ final class StubWriter {
         let symbol = "\"\(framework).\(m.id)\""
         let ownerIsClass = ownerKind(m.owner) == .classDecl || (m.owner != nil && index.types[m.owner!] == nil && inExtension && isLikelyClass(m.owner!))
         if let f = m.node.as(FunctionDeclSyntax.self) {
-            let header = "\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(f.signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            // A requirement has no default arguments (the interface shows the imported Objective-C method's).
+            var signature = f.signature
+            if inProtocol {
+                signature.parameterClause.parameters = FunctionParameterListSyntax(signature.parameterClause.parameters.map {
+                    $0.defaultValue == nil ? $0 : $0.with(\.type, $0.type.trimmed).with(\.defaultValue, nil)
+                })
+            }
+            let header = "\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
             if inProtocol && !defaultImplementation { emit(header, depth) } else {
                 let returns = f.signature.returnClause?.type.trimmedDescription
                 let body: String

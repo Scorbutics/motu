@@ -1156,6 +1156,16 @@ export async function runArchipelagoLagoon({ id, port = 5199 }) {
       try {
         result = await page.evaluate(() => {
           const rendered = (el) => (el ? (el.shadowRoot ? el.shadowRoot.innerHTML : el.innerHTML) : '');
+          // A NATIVE island is mounted long before it is drawn: its element exists at once, its picture (or
+          // the renderer's refusal) comes later. `pending` until then, so this never answers for a region
+          // nobody has drawn yet.
+          const nativeOf = (el) => {
+            const frame = el?.shadowRoot?.querySelector('[data-motu-native]') ?? el?.querySelector('[data-motu-native]');
+            if (!frame) return {};
+            const state = frame.dataset.motuNativeState ?? 'pending';
+            const box = state === 'error' ? frame.querySelector('[data-motu-native-code]') : null;
+            return { native: state, ...(box ? { code: Number(box.dataset.motuNativeCode), said: box.lastElementChild?.textContent ?? box.textContent } : {}) };
+          };
           const arch = document.querySelector('motu-archipelago');
           if (arch) {
             const root = arch.shadowRoot || arch;
@@ -1165,6 +1175,7 @@ export async function runArchipelagoLagoon({ id, port = 5199 }) {
                 slot: marker.getAttribute('slot'),
                 tag: child ? child.tagName.toLowerCase() : null,
                 len: rendered(child || marker).length,
+                ...nativeOf(child || marker),
               };
             });
             return { region: true, islands };
@@ -1176,13 +1187,17 @@ export async function runArchipelagoLagoon({ id, port = 5199 }) {
               slot: el.getAttribute('data-motu-slot'),
               tag: el.getAttribute('data-motu-island'),
               len: rendered(el).length,
+              ...nativeOf(el),
             }));
             return { region: true, islands };
           }
           return { region: false, islands: [] };
         });
         // Ready once the region is up and every declared slot has mounted its island element.
-        if (result.region && result.islands.length > 0 && result.islands.every((i) => i.tag)) break;
+        // A native one is ready once drawn or refused; one refusal is the answer (it can end the whole
+        // screen's composition, and the islands beside it then never hear back).
+        if (result.region && result.islands.length > 0 && result.islands.every((i) => i.tag) &&
+          (result.islands.every((i) => i.native !== 'pending') || result.islands.some((i) => i.native === 'error'))) break;
       } catch {
         // HMR/full reload destroyed the context — re-poll on the fresh one.
       }

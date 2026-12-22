@@ -171,6 +171,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                     .apply { isAccessible = true }.invoke(null) as List<android.database.sqlite.SQLiteDatabase>)
                     .forEach { db -> runCatching { db.close() } }
             }
+            forgetGraph()
             context.databaseList().filter { !it.endsWith("-journal") && !it.endsWith("-wal") && !it.endsWith("-shm") }
                 .forEach { context.deleteDatabase(it) }
             listOf(context.filesDir, context.cacheDir).forEach { dir -> dir.listFiles()?.forEach { it.deleteRecursively() } }
@@ -190,9 +191,51 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         }
         val intent = m.optString("activity").ifEmpty { null }
             ?.let { Intent().setClassName(context, it) }
-            ?: context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: launcher()
             ?: throw Contradicted("the app declares no LAUNCHER activity, and the launch names none")
         push(intent, requestCode = null)
+    }
+
+    /**
+     * What an uninstall ends with the process, beyond the files: the app's Hilt graph. Its singletons hold what
+     * they opened (SQLDelight's driver, a RoomDatabase: the very connection just closed, never reopened), so an
+     * app relaunched in this process waited for its data for ever. The next screen asks for the graph and gets
+     * a new one. A DataStore the old graph made still counts its file as taken: forgotten too, or the new
+     * one refuses to open it. What an app keeps in its own statics (a `preferencesDataStore` delegate's
+     * values, a Koin graph) stays: only a new process forgets those.
+     */
+    private fun forgetGraph() {
+        runCatching {
+            val app = context.applicationContext
+            val holder = app.javaClass.methods.firstOrNull { it.name == "componentManager" && it.parameterCount == 0 } ?: return@runCatching
+            val manager = holder.invoke(app)
+            val component = generateSequence<Class<*>>(manager.javaClass) { it.superclass }
+                .firstNotNullOf { c -> c.declaredFields.firstOrNull { it.name == "component" } }.apply { isAccessible = true }
+            component.set(manager, null)
+        }.onFailure { println("motu: the app's Hilt graph was not renewed (${it.message}): its singletons outlive this fresh launch") }
+        runCatching {
+            val storage = Class.forName("androidx.datastore.core.FileStorage")
+            val files = storage.getDeclaredField("activeFiles").apply { isAccessible = true }.get(null) as MutableCollection<*>
+            synchronized(files) { files.clear() }
+        }
+    }
+
+    /**
+     * The app's own LAUNCHER activity. A debug tool may add one of its own (LeakCanary does), which the
+     * system shows as a second icon, in a task of its own: the app's is the one in the app's task.
+     */
+    private fun launcher(): Intent? {
+        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName)
+        val found = context.packageManager.queryIntentActivities(main, 0).map { it.activityInfo }
+        val own = found.firstOrNull { it.taskAffinity == context.applicationInfo.taskAffinity } ?: found.firstOrNull()
+        return own?.let { Intent(main).setPackage(null).setClassName(it.packageName, it.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            ?: context.packageManager.getLaunchIntentForPackage(context.packageName)
+    }
+
+    /** The class a component names: an `<activity-alias>` (an app with several icons) runs its target's. */
+    private fun activityClass(component: android.content.ComponentName): Class<out Activity> {
+        val target = runCatching { context.packageManager.getActivityInfo(component, 0).targetActivity }.getOrNull()
+        return Class.forName(target ?: component.className).asSubclass(Activity::class.java)
     }
 
     /**
@@ -239,7 +282,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     private fun push(intent: Intent, requestCode: Int?, state: android.os.Bundle? = null) {
         finger.drop() // the window under it goes away
         val component = intent.component ?: throw Contradicted("cannot start $intent: no component")
-        val cls = Class.forName(component.className).asSubclass(Activity::class.java)
+        val cls = activityClass(component)
         stack.lastOrNull()?.controller?.pause()
         val controller = if (state == null) Robolectric.buildActivity(cls, intent).setup() else Robolectric.buildActivity(cls, intent).setup(state)
         stack.lastOrNull()?.controller?.stop()

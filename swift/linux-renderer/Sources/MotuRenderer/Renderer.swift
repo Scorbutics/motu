@@ -187,8 +187,16 @@ final class Renderer {
                 try pointer(msg, slot: slot, live: live)
                 return ["type": "settled", "seq": seq, "slot": name, "live": true]
             }
+            if action == "key" || action == "text" {
+                try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
+                if let live, live.conn == conn {
+                    live.forceFrame(whole: false)
+                    return ["type": "settled", "seq": seq, "slot": name, "live": true]
+                }
+                return settled(slot, seq: seq)
+            }
             guard action == "tap" else {
-                throw Contradicted("the Linux renderer answers settled taps only, not '\(action)', as the iOS renderer does")
+                throw Contradicted("the Linux renderer answers taps and typing, not '\(action)', as the iOS renderer does")
             }
             try tap(slot, node: msg["node"] as? Int, text: msg["text"] as? String)
             return settled(slot, seq: seq)

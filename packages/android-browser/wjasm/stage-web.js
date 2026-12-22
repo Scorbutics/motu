@@ -61,7 +61,7 @@ const withBr = (from, to) => {
 
 fs.mkdirSync(out, { recursive: true });
 const encoded = [];
-for (const f of ["index.html", "snap-web.js"]) place(path.join(ROOT, "snap/web", f), `snap/web/${f}`);
+for (const f of ["index.html", "pipes.js", "snap-web.js"]) place(path.join(ROOT, "snap/web", f), `snap/web/${f}`);
 // motu's protocol, the page's plugin (page/: the lagoon bridge, the frames), beside it.
 for (const f of ["motu.js", "frames-device.js"]) place(path.join(__dirname, "page", f), `snap/web/motu/${f}`);
 place(path.join(ROOT, "browser-jvm/web/jvm-host.js"), "browser-jvm/web/jvm-host.js");

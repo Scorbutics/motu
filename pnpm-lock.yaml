@@ -331,6 +331,54 @@ importers:
         specifier: '>=18'
         version: 19.2.8(react@19.2.8)
 
+  examples/kmp-wishapp/motu:
+    dependencies:
+      '@motujs/android':
+        specifier: workspace:*
+        version: link:../../../packages/android
+      '@motujs/android-browser':
+        specifier: workspace:*
+        version: link:../../../packages/android-browser
+      '@motujs/core':
+        specifier: workspace:*
+        version: link:../../../packages/core
+      '@motujs/native-islands':
+        specifier: workspace:*
+        version: link:../../../packages/native-islands
+      '@motujs/react':
+        specifier: workspace:*
+        version: link:../../../packages/react
+      '@motujs/runtime':
+        specifier: workspace:*
+        version: link:../../../packages/runtime
+      react:
+        specifier: '>=18'
+        version: 19.2.8
+      react-dom:
+        specifier: '>=18'
+        version: 19.2.8(react@19.2.8)
+
+  examples/kmp-wishapp/motu-ios:
+    dependencies:
+      '@motujs/core':
+        specifier: workspace:*
+        version: link:../../../packages/core
+      '@motujs/native-islands':
+        specifier: workspace:*
+        version: link:../../../packages/native-islands
+      '@motujs/react':
+        specifier: workspace:*
+        version: link:../../../packages/react
+      '@motujs/runtime':
+        specifier: workspace:*
+        version: link:../../../packages/runtime
+      react:
+        specifier: '>=18'
+        version: 19.2.8
+      react-dom:
+        specifier: '>=18'
+        version: 19.2.8(react@19.2.8)
+
   host-app:
     dependencies:
       '@motujs/chrome':
@@ -581,6 +629,8 @@ importers:
       '@motujs/coverage':
         specifier: workspace:*
         version: link:../coverage
+
+  packages/ios-kmp: {}
 
   packages/lab: {}
 

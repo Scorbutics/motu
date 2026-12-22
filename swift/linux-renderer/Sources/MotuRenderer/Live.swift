@@ -99,8 +99,9 @@ final class LiveStream {
             if !moving, !still {
                 still = true
                 // After the frames the worker still has: the page reads its islands once they are drawn.
+                let keyboard = Keyboard.isWanted
                 worker.async { [self] in
-                    peer.send(["type": "stream", "state": "still"])
+                    peer.send(["type": "stream", "state": "still", "keyboard": keyboard])
                     lock.lock()
                     timings.report(key)
                     lock.unlock()
@@ -156,7 +157,7 @@ final class LiveStream {
         ticks += 1
         let job = Job(
             tick: ticks, items: shot.items, reaches: reaches, width: width, height: height, damage: rect, full: full,
-            animating: engine.nextFrameIn != nil, engine: engineMs, damageMs: damageMs, handed: Date()
+            animating: engine.nextFrameIn != nil, keyboard: Keyboard.isWanted, engine: engineMs, damageMs: damageMs, handed: Date()
         )
         lock.lock()
         queued += 1
@@ -175,6 +176,7 @@ final class LiveStream {
         let damage: CGRect
         let full: Bool
         let animating: Bool
+        let keyboard: Bool
         let engine: Double
         let damageMs: Double
         let handed: Date
@@ -236,7 +238,7 @@ final class LiveStream {
                 "frame": number, "tick": job.tick,
                 "x": Int(r.minX), "y": Int(r.minY), "w": Int(r.width), "h": Int(r.height),
                 "width": job.width, "height": job.height, "full": job.full && !sent,
-                "animating": job.animating, "keyboard": false,
+                "animating": job.animating, "keyboard": job.keyboard,
                 "timing": [
                     "engine": ms(job.engine), "damage": ms(job.damageMs),
                     "queue": ms(start.timeIntervalSince(job.handed)), "paint": ms(painted.timeIntervalSince(start)),

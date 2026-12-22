@@ -181,7 +181,11 @@ for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) 
   hostBytes += fs.statSync(f.path).size;
 }
 
-const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}&files=../app.files&hoststat=../../host.json&host=../../host&plugin=motu/motu.js&bridge`;
+// The snapshot's and the JDK bundle's content hashes: the page keeps what they decode to under them
+// (snap-web.js, &snaphash, &jdkhash) and reads it back instead of decoding the same bytes on every load.
+const sha = (f) => require("crypto").createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 32);
+const hashQuery = `&snaphash=${sha(snapFile)}&jdkhash=${sha(path.join(site, "jdk.bundle.gz"))}`;
+const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}${hashQuery}&files=../app.files&hoststat=../../host.json&host=../../host&plugin=motu/motu.js&bridge`;
 fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   motu: "native-web-tree/1",
   renderer,

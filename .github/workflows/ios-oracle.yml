@@ -246,10 +246,13 @@ jobs:
       # MOTION: how iOS moves views over time (push and pop, the back swipe, scrolling, sheets, alerts, the
       # animation curves), sampled frame by frame by the lab's motion probes against the lab renderer still
       # running; idb sends the fingers. Never blocks the capture: oracle/motion/run.mjs says what it missed.
+      # On the iPad, only the presentations (the form sheet, a real popover).
       - name: Motion — the motion probes, sampled frame by frame on the Simulator
-        if: ${{ !cancelled() && matrix.example == 'ios-samples' && !matrix.device }}
+        if: ${{ !cancelled() && matrix.example == 'ios-samples' }}
         continue-on-error: true
         working-directory: examples/ios-samples/motu
+        env:
+          MOTU_MOTION_PROBES: ${{ matrix.device && 'SheetMotionProbe' || '' }}
         run: |
           # idb sends the fingers; without it the probes that move by themselves are still measured. Its
           # prebuilt release: Homebrew's formula is compiled, and needs an Xcode newer than the pinned one
@@ -262,7 +265,9 @@ jobs:
           fi
           idb --help > /dev/null && idb_companion --version || echo "::warning::idb is not usable: the swipes are skipped"
           # The back swipe is XCTest's finger (oracle/motion/edge): UIKit's pop gesture fails idb's at once.
-          if (cd ../../../oracle/motion/edge && xcodegen generate --quiet \
+          if [ -n "$MOTU_MOTION_PROBES" ]; then
+            :  # only the presentations: no back swipe
+          elif (cd ../../../oracle/motion/edge && xcodegen generate --quiet \
                 && xcodebuild build-for-testing -project EdgeSwipe.xcodeproj -scheme EdgeSwipe \
                      -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/edge-dd" -quiet); then
             export MOTU_EDGE_XCTESTRUN="$(ls "$RUNNER_TEMP"/edge-dd/Build/Products/*.xctestrun | head -1)"

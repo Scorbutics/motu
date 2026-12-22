@@ -41,13 +41,13 @@ function swipe(udid, [x1, y1, x2, y2], duration, delta = 5) {
 /** A finger from the leading edge, with XCTest (oracle/motion/edge, built for testing by the oracle job:
  *  MOTU_EDGE_XCTESTRUN names its .xctestrun). idb's touches reach UIKit's pop gesture and it fails them at once
  *  (captures 50836690256, 50879039715). Returns when the finger has lifted. */
-function edgeSwipe(udid, { y, to, speed }) {
+function edgeSwipe(udid, { y, swipes }) {
   const xctestrun = process.env.MOTU_EDGE_XCTESTRUN;
   if (!xctestrun) throw new Error('no MOTU_EDGE_XCTESTRUN: the edge swipe was not built');
   const r = spawnSync('xcodebuild', ['test-without-building', '-xctestrun', xctestrun,
     '-destination', `platform=iOS Simulator,id=${udid}`, '-only-testing:EdgeSwipe/EdgeSwipeTests/testBackSwipe'], {
-    encoding: 'utf8', timeout: 240_000,
-    env: { ...process.env, TEST_RUNNER_MOTU_SWIPE_Y: String(y), TEST_RUNNER_MOTU_SWIPE_TO: String(to), TEST_RUNNER_MOTU_SWIPE_SPEED: String(speed) },
+    encoding: 'utf8', timeout: 600_000,
+    env: { ...process.env, TEST_RUNNER_MOTU_SWIPE_Y: String(y), TEST_RUNNER_MOTU_SWIPES: swipes.map(([to, speed]) => `${to}:${speed}`).join(';') },
   });
   const said = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   console.log(said.split('\n').filter((l) => /MOTU_EDGE_SWIPE|error|failed|passed/i.test(l)).slice(0, 20).join('\n'));
@@ -90,10 +90,12 @@ function connect() {
 // What each probe needs: how long it moves by itself, and the fingers (from, to, seconds; then the wait
 // for the motion they start to end). Screen points on the iPhone the oracle boots (393 × 852 or larger):
 // a probe fills the screen.
-const probes = [
+const everyProbe = [
   { target: 'LabProbes.NavigationMotionProbe', wait: 3200 },
   { target: 'LabProbes.AnimationCurvesProbe', wait: 3300 },
-  { target: 'LabProbes.SheetMotionProbe', wait: 5600 },
+  // A sheet, an alert, a full-screen cover, a confirmation dialog and a popover, each in and out, and each at
+  // rest as a tree.
+  { target: 'LabProbes.SheetMotionProbe', wait: 12600 },
   {
     target: 'LabProbes.ScrollMotionProbe', wait: 1000, swipes: [
       // Inside the probe's 600-point scroll view, at the window's top.
@@ -107,12 +109,20 @@ const probes = [
     target: 'LabProbes.BackSwipeProbe', wait: 2000, swipes: [
       // From the leading edge, past the middle, inside the probe's 700 points, with XCTest (edgeSwipe): idb's
       // touches, at x=2 and at x=0, were failed by the pop gesture at once.
-      // First lifted before the middle, slowly (it goes back, still pushed), then past it.
-      { edge: { y: 420, to: 120, speed: 200 }, then: 3000 },
-      { edge: { y: 420, to: 330, speed: 800 }, then: 3000 },
+      // One XCTest run, the probe pushing again a second after each pop: lifted before the middle slowly
+      // (it goes back), past it; then where a slow finger's lift starts to pop (0.42 to 0.60 of the width),
+      // and how fast a short flick (0.2 of the width) must be to pop.
+      { edge: { y: 420, swipes: [[120, 200], [330, 800],
+        [169, 150], [189, 150], [205, 150], [221, 150], [241, 150],
+        [80, 300], [80, 600], [80, 1000], [80, 1500], [80, 2500]] }, then: 3000 },
     ],
   },
 ];
+
+// MOTU_MOTION_PROBES: only these (their names, comma-separated), as on the iPad, which has no back swipe
+// worth its own capture.
+const only = (process.env.MOTU_MOTION_PROBES ?? '').split(',').map((p) => p.trim()).filter(Boolean);
+const probes = only.length ? everyProbe.filter((p) => only.includes(p.target.split('.').pop())) : everyProbe;
 
 let renderer;
 try {

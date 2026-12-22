@@ -150,6 +150,13 @@ final class MotionSampler: NSObject {
         var lines: [String] = []
         Self.tree(view, depth: 0, into: &lines)
         for line in lines.prefix(150) { log("\(label) view \(line)") }
+        // Its ancestors, nearest first: the container that rounds and clips it (a sheet's corners).
+        var ancestor = view.superview
+        while let current = ancestor {
+            let layer = current.layer
+            log("\(label) up \(type(of: current)) \(Self.rect(current.convert(current.bounds, to: nil))) corner=\(Self.n(layer.cornerRadius)) curve=\(layer.cornerCurve.rawValue) masked=\(layer.maskedCorners.rawValue) clips=\(current.clipsToBounds || layer.masksToBounds)\(layer.mask.map { " mask=\(type(of: $0))" } ?? "")")
+            ancestor = current.superview
+        }
     }
 
     private static func tree(_ view: UIView, depth: Int, into out: inout [String]) {

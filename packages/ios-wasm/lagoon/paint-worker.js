@@ -85,6 +85,22 @@ const path = (svg, evenOdd) => cached(paths, (evenOdd ? 'E' : 'N') + svg, () => 
   return p;
 });
 
+/** A clip that is an upright rectangle (a scroll view's) as one, or null: it moves with every frame of a
+ * scroll, and Skia clips to a rectangle without reading a path. */
+const RECT = /^M(\S+) (\S+) L(\S+) (\S+) L(\S+) (\S+) L(\S+) (\S+) Z$/;
+function rectangle(svg) {
+  const m = RECT.exec(svg);
+  if (!m || m[2] !== m[4] || m[3] !== m[5] || m[6] !== m[8] || m[7] !== m[1]) return null;
+  const [l, t, r, b] = [+m[1], +m[2], +m[3], +m[6]];
+  return l <= r && t <= b ? CK.LTRBRect(l, t, r, b) : null;
+}
+
+function clip(sk, c) {
+  const rect = rectangle(c.path);
+  if (rect) sk.clipRect(rect, CK.ClipOp.Intersect, true);
+  else sk.clipPath(path(c.path, c.evenOdd ?? false), CK.ClipOp.Intersect, true);
+}
+
 /** The CSS weight of a Font.Weight value, as the engine reads it (PlatformFontFace.cssWeight), to the nearest face. */
 const STOPS = [[-0.8, 100], [-0.6, 200], [-0.4, 300], [0, 400], [0.23, 500], [0.3, 600], [0.4, 700], [0.56, 800], [0.62, 900]];
 function face(weight) {
@@ -116,7 +132,18 @@ function shaped(text, weight, size) {
   return runs;
 }
 
+/** The words waiting to be drawn together: a call into Skia costs more than the glyphs of a word do. */
+const batch = { font: null, tint: null, glyphs: new Uint16Array(512), at: new Float32Array(1024), n: 0 };
+function flushText(sk) {
+  if (batch.n) sk.drawGlyphs(batch.glyphs.subarray(0, batch.n), batch.at.subarray(0, batch.n * 2), 0, 0, batch.font, paint);
+  batch.n = 0;
+}
+
+const sameColor = (a, b) => a === b || (!!a && !!b && a.red === b.red && a.green === b.green && a.blue === b.blue && a.alpha === b.alpha);
+const BLACK = { red: 0, green: 0, blue: 0, alpha: 1 };
+
 function text(sk, item, dx, dy, tint) {
+  batch.font = batch.tint = null;
   for (const run of item.glyphs ?? []) {
     if (!run.text) continue;
     const weight = face(run.weight), key = `${weight}|${run.pointSize}|${run.italic ? 1 : 0}`;
@@ -128,11 +155,29 @@ function text(sk, item, dx, dy, tint) {
       if (run.italic) f.setSkewX(-0.2);
       return f;
     });
-    if (!tint) paint.setColor(color(run.color ?? item.color ?? { red: 0, green: 0, blue: 0, alpha: 1 }, item.opacity));
+    const ink = run.color ?? item.color ?? BLACK;
+    if (font !== batch.font || (!tint && !sameColor(ink, batch.tint))) {
+      flushText(sk);
+      batch.font = font;
+      batch.tint = ink;
+      if (!tint) paint.setColor(color(ink, item.opacity));
+    }
+    const x = dx + run.x, y = dy + run.baseline;
     for (const r of cached(texts, `${key}|${run.text}`, () => shaped(run.text, weight, run.pointSize))) {
-      sk.drawGlyphs(r.glyphs, r.positions, dx + run.x, dy + run.baseline, font, paint);
+      const count = r.glyphs.length;
+      if (batch.n + count > batch.glyphs.length) {
+        flushText(sk);
+        if (count > batch.glyphs.length) { batch.glyphs = new Uint16Array(count); batch.at = new Float32Array(count * 2); }
+      }
+      batch.glyphs.set(r.glyphs, batch.n);
+      for (let i = 0; i < count; i++) {
+        batch.at[2 * (batch.n + i)] = x + r.positions[2 * i];
+        batch.at[2 * (batch.n + i) + 1] = y + r.positions[2 * i + 1];
+      }
+      batch.n += count;
     }
   }
+  flushText(sk);
 }
 
 function shape(sk, item) {
@@ -206,7 +251,7 @@ function frame(bytes) {
   for (const item of list.items) {
     const clips = item.clips ?? [];
     if (clips.length) sk.save();
-    for (const c of clips) sk.clipPath(path(c.path, c.evenOdd ?? false), CK.ClipOp.Intersect, true);
+    for (const c of clips) clip(sk, c);
     draw(sk, item);
     if (clips.length) sk.restore();
   }
@@ -215,18 +260,45 @@ function frame(bytes) {
   return canvas.transferToImageBitmap();
 }
 
+/** What the first frames would otherwise wait for, done before the app opens: Skia's programs for the shapes
+ * apps draw, and every picture on the GPU (drawn once each, unseen). */
+function warm() {
+  if (!gr) return;
+  const sk = surface.getCanvas();
+  const ink = { red: 0.2, green: 0.4, blue: 0.6, alpha: 1 }, frame = [8, 8, 60, 40];
+  const round = 'M8 20 C8 10 10 8 20 8 L60 8 C66 8 68 10 68 20 L68 48 L8 48 Z';
+  const fill = { kind: 'fill', opacity: 1, color: ink, frame };
+  const stops = [{ location: 0, color: ink }, { location: 1, color: BLACK }];
+  const gradient = { kind: 'linear', start: [8, 8], end: [68, 48], stops };
+  const shapes = [{ outline: 'rect' }, { outline: 'roundedRect', cornerRadius: 8 }, { outline: 'ellipse' }, { outline: 'path', path: round }];
+  const words = { kind: 'text', opacity: 1, frame, color: ink, glyphs: [{ x: 0, baseline: 16, pointSize: 17, weight: 0, text: 'Aa' }] };
+  const items = shapes.flatMap((s) => [{ ...fill, ...s }, { ...fill, ...s, gradient }, { ...fill, ...s, shadow: { color: BLACK, radius: 4, offset: [0, 2] } }]);
+  for (const clipped of [false, true]) {
+    sk.save();
+    if (clipped) clip(sk, { path: round });
+    for (const item of [...items, words]) draw(sk, item);
+    sk.restore();
+    surface.flush();
+  }
+  for (const file of images.keys()) { draw(sk, { kind: 'image', opacity: 1, frame, image: file }); surface.flush(); }
+  sk.clear(CK.WHITE);
+  surface.flush();
+}
+
 onmessage = async ({ data: m }) => {
   if (m.type !== 'start') return;
   try {
     await start(m.base);
+    try { sized(390, 844); warm(); } catch (e) { console.warn(`motu ios-wasm: not warmed: ${e.message}`); }
   } catch (e) {
     postMessage({ type: 'failed', message: `the painter did not start: ${e?.stack ?? e}` });
     return;
   }
   m.port.onmessage = ({ data }) => {
     let bitmap = null;
+    const began = performance.now();
     try { bitmap = frame(data.frame); } catch (e) { console.error('motu ios-wasm: a frame was not drawn:', e); }
-    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height }, bitmap ? [bitmap] : []);
+    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height, ms: performance.now() - began, bytes: data.frame?.length }, bitmap ? [bitmap] : []);
   };
   postMessage({ type: 'ready' });
 };

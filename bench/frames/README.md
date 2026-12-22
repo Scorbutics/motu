@@ -136,3 +136,30 @@ browser_wasi_shim (`ENGINE_WASM=<module> node spike/serve.mjs …`). Engine + en
 - Not measured yet: the phone.
 
 Raw: `engine/2026-12-22-native.jsonl`, `engine/2026-12-22-node.jsonl`, `engine/2026-12-22-chrome-laptop.json`.
+
+## 2026-12-23, the published apps in Chrome on the laptop: profiled, then optimised
+
+`apps/profile.mjs` drives the apps of `examples/ios-apps/motu` and times engine and painter apart; the same
+scenarios again under the CPU profiler of both workers say where the time goes. Old and new build alternated,
+two runs each, ms (the range is the two runs):
+
+| Scenario | Engine p50 | Frame p50 | Frame p95 | Frames over 33 ms |
+| --- | --- | --- | --- | --- |
+| Wiggles scroll | 4.8–5.0 → 3.1–3.5 | 11.8–12.7 → 9.9–10.9 | 23.1–26.0 → 19.2–20.0 | 4–5 → 1–3 |
+| Wiggles push | 12.2–12.4 → 9.6–10.1 | 19.0–19.4 → 16.1–16.7 | 45.1–47.7 → 27.7–40.9 | 8 → 5–7 |
+| 2048 swipes | 3.9–4.4 → 1.5–1.7 | 8.2–9.0 → 5.7–6.1 | 22.0–24.3 → 11.3–15.1 | 2–4 → 3–4 |
+| TimingCurves play | 8.7–8.9 → 6.1–6.7 | 10.6–10.7 → 8.2–8.6 | 15.3–17.9 → 14.9–18.5 | 2–3 → 2 |
+
+- The longest frame, the first push of a detail screen: 325–328 ms → 230–236 ms. Later pushes: 134–149 → 62–81.
+- What changed: outlines kept between frames and their numbers written directly, unchanged text recognised by
+  its object, a shape's bounds measured once (the engine); a lift answered without reading the whole screen's
+  text, replies written directly (the lagoon); words drawn together, rectangular clips, shapes and pictures
+  prepared before the app opens (the painter).
+- That preparation costs: a local open takes about 1.45 s, 1.25 s before.
+- The pictures: 109 recorded frames drawn by both painters are identical (`apps/same-pictures.mjs`); at rest
+  the old and new builds differ by at most 16 pixels a screen, by 2 of 255 at most.
+- What remains: of the first push's engine time, about a third is Swift looking up type conformances for the
+  first time (Compute asks whether each new type is Equatable); 2048 still has paint frames of 30–47 ms.
+- Not measured: the phone.
+
+Raw: `apps/2026-12-23-laptop/`.

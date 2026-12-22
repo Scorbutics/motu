@@ -162,14 +162,22 @@ public final class BrowserLagoon {
             live = slot
             pointer(msg, slot: slot)
             let phase = msg["phase"] as? String ?? ""
-            guard phase == "up" else { return ["type": "settled", "seq": seq, "slot": Self.appSlot, "live": true, "phase": phase] }
+            // Live, a lift is answered at once as well: the page's ticks draw what it set in motion and say
+            // what happened, and the page asks for the app's text when that has come to rest (`tick`).
+            if phase == "up", slot.ticked { slot.unread = 0 }
+            guard phase == "up", !slot.ticked else { return ["type": "settled", "seq": seq, "slot": Self.appSlot, "live": true, "phase": phase] }
         case "key", "text":
             throw Contradicted("the in-browser iOS renderer sends no keyboard to an app yet: the finger only")
         default:
             throw Contradicted("app action '\(action)': one of launch, tap, pointer, back, answer, device, state")
         }
         let slot = try mounted(Self.appSlot)
-        var out = settled(slot, pictured: msg["picture"] as? Bool ?? false)
+        return state(of: slot, in: settled(slot, pictured: msg["picture"] as? Bool ?? false))
+    }
+
+    /// `reply` as the app's state: which app it is, and what happened.
+    private func state(of slot: BrowserSlot, in reply: Nrp.Message) -> Nrp.Message {
+        var out = reply
         out["activity"] = slot.target
         out["title"] = String(slot.target.split(separator: ".").first ?? Substring(slot.target))
         out["stack"] = [slot.target]
@@ -184,6 +192,7 @@ public final class BrowserLagoon {
     /// left to the ticks.
     private func settled(_ slot: BrowserSlot, pictured: Bool = true) -> Nrp.Message {
         let started = Date()
+        slot.unread = nil
         _ = Callback.drain()
         _ = Tasks.drain()
         slot.render(settling: !slot.ticked)
@@ -233,6 +242,20 @@ public final class BrowserLagoon {
         slot.moving = next.map { $0 < 0.1 } ?? false
         out["animating"] = slot.moving
         if let next, !slot.moving { out["wakeInMs"] = Int((next * 1000).rounded(.up)) }
+        guard slot.name == Self.appSlot else { return out }
+        if let waited = slot.unread { slot.unread = waited + elapsed }
+        if slot.moving, let waited = slot.unread, waited > 1 {
+            // An app that never comes to rest (an animation without end): its text is read all the same.
+            out["app"] = state(of: slot, in: settled(slot, pictured: false))
+        } else {
+            let happened = Witnesses.take()
+            if !happened.isEmpty {
+                var said: Nrp.Message = ["type": "settled", "seq": seq, "happened": happened]
+                let knobs = Knobs.state
+                if !knobs.isEmpty { said["device"] = knobs }
+                out["app"] = state(of: slot, in: said)
+            }
+        }
         return out
     }
 
@@ -311,6 +334,8 @@ final class BrowserSlot {
     /// The last tick said it was animating, and the time ticked since the last frame.
     var moving = false
     var waited = 0.0
+    /// Seconds since a finger lifted, until the app's text is read again.
+    var unread: Double?
 
     init(name: String, target: String, island: MotuIsland, seed: [String: Any]) {
         self.name = name

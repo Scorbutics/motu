@@ -1,0 +1,3765 @@
+{
+ "whole": {
+  "busy": 695.9,
+  "self": [
+   {
+    "ms": 37,
+    "share": 5.3,
+    "f": "wasm-function[5891]"
+   },
+   {
+    "ms": 30.5,
+    "share": 4.4,
+    "f": "wasm-function[3361]"
+   },
+   {
+    "ms": 30,
+    "share": 4.3,
+    "f": "wasm-function[5892]"
+   },
+   {
+    "ms": 22.6,
+    "share": 3.2,
+    "f": "texSubImage2D"
+   },
+   {
+    "ms": 20.8,
+    "share": 3,
+    "f": "(anonymous)"
+   },
+   {
+    "ms": 17,
+    "share": 2.4,
+    "f": "wasm-function[2073]"
+   },
+   {
+    "ms": 14.2,
+    "share": 2,
+    "f": "wasm-function[3327]"
+   },
+   {
+    "ms": 14.2,
+    "share": 2,
+    "f": "wasm-function[502]"
+   },
+   {
+    "ms": 13.9,
+    "share": 2,
+    "f": "cached"
+   },
+   {
+    "ms": 10.9,
+    "share": 1.6,
+    "f": "toWireType"
+   },
+   {
+    "ms": 10.7,
+    "share": 1.5,
+    "f": "wasm-function[864]"
+   },
+   {
+    "ms": 9.1,
+    "share": 1.3,
+    "f": "wasm-function[10269]"
+   },
+   {
+    "ms": 9.1,
+    "share": 1.3,
+    "f": "rectangle"
+   },
+   {
+    "ms": 8.1,
+    "share": 1.2,
+    "f": "text"
+   },
+   {
+    "ms": 7.6,
+    "share": 1.1,
+    "f": "wasm-to-js"
+   },
+   {
+    "ms": 7.3,
+    "share": 1.1,
+    "f": "decodeDisplayList"
+   },
+   {
+    "ms": 7.1,
+    "share": 1,
+    "f": "wasm-function[449]"
+   },
+   {
+    "ms": 7.1,
+    "share": 1,
+    "f": "wasm-function[11923]"
+   },
+   {
+    "ms": 7,
+    "share": 1,
+    "f": "js-to-wasm:i:i"
+   },
+   {
+    "ms": 6.3,
+    "share": 0.9,
+    "f": "decode"
+   },
+   {
+    "ms": 6.3,
+    "share": 0.9,
+    "f": "frame"
+   },
+   {
+    "ms": 5.8,
+    "share": 0.8,
+    "f": "wasm-function[5557]"
+   },
+   {
+    "ms": 5.7,
+    "share": 0.8,
+    "f": "wasm-function[10270]"
+   },
+   {
+    "ms": 5.7,
+    "share": 0.8,
+    "f": "wasm-function[308]"
+   },
+   {
+    "ms": 5.5,
+    "share": 0.8,
+    "f": "Ba"
+   },
+   {
+    "ms": 4.8,
+    "share": 0.7,
+    "f": "m.port.onmessage"
+   },
+   {
+    "ms": 4.6,
+    "share": 0.7,
+    "f": "wasm-function[8994]"
+   },
+   {
+    "ms": 4.6,
+    "share": 0.7,
+    "f": "wasm-function[4055]"
+   },
+   {
+    "ms": 3.9,
+    "share": 0.6,
+    "f": "clip"
+   },
+   {
+    "ms": 3.8,
+    "share": 0.5,
+    "f": "vertexAttribPointer"
+   },
+   {
+    "ms": 3.7,
+    "share": 0.5,
+    "f": "(garbage collector)"
+   },
+   {
+    "ms": 3.6,
+    "share": 0.5,
+    "f": "draw"
+   },
+   {
+    "ms": 3.5,
+    "share": 0.5,
+    "f": "getShaderParameter"
+   },
+   {
+    "ms": 3.3,
+    "share": 0.5,
+    "f": "postMessage"
+   },
+   {
+    "ms": 3.3,
+    "share": 0.5,
+    "f": "Aa"
+   },
+   {
+    "ms": 3.3,
+    "share": 0.5,
+    "f": "wasm-function[2841]"
+   },
+   {
+    "ms": 3.2,
+    "share": 0.5,
+    "f": "pixelStorei"
+   },
+   {
+    "ms": 3,
+    "share": 0.4,
+    "f": "Xa"
+   },
+   {
+    "ms": 2.9,
+    "share": 0.4,
+    "f": "wasm-function[8303]"
+   },
+   {
+    "ms": 2.7,
+    "share": 0.4,
+    "f": "list"
+   }
+  ],
+  "inclusive": [
+   {
+    "ms": 691.6,
+    "share": 99.4,
+    "f": "m.port.onmessage"
+   },
+   {
+    "ms": 682.8,
+    "share": 98.1,
+    "f": "frame"
+   },
+   {
+    "ms": 606.3,
+    "share": 87.1,
+    "f": "(anonymous)"
+   },
+   {
+    "ms": 425.1,
+    "share": 61.1,
+    "f": "js-to-wasm:i:i"
+   },
+   {
+    "ms": 353.6,
+    "share": 50.8,
+    "f": "draw"
+   },
+   {
+    "ms": 246.9,
+    "share": 35.5,
+    "f": "wasm-function[449]"
+   },
+   {
+    "ms": 227.3,
+    "share": 32.7,
+    "f": "wasm-function[8994]"
+   },
+   {
+    "ms": 197.8,
+    "share": 28.4,
+    "f": "wasm-function[1509]"
+   },
+   {
+    "ms": 197.8,
+    "share": 28.4,
+    "f": "wasm-function[716]"
+   },
+   {
+    "ms": 191.6,
+    "share": 27.5,
+    "f": "clip"
+   },
+   {
+    "ms": 158.1,
+    "share": 22.7,
+    "f": "cached"
+   },
+   {
+    "ms": 136.5,
+    "share": 19.6,
+    "f": "path"
+   },
+   {
+    "ms": 134.6,
+    "share": 19.3,
+    "f": "wasm-function[674]"
+   },
+   {
+    "ms": 131.9,
+    "share": 19,
+    "f": "shape"
+   },
+   {
+    "ms": 130.9,
+    "share": 18.8,
+    "f": "a.Canvas.drawRect"
+   },
+   {
+    "ms": 127.4,
+    "share": 18.3,
+    "f": "text"
+   },
+   {
+    "ms": 127.3,
+    "share": 18.3,
+    "f": "wasm-function[701]"
+   },
+   {
+    "ms": 127.3,
+    "share": 18.3,
+    "f": "wasm-function[11350]"
+   },
+   {
+    "ms": 126.9,
+    "share": 18.2,
+    "f": "wasm-function[11385]"
+   },
+   {
+    "ms": 125.6,
+    "share": 18,
+    "f": "wasm-function[8967]"
+   },
+   {
+    "ms": 125.2,
+    "share": 18,
+    "f": "wasm-function[1508]"
+   },
+   {
+    "ms": 124.9,
+    "share": 17.9,
+    "f": "wasm-function[4888]"
+   },
+   {
+    "ms": 109.4,
+    "share": 15.7,
+    "f": "wasm-function[4753]"
+   },
+   {
+    "ms": 109.2,
+    "share": 15.7,
+    "f": "wasm-function[10318]"
+   },
+   {
+    "ms": 108.5,
+    "share": 15.6,
+    "f": "wasm-function[10248]"
+   },
+   {
+    "ms": 108.4,
+    "share": 15.6,
+    "f": "wasm-function[854]"
+   },
+   {
+    "ms": 101.9,
+    "share": 14.6,
+    "f": "wasm-function[5311]"
+   },
+   {
+    "ms": 101.6,
+    "share": 14.6,
+    "f": "wasm-function[3325]"
+   },
+   {
+    "ms": 101.3,
+    "share": 14.6,
+    "f": "wasm-function[5314]"
+   },
+   {
+    "ms": 99.8,
+    "share": 14.3,
+    "f": "wasm-function[1376]"
+   },
+   {
+    "ms": 98.3,
+    "share": 14.1,
+    "f": "wasm-function[3327]"
+   },
+   {
+    "ms": 97.5,
+    "share": 14,
+    "f": "wasm-function[5891]"
+   },
+   {
+    "ms": 90.8,
+    "share": 13,
+    "f": "flushText"
+   },
+   {
+    "ms": 88.2,
+    "share": 12.7,
+    "f": "a.Canvas.drawGlyphs"
+   },
+   {
+    "ms": 87.7,
+    "share": 12.6,
+    "f": "image"
+   },
+   {
+    "ms": 84.9,
+    "share": 12.2,
+    "f": "wasm-function[1774]"
+   },
+   {
+    "ms": 84.3,
+    "share": 12.1,
+    "f": "a.Surface.flush"
+   },
+   {
+    "ms": 83.9,
+    "share": 12.1,
+    "f": "wasm-function[1518]"
+   },
+   {
+    "ms": 83.9,
+    "share": 12.1,
+    "f": "wasm-function[9685]"
+   },
+   {
+    "ms": 83.6,
+    "share": 12,
+    "f": "wasm-function[4845]"
+   },
+   {
+    "ms": 82.9,
+    "share": 11.9,
+    "f": "wasm-function[11631]"
+   },
+   {
+    "ms": 82.9,
+    "share": 11.9,
+    "f": "wasm-function[11601]"
+   },
+   {
+    "ms": 82.9,
+    "share": 11.9,
+    "f": "a.Canvas.drawImageRectOptions"
+   },
+   {
+    "ms": 82.2,
+    "share": 11.8,
+    "f": "wasm-function[11401]"
+   },
+   {
+    "ms": 82.2,
+    "share": 11.8,
+    "f": "wasm-function[2127]"
+   },
+   {
+    "ms": 81.9,
+    "share": 11.8,
+    "f": "wasm-function[1275]"
+   },
+   {
+    "ms": 81.6,
+    "share": 11.7,
+    "f": "wasm-function[11376]"
+   },
+   {
+    "ms": 81.3,
+    "share": 11.7,
+    "f": "wasm-function[11373]"
+   },
+   {
+    "ms": 79.6,
+    "share": 11.4,
+    "f": "wasm-function[8949]"
+   },
+   {
+    "ms": 79.6,
+    "share": 11.4,
+    "f": "wasm-function[4875]"
+   },
+   {
+    "ms": 79.6,
+    "share": 11.4,
+    "f": "wasm-function[8956]"
+   },
+   {
+    "ms": 79.2,
+    "share": 11.4,
+    "f": "wasm-function[3168]"
+   },
+   {
+    "ms": 69.8,
+    "share": 10,
+    "f": "wasm-function[4752]"
+   },
+   {
+    "ms": 66.4,
+    "share": 9.5,
+    "f": "wasm-to-js"
+   },
+   {
+    "ms": 62.8,
+    "share": 9,
+    "f": "wasm-function[1046]"
+   },
+   {
+    "ms": 60.9,
+    "share": 8.8,
+    "f": "wasm-function[8924]"
+   },
+   {
+    "ms": 58.9,
+    "share": 8.5,
+    "f": "wasm-function[4717]"
+   },
+   {
+    "ms": 54.5,
+    "share": 7.8,
+    "f": "wasm-function[4496]"
+   },
+   {
+    "ms": 53.7,
+    "share": 7.7,
+    "f": "wasm-function[2073]"
+   },
+   {
+    "ms": 50.9,
+    "share": 7.3,
+    "f": "wasm-function[1987]"
+   },
+   {
+    "ms": 49.6,
+    "share": 7.1,
+    "f": "wasm-function[8780]"
+   },
+   {
+    "ms": 48.9,
+    "share": 7,
+    "f": "js-to-wasm:iiiiiffii:"
+   },
+   {
+    "ms": 37.6,
+    "share": 5.4,
+    "f": "wasm-function[4761]"
+   },
+   {
+    "ms": 36.2,
+    "share": 5.2,
+    "f": "wasm-function[2427]"
+   },
+   {
+    "ms": 35.5,
+    "share": 5.1,
+    "f": "js-to-wasm:iiii:"
+   },
+   {
+    "ms": 33.9,
+    "share": 4.9,
+    "f": "wasm-function[2155]"
+   },
+   {
+    "ms": 33.6,
+    "share": 4.8,
+    "f": "wasm-function[3574]"
+   },
+   {
+    "ms": 33.6,
+    "share": 4.8,
+    "f": "wasm-function[7721]"
+   },
+   {
+    "ms": 32.1,
+    "share": 4.6,
+    "f": "wasm-function[5392]"
+   },
+   {
+    "ms": 31.6,
+    "share": 4.5,
+    "f": "wasm-function[8159]"
+   },
+   {
+    "ms": 31.5,
+    "share": 4.5,
+    "f": "wasm-function[3361]"
+   },
+   {
+    "ms": 31.4,
+    "share": 4.5,
+    "f": "wasm-function[507]"
+   },
+   {
+    "ms": 31.4,
+    "share": 4.5,
+    "f": "wasm-function[7672]"
+   },
+   {
+    "ms": 30,
+    "share": 4.3,
+    "f": "wasm-function[5892]"
+   },
+   {
+    "ms": 28.7,
+    "share": 4.1,
+    "f": "wasm-function[4366]"
+   },
+   {
+    "ms": 24.9,
+    "share": 3.6,
+    "f": "wasm-function[2877]"
+   },
+   {
+    "ms": 24.6,
+    "share": 3.5,
+    "f": "wasm-function[6995]"
+   },
+   {
+    "ms": 24.2,
+    "share": 3.5,
+    "f": "wasm-function[4392]"
+   },
+   {
+    "ms": 23.9,
+    "share": 3.4,
+    "f": "wasm-function[5717]"
+   },
+   {
+    "ms": 22.9,
+    "share": 3.3,
+    "f": "Ia"
+   },
+   {
+    "ms": 22.6,
+    "share": 3.2,
+    "f": "texSubImage2D"
+   },
+   {
+    "ms": 22.5,
+    "share": 3.2,
+    "f": "a.Canvas.clipRect"
+   },
+   {
+    "ms": 20.8,
+    "share": 3,
+    "f": "decodeDisplayList"
+   },
+   {
+    "ms": 20.4,
+    "share": 2.9,
+    "f": "toWireType"
+   },
+   {
+    "ms": 20.3,
+    "share": 2.9,
+    "f": "wasm-function[2415]"
+   },
+   {
+    "ms": 20.2,
+    "share": 2.9,
+    "f": "js-to-wasm:iiiii:"
+   },
+   {
+    "ms": 19.6,
+    "share": 2.8,
+    "f": "wasm-function[5564]"
+   },
+   {
+    "ms": 17.2,
+    "share": 2.5,
+    "f": "wasm-function[5557]"
+   },
+   {
+    "ms": 17.2,
+    "share": 2.5,
+    "f": "wasm-function[4814]"
+   },
+   {
+    "ms": 17.2,
+    "share": 2.5,
+    "f": "wasm-function[8298]"
+   },
+   {
+    "ms": 16.7,
+    "share": 2.4,
+    "f": "wasm-function[708]"
+   },
+   {
+    "ms": 16,
+    "share": 2.3,
+    "f": "wasm-function[4062]"
+   },
+   {
+    "ms": 16,
+    "share": 2.3,
+    "f": "wasm-function[10269]"
+   },
+   {
+    "ms": 15.7,
+    "share": 2.3,
+    "f": "wasm-function[1746]"
+   },
+   {
+    "ms": 15.1,
+    "share": 2.2,
+    "f": "wasm-function[710]"
+   },
+   {
+    "ms": 14.8,
+    "share": 2.1,
+    "f": "wasm-function[3777]"
+   },
+   {
+    "ms": 14.2,
+    "share": 2,
+    "f": "wasm-function[502]"
+   },
+   {
+    "ms": 14.2,
+    "share": 2,
+    "f": "wasm-function[2126]"
+   },
+   {
+    "ms": 13.7,
+    "share": 2,
+    "f": "shaped"
+   },
+   {
+    "ms": 13,
+    "share": 1.9,
+    "f": "wasm-function[4055]"
+   },
+   {
+    "ms": 12.8,
+    "share": 1.8,
+    "f": "wasm-function[8068]"
+   },
+   {
+    "ms": 12.5,
+    "share": 1.8,
+    "f": "wasm-function[3472]"
+   },
+   {
+    "ms": 12.5,
+    "share": 1.8,
+    "f": "wasm-function[8153]"
+   },
+   {
+    "ms": 12.5,
+    "share": 1.8,
+    "f": "wasm-function[3329]"
+   },
+   {
+    "ms": 12.1,
+    "share": 1.7,
+    "f": "wasm-function[12347]"
+   },
+   {
+    "ms": 11.5,
+    "share": 1.6,
+    "f": "wasm-function[8973]"
+   },
+   {
+    "ms": 11.3,
+    "share": 1.6,
+    "f": "wasm-function[1939]"
+   },
+   {
+    "ms": 11.1,
+    "share": 1.6,
+    "f": "wasm-function[4873]"
+   },
+   {
+    "ms": 10.8,
+    "share": 1.5,
+    "f": "wasm-function[4497]"
+   },
+   {
+    "ms": 10.7,
+    "share": 1.5,
+    "f": "wasm-function[864]"
+   },
+   {
+    "ms": 10.5,
+    "share": 1.5,
+    "f": "wasm-function[1823]"
+   },
+   {
+    "ms": 10.2,
+    "share": 1.5,
+    "f": "wasm-function[902]"
+   },
+   {
+    "ms": 10.2,
+    "share": 1.5,
+    "f": "wasm-function[4350]"
+   },
+   {
+    "ms": 10.1,
+    "share": 1.4,
+    "f": "wasm-function[4891]"
+   },
+   {
+    "ms": 10,
+    "share": 1.4,
+    "f": "wasm-function[7753]"
+   },
+   {
+    "ms": 10,
+    "share": 1.4,
+    "f": "wasm-function[4758]"
+   },
+   {
+    "ms": 9.8,
+    "share": 1.4,
+    "f": "a.Paint.setColor"
+   },
+   {
+    "ms": 9.8,
+    "share": 1.4,
+    "f": "rectangle"
+   },
+   {
+    "ms": 9.7,
+    "share": 1.4,
+    "f": "wasm-function[8525]"
+   },
+   {
+    "ms": 9.7,
+    "share": 1.4,
+    "f": "wasm-function[885]"
+   },
+   {
+    "ms": 9.5,
+    "share": 1.4,
+    "f": "wasm-function[3477]"
+   },
+   {
+    "ms": 9.3,
+    "share": 1.3,
+    "f": "wasm-function[11923]"
+   },
+   {
+    "ms": 9.2,
+    "share": 1.3,
+    "f": "wasm-function[8938]"
+   },
+   {
+    "ms": 9.2,
+    "share": 1.3,
+    "f": "wasm-function[7667]"
+   },
+   {
+    "ms": 9.1,
+    "share": 1.3,
+    "f": "wasm-function[4604]"
+   },
+   {
+    "ms": 8.9,
+    "share": 1.3,
+    "f": "wasm-function[4325]"
+   },
+   {
+    "ms": 8.9,
+    "share": 1.3,
+    "f": "wasm-function[1825]"
+   },
+   {
+    "ms": 8.8,
+    "share": 1.3,
+    "f": "wasm-function[8303]"
+   },
+   {
+    "ms": 8.8,
+    "share": 1.3,
+    "f": "wasm-function[8729]"
+   },
+   {
+    "ms": 8.6,
+    "share": 1.2,
+    "f": "js-to-wasm:ii:i"
+   },
+   {
+    "ms": 8.6,
+    "share": 1.2,
+    "f": "wasm-function[1742]"
+   },
+   {
+    "ms": 8.4,
+    "share": 1.2,
+    "f": "wasm-function[1467]"
+   },
+   {
+    "ms": 8.4,
+    "share": 1.2,
+    "f": "wasm-function[4812]"
+   },
+   {
+    "ms": 8.3,
+    "share": 1.2,
+    "f": "js-to-wasm:iiiiiiii:"
+   },
+   {
+    "ms": 8.3,
+    "share": 1.2,
+    "f": "js-to-wasm:ii:"
+   },
+   {
+    "ms": 7.9,
+    "share": 1.1,
+    "f": "wasm-function[2006]"
+   },
+   {
+    "ms": 7.5,
+    "share": 1.1,
+    "f": "wasm-function[1132]"
+   },
+   {
+    "ms": 7.4,
+    "share": 1.1,
+    "f": "wasm-function[4551]"
+   },
+   {
+    "ms": 7.3,
+    "share": 1,
+    "f": "wasm-function[7654]"
+   },
+   {
+    "ms": 7,
+    "share": 1,
+    "f": "wasm-function[4834]"
+   },
+   {
+    "ms": 6.8,
+    "share": 1,
+    "f": "wasm-function[1035]"
+   },
+   {
+    "ms": 6.8,
+    "share": 1,
+    "f": "wasm-function[4612]"
+   },
+   {
+    "ms": 6.8,
+    "share": 1,
+    "f": "wasm-function[280]"
+   },
+   {
+    "ms": 6.6,
+    "share": 0.9,
+    "f": "a.Canvas.clear"
+   },
+   {
+    "ms": 6.4,
+    "share": 0.9,
+    "f": "wasm-function[10270]"
+   },
+   {
+    "ms": 6.4,
+    "share": 0.9,
+    "f": "wasm-function[3032]"
+   },
+   {
+    "ms": 6.3,
+    "share": 0.9,
+    "f": "decode"
+   },
+   {
+    "ms": 6.1,
+    "share": 0.9,
+    "f": "wasm-function[877]"
+   },
+   {
+    "ms": 6,
+    "share": 0.9,
+    "f": "wasm-function[6277]"
+   },
+   {
+    "ms": 5.9,
+    "share": 0.8,
+    "f": "wasm-function[8939]"
+   }
+  ]
+ },
+ "slowest": [
+  {
+   "ms": 26.2,
+   "busy": 26.2,
+   "self": [
+    {
+     "ms": 1.6,
+     "share": 6.2,
+     "f": "(anonymous)"
+    },
+    {
+     "ms": 1.3,
+     "share": 4.9,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 1,
+     "share": 3.9,
+     "f": "Aa"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "toWireType"
+    },
+    {
+     "ms": 1,
+     "share": 3.7,
+     "f": "shaped"
+    },
+    {
+     "ms": 0.9,
+     "share": 3.5,
+     "f": "wasm-function[2272]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "decodeDisplayList"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.6,
+     "f": "js-to-wasm:i:i"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.6,
+     "f": "wasm-function[10270]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "f"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[238]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "cached"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "i"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.3,
+     "f": "wasm-function[2822]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.4,
+     "f": "wasm-function[3361]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.4,
+     "f": "wasm-function[5893]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2841]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1153]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1364]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[11923]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[5892]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[932]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2934]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2525]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[6995]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "texSubImage2D"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[6163]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "rectangle"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[6530]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2073]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "l"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[320]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[4875]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[6171]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2749]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[4072]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[12232]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[5557]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2897]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1478]"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 25.9,
+     "share": 98.8,
+     "f": "m.port.onmessage"
+    },
+    {
+     "ms": 25.6,
+     "share": 97.6,
+     "f": "frame"
+    },
+    {
+     "ms": 23.3,
+     "share": 88.8,
+     "f": "(anonymous)"
+    },
+    {
+     "ms": 19.7,
+     "share": 75,
+     "f": "draw"
+    },
+    {
+     "ms": 19,
+     "share": 72.4,
+     "f": "js-to-wasm:i:i"
+    },
+    {
+     "ms": 16.4,
+     "share": 62.5,
+     "f": "cached"
+    },
+    {
+     "ms": 16.3,
+     "share": 62.2,
+     "f": "text"
+    },
+    {
+     "ms": 13.7,
+     "share": 52.3,
+     "f": "shaped"
+    },
+    {
+     "ms": 4.9,
+     "share": 18.6,
+     "f": "wasm-function[6493]"
+    },
+    {
+     "ms": 4.9,
+     "share": 18.6,
+     "f": "wasm-function[3395]"
+    },
+    {
+     "ms": 3.9,
+     "share": 14.8,
+     "f": "wasm-function[6479]"
+    },
+    {
+     "ms": 3.9,
+     "share": 14.8,
+     "f": "wasm-function[4978]"
+    },
+    {
+     "ms": 3.9,
+     "share": 14.8,
+     "f": "wasm-function[1801]"
+    },
+    {
+     "ms": 3.9,
+     "share": 14.8,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 3.6,
+     "share": 13.6,
+     "f": "wasm-function[8853]"
+    },
+    {
+     "ms": 3.4,
+     "share": 12.8,
+     "f": "wasm-function[8994]"
+    },
+    {
+     "ms": 3.4,
+     "share": 12.8,
+     "f": "wasm-function[449]"
+    },
+    {
+     "ms": 3,
+     "share": 11.5,
+     "f": "clip"
+    },
+    {
+     "ms": 2.9,
+     "share": 11.2,
+     "f": "wasm-function[6512]"
+    },
+    {
+     "ms": 2.9,
+     "share": 11.2,
+     "f": "wasm-function[6515]"
+    },
+    {
+     "ms": 2.7,
+     "share": 10.3,
+     "f": "wasm-function[716]"
+    },
+    {
+     "ms": 2.7,
+     "share": 10.3,
+     "f": "wasm-function[1509]"
+    },
+    {
+     "ms": 2.7,
+     "share": 10.1,
+     "f": "toWireType"
+    },
+    {
+     "ms": 2.6,
+     "share": 10.1,
+     "f": "wasm-function[3325]"
+    },
+    {
+     "ms": 2.6,
+     "share": 10.1,
+     "f": "wasm-function[5311]"
+    },
+    {
+     "ms": 2.6,
+     "share": 10.1,
+     "f": "wasm-function[854]"
+    },
+    {
+     "ms": 2.6,
+     "share": 10.1,
+     "f": "wasm-function[4753]"
+    },
+    {
+     "ms": 2.6,
+     "share": 10.1,
+     "f": "wasm-function[4888]"
+    },
+    {
+     "ms": 2.4,
+     "share": 9,
+     "f": "path"
+    },
+    {
+     "ms": 2.3,
+     "share": 8.9,
+     "f": "wasm-function[3327]"
+    },
+    {
+     "ms": 2.3,
+     "share": 8.9,
+     "f": "wasm-function[5314]"
+    },
+    {
+     "ms": 2.3,
+     "share": 8.8,
+     "f": "d.ParagraphBuilder.MakeFromFontProvider"
+    },
+    {
+     "ms": 2.3,
+     "share": 8.8,
+     "f": "wasm-function[6337]"
+    },
+    {
+     "ms": 2.3,
+     "share": 8.8,
+     "f": "wasm-function[6508]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "wasm-function[1508]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "wasm-function[8967]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "wasm-function[11385]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "wasm-function[701]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "wasm-function[11350]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "wasm-function[674]"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "a.Canvas.drawRect"
+    },
+    {
+     "ms": 2,
+     "share": 7.7,
+     "f": "shape"
+    },
+    {
+     "ms": 2,
+     "share": 7.6,
+     "f": "wasm-function[6327]"
+    },
+    {
+     "ms": 2,
+     "share": 7.5,
+     "f": "wasm-function[8949]"
+    },
+    {
+     "ms": 2,
+     "share": 7.5,
+     "f": "wasm-function[11373]"
+    },
+    {
+     "ms": 2,
+     "share": 7.5,
+     "f": "wasm-function[11631]"
+    },
+    {
+     "ms": 2,
+     "share": 7.5,
+     "f": "wasm-function[11601]"
+    },
+    {
+     "ms": 2,
+     "share": 7.5,
+     "f": "a.Canvas.drawGlyphs"
+    },
+    {
+     "ms": 2,
+     "share": 7.5,
+     "f": "flushText"
+    },
+    {
+     "ms": 1.9,
+     "share": 7.2,
+     "f": "wasm-function[4845]"
+    },
+    {
+     "ms": 1.9,
+     "share": 7.2,
+     "f": "wasm-function[1518]"
+    },
+    {
+     "ms": 1.9,
+     "share": 7.2,
+     "f": "wasm-function[9685]"
+    },
+    {
+     "ms": 1.9,
+     "share": 7.2,
+     "f": "wasm-function[1774]"
+    },
+    {
+     "ms": 1.9,
+     "share": 7.2,
+     "f": "a.Surface.flush"
+    },
+    {
+     "ms": 1.7,
+     "share": 6.4,
+     "f": "wasm-function[1153]"
+    },
+    {
+     "ms": 1.6,
+     "share": 6.3,
+     "f": "wasm-function[6163]"
+    },
+    {
+     "ms": 1.6,
+     "share": 6.3,
+     "f": "wasm-function[2752]"
+    },
+    {
+     "ms": 1.4,
+     "share": 5.2,
+     "f": "wasm-function[2073]"
+    },
+    {
+     "ms": 1.3,
+     "share": 5.1,
+     "f": "wasm-function[746]"
+    },
+    {
+     "ms": 1.3,
+     "share": 5.1,
+     "f": "wasm-function[9840]"
+    },
+    {
+     "ms": 1.3,
+     "share": 5.1,
+     "f": "wasm-function[5322]"
+    },
+    {
+     "ms": 1.3,
+     "share": 4.8,
+     "f": "wasm-function[8303]"
+    },
+    {
+     "ms": 1.3,
+     "share": 4.8,
+     "f": "wasm-function[8153]"
+    },
+    {
+     "ms": 1.3,
+     "share": 4.8,
+     "f": "wasm-function[3329]"
+    },
+    {
+     "ms": 1.3,
+     "share": 4.8,
+     "f": "wasm-function[8068]"
+    },
+    {
+     "ms": 1,
+     "share": 3.9,
+     "f": "Aa"
+    },
+    {
+     "ms": 1,
+     "share": 3.9,
+     "f": "wasm-function[1777]"
+    },
+    {
+     "ms": 1,
+     "share": 3.9,
+     "f": "wasm-function[1596]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[4875]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[3168]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[8956]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[11376]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[1275]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[11401]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[2127]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "a.Canvas.drawImageRectOptions"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "image"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[4055]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[4062]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[6995]"
+    },
+    {
+     "ms": 1,
+     "share": 3.8,
+     "f": "wasm-function[2877]"
+    },
+    {
+     "ms": 0.9,
+     "share": 3.5,
+     "f": "wasm-function[2272]"
+    },
+    {
+     "ms": 0.9,
+     "share": 3.5,
+     "f": "wasm-function[1932]"
+    },
+    {
+     "ms": 0.9,
+     "share": 3.5,
+     "f": "wasm-function[7114]"
+    },
+    {
+     "ms": 0.9,
+     "share": 3.5,
+     "f": "wasm-function[9839]"
+    },
+    {
+     "ms": 0.9,
+     "share": 3.5,
+     "f": "wasm-function[5525]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "wasm-function[5891]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "wasm-function[3574]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "wasm-function[2155]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "wasm-function[1376]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "wasm-function[10248]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "wasm-function[10318]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.7,
+     "f": "decodeDisplayList"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.6,
+     "f": "wasm-function[10270]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[7093]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[7387]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[6331]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[3927]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[6544]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[572]"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "Object.assign"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "f"
+    },
+    {
+     "ms": 0.7,
+     "share": 2.5,
+     "f": "wasm-function[238]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.5,
+     "f": "wasm-function[8924]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.5,
+     "f": "wasm-function[5717]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.5,
+     "f": "wasm-function[2502]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.5,
+     "f": "w"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[5557]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[5564]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[7109]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[4834]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[7654]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[2006]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[7672]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[507]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[4496]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "wasm-function[1901]"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.4,
+     "f": "i"
+    },
+    {
+     "ms": 0.6,
+     "share": 2.3,
+     "f": "wasm-function[2822]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.4,
+     "f": "wasm-function[3361]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.4,
+     "f": "wasm-function[5392]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.4,
+     "f": "wasm-function[2415]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.4,
+     "f": "wasm-function[5893]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2841]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1364]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[5002]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[4906]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[3183]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[11923]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[10269]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[5892]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[3937]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[6545]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[4031]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[932]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2421]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[3172]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[8939]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1825]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[902]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1939]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2934]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2525]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2065]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[2064]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[1595]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "texSubImage2D"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "Ia"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[4392]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.3,
+     "f": "wasm-function[4366]"
+    }
+   ]
+  },
+  {
+   "ms": 21.2,
+   "busy": 21.2,
+   "self": [
+    {
+     "ms": 2.9,
+     "share": 13.7,
+     "f": "getShaderParameter"
+    },
+    {
+     "ms": 2.2,
+     "share": 10.3,
+     "f": "getProgramParameter"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[3361]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[8303]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[11800]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "Ba"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[7114]"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.7,
+     "f": "frame"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[388]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[3122]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "transferToImageBitmap"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "js-to-wasm:i:i"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[5892]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[1142]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[794]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[6277]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[2073]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[10318]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[4956]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[3964]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[502]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[621]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[748]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[345]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[473]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[2067]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[1534]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "a.Paint.setColor"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[8065]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "X"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[522]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[5064]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[5564]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[1825]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[11788]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "nb"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "Aa"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "vertexAttribPointer"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[7870]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[769]"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 21.2,
+     "share": 100,
+     "f": "frame"
+    },
+    {
+     "ms": 21.2,
+     "share": 100,
+     "f": "m.port.onmessage"
+    },
+    {
+     "ms": 20.1,
+     "share": 95.2,
+     "f": "(anonymous)"
+    },
+    {
+     "ms": 19.2,
+     "share": 90.7,
+     "f": "js-to-wasm:i:i"
+    },
+    {
+     "ms": 10.5,
+     "share": 49.7,
+     "f": "wasm-function[4845]"
+    },
+    {
+     "ms": 10.5,
+     "share": 49.7,
+     "f": "wasm-function[1518]"
+    },
+    {
+     "ms": 10.5,
+     "share": 49.7,
+     "f": "wasm-function[9685]"
+    },
+    {
+     "ms": 10.5,
+     "share": 49.7,
+     "f": "wasm-function[1774]"
+    },
+    {
+     "ms": 10.5,
+     "share": 49.7,
+     "f": "a.Surface.flush"
+    },
+    {
+     "ms": 8.3,
+     "share": 39.3,
+     "f": "wasm-function[4496]"
+    },
+    {
+     "ms": 7.7,
+     "share": 36.3,
+     "f": "wasm-function[7672]"
+    },
+    {
+     "ms": 7.7,
+     "share": 36.3,
+     "f": "wasm-function[507]"
+    },
+    {
+     "ms": 7.4,
+     "share": 34.8,
+     "f": "wasm-function[4325]"
+    },
+    {
+     "ms": 7.4,
+     "share": 34.8,
+     "f": "wasm-function[4350]"
+    },
+    {
+     "ms": 7.3,
+     "share": 34.7,
+     "f": "wasm-function[674]"
+    },
+    {
+     "ms": 6,
+     "share": 28.5,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 5.8,
+     "share": 27.3,
+     "f": "wasm-function[8159]"
+    },
+    {
+     "ms": 5.8,
+     "share": 27.2,
+     "f": "draw"
+    },
+    {
+     "ms": 4.8,
+     "share": 22.8,
+     "f": "wasm-function[449]"
+    },
+    {
+     "ms": 4.5,
+     "share": 21.2,
+     "f": "wasm-function[8994]"
+    },
+    {
+     "ms": 3.9,
+     "share": 18.3,
+     "f": "wasm-function[716]"
+    },
+    {
+     "ms": 3.9,
+     "share": 18.3,
+     "f": "wasm-function[1509]"
+    },
+    {
+     "ms": 3.5,
+     "share": 16.7,
+     "f": "clip"
+    },
+    {
+     "ms": 2.9,
+     "share": 13.7,
+     "f": "getShaderParameter"
+    },
+    {
+     "ms": 2.9,
+     "share": 13.7,
+     "f": "na"
+    },
+    {
+     "ms": 2.9,
+     "share": 13.7,
+     "f": "wasm-function[1488]"
+    },
+    {
+     "ms": 2.9,
+     "share": 13.6,
+     "f": "cached"
+    },
+    {
+     "ms": 2.9,
+     "share": 13.6,
+     "f": "path"
+    },
+    {
+     "ms": 2.9,
+     "share": 13.6,
+     "f": "wasm-function[4888]"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "wasm-function[1508]"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "wasm-function[8967]"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "wasm-function[11385]"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "wasm-function[701]"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "wasm-function[11350]"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "a.Canvas.drawRect"
+    },
+    {
+     "ms": 2.3,
+     "share": 10.7,
+     "f": "shape"
+    },
+    {
+     "ms": 2.2,
+     "share": 10.3,
+     "f": "getProgramParameter"
+    },
+    {
+     "ms": 2.2,
+     "share": 10.3,
+     "f": "la"
+    },
+    {
+     "ms": 2.2,
+     "share": 10.3,
+     "f": "wasm-function[2317]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[10318]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[3327]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[5314]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[3325]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[5311]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[854]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[4753]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[4875]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[3168]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[8956]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[11376]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[1275]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[11401]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "wasm-function[2127]"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "a.Canvas.drawImageRectOptions"
+    },
+    {
+     "ms": 1.9,
+     "share": 9.1,
+     "f": "image"
+    },
+    {
+     "ms": 1.9,
+     "share": 9,
+     "f": "wasm-function[7876]"
+    },
+    {
+     "ms": 1.9,
+     "share": 8.9,
+     "f": "wasm-function[8303]"
+    },
+    {
+     "ms": 1.9,
+     "share": 8.9,
+     "f": "wasm-function[8153]"
+    },
+    {
+     "ms": 1.9,
+     "share": 8.9,
+     "f": "wasm-function[3329]"
+    },
+    {
+     "ms": 1.9,
+     "share": 8.9,
+     "f": "wasm-function[8068]"
+    },
+    {
+     "ms": 1.6,
+     "share": 7.8,
+     "f": "wasm-function[1473]"
+    },
+    {
+     "ms": 1.6,
+     "share": 7.6,
+     "f": "wasm-function[1763]"
+    },
+    {
+     "ms": 1.6,
+     "share": 7.6,
+     "f": "wasm-function[10248]"
+    },
+    {
+     "ms": 1.6,
+     "share": 7.5,
+     "f": "text"
+    },
+    {
+     "ms": 1.3,
+     "share": 6.1,
+     "f": "wasm-function[2073]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6.1,
+     "f": "wasm-function[5891]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6.1,
+     "f": "wasm-function[3574]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6.1,
+     "f": "wasm-function[2155]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6.1,
+     "f": "wasm-function[1376]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[8949]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[11373]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[11631]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[11601]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "a.Canvas.drawGlyphs"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "flushText"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[3361]"
+    },
+    {
+     "ms": 1.3,
+     "share": 6,
+     "f": "wasm-function[5392]"
+    },
+    {
+     "ms": 1,
+     "share": 4.6,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 1,
+     "share": 4.6,
+     "f": "wasm-function[4752]"
+    },
+    {
+     "ms": 1,
+     "share": 4.5,
+     "f": "wasm-function[5082]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "toWireType"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[8924]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[5717]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[6995]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[2877]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[7114]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[9839]"
+    },
+    {
+     "ms": 0.9,
+     "share": 4.5,
+     "f": "wasm-function[5525]"
+    },
+    {
+     "ms": 0.7,
+     "share": 3.1,
+     "f": "wasm-function[4717]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[11800]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "Ba"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[1534]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[3237]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[4814]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[8298]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3,
+     "f": "wasm-function[906]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[388]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[3122]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[1993]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[4758]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[8780]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[1987]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "transferToImageBitmap"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "a.Canvas.clipRect"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[5892]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[1142]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[3240]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[1147]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[5092]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[794]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[1045]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[2393]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[4026]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[4025]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[6277]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[710]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "a.Canvas.clear"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[4956]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[981]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[2454]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.6,
+     "f": "wasm-function[5080]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[3964]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[1061]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[10270]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[502]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[621]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[8014]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[748]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[1747]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[4891]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[1746]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[4873]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[8973]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[3472]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[2126]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[3777]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[345]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[473]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[9053]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[815]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[2067]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[1561]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[4055]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[4062]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[10269]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[10294]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[3494]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[500]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "wasm-function[2429]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.5,
+     "f": "a.Paint.setColor"
+    }
+   ]
+  },
+  {
+   "ms": 17,
+   "busy": 17,
+   "self": [
+    {
+     "ms": 1.3,
+     "share": 7.7,
+     "f": "rectangle"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[5892]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[2073]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.5,
+     "f": "wasm-function[864]"
+    },
+    {
+     "ms": 0.7,
+     "share": 3.9,
+     "f": "wasm-function[1172]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.8,
+     "f": "cached"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.8,
+     "f": "color"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.8,
+     "f": "wasm-function[11923]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "clip"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[502]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.2,
+     "f": "frame"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.2,
+     "f": "a.Canvas.drawRect"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[1356]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[250]"
+    },
+    {
+     "ms": 0.3,
+     "share": 2,
+     "f": "(anonymous)"
+    },
+    {
+     "ms": 0.3,
+     "share": 2,
+     "f": "draw"
+    },
+    {
+     "ms": 0.3,
+     "share": 2,
+     "f": "wasm-function[10269]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[8302]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[11282]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[1376]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[5750]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "js-to-wasm:i:i"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[4828]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[11263]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[3176]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "ta"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[7667]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "text"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[449]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[11286]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[7672]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "Lc"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[8870]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "texSubImage2D"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[11816]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.7,
+     "f": "wasm-function[1221]"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 17,
+     "share": 100,
+     "f": "frame"
+    },
+    {
+     "ms": 17,
+     "share": 100,
+     "f": "m.port.onmessage"
+    },
+    {
+     "ms": 11.7,
+     "share": 69.1,
+     "f": "(anonymous)"
+    },
+    {
+     "ms": 11.7,
+     "share": 69,
+     "f": "js-to-wasm:i:i"
+    },
+    {
+     "ms": 7.7,
+     "share": 45.2,
+     "f": "draw"
+    },
+    {
+     "ms": 7,
+     "share": 41.1,
+     "f": "clip"
+    },
+    {
+     "ms": 5.4,
+     "share": 31.7,
+     "f": "wasm-function[449]"
+    },
+    {
+     "ms": 4.8,
+     "share": 28.1,
+     "f": "wasm-function[8994]"
+    },
+    {
+     "ms": 4.5,
+     "share": 26.3,
+     "f": "wasm-function[716]"
+    },
+    {
+     "ms": 4.5,
+     "share": 26.3,
+     "f": "wasm-function[1509]"
+    },
+    {
+     "ms": 4.5,
+     "share": 26.2,
+     "f": "cached"
+    },
+    {
+     "ms": 4.5,
+     "share": 26.2,
+     "f": "path"
+    },
+    {
+     "ms": 3.8,
+     "share": 22.4,
+     "f": "wasm-function[1376]"
+    },
+    {
+     "ms": 3.8,
+     "share": 22.4,
+     "f": "wasm-function[10248]"
+    },
+    {
+     "ms": 3.8,
+     "share": 22.4,
+     "f": "wasm-function[10318]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.6,
+     "f": "wasm-function[5891]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.6,
+     "f": "wasm-function[3574]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.6,
+     "f": "wasm-function[2155]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[3327]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[5314]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[3325]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[5311]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[854]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[4753]"
+    },
+    {
+     "ms": 3.5,
+     "share": 20.5,
+     "f": "wasm-function[4888]"
+    },
+    {
+     "ms": 2.9,
+     "share": 17.1,
+     "f": "a.Canvas.drawRect"
+    },
+    {
+     "ms": 2.9,
+     "share": 17.1,
+     "f": "shape"
+    },
+    {
+     "ms": 2.8,
+     "share": 16.7,
+     "f": "wasm-function[674]"
+    },
+    {
+     "ms": 2.5,
+     "share": 14.9,
+     "f": "wasm-function[2073]"
+    },
+    {
+     "ms": 2.5,
+     "share": 14.9,
+     "f": "wasm-function[1508]"
+    },
+    {
+     "ms": 2.5,
+     "share": 14.9,
+     "f": "wasm-function[8967]"
+    },
+    {
+     "ms": 2.5,
+     "share": 14.9,
+     "f": "wasm-function[11385]"
+    },
+    {
+     "ms": 2.5,
+     "share": 14.9,
+     "f": "wasm-function[701]"
+    },
+    {
+     "ms": 2.5,
+     "share": 14.9,
+     "f": "wasm-function[11350]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[4875]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[3168]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[8956]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[11376]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[1275]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[11401]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "wasm-function[2127]"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "a.Canvas.drawImageRectOptions"
+    },
+    {
+     "ms": 1.9,
+     "share": 11.4,
+     "f": "image"
+    },
+    {
+     "ms": 1.9,
+     "share": 10.9,
+     "f": "text"
+    },
+    {
+     "ms": 1.5,
+     "share": 9.1,
+     "f": "a.Canvas.drawGlyphs"
+    },
+    {
+     "ms": 1.5,
+     "share": 9.1,
+     "f": "flushText"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.7,
+     "f": "rectangle"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.6,
+     "f": "wasm-function[8780]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.6,
+     "f": "wasm-function[1987]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.6,
+     "f": "wasm-function[4717]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.6,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.6,
+     "f": "wasm-function[4752]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.5,
+     "f": "wasm-function[10269]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[5892]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[4845]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[1518]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[9685]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "wasm-function[1774]"
+    },
+    {
+     "ms": 1.3,
+     "share": 7.4,
+     "f": "a.Surface.flush"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.5,
+     "f": "wasm-function[5557]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.5,
+     "f": "wasm-function[5564]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.5,
+     "f": "wasm-function[864]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.5,
+     "f": "wasm-function[11923]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.5,
+     "f": "wasm-function[4496]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[8924]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[5717]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[6995]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[2877]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[8949]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[11373]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[11631]"
+    },
+    {
+     "ms": 0.9,
+     "share": 5.4,
+     "f": "wasm-function[11601]"
+    },
+    {
+     "ms": 0.7,
+     "share": 3.9,
+     "f": "wasm-function[1172]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.8,
+     "f": "color"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[11282]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[502]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[2427]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[4761]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[4814]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.7,
+     "f": "wasm-function[8298]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.6,
+     "f": "wasm-function[7672]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.6,
+     "f": "wasm-function[507]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.6,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.5,
+     "f": "wasm-function[8938]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.5,
+     "f": "wasm-function[3477]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.5,
+     "f": "wasm-function[1823]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.5,
+     "f": "wasm-function[12347]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.5,
+     "f": "wasm-function[708]"
+    },
+    {
+     "ms": 0.6,
+     "share": 3.5,
+     "f": "a.Canvas.clipRect"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[1356]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[250]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[4800]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[2421]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[3172]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[8939]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[1825]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[902]"
+    },
+    {
+     "ms": 0.4,
+     "share": 2.1,
+     "f": "wasm-function[1939]"
+    },
+    {
+     "ms": 0.3,
+     "share": 2,
+     "f": "decodeDisplayList"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[8302]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[6581]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[1467]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[4812]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[5750]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[1419]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[4758]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "x"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.9,
+     "f": "wasm-function[4828]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[5893]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[11263]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[5686]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[3176]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[3175]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4891]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[1746]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "ta"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "a.Id"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[7667]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[3140]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[11286]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "Lc"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4344]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4632]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[8543]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4834]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[7654]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[2006]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[8159]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[8870]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[1742]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[1743]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4497]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "texSubImage2D"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "Ia"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4392]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[4366]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[7721]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.8,
+     "f": "wasm-function[11816]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.7,
+     "f": "wasm-function[1221]"
+    },
+    {
+     "ms": 0.3,
+     "share": 1.7,
+     "f": "wasm-function[2010]"
+    }
+   ]
+  }
+ ]
+}

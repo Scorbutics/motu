@@ -54,7 +54,7 @@ public func motuRequest(_ pointer: UnsafeRawPointer?, _ length: Int32) -> Int32 
     let text = pointer.map { String(decoding: UnsafeRawBufferPointer(start: $0, count: Int(length)), as: UTF8.self) } ?? ""
     let replies = BrowserLagoon.shared?.request(text) ?? [Nrp.error(seq: 0, code: 2, message: "motu_start was not called")]
     if replies.contains(where: { $0["frame"] as? String == "follows" }) { frames.write(BrowserLagoon.shared?.frame ?? []) }
-    answers.write([UInt8](("[" + replies.map(Nrp.text).joined(separator: ",") + "]").utf8))
+    answers.write([UInt8](("[" + replies.map(FlatJSON.text).joined(separator: ",") + "]").utf8))
     return answers.length
 }
 #endif

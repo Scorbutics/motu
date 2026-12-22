@@ -35,6 +35,7 @@ async function start(base) {
 }
 
 function request(id, text) {
+  const began = performance.now();
   const bytes = encoder.encode(text);
   const p = x.motu_alloc(bytes.length);
   new Uint8Array(x.memory.buffer, p, bytes.length).set(bytes);
@@ -46,7 +47,7 @@ function request(id, text) {
     const frame = new Uint8Array(x.memory.buffer, x.motu_frame_ptr(), x.motu_frame_len()).slice();
     port.postMessage({ id, frame }, [frame.buffer]);
   }
-  postMessage({ type: 'replies', id, replies, follows });
+  postMessage({ type: 'replies', id, replies, follows, ms: performance.now() - began });
 }
 
 onmessage = async ({ data: m }) => {

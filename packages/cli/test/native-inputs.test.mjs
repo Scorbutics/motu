@@ -127,6 +127,36 @@ test('the app a lagoon holds its renderer to is the application module of the re
   assert.equal(nativeAppId(lagoonDir), null, 'two apps: which one the renderer runs is not knowable here');
 });
 
+test("the debug build's suffix is part of the app a renderer answers as; another build type's is not", () => {
+  const { base, lagoonDir } = fixture();
+  const app = (types) => writeFileSync(resolve(base, 'app/app/build.gradle'),
+    `plugins { alias(libs.plugins.android.application) }\nandroid { defaultConfig { applicationId = "com.example.app" }\n buildTypes {\n${types}\n} }`);
+  app('  debug {\n isMinifyEnabled = false\n applicationIdSuffix = ".debug"\n }\n release { }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.app.debug');
+  app("  getByName('debug') { applicationIdSuffix '.dev' }");
+  assert.equal(nativeAppId(lagoonDir), 'com.example.app.dev');
+  app('  debug { }\n create("autotest") { initWith(getByName("release")); applicationIdSuffix = ".auto" }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.app');
+});
+
+test('an app beside its motu project is found where native.gradle says, never in a build above', () => {
+  const { base } = fixture();
+  const put = (f, text) => { mkdirSync(dirname(resolve(base, f)), { recursive: true }); writeFileSync(resolve(base, f), text); };
+  put('app/example/motu/android/run-renderer.sh', '');
+  put('app/example/motu/android/app/Providers.kt', 'fun MotuProviders() {}');
+  put('app/example/motu/roots/lagoon/lagoon.config.json', JSON.stringify({ native: { renderer: '../../android/run-renderer.sh', gradle: '../../../upstream' } }));
+  const lagoonDir = resolve(base, 'app/example/motu/roots/lagoon');
+  assert.equal(nativeAppId(lagoonDir), null, 'not fetched yet');
+  put('app/example/upstream/settings.gradle.kts', '');
+  put('app/example/upstream/shared/src/commonMain/kotlin/Wish.kt', 'class Wish');
+  put('app/example/upstream/app/build.gradle.kts', 'plugins { id("com.android.application") }\nandroid { defaultConfig { applicationId = "com.example.wish" } }');
+  assert.equal(nativeAppId(lagoonDir), 'com.example.wish');
+  const got = nativeSourceFiles(lagoonDir).map((f) => relative(base, f));
+  assert.ok(got.includes('app/example/upstream/shared/src/commonMain/kotlin/Wish.kt'), got.join('\n'));
+  assert.ok(got.includes('app/example/motu/android/app/Providers.kt'), got.join('\n'));
+  assert.ok(!got.includes('app/app/src/main/java/com/example/Main.java'), got.join('\n'));
+});
+
 test("the renderer an app takes through its motu project's node_modules is part of the key, with its native layer", () => {
   const base = mkdtempSync(resolve(tmpdir(), 'motu-native-link-'));
   const files = {

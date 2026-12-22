@@ -1,0 +1,6 @@
+# The app's sources, fetched at the pin by upstream.sh.
+upstream/
+node_modules/
+dist/
+.motu/
+motu/android/build/

@@ -95,6 +95,8 @@ android {
                         new File(launchDir, 'java').text = task.javaLauncher.get().executablePath.asFile.absolutePath + '\n'
                         // Where it runs: the test config names the app's files relative to it.
                         new File(launchDir, 'dir').text = task.workingDir.absolutePath + '\n'
+                        // The app's motu side, which may be outside its Gradle root (motuHome).
+                        new File(launchDir, 'home').text = new File(motuHome.toString()).canonicalPath + '\n'
                         // Whether the app's lab is compiled in: a start that wants it goes through Gradle otherwise.
                         new File(launchDir, 'lab').text = motuLab ? 'yes\n' : ''
                         // What must still be there for the record to hold: the entries that are (a classpath may

@@ -45,6 +45,25 @@ export function gradleRoot(dir) {
   }
 }
 
+/**
+ * The Gradle root of the app the declared renderer runs: the one lagoon.config.json names (`native.gradle`,
+ * a folder relative to it — for an app that is not above its motu project, as one fetched at a pin beside
+ * it), else the nearest above the script.
+ */
+function rendererBuildRoot(lagoonDir, script) {
+  try {
+    const named = JSON.parse(readFileSync(resolve(lagoonDir, 'lagoon.config.json'), 'utf8'))?.native?.gradle;
+    if (typeof named === 'string' && named) {
+      const dir = resolve(lagoonDir, named);
+      // Named and not there: an app not fetched yet. Never another build found above it instead.
+      return gradleRoot(dir) === dir ? dir : null;
+    }
+  } catch {
+    /* no config: found from the script */
+  }
+  return gradleRoot(dirname(script));
+}
+
 function sourcesUnder(root, out) {
   const walk = (dir, inResources) => {
     let entries;
@@ -83,12 +102,14 @@ export function nativeSourceFiles(lagoonDir) {
   if (!script) return [];
   const files = new Set();
   if (existsSync(script)) files.add(script);
-  const root = gradleRoot(dirname(script));
+  const root = rendererBuildRoot(lagoonDir, script);
   if (!root) {
     swiftSources(script, files);
     return [...files].sort();
   }
   sourcesUnder(root, files);
+  // An app beside its motu project: the project's own android/ (its providers, its roots) is not under it.
+  if (!dirname(script).startsWith(root + sep)) sourcesUnder(dirname(script), files);
   // Shared build logic applied from outside the root, and the folder it lives in (its sources).
   const seen = new Set([root]);
   for (const f of [...files]) {
@@ -165,15 +186,33 @@ function swiftSources(script, files) {
   for (const r of roots) swiftUnder(r, files);
 }
 
+/** The `applicationIdSuffix` of the `debug` build type (`debug { … }`, `getByName("debug") { … }`), or ''. */
+function debugSuffix(text) {
+  const types = /\bbuildTypes\s*\{/.exec(text);
+  if (!types) return '';
+  const inside = block(text, types.index + types[0].length);
+  const debug = /(?:\bdebug|\b(?:getByName|named)\s*\(\s*["']debug["']\s*\))\s*\{/.exec(inside);
+  if (!debug) return '';
+  return /\bapplicationIdSuffix\s*(?:=\s*)?["']([\w.]+)["']/.exec(block(inside, debug.index + debug[0].length))?.[1] ?? '';
+}
+
+/** The text from [at], just past a `{`, to its `}`. */
+function block(text, at) {
+  let depth = 1, i = at;
+  for (; i < text.length && depth; i++) depth += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0;
+  return text.slice(at, i - 1);
+}
+
 /**
  * The application the declared renderer runs: the `applicationId` of the one application module in its
- * Gradle build (`namespace` when it sets none). Baked into the lagoon, so a page refuses a renderer that
+ * Gradle build (`namespace` when it sets none), with the debug build type's `applicationIdSuffix`: the
+ * renderer is the debug app's unit test, so that is the package it answers with. Baked into the lagoon, so a page refuses a renderer that
  * runs another app — two apps' renderers answer on the same port and the same path. Null when there is
  * no renderer, no build, or not exactly one application module: there is then nothing to hold it to.
  */
 export function nativeAppId(lagoonDir) {
   const script = declaredRendererScript(lagoonDir);
-  const root = script && gradleRoot(dirname(script));
+  const root = script && rendererBuildRoot(lagoonDir, script);
   if (!root) return null;
   const ids = new Set();
   let modules;
@@ -189,7 +228,7 @@ export function nativeAppId(lagoonDir) {
       const text = readFileSync(file, 'utf8');
       if (!/com\.android\.application|android\.application|androidApplication/.test(text)) continue;
       const id = /\bapplicationId\s*(?:=\s*)?["']([\w.]+)["']/.exec(text) ?? /\bnamespace\s*(?:=\s*)?["']([\w.]+)["']/.exec(text);
-      if (id) ids.add(id[1]);
+      if (id) ids.add(id[1] + debugSuffix(text));
     }
   }
   return ids.size === 1 ? [...ids][0] : null;

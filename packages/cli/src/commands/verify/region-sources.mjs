@@ -10,6 +10,7 @@ import { exclusiveDeclared } from '../../lib/lagoon-declares.mjs';
 import { regionRefsOf } from '../../lib/region-refs.mjs';
 import { dockRootFindings, docksOfRegion } from '../../lib/docks.mjs';
 import { readRegions } from '../../lib/eject.mjs';
+import { MUTANT_STRING } from '@motujs/lab';
 import { exclusiveProblems, undeclaredAlternatives } from '@motujs/core';
 import { blankComments, islandComponentExport, islandComponentPath, lagoonViewports, names, paths, resolveAppImport } from '../../lib/util.mjs';
 import { auditRegionLagoon } from '../../lagoon/playwright.mjs';
@@ -25,7 +26,10 @@ import { environmentalCause, step } from './report.mjs';
  * already caught it, in a console nobody was reading.
  */
 export function reportStoreComplaints(report, diagnostics, where) {
-  const motu = (diagnostics ?? []).filter((d) => /console\.error:\s*motu:/.test(d));
+  // A mutant refused is not a complaint about the region: the flows run with their mutants, and a typed
+  // input (a native island's enum or sealed type) answers `__motu_mutant__` by naming it. No declared flow
+  // holds that string, so nothing the region did is dropped here.
+  const motu = (diagnostics ?? []).filter((d) => /console\.error:\s*motu:/.test(d) && !d.includes(MUTANT_STRING));
   for (const line of [...new Set(motu)]) {
     report.error('store-guard', `${line.replace(/^console\.error:\s*/, '')} (seen during the ${where})`);
   }

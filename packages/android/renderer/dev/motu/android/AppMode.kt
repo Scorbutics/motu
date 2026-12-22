@@ -190,9 +190,27 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         }
         val intent = m.optString("activity").ifEmpty { null }
             ?.let { Intent().setClassName(context, it) }
-            ?: context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: launcher()
             ?: throw Contradicted("the app declares no LAUNCHER activity, and the launch names none")
         push(intent, requestCode = null)
+    }
+
+    /**
+     * The app's own LAUNCHER activity. A debug tool may add one of its own (LeakCanary does), which the
+     * system shows as a second icon, in a task of its own: the app's is the one in the app's task.
+     */
+    private fun launcher(): Intent? {
+        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName)
+        val found = context.packageManager.queryIntentActivities(main, 0).map { it.activityInfo }
+        val own = found.firstOrNull { it.taskAffinity == context.applicationInfo.taskAffinity } ?: found.firstOrNull()
+        return own?.let { Intent(main).setPackage(null).setClassName(it.packageName, it.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            ?: context.packageManager.getLaunchIntentForPackage(context.packageName)
+    }
+
+    /** The class a component names: an `<activity-alias>` (an app with several icons) runs its target's. */
+    private fun activityClass(component: android.content.ComponentName): Class<out Activity> {
+        val target = runCatching { context.packageManager.getActivityInfo(component, 0).targetActivity }.getOrNull()
+        return Class.forName(target ?: component.className).asSubclass(Activity::class.java)
     }
 
     /**
@@ -239,7 +257,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     private fun push(intent: Intent, requestCode: Int?, state: android.os.Bundle? = null) {
         finger.drop() // the window under it goes away
         val component = intent.component ?: throw Contradicted("cannot start $intent: no component")
-        val cls = Class.forName(component.className).asSubclass(Activity::class.java)
+        val cls = activityClass(component)
         stack.lastOrNull()?.controller?.pause()
         val controller = if (state == null) Robolectric.buildActivity(cls, intent).setup() else Robolectric.buildActivity(cls, intent).setup(state)
         stack.lastOrNull()?.controller?.stop()

@@ -196,7 +196,7 @@ export function javaClassApi(source, cls, others = []) {
 function javaFiles(base) {
   const out = [];
   const walk = (dir, depth) => {
-    if (depth > 12) return;
+    if (depth > 32) return;
     let entries;
     try { entries = readdirSync(dir); } catch { return; }
     for (const e of entries) {
@@ -307,7 +307,7 @@ export const nativeAppBase = (repoRoot) => dirname(repoRoot);
 function kotlinFiles(base) {
   const out = [];
   const walk = (dir, depth) => {
-    if (depth > 12) return;
+    if (depth > 32) return;
     let entries;
     try { entries = readdirSync(dir); } catch { return; }
     for (const e of entries) {

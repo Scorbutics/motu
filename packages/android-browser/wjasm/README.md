@@ -90,6 +90,9 @@ node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.fil
 motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
 ```
 
+An app whose motu project is not inside its Gradle root (`motuHome` in motu.gradle) names it: `MOTU_HOME`,
+its `motu/android` folder, for these scripts and for `stage.mjs`.
+
 The staged directory holds:
 - the page, the runtime, the snapshot and its pack, at the paths the page uses;
 - `host.json`, which answers ahead what the page asked `/host-mounts` and `/host-stat/` for;

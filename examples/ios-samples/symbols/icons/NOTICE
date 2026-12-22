@@ -2,3 +2,8 @@ The SVG icons in this directory are Google's Material Icons
 (https://github.com/google/material-design-icons, materialicons/24px), unchanged,
 under the Apache License, Version 2.0 (./LICENSE). They stand in for SF Symbols,
 which are not open, when OpenSwiftUI draws the samples on Linux.
+
+../material-symbols.json holds outlines taken unchanged from Google's Material
+Symbols (https://github.com/google/material-design-icons, symbols, outlined, by
+way of the npm package @material-symbols/svg-400), under the same licence. Which
+one stands in for which SF Symbol is in ../stand-ins.txt.

@@ -1,7 +1,7 @@
 # Brief: OpenSwiftUI on Linux, matched to the iOS oracle (cloud session)
 
 You continue a long-running piece of work. This brief is `docs/ios-cloud-brief.md` on motu's `ios-oracle`
-branch. It was done until now on the user's laptop. Everything you
+branch. The work was done until now on the user's laptop. Everything you
 need is on GitHub; nothing on the laptop is needed. Read this whole brief before you run anything.
 
 ## What the project is

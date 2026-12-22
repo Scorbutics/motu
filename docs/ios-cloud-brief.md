@@ -143,6 +143,28 @@ Code to know in the fork:
   transitions: environment set in a transition's body doesn't reach the content in this fork),
   `NavigationBarTransit`, `BackSwipeEdge`.
 
+## After capture 16 (tasks 1 to 5 below, done)
+
+On the fork's `claude/magical-cerf-bcgimn` (from `linux/text` at `103fa705`), from capture 50951040719:
+- **Pop threshold**: the fork's 0.5 of the width and 500 pt/s hold (the finger: back at 189, popped at 205 of
+  402; back at 300 pt/s, popped at 600). What was wrong is the release: not a fixed 0.127 s, but the time the
+  finger's speed takes over what remains, 0.238 s at most, popping or going back; and the level trails the
+  finger by the 15 points it goes before the swipe begins. Open: the 1500 pt/s flick (0.164 s), and why UIKit
+  cancelled the 2500 pt/s one.
+- **iPhone presentations**: the page sheet's top corners clip (10); the popover is a page sheet and the cover
+  moves on the sheet's spring, as they did; the confirmation dialog is an action sheet. Open: its blur and
+  its actions' colours; the presenter's corners, which go from the screen's 62 to 10 as it recedes.
+- **`.background` is white** on Linux too (it was a 75 % grey: every sheet, cover and pushed level).
+
+Two traps for the next run:
+- The baseline's numbers are `ios-oracle`'s alone. With main's `4f3d11c` (an island's first mount waits for its
+  values) the lagoon no longer sends the empty first seeds the bundle's capture holds, so 11 frames are
+  missing: iPhone 1595 / 1373 / 1345 / 1325, iPad 1380 / 1194 / 1155 / 1139, with the same engine. Compare on
+  one side of it, or against a capture made with it.
+- A cloud session needs `MOTU_CHROMIUM_PATH=/opt/pw-browsers/chromium`; where download.swift.org is refused, the
+  official `swift:6.3.3-noble` image's layer has the toolchain; `gh release download` is refused, the release's
+  assets are not (`gh api -H 'Accept: application/octet-stream' repos/<repo>/releases/assets/<id>`).
+
 ## Your tasks, in order
 
 1. **Capture 16 (run 50951040719)** completed, every job a success (iPhone and iPad). Download

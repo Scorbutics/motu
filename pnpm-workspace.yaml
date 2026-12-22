@@ -28,6 +28,8 @@ packages:
   # OpenSwiftUI-Samples as test apps for the iOS engine (docs/proposals/ios-engine.md): the same
   # islands drawn by the iOS Simulator and by OpenSwiftUI on Linux, scored against each other.
   - 'examples/ios-samples/motu'
+  # The sample apps running in the viewer's browser: their Swift compiled to WebAssembly.
+  - 'examples/ios-apps/motu'
   # Held-out real apps for the iOS engine (oracle/coverage/held-out.json): each fetched at a pin, its own
   # views drawn by the iOS Simulator and by OpenSwiftUI on Linux, never looked at by an engine fix.
   - 'examples/ios-sudoku/motu'

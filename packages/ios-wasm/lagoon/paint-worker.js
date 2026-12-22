@@ -1,0 +1,232 @@
+// The painter: each frame's display list (the fork's Docs/BinaryDisplayList.md) drawn by Skia (CanvasKit) on
+// a WebGL canvas of its own, or on the CPU where there is no WebGL, and sent to the page as an ImageBitmap.
+// What it draws, and how, is the Linux renderer's (swift/linux-renderer Paint.swift): the same glyph
+// positions (HarfBuzz shapes the same font), shadows as Gaussians of their radius.
+import CanvasKitInit from './canvaskit.mjs';
+import { decodeDisplayList } from './display-list.js';
+
+let CK, gr, surface, canvas, provider, paint;
+const WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
+const typefaces = new Map(); // weight → typeface
+const fonts = new Map(); // weight|size|italic → font
+const texts = new Map(); // the same|text → {glyphs, positions}
+const paths = new Map(); // evenOdd|SVG data → path
+const blurs = new Map(); // sigma → mask filter
+const images = new Map(); // file → image
+
+/** Caches of what frames draw, kept while small: an app that draws ever new text would fill them. */
+const cached = (map, key, make, limit = 4000) => {
+  let v = map.get(key);
+  if (v === undefined) {
+    if (map.size >= limit) { for (const old of map.values()) old?.delete?.(); map.clear(); }
+    map.set(key, (v = make()));
+  }
+  return v;
+};
+
+async function start(base) {
+  const at = (f) => new URL(f, base);
+  const [kit, index, bytes] = await Promise.all([
+    CanvasKitInit({ locateFile: (f) => at(f).href }),
+    fetch(at('files.json')).then((r) => r.json()),
+    fetch(at('files.bin')).then((r) => r.arrayBuffer()),
+  ]);
+  CK = kit;
+  canvas = new OffscreenCanvas(1, 1);
+  provider = CK.TypefaceFontProvider.Make();
+  for (const w of WEIGHTS) {
+    const [from, length] = index[`/fonts/Inter-${w}.ttf`];
+    const data = bytes.slice(from, from + length);
+    typefaces.set(w, CK.Typeface.MakeTypefaceFromData(data));
+    provider.registerFont(data, `Inter${w}`);
+  }
+  // Every picture of the apps, decoded before the first frame: none pops in late.
+  await Promise.all(Object.entries(index).filter(([p]) => /\.(png|jpe?g|webp|gif)$/i.test(p)).map(async ([path, [from, length]]) => {
+    try {
+      let bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes, from, length)]));
+      // A photo many times the screen's pixels is kept at twice them: a 19-megapixel one is 77 MB on the GPU.
+      const most = Math.max(bitmap.width, bitmap.height);
+      if (most > 2400) {
+        const small = await createImageBitmap(bitmap, { resizeWidth: Math.round((bitmap.width * 2400) / most), resizeHeight: Math.round((bitmap.height * 2400) / most), resizeQuality: 'high' });
+        bitmap.close();
+        bitmap = small;
+      }
+      // Its pixels, by hand: CanvasKit's own way from a bitmap makes an element, which a worker has not.
+      const { width, height } = bitmap;
+      const g = new OffscreenCanvas(width, height).getContext('2d');
+      g.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      images.set(path, CK.MakeImage({ width, height, colorType: CK.ColorType.RGBA_8888, alphaType: CK.AlphaType.Unpremul, colorSpace: CK.ColorSpace.SRGB }, g.getImageData(0, 0, width, height).data, 4 * width));
+    } catch (e) { console.warn(`motu ios-wasm: ${path}: ${e.message}`); }
+  }));
+  paint = new CK.Paint();
+  paint.setAntiAlias(true);
+}
+
+function sized(width, height) {
+  if (surface && canvas.width === width && canvas.height === height) return;
+  surface?.delete();
+  canvas.width = width;
+  canvas.height = height;
+  if (gr === undefined) {
+    const handle = CK.GetWebGLContext(canvas);
+    gr = handle ? CK.MakeWebGLContext(handle) : null;
+  }
+  surface = gr ? CK.MakeOnScreenGLSurface(gr, width, height, CK.ColorSpace.SRGB) : CK.MakeSWCanvasSurface(canvas);
+  if (!surface) throw new Error('Skia has no surface to draw on');
+}
+
+// ---- Drawing one item
+
+const color = (c, alpha = 1) => CK.Color4f(c.red, c.green, c.blue, c.alpha * alpha);
+const path = (svg, evenOdd) => cached(paths, (evenOdd ? 'E' : 'N') + svg, () => {
+  const p = CK.Path.MakeFromSVGString(svg) ?? new CK.Path();
+  p.setFillType(evenOdd ? CK.FillType.EvenOdd : CK.FillType.Winding);
+  return p;
+});
+
+/** The CSS weight of a Font.Weight value, as the engine reads it (PlatformFontFace.cssWeight), to the nearest face. */
+const STOPS = [[-0.8, 100], [-0.6, 200], [-0.4, 300], [0, 400], [0.23, 500], [0.3, 600], [0.4, 700], [0.56, 800], [0.62, 900]];
+function face(weight) {
+  let css = STOPS.at(-1)[1];
+  if (weight <= STOPS[0][0]) css = 100;
+  else for (let i = 1; i < STOPS.length; i++) if (weight <= STOPS[i][0]) {
+    const [a, b] = [STOPS[i - 1], STOPS[i]];
+    css = a[1] + ((weight - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
+    break;
+  }
+  return Math.min(900, Math.max(300, Math.round(css / 100) * 100));
+}
+
+function shaped(text, weight, size) {
+  const style = new CK.ParagraphStyle({ textStyle: { fontFamilies: [`Inter${weight}`], fontSize: size, color: CK.BLACK } });
+  const builder = CK.ParagraphBuilder.MakeFromFontProvider(style, provider);
+  builder.addText(text);
+  const p = builder.build();
+  p.layout(1e6);
+  const runs = p.getShapedLines().flatMap((line) => line.runs.map((r) => {
+    const positions = new Float32Array(r.glyphs.length * 2);
+    for (let i = 0; i < r.glyphs.length; i++) { positions[2 * i] = r.positions[2 * i]; positions[2 * i + 1] = r.positions[2 * i + 1] - line.baseline; }
+    return { glyphs: new Uint16Array(r.glyphs), positions };
+  }));
+  // Built glyphs sit at their line's baseline or at 0, by Skia's version: 0 is what is drawn from here.
+  for (const r of runs) if (r.positions.length && Math.abs(r.positions[1]) > size / 4) { const y = r.positions[1]; for (let i = 1; i < r.positions.length; i += 2) r.positions[i] -= y; }
+  p.delete();
+  builder.delete();
+  return runs;
+}
+
+function text(sk, item, dx, dy, tint) {
+  for (const run of item.glyphs ?? []) {
+    if (!run.text) continue;
+    const weight = face(run.weight), key = `${weight}|${run.pointSize}|${run.italic ? 1 : 0}`;
+    const font = cached(fonts, key, () => {
+      const f = new CK.Font(typefaces.get(weight), run.pointSize);
+      f.setSubpixel(true);
+      f.setHinting(CK.FontHinting.None);
+      f.setEdging(CK.FontEdging.AntiAlias);
+      if (run.italic) f.setSkewX(-0.2);
+      return f;
+    });
+    if (!tint) paint.setColor(color(run.color ?? item.color ?? { red: 0, green: 0, blue: 0, alpha: 1 }, item.opacity));
+    for (const r of cached(texts, `${key}|${run.text}`, () => shaped(run.text, weight, run.pointSize))) {
+      sk.drawGlyphs(r.glyphs, r.positions, dx + run.x, dy + run.baseline, font, paint);
+    }
+  }
+}
+
+function shape(sk, item) {
+  const [x, y, w, h] = item.frame;
+  if (item.outline === 'path') { if (item.path) sk.drawPath(path(item.path, item.evenOdd), paint); return; }
+  const rect = CK.XYWHRect(x, y, w, h);
+  if (item.outline === 'roundedRect') { const r = Math.min(item.cornerRadius ?? 0, w / 2, h / 2); sk.drawRRect(CK.RRectXY(rect, r, r), paint); }
+  else if (item.outline === 'ellipse') sk.drawOval(rect, paint);
+  else sk.drawRect(rect, paint);
+}
+
+function shader(g, opacity) {
+  const colors = g.stops.map((s) => color(s.color, opacity)), at = g.stops.map((s) => s.location), clamp = CK.TileMode.Clamp;
+  if (g.kind === 'linear') return CK.Shader.MakeLinearGradient(g.start, g.end, colors, at, clamp);
+  if (g.kind === 'radial') {
+    const m = (g.aspect ?? 1) !== 1 ? CK.Matrix.scaled(1, g.aspect, g.center[0], g.center[1]) : undefined;
+    return CK.Shader.MakeTwoPointConicalGradient(g.center, g.startRadius ?? 0, g.center, g.endRadius ?? 0, colors, at, clamp, m);
+  }
+  const degrees = (r) => (r * 180) / Math.PI;
+  return CK.Shader.MakeSweepGradient(g.center[0], g.center[1], colors, at, clamp, undefined, 0, degrees(g.startAngle ?? 0), degrees(g.endAngle ?? 2 * Math.PI));
+}
+
+function image(sk, item) {
+  const picture = images.get(item.image);
+  if (!picture) return;
+  const [x, y, w, h] = item.frame;
+  paint.setColor(CK.Color4f(0, 0, 0, item.opacity));
+  // A template image: its shape in the tint's colour.
+  const filter = item.color ? CK.ColorFilter.MakeBlend(color(item.color), CK.BlendMode.SrcIn) : null;
+  if (filter) paint.setColorFilter(filter);
+  sk.drawImageRectOptions(picture, CK.XYWHRect(0, 0, picture.width(), picture.height()), CK.XYWHRect(x, y, w, h), CK.FilterMode.Linear, CK.MipmapMode.Linear, paint);
+  if (filter) { paint.setColorFilter(null); filter.delete(); }
+}
+
+function draw(sk, item) {
+  if (item.shadow) {
+    const { color: c, radius, offset } = item.shadow;
+    paint.setColor(color(c, item.opacity * (item.color?.alpha ?? 1)));
+    if (radius > 0) paint.setMaskFilter(cached(blurs, radius, () => CK.MaskFilter.MakeBlur(CK.BlurStyle.Normal, radius, true)));
+    sk.save();
+    sk.translate(offset[0] ?? 0, offset[1] ?? 0);
+    if (item.kind === 'text') text(sk, item, item.frame[0], item.frame[1], true);
+    else shape(sk, item);
+    sk.restore();
+    paint.setMaskFilter(null);
+    return;
+  }
+  if (item.kind === 'text') return text(sk, item, item.frame[0], item.frame[1], false);
+  if (item.kind === 'image') return image(sk, item);
+  if (item.kind !== 'fill') return;
+  if (item.gradient) {
+    const made = shader(item.gradient, item.opacity);
+    paint.setColor(CK.WHITE);
+    paint.setShader(made);
+    shape(sk, item);
+    paint.setShader(null);
+    made.delete();
+  } else if (item.color) {
+    paint.setColor(color(item.color, item.opacity));
+    shape(sk, item);
+  }
+}
+
+function frame(bytes) {
+  const list = decodeDisplayList(bytes);
+  sized(Math.max(1, Math.round(list.width * list.scale)), Math.max(1, Math.round(list.height * list.scale)));
+  const sk = surface.getCanvas();
+  sk.clear(CK.WHITE);
+  sk.save();
+  sk.scale(list.scale, list.scale);
+  for (const item of list.items) {
+    const clips = item.clips ?? [];
+    if (clips.length) sk.save();
+    for (const c of clips) sk.clipPath(path(c.path, c.evenOdd ?? false), CK.ClipOp.Intersect, true);
+    draw(sk, item);
+    if (clips.length) sk.restore();
+  }
+  sk.restore();
+  surface.flush();
+  return canvas.transferToImageBitmap();
+}
+
+onmessage = async ({ data: m }) => {
+  if (m.type !== 'start') return;
+  try {
+    await start(m.base);
+  } catch (e) {
+    postMessage({ type: 'failed', message: `the painter did not start: ${e?.stack ?? e}` });
+    return;
+  }
+  m.port.onmessage = ({ data }) => {
+    let bitmap = null;
+    try { bitmap = frame(data.frame); } catch (e) { console.error('motu ios-wasm: a frame was not drawn:', e); }
+    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height }, bitmap ? [bitmap] : []);
+  };
+  postMessage({ type: 'ready' });
+};

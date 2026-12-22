@@ -73,6 +73,10 @@ let stubbed: [Stubbed] = [
 // END generated stubs
 ]
 
+// MOTU_WASM=1: the browser's renderer (examples/ios-samples/motu/wasm). MotuRenderer is then the registry's
+// API and Browser/, the module a page calls: no socket, no raster, no threads, which WASI does not have.
+let wasm = ProcessInfo.processInfo.environment["MOTU_WASM"] == "1"
+
 let package = Package(
     name: "MotuLinux",
     products: [
@@ -93,8 +97,9 @@ let package = Package(
         .target(name: "MotuProtocol"),
         .target(name: "MotuCombine", dependencies: [
             .product(name: "OpenCombine", package: "OpenCombine"),
-            .product(name: "OpenCombineFoundation", package: "OpenCombine"),
-            .product(name: "OpenCombineDispatch", package: "OpenCombine"),
+            // Neither builds for WASI: it has no Dispatch and no run loop.
+            .product(name: "OpenCombineFoundation", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
+            .product(name: "OpenCombineDispatch", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
         ]),
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
@@ -110,14 +115,19 @@ let package = Package(
         .target(name: "MotuRaster", dependencies: ["CMotuText"], swiftSettings: [.unsafeFlags(["-O"])]),
         // The lab's determinism: Swift's random stream, fixed (shared with the iOS lab build).
         .target(name: "MotuLab"),
-        .target(name: "MotuRenderer", dependencies: [
+        wasm ? .target(name: "MotuRenderer", dependencies: [
+            "MotuProtocol",
+            "AppleStubs",
+            "SwiftUI",
+            .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
+        ], sources: ["MotuIsland.swift", "Device.swift", "Semantics.swift", "Browser"]) : .target(name: "MotuRenderer", dependencies: [
             "MotuProtocol",
             "MotuRaster",
             "MotuLab",
             "AppleStubs",
             "SwiftUI",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
-        ]),
+        ], exclude: ["Browser"]),
         .testTarget(name: "MotuRasterTests", dependencies: ["MotuRaster"]),
     ],
     cxxLanguageStandard: .cxx20

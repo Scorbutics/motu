@@ -120,6 +120,8 @@ export type NativeDisplayRequest = { width: number; height: number } | { reset: 
  */
 export interface NativeBoot {
   readonly inBrowser: boolean;
+  /** What runs in the browser: 'iOS' for a renderer page that says `platform=ios`, else 'Android'. */
+  readonly system: 'Android' | 'iOS';
   /** In order. `ms` is set once a step is over; a step the boot went past without reporting is `skipped`. */
   readonly steps: ReadonlyArray<{ readonly id: string; readonly label: string; readonly weight: number; ms?: number; skipped?: boolean }>;
   /** The index of the step under way. */
@@ -161,6 +163,13 @@ export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['application', 'Creating the application', 8],
   ['activity', 'Launching the activity', 9],
   ['screen', 'Drawing the first screen', 2.5],
+];
+/** The same for iOS apps in the browser (a renderer page that says `platform=ios`): one WebAssembly module. */
+export const IOS_BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
+  ['opening', 'Opening the renderer', 0.3],
+  ['download', 'Downloading the apps', 4],
+  ['start', 'Starting the engine', 1],
+  ['screen', 'Drawing the first screen', 1],
 ];
 /**
  * A renderer PROCESS's start. A renderer hub that starts one for a page says where it is (`booting`

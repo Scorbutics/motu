@@ -32,6 +32,16 @@ struct BackSwipeProbe: View {
         // landed on the lab's stage, never on the navigation controller).
         .frame(height: 700)
         .modifier(MotionReport(round: round, report: onReport))
+        // Popped by a swipe, pushed again a second later (without animation): the next swipe has a level to
+        // pop (oracle/motion/edge runs several, to find where a lifted finger starts to pop).
+        .onChange(of: pushed) { _, now in
+            guard run, round == 0, !now else { return }
+            Motion.after(1.0) {
+                var instantly = Transaction()
+                instantly.disablesAnimations = true
+                withTransaction(instantly) { pushed = true }
+            }
+        }
         .onAppear {
             guard round == 0 else { return }
             var instantly = Transaction()

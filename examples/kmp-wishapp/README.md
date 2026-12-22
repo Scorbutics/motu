@@ -27,6 +27,12 @@ motu lagoon serve --watch          # ANDROID_HOME set; the renderer starts with 
 Then `/?screen=app` is the app itself on its first launch, and `/?region=wishes`, `/?region=wish`,
 `/?region=classic-list` its parts.
 
+Published, running in the viewer's own browser (about 126 MB on a first visit):
+<https://motu.bulgarelli.dev/Scorbutics/motu/latest/kmp-wishapp>. To publish it again, take the snapshot as
+`packages/android-browser/wjasm/README.md` says, with the tour recorded here (`robo/warm-wishapp.nrp`) and
+`APP=<…>/upstream`, `MOTU_APP_ROOT=<…>/upstream`, `MOTU_HOME=<…>/motu/android`. WjASM must have `snap/web/pipes.js`:
+the app holds a pipe open.
+
 ## What is declared
 
 Ten islands, each the app's own composable, unchanged, in three regions:

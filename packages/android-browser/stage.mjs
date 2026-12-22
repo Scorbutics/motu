@@ -42,11 +42,15 @@ if (!existsSync(libsFile)) { console.error('no build/native-libraries.txt — ru
 // Set aside: libraries a dependency loads only below the API level the renderer runs (android-all 15, API
 // 35), with a Java path above it — never loaded here, so they do not stop the app running in a browser.
 // Or a library only one entry point of a dependency loads, when no class but that dependency's names it.
+// The jars [DATASTORE] excuses: DataStore's own, as Maven names them or as the Android plugin transforms them
+// (transformed/datastore-core/jars/classes.jar), and Firebase Sessions, which asks for the library, catches
+// its absence, and makes an ordinary DataStore instead.
 // Each one is named with why; anything else the APK ships counts.
+const DATASTORE = /[/]androidx[.]datastore[/]|[/]transformed[/](jetified-)?datastore-|[/]firebase-sessions-/;
 const NEVER_LOADED = {
   'libandroidx.graphics.path.so': 'androidx.graphics:graphics-path (Compose) loads it only below API 34',
-  ...(namedOutside('androidx/datastore/core/MultiProcess', /[/]androidx[.]datastore[/]/) ? {}
-    : { 'libdatastore_shared_counter.so': 'androidx.datastore loads it only for a multi-process DataStore, which this app makes none of' }),
+  ...(namedOutside('androidx/datastore/core/MultiProcess', DATASTORE) ? {}
+    : { 'libdatastore_shared_counter.so': 'androidx.datastore loads it only for a multi-process DataStore, which this app makes none of (Firebase Sessions does without)' }),
 };
 const shipped = readFileSync(libsFile, 'utf8').split('\n').filter(Boolean);
 const nativeLibraries = shipped.filter((l) => !NEVER_LOADED[l]);
@@ -301,9 +305,9 @@ function namedOutside(what, own) {
     if (statSync(e).isDirectory()) {
       for (const f of readdirSync(e, { recursive: true }).map(String)) if (f.endsWith('.class') && has(readFileSync(join(e, f)))) return true;
     } else if (e.endsWith('.jar')) {
-      // unzip says 11 for a jar with no class: nothing named there.
+      // unzip says 11 for a jar with no class, 1 for one with no entry at all (Firebase ships one): nothing named there.
       const r = spawnSync('unzip', ['-p', e, '*.class'], { maxBuffer: 1 << 30 });
-      if (r.error || (r.status !== 0 && r.status !== 11)) throw r.error ?? new Error(`unzip ${e}: ${r.stderr}`);
+      if (r.error || (r.status !== 0 && r.status !== 11 && !/zipfile is empty/.test(String(r.stderr)))) throw r.error ?? new Error(`unzip ${e}: ${r.stderr}`);
       if (has(r.stdout)) return true;
     }
   }

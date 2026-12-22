@@ -3,7 +3,7 @@ import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type 
 import { LAB_CSS, LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
-import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseGpu, chooseRenderer, gpu, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { type DrawingStep, drawing as drawingOf } from './drawing.js';
 import { type LayerPlace, type LiveLayer, type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
@@ -1580,6 +1580,8 @@ function defineScreen(): void {
           const panel = new DevicePanel(
             (knobs) => void this.#whileWorking(this.#appRequest({ action: 'device', set: knobs })).then(() => this.frames()),
             (key) => void this.#whileWorking(this.#appRequest({ action: 'device', notification: key })).then(() => this.frames()),
+            // Only Android's in-browser renderer has the two ways of drawing.
+            renderer() === 'browser' && !/[?&]platform=ios\b/.test(rendererUrl()) ? { gpu: gpu(), choose: chooseGpu } : undefined,
           );
           this.#devicePanel = panel;
           const tabs = events.querySelector('.events-tabs')!;

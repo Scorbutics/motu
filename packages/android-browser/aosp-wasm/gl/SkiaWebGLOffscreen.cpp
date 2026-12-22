@@ -143,10 +143,12 @@ public:
         const int h = ceilf(node->getHeight() / float(LAYER_SIZE)) * LAYER_SIZE;
         SkSurface* layer = node->getLayerSurface();
         if (layer && layer->width() == w && layer->height() == h) return false;
-        SkImageInfo info = SkImageInfo::Make(w, h, getSurfaceColorType(), kPremul_SkAlphaType,
-                                             getSurfaceColorSpace());
-        SkSurfaceProps props(0, kUnknown_SkPixelGeometry);
         GrDirectContext* gr = useGpu() ? webgl() : nullptr;
+        // hwui's 8-bit color type is Skia's native one (kN32): BGRA in this build, which WebGL cannot draw into.
+        SkColorType color = getSurfaceColorType();
+        if (gr && color == kBGRA_8888_SkColorType) color = kRGBA_8888_SkColorType;
+        SkImageInfo info = SkImageInfo::Make(w, h, color, kPremul_SkAlphaType, getSurfaceColorSpace());
+        SkSurfaceProps props(0, kUnknown_SkPixelGeometry);
         node->setLayerSurface(gr ? SkSurfaces::RenderTarget(gr, skgpu::Budgeted::kYes, info, 0,
                                                             kTopLeft_GrSurfaceOrigin, &props)
                                  : SkSurfaces::Raster(info, &props));

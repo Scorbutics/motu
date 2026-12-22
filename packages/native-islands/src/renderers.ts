@@ -36,8 +36,8 @@ export function rendererUrl(): string {
   const r = renderers();
   const chosen = renderer();
   if (chosen === 'local' && r.local) return r.local;
-  if (r.server && r.browser) return chosen === 'browser' ? r.browser : r.server;
-  return (r.server ?? r.browser)!;
+  if (r.browser && (chosen === 'browser' || !r.server)) return gpu() ? r.browser : withoutGpu(r.browser);
+  return r.server!;
 }
 
 export type RendererKind = 'server' | 'browser' | 'local';
@@ -171,6 +171,26 @@ export function chooseRenderer(kind: RendererKind): void {
   store('localStorage')?.setItem(CHOICE, kind);
   store('sessionStorage')?.removeItem(FELL_BACK);
   (globalThis as { location?: Location }).location?.reload();
+}
+
+const GPU = 'motu.native.gpu';
+
+/** Whether the in-browser renderer may draw on this device's GPU (WebGL2): yes, unless the person turned it off. */
+export function gpu(): boolean {
+  return store('localStorage')?.getItem(GPU) !== 'off';
+}
+
+/** The person's choice, kept per browser. Taken by reloading: a renderer settles how it draws at its first frame. */
+export function chooseGpu(on: boolean): void {
+  if (on) store('localStorage')?.removeItem(GPU);
+  else store('localStorage')?.setItem(GPU, 'off');
+  (globalThis as { location?: Location }).location?.reload();
+}
+
+/** The in-browser renderer's address, drawing on the CPU (`&cpu`, which its page reads). */
+function withoutGpu(url: string): string {
+  const [page, hash] = url.split('#', 2) as [string, string?];
+  return `${page}${page.includes('?') ? '&' : '?'}cpu${hash === undefined ? '' : `#${hash}`}`;
 }
 
 /** A browser driven by a check (Playwright, WebDriver): it keeps the settled, deterministic screen. */

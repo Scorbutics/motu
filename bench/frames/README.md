@@ -69,4 +69,26 @@ Worker cpu p95 in ms, over the second pass (caches warm). Dropped frames are cou
   the scroll: webgl p95 21.3 → 10.6 ms at 3x. The engine draws all 150 rows each frame, so culling
   belongs in the engine, where it saves the engine's 23 ms too.
 
-Raw lines: `2026-12-22-spike-laptop.jsonl`.
+Raw lines for the laptop and the phone: `2026-12-22-spike-laptop-and-phone.jsonl` (each line has the user agent).
+
+### 2026-12-22, phone: Redmi Note 13 Pro 5G (Snapdragon 7s Gen 2, Adreno 710), Android 14, Chrome 159, devicePixelRatio 3
+
+Device scale and 3x are the same here. The phone was not overheating (thermal status 0; battery 35 → 36.5 °C).
+
+| Scenario | webgl | sw | canvas2d |
+| --- | --- | --- | --- |
+| scroll | 113.8, 46 dropped (first run); 16.6, 0 dropped (again); **6.1, 0 dropped, culled** | 41.5, 1 dropped | 12.9 |
+| push-pop | 3.7 | 18.4 | 1.8 |
+| springs | 2.0 | 24.8 | 0.7, **all dropped** |
+| Game2048 | 7.4 | 42.3 | 0.8 |
+| TimingCurves | 4.1 | 91.2, **all dropped** | 1.4 (interval p95 43) |
+| Wiggles | 15.7 | 293.2, 63 dropped | 3.5 |
+
+These are worker cpu p95 in ms, over the second and later passes.
+
+- **Verdict: the interactive path is CanvasKit on WebGL.** On the phone it holds 30 FPS in every
+  scenario at 3x. The CPU raster cannot, and Canvas 2D drops every frame on blurred shadows.
+- The first run of the uncut scroll dropped a quarter of its frames, with draws of 70–130 ms; two
+  later runs had none. Treat the scroll without culling as fragile on the phone.
+- Culling makes the scroll 6.1 ms p95, inside the render budget (8 ms). Wiggles is the remaining case
+  over budget, at 15.7 ms.

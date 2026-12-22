@@ -35,7 +35,9 @@ const port = server.address().port;
 // How long a state may take to settle before it counts as broken. A first render on a slow CI runner
 // (the Linux engine drawing a probe of many controls) can take half a minute.
 const settleMs = Number(process.env.MOTU_CRAWL_TIMEOUT) || 90_000;
-const browser = await chromium.launch();
+// MOTU_CHROMIUM_PATH (as the CLI's own passes take it): a Chromium this machine already has, where the
+// pinned Playwright's build is not installed.
+const browser = await chromium.launch(process.env.MOTU_CHROMIUM_PATH ? { executablePath: process.env.MOTU_CHROMIUM_PATH } : {});
 let failed = 0;
 let leftOutStates = 0;
 // MOTU_CRAWL_LEFT_OUT (the Linux recording's): excluded.json, the islands a host leaves out of its

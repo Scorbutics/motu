@@ -37,7 +37,9 @@ const port = server.address().port;
 const settleMs = Number(process.env.MOTU_CRAWL_TIMEOUT) || 90_000;
 // A screen (`?screen=`) launches a whole app on the Simulator first: twice that. hello-world settled
 // past 90 s on the iPhone (capture 50741893023), game-2048 on the iPad (capture 50748798611).
-const browser = await chromium.launch();
+// MOTU_CHROMIUM_PATH (as the CLI's own passes take it): a Chromium this machine already has, where the
+// pinned Playwright's build is not installed.
+const browser = await chromium.launch(process.env.MOTU_CHROMIUM_PATH ? { executablePath: process.env.MOTU_CHROMIUM_PATH } : {});
 let failed = 0;
 let leftOutStates = 0;
 // MOTU_CRAWL_LEFT_OUT (the Linux recording's): excluded.json, the islands a host leaves out of its

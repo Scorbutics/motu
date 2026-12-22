@@ -67,6 +67,13 @@ for (const f of ["motu.js", "frames-device.js"]) place(path.join(__dirname, "pag
 place(path.join(ROOT, "browser-jvm/web/jvm-host.js"), "browser-jvm/web/jvm-host.js");
 for (const f of ["java.wasm", "java.js"]) encoded.push(...withBr(path.join(site, f), `site/${f}`));
 place(path.join(site, "jdk.bundle.gz"), "site/jdk.bundle.gz");
+// The GPU pipeline (aosp-wasm/gl), when this engine has it in the runtime's own library: the page reaches it
+// through the glue's snapSymbol. Without that the live view falls back to the CPU and nothing says so.
+{
+  const so = path.join(site, "libandroid_runtime.so");
+  if (fs.existsSync(so) && fs.readFileSync(so).includes("motu_webgl_arm") && !/Module\["snapSymbol"\]/.test(fs.readFileSync(path.join(site, "java.js"), "utf8")))
+    throw new Error(`${site}: its Android runtime draws on the GPU, but its java.js cannot reach it (no snapSymbol): run WjASM's snap/patch-glue.js on java.js (package.sh does), and take the snapshot again`);
+}
 if (fs.existsSync(path.join(site, "SHA256SUMS"))) place(path.join(site, "SHA256SUMS"), "site/SHA256SUMS");
 // The snapshot in parts of SNAP_PART bytes (default 16 MB; 0: one file), each compressed apart: a browser
 // keeps pieces of a few MB in its cache where it would not keep one file of 70 MB, and a host shares each

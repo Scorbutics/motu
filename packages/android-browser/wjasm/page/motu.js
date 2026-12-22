@@ -235,11 +235,15 @@ export default function motu(api) {
       WjasmFrames.frameDevice(FS, (f) => { rawFrames.set(f.seq, f); });
       WjasmFrames.glDevice(FS, () => {
         const Module = api.Module;
-        const yes = GL_WANTED && bitmaps && typeof Module._motu_webgl_arm === "function";
+        // In the program, or in the Android runtime linked as a library of its own (WjASM's snapSymbol).
+        const arm = Module._motu_webgl_arm ?? Module.snapSymbol?.("motu_webgl_arm");
+        const yes = GL_WANTED && bitmaps && typeof arm === "function";
         // `wjasm-gl` = "raster" in this origin's storage: the pipeline's fallback without the GPU, to test it.
         let raster = false; try { raster = localStorage.getItem("wjasm-gl") === "raster"; } catch {}
-        if (yes) Module._motu_webgl_arm(raster ? 2 : 1);
+        if (yes) arm(raster ? 2 : 1);
         spike.info.gl = yes;
+        // Why not, when not: the CPU draws the same screen, only slower, so nothing else would tell.
+        if (!yes) spike.info.glWhy = !GL_ASKED ? "not asked for" : !bitmaps ? "the page takes no bitmaps" : !GL_WANTED ? "no WebGL2 in a worker" : "the engine has no motu_webgl_arm";
         return yes;
       });
     },

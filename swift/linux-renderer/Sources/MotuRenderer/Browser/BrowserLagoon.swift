@@ -52,9 +52,10 @@ public final class BrowserLagoon {
         case "hello":
             return ["type": "ready", "seq": seq, "v": Nrp.version, "platform": "ios", "renderer": "openswiftui-wasm"]
         case "display":
-            // The device is the oracle's: a page asking for another size is told the one it has.
+            display(msg)
             return ["type": "settled", "seq": seq, "slot": "", "display": [
-                "width": Double(Device.width), "height": Double(Device.height), "orientation": "portrait", "density": Double(Device.scale),
+                "width": Double(Device.width), "height": Double(Device.height),
+                "orientation": Device.width > Device.height ? "landscape" : "portrait", "density": Double(Device.scale),
             ], "environment": ["platform": "ios", "engine": "openswiftui", "system": "OpenSwiftUI in WebAssembly", "device": "\(Device.name) (headless)"]]
         case "mount":
             guard let target = msg["target"] as? String else { throw Contradicted("mount without a target") }
@@ -93,6 +94,20 @@ public final class BrowserLagoon {
         default:
             throw Contradicted("the in-browser iOS renderer does not answer '\(msg["type"] ?? "")' (it answers display, mount, keys, input, tick, app, unmount)")
         }
+    }
+
+    /// The display the page asks for (`width`, `height`, in points), or the device's own again (`reset`).
+    /// What is mounted is laid out again at it, its state kept, as when a phone turns.
+    private func display(_ msg: Nrp.Message) {
+        let before = Device.asked
+        if msg["reset"] as? Bool == true {
+            Device.asked = nil
+        } else if msg["width"] != nil, msg["height"] != nil {
+            let side = { [self] (v: Any?) in CGFloat(min(max(number(v), 200), 2000).rounded()) }
+            Device.asked = CGSize(width: side(msg["width"]), height: side(msg["height"]))
+        }
+        guard Device.asked != before else { return }
+        for slot in slots.values { slot.resized() }
     }
 
     private func entry(_ target: String) throws -> MotuIsland {
@@ -329,6 +344,17 @@ final class BrowserSlot {
         made.cullsToBounds = island.fillsScreen
         made.enableAccessibility()
         renderer = made
+    }
+
+    /// The device's display changed.
+    func resized() {
+        guard let renderer else { return }
+        renderer.resize(
+            width: Device.width, height: island.fillsScreen ? Device.height : nil,
+            safeArea: island.fillsScreen ? Device.safeArea : EdgeInsets()
+        )
+        renderer.update(rootView: onPhone(view))
+        changed = true
     }
 
     /// Settling: until two passes draw the same thing (a state set while drawing, as a navigation title,

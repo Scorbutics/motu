@@ -29,19 +29,36 @@ enum Device {
     }
     static let isProfiled = profile != nil
     static let name = (profile?["name"] as? String) ?? "iPhone 16 Pro"
-    static let width: CGFloat = value("width", 402)
-    static let height: CGFloat = value("height", 874)
+    /// The display a page asked for in place of the device's own (the browser's renderer: a phone's page
+    /// gives the app the screen it has). Never set by the Linux renderer, whose frames are compared.
+    nonisolated(unsafe) static var asked: CGSize?
+    private static let ownSize = CGSize(width: value("width", 402), height: value("height", 874))
+    static var width: CGFloat { (asked ?? ownSize).width }
+    static var height: CGFloat { (asked ?? ownSize).height }
     static let scale: CGFloat = value("density", 3)
-    /// What the status bar and the home indicator keep clear on that phone.
-    static let safeArea: EdgeInsets = {
+    /// What the status bar and the home indicator keep clear on that phone. On a display asked for, what
+    /// an iPhone with a home button keeps clear (upright 20 points of status bar, on its side none): it has
+    /// neither the notch nor the indicator.
+    static var safeArea: EdgeInsets {
+        guard let asked else { return ownSafeArea }
+        return EdgeInsets(top: asked.width > asked.height ? 0 : 20, leading: 0, bottom: 0, trailing: 0)
+    }
+    private static let ownSafeArea: EdgeInsets = {
         guard let a = profile?["safeArea"] as? [Double], a.count == 4 else { return EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0) }
         return EdgeInsets(top: a[0], leading: a[1], bottom: a[2], trailing: a[3])
     }()
     /// Where the status bar ends: where a navigation bar begins (the oracle: a navigation stack's bar
     /// at 56.33 in the window, whether the stack fills the screen or begins lower).
-    static let statusBarHeight: CGFloat = value("statusBarHeight", 56 + 1.0 / 3)
+    static var statusBarHeight: CGFloat { asked == nil ? ownStatusBarHeight : safeArea.top }
+    private static let ownStatusBarHeight: CGFloat = value("statusBarHeight", 56 + 1.0 / 3)
     /// Horizontal and vertical size classes, as the oracle's traits say (a phone in portrait: compact, regular).
-    static let sizeClasses: (UserInterfaceSizeClass, UserInterfaceSizeClass) = {
+    /// A display asked for: a tablet's size is regular both ways, a phone's on its side compact both ways.
+    static var sizeClasses: (UserInterfaceSizeClass, UserInterfaceSizeClass) {
+        guard let asked else { return ownSizeClasses }
+        if min(asked.width, asked.height) >= 600 { return (.regular, .regular) }
+        return (.compact, asked.width > asked.height ? .compact : .regular)
+    }
+    private static let ownSizeClasses: (UserInterfaceSizeClass, UserInterfaceSizeClass) = {
         let named = (profile?["sizeClass"] as? [String]) ?? ["compact", "regular"]
         let of = { (s: String) -> UserInterfaceSizeClass in s == "regular" ? .regular : .compact }
         return (of(named.first ?? "compact"), of(named.last ?? "regular"))
@@ -49,7 +66,9 @@ enum Device {
     /// The window every view is drawn in, an island in its own frame too: the iOS host puts that
     /// frame at the window's top and gives its content no safe area, but a navigation stack inside
     /// still lays out its bar and content in the window (as UIKit's navigation controller does).
-    static let window = _HeadlessWindow(size: CGSize(width: width, height: height), safeArea: safeArea, statusBarHeight: statusBarHeight)
+    static var window: _HeadlessWindow {
+        _HeadlessWindow(size: CGSize(width: width, height: height), safeArea: safeArea, statusBarHeight: statusBarHeight)
+    }
     /// The phone's region, as the oracle's simulator records it (its `locale`). Not the process's:
     /// Foundation on Linux reads no locale from the environment (`Locale.current` is en_001).
     static let locale = Locale(identifier: "en_US")
@@ -61,6 +80,9 @@ enum Device {
 func onPhone(_ view: AnyView) -> AnyView {
     let phone = view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window)
     // Another device: its size classes (the phone's are left as the engine has them, as they always were).
+    // In a browser always: its display can change under a view, whose type, so its state, must not.
+    #if !os(WASI)
     guard Device.isProfiled else { return AnyView(phone) }
+    #endif
     return AnyView(phone.environment(\.horizontalSizeClass, Device.sizeClasses.0).environment(\.verticalSizeClass, Device.sizeClasses.1))
 }

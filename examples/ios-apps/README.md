@@ -13,6 +13,9 @@ MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<p
 - `STAGE_ONLY=1 motu/publish.sh`, then `node packages/ios-wasm/stage.mjs --serve examples/ios-apps/motu/.web`,
   runs one app on a page of its own: `?app=Game2048.Game`.
 
+On a small screen the app is laid out at the size the page has for it, as an iPhone with a home button; on a
+larger one it is the iPhone 16 Pro of the oracle.
+
 Not here yet: the keyboard (no text entry), HEIC pictures (one owner's photo in Wiggles), Wiggles' own font
 (commercial: Inter stands in), and the lab's probe islands (the Linux renderer has them).
 

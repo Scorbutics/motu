@@ -143,3 +143,33 @@ cases put the style on a text. A probe with a real list in each style, and a lin
 Run again (about 20 minutes on 4 cores, after `run-renderer.sh` has built the samples host, with the
 StoreKit, AppIntents, UniformTypeIdentifiers, UserNotifications, AVFoundation and motu-coredata-codegen
 targets): `node oracle/apps/survey.mjs <apps dir> <capture dir> <out.json>`.
+
+## What iOS answered (capture run 51113133664, iPhone)
+
+The probes for what the launched apps had drawn from the documentation alone, iOS against Linux before any
+fix. Points, from the lab recording (`ListStyleProbe`, `TabBarProbe`, `ScrollEdgeProbe`, `SymbolSizeProbe`,
+`NavigationProbe`).
+
+| | iOS | Linux |
+|---|---|---|
+| Row's text, plain, grouped and inset | 20 from the edge (link glyph at 21.3) | 16 (17.3) |
+| Row's text, inset grouped (with a row wider than the card) | card inset 20, text 40 | card stretched to the edges, the title with it |
+| Row with a `.title` label | 44 high, as the others | 56 |
+| Disclosure indicator, drawn | 6.7 × 11.3 | 4.3 × 7.7 |
+| Row wider than its cell | centred, cut equally at both ends | widens the list |
+| Button in plain, inset and sidebar | the label's colour | the accent colour |
+| Section footer, plain | drawn as a row; `inset` draws it as its header | small and grey |
+| Plain and inset, first separator | above the first row too | between rows |
+| Grouped, section's edges | a separator at each | none |
+| Between two sections, grouped styles (footer, then no header) | 51.7 | 69 |
+| Scroll view at the window's bottom | content goes on under the home indicator | cut 34 above |
+| Tab bar | content blurred behind it; clear at the content's end | opaque, never blurred |
+| Navigation bar, content scrolled under it | inline title over a blur | large title |
+| `defaultScrollAnchor(.bottom)` | starts at the end | ignored |
+| Symbols, box at body (96) | | 17 within 1 point both ways; 1.7 wide and 1.8 high off on average |
+
+As guessed: the filled tab symbols, the four ways to write a tab item, the default style being inset grouped,
+the headers' cases, the grouped styles' first row.
+
+Not settled: PostDemo's rows cut on the left alone (iOS cuts both ends, in this probe's rows). And
+`NavigationProbe` does not show what it was written for: at rest iOS shows its root, not the pushed level.

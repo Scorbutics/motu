@@ -140,7 +140,9 @@ let package = Package(
             pkgConfig: "harfbuzz",
             providers: [.apt(["libharfbuzz-dev", "libfreetype-dev", "zlib1g-dev"])]
         ),
-        .target(name: "MotuRaster", dependencies: ["CMotuText"]),
+        // Optimized in a debug build too: it computes every edge's coverage pixel by pixel, and unoptimized
+        // that is most of an app's launch.
+        .target(name: "MotuRaster", dependencies: ["CMotuText"], swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]),
         // The lab's determinism: Swift's random stream, fixed (shared with the iOS lab build).
         .target(name: "MotuLab"),
         .target(name: "MotuRenderer", dependencies: [
@@ -149,6 +151,7 @@ let package = Package(
             "MotuLab",
             "AppleStubs",
             "SwiftUI",
+            "UIKit",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
         ]),
         .testTarget(name: "MotuRasterTests", dependencies: ["MotuRaster"]),

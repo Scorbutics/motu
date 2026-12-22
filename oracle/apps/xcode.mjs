@@ -85,6 +85,7 @@ export function appTargets(projectDir) {
       swiftFiles: present.filter((p) => p.endsWith('.swift')), objc: present.filter((p) => /\.(m|mm|c|cpp)$/.test(p)),
       missing: files.length - files.filter((p) => existsSync(p)).length,
       assets: present.filter((p) => p.endsWith('.xcassets') && statSync(p).isDirectory()), models: present.filter((p) => p.endsWith('.xcdatamodeld')),
+      resources: present.filter((p) => !/\.(swift|m|mm|c|cpp|h|plist|xcdatamodeld|xcdatamodel)$/.test(p)),
     };
   }).filter((t) => (/iphoneos/.test(t.platforms ?? '') || !/macosx|watchos|appletvos|xros/.test(t.sdk ?? '')));
 }

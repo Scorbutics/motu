@@ -88,11 +88,49 @@ What stops the rest now:
 - **Objective-C** in storyboard apps (`@IBOutlet`), KVO, and single names in one app each.
 
 PostDemo compiles alone (3 runs of 3), but one of its files is near the type-checker's time limit and
-passed it once beside another build. Compiling is still not working: see below.
+passed it once beside another build. Compiling is still not working: see the next section.
+
+## The five that compile, launched (the same day)
+
+`oracle/apps/launch.mjs` builds the apps' own sources into one host and opens each on the Linux renderer,
+its taps sent as an accessibility press. **All five launch and show their main screen** (three
+did at first, two crashed). What was looked at, on an iPhone 16 Pro's window:
+
+| App | Seen working | Seen wrong or missing |
+| --- | --- | --- |
+| sameersyd/Skailer | Home, its own font, covers, shadows; the player | Nothing found on these two screens |
+| sameersyd/Wiggles-iOS | List and detail | Nothing found on these two screens |
+| bpisano/Weather | City list, city page, the "add city" sheet | No weather: its data comes from a web service, not answered here |
+| xiaoyouxinqing/PostDemo | Feed with photos, emoji and Chinese text | The rows are cut 16 points in at the left. Probably iOS's own look today (an inset list, rows of the screen's width), not checked. Its tabs answer no accessibility press, so they were not tried |
+| alfianlosari/CoronaVirusTracker | Four tabs, advice and about pages | The statistics stay at "Loading" (a web service); the map is empty (MapKit is a stub); text scrolls through the tab bar, which has no background |
+
+In every app, what scrolls is cut at the bottom safe area; iOS draws it on under the home indicator. A debug
+build opens Weather and the tracker in about a second, Wiggles in 2, Skailer in 7 and PostDemo in 15.
+
+There is no iOS picture of these apps to compare with: "working" is a person's reading of the screen, not a
+score.
+
+What was missing was in the engine, not in the apps, and most apps would have met it:
+
+| Fixed | Who needs it, of the 22 |
+| --- | --- |
+| An iPhone was told it is as wide as an iPad (its size class): sheets came as iPad forms, adaptive screens as iPad layouts | every app that adapts or presents a sheet |
+| `NavigationLink(value:)`, `navigationDestination` and a stack's path did nothing | 4 |
+| A link in a list was a blue button with no chevron, and a list's background stopped under the bar | 16 use links |
+| `listStyle` was read and ignored: every list was inset grouped | 13 |
+| Tabs could not be chosen; an image over a text as a tab's item was drawn at full size | not counted |
+| SF Symbols: 11 had a drawing; 356 of the 357 the apps use now have a free stand-in | every app |
+| The apps' own fonts, emoji, Chinese; shadows of images and text; images that are files of the bundle | not counted |
+| `catch let e as NSError` crashes (a Swift 6.3 bug on Linux): rewritten in the mirror | 4 |
+| A UIKit view hierarchy (a controller makes its view, subviews are drawn by their frames) | not counted |
+
+**Not measured.** The chevron, plain and grouped lists, the filled symbols of a tab bar, and the stand-in
+symbols' sizes follow Apple's documentation and common knowledge of iOS, no capture: the generated `listStyle`
+cases put the style on a text. A probe with a real list in each style, and a link in one, would settle them.
 
 ## How far to trust it
 
-- Compiling is not working: nothing here was launched or looked at.
+- Compiling is not working: 5 of the 22 were launched and looked at, two to four screens each.
 - Error counts are a lower bound, and one missing type makes many errors. Compare apps by causes.
 - An absent module is replaced by an empty one; an app needing one does not compile until it is there.
 - `os(iOS)` is read as true, and Swift 6 apps as Swift 5 (concurrency checks are not counted).

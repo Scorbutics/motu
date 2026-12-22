@@ -4,6 +4,7 @@ import MotuLab
 import MotuProtocol
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
+import UIKit
 
 /// The device the Linux frames are drawn for: the iOS oracle's (an iPhone 16 Pro in the Simulator, as
 /// its `display` answer records), so a frame from either can be laid over the other.
@@ -31,7 +32,6 @@ enum Device {
     private static func value(_ key: String, _ phone: CGFloat) -> CGFloat {
         (profile?[key] as? Double).map { CGFloat($0) } ?? phone
     }
-    static let isProfiled = profile != nil
     static let name = (profile?["name"] as? String) ?? "iPhone 16 Pro"
     static let width: CGFloat = value("width", 402)
     static let height: CGFloat = value("height", 874)
@@ -80,6 +80,9 @@ final class Renderer {
     private var current: (seq: Int, send: (Nrp.Message) -> Void)?
 
     init(registry: [String: MotuIsland], roots: [String: MotuRoot], recorder: Recorder) {
+        // UIScreen, for the app: the device drawn.
+        DeviceScreen.size = CGSize(width: Device.width, height: Device.height)
+        DeviceScreen.scale = Device.scale
         self.registry = registry
         self.roots = roots
         self.recorder = recorder
@@ -390,8 +393,8 @@ struct Frame {
 /// would lose the phone's locale and window at its first update).
 func onPhone(_ view: AnyView) -> AnyView {
     let phone = view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window)
-    // Another device: its size classes (the phone's are left as the engine has them, as they always were).
-    guard Device.isProfiled else { return AnyView(phone) }
+    // The engine's own default is regular in both, an iPad's: a phone in portrait is compact in width
+    // (the oracle's traits), or an app that adapts shows its iPad layout and its sheets an iPad's form.
     return AnyView(phone.environment(\.horizontalSizeClass, Device.sizeClasses.0).environment(\.verticalSizeClass, Device.sizeClasses.1))
 }
 
@@ -457,7 +460,8 @@ final class Screen {
             let index = places.firstIndex(of: name) ?? 0
             return AnyView(
                 (views[name] ?? AnyView(EmptyView()))
-                    .background(Marker.color(index))
+                    // Its own extent: a colour goes on under the safe area (a bar over it) unless told not to.
+                    .background(Marker.color(index), ignoresSafeAreaEdges: [])
                     .background(Marker.color(index, origin: true).frame(width: 1, height: 1), alignment: .topLeading)
             )
         }

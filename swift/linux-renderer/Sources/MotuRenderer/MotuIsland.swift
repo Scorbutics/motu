@@ -1,5 +1,6 @@
 import MotuProtocol
 import SwiftUI
+import UIKit
 
 /// Reports one of the island's closures being called: its parameter name and the arguments.
 public typealias MotuEmit = (_ name: String, _ args: [Any]) -> Void
@@ -31,7 +32,33 @@ public struct MotuIsland {
             return content
         }
     }
+
+    /// An app of the UIKit life cycle, as it starts: its scene delegate is connected to a scene, as iOS
+    /// does, and the window it makes is read. That window's root must hold a SwiftUI view.
+    public init(sceneDelegate: @escaping @MainActor () -> any UIWindowSceneDelegate) {
+        inputs = []
+        outputs = []
+        fillsScreen = true
+        make = { _, _ in
+            try MainActor.assumeIsolated {
+                let delegate = sceneDelegate()
+                let scene = UIWindowScene()
+                delegate.scene(scene, willConnectTo: UISceneSession(), options: UIScene.ConnectionOptions())
+                guard let window = delegate.window ?? nil else {
+                    throw MotuAppError(description: "\(type(of: delegate)) made no window")
+                }
+                guard let root = window.rootViewController as? any MotuViewHosting else {
+                    throw MotuAppError(description: "\(type(of: delegate))'s window's root is \(window.rootViewController.map { "\(type(of: $0))" } ?? "none"), not a UIHostingController")
+                }
+                connected.append(delegate)
+                return root.motuHostedView
+            }
+        }
+    }
 }
+
+/// The connected scene delegates, which own their windows (the scene's `delegate`, on iOS).
+@MainActor private var connected: [any UIWindowSceneDelegate] = []
 
 struct MotuAppError: Error, CustomStringConvertible {
     let description: String

@@ -24,6 +24,12 @@ enum Paint {
             var black = shadow.color
             (black.red, black.green, black.blue, black.alpha) = (0, 0, 0, 1)
             caster.color = black
+            caster.glyphs = item.glyphs?.map { run in
+                var run = run
+                black.alpha = run.color?.alpha ?? 1
+                run.color = black
+                return run
+            }
             var color = rgba(shadow.color)
             color.alpha *= alpha * Double(item.opacity)
             caster.opacity = 1
@@ -36,7 +42,10 @@ enum Paint {
                 color: color, radius: Double(shadow.radius),
                 dx: Double(shadow.offset.first ?? 0), dy: Double(shadow.offset.dropFirst().first ?? 0),
                 bounds: bounds
-            ) { layer in draw(caster, on: layer, fonts: fonts) }
+            ) { layer in
+                // The clips inside the shadow shape what casts it.
+                layer.clipped(to: (shadow.clips ?? []).map { (svg: $0.path, evenOdd: $0.evenOdd ?? false) }) { draw(caster, on: layer, fonts: fonts) }
+            }
             return
         }
         switch item.kind {
@@ -62,7 +71,7 @@ enum Paint {
                     TextRun(
                         x: Double(r.minX + g.x), baseline: Double(r.minY + g.baseline), text: g.text,
                         pointSize: Double(g.pointSize), weight: Double(g.weight), italic: g.italic,
-                        color: g.color.map(rgba) ?? .black
+                        color: g.color.map(rgba) ?? .black, file: g.font
                     ),
                     font: fonts, opacity: Double(item.opacity)
                 )

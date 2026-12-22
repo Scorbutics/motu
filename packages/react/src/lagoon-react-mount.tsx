@@ -153,6 +153,8 @@ declare global {
       pin: (keys: string[]) => void;
       /** Installed channels and the keys each has written (debug builds only). */
       channels: () => { name: string; keys: string[]; fired: number }[];
+      /** How many channels (sources) are installed on the region now, in every build: 0 = none can write later. */
+      sourcesInstalled?: () => number;
       /** Establish a value (attributed as a seed, not a host write). */
       seed: (key: string, value: unknown) => void;
       /** Rebuild the tree. Absent on a mount path whose teardown the harness drives through the DOM. */

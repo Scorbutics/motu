@@ -82,7 +82,7 @@ export default function motu(api) {
   async function pngOf(f) {
     const t = performance.now();
     if (!canvas || canvas.width !== f.width || canvas.height !== f.height) canvas = new OffscreenCanvas(f.width, f.height);
-    canvas.getContext("2d").putImageData(new ImageData(WjasmFrames.toRgba(f.pixels), f.width, f.height), 0, 0);
+    canvas.getContext("2d").putImageData(new ImageData(WjasmFrames.pictureRgba(f), f.width, f.height), 0, 0);
     const blob = await canvas.convertToBlob({ type: "image/png" });
     const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
     const out = { frame: "png", png: url.slice(url.indexOf(",") + 1), width: f.width, height: f.height };
@@ -102,9 +102,19 @@ export default function motu(api) {
   let pictures = false;
   const bitmapWaiting = new Map();
   const BITMAP_WORKER = `onmessage = async (e) => {
-    const { id, width, height, buffer, offset } = e.data;
+    const { id, kind, width, height, buffer, offset } = e.data;
     const words = new Uint32Array(buffer, offset, width * height);
     for (let i = 0; i < words.length; i++) { const v = words[i]; words[i] = (v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16); }
+    if (kind === 4) {
+      // As the bitmap holds it, premultiplied: unpremultiplied where partly transparent.
+      const px = new Uint8Array(buffer, offset, width * height * 4);
+      for (let i = 0; i < words.length; i++) {
+        const a = words[i] >>> 24;
+        if (a === 255 || a === 0) continue;
+        const j = i * 4, k = 255 / a;
+        px[j] = Math.min(255, Math.round(px[j] * k)); px[j + 1] = Math.min(255, Math.round(px[j + 1] * k)); px[j + 2] = Math.min(255, Math.round(px[j + 2] * k));
+      }
+    }
     const bitmap = await createImageBitmap(new ImageData(new Uint8ClampedArray(buffer, offset, width * height * 4), width, height));
     postMessage({ id, bitmap }, [bitmap]);
   };`;
@@ -122,7 +132,7 @@ export default function motu(api) {
         spike.info.bitmapMs = (spike.info.bitmapMs || 0) + (performance.now() - t); spike.info.bitmaps = (spike.info.bitmaps || 0) + 1;
         ok(bitmap);
       });
-      bitmapWorker.postMessage({ id, width: f.width, height: f.height, buffer: px.buffer, offset: px.byteOffset }, [px.buffer]);
+      bitmapWorker.postMessage({ id, kind: f.kind, width: f.width, height: f.height, buffer: px.buffer, offset: px.byteOffset }, [px.buffer]);
     });
   }
 

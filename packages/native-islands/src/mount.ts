@@ -184,6 +184,10 @@ export function mountNative(
           await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
         }
         else if (!same(sent, wanted) && !same(failed, wanted)) {
+          // The values are read once the renderer can take them: a mount asked for while it boots (seconds,
+          // a page opened on a state) then carries what the page settled on meanwhile, not its first seed.
+          await client.whenOpen(); // unreachable: the request below answers with the error
+          if (disposed) return;
           const values = wanted;
           // Live: the change goes in without a settled frame (that would end what is animating — a released
           // ripple); the screen's frames show it, and the island is read again once they go still.
@@ -321,7 +325,15 @@ export function mountNative(
     void pump();
   });
 
-  void pump();
+  // THE FIRST MOUNT WAITS A FRAME. An island a render connects gets its region's values a beat later (a
+  // remounted region hands them over on its next commit): mounting at once sent an empty seed, then every
+  // value again as `keys` — two renderer passes, each a settle and a picture, for one mount. A frame, or
+  // 50 ms where frames do not run (a hidden tab), whichever comes first.
+  let started = false;
+  pending(true);
+  const start = () => { if (!started) { started = true; void pump(); } };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(start, 0));
+  setTimeout(start, 50);
 
   return {
     update(next) {

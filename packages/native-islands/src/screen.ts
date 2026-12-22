@@ -967,7 +967,9 @@ function defineScreen(): void {
             clearTimeout(this.#wakeTimer);
             this.#wakeTimer = window.setTimeout(() => void this.#loop(true), Math.max(16, this.#wakeIn));
           }
-          if (!this.#fingers.size) for (const refresh of this.#refresh.values()) refresh();
+          // The frames went still: every island reads its readable nodes again, WITHOUT a picture — this
+          // screen's frames already show the pixels, and a picture is another capture per island.
+          if (!this.#fingers.size) for (const refresh of this.#refresh.values()) refresh(false);
         }));
       }
 

@@ -62,6 +62,15 @@ public final class PageBridge {
         write(1, seq, width, height, pixels, null);
     }
 
+    /**
+     * A picture a reply names, as the bitmap holds it: B G R A bytes, premultiplied (Bitmap.copyPixelsToBuffer,
+     * one copy; the page unpremultiplies). Written from [pixels] itself, after the record's head.
+     */
+    public static boolean framePremultiplied(int seq, String slot, int width, int height, ByteBuffer pixels) {
+        writeBuffer(4, seq, width, height, pixels);
+        return true;
+    }
+
     /** A live frame: the surface's pixels, BGRA in memory, premultiplied (the window is opaque). */
     public static void frameRgba(int seq, int width, int height, int[] rgba) {
         write(2, seq, width, height, rgba, null);
@@ -85,6 +94,20 @@ public final class PageBridge {
     }
 
     public static void mark(String phase) {}
+
+    private static final ByteBuffer HEAD = ByteBuffer.allocateDirect(24).order(ByteOrder.LITTLE_ENDIAN);
+
+    private static synchronized void writeBuffer(int kind, int seq, int width, int height, ByteBuffer pixels) {
+        HEAD.clear();
+        HEAD.putInt(MAGIC).putInt(kind).putInt(seq).putInt(width).putInt(height).putInt(pixels.remaining());
+        HEAD.flip();
+        try (FileChannel c = FileChannel.open(FRAMES, StandardOpenOption.WRITE)) {
+            while (HEAD.hasRemaining()) c.write(HEAD);
+            while (pixels.hasRemaining()) c.write(pixels);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     private static synchronized void write(int kind, int seq, int width, int height, int[] ints, byte[] bytes) {
         int n = ints != null ? ints.length * 4 : bytes.length;

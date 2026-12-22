@@ -147,6 +147,15 @@ class MotuRenderer {
      */
     private var liveUntil = 0L
 
+    /**
+     * Whether what made the live frame stale could have started such an animator: anything but a state
+     * being set (`mount`, `keys`, `unmount`) or the page's own setup (`hello`, `display`), which presses
+     * nothing. Only then does the second above run:
+     * after a state switch it drew some 30 frames of nothing moving before the page could read the islands.
+     */
+    private var livePressed = false
+    private val STATE_ONLY = setOf("mount", "keys", "unmount", "hello", "display")
+
     /** Which connection mounted each slot, so a client that goes away takes its slots with it. */
     private val owners = HashMap<String, Client>()
 
@@ -161,6 +170,24 @@ class MotuRenderer {
      */
     /** The page hosting this JVM, when the renderer runs in a browser ([Transport.page]); set in serve(). */
     private var page: PageHost? = null
+    /** The buffer a picture is copied into for the page ([PageHost.framePremultiplied]), kept between pictures. */
+    private var premultiplied: java.nio.ByteBuffer? = null
+    /**
+     * Pictures handed over since the last collection. A picture leaves no garbage on the Java heap (it is
+     * copied into [premultiplied]), and the native memory an app's drawing holds (its Bitmaps) is freed only
+     * when Java collects: Android asks for a collection as native allocations grow, a host JVM does not —
+     * the garbage of the per-picture array that went before was what made it collect. Unchecked, that
+     * memory peaked 145 MB higher in a View-drawn app's snapshot (and grows a page's memory). Past
+     * [PICTURES_PER_GC] the renderer collects at its next idle moment; past twice that, between two requests
+     * all the same (a client that never pauses: a crawl, a snapshot's warm-up). See [collectIfOwed].
+     */
+    private var pictured = 0
+    private val PICTURES_PER_GC = 16
+    private fun collectIfOwed(idle: Boolean) {
+        if (pictured < (if (idle) PICTURES_PER_GC else 2 * PICTURES_PER_GC) || finger.held) return
+        pictured = 0
+        System.gc()
+    }
     /** Reachable by anyone (a published lagoon's server): what only the person running it may ask is refused. */
     private val public = System.getProperty("motu.renderer.public") == "true"
     /** What the process that started it sends with `shutdown` (MOTU_RENDERER_TOKEN, set by a renderer hub). */
@@ -335,6 +362,7 @@ class MotuRenderer {
         val lab = RendererLab.load(LabHost { app })
 
         while (true) {
+            collectIfOwed(idle = false)
             // A lab request is handled here, between two NRP requests, on the app's thread.
             lab?.frame()
             // A streaming client gets its next frame whenever one is due, between requests or for want of any.
@@ -347,7 +375,11 @@ class MotuRenderer {
             val req = if (due != null) deferred.removeFirst().first else {
                 // A lab is framed once per turn: the loop turns at least every 16 ms while one is served.
                 val wait = stream?.let { streamWaitMs(it) }.let { w -> if (lab == null) w ?: 200 else minOf(w ?: 16, 16) }
-                val next = queue.poll(if (deferred.isEmpty()) wait else minOf(wait, 16), TimeUnit.MILLISECONDS) ?: continue
+                val next = queue.poll(if (deferred.isEmpty()) wait else minOf(wait, 16), TimeUnit.MILLISECONDS)
+                if (next == null) {
+                    if (deferred.isEmpty()) collectIfOwed(idle = true) // nobody waiting: a collection owed goes now
+                    continue
+                }
                 val t = next.msg.optString("type")
                 // A request that would settle, while a press is held — another page's, or the pressing page's
                 // own island re-read racing its finger: it waits for the release (a tap is a few ms), in
@@ -374,7 +406,7 @@ class MotuRenderer {
                 if (public) println("MOTU_REQ ${System.identityHashCode(req.conn).toString(36)} closed")
                 // The client went away: its slots go with it, and nobody is left to answer. A press it held
                 // is cancelled (a page closed mid-press never sends the up), or nothing would settle again.
-                if (finger.held && fingerOwner === req.conn) { finger.drop(); liveStale = true }
+                if (finger.held && fingerOwner === req.conn) { finger.drop(); liveStale = true; livePressed = true }
                 owners.filterValues { it === req.conn }.keys.toList().forEach { owners.remove(it); removeSlot(it) }
                 if (stream?.conn === req.conn) stream = null
                 LiveAudio.closed(req.conn)
@@ -400,7 +432,10 @@ class MotuRenderer {
             }
             // What a request changes is shown to the streaming page only when it is that page's: another
             // page's screen is not on the stream (it is brought back in front for each frame).
-            if (type != "tick" && (stream == null || stream?.conn === req.conn)) liveStale = true
+            if (type != "tick" && (stream == null || stream?.conn === req.conn)) {
+                liveStale = true
+                if (type !in STATE_ONLY) livePressed = true
+            }
             // A request that waits for idle must not meet a running View animation (see finishAnimations);
             // a held press is the one state where one runs on purpose, and only live input comes then.
             val liveInput = isLiveInput(req.msg)
@@ -413,6 +448,7 @@ class MotuRenderer {
                 // when its window changes; the page that held it sees the frame without it.
                 finger.drop()
                 liveStale = true
+                livePressed = true
             }
             if (liveInput) stream?.takeIf { it.conn === req.conn }?.let { it.still = 0; it.lastInputNs = System.nanoTime() }
             if (type != "tick" && !liveInput && type != "closed") {
@@ -1071,6 +1107,24 @@ class MotuRenderer {
             val page = page ?: throw Contradicted("frame 'raw' needs the page transport; ask for 'png'")
             val w = bitmap.width
             val h = bitmap.height
+            // As the bitmap holds it, when the page takes that: one copy (copyPixelsToBuffer), where
+            // getPixels converts every pixel to unpremultiplied BGRA between two copies of the array (about
+            // 95 ms of a 230 ms update in a browser JVM). The page unpremultiplies.
+            if (bitmap.config == Bitmap.Config.ARGB_8888 && bitmap.rowBytes == w * 4) {
+                val buffer = phase("pixels") {
+                    val need = w * h * 4
+                    val b = premultiplied?.takeIf { it.capacity() >= need } ?: java.nio.ByteBuffer.allocateDirect(need).also { premultiplied = it }
+                    b.clear(); b.limit(need)
+                    pictured++
+                    bitmap.copyPixelsToBuffer(b)
+                    b.flip()
+                    b
+                }
+                if (phase("handoff") { page.framePremultiplied(seq, name, w, h, buffer) }) {
+                    return out.put("frame", "raw").put("width", w).put("height", h)
+                        .put("ms", (System.nanoTime() - started) / 1_000_000)
+                }
+            }
             // Unpremultiplied 0xAARRGGBB, one native call; the page swizzles it into a canvas.
             val pixels = phase("pixels") { IntArray(w * h).also { bitmap.getPixels(it, 0, w, 0, 0, w, h) } }
             phase("handoff") { page.frame(seq, name, w, h, pixels) }
@@ -1276,7 +1330,8 @@ class MotuRenderer {
             return Triple(out, kept, -1)
         }
         val surface = LiveSurface.of(view, live, page).also { live = it }
-        if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
+        if (liveStale && livePressed) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
+        livePressed = false
         val settling = android.os.SystemClock.uptimeMillis() < liveUntil
         val sync = surface.draw(force = liveStale || settling || frontMoved, ::phase)
         liveStale = false

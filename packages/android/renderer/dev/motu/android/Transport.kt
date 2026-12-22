@@ -39,6 +39,12 @@ interface PageHost {
     fun mark(phase: String)
     /** One settled frame, before the reply that names it: unpremultiplied 0xAARRGGBB, row by row. */
     fun frame(seq: Int, slot: String, width: Int, height: Int, pixels: IntArray)
+    /**
+     * The same frame as the bitmap holds it: [pixels] a direct buffer of B G R A bytes (the host build's), premultiplied,
+     * `width * 4` bytes a row (Bitmap.copyPixelsToBuffer, one copy, where [frame]'s getPixels converts
+     * every pixel). False when this page cannot take it: then [frame].
+     */
+    fun framePremultiplied(seq: Int, slot: String, width: Int, height: Int, pixels: java.nio.ByteBuffer): Boolean = false
     /** One LIVE frame, in the surface's byte order, premultiplied (see [LiveSurface]). */
     fun frameRgba(seq: Int, width: Int, height: Int, rgba: IntArray)
     /** The same frame as bytes, when that is what the JVM already holds. */

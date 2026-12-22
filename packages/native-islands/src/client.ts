@@ -492,6 +492,15 @@ export class NrpClient {
     else this.#listeners.delete(slot);
   }
 
+  /**
+   * Resolves once the renderer answers (true), or could not be reached (false). A request's values are
+   * read when it is MADE: one made while the renderer boots carries what the page held then, and the
+   * values the page settles on meanwhile follow as another request (another render). Wait here first.
+   */
+  whenOpen(): Promise<boolean> {
+    return this.#connect().then(() => true, () => false);
+  }
+
   request(msg: Record<string, unknown>): Promise<Terminal> {
     return this.#connect().then(
       (ws) =>

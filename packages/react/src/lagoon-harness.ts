@@ -15,6 +15,7 @@ import {
   applyOutput,
   getArchipelagoStore,
   getChannels,
+  channelCount,
   getMountedIslands,
   hostCalls,
   outboundCalls,
@@ -63,6 +64,10 @@ export function lagoonHarness(
     //  - channels: what each installed channel has actually WRITTEN. The registry tracks it already
     //    (debug builds hand every channel a store proxy that tags its writes); exposing it is what lets
     //    a check compare the region's declared `sources` against what really produced its keys.
+    sourcesInstalled: () => {
+      const store = getArchipelagoStore(config.id);
+      return store ? channelCount(store) : 0;
+    },
     channels: () =>
       getChannels()
         .filter((c) => c.store === getArchipelagoStore(config.id))

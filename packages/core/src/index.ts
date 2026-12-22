@@ -80,7 +80,7 @@ export { setPreview, isPreviewOn } from './preview';
 export { absorbHostTheme } from './host-theme';
 export type { HostThemeSource } from './host-theme';
 export { installChannels } from './channel';
-export { getChannels, subscribeChannels } from './channel';
+export { getChannels, subscribeChannels, channelCount } from './channel';
 export type { Channel, ChannelContext, ChannelInfo } from './channel';
 export type { MotuTheme, MotuFit, LegacyStrategy } from './theme';
 export { defineIsland } from './island';

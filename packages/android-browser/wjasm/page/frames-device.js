@@ -5,13 +5,17 @@
 //
 // A record: "MFRM" kind seq width height length (little-endian 32-bit ints), then `length` bytes of
 // pixels, 4 per pixel, B G R A in memory. Kind 1: a picture a reply names (unpremultiplied); 2 and 3: a
-// live frame (premultiplied, the window is opaque). A record may come in several writes.
+// live frame (premultiplied, the window is opaque). Kind 4: a picture a reply names as its bitmap holds
+// it, B G R A, premultiplied (one copy in the JVM; `pictureRgba` swizzles and unpremultiplies). A record may come in
+// several writes: its head, then its pixels, as PageBridge writes kind 4.
 (function (root) {
   "use strict";
   const MAGIC = 0x4d52464d, HEAD = 24;
 
   function frameDevice(FS, onFrame) {
     let pending = null; // bytes of a record not complete yet
+    // A record whose head has come: its bytes, filled as the writes come, allocated once.
+    let record = null, filled = 0;
     const take = (bytes) => {
       let at = 0;
       while (bytes.length - at >= HEAD) {
@@ -29,8 +33,27 @@
     FS.registerDevice(dev, {
       read: () => 0,
       write(stream, buffer, offset, length) {
+        const from = new Uint8Array(buffer.buffer, buffer.byteOffset + offset, length);
+        // The rest of a record whose head came alone: straight into its own bytes.
+        if (record) {
+          const n = Math.min(length, record.length - filled);
+          record.set(from.subarray(0, n), filled);
+          filled += n;
+          if (filled === record.length) { const r = record; record = null; take(r); }
+          if (n < length) take(from.slice(n));
+          return length;
+        }
+        if (!pending && length === HEAD) {
+          const v = new DataView(from.buffer, from.byteOffset);
+          if (v.getUint32(0, true) === MAGIC && v.getUint32(20, true) > 0) {
+            record = new Uint8Array(HEAD + v.getUint32(20, true));
+            record.set(from);
+            filled = HEAD;
+            return length;
+          }
+        }
         // A copy: `buffer` is the JVM's own memory.
-        const chunk = new Uint8Array(buffer.buffer, buffer.byteOffset + offset, length).slice();
+        const chunk = from.slice();
         if (!pending) take(chunk);
         else {
           const all = new Uint8Array(pending.length + chunk.length);
@@ -75,7 +98,27 @@
     return out;
   }
 
-  const api = { frameDevice, glDevice, toRgba };
+  // R G B A, premultiplied -> unpremultiplied, in place (ImageData's). Opaque and clear pixels stay.
+  function unpremultiply(rgba) {
+    const words = new Uint32Array(rgba.buffer, rgba.byteOffset, rgba.length / 4);
+    for (let i = 0; i < words.length; i++) {
+      const a = words[i] >>> 24;
+      if (a === 255 || a === 0) continue;
+      const j = i * 4, k = 255 / a;
+      rgba[j] = Math.min(255, Math.round(rgba[j] * k));
+      rgba[j + 1] = Math.min(255, Math.round(rgba[j + 1] * k));
+      rgba[j + 2] = Math.min(255, Math.round(rgba[j + 2] * k));
+    }
+    return rgba;
+  }
+
+  // A picture a reply names (kind 1 or 4) as ImageData's bytes: R G B A, unpremultiplied.
+  function pictureRgba(f) {
+    const rgba = toRgba(f.pixels);
+    return f.kind === 4 ? unpremultiply(rgba) : rgba;
+  }
+
+  const api = { frameDevice, glDevice, toRgba, unpremultiply, pictureRgba };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WjasmFrames = api;
 })(typeof self !== "undefined" ? self : this);

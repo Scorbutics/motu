@@ -22,6 +22,12 @@ object PageBridge {
      */
     @JvmStatic external fun frame(seq: Int, slot: String, width: Int, height: Int, pixels: IntArray)
 
+    /**
+     * [PageHost.framePremultiplied]: false here, where the page has no such native (CheerpJ's). A page
+     * that takes it replaces this object (WjASM's robo/page-patches PageBridge.java).
+     */
+    @JvmStatic fun framePremultiplied(seq: Int, slot: String, width: Int, height: Int, pixels: java.nio.ByteBuffer): Boolean = false
+
     /** One LIVE frame for the page: [rgba] in the surface's byte order (BGRA on the host build), premultiplied (see [LiveSurface]). Precedes the tick's settled. */
     @JvmStatic external fun frameRgba(seq: Int, width: Int, height: Int, rgba: IntArray)
 
@@ -56,6 +62,8 @@ object PageTransport : Transport {
         override fun booted(sandboxMs: Long) = PageBridge.send(JSONObject().put("type", "booted").put("sandboxMs", sandboxMs).toString())
         override fun mark(phase: String) = PageBridge.mark(phase)
         override fun frame(seq: Int, slot: String, width: Int, height: Int, pixels: IntArray) = PageBridge.frame(seq, slot, width, height, pixels)
+        override fun framePremultiplied(seq: Int, slot: String, width: Int, height: Int, pixels: java.nio.ByteBuffer) =
+            PageBridge.framePremultiplied(seq, slot, width, height, pixels)
         override fun frameRgba(seq: Int, width: Int, height: Int, rgba: IntArray) = PageBridge.frameRgba(seq, width, height, rgba)
         override fun frameBytes(seq: Int, width: Int, height: Int, bytes: ByteArray) = PageBridge.frameBytes(seq, width, height, bytes)
         override fun liveOnCanvas(): Boolean = PageBridge.liveOnCanvas()

@@ -342,6 +342,9 @@ const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * reason to refuse to drive a flow.
  */
 async function waitForQuiet(lagoon: FlowSeam | undefined, stillMs = 200, budgetMs = 2000): Promise<void> {
+  // No source installed on the region: nothing can answer late and overwrite the seed (the reason this
+  // waits), so there is nothing to wait for. A lagoon that cannot say waits as before.
+  if (lagoon?.sourcesInstalled && lagoon.sourcesInstalled() === 0) return;
   const snapshot = () => {
     const l = lagoon;
     try {
@@ -615,7 +618,7 @@ async function waitForRegion(timeoutMs = 10_000): Promise<boolean> {
  * STARTS from, which is a state worth looking at and one no check ever renders on its own.
  */
 /** What replaying a flow needs from a region — `window.__motuLagoon`, or a per-region harness. */
-type FlowSeam = Pick<NonNullable<Window['__motuLagoon']>, 'provide' | 'seed' | 'emit' | 'held' | 'read'>;
+type FlowSeam = Pick<NonNullable<Window['__motuLagoon']>, 'provide' | 'seed' | 'emit' | 'held' | 'read'> & Partial<Pick<NonNullable<Window['__motuLagoon']>, 'sourcesInstalled'>>;
 
 export async function replayFlow(
   flow: RegionScenario,

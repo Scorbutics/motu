@@ -117,9 +117,22 @@ function instrumentStore(store: Store, info: ChannelInfo): Store {
   });
 }
 
+/**
+ * How many channels are installed on a store now, in every build (the registry above is DEBUG's): with
+ * none, nothing can write the store on its own later — the lagoon then has no source's answer to wait for
+ * before it seeds a state (`waitForQuiet`).
+ */
+const installed = new WeakMap<Store, number>();
+export function channelCount(store: Store): number {
+  return installed.get(rawStore(store)) ?? 0;
+}
+
 /** Connects channels to a store (usable on its own for a lone island, or via defineArchipelago). */
 export function installChannels(store: Store, channels: Channel[]): () => void {
   const disposers: Array<() => void> = [];
+  const counted = rawStore(store);
+  if (channels.length) installed.set(counted, (installed.get(counted) ?? 0) + channels.length);
+  let disposed = false;
   channels.forEach((channel, index) => {
     let ctxStore = store;
     if (DEBUG) {
@@ -141,5 +154,7 @@ export function installChannels(store: Store, channels: Channel[]): () => void {
   return () => {
     for (const d of disposers) d();
     disposers.length = 0;
+    if (!disposed && channels.length) installed.set(counted, Math.max(0, (installed.get(counted) ?? 0) - channels.length));
+    disposed = true;
   };
 }

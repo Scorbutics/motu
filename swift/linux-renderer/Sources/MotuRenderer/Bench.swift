@@ -52,7 +52,7 @@ enum Bench {
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        Log.say("motu-bench: \(fps) fps, backend=\(Backend.current.rawValue), device \(Device.width)x\(Device.height)@\(Device.scale)")
+        Log.say("motu-bench: cull=\(env["MOTU_BENCH_CULL"] == "1"), \(fps) fps, backend=\(Backend.current.rawValue), device \(Device.width)x\(Device.height)@\(Device.scale)")
         var summaries: [(String, [Line])] = []
         for scenario in scenarios(registry: registry) where only.map({ scenario.name.contains($0) }) ?? true {
             let lines: [Line]
@@ -82,6 +82,8 @@ enum Bench {
             safeArea: Device.safeArea, touches: true
         )
         renderer.tracesFrames = true
+        // MOTU_BENCH_CULL=1: the engine leaves out what cannot show (OpenSwiftUI's cullsToBounds).
+        renderer.cullsToBounds = ProcessInfo.processInfo.environment["MOTU_BENCH_CULL"] == "1"
         // A first frame unmeasured: the graph made, fonts loaded, as a lagoon's start-up (snapshots, later).
         _ = renderer.renderFrame(at: renderer.currentTime)
         _ = renderer.takeFrameTimings()

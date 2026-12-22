@@ -92,3 +92,20 @@ These are worker cpu p95 in ms, over the second and later passes.
   later runs had none. Treat the scroll without culling as fragile on the phone.
 - Culling makes the scroll 6.1 ms p95, inside the render budget (8 ms). Wiggles is the remaining case
   over budget, at 15.7 ms.
+
+## 2026-12-22, engine culling (`MOTU_BENCH_CULL=1`, OpenSwiftUI `linux/wasm-bench` 925d75e5)
+
+The same laptop, back to back, measured with culling off and then on. Engine = input + update +
+displayList, in ms. With culling, the engine leaves out drawings that cannot show
+(`_HeadlessRenderer.cullsToBounds`).
+
+| Scenario | Items off → on | Engine p95 off → on | Bytes p50 off → on |
+| --- | --- | --- | --- |
+| scroll | 900 → 72 | 20.5 → **3.4** | 408,559 → 31,941 |
+| push-pop | 61 → 46 | 0.9 → 0.9 | 12,141 → 9,336 |
+| Wiggles | 58 → 51 | 16.8 → **8.3** | 25,810 → 23,107 |
+| others | unchanged | unchanged | unchanged |
+
+Every scenario's engine p95 is now under the 17 ms engine budget natively. The scroll culled also
+draws in 6.1 ms p95 on the phone (spike above). What remains is Wiggles' one 3.3 s frame, on both
+runs, which is the next thing to look at.

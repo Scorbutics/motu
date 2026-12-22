@@ -128,9 +128,11 @@ browser_wasi_shim (`ENGINE_WASM=<module> node spike/serve.mjs …`). Engine + en
   inside the 17 ms engine budget. On the first pass, 2 of 180 scroll frames in Chrome go over it
   (max 24 ms), while the engine compiles in the browser.
 - The release module is 144 MB unstripped and compiles in 0.4 s in Chrome on the laptop.
-- The scroll's first frame (building a 150-row list) takes 8–10 s natively and under Node, and 0.7–1.4 s
-  in Chrome, where the font is in memory. The cost seems to be in reading the font or files, not in
-  WebAssembly. Not looked at yet.
+- The scroll's first frame (building a 150-row list) took 8–10 s natively and under Node, and 0.7–1.4 s
+  in Chrome. **Found and fixed**: 88% of it was the engine copying the process's environment for each text
+  measured, to look the font up (`PlatformFontFace`, fixed on `linux/wasm`). Natively the first frame is
+  now **0.25 s** (0.21 s on the second pass), push-pop's 65 ms, springs' 3.4 ms; later frames are as they
+  were (scroll p95 2.8 ms). The WebAssembly columns above are from before the fix.
 - Not measured yet: the phone.
 
 Raw: `engine/2026-12-22-native.jsonl`, `engine/2026-12-22-node.jsonl`, `engine/2026-12-22-chrome-laptop.json`.

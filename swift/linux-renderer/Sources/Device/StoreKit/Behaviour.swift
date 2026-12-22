@@ -20,7 +20,7 @@ enum Behaviour {
 
     static func call(_ symbol: String, _ arguments: [Any]) {
         switch symbol {
-        case "StoreKit.SKStoreReviewController.requestReview()", "StoreKit.SKStoreReviewController.requestReview(in:)":
+        case "StoreKit.SKStoreReviewController.requestReview()", "StoreKit.SKStoreReviewController.requestReview(in:)", "StoreKit.RequestReviewAction.callAsFunction()":
             Witnesses.record("storeKit", "Review requested")
         default:
             break

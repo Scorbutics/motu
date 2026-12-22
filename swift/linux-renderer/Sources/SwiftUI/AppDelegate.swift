@@ -1,17 +1,9 @@
-// `@UIApplicationDelegateAdaptor` on Linux: SwiftUI makes the app's delegate and tells it the app launched.
+// `@UIApplicationDelegateAdaptor` on Linux (declared in AppServices.swift): the app's delegate, made once
+// and told the app launched, as iOS does.
 internal import CMotuInit
 import Foundation
 import OpenSwiftUI
 import UIKit
-
-@MainActor
-@propertyWrapper
-public struct UIApplicationDelegateAdaptor<Delegate: NSObject & UIApplicationDelegate>: DynamicProperty {
-    public init(_: Delegate.Type = Delegate.self) {}
-
-    /// The process has one: an app launches once in it, however often its view is mounted again.
-    public var wrappedValue: Delegate { AppDelegates.delegate(Delegate.self) }
-}
 
 /// The app's delegate, launched before the app's body is read (MotuRenderer's `MotuIsland(app:)`).
 @MainActor
@@ -22,15 +14,21 @@ extension UIApplicationDelegateAdaptor: _LaunchesApp {
 }
 
 @MainActor
-private enum AppDelegates {
+enum AppDelegates {
     static var launched: [ObjectIdentifier: any UIApplicationDelegate] = [:]
 
-    static func delegate<D: NSObject & UIApplicationDelegate>(_ type: D.Type) -> D {
+    /// The process has one: an app launches once in it, however often its view is mounted again or its
+    /// App value is made again. Made by `make`, else from its type alone (an Objective-C class's `new`).
+    static func delegate<D: NSObject & UIApplicationDelegate>(_ type: D.Type, make: (() -> D)? = nil) -> D {
         if let delegate = launched[ObjectIdentifier(D.self)] as? D { return delegate }
-        let delegate = Unmanaged<D>.fromOpaque(motu_nsobject_make(unsafeBitCast(type, to: UnsafeRawPointer.self))).takeRetainedValue()
+        if let delegate = UIApplication.shared.delegate as? D { launched[ObjectIdentifier(D.self)] = delegate; return delegate }
+        let delegate = make?() ?? Unmanaged<D>.fromOpaque(motu_nsobject_make(unsafeBitCast(type, to: UnsafeRawPointer.self))).takeRetainedValue()
         launched[ObjectIdentifier(D.self)] = delegate
-        _ = delegate.application(.shared, didFinishLaunchingWithOptions: nil)
-        delegate.applicationDidBecomeActive(.shared)
+        UIApplication.shared.delegate = delegate
+        let app: any UIApplicationDelegate = delegate
+        _ = app.application(UIApplication.shared, willFinishLaunchingWithOptions: nil)
+        _ = app.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+        app.applicationDidBecomeActive(UIApplication.shared)
         return delegate
     }
 }

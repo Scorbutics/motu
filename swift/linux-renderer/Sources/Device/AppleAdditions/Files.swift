@@ -12,11 +12,6 @@ extension URL {
     public static var libraryDirectory: URL { directory(.libraryDirectory) }
 }
 
-extension FileManager {
-    /// No iCloud here: nil, what iOS answers on a device signed in to none.
-    public func url(forUbiquityContainerIdentifier identifier: String?) -> URL? { nil }
-}
-
 extension NSDictionary {
     /// The size in a file's attributes (NSDictionary's file attributes accessors).
     public func fileSize() -> UInt64 { (object(forKey: FileAttributeKey.size) as? NSNumber ?? object(forKey: FileAttributeKey.size.rawValue) as? NSNumber)?.uint64Value ?? 0 }

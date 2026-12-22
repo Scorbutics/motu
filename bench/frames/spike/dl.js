@@ -7,7 +7,10 @@ function decode(buffer, byteOffset = 0, byteLength = buffer.byteLength - byteOff
   const v = new DataView(buffer, byteOffset, byteLength);
   const u8 = new Uint8Array(buffer, byteOffset, byteLength);
   if (u8[0] !== 0x4f || u8[1] !== 0x53 || u8[2] !== 0x44 || u8[3] !== 0x4c) throw new Error('not an OSDL buffer');
-  if (v.getUint16(4, true) !== 1) throw new Error(`OSDL version ${v.getUint16(4, true)}`);
+  const version = v.getUint16(4, true);
+  // Version 2: 64-byte glyph runs (a font at 56) and 40-byte shadows (their own clips at 32), read as version 1's fields.
+  if (version !== 1 && version !== 2) throw new Error(`OSDL version ${version}`);
+  const glyphSize = version === 1 ? 56 : 64, shadowSize = version === 1 ? 32 : 40;
   const header = v.getUint16(6, true);
   const width = v.getFloat64(8, true), height = v.getFloat64(16, true), scale = v.getFloat64(24, true);
   const [nItems, nRuns, nGrads, nStops, nClips, nShadows, nNumbers, nStrings, nStringBytes, total] =
@@ -18,10 +21,10 @@ function decode(buffer, byteOffset = 0, byteLength = buffer.byteLength - byteOff
   const section = (size) => { const start = at; at += size; return start; };
   const numbersAt = section(nNumbers * 8);
   const itemsAt = section(nItems * 96);
-  const runsAt = section(nRuns * 56);
+  const runsAt = section(nRuns * glyphSize);
   const gradsAt = section(nGrads * 80);
   const stopsAt = section(nStops * 24);
-  const shadowsAt = section(nShadows * 32);
+  const shadowsAt = section(nShadows * shadowSize);
   const clipsAt = section(nClips * 8);
   const offsetsAt = section((nStrings + 1) * 4);
   const bytesAt = at;
@@ -44,7 +47,7 @@ function decode(buffer, byteOffset = 0, byteLength = buffer.byteLength - byteOff
 
   const runs = [];
   for (let i = 0; i < nRuns; i++) {
-    const o = runsAt + i * 56, bits = v.getUint8(o + 36);
+    const o = runsAt + i * glyphSize, bits = v.getUint8(o + 36);
     runs.push({ x: v.getFloat64(o, true), baseline: v.getFloat64(o + 8, true), size: v.getFloat64(o + 16, true),
       weight: v.getFloat64(o + 24, true), text: str(o + 32), italic: !!(bits & 1), color: bits & 2 ? rgba(o + 40) : null });
   }
@@ -60,7 +63,7 @@ function decode(buffer, byteOffset = 0, byteLength = buffer.byteLength - byteOff
       startAngle: v.getFloat64(o + 64, true), endAngle: v.getFloat64(o + 72, true) });
   }
   const shadows = [];
-  for (let i = 0; i < nShadows; i++) { const o = shadowsAt + i * 32; shadows.push({ color: rgba(o), radius: v.getFloat64(o + 16, true), offset: list(o + 24) }); }
+  for (let i = 0; i < nShadows; i++) { const o = shadowsAt + i * shadowSize; shadows.push({ color: rgba(o), radius: v.getFloat64(o + 16, true), offset: list(o + 24) }); }
   const clips = [];
   for (let i = 0; i < nClips; i++) { const o = clipsAt + i * 8, b = v.getUint8(o + 4); clips.push({ path: str(o), evenOdd: (b & 1) && (b & 2) }); }
 

@@ -10,6 +10,7 @@
 //   device's (DeviceScreen, which the renderer sets);
 //   the general pasteboard holds the clipboard knob (Android's name; absent: empty, as a fresh Simulator's),
 //   and what the app copies, as a witness.
+import AppleAdditions
 import AppleStubs
 import Foundation
 
@@ -57,6 +58,12 @@ enum Behaviour {
     }
 
     private static func rect(_ view: UIView, _ key: String) -> CGRect? { view._stubValues.stored(key) as? CGRect }
+    /// Whether the argument at `index` is an optional that holds nothing (`to: nil`).
+    private static func isNil(_ arguments: [Any], _ index: Int) -> Bool {
+        guard index < arguments.count else { return true }
+        let mirror = Mirror(reflecting: arguments[index])
+        return mirror.displayStyle == .optional && mirror.children.isEmpty
+    }
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
@@ -92,6 +99,29 @@ enum Behaviour {
                 return controller._stubValues.stored("UIViewController.view") as? UIView
             }
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
+        // Sent to the first responder (`to: nil`), the only target there is here: its editing ends.
+        case "UIKit.UIApplication.sendAction(_:to:from:for:)":
+            guard Arguments.get(arguments, 1, Selector.self)?.description == "resignFirstResponder", isNil(arguments, 2) else { return false }
+            MainActor.assumeIsolated { UIApplication._endEditing() }
+            return true
+        case "UIKit.UIApplication.canOpenURL(_:)":
+            return Arguments.get(arguments, 1, URL.self).map { ["http", "https"].contains($0.scheme) } ?? false
+        case "UIKit.UIResponder.becomeFirstResponder()": return false
+        case "UIKit.UIResponder.resignFirstResponder()":
+            MainActor.assumeIsolated { UIApplication._endEditing() }
+            return true
+        // The version the engine is measured against (oracle/).
+        case "UIKit.UIDevice.systemName": return "iOS"
+        case "UIKit.UIDevice.systemVersion": return "18.5"
+        // The components it was made from; false for a colour known here by its name alone.
+        case "UIKit.UIColor.getRed(_:green:blue:alpha:)":
+            guard let color = Arguments.get(arguments, 0, UIColor.self),
+                  let c = color._stubValues.stored("UIColor.rgba") as? [Double], c.count == 4 else { return false }
+            let alpha = color._stubValues.stored("UIColor.alpha") as? Double ?? c[3]
+            for (index, value) in [c[0], c[1], c[2], alpha].enumerated() {
+                Arguments.get(arguments, index + 1, UnsafeMutablePointer<CGFloat>.self)?.pointee = CGFloat(value)
+            }
+            return true
         case "UIKit.UIPasteboard.string":
             return Knobs.value("clipboard") as? String
         case "UIKit.UIColor.withAlphaComponent(_:)":
@@ -119,6 +149,12 @@ enum Behaviour {
 
     static func call(_ symbol: String, _ arguments: [Any]) {
         switch symbol {
+        case "UIKit.UIApplication.open(_:options:completionHandler:)":
+            if let url = Arguments.get(arguments, 1, URL.self) { Witnesses.record("open", "Opened \(url.absoluteString)") }
+            if let done = Arguments.first(arguments, (@MainActor @Sendable (Bool) -> Void).self) { MainActor.assumeIsolated { done(true) } }
+        case "UIKit.UIViewController.dismiss(animated:completion:)":
+            // A controller SwiftUI does not draw presents nothing: nothing to dismiss.
+            Arguments.first(arguments, (() -> Void).self)?()
         case "UIKit.UIView.addSubview(_:)":
             if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self) { insert(child, in: parent) { $0.count } }
         case "UIKit.UIView.insertSubview(_:at:)":

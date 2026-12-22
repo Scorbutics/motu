@@ -512,6 +512,30 @@ static void attach_process_env(JNIEnv *env) {
   env->DeleteLocalRef(c);
 }
 
+// The app's processes (motu's dev.motu.android.Processes): each one other than its main process is a namespace of the
+// runtime, in which its native libraries are copies of their own (sowasm's rt/namespaces.inc). Processes.builtin says
+// they are bound.
+static jint proc_create(JNIEnv *, jclass) { return ecv_namespace_create(); }
+static jint proc_enter(JNIEnv *, jclass, jint ns) { return ecv_namespace_enter(ns); }
+static void proc_default(JNIEnv *, jclass, jint ns) { ecv_namespace_default(ns); }
+static void proc_end(JNIEnv *, jclass, jint ns) { ecv_namespace_end(ns); }
+static void attach_processes(JNIEnv *env) {
+  static std::atomic<bool> done{false};
+  if (done) return;
+  jclass c = env->FindClass("dev/motu/android/Processes");
+  if (!c) return (void) env->ExceptionClear();  // a renderer from before it
+  JNINativeMethod m[] = {
+    {(char *) "create", (char *) "()I", (void *) proc_create},
+    {(char *) "enter", (char *) "(I)I", (void *) proc_enter},
+    {(char *) "setDefault", (char *) "(I)V", (void *) proc_default},
+    {(char *) "end", (char *) "(I)V", (void *) proc_end},
+  };
+  jfieldID builtin = env->GetStaticFieldID(c, "builtin", "Z");
+  if (!builtin || env->RegisterNatives(c, m, 4)) java_failed(env);
+  else env->SetStaticBooleanField(c, builtin, JNI_TRUE), done = true;
+  env->DeleteLocalRef(c);
+}
+
 // Gives the class (a reference of any kind) whose static methods answer. Without this call, the first JNI_OnLoad looks for
 // it with FindClass.
 extern "C" void ecv_android_attach(JNIEnv *env, jclass ndk);
@@ -522,6 +546,7 @@ void ecv_android_attach(JNIEnv *env, jclass ndk) {
   if (env->RegisterNatives(ndk, &m, 1)) java_failed(env);
   ndk_class = (jclass) env->NewGlobalRef(ndk);
   attach_process_env(env);
+  attach_processes(env);
 }
 static void android_onload(JavaVM *vm) {
   host_vm = vm;

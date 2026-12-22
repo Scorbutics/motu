@@ -147,15 +147,16 @@ export function store(kind: 'localStorage' | 'sessionStorage'): Storage | undefi
 
 /**
  * Which renderer runs this page's native islands, when both are on offer: the person's choice, kept per
- * browser; else the server, unless it could not be reached earlier in this tab.
+ * browser; else the server, unless it could not be reached earlier in this tab or there is none.
  */
 export function renderer(): RendererKind {
   const chosen = store('localStorage')?.getItem(CHOICE);
   const offered = renderers();
-  if (chosen === 'server') return chosen;
-  // A choice kept from another lagoon, for a renderer this one does not offer, falls back to the server.
+  if (chosen === 'server' && offered.server) return chosen;
+  // A choice kept from another lagoon, for a renderer this one does not offer, falls back to the default.
   if (chosen === 'browser' && offered.browser) return chosen;
   if (chosen === 'local' && offered.local) return chosen;
+  if (!offered.server) return 'browser';
   return offered.browser && store('sessionStorage')?.getItem(FELL_BACK) ? 'browser' : 'server';
 }
 

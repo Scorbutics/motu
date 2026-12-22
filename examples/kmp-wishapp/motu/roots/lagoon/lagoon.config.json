@@ -1,4 +1,5 @@
 {
+  "title": "WishApp — a Kotlin Multiplatform app, in the browser",
   "about": "WishApp's islands (a Kotlin Multiplatform app), rendered by its own Compose code in a Robolectric renderer (motu/android). Fetch the app first: examples/kmp-wishapp/upstream.sh",
   "transport": "mock",
   "defaultTheme": "motu",

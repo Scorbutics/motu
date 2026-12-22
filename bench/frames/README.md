@@ -28,3 +28,45 @@ WebAssembly's overhead.
 | Wiggles | 58–95 | 1.4 | 16 | 3369 | 722 |
 
 Raw lines: `2026-12-22-linux-native.jsonl`.
+
+## Drawing spike (`spike/`)
+
+`spike/serve.mjs <frames-dir> <results.jsonl>` serves `spike/index.html`, cross-origin isolated. The
+page replays each scenario's recorded binary display lists in a worker on an `OffscreenCanvas` at
+30 FPS, drawn three ways:
+
+- `webgl`: CanvasKit 0.42 on WebGL.
+- `sw`: CanvasKit's CPU raster in WebAssembly.
+- `canvas2d`: the browser's Canvas 2D.
+
+Each run's per-frame timings are posted back to the server. `cpu` is the worker's time to decode the
+frame and issue its drawing. `interval` is the time between frames: a frame is counted as dropped when
+the interval exceeds 1.5 frames, which is where a GPU that cannot keep up shows. Images are drawn as
+grey placeholders, and text in one weight.
+
+URL options: `modes`, `scenarios`, `dpr` (`device`, or a number), `passes`, `textcache=0`, `cull=1`.
+On a phone: `adb reverse tcp:8920 tcp:8920`, then open `http://localhost:8920/?auto` in Chrome.
+
+### 2026-12-22, laptop: Chrome 158, Intel UHD 630 (ANGLE, Mesa), devicePixelRatio 1
+
+Worker cpu p95 in ms, over the second pass (caches warm). Dropped frames are counted over 90–180 frames.
+
+| Scenario | webgl @1 | webgl @3 | sw @1 | sw @3 | canvas2d @3 |
+| --- | --- | --- | --- | --- | --- |
+| scroll (900 items) | 19.2 | 21.3 | 18.6 | 26.5 | 17.3 |
+| push-pop | 9.5 | 6.5 | 16.6 | 16.9 | 2.1 |
+| springs (12 blurred shadows) | 2.7 | 2.6 | 12.6 | 39.3 | 1.1, **118 dropped** |
+| Game2048 | 6.2 | 8.6 | 18.0 | 24.1 | 0.9 |
+| TimingCurves | 5.2 | 5.2 | 22.7 | 68.3, **all dropped** | 1.1 |
+| Wiggles | 16.8 | 18.2 | 24.3 | 164.9, 16 dropped | 4.0 |
+
+- `webgl` dropped no frames in any scenario, at either scale. Its cost is the worker issuing drawing
+  calls through CanvasKit, and it barely changes with scale.
+- `sw` is fine at 1x and fails at 3x.
+- `canvas2d` issues calls the cheapest, but its GPU work is hidden from the worker. Blurred shadows
+  (`ctx.filter`) drop nearly every frame at 3x. Effects make it unpredictable.
+- Caching shaped text (`TextBlob`) changed nothing. Skipping items wholly off screen (`cull=1`) halves
+  the scroll: webgl p95 21.3 → 10.6 ms at 3x. The engine draws all 150 rows each frame, so culling
+  belongs in the engine, where it saves the engine's 23 ms too.
+
+Raw lines: `2026-12-22-spike-laptop.jsonl`.

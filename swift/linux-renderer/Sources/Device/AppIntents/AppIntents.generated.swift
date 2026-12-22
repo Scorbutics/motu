@@ -2,25 +2,152 @@
 // (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
+import AppleAdditions
 import Foundation
-import UIKit
-import UniformTypeIdentifiers
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+@_exported import CoreLocation
+@_exported import CoreSpotlight
+@_exported import UIKit
+@_exported import UniformTypeIdentifiers
 
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct IntentFile: Sendable {
+public protocol ControlConfigurationIntent: AppIntent {
+    associatedtype NeverResult where Self.NeverResult == Never
+}
+extension ControlConfigurationIntent {
+}
+public struct IntentFile: Sendable {
     public init() {}
+    public var data: Data { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.data", [self]), "AppIntents.IntentFile.data") } }
+    public var filename: String { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.filename", [self]), "AppIntents.IntentFile.filename") } }
+    public var fileURL: URL? { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.fileURL", [self]), "AppIntents.IntentFile.fileURL") } }
+    public var type: UTType? { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.type", [self]), "AppIntents.IntentFile.type") } }
     public var removedOnCompletion: Bool = Stub.value("AppIntents.IntentFile.removedOnCompletion")
+    public init(data: Data, filename: String, type: UTType? = nil) {}
+    public init(fileURL: URL, filename: String? = nil, type: UTType? = nil) {}
+    public enum IntentFileError: Swift.Error {
+        case failedToLoadData
+        case failedToLoadFile
+        public static var errorDomain: String { get { Stub.statics.get("IntentFile.IntentFileError.errorDomain", "AppIntents.IntentFile.IntentFileError.errorDomain", Behaviour.value("AppIntents.IntentFile.IntentFileError.errorDomain", [])) } }
+        public var errorCode: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.IntentFileError.errorCode", [self]), "AppIntents.IntentFile.IntentFileError.errorCode") } }
+        public var errorUserInfo: [String : Any] { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.IntentFileError.errorUserInfo", [self]), "AppIntents.IntentFile.IntentFileError.errorUserInfo") } }
+        public static func ==(a: IntentFile.IntentFileError, b: IntentFile.IntentFileError) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentFile.IntentFileError.==(a:b:)", [a, b]), "AppIntents.IntentFile.IntentFileError.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentFile.IntentFileError.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentFile.IntentFileError.hashValue", [self]), "AppIntents.IntentFile.IntentFileError.hashValue") } }
+    }
 }
 extension IntentFile: StubDefault { public static var stubDefault: IntentFile { IntentFile() } }
-@available(iOS 17.0, macOS 14.0, watchOS 10.0, *) @available(tvOS, unavailable) public protocol WidgetConfigurationIntent {
+public protocol AnyIntentValue: Sendable {
+    associatedtype Value : _IntentValue, Sendable
+    var isOptional: Bool { get }
+    var title: LocalizedStringResource { get }
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public enum IntentAuthenticationPolicy: Sendable {
+extension AnyIntentValue {
+    public var isOptional: Bool { get { Stub.answer(Behaviour.value("AppIntents.AnyIntentValue.isOptional", [self]), "AppIntents.AnyIntentValue.isOptional") } }
+    public var title: LocalizedStringResource { get { Stub.answer(Behaviour.value("AppIntents.AnyIntentValue.title", [self]), "AppIntents.AnyIntentValue.title") } }
+}
+public protocol UniqueAppEntityQuery {
+}
+@available(*, deprecated, message: "Please use init(for:summary:optionsCollections:)") public struct AppShortcutParameterPresentationTitle<Intent, Value, Parameter, ParameterKeyPath> where Intent : AppIntent, Value : _IntentValue, Value : Sendable, Parameter : IntentParameter<Value>, ParameterKeyPath : KeyPath<Intent, Parameter> {
+    public init() {}
+}
+public protocol EntityQuery: DynamicOptionsProvider, Sendable {
+    init()
+}
+extension EntityQuery {
+    public init() { self = Stub.value("AppIntents.EntityQuery.init()") }
+}
+public protocol WidgetConfigurationIntent: AppIntent {
+    associatedtype NeverResult where Self.NeverResult == Never
+}
+extension WidgetConfigurationIntent {
+}
+public struct _SnippetViewContainer {
+    public init() {}
+}
+extension _SnippetViewContainer: StubDefault { public static var stubDefault: _SnippetViewContainer { _SnippetViewContainer() } }
+public protocol AppIntent: _SupportsAppDependencies, Sendable {
+    associatedtype PerformResult : IntentResult
+    static var title: LocalizedStringResource { get }
+    static var openAppWhenRun: Bool { get }
+    static var authenticationPolicy: IntentAuthenticationPolicy { get }
+    static var isDiscoverable: Bool { get }
+    associatedtype SummaryContent : ParameterSummary
+    static var parameterSummary: Self.SummaryContent { get }
+    static var description: IntentDescription? { get }
+    func perform() async throws -> Self.PerformResult
+    init()
+}
+extension AppIntent {
+    public static var title: LocalizedStringResource { get { Stub.statics.get("AppIntent.title", "AppIntents.AppIntent.title", Behaviour.value("AppIntents.AppIntent.title", [])) } }
+    public static var openAppWhenRun: Bool { get { Stub.statics.get("AppIntent.openAppWhenRun", "AppIntents.AppIntent.openAppWhenRun", Behaviour.value("AppIntents.AppIntent.openAppWhenRun", [])) } }
+    public static var authenticationPolicy: IntentAuthenticationPolicy { get { Stub.statics.get("AppIntent.authenticationPolicy", "AppIntents.AppIntent.authenticationPolicy", Behaviour.value("AppIntents.AppIntent.authenticationPolicy", [])) } }
+    public static var isDiscoverable: Bool { get { Stub.statics.get("AppIntent.isDiscoverable", "AppIntents.AppIntent.isDiscoverable", Behaviour.value("AppIntents.AppIntent.isDiscoverable", [])) } }
+    public static var parameterSummary: Self.SummaryContent { get { Stub.statics.get("AppIntent.parameterSummary", "AppIntents.AppIntent.parameterSummary", Behaviour.value("AppIntents.AppIntent.parameterSummary", [])) } }
+    public static var description: IntentDescription? { get { Stub.statics.get("AppIntent.description", "AppIntents.AppIntent.description", Behaviour.value("AppIntents.AppIntent.description", [])) } }
+    public func perform() async throws -> Self.PerformResult { Stub.answer(Behaviour.value("AppIntents.AppIntent.perform()", []), "AppIntents.AppIntent.perform()") }
+    public init() { self = Stub.value("AppIntents.AppIntent.init()") }
+}
+public enum IntentAuthenticationPolicy: Sendable {
     case alwaysAllowed
     case requiresAuthentication
     case requiresLocalDeviceAuthentication
+    public static func ==(a: IntentAuthenticationPolicy, b: IntentAuthenticationPolicy) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentAuthenticationPolicy.==(a:b:)", [a, b]), "AppIntents.IntentAuthenticationPolicy.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentAuthenticationPolicy.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentAuthenticationPolicy.hashValue", [self]), "AppIntents.IntentAuthenticationPolicy.hashValue") } }
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol ParameterSummary {
+public struct ParameterSummarySwitchCondition<Intent, Value, CaseCondition>: ParameterSummary where Intent : AppIntent, Value : _IntentValue, CaseCondition : _ParameterSummarySwitchCase {
+    public init() {}
+    public enum WidgetFamily {
+        case widgetFamily
+        public static func ==(a: ParameterSummarySwitchCondition<Intent, Value, CaseCondition>.WidgetFamily, b: ParameterSummarySwitchCondition<Intent, Value, CaseCondition>.WidgetFamily) -> Bool { Stub.answer(Behaviour.value("AppIntents.ParameterSummarySwitchCondition.WidgetFamily.==(a:b:)", [a, b]), "AppIntents.ParameterSummarySwitchCondition.WidgetFamily.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.ParameterSummarySwitchCondition.WidgetFamily.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.ParameterSummarySwitchCondition.WidgetFamily.hashValue", [self]), "AppIntents.ParameterSummarySwitchCondition.WidgetFamily.hashValue") } }
+    }
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public enum ShortcutTileColor {
+public struct ParameterSummaryCaseCondition<Intent, Value, Summary> where Intent : AppIntent, Value : _IntentValue, Summary : ParameterSummary {
+    public init() {}
+    public init(_ value: Value, @ParameterSummaryBuilder<Intent> _ parameterSummary: () -> Summary) {}
+    public init(_ value: [Value], @ParameterSummaryBuilder<Intent> _ parameterSummary: () -> Summary) {}
+}
+public struct ParameterSummaryDefaultCaseCondition<Intent, Value, Summary> where Intent : AppIntent, Value : _IntentValue, Summary : ParameterSummary {
+    public init() {}
+    public init(@ParameterSummaryBuilder<Intent> _ parameterSummary: () -> Summary) {}
+}
+public protocol _ParameterSummarySwitchCase {
+    associatedtype Intent : AppIntents.AppIntent
+    associatedtype Value : AppIntents._IntentValue
+    associatedtype Summary : AppIntents.ParameterSummary
+}
+public protocol ParameterSummary {
+    associatedtype Intent : AppIntent
+}
+extension ParameterSummary {
+}
+@resultBuilder public enum ParameterSummaryBuilder<Intent> where Intent : AppIntent {
+    public static func buildBlock<Summary>(_ block: Summary) -> Summary where Intent == Summary.Intent, Summary : ParameterSummary { Stub.answer(Behaviour.value("AppIntents.ParameterSummaryBuilder.buildBlock(_:)", [block]), "AppIntents.ParameterSummaryBuilder.buildBlock(_:)") }
+}
+public enum AppShortcutPhraseToken {
+    case applicationName
+    public static func ==(a: AppShortcutPhraseToken, b: AppShortcutPhraseToken) -> Bool { Stub.answer(Behaviour.value("AppIntents.AppShortcutPhraseToken.==(a:b:)", [a, b]), "AppIntents.AppShortcutPhraseToken.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.AppShortcutPhraseToken.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.AppShortcutPhraseToken.hashValue", [self]), "AppIntents.AppShortcutPhraseToken.hashValue") } }
+}
+public struct AppShortcutPhrase<Intent> where Intent : AppIntent {
+    public init() {}
+    public init(_ value: String) {}
+    public init(stringLiteral value: String) {}
+    public typealias StringLiteralType = String
+    public struct StringInterpolation {
+        public init() {}
+        public mutating func appendLiteral(_ literal: String) { Behaviour.call("AppIntents.AppShortcutPhrase.StringInterpolation.appendLiteral(_:)", [self, literal]) }
+        public mutating func appendInterpolation(_ token: AppShortcutPhraseToken) { Behaviour.call("AppIntents.AppShortcutPhrase.StringInterpolation.appendInterpolation(_:)", [self, token]) }
+        public mutating func appendInterpolation<Value, Subject>(_ subject: Subject) where Value : _IntentValue, Value : Sendable, Subject : KeyPath<Intent, IntentParameter<Value>> { Behaviour.call("AppIntents.AppShortcutPhrase.StringInterpolation.appendInterpolation(_:)", [self, subject]) }
+        public typealias StringLiteralType = String
+    }
+}
+public enum ShortcutTileColor {
     case red
     case orange
     case tangerine
@@ -36,55 +163,779 @@ extension IntentFile: StubDefault { public static var stubDefault: IntentFile { 
     case grayBlue
     case grayGreen
     case grayBrown
+    public static func ==(a: ShortcutTileColor, b: ShortcutTileColor) -> Bool { Stub.answer(Behaviour.value("AppIntents.ShortcutTileColor.==(a:b:)", [a, b]), "AppIntents.ShortcutTileColor.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.ShortcutTileColor.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.ShortcutTileColor.hashValue", [self]), "AppIntents.ShortcutTileColor.hashValue") } }
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol StaticDisplayRepresentable: CaseDisplayRepresentable, TypeDisplayRepresentable {
+public protocol DisplayRepresentable: InstanceDisplayRepresentable, TypeDisplayRepresentable {
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol TypeDisplayRepresentable {
+public protocol StaticDisplayRepresentable: CaseDisplayRepresentable, TypeDisplayRepresentable {
+}
+public protocol TypeDisplayRepresentable {
     static var typeDisplayRepresentation: TypeDisplayRepresentation { get }
 }
 extension TypeDisplayRepresentable {
     public static var typeDisplayRepresentation: TypeDisplayRepresentation { get { Stub.statics.get("TypeDisplayRepresentable.typeDisplayRepresentation", "AppIntents.TypeDisplayRepresentable.typeDisplayRepresentation", Behaviour.value("AppIntents.TypeDisplayRepresentable.typeDisplayRepresentation", [])) } }
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct TypeDisplayRepresentation {
+public struct TypeDisplayRepresentation: ExpressibleByStringLiteral {
     public init() {}
+    public var name: LocalizedStringResource = Stub.value("AppIntents.TypeDisplayRepresentation.name")
+    public var numericFormat: LocalizedStringResource? = Stub.value("AppIntents.TypeDisplayRepresentation.numericFormat")
+    public var synonyms: [LocalizedStringResource] = Stub.value("AppIntents.TypeDisplayRepresentation.synonyms")
+    public init(name: LocalizedStringResource, numericFormat: LocalizedStringResource? = nil) { self.name = name ; self.numericFormat = numericFormat }
+    public init(name: LocalizedStringResource, numericFormat: LocalizedStringResource? = nil, synonyms: [LocalizedStringResource] = []) { self.name = name ; self.numericFormat = numericFormat ; self.synonyms = synonyms }
+    public init(stringLiteral value: String) {}
+    public typealias StringLiteralType = String
 }
 extension TypeDisplayRepresentation: StubDefault { public static var stubDefault: TypeDisplayRepresentation { TypeDisplayRepresentation() } }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol CaseDisplayRepresentable: CaseIterable, Hashable {
+public protocol InstanceDisplayRepresentable {
+    var displayRepresentation: DisplayRepresentation { get }
 }
-@available(iOS 17.0, *) @available(macOS, unavailable) @available(watchOS, unavailable) @available(tvOS, unavailable) public protocol LiveActivityIntent: SystemIntent {
+extension InstanceDisplayRepresentable {
+    public var displayRepresentation: DisplayRepresentation { get { Stub.answer(Behaviour.value("AppIntents.InstanceDisplayRepresentable.displayRepresentation", [self]), "AppIntents.InstanceDisplayRepresentable.displayRepresentation") } }
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct IntentDescription {
-    public init() {}
+public protocol CaseDisplayRepresentable: CaseIterable, Hashable {
+    static var caseDisplayRepresentations: [Self : DisplayRepresentation] { get }
 }
-extension IntentDescription: StubDefault { public static var stubDefault: IntentDescription { IntentDescription() } }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol SystemIntent {
+extension CaseDisplayRepresentable {
+    public static var caseDisplayRepresentations: [Self : DisplayRepresentation] { get { Stub.statics.get("CaseDisplayRepresentable.caseDisplayRepresentations", "AppIntents.CaseDisplayRepresentable.caseDisplayRepresentations", Behaviour.value("AppIntents.CaseDisplayRepresentable.caseDisplayRepresentations", [])) } }
 }
-@available(macOS 14.0, iOS 17.0, watchOS 10.0, tvOS 17.0, *) public protocol ProgressReportingIntent {
+public protocol LiveActivityIntent: SystemIntent {
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol AppValue: TypeDisplayRepresentable, _IntentValue, Sendable {
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol _IntentValue {
-    associatedtype ValueType : AppIntents._IntentValue = Self
-    associatedtype UnwrappedType : AppIntents._IntentValue = Self
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct IntentDialog: Sendable {
-    public init() {}
-}
-extension IntentDialog: StubDefault { public static var stubDefault: IntentDialog { IntentDialog() } }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol ProvidesDialog {
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol ShowsSnippetView {
-}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) final public class AppDependencyManager {
+@propertyWrapper final public class IntentParameter<Value>: @unchecked Sendable where Value : _IntentValue, Value : Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AppDependencyManager() } }
-    public static var shared: AppDependencyManager { get { Stub.statics.get("AppDependencyManager.shared", "AppIntents.AppDependencyManager.shared", Behaviour.value("AppIntents.AppDependencyManager.shared", [])) } }
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { IntentParameter() } }
+    public var defaultValue: Value.UnwrappedType? { get { _stubValues.get("IntentParameter.defaultValue", "AppIntents.IntentParameter.defaultValue", Behaviour.value("AppIntents.IntentParameter.defaultValue", [self])) } }
+    public var title: LocalizedStringResource { get { _stubValues.get("IntentParameter.title", "AppIntents.IntentParameter.title", Behaviour.value("AppIntents.IntentParameter.title", [self])) } }
+    public var isOptional: Bool { get { _stubValues.get("IntentParameter.isOptional", "AppIntents.IntentParameter.isOptional", Behaviour.value("AppIntents.IntentParameter.isOptional", [self])) } }
+    public var projectedValue: IntentParameter<Value> { get { _stubValues.get("IntentParameter.projectedValue", "AppIntents.IntentParameter.projectedValue", Behaviour.value("AppIntents.IntentParameter.projectedValue", [self])) } }
+    public var wrappedValue: Value { get { _stubValues.get("IntentParameter.wrappedValue", "AppIntents.IntentParameter.wrappedValue", Behaviour.value("AppIntents.IntentParameter.wrappedValue", [self])) } set { _stubValues.set("IntentParameter.wrappedValue", newValue); Behaviour.call("AppIntents.IntentParameter.wrappedValue=", [self, newValue]) } }
+    final public func requestValue(_ dialog: IntentDialog? = nil) async throws -> Value.ValueType { Stub.answer(Behaviour.value("AppIntents.IntentParameter.requestValue(_:)", [self, dialog]), "AppIntents.IntentParameter.requestValue(_:)") }
+    final public func requestDisambiguation(among itemsToDisambiguate: [Value.ValueType], dialog: IntentDialog? = nil) async throws -> Value.ValueType { Stub.answer(Behaviour.value("AppIntents.IntentParameter.requestDisambiguation(among:dialog:)", [self, itemsToDisambiguate, dialog]), "AppIntents.IntentParameter.requestDisambiguation(among:dialog:)") }
+    final public func requestConfirmation(for itemToConfirm: Value.ValueType, dialog: IntentDialog? = nil) async throws -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.requestConfirmation(for:dialog:)", [self, itemToConfirm, dialog]), "AppIntents.IntentParameter.requestConfirmation(for:dialog:)") }
+    final public func needsValueError(_ dialog: IntentDialog? = nil) -> AppIntentError { Stub.answer(Behaviour.value("AppIntents.IntentParameter.needsValueError(_:)", [self, dialog]), "AppIntents.IntentParameter.needsValueError(_:)") }
+    @available(*, deprecated, message: "Use `requestValue(_:)` or `needsValueError(_:)` instead") final public func requestValue(_ dialog: IntentDialog? = nil) -> any Error { Stub.answer(Behaviour.value("AppIntents.IntentParameter.requestValue(_:)", [self, dialog]), "AppIntents.IntentParameter.requestValue(_:)") }
+    public enum IntControlStyle {
+        case stepper
+        case field
+        public static func ==(a: IntentParameter<Value>.IntControlStyle, b: IntentParameter<Value>.IntControlStyle) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.IntControlStyle.==(a:b:)", [a, b]), "AppIntents.IntentParameter.IntControlStyle.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.IntControlStyle.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.IntControlStyle.hashValue", [self]), "AppIntents.IntentParameter.IntControlStyle.hashValue") } }
+    }
+    public enum PlacemarkDisplayStyle {
+        case name
+        case address
+        case city
+        public static func ==(a: IntentParameter<Value>.PlacemarkDisplayStyle, b: IntentParameter<Value>.PlacemarkDisplayStyle) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.PlacemarkDisplayStyle.==(a:b:)", [a, b]), "AppIntents.IntentParameter.PlacemarkDisplayStyle.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.PlacemarkDisplayStyle.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.PlacemarkDisplayStyle.hashValue", [self]), "AppIntents.IntentParameter.PlacemarkDisplayStyle.hashValue") } }
+    }
+    public enum DoubleControlStyle {
+        case stepper
+        case field
+        case slider
+        public static func ==(a: IntentParameter<Value>.DoubleControlStyle, b: IntentParameter<Value>.DoubleControlStyle) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.DoubleControlStyle.==(a:b:)", [a, b]), "AppIntents.IntentParameter.DoubleControlStyle.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.DoubleControlStyle.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.DoubleControlStyle.hashValue", [self]), "AppIntents.IntentParameter.DoubleControlStyle.hashValue") } }
+    }
+    public enum Acceleration {
+        case gravity
+        case metersPerSecondSquared
+        public static func ==(a: IntentParameter<Value>.Acceleration, b: IntentParameter<Value>.Acceleration) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Acceleration.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Acceleration.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Acceleration.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Acceleration.hashValue", [self]), "AppIntents.IntentParameter.Acceleration.hashValue") } }
+    }
+    public enum Angle {
+        case arcMinutes
+        case arcSeconds
+        case degrees
+        case gradians
+        case radians
+        case revolutions
+        public static func ==(a: IntentParameter<Value>.Angle, b: IntentParameter<Value>.Angle) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Angle.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Angle.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Angle.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Angle.hashValue", [self]), "AppIntents.IntentParameter.Angle.hashValue") } }
+    }
+    public enum Area {
+        case acres
+        case ares
+        case hectares
+        case squareCentimeters
+        case squareFeet
+        case squareInches
+        case squareKilometers
+        case squareMegameters
+        case squareMeters
+        case squareMicrometers
+        case squareMiles
+        case squareMillimeters
+        case squareNanometers
+        case squareYards
+        public static func ==(a: IntentParameter<Value>.Area, b: IntentParameter<Value>.Area) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Area.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Area.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Area.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Area.hashValue", [self]), "AppIntents.IntentParameter.Area.hashValue") } }
+    }
+    public enum ConcentrationMass {
+        case gramsPerLiter
+        case milligramsPerDeciliter
+        public static func ==(a: IntentParameter<Value>.ConcentrationMass, b: IntentParameter<Value>.ConcentrationMass) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ConcentrationMass.==(a:b:)", [a, b]), "AppIntents.IntentParameter.ConcentrationMass.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.ConcentrationMass.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ConcentrationMass.hashValue", [self]), "AppIntents.IntentParameter.ConcentrationMass.hashValue") } }
+    }
+    public enum Dispersion {
+        case partsPerMillion
+        public static func ==(a: IntentParameter<Value>.Dispersion, b: IntentParameter<Value>.Dispersion) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Dispersion.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Dispersion.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Dispersion.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Dispersion.hashValue", [self]), "AppIntents.IntentParameter.Dispersion.hashValue") } }
+    }
+    public enum Duration {
+        case hours
+        case microseconds
+        case milliseconds
+        case minutes
+        case nanoseconds
+        case picoseconds
+        case seconds
+        public static func ==(a: IntentParameter<Value>.Duration, b: IntentParameter<Value>.Duration) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Duration.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Duration.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Duration.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Duration.hashValue", [self]), "AppIntents.IntentParameter.Duration.hashValue") } }
+    }
+    public enum ElectricCharge {
+        case ampereHours
+        case coulombs
+        case kiloampereHours
+        case megaampereHours
+        case microampereHours
+        case milliampereHours
+        public static func ==(a: IntentParameter<Value>.ElectricCharge, b: IntentParameter<Value>.ElectricCharge) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricCharge.==(a:b:)", [a, b]), "AppIntents.IntentParameter.ElectricCharge.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.ElectricCharge.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricCharge.hashValue", [self]), "AppIntents.IntentParameter.ElectricCharge.hashValue") } }
+    }
+    public enum ElectricCurrent {
+        case amperes
+        case kiloamperes
+        case megaamperes
+        case microamperes
+        case milliamperes
+        public static func ==(a: IntentParameter<Value>.ElectricCurrent, b: IntentParameter<Value>.ElectricCurrent) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricCurrent.==(a:b:)", [a, b]), "AppIntents.IntentParameter.ElectricCurrent.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.ElectricCurrent.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricCurrent.hashValue", [self]), "AppIntents.IntentParameter.ElectricCurrent.hashValue") } }
+    }
+    public enum ElectricPotentialDifference {
+        case kilovolts
+        case megavolts
+        case microvolts
+        case millivolts
+        case volts
+        public static func ==(a: IntentParameter<Value>.ElectricPotentialDifference, b: IntentParameter<Value>.ElectricPotentialDifference) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricPotentialDifference.==(a:b:)", [a, b]), "AppIntents.IntentParameter.ElectricPotentialDifference.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.ElectricPotentialDifference.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricPotentialDifference.hashValue", [self]), "AppIntents.IntentParameter.ElectricPotentialDifference.hashValue") } }
+    }
+    public enum ElectricResistance {
+        case kiloohms
+        case megaohms
+        case microohms
+        case milliohms
+        case ohms
+        public static func ==(a: IntentParameter<Value>.ElectricResistance, b: IntentParameter<Value>.ElectricResistance) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricResistance.==(a:b:)", [a, b]), "AppIntents.IntentParameter.ElectricResistance.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.ElectricResistance.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.ElectricResistance.hashValue", [self]), "AppIntents.IntentParameter.ElectricResistance.hashValue") } }
+    }
+    public enum Energy {
+        case calories
+        case joules
+        case kilocalories
+        case kilojoules
+        case kilowattHours
+        public static func ==(a: IntentParameter<Value>.Energy, b: IntentParameter<Value>.Energy) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Energy.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Energy.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Energy.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Energy.hashValue", [self]), "AppIntents.IntentParameter.Energy.hashValue") } }
+    }
+    public enum Frequency {
+        case framesPerSecond
+        case gigahertz
+        case hertz
+        case kilohertz
+        case megahertz
+        case microhertz
+        case millihertz
+        case nanohertz
+        case terahertz
+        public static func ==(a: IntentParameter<Value>.Frequency, b: IntentParameter<Value>.Frequency) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Frequency.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Frequency.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Frequency.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Frequency.hashValue", [self]), "AppIntents.IntentParameter.Frequency.hashValue") } }
+    }
+    public enum FuelEfficiency {
+        case litersPer100Kilometers
+        case milesPerGallon
+        case milesPerImperialGallon
+        public static func ==(a: IntentParameter<Value>.FuelEfficiency, b: IntentParameter<Value>.FuelEfficiency) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.FuelEfficiency.==(a:b:)", [a, b]), "AppIntents.IntentParameter.FuelEfficiency.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.FuelEfficiency.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.FuelEfficiency.hashValue", [self]), "AppIntents.IntentParameter.FuelEfficiency.hashValue") } }
+    }
+    public enum Illuminance {
+        case lux
+        public static func ==(a: IntentParameter<Value>.Illuminance, b: IntentParameter<Value>.Illuminance) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Illuminance.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Illuminance.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Illuminance.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Illuminance.hashValue", [self]), "AppIntents.IntentParameter.Illuminance.hashValue") } }
+    }
+    public enum InformationStorage {
+        case bits
+        case bytes
+        case exabits
+        case exabytes
+        case exbibits
+        case exbibytes
+        case gibibits
+        case gibibytes
+        case gigabits
+        case gigabytes
+        case kibibits
+        case kibibytes
+        case kilobits
+        case kilobytes
+        case mebibits
+        case mebibytes
+        case megabits
+        case megabytes
+        case nibbles
+        case pebibits
+        case pebibytes
+        case petabits
+        case petabytes
+        case tebibits
+        case tebibytes
+        case terabits
+        case terabytes
+        case yobibits
+        case yobibytes
+        case yottabits
+        case yottabytes
+        case zebibits
+        case zebibytes
+        case zettabits
+        case zettabytes
+        public static func ==(a: IntentParameter<Value>.InformationStorage, b: IntentParameter<Value>.InformationStorage) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.InformationStorage.==(a:b:)", [a, b]), "AppIntents.IntentParameter.InformationStorage.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.InformationStorage.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.InformationStorage.hashValue", [self]), "AppIntents.IntentParameter.InformationStorage.hashValue") } }
+    }
+    public enum Length {
+        case astronomicalUnits
+        case centimeters
+        case decameters
+        case decimeters
+        case fathoms
+        case feet
+        case furlongs
+        case hectometers
+        case inches
+        case kilometers
+        case lightyears
+        case megameters
+        case meters
+        case micrometers
+        case miles
+        case millimeters
+        case nanometers
+        case nauticalMiles
+        case parsecs
+        case picometers
+        case scandinavianMiles
+        case yards
+        public static func ==(a: IntentParameter<Value>.Length, b: IntentParameter<Value>.Length) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Length.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Length.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Length.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Length.hashValue", [self]), "AppIntents.IntentParameter.Length.hashValue") } }
+    }
+    public enum Mass {
+        case carats
+        case centigrams
+        case decigrams
+        case grams
+        case kilograms
+        case metricTons
+        case micrograms
+        case milligrams
+        case nanograms
+        case ounces
+        case ouncesTroy
+        case picograms
+        case pounds
+        case shortTons
+        case slugs
+        case stones
+        public static func ==(a: IntentParameter<Value>.Mass, b: IntentParameter<Value>.Mass) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Mass.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Mass.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Mass.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Mass.hashValue", [self]), "AppIntents.IntentParameter.Mass.hashValue") } }
+    }
+    public enum Power {
+        case femtowatts
+        case gigawatts
+        case horsepower
+        case kilowatts
+        case megawatts
+        case microwatts
+        case milliwatts
+        case nanowatts
+        case picowatts
+        case terawatts
+        case watts
+        public static func ==(a: IntentParameter<Value>.Power, b: IntentParameter<Value>.Power) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Power.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Power.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Power.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Power.hashValue", [self]), "AppIntents.IntentParameter.Power.hashValue") } }
+    }
+    public enum Pressure {
+        case bars
+        case gigapascals
+        case hectopascals
+        case inchesOfMercury
+        case kilopascals
+        case megapascals
+        case millibars
+        case millimetersOfMercury
+        case newtonsPerMetersSquared
+        case poundsForcePerSquareInch
+        public static func ==(a: IntentParameter<Value>.Pressure, b: IntentParameter<Value>.Pressure) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Pressure.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Pressure.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Pressure.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Pressure.hashValue", [self]), "AppIntents.IntentParameter.Pressure.hashValue") } }
+    }
+    public enum Speed {
+        case kilometersPerHour
+        case knots
+        case metersPerSecond
+        case milesPerHour
+        public static func ==(a: IntentParameter<Value>.Speed, b: IntentParameter<Value>.Speed) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Speed.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Speed.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Speed.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Speed.hashValue", [self]), "AppIntents.IntentParameter.Speed.hashValue") } }
+    }
+    public enum Temperature {
+        case celsius
+        case fahrenheit
+        case kelvin
+        public static func ==(a: IntentParameter<Value>.Temperature, b: IntentParameter<Value>.Temperature) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Temperature.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Temperature.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Temperature.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Temperature.hashValue", [self]), "AppIntents.IntentParameter.Temperature.hashValue") } }
+    }
+    public enum Volume {
+        case acreFeet
+        case bushels
+        case centiliters
+        case cubicCentimeters
+        case cubicDecimeters
+        case cubicFeet
+        case cubicInches
+        case cubicKilometers
+        case cubicMeters
+        case cubicMiles
+        case cubicMillimeters
+        case cubicYards
+        case cups
+        case deciliters
+        case fluidOunces
+        case gallons
+        case imperialFluidOunces
+        case imperialGallons
+        case imperialPints
+        case imperialQuarts
+        case imperialTablespoons
+        case imperialTeaspoons
+        case kiloliters
+        case liters
+        case megaliters
+        case metricCups
+        case milliliters
+        case pints
+        case quarts
+        case tablespoons
+        case teaspoons
+        public static func ==(a: IntentParameter<Value>.Volume, b: IntentParameter<Value>.Volume) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Volume.==(a:b:)", [a, b]), "AppIntents.IntentParameter.Volume.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameter.Volume.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentParameter.Volume.hashValue", [self]), "AppIntents.IntentParameter.Volume.hashValue") } }
+    }
 }
-extension AppDependencyManager: _StubMakeable {}
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public protocol AppEnum: AppValue, StaticDisplayRepresentable, RawRepresentable {
+extension IntentParameter: _StubMakeable {}
+public struct IntentDescription: ExpressibleByStringLiteral {
+    public init() {}
+    public var descriptionText: LocalizedStringResource = Stub.value("AppIntents.IntentDescription.descriptionText")
+    public var categoryName: LocalizedStringResource? = Stub.value("AppIntents.IntentDescription.categoryName")
+    public var searchKeywords: [LocalizedStringResource] = Stub.value("AppIntents.IntentDescription.searchKeywords")
+    public var resultValueName: LocalizedStringResource? = Stub.value("AppIntents.IntentDescription.resultValueName")
+    public init(_ descriptionText: LocalizedStringResource, categoryName: LocalizedStringResource? = nil, searchKeywords: [LocalizedStringResource] = []) { self.categoryName = categoryName ; self.searchKeywords = searchKeywords }
+    public init(_ descriptionText: LocalizedStringResource, categoryName: LocalizedStringResource? = nil, searchKeywords: [LocalizedStringResource] = [], resultValueName: LocalizedStringResource?) { self.categoryName = categoryName ; self.searchKeywords = searchKeywords ; self.resultValueName = resultValueName }
+    public init(stringLiteral value: String) {}
+    public typealias StringLiteralType = String
 }
-@available(macOS 13.0, iOS 16.0, watchOS 9.0, tvOS 16.0, *) public struct AppShortcut {
+extension IntentDescription: StubDefault { public static var stubDefault: IntentDescription { IntentDescription() } }
+public protocol SystemIntent: AppIntent {
+}
+@resultBuilder public enum EntityQueryComparatorsBuilder<Entity, Subject, Property, PropertyType, ComparatorMappingType> where Entity : AppEntity, Subject : AppEntity, Property : EntityProperty<PropertyType>, PropertyType : _IntentValue, PropertyType : Sendable {
+    public static func buildBlock(_ components: AnyEntityQueryComparator<Entity, Subject, Property, PropertyType, ComparatorMappingType>...) -> [AnyEntityQueryComparator<Entity, Subject, Property, PropertyType, ComparatorMappingType>] { Stub.answer(Behaviour.value("AppIntents.EntityQueryComparatorsBuilder.buildBlock(_:)", [components]), "AppIntents.EntityQueryComparatorsBuilder.buildBlock(_:)") }
+}
+public struct AnyEntityQueryComparator<Entity, Subject, Property, PropertyType, ComparatorMappingType> where Property : EntityProperty<PropertyType>, PropertyType : _IntentValue, PropertyType : Sendable {
     public init() {}
 }
-extension AppShortcut: StubDefault { public static var stubDefault: AppShortcut { AppShortcut() } }
+public struct ParameterSummaryWhenCondition<Intent, WhenCondition, Otherwise>: ParameterSummary where Intent : AppIntent, WhenCondition : ParameterSummary, Otherwise : ParameterSummary {
+    public init() {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, _ comparisonOperator: HasValueComparisonOperator, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue {}
+    public init<ValueType, Parameter>(_ keyPath: KeyPath<Intent, Parameter>, _ comparisonOperator: EquatableComparisonOperator, _ value: ValueType, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where ValueType : Equatable, ValueType == Parameter.Value, Parameter : AnyIntentValue {}
+    public init<ValueType, Parameter>(_ keyPath: KeyPath<Intent, Parameter>, _ comparisonOperator: EquatableComparisonOperator, _ value: ValueType.ValueType, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where ValueType : ExpressibleByNilLiteral, ValueType == Parameter.Value, Parameter : AnyIntentValue, ValueType.ValueType : Equatable {}
+    public init<ValueType, Parameter>(_ keyPath: KeyPath<Intent, Parameter>, _ comparisonOperator: OneOfComparisonOperator, _ values: [ValueType.ValueType], @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where ValueType == Parameter.Value, Parameter : AnyIntentValue, ValueType.ValueType : Equatable {}
+    public init<ValueType, Parameter>(_ keyPath: KeyPath<Intent, Parameter>, _ comparisonOperator: ComparableComparisonOperator, _ value: ValueType, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where ValueType : Comparable, ValueType == Parameter.Value, Parameter : AnyIntentValue {}
+    public init<Value, Parameter>(_ keyPath: KeyPath<Intent, Parameter>, _ comparisonOperator: ComparableComparisonOperator, _ value: Value.ValueType, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Value : ExpressibleByNilLiteral, Value == Parameter.Value, Parameter : AnyIntentValue, Value.ValueType : Comparable {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, identifier comparisonOperator: OneOfComparisonOperator, _ values: [String], @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, identifier comparisonOperator: OneOfComparisonOperator, _ values: [Parameter.Value.ValueType.ID], @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity, Parameter.Value.ValueType.ID == Int {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, identifier comparisonOperator: EquatableComparisonOperator, _ value: String, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, identifier comparisonOperator: EquatableComparisonOperator, _ value: Parameter.Value.ValueType.ID, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity, Parameter.Value.ValueType.ID == Int {}
+    public init<IntentType, Parameter>(_ keyPath: KeyPath<IntentType, Parameter>, identifier comparisonOperator: StringComparisonOperator, _ value: String, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where IntentType : AppIntent, Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity {}
+    public init<IntentType, Parameter>(_ keyPath: KeyPath<IntentType, Parameter>, identifier comparisonOperator: ComparableComparisonOperator, _ value: Parameter.Value.ValueType.ID, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where IntentType : AppIntent, Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity, Parameter.Value.ValueType.ID == Int {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, identifier comparisonOperator: StringComparisonOperator, _ value: String, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity {}
+    public init<Parameter>(_ keyPath: KeyPath<Intent, Parameter>, identifier comparisonOperator: ComparableComparisonOperator, _ value: Parameter.Value.ValueType.ID, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) where Parameter : AnyIntentValue, Parameter.Value.ValueType : AppEntity, Parameter.Value.ValueType.ID == Int {}
+    public init(widgetFamily comparisonOperator: OneOfComparisonOperator, _ values: [IntentWidgetFamily], @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) {}
+    public init(widgetFamily comparisonOperator: EquatableComparisonOperator, _ value: IntentWidgetFamily, @ParameterSummaryBuilder<Intent> _ when: () -> WhenCondition, @ParameterSummaryBuilder<Intent> otherwise: () -> Otherwise) {}
+}
+public enum HasValueComparisonOperator {
+    case hasNoValue
+    case hasAnyValue
+    public static func ==(a: HasValueComparisonOperator, b: HasValueComparisonOperator) -> Bool { Stub.answer(Behaviour.value("AppIntents.HasValueComparisonOperator.==(a:b:)", [a, b]), "AppIntents.HasValueComparisonOperator.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.HasValueComparisonOperator.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.HasValueComparisonOperator.hashValue", [self]), "AppIntents.HasValueComparisonOperator.hashValue") } }
+}
+public enum EquatableComparisonOperator {
+    case notEqualTo
+    case equalTo
+    public static func ==(a: EquatableComparisonOperator, b: EquatableComparisonOperator) -> Bool { Stub.answer(Behaviour.value("AppIntents.EquatableComparisonOperator.==(a:b:)", [a, b]), "AppIntents.EquatableComparisonOperator.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.EquatableComparisonOperator.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.EquatableComparisonOperator.hashValue", [self]), "AppIntents.EquatableComparisonOperator.hashValue") } }
+}
+public enum OneOfComparisonOperator {
+    case oneOf
+    public static func ==(a: OneOfComparisonOperator, b: OneOfComparisonOperator) -> Bool { Stub.answer(Behaviour.value("AppIntents.OneOfComparisonOperator.==(a:b:)", [a, b]), "AppIntents.OneOfComparisonOperator.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.OneOfComparisonOperator.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.OneOfComparisonOperator.hashValue", [self]), "AppIntents.OneOfComparisonOperator.hashValue") } }
+}
+public enum ComparableComparisonOperator {
+    case lessThan
+    case lessThanOrEqualTo
+    case greaterThan
+    case greaterThanOrEqualTo
+    public static func ==(a: ComparableComparisonOperator, b: ComparableComparisonOperator) -> Bool { Stub.answer(Behaviour.value("AppIntents.ComparableComparisonOperator.==(a:b:)", [a, b]), "AppIntents.ComparableComparisonOperator.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.ComparableComparisonOperator.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.ComparableComparisonOperator.hashValue", [self]), "AppIntents.ComparableComparisonOperator.hashValue") } }
+}
+public enum StringComparisonOperator {
+    case doesNotContain
+    case contains
+    case hasPrefix
+    case hasSuffix
+    public static func ==(a: StringComparisonOperator, b: StringComparisonOperator) -> Bool { Stub.answer(Behaviour.value("AppIntents.StringComparisonOperator.==(a:b:)", [a, b]), "AppIntents.StringComparisonOperator.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.StringComparisonOperator.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.StringComparisonOperator.hashValue", [self]), "AppIntents.StringComparisonOperator.hashValue") } }
+}
+public enum IntentWidgetFamily {
+    case systemSmall
+    case systemMedium
+    case systemLarge
+    case systemExtraLarge
+    case accessoryCorner
+    case accessoryCircular
+    case accessoryRectangular
+    case accessoryInline
+    public static func ==(a: IntentWidgetFamily, b: IntentWidgetFamily) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentWidgetFamily.==(a:b:)", [a, b]), "AppIntents.IntentWidgetFamily.==(a:b:)") }
+    public typealias ValueType = IntentWidgetFamily
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentWidgetFamily.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.IntentWidgetFamily.hashValue", [self]), "AppIntents.IntentWidgetFamily.hashValue") } }
+}
+public protocol ProgressReportingIntent: AppIntent {
+}
+public protocol AppValue: TypeDisplayRepresentable, _IntentValue, Sendable {
+}
+public protocol _IntentValue {
+    associatedtype ValueType : AppIntents._IntentValue = Self
+    associatedtype UnwrappedType : AppIntents._IntentValue = Self
+    associatedtype Specification : AppIntents.ResolverSpecification
+    static var defaultResolverSpecification: Self.Specification { get }
+}
+public struct EntityQuerySort<Entity> where Entity : AppEntity {
+    public init() {}
+    public var by: PartialKeyPath<Entity> = Stub.value("AppIntents.EntityQuerySort.by")
+    public var order: EntityQuerySort<Entity>.Ordering = Stub.value("AppIntents.EntityQuerySort.order")
+    @frozen public enum Ordering {
+        case ascending
+        case descending
+        public static func ==(a: EntityQuerySort<Entity>.Ordering, b: EntityQuerySort<Entity>.Ordering) -> Bool { Stub.answer(Behaviour.value("AppIntents.EntityQuerySort.Ordering.==(a:b:)", [a, b]), "AppIntents.EntityQuerySort.Ordering.==(a:b:)") }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.EntityQuerySort.Ordering.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.EntityQuerySort.Ordering.hashValue", [self]), "AppIntents.EntityQuerySort.Ordering.hashValue") } }
+    }
+}
+public struct EntityQuerySortableByProperty<Entity> where Entity : AppEntity {
+    public init() {}
+    public init<Property>(_ keyPath: KeyPath<Entity, Property>) where Property : AnyIntentValue {}
+}
+public struct IntentItemCollection<Result> where Result : _IntentValue {
+    public init() {}
+    public var sections: [IntentItemSection<Result>] = Stub.value("AppIntents.IntentItemCollection.sections")
+    public var promptLabel: LocalizedStringResource? = Stub.value("AppIntents.IntentItemCollection.promptLabel")
+    public var usesIndexedCollation: Bool = Stub.value("AppIntents.IntentItemCollection.usesIndexedCollation")
+    public var items: [Result.ValueType] { get { Stub.answer(Behaviour.value("AppIntents.IntentItemCollection.items", [self]), "AppIntents.IntentItemCollection.items") } }
+    public static var empty: IntentItemCollection<Result> { get { Stub.statics.get("IntentItemCollection.empty", "AppIntents.IntentItemCollection.empty", Behaviour.value("AppIntents.IntentItemCollection.empty", [])) } }
+}
+public protocol AppEntity: AppValue, DisplayRepresentable, Identifiable {
+}
+public struct IntentParameterSummary<Intent>: ParameterSummary where Intent : AppIntent {
+    public init(@IntentParameterSummary<Intent>.ParameterKeyPathsBuilder _ additionalParameterKeyPaths: () -> [PartialKeyPath<Intent>]) {}
+    public init() {}
+    @resultBuilder public enum ParameterKeyPathsBuilder {
+        public static func buildBlock(_ blocks: PartialKeyPath<Intent>...) -> [PartialKeyPath<Intent>] { Stub.answer(Behaviour.value("AppIntents.IntentParameterSummary.ParameterKeyPathsBuilder.buildBlock(_:)", [blocks]), "AppIntents.IntentParameterSummary.ParameterKeyPathsBuilder.buildBlock(_:)") }
+    }
+}
+@propertyWrapper final public class IntentParameterDependency<Intent>: @unchecked Sendable where Intent : AppIntent {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { IntentParameterDependency() } }
+    public var wrappedValue: IntentProjection<Intent>? { get { _stubValues.get("IntentParameterDependency.wrappedValue", "AppIntents.IntentParameterDependency.wrappedValue", Behaviour.value("AppIntents.IntentParameterDependency.wrappedValue", [self])) } }
+    public static func ==(lhs: IntentParameterDependency<Intent>, rhs: IntentParameterDependency<Intent>) -> Bool { Stub.answer(Behaviour.value("AppIntents.IntentParameterDependency.==(lhs:rhs:)", [lhs, rhs]), "AppIntents.IntentParameterDependency.==(lhs:rhs:)") }
+    final public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.IntentParameterDependency.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { _stubValues.get("IntentParameterDependency.hashValue", "AppIntents.IntentParameterDependency.hashValue", Behaviour.value("AppIntents.IntentParameterDependency.hashValue", [self])) } }
+    public var debugDescription: String { get { _stubValues.get("IntentParameterDependency.debugDescription", "AppIntents.IntentParameterDependency.debugDescription", Behaviour.value("AppIntents.IntentParameterDependency.debugDescription", [self])) } }
+}
+extension IntentParameterDependency: _StubMakeable {}
+@dynamicMemberLookup final public class IntentProjection<Intent> where Intent : AppIntent {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { IntentProjection() } }
+    final public subscript<Value>(dynamicMember keyPath: KeyPath<Intent, Value>) -> Value.UnwrappedType where Value : _IntentValue { get { Stub.value("AppIntents.IntentProjection.subscript(dynamicMember:)") } }
+}
+extension IntentProjection: _StubMakeable {}
+public struct IntentItemSection<Result> where Result : _IntentValue {
+    public init() {}
+    public var description: DisplayRepresentation? = Stub.value("AppIntents.IntentItemSection.description")
+    public var items: [IntentItem<Result>] = Stub.value("AppIntents.IntentItemSection.items")
+    public init(items: [IntentItem<Result>]) { self.items = items }
+    @available(*, deprecated, renamed: "init(_:items:)") public init(title: LocalizedStringResource, items: [IntentItem<Result>]) { self.items = items }
+    public init(_ title: LocalizedStringResource, items: [IntentItem<Result>]) { self.items = items }
+    public init(_ title: LocalizedStringResource, items: [Result]) {}
+    @resultBuilder public enum Builder {
+        public static func buildBlock() -> [IntentItemSection<Result>] { Stub.answer(Behaviour.value("AppIntents.IntentItemSection.Builder.buildBlock()", []), "AppIntents.IntentItemSection.Builder.buildBlock()") }
+        public static func buildBlock(_ sections: IntentItemSection<Result>...) -> [IntentItemSection<Result>] { Stub.answer(Behaviour.value("AppIntents.IntentItemSection.Builder.buildBlock(_:)", [sections]), "AppIntents.IntentItemSection.Builder.buildBlock(_:)") }
+        public static func buildBlock(_ items: IntentItem<Result>...) -> [IntentItemSection<Result>] { Stub.answer(Behaviour.value("AppIntents.IntentItemSection.Builder.buildBlock(_:)", [items]), "AppIntents.IntentItemSection.Builder.buildBlock(_:)") }
+    }
+}
+public struct ConfirmationConditions: OptionSet, Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static var lowConfidenceSource: ConfirmationConditions { ConfirmationConditions(rawValue: 1 << 0) }
+    public typealias ArrayLiteralElement = ConfirmationConditions
+    public typealias Element = ConfirmationConditions
+    public typealias RawValue = Int
+}
+public protocol CustomIntentMigratedAppIntent: AppIntent {
+    static var intentClassName: String { get }
+}
+extension CustomIntentMigratedAppIntent {
+    public static var intentClassName: String { get { Stub.statics.get("CustomIntentMigratedAppIntent.intentClassName", "AppIntents.CustomIntentMigratedAppIntent.intentClassName", Behaviour.value("AppIntents.CustomIntentMigratedAppIntent.intentClassName", [])) } }
+}
+public struct AppIntentError: Swift.Error {
+    public init() {}
+    public static var restartPerform: AppIntentError { get { Stub.statics.get("AppIntentError.restartPerform", "AppIntents.AppIntentError.restartPerform", Behaviour.value("AppIntents.AppIntentError.restartPerform", [])) } }
+}
+extension AppIntentError: StubDefault { public static var stubDefault: AppIntentError { AppIntentError() } }
+public struct EntityQueryProperties<Entity, ComparatorMappingType> where Entity : AppEntity {
+    public init() {}
+    public init(@EntityQueryPropertiesBuilder<Entity, ComparatorMappingType> properties: () -> [EntityQueryPropertyDeclaration<Entity, ComparatorMappingType>]) {}
+    public subscript(index: Int) -> EntityQueryPropertyDeclaration<Entity, ComparatorMappingType> { get { Stub.value("AppIntents.EntityQueryProperties.subscript(index:)") } }
+}
+@resultBuilder public enum EntityQueryPropertiesBuilder<Entity, ComparatorMappingType> where Entity : AppEntity {
+    public static func buildBlock(_ components: EntityQueryPropertyDeclaration<Entity, ComparatorMappingType>...) -> [EntityQueryPropertyDeclaration<Entity, ComparatorMappingType>] { Stub.answer(Behaviour.value("AppIntents.EntityQueryPropertiesBuilder.buildBlock(_:)", [components]), "AppIntents.EntityQueryPropertiesBuilder.buildBlock(_:)") }
+}
+public protocol AppShortcutsProvider {
+    static var shortcutTileColor: ShortcutTileColor { get }
+}
+extension AppShortcutsProvider {
+    public static var shortcutTileColor: ShortcutTileColor { get { Stub.statics.get("AppShortcutsProvider.shortcutTileColor", "AppIntents.AppShortcutsProvider.shortcutTileColor", Behaviour.value("AppIntents.AppShortcutsProvider.shortcutTileColor", [])) } }
+}
+public protocol _SupportsAppDependencies {
+}
+public struct ParameterSummaryTupleCaseCondition<Intent, Value, ValueType> where Intent : AppIntent, Value : _IntentValue {
+    public init() {}
+    public typealias Summary = Never
+}
+public protocol DynamicOptionsProvider: _SupportsAppDependencies {
+}
+public struct IntentDialog: Sendable {
+    public init() {}
+    public init(_ string: LocalizedStringResource) {}
+    public init(full: LocalizedStringResource, systemImageName: String) {}
+    public init(stringLiteral value: String) {}
+    public typealias StringInterpolation = String.LocalizationValue.StringInterpolation
+    public typealias StringLiteralType = String
+}
+extension IntentDialog: StubDefault { public static var stubDefault: IntentDialog { IntentDialog() } }
+public protocol IntentResult: Sendable {
+    associatedtype Value : _IntentValue = Never
+    associatedtype Snippet = Never
+    associatedtype Dialog = Never
+    var value: Self.Value? { get }
+    @available(iOS, deprecated: 18.2)
+    @available(watchOS, deprecated: 11.2)
+    @available(tvOS, deprecated: 18.2)
+    @available(visionOS, deprecated: 2.2)
+    associatedtype OpensAppIntent : AppIntent = Never
+}
+extension IntentResult {
+    public var value: Self.Value? { get { Stub.answer(Behaviour.value("AppIntents.IntentResult.value", [self]), "AppIntents.IntentResult.value") } }
+}
+public protocol ReturnsValue: IntentResult {
+}
+public protocol ProvidesDialog: IntentResult {
+}
+public protocol ShowsSnippetView: IntentResult {
+}
+public struct IntentResultContainer<Value, OpensAppIntent, Snippet, Dialog>: IntentResult, @unchecked Sendable where Value : _IntentValue, OpensAppIntent : AppIntent {
+    public init() {}
+    public var value: Value? = Stub.value("AppIntents.IntentResultContainer.value")
+    public var dialog: IntentDialog? = Stub.value("AppIntents.IntentResultContainer.dialog")
+    public var opensIntent: OpensAppIntent? = Stub.value("AppIntents.IntentResultContainer.opensIntent")
+    public var activityIdentifier: String? = Stub.value("AppIntents.IntentResultContainer.activityIdentifier")
+}
+@propertyWrapper final public class EntityProperty<Value>: AnyIntentValue, @unchecked Sendable where Value : _IntentValue, Value : Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { EntityProperty() } }
+    public var title: LocalizedStringResource { get { _stubValues.get("EntityProperty.title", "AppIntents.EntityProperty.title", Behaviour.value("AppIntents.EntityProperty.title", [self])) } set { _stubValues.set("EntityProperty.title", newValue); Behaviour.call("AppIntents.EntityProperty.title=", [self, newValue]) } }
+    public var isOptional: Bool { get { _stubValues.get("EntityProperty.isOptional", "AppIntents.EntityProperty.isOptional", Behaviour.value("AppIntents.EntityProperty.isOptional", [self])) } }
+    public var projectedValue: EntityProperty<Value> { get { _stubValues.get("EntityProperty.projectedValue", "AppIntents.EntityProperty.projectedValue", Behaviour.value("AppIntents.EntityProperty.projectedValue", [self])) } }
+    public var wrappedValue: Value { get { _stubValues.get("EntityProperty.wrappedValue", "AppIntents.EntityProperty.wrappedValue", Behaviour.value("AppIntents.EntityProperty.wrappedValue", [self])) } set { _stubValues.set("EntityProperty.wrappedValue", newValue); Behaviour.call("AppIntents.EntityProperty.wrappedValue=", [self, newValue]) } }
+    public var description: String { get { _stubValues.get("EntityProperty.description", "AppIntents.EntityProperty.description", Behaviour.value("AppIntents.EntityProperty.description", [self])) } }
+}
+extension EntityProperty: _StubMakeable {}
+public struct IntentItem<Value> where Value : _IntentValue {
+    public init() {}
+    public var value: Value = Stub.value("AppIntents.IntentItem.value")
+    public var description: DisplayRepresentation = Stub.value("AppIntents.IntentItem.description")
+    public init(_ value: Value, title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, image: DisplayRepresentation.Image? = nil) {}
+    public init(_ value: Value) {}
+    @resultBuilder public enum Builder {
+        public static func buildBlock(_ items: IntentItem<Value>...) -> [IntentItem<Value>] { Stub.answer(Behaviour.value("AppIntents.IntentItem.Builder.buildBlock(_:)", [items]), "AppIntents.IntentItem.Builder.buildBlock(_:)") }
+        public static func buildBlock(_ items: [IntentItem<Value>]) -> [IntentItem<Value>] { Stub.answer(Behaviour.value("AppIntents.IntentItem.Builder.buildBlock(_:)", [items]), "AppIntents.IntentItem.Builder.buildBlock(_:)") }
+        public static func buildBlock() -> [Value] { Stub.answer(Behaviour.value("AppIntents.IntentItem.Builder.buildBlock()", []), "AppIntents.IntentItem.Builder.buildBlock()") }
+    }
+}
+public protocol SetValueIntent: AppIntent {
+    associatedtype ValueType : _IntentValue
+    var value: Self.ValueType { get set }
+}
+extension SetValueIntent {
+    public var value: Self.ValueType { get { Stub.answer(Behaviour.value("AppIntents.SetValueIntent.value", [self]), "AppIntents.SetValueIntent.value") } set { Behaviour.call("AppIntents.SetValueIntent.value=", [self, newValue]) } }
+}
+final public class EntityQueryProperty<Entity, Subject, Property, PropertyType, ComparatorMappingType>: EntityQueryPropertyDeclaration<Entity, ComparatorMappingType> where Entity : AppEntity, Subject : AppEntity, Property : EntityProperty<PropertyType>, PropertyType : _IntentValue, PropertyType : Sendable {
+    public override init() { super.init() }
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { EntityQueryProperty() } }
+    public typealias QueryComparators = [AnyEntityQueryComparator<Entity, Subject, Property, PropertyType, ComparatorMappingType>]
+    public convenience init(_ keyPath: KeyPath<Subject, Property>, @EntityQueryComparatorsBuilder<Entity, Entity, Property, PropertyType, ComparatorMappingType> comparators: () -> EntityQueryProperty<Entity, Subject, Property, PropertyType, ComparatorMappingType>.QueryComparators) where Entity == Subject { self.init(); Behaviour.call("AppIntents.EntityQueryProperty.init(_:comparators:)", [self, keyPath, "<closure>"]) }
+}
+public class EntityQueryPropertyDeclaration<Entity, ComparatorMappingType> {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { EntityQueryPropertyDeclaration() } }
+}
+extension EntityQueryPropertyDeclaration: _StubMakeable {}
+public struct DisplayRepresentation: ExpressibleByStringLiteral, Equatable {
+    public init() {}
+    public var title: LocalizedStringResource = Stub.value("AppIntents.DisplayRepresentation.title")
+    public var subtitle: LocalizedStringResource? = Stub.value("AppIntents.DisplayRepresentation.subtitle")
+    public var image: DisplayRepresentation.Image? = Stub.value("AppIntents.DisplayRepresentation.image")
+    public var synonyms: [LocalizedStringResource] = Stub.value("AppIntents.DisplayRepresentation.synonyms")
+    public init(title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, image: DisplayRepresentation.Image? = nil) { self.title = title ; self.subtitle = subtitle ; self.image = image }
+    public init(title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, image: DisplayRepresentation.Image? = nil, synonyms: [LocalizedStringResource] = []) { self.title = title ; self.subtitle = subtitle ; self.image = image ; self.synonyms = synonyms }
+    public init(stringLiteral value: String) {}
+    public static func ==(a: DisplayRepresentation, b: DisplayRepresentation) -> Bool { Stub.answer(Behaviour.value("AppIntents.DisplayRepresentation.==(a:b:)", [a, b]), "AppIntents.DisplayRepresentation.==(a:b:)") }
+    public typealias StringLiteralType = String
+    public struct Image: Equatable, @unchecked Sendable {
+        public init() {}
+        public init(named name: String, isTemplate: Bool? = nil) {}
+        public init(systemName name: String, isTemplate: Bool? = nil) {}
+        public init(data: Data, isTemplate: Bool? = nil) {}
+        public init(url: URL, isTemplate: Bool? = nil) {}
+        public init(url: URL, width: Double, height: Double, isTemplate: Bool? = nil) {}
+        public static func ==(a: DisplayRepresentation.Image, b: DisplayRepresentation.Image) -> Bool { Stub.answer(Behaviour.value("AppIntents.DisplayRepresentation.Image.==(a:b:)", [a, b]), "AppIntents.DisplayRepresentation.Image.==(a:b:)") }
+        public struct DisplayStyle: Equatable, Sendable {
+            public init() {}
+            public static var circular: DisplayRepresentation.Image.DisplayStyle { get { Stub.statics.get("DisplayRepresentation.Image.DisplayStyle.circular", "AppIntents.DisplayRepresentation.Image.DisplayStyle.circular", Behaviour.value("AppIntents.DisplayRepresentation.Image.DisplayStyle.circular", [])) } }
+            public static var `default`: DisplayRepresentation.Image.DisplayStyle { get { Stub.statics.get("DisplayRepresentation.Image.DisplayStyle.`default`", "AppIntents.DisplayRepresentation.Image.DisplayStyle.`default`", Behaviour.value("AppIntents.DisplayRepresentation.Image.DisplayStyle.`default`", [])) } }
+            public static func ==(a: DisplayRepresentation.Image.DisplayStyle, b: DisplayRepresentation.Image.DisplayStyle) -> Bool { Stub.answer(Behaviour.value("AppIntents.DisplayRepresentation.Image.DisplayStyle.==(a:b:)", [a, b]), "AppIntents.DisplayRepresentation.Image.DisplayStyle.==(a:b:)") }
+        }
+    }
+}
+extension DisplayRepresentation.Image.DisplayStyle: StubDefault { public static var stubDefault: DisplayRepresentation.Image.DisplayStyle { DisplayRepresentation.Image.DisplayStyle() } }
+extension DisplayRepresentation.Image: StubDefault { public static var stubDefault: DisplayRepresentation.Image { DisplayRepresentation.Image() } }
+extension DisplayRepresentation: StubDefault { public static var stubDefault: DisplayRepresentation { DisplayRepresentation() } }
+@frozen public enum EntityQueryComparatorMode {
+    case and
+    case or
+    public static func ==(a: EntityQueryComparatorMode, b: EntityQueryComparatorMode) -> Bool { Stub.answer(Behaviour.value("AppIntents.EntityQueryComparatorMode.==(a:b:)", [a, b]), "AppIntents.EntityQueryComparatorMode.==(a:b:)") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AppIntents.EntityQueryComparatorMode.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AppIntents.EntityQueryComparatorMode.hashValue", [self]), "AppIntents.EntityQueryComparatorMode.hashValue") } }
+}
+public protocol ResolverSpecification: Hashable, Sendable, Sequence {
+    associatedtype Output : _IntentValue
+}
+extension ResolverSpecification {
+}
+public struct AppShortcutParameterPresentationSummary<Intent, Value, Parameter, ParameterKeyPath> where Intent : AppIntent, Value : _IntentValue, Value : Sendable, Parameter : IntentParameter<Value>, ParameterKeyPath : KeyPath<Intent, Parameter> {
+    public init() {}
+    public init(_ summaryString: AppShortcutParameterPresentationSummaryString<Intent, Value, Parameter, ParameterKeyPath>, table: StaticString? = nil) {}
+}
+public struct AppShortcutParameterPresentationSummaryString<Intent, Value, Parameter, ParameterKeyPath> where Intent : AppIntent, Value : _IntentValue, Value : Sendable, Parameter : IntentParameter<Value>, ParameterKeyPath : KeyPath<Intent, Parameter> {
+    public init() {}
+    public init(_ value: String) {}
+    public init(stringLiteral value: String) {}
+    public typealias StringLiteralType = String
+    public struct StringInterpolation {
+        public init() {}
+        public mutating func appendLiteral(_ literal: String) { Behaviour.call("AppIntents.AppShortcutParameterPresentationSummaryString.StringInterpolation.appendLiteral(_:)", [self, literal]) }
+        public mutating func appendInterpolation(_ subject: ParameterKeyPath) { Behaviour.call("AppIntents.AppShortcutParameterPresentationSummaryString.StringInterpolation.appendInterpolation(_:)", [self, subject]) }
+        public typealias StringLiteralType = String
+    }
+}
+public protocol AppEnum: AppValue, StaticDisplayRepresentable, RawRepresentable {
+}
+public struct ConfirmationActionName: Sendable {
+    public init() {}
+    public static var add: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.add", "AppIntents.ConfirmationActionName.add", Behaviour.value("AppIntents.ConfirmationActionName.add", [])) } }
+    public static var addData: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.addData", "AppIntents.ConfirmationActionName.addData", Behaviour.value("AppIntents.ConfirmationActionName.addData", [])) } }
+    public static var book: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.book", "AppIntents.ConfirmationActionName.book", Behaviour.value("AppIntents.ConfirmationActionName.book", [])) } }
+    public static var buy: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.buy", "AppIntents.ConfirmationActionName.buy", Behaviour.value("AppIntents.ConfirmationActionName.buy", [])) } }
+    public static var call: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.call", "AppIntents.ConfirmationActionName.call", Behaviour.value("AppIntents.ConfirmationActionName.call", [])) } }
+    public static var checkIn: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.checkIn", "AppIntents.ConfirmationActionName.checkIn", Behaviour.value("AppIntents.ConfirmationActionName.checkIn", [])) } }
+    public static var `continue`: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.`continue`", "AppIntents.ConfirmationActionName.`continue`", Behaviour.value("AppIntents.ConfirmationActionName.`continue`", [])) } }
+    public static var create: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.create", "AppIntents.ConfirmationActionName.create", Behaviour.value("AppIntents.ConfirmationActionName.create", [])) } }
+    public static var `do`: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.`do`", "AppIntents.ConfirmationActionName.`do`", Behaviour.value("AppIntents.ConfirmationActionName.`do`", [])) } }
+    public static var download: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.download", "AppIntents.ConfirmationActionName.download", Behaviour.value("AppIntents.ConfirmationActionName.download", [])) } }
+    public static var filter: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.filter", "AppIntents.ConfirmationActionName.filter", Behaviour.value("AppIntents.ConfirmationActionName.filter", [])) } }
+    public static var find: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.find", "AppIntents.ConfirmationActionName.find", Behaviour.value("AppIntents.ConfirmationActionName.find", [])) } }
+    public static var get: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.get", "AppIntents.ConfirmationActionName.get", Behaviour.value("AppIntents.ConfirmationActionName.get", [])) } }
+    public static var go: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.go", "AppIntents.ConfirmationActionName.go", Behaviour.value("AppIntents.ConfirmationActionName.go", [])) } }
+    public static var log: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.log", "AppIntents.ConfirmationActionName.log", Behaviour.value("AppIntents.ConfirmationActionName.log", [])) } }
+    public static var open: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.open", "AppIntents.ConfirmationActionName.open", Behaviour.value("AppIntents.ConfirmationActionName.open", [])) } }
+    public static var order: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.order", "AppIntents.ConfirmationActionName.order", Behaviour.value("AppIntents.ConfirmationActionName.order", [])) } }
+    public static var pay: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.pay", "AppIntents.ConfirmationActionName.pay", Behaviour.value("AppIntents.ConfirmationActionName.pay", [])) } }
+    public static var play: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.play", "AppIntents.ConfirmationActionName.play", Behaviour.value("AppIntents.ConfirmationActionName.play", [])) } }
+    public static var playSound: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.playSound", "AppIntents.ConfirmationActionName.playSound", Behaviour.value("AppIntents.ConfirmationActionName.playSound", [])) } }
+    public static var post: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.post", "AppIntents.ConfirmationActionName.post", Behaviour.value("AppIntents.ConfirmationActionName.post", [])) } }
+    public static var request: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.request", "AppIntents.ConfirmationActionName.request", Behaviour.value("AppIntents.ConfirmationActionName.request", [])) } }
+    public static var run: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.run", "AppIntents.ConfirmationActionName.run", Behaviour.value("AppIntents.ConfirmationActionName.run", [])) } }
+    public static var search: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.search", "AppIntents.ConfirmationActionName.search", Behaviour.value("AppIntents.ConfirmationActionName.search", [])) } }
+    public static var send: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.send", "AppIntents.ConfirmationActionName.send", Behaviour.value("AppIntents.ConfirmationActionName.send", [])) } }
+    public static var set: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.set", "AppIntents.ConfirmationActionName.set", Behaviour.value("AppIntents.ConfirmationActionName.set", [])) } }
+    public static var share: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.share", "AppIntents.ConfirmationActionName.share", Behaviour.value("AppIntents.ConfirmationActionName.share", [])) } }
+    public static var start: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.start", "AppIntents.ConfirmationActionName.start", Behaviour.value("AppIntents.ConfirmationActionName.start", [])) } }
+    public static var startNavigation: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.startNavigation", "AppIntents.ConfirmationActionName.startNavigation", Behaviour.value("AppIntents.ConfirmationActionName.startNavigation", [])) } }
+    public static var toggle: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.toggle", "AppIntents.ConfirmationActionName.toggle", Behaviour.value("AppIntents.ConfirmationActionName.toggle", [])) } }
+    public static var turnOff: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.turnOff", "AppIntents.ConfirmationActionName.turnOff", Behaviour.value("AppIntents.ConfirmationActionName.turnOff", [])) } }
+    public static var turnOn: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.turnOn", "AppIntents.ConfirmationActionName.turnOn", Behaviour.value("AppIntents.ConfirmationActionName.turnOn", [])) } }
+    public static var view: ConfirmationActionName { get { Stub.statics.get("ConfirmationActionName.view", "AppIntents.ConfirmationActionName.view", Behaviour.value("AppIntents.ConfirmationActionName.view", [])) } }
+}
+extension ConfirmationActionName: StubDefault { public static var stubDefault: ConfirmationActionName { ConfirmationActionName() } }
+extension ControlConfigurationIntent {
+    public func perform() async throws -> Self.NeverResult { Stub.answer(Behaviour.value("AppIntents.ControlConfigurationIntent.perform()", [self]), "AppIntents.ControlConfigurationIntent.perform()") }
+}

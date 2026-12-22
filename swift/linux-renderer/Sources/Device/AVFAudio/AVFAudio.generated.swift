@@ -2,64 +2,101 @@
 // (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
+import AppleAdditions
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
-@available(iOS 8.0, *) open class AVAudioBuffer: NSObject {
+open class AVAudioBuffer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioBuffer() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioBuffer() } }
+    open var format: AVAudioFormat { get { _stubValues.get("AVAudioBuffer.format", "AVFAudio.AVAudioBuffer.format", Behaviour.value("AVFAudio.AVAudioBuffer.format", [self])) } }
 }
 extension AVAudioBuffer: _StubMakeable {}
-@available(iOS 8.0, *) open class AVAudioPCMBuffer: AVAudioBuffer {
+open class AVAudioPCMBuffer: AVAudioBuffer {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPCMBuffer() } }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPCMBuffer() } }
+    open var stride: Int { get { _stubValues.get("AVAudioPCMBuffer.stride", "AVFAudio.AVAudioPCMBuffer.stride", Behaviour.value("AVFAudio.AVAudioPCMBuffer.stride", [self])) } }
 }
-@available(iOS 8.0, *) open class AVAudioFormat: NSObject {
+open class AVAudioFormat: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioFormat() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioFormat() } }
+    public init?(settings: [String : Any]) { super.init(); _stubValues.set("AVAudioFormat.settings", settings as [String : Any]); Behaviour.call("AVFAudio.AVAudioFormat.init(settings:)", [self, settings]) }
+    open func isEqual(_ object: Any) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioFormat.isEqual(_:)", [self, object]), "AVFAudio.AVAudioFormat.isEqual(_:)") }
+    open var settings: [String : Any] { get { _stubValues.get("AVAudioFormat.settings", "AVFAudio.AVAudioFormat.settings", Behaviour.value("AVFAudio.AVAudioFormat.settings", [self])) } }
 }
 extension AVAudioFormat: _StubMakeable {}
-@available(iOS 2.2, *) open class AVAudioPlayer: NSObject {
+open class AVAudioPlayer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPlayer() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPlayer() } }
     public init(contentsOf url: URL) throws { super.init(); Behaviour.call("AVFAudio.AVAudioPlayer.init(contentsOf:)", [self, url]) }
+    public init(data: Data) throws { super.init(); _stubValues.set("AVAudioPlayer.data", data as Data?); Behaviour.call("AVFAudio.AVAudioPlayer.init(data:)", [self, data]) }
     open func prepareToPlay() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.prepareToPlay()", [self]), "AVFAudio.AVAudioPlayer.prepareToPlay()") }
     open func play() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.play()", [self]), "AVFAudio.AVAudioPlayer.play()") }
-    @available(iOS 4.0, *) open func play(atTime time: TimeInterval) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.play(atTime:)", [self, time]), "AVFAudio.AVAudioPlayer.play(atTime:)") }
+    open func play(atTime time: TimeInterval) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.play(atTime:)", [self, time]), "AVFAudio.AVAudioPlayer.play(atTime:)") }
     open func pause() { Behaviour.call("AVFAudio.AVAudioPlayer.pause()", [self]) }
     open func stop() { Behaviour.call("AVFAudio.AVAudioPlayer.stop()", [self]) }
     open var isPlaying: Bool { get { _stubValues.get("AVAudioPlayer.isPlaying", "AVFAudio.AVAudioPlayer.isPlaying", Behaviour.value("AVFAudio.AVAudioPlayer.isPlaying", [self])) } }
+    open var duration: TimeInterval { get { _stubValues.get("AVAudioPlayer.duration", "AVFAudio.AVAudioPlayer.duration", Behaviour.value("AVFAudio.AVAudioPlayer.duration", [self])) } }
     open var delegate: (any AVAudioPlayerDelegate)? { get { _stubValues.get("AVAudioPlayer.delegate", "AVFAudio.AVAudioPlayer.delegate", Behaviour.value("AVFAudio.AVAudioPlayer.delegate", [self])) } set { _stubValues.set("AVAudioPlayer.delegate", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.delegate=", [self, newValue]) } }
+    open var url: URL? { get { _stubValues.get("AVAudioPlayer.url", "AVFAudio.AVAudioPlayer.url", Behaviour.value("AVFAudio.AVAudioPlayer.url", [self])) } }
+    open var data: Data? { get { _stubValues.get("AVAudioPlayer.data", "AVFAudio.AVAudioPlayer.data", Behaviour.value("AVFAudio.AVAudioPlayer.data", [self])) } }
+    open var pan: Float { get { _stubValues.get("AVAudioPlayer.pan", "AVFAudio.AVAudioPlayer.pan", Behaviour.value("AVFAudio.AVAudioPlayer.pan", [self])) } set { _stubValues.set("AVAudioPlayer.pan", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.pan=", [self, newValue]) } }
     open var volume: Float { get { _stubValues.get("AVAudioPlayer.volume", "AVFAudio.AVAudioPlayer.volume", Behaviour.value("AVFAudio.AVAudioPlayer.volume", [self])) } set { _stubValues.set("AVAudioPlayer.volume", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.volume=", [self, newValue]) } }
+    open var rate: Float { get { _stubValues.get("AVAudioPlayer.rate", "AVFAudio.AVAudioPlayer.rate", Behaviour.value("AVFAudio.AVAudioPlayer.rate", [self])) } set { _stubValues.set("AVAudioPlayer.rate", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.rate=", [self, newValue]) } }
+    open var currentTime: TimeInterval { get { _stubValues.get("AVAudioPlayer.currentTime", "AVFAudio.AVAudioPlayer.currentTime", Behaviour.value("AVFAudio.AVAudioPlayer.currentTime", [self])) } set { _stubValues.set("AVAudioPlayer.currentTime", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.currentTime=", [self, newValue]) } }
     open var numberOfLoops: Int { get { _stubValues.get("AVAudioPlayer.numberOfLoops", "AVFAudio.AVAudioPlayer.numberOfLoops", Behaviour.value("AVFAudio.AVAudioPlayer.numberOfLoops", [self])) } set { _stubValues.set("AVAudioPlayer.numberOfLoops", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.numberOfLoops=", [self, newValue]) } }
+    open var settings: [String : Any] { get { _stubValues.get("AVAudioPlayer.settings", "AVFAudio.AVAudioPlayer.settings", Behaviour.value("AVFAudio.AVAudioPlayer.settings", [self])) } }
+    open var format: AVAudioFormat { get { _stubValues.get("AVAudioPlayer.format", "AVFAudio.AVAudioPlayer.format", Behaviour.value("AVFAudio.AVAudioPlayer.format", [self])) } }
 }
 extension AVAudioPlayer: _StubMakeable {}
-public protocol AVAudioPlayerDelegate {
-    @available(iOS 2.2, *) func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool)
-    @available(iOS 2.2, *) func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: (any Error)?)
-    @available(iOS, introduced: 2.2, deprecated: 8.0) func audioPlayerBeginInterruption(_ player: AVAudioPlayer)
-    @available(iOS, introduced: 6.0, deprecated: 8.0) func audioPlayerEndInterruption(_ player: AVAudioPlayer, withOptions flags: Int)
+public protocol AVAudioPlayerDelegate: AnyObject {
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool)
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: (any Error)?)
+    func audioPlayerBeginInterruption(_ player: AVAudioPlayer)
+    func audioPlayerEndInterruption(_ player: AVAudioPlayer, withOptions flags: Int)
 }
 extension AVAudioPlayerDelegate {
-    @available(iOS 2.2, *) public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerDidFinishPlaying(_:successfully:)", [player, flag]) }
-    @available(iOS 2.2, *) public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: (any Error)?) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerDecodeErrorDidOccur(_:error:)", [player, error]) }
-    @available(iOS, introduced: 2.2, deprecated: 8.0) public func audioPlayerBeginInterruption(_ player: AVAudioPlayer) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerBeginInterruption(_:)", [player]) }
-    @available(iOS, introduced: 6.0, deprecated: 8.0) public func audioPlayerEndInterruption(_ player: AVAudioPlayer, withOptions flags: Int) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerEndInterruption(_:withOptions:)", [player, flags]) }
+    public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerDidFinishPlaying(_:successfully:)", [player, flag]) }
+    public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: (any Error)?) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerDecodeErrorDidOccur(_:error:)", [player, error]) }
+    public func audioPlayerBeginInterruption(_ player: AVAudioPlayer) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerBeginInterruption(_:)", [player]) }
+    public func audioPlayerEndInterruption(_ player: AVAudioPlayer, withOptions flags: Int) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerEndInterruption(_:withOptions:)", [player, flags]) }
 }
-@available(iOS 3.0, *) open class AVAudioSession: NSObject, @unchecked Sendable {
+open class AVAudioSession: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioSession() } }
-    @available(iOS 3.0, *) open class func sharedInstance() -> AVAudioSession { Stub.answer(Behaviour.value("AVFAudio.AVAudioSession.sharedInstance()", []), "AVFAudio.AVAudioSession.sharedInstance()") }
-    @available(iOS 3.0, *) open func setCategory(_ category: AVAudioSession.Category) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:)", [self, category]) }
-    @available(iOS 6.0, *) open func setCategory(_ category: AVAudioSession.Category, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:options:)", [self, category, options]) }
-    @available(iOS 10.0, *) open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:options:)", [self, category, mode, options]) }
-    @available(iOS 11.0, *) open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, policy: AVAudioSession.RouteSharingPolicy, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:policy:options:)", [self, category, mode, policy, options]) }
-    @available(iOS 3.0, *) open var category: AVAudioSession.Category { get { _stubValues.get("AVAudioSession.category", "AVFAudio.AVAudioSession.category", Behaviour.value("AVFAudio.AVAudioSession.category", [self])) } }
-    @available(iOS, introduced: 8.0, deprecated: 17.0, message: "Please use AVAudioApplication recordPermission") open var recordPermission: AVAudioSession.RecordPermission { get { _stubValues.get("AVAudioSession.recordPermission", "AVFAudio.AVAudioSession.recordPermission", Behaviour.value("AVFAudio.AVAudioSession.recordPermission", [self])) } }
-    @available(iOS, introduced: 7.0, deprecated: 17.0, message: "Please use AVAudioApplication requestRecordPermissionWithCompletionHandler") open func requestRecordPermission(_ response: @escaping (Bool) -> Void) { Behaviour.call("AVFAudio.AVAudioSession.requestRecordPermission(_:)", [self, response]) }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioSession() } }
+    open class func sharedInstance() -> AVAudioSession { Stub.answer(Behaviour.value("AVFAudio.AVAudioSession.sharedInstance()", []), "AVFAudio.AVAudioSession.sharedInstance()") }
+    open func setCategory(_ category: AVAudioSession.Category) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:)", [self, category]) }
+    open func setCategory(_ category: AVAudioSession.Category, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:options:)", [self, category, options]) }
+    open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:options:)", [self, category, mode, options]) }
+    open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, policy: AVAudioSession.RouteSharingPolicy, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:policy:options:)", [self, category, mode, policy, options]) }
+    open var category: AVAudioSession.Category { get { _stubValues.get("AVAudioSession.category", "AVFAudio.AVAudioSession.category", Behaviour.value("AVFAudio.AVAudioSession.category", [self])) } }
+    open var mode: AVAudioSession.Mode { get { _stubValues.get("AVAudioSession.mode", "AVFAudio.AVAudioSession.mode", Behaviour.value("AVFAudio.AVAudioSession.mode", [self])) } }
+    open var recordPermission: AVAudioSession.RecordPermission { get { _stubValues.get("AVAudioSession.recordPermission", "AVFAudio.AVAudioSession.recordPermission", Behaviour.value("AVFAudio.AVAudioSession.recordPermission", [self])) } }
+    open func requestRecordPermission(_ response: @escaping (Bool) -> Void) { Behaviour.call("AVFAudio.AVAudioSession.requestRecordPermission(_:)", [self, response]) }
+    open var renderingMode: AVAudioSession.RenderingMode { get { _stubValues.get("AVAudioSession.renderingMode", "AVFAudio.AVAudioSession.renderingMode", Behaviour.value("AVFAudio.AVAudioSession.renderingMode", [self])) } }
+    open func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setActive(_:options:)", [self, active, options]) }
+    public struct Location: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public struct Orientation: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public struct PolarPattern: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public struct Port: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
     public struct Category: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
@@ -68,6 +105,20 @@ extension AVAudioPlayerDelegate {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
     }
+    public enum PortOverride: UInt, @unchecked Sendable {
+        case none = 0
+        case speaker = 1936747378
+    }
+    public enum RouteChangeReason: UInt, @unchecked Sendable {
+        case unknown = 0
+        case newDeviceAvailable = 1
+        case oldDeviceUnavailable = 2
+        case categoryChange = 3
+        case override = 4
+        case wakeFromSleep = 6
+        case noSuitableRouteForCategory = 7
+        case routeConfigurationChange = 8
+    }
     public struct CategoryOptions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
@@ -75,79 +126,223 @@ extension AVAudioPlayerDelegate {
         public static var duckOthers: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 1) }
         public static var allowBluetooth: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 2) }
         public static var defaultToSpeaker: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 3) }
-        @available(iOS 9.0, *) public static var interruptSpokenAudioAndMixWithOthers: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 4) }
-        @available(iOS 10.0, *) public static var allowBluetoothA2DP: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 5) }
-        @available(iOS 10.0, *) public static var allowAirPlay: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 6) }
-        @available(iOS 14.5, *) public static var overrideMutedMicrophoneInterruption: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 7) }
+        public static var interruptSpokenAudioAndMixWithOthers: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 4) }
+        public static var allowBluetoothA2DP: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 5) }
+        public static var allowAirPlay: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 6) }
+        public static var overrideMutedMicrophoneInterruption: AVAudioSession.CategoryOptions { AVAudioSession.CategoryOptions(rawValue: 1 << 7) }
+    }
+    public enum InterruptionType: UInt, @unchecked Sendable {
+        case began = 1
+        case ended = 0
+    }
+    public struct InterruptionOptions: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var shouldResume: AVAudioSession.InterruptionOptions { AVAudioSession.InterruptionOptions(rawValue: 1 << 0) }
     }
     public struct SetActiveOptions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
         public static var notifyOthersOnDeactivation: AVAudioSession.SetActiveOptions { AVAudioSession.SetActiveOptions(rawValue: 1 << 0) }
     }
+    public enum SilenceSecondaryAudioHintType: UInt, @unchecked Sendable {
+        case begin = 1
+        case end = 0
+    }
+    public enum IOType: UInt, @unchecked Sendable {
+        case notSpecified = 0
+        case aggregated = 1
+    }
     public enum RouteSharingPolicy: UInt, @unchecked Sendable {
         case `default` = 0
         case longFormAudio = 1
-        @available(iOS, introduced: 11.0, deprecated: 13.0, renamed: "AVAudioSession.RouteSharingPolicy.longFormAudio") public static var longForm: AVAudioSession.RouteSharingPolicy { get { Stub.statics.get("AVAudioSession.RouteSharingPolicy.longForm", "AVFAudio.AVAudioSession.RouteSharingPolicy.longForm", Behaviour.value("AVFAudio.AVAudioSession.RouteSharingPolicy.longForm", [])) } }
+        public static var longForm: AVAudioSession.RouteSharingPolicy { get { Stub.statics.get("AVAudioSession.RouteSharingPolicy.longForm", "AVFAudio.AVAudioSession.RouteSharingPolicy.longForm", Behaviour.value("AVFAudio.AVAudioSession.RouteSharingPolicy.longForm", [])) } }
         case independent = 2
-        @available(iOS 13.0, *) case longFormVideo = 3
+        case longFormVideo = 3
+    }
+    public enum PromptStyle: UInt, @unchecked Sendable {
+        case none = 1852796517
+        case short = 1936224884
+        case normal = 1852992876
+    }
+    public enum StereoOrientation: Int, @unchecked Sendable {
+        case none = 0
+        case portrait = 1
+        case portraitUpsideDown = 2
+        case landscapeRight = 3
+        case landscapeLeft = 4
     }
     public enum RecordPermission: UInt, @unchecked Sendable {
-        @available(iOS, introduced: 8.0, deprecated: 17.0, renamed: "AVAudioApplication.recordPermission.undetermined") case undetermined = 1970168948
-        @available(iOS, introduced: 8.0, deprecated: 17.0, renamed: "AVAudioApplication.recordPermission.denied") case denied = 1684369017
-        @available(iOS, introduced: 8.0, deprecated: 17.0, renamed: "AVAudioApplication.recordPermission.granted") case granted = 1735552628
+        case undetermined = 1970168948
+        case denied = 1684369017
+        case granted = 1735552628
+    }
+    public enum RenderingMode: Int, @unchecked Sendable {
+        case notApplicable = 0
+        case monoStereo = 1
+        case surround = 2
+        case spatialAudio = 3
+        case dolbyAudio = 4
+        case dolbyAtmos = 5
+    }
+    public enum MicrophoneInjectionMode: Int, @unchecked Sendable {
+        case none = 0
+        case spokenAudio = 1
     }
 }
 extension AVAudioSession: _StubMakeable {}
-@available(iOS 7.0, *) public enum AVSpeechBoundary: Int, @unchecked Sendable {
+public enum AVSpeechBoundary: Int, @unchecked Sendable {
     case immediate = 0
     case word = 1
 }
-@available(iOS 7.0, *) open class AVSpeechSynthesisVoice: NSObject, @unchecked Sendable {
+public enum AVSpeechSynthesisVoiceQuality: Int, @unchecked Sendable {
+    case `default` = 1
+    case enhanced = 2
+    case premium = 3
+}
+public enum AVSpeechSynthesisVoiceGender: Int, @unchecked Sendable {
+    case unspecified = 0
+    case male = 1
+    case female = 2
+}
+open class AVSpeechSynthesisVoice: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesisVoice() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesisVoice() } }
     public init?(language languageCode: String?) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisVoice.init(language:)", [self, languageCode]) }
+    public init?(identifier: String) { super.init(); _stubValues.set("AVSpeechSynthesisVoice.identifier", identifier as String); Behaviour.call("AVFAudio.AVSpeechSynthesisVoice.init(identifier:)", [self, identifier]) }
+    open var language: String { get { _stubValues.get("AVSpeechSynthesisVoice.language", "AVFAudio.AVSpeechSynthesisVoice.language", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.language", [self])) } }
+    open var identifier: String { get { _stubValues.get("AVSpeechSynthesisVoice.identifier", "AVFAudio.AVSpeechSynthesisVoice.identifier", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.identifier", [self])) } }
+    open var name: String { get { _stubValues.get("AVSpeechSynthesisVoice.name", "AVFAudio.AVSpeechSynthesisVoice.name", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.name", [self])) } }
+    open var quality: AVSpeechSynthesisVoiceQuality { get { _stubValues.get("AVSpeechSynthesisVoice.quality", "AVFAudio.AVSpeechSynthesisVoice.quality", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.quality", [self])) } }
+    open var gender: AVSpeechSynthesisVoiceGender { get { _stubValues.get("AVSpeechSynthesisVoice.gender", "AVFAudio.AVSpeechSynthesisVoice.gender", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.gender", [self])) } }
+    public struct Traits: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var isNoveltyVoice: AVSpeechSynthesisVoice.Traits { AVSpeechSynthesisVoice.Traits(rawValue: 1 << 0) }
+        public static var isPersonalVoice: AVSpeechSynthesisVoice.Traits { AVSpeechSynthesisVoice.Traits(rawValue: 1 << 1) }
+    }
 }
 extension AVSpeechSynthesisVoice: _StubMakeable {}
-@available(iOS 7.0, *) open class AVSpeechUtterance: NSObject {
+open class AVSpeechUtterance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechUtterance() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechUtterance() } }
     public init(string: String) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(string:)", [self, string]) }
+    public init(attributedString string: NSAttributedString) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(attributedString:)", [self, string]) }
     open var voice: AVSpeechSynthesisVoice? { get { _stubValues.get("AVSpeechUtterance.voice", "AVFAudio.AVSpeechUtterance.voice", Behaviour.value("AVFAudio.AVSpeechUtterance.voice", [self])) } set { _stubValues.set("AVSpeechUtterance.voice", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.voice=", [self, newValue]) } }
     open var rate: Float { get { _stubValues.get("AVSpeechUtterance.rate", "AVFAudio.AVSpeechUtterance.rate", Behaviour.value("AVFAudio.AVSpeechUtterance.rate", [self])) } set { _stubValues.set("AVSpeechUtterance.rate", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.rate=", [self, newValue]) } }
+    open var volume: Float { get { _stubValues.get("AVSpeechUtterance.volume", "AVFAudio.AVSpeechUtterance.volume", Behaviour.value("AVFAudio.AVSpeechUtterance.volume", [self])) } set { _stubValues.set("AVSpeechUtterance.volume", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.volume=", [self, newValue]) } }
 }
 extension AVSpeechUtterance: _StubMakeable {}
-@available(iOS 7.0, *) open class AVSpeechSynthesizer: NSObject {
+open class AVSpeechSynthesizer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesizer() } }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesizer() } }
+    open var delegate: (any AVSpeechSynthesizerDelegate)? { get { _stubValues.get("AVSpeechSynthesizer.delegate", "AVFAudio.AVSpeechSynthesizer.delegate", Behaviour.value("AVFAudio.AVSpeechSynthesizer.delegate", [self])) } set { _stubValues.set("AVSpeechSynthesizer.delegate", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesizer.delegate=", [self, newValue]) } }
     open var isSpeaking: Bool { get { _stubValues.get("AVSpeechSynthesizer.isSpeaking", "AVFAudio.AVSpeechSynthesizer.isSpeaking", Behaviour.value("AVFAudio.AVSpeechSynthesizer.isSpeaking", [self])) } }
+    open var isPaused: Bool { get { _stubValues.get("AVSpeechSynthesizer.isPaused", "AVFAudio.AVSpeechSynthesizer.isPaused", Behaviour.value("AVFAudio.AVSpeechSynthesizer.isPaused", [self])) } }
     open func speak(_ utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizer.speak(_:)", [self, utterance]) }
     open func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesizer.stopSpeaking(at:)", [self, boundary]), "AVFAudio.AVSpeechSynthesizer.stopSpeaking(at:)") }
+    public enum PersonalVoiceAuthorizationStatus: UInt, @unchecked Sendable {
+        case notDetermined = 0
+        case denied = 1
+        case unsupported = 2
+        case authorized = 3
+    }
 }
 extension AVSpeechSynthesizer: _StubMakeable {}
-extension AVAudioSession {
-    @available(iOS 6.0, *) open func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setActive(_:options:)", [self, active, options]) }
+public protocol AVSpeechSynthesizerDelegate: AnyObject, Sendable {
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance)
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance)
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didPause utterance: AVSpeechUtterance)
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didContinue utterance: AVSpeechUtterance)
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance)
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance)
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeak marker: AVSpeechSynthesisMarker, utterance: AVSpeechUtterance)
+}
+extension AVSpeechSynthesizerDelegate {
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:didStart:)", [synthesizer, utterance]) }
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:didFinish:)", [synthesizer, utterance]) }
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didPause utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:didPause:)", [synthesizer, utterance]) }
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didContinue utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:didContinue:)", [synthesizer, utterance]) }
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:didCancel:)", [synthesizer, utterance]) }
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:willSpeakRangeOfSpeechString:utterance:)", [synthesizer, characterRange, utterance]) }
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeak marker: AVSpeechSynthesisMarker, utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizerDelegate.speechSynthesizer(_:willSpeak:utterance:)", [synthesizer, marker, utterance]) }
+}
+open class AVSpeechSynthesisMarker: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesisMarker() } }
+    open var mark: AVSpeechSynthesisMarker.Mark { get { _stubValues.get("AVSpeechSynthesisMarker.mark", "AVFAudio.AVSpeechSynthesisMarker.mark", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.mark", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.mark", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.mark=", [self, newValue]) } }
+    open var textRange: NSRange { get { _stubValues.get("AVSpeechSynthesisMarker.textRange", "AVFAudio.AVSpeechSynthesisMarker.textRange", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.textRange", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.textRange", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.textRange=", [self, newValue]) } }
+    public enum Mark: Int, @unchecked Sendable {
+        case phoneme = 0
+        case word = 1
+        case sentence = 2
+        case paragraph = 3
+        case bookmark = 4
+    }
+}
+extension AVSpeechSynthesisMarker: _StubMakeable {}
+extension AVAudioSession.Location {
+    public static var upper: AVAudioSession.Location { AVAudioSession.Location(rawValue: "upper") }
+    public static var lower: AVAudioSession.Location { AVAudioSession.Location(rawValue: "lower") }
+}
+extension AVAudioSession.Orientation {
+    public static var top: AVAudioSession.Orientation { AVAudioSession.Orientation(rawValue: "top") }
+    public static var bottom: AVAudioSession.Orientation { AVAudioSession.Orientation(rawValue: "bottom") }
+    public static var front: AVAudioSession.Orientation { AVAudioSession.Orientation(rawValue: "front") }
+    public static var back: AVAudioSession.Orientation { AVAudioSession.Orientation(rawValue: "back") }
+    public static var left: AVAudioSession.Orientation { AVAudioSession.Orientation(rawValue: "left") }
+    public static var right: AVAudioSession.Orientation { AVAudioSession.Orientation(rawValue: "right") }
+}
+extension AVAudioSession.PolarPattern {
+    public static var omnidirectional: AVAudioSession.PolarPattern { AVAudioSession.PolarPattern(rawValue: "omnidirectional") }
+    public static var cardioid: AVAudioSession.PolarPattern { AVAudioSession.PolarPattern(rawValue: "cardioid") }
+    public static var subcardioid: AVAudioSession.PolarPattern { AVAudioSession.PolarPattern(rawValue: "subcardioid") }
+    public static var stereo: AVAudioSession.PolarPattern { AVAudioSession.PolarPattern(rawValue: "stereo") }
+}
+extension AVAudioSession.Port {
+    public static var continuityMicrophone: AVAudioSession.Port { AVAudioSession.Port(rawValue: "continuityMicrophone") }
+    public static var lineIn: AVAudioSession.Port { AVAudioSession.Port(rawValue: "lineIn") }
+    public static var builtInMic: AVAudioSession.Port { AVAudioSession.Port(rawValue: "builtInMic") }
+    public static var headsetMic: AVAudioSession.Port { AVAudioSession.Port(rawValue: "headsetMic") }
+    public static var lineOut: AVAudioSession.Port { AVAudioSession.Port(rawValue: "lineOut") }
+    public static var headphones: AVAudioSession.Port { AVAudioSession.Port(rawValue: "headphones") }
+    public static var bluetoothA2DP: AVAudioSession.Port { AVAudioSession.Port(rawValue: "bluetoothA2DP") }
+    public static var builtInReceiver: AVAudioSession.Port { AVAudioSession.Port(rawValue: "builtInReceiver") }
+    public static var builtInSpeaker: AVAudioSession.Port { AVAudioSession.Port(rawValue: "builtInSpeaker") }
+    public static var HDMI: AVAudioSession.Port { AVAudioSession.Port(rawValue: "HDMI") }
+    public static var airPlay: AVAudioSession.Port { AVAudioSession.Port(rawValue: "airPlay") }
+    public static var bluetoothLE: AVAudioSession.Port { AVAudioSession.Port(rawValue: "bluetoothLE") }
+    public static var bluetoothHFP: AVAudioSession.Port { AVAudioSession.Port(rawValue: "bluetoothHFP") }
+    public static var usbAudio: AVAudioSession.Port { AVAudioSession.Port(rawValue: "usbAudio") }
+    public static var carAudio: AVAudioSession.Port { AVAudioSession.Port(rawValue: "carAudio") }
+    public static var virtual: AVAudioSession.Port { AVAudioSession.Port(rawValue: "virtual") }
+    public static var PCI: AVAudioSession.Port { AVAudioSession.Port(rawValue: "PCI") }
+    public static var fireWire: AVAudioSession.Port { AVAudioSession.Port(rawValue: "fireWire") }
+    public static var displayPort: AVAudioSession.Port { AVAudioSession.Port(rawValue: "displayPort") }
+    public static var AVB: AVAudioSession.Port { AVAudioSession.Port(rawValue: "AVB") }
+    public static var thunderbolt: AVAudioSession.Port { AVAudioSession.Port(rawValue: "thunderbolt") }
 }
 extension AVAudioSession.Category {
-    @available(iOS 3.0, *) public static var ambient: AVAudioSession.Category { AVAudioSession.Category(rawValue: "ambient") }
-    @available(iOS 3.0, *) public static var soloAmbient: AVAudioSession.Category { AVAudioSession.Category(rawValue: "soloAmbient") }
-    @available(iOS 3.0, *) public static var playback: AVAudioSession.Category { AVAudioSession.Category(rawValue: "playback") }
-    @available(iOS 3.0, *) public static var record: AVAudioSession.Category { AVAudioSession.Category(rawValue: "record") }
-    @available(iOS 3.0, *) public static var playAndRecord: AVAudioSession.Category { AVAudioSession.Category(rawValue: "playAndRecord") }
-    @available(iOS, introduced: 3.0, deprecated: 10.0, message: "No longer supported") public static var audioProcessing: AVAudioSession.Category { AVAudioSession.Category(rawValue: "audioProcessing") }
-    @available(iOS 6.0, *) public static var multiRoute: AVAudioSession.Category { AVAudioSession.Category(rawValue: "multiRoute") }
+    public static var ambient: AVAudioSession.Category { AVAudioSession.Category(rawValue: "ambient") }
+    public static var soloAmbient: AVAudioSession.Category { AVAudioSession.Category(rawValue: "soloAmbient") }
+    public static var playback: AVAudioSession.Category { AVAudioSession.Category(rawValue: "playback") }
+    public static var record: AVAudioSession.Category { AVAudioSession.Category(rawValue: "record") }
+    public static var playAndRecord: AVAudioSession.Category { AVAudioSession.Category(rawValue: "playAndRecord") }
+    public static var audioProcessing: AVAudioSession.Category { AVAudioSession.Category(rawValue: "audioProcessing") }
+    public static var multiRoute: AVAudioSession.Category { AVAudioSession.Category(rawValue: "multiRoute") }
 }
 extension AVAudioSession.Mode {
-    @available(iOS 5.0, *) public static var `default`: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "default") }
-    @available(iOS 5.0, *) public static var voiceChat: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "voiceChat") }
-    @available(iOS 5.0, *) public static var gameChat: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "gameChat") }
-    @available(iOS 5.0, *) public static var videoRecording: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "videoRecording") }
-    @available(iOS 5.0, *) public static var measurement: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "measurement") }
-    @available(iOS 6.0, *) public static var moviePlayback: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "moviePlayback") }
-    @available(iOS 7.0, *) public static var videoChat: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "videoChat") }
-    @available(iOS 9.0, *) public static var spokenAudio: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "spokenAudio") }
-    @available(iOS 12.0, *) public static var voicePrompt: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "voicePrompt") }
+    public static var `default`: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "default") }
+    public static var voiceChat: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "voiceChat") }
+    public static var gameChat: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "gameChat") }
+    public static var videoRecording: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "videoRecording") }
+    public static var measurement: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "measurement") }
+    public static var moviePlayback: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "moviePlayback") }
+    public static var videoChat: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "videoChat") }
+    public static var spokenAudio: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "spokenAudio") }
+    public static var voicePrompt: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "voicePrompt") }
 }

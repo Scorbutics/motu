@@ -4,6 +4,7 @@ import MotuLab
 import MotuProtocol
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
+import UIKit
 
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
 /// same answers as the iOS renderer (../../Sources/MotuRenderer/Renderer.swift), drawn differently:
@@ -26,6 +27,9 @@ final class Renderer {
     private var current: (seq: Int, send: (Nrp.Message) -> Void)?
 
     init(registry: [String: MotuIsland], roots: [String: MotuRoot], recorder: Recorder) {
+        // UIScreen, for the app: the device drawn.
+        DeviceScreen.size = CGSize(width: Device.width, height: Device.height)
+        DeviceScreen.scale = Device.scale
         self.registry = registry
         self.roots = roots
         self.recorder = recorder
@@ -401,7 +405,8 @@ final class Screen {
             let index = places.firstIndex(of: name) ?? 0
             return AnyView(
                 (views[name] ?? AnyView(EmptyView()))
-                    .background(Marker.color(index))
+                    // Its own extent: a colour goes on under the safe area (a bar over it) unless told not to.
+                    .background(Marker.color(index), ignoresSafeAreaEdges: [])
                     .background(Marker.color(index, origin: true).frame(width: 1, height: 1), alignment: .topLeading)
             )
         }

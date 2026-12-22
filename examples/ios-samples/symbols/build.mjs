@@ -5,9 +5,14 @@
 //     probe LabProbes.SymbolProbe): the box layout gives it, its baseline and cap height;
 //   - a STAND-IN drawing from Google's Material Icons (icons/, Apache-2.0, icons/LICENSE), its path
 //     cropped to its ink so that it fills the measured box as the symbol's drawing fills it.
+// The other names in stand-ins.txt are symbols apps use that no capture has measured. Their icons are Google's
+// Material Symbols (material-symbols.json, Apache-2.0), and their sizes are ESTIMATED: the icon's ink at the
+// size the measured symbols' stand-ins have (`estimate`). A measured symbol's missing scales are estimated from
+// the scale it was measured at. Each such size says "estimated": true.
+//   node build.mjs --take <@material-symbols/svg-400's outlined folder>   refreshes material-symbols.json
 // The comparison against the oracle excludes each symbol's box (compare.mjs): only the drawing
 // inside differs, by licence.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -56,12 +61,13 @@ function arc(x0, y0, rx, ry, turn, large, sweep, x, y) {
 export function absolute(d) {
   const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
   const out = [];
-  let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, lastC = null;
+  let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, lastC = null, lastQ = null;
   const num = () => Number(tokens[i++]);
   while (i < tokens.length) {
     if (/[a-zA-Z]/.test(tokens[i])) cmd = tokens[i++];
     const rel = cmd === cmd.toLowerCase();
     const ox = rel ? x : 0, oy = rel ? y : 0;
+    if (!/[QT]/i.test(cmd)) lastQ = null;
     switch (cmd.toUpperCase()) {
       case 'M':
         x = ox + num(); y = oy + num(); sx = x; sy = y;
@@ -93,6 +99,12 @@ export function absolute(d) {
         x = tx; y = ty;
         break;
       }
+      case 'Q': case 'T': {
+        const q = cmd.toUpperCase() === 'Q' ? [ox + num(), oy + num()] : lastQ ? [2 * x - lastQ[0], 2 * y - lastQ[1]] : [x, y];
+        x = ox + num(); y = oy + num();
+        out.push(['Q', ...q, x, y]); lastQ = q; lastC = null;
+        break;
+      }
       case 'Z': out.push(['Z']); x = sx; y = sy; lastC = null; break;
       default: throw new Error(`unsupported path command ${cmd}`);
     }
@@ -112,6 +124,12 @@ export function bounds(segments) {
           u * u * u * py + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t * t * t * s[6]);
       }
     }
+    if (s[0] === 'Q') {
+      for (let k = 1; k <= 32; k++) {
+        const t = k / 32, u = 1 - t;
+        add(u * u * px + 2 * u * t * s[1] + t * t * s[3], u * u * py + 2 * u * t * s[2] + t * t * s[4]);
+      }
+    }
     if (s[0] !== 'Z') { px = s[s.length - 2]; py = s[s.length - 1]; add(px, py); }
   }
   return [minX, minY, maxX - minX, maxY - minY];
@@ -129,26 +147,72 @@ export function iconPath(svg) {
   return [...paths.map((a) => a.match(/\sd="([^"]+)"/)[1]), ...polygons, ...circles].join(' ');
 }
 
+/** stand-ins.txt: symbol name → Material Symbols icon, a `.fill` name's icon filled. */
+function listed() {
+  const map = new Map();
+  for (const line of readFileSync(join(here, 'stand-ins.txt'), 'utf8').split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [name, icon] = line.split(' ');
+    map.set(name, icon);
+  }
+  for (const [name, icon] of [...map]) if (!name.endsWith('.fill') && !map.has(`${name}.fill`)) map.set(`${name}.fill`, icon.endsWith('-fill') ? icon : `${icon}-fill`);
+  return map;
+}
+
+// How the symbols that were measured are sized, at 17 points: a point of ink per unit of a 24-unit icon (the
+// star and the share arrow at medium scale, the globe at large; the chevrons' small against medium), and what
+// the box keeps around the ink. An icon is centred on the text's capitals (their height: 11.74).
+const scales = { small: 0.74, medium: 0.93, large: 1.083 };
+const estimate = ([, , w, h], unit) => Object.entries(scales).map(([scale, k]) => {
+  const [iw, ih] = [w * unit * k, h * unit * k], [px, py] = [1.67, 1.17];
+  return { pointSize: 17, weight: 0, scale, width: round(iw + 2 * px), height: round(ih + 2 * py), baseline: round(py + ih / 2 + 11.74 / 2),
+    capHeight: 11.74, drawn: [px, py, iw, ih].map(round), estimated: true };
+});
+/** The scales a measured symbol was not measured at, from one it was. */
+const completed = (sizes) => [...sizes, ...Object.keys(scales).filter((scale) => sizes.length && !sizes.some((s) => s.scale === scale)).map((scale) => {
+  const from = sizes.find((s) => s.weight === 0) ?? sizes[0], k = scales[scale] / scales[from.scale], cap = from.capHeight / 2;
+  return { ...from, scale, width: round(from.width * k), height: round(from.height * k), baseline: round((from.baseline - cap) * k + cap),
+    drawn: from.drawn?.map((v) => round(v * k)), observed: undefined, estimated: true };
+})];
+
 const round = (v) => Math.round(v * 1000) / 1000;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const icons = join(here, 'material-symbols.json');
+  if (process.argv[2] === '--take') {
+    const taken = {};
+    for (const icon of [...new Set(listed().values())].sort()) {
+      const file = [icon, icon.replace(/-fill$/, '')].map((n) => join(process.argv[3], `${n}.svg`)).find(existsSync);
+      if (!file) { console.error(`build: no icon ${icon}`); process.exit(1); }
+      taken[icon] = [...readFileSync(file, 'utf8').matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]).join(' ');
+    }
+    writeFileSync(icons, JSON.stringify({ about: "Google's Material Symbols, outlined, weight 400 (npm @material-symbols/svg-400), path data unchanged, Apache-2.0 (icons/LICENSE).", icons: taken }, null, 1) + '\n');
+  }
   const metrics = JSON.parse(readFileSync(join(here, 'metrics.json'), 'utf8'));
   const symbols = {};
   for (const [name, icon] of Object.entries(standIns)) {
     const segments = absolute(iconPath(readFileSync(join(here, 'icons', `${icon}.svg`), 'utf8')));
     const sizes = metrics.symbols[name] ?? [];
-    if (!sizes.length) console.error(`build: no measured size for ${name}: it will not be drawn`);
+    if (!sizes.length) console.error(`build: no measured size for ${name}: estimated`);
     symbols[name] = {
       // As the oracle reads it (measured with the metrics).
       label: metrics.labels?.[name],
       viewBox: bounds(segments).map(round),
       path: segments.map(([c, ...n]) => c + n.map(round).join(' ')).join(' '),
-      sizes,
+      sizes: sizes.length ? completed(sizes) : estimate(bounds(segments), 1),
     };
   }
-  writeFileSync(join(here, 'symbols.json'), JSON.stringify({
-    about: 'Generated by build.mjs: SF Symbol metrics measured on the iOS oracle, Material Icons stand-ins (Apache-2.0).',
-    symbols,
-  }, null, 1) + '\n');
-  console.error(`build: ${Object.keys(symbols).length} symbols → symbols.json`);
+  const measured = Object.keys(symbols).length;
+  const drawn = JSON.parse(readFileSync(icons, 'utf8')).icons;
+  for (const [name, icon] of listed()) {
+    if (symbols[name]) continue;
+    const segments = absolute(drawn[icon]), box = bounds(segments);
+    const short = ([c, ...n]) => c + n.map((v) => Math.round(v)).join(' ');
+    symbols[name] = { viewBox: box.map(Math.round), path: segments.map(short).join(' '), sizes: estimate(box, 24 / 960) };
+  }
+  // One symbol a line.
+  const about = 'Generated by build.mjs: SF Symbol metrics measured on the iOS oracle, or "estimated" where no capture has the symbol; Material Icons and Material Symbols stand-ins (Apache-2.0).';
+  const lines = Object.entries(symbols).map(([name, symbol]) => `  ${JSON.stringify(name)}: ${JSON.stringify(symbol)}`);
+  writeFileSync(join(here, 'symbols.json'), `{\n "about": ${JSON.stringify(about)},\n "symbols": {\n${lines.join(',\n')}\n }\n}\n`);
+  console.error(`build: ${Object.keys(symbols).length} symbols (${measured} measured) → symbols.json`);
 }

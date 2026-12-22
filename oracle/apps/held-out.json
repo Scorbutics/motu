@@ -1,0 +1,5 @@
+{
+  "why": "Real apps no fix may be made by looking at: never opened, compiled for diagnosis, or read. Picked on 2026-12-22 before any app was compiled: the three lowest SHA-256 of the names in ../coverage/apps.txt among its iOS apps, Wiggles aside (already tuned on). survey.mjs refuses them.",
+  "apps": ["Dimillian/IceCubesApp", "Dimillian/MovieSwiftUI", "oblador/hush"],
+  "notIOS": ["CodeEditApp/CodeEdit", "sindresorhus/Gifski", "alyssaxuu/later", "Renset/macai", "superhighfives/pika"]
+}

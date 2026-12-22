@@ -21,6 +21,8 @@ struct NavigationProbe: View {
             }
             .navigationTitle("Probe")
         }
+        // A stack asks for no height of its own: iOS drew it 1 point high (capture 50951040719).
+        .frame(height: 874)
     }
 
     private var destination: some View {

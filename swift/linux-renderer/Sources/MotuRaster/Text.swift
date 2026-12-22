@@ -33,8 +33,8 @@ public final class FontSource {
         return Self.searchPaths.first { FileManager.default.fileExists(atPath: $0) }
     }
 
-    func face(weight: Double, italic: Bool) -> Face? {
-        guard let library, let path = path(italic: italic) else { return nil }
+    func face(weight: Double, italic: Bool, file: String? = nil) -> Face? {
+        guard let library, let path = file ?? path(italic: italic) else { return nil }
         let css = Self.cssWeight(weight)
         let key = "\(path)#\(css)"
         if let face = faces[key] { return face }
@@ -46,8 +46,8 @@ public final class FontSource {
     /// A run shaped where `Canvas.text` draws it: the font file and weight, the size in device pixels
     /// and each glyph's origin in device pixels. Nil when there is no font to draw it from.
     public func shape(_ run: TextRun, scale: Double) -> (path: String, cssWeight: Double, size: Double, glyphs: [(id: UInt32, x: Int, y: Int)])? {
-        guard !run.text.isEmpty, let path = path(italic: run.italic),
-              let face = face(weight: run.weight, italic: run.italic) else { return nil }
+        guard !run.text.isEmpty, let path = run.file ?? path(italic: run.italic),
+              let face = face(weight: run.weight, italic: run.italic, file: run.file) else { return nil }
         let size = run.pointSize * scale
         return (path, Self.cssWeight(run.weight), size, face.shape(run.text, size: size, x: run.x * scale, baseline: run.baseline * scale))
     }

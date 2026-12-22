@@ -5,7 +5,7 @@ import type { Scenario } from '@motujs/runtime/mock';
 
 export const scenarios: Scenario[] = [
   { name: "AccessibilityChildBehavior.contain", seed: { name: "AccessibilityChildBehavior.contain" } },
-  { name: "ButtonRole.destructive", seed: { name: "ButtonRole.destructive" } },
+  { name: "ButtonToggleStyle.init()", seed: { name: "ButtonToggleStyle.init()" } },
   { name: "EditButton.init()", seed: { name: "EditButton.init()" } },
   { name: "HorizontalEdge.trailing", seed: { name: "HorizontalEdge.trailing" } },
   { name: "Picker.init(selection:label:content:)", seed: { name: "Picker.init(selection:label:content:)" } },

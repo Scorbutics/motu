@@ -2077,9 +2077,7 @@ enum ApiCatalog {
         case "ColorMatrix.r3": AnyView(Case_ColorMatrix_r3())
         case "ColorMatrix.r4": AnyView(Case_ColorMatrix_r4())
         case "ColorMatrix.r5": AnyView(Case_ColorMatrix_r5())
-        #if !OpenSwiftUI
         case "ColorPicker.init(_:selection:supportsOpacity:)": AnyView(Case_ColorPicker_init_selection_supportsOpacity())
-        #endif
         case "ColorScheme.dark": AnyView(Case_ColorScheme_dark())
         case "ColorScheme.light": AnyView(Case_ColorScheme_light())
         #if !OpenSwiftUI

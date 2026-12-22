@@ -35,8 +35,11 @@ public struct TextRun: Sendable {
     public var weight: Double
     public var italic: Bool
     public var color: RGBA
+    /// The font file it is drawn from, when it is not the FontSource's own.
+    public var file: String?
 
-    public init(x: Double, baseline: Double, text: String, pointSize: Double, weight: Double, italic: Bool, color: RGBA) {
+    public init(x: Double, baseline: Double, text: String, pointSize: Double, weight: Double, italic: Bool, color: RGBA, file: String? = nil) {
+        self.file = file
         self.x = x
         self.baseline = baseline
         self.text = text

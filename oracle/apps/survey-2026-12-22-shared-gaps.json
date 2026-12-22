@@ -1,0 +1,486 @@
+{
+ "about": "survey.mjs after the shared gaps were filled, engine fork 9deaf2a5. Counts and module names only: no code of the apps is stored. Nine apps (OpenFind, Jotify, GoCycling, Expenso and the five that compile) were run again after IndexPath was declared once; the others are from just before.",
+ "apps": [
+  {
+   "app": "aheze/OpenFind",
+   "files": 435,
+   "clean": 333,
+   "unchecked": 1,
+   "errors": 543,
+   "missingApple": [
+    "MobileCoreServices",
+    "RealityKit",
+    "SceneKit",
+    "VideoToolbox"
+   ],
+   "thirdParty": [
+    "Popovers",
+    "RealmSwift",
+    "SupportDocs"
+   ],
+   "causes": {
+    "Objective-C runtime": 195,
+    "other": 148,
+    "cascade": 43,
+    "unknown": 121,
+    "Photos": 3,
+    "SwiftUI": 11,
+    "AVFoundation": 4,
+    "CoreText": 1,
+    "UIKit": 6,
+    "ImageIO": 1,
+    "QuartzCore": 3,
+    "CoreMedia": 1,
+    "CoreGraphics": 4,
+    "AudioToolbox": 2
+   }
+  },
+  {
+   "app": "alfianlosari/CoronaVirusTrackerSwiftUI",
+   "files": 24,
+   "clean": 24,
+   "unchecked": 0,
+   "errors": 0,
+   "missingApple": [],
+   "thirdParty": [],
+   "causes": {}
+  },
+  {
+   "app": "AnthonyH93/GoCycling",
+   "files": 94,
+   "clean": 85,
+   "unchecked": 1,
+   "errors": 38,
+   "missingApple": [
+    "HealthKit"
+   ],
+   "thirdParty": [
+    "TelemetryDeck"
+   ],
+   "causes": {
+    "unknown": 9,
+    "cascade": 7,
+    "other": 20,
+    "CoreLocation": 1,
+    "Charts": 1
+   }
+  },
+  {
+   "app": "bpisano/Weather",
+   "files": 25,
+   "clean": 25,
+   "unchecked": 0,
+   "errors": 0,
+   "missingApple": [],
+   "thirdParty": [],
+   "causes": {}
+  },
+  {
+   "app": "Dimillian/ACHNBrowserUI",
+   "files": 194,
+   "clean": 152,
+   "unchecked": 2,
+   "errors": 211,
+   "missingApple": [
+    "JavaScriptCore",
+    "MediaPlayer"
+   ],
+   "thirdParty": [
+    "ACNHEvents",
+    "Purchases",
+    "SDWebImage",
+    "SDWebImageSwiftUI",
+    "SwiftUIKit",
+    "UIImageColors"
+   ],
+   "causes": {
+    "other": 93,
+    "CloudKit": 7,
+    "cascade": 30,
+    "unknown": 71,
+    "SwiftUI": 9,
+    "AVFoundation": 1
+   }
+  },
+  {
+   "app": "eggerco/cronica",
+   "files": 272,
+   "clean": 244,
+   "unchecked": 8,
+   "errors": 145,
+   "missingApple": [
+    "AppKit",
+    "CoreGraphics",
+    "EventKit",
+    "NotificationCenter"
+   ],
+   "thirdParty": [
+    "Nuke",
+    "NukeUI",
+    "Pow",
+    "Sentry",
+    "YouTubePlayerKit"
+   ],
+   "causes": {
+    "CoreTransferable": 3,
+    "other": 69,
+    "cascade": 15,
+    "unknown": 13,
+    "AppIntents": 42,
+    "AuthenticationServices": 1,
+    "Security": 2
+   }
+  },
+  {
+   "app": "foqos-community/foqos",
+   "files": 195,
+   "clean": 120,
+   "unchecked": 2,
+   "errors": 401,
+   "missingApple": [
+    "CommonCrypto",
+    "CoreNFC",
+    "DeviceActivity",
+    "FamilyControls",
+    "ManagedSettings"
+   ],
+   "thirdParty": [
+    "CodeScanner"
+   ],
+   "causes": {
+    "unknown": 188,
+    "cascade": 36,
+    "other": 111,
+    "SwiftUI": 12,
+    "Charts": 2,
+    "AVFoundation": 2,
+    "CoreImage": 2,
+    "AppIntents": 45,
+    "UIKit": 1,
+    "BackgroundTasks": 1,
+    "SwiftData": 1
+   }
+  },
+  {
+   "app": "latelunchapps/github-contributions-ios",
+   "files": 25,
+   "clean": 20,
+   "unchecked": 0,
+   "errors": 9,
+   "missingApple": [
+    "CoreGraphics"
+   ],
+   "thirdParty": [
+    "Kingfisher",
+    "SwiftSoup"
+   ],
+   "causes": {
+    "other": 5,
+    "unknown": 3,
+    "SwiftUI": 1
+   }
+  },
+  {
+   "app": "leathalman/Jotify",
+   "files": 60,
+   "clean": 28,
+   "unchecked": 0,
+   "errors": 264,
+   "missingApple": [
+    "MessageUI"
+   ],
+   "thirdParty": [
+    "Blueprints",
+    "Firebase",
+    "FirebaseAnalytics",
+    "FirebaseAuth",
+    "FirebaseDynamicLinks",
+    "FirebaseFirestore",
+    "Pageboy",
+    "SPIndicator",
+    "SPPermissions",
+    "SwiftMessages",
+    "ViewAnimator"
+   ],
+   "causes": {
+    "unknown": 78,
+    "other": 93,
+    "UIKit": 30,
+    "UserNotifications": 13,
+    "SwiftUI": 4,
+    "cascade": 27,
+    "QuartzCore": 2,
+    "CoreImage": 1,
+    "Security": 3,
+    "StoreKit": 8,
+    "Objective-C runtime": 4,
+    "CoreData": 1
+   }
+  },
+  {
+   "app": "mikaelacaron/Basic-Car-Maintenance",
+   "files": 47,
+   "clean": 26,
+   "unchecked": 0,
+   "errors": 59,
+   "missingApple": [],
+   "thirdParty": [
+    "Firebase",
+    "FirebaseAnalytics",
+    "FirebaseAuth",
+    "FirebaseCore",
+    "FirebaseFirestore"
+   ],
+   "causes": {
+    "unknown": 34,
+    "other": 14,
+    "Intents": 1,
+    "Charts": 1,
+    "Security": 3,
+    "SwiftUI": 6
+   }
+  },
+  {
+   "app": "mouredev/Pokemon-SwiftUI",
+   "files": 5,
+   "clean": 4,
+   "unchecked": 0,
+   "errors": 1,
+   "missingApple": [],
+   "thirdParty": [
+    "Alamofire"
+   ],
+   "causes": {
+    "unknown": 1
+   }
+  },
+  {
+   "app": "mouredev/Twitimer-iOS",
+   "files": 68,
+   "clean": 57,
+   "unchecked": 0,
+   "errors": 35,
+   "missingApple": [],
+   "thirdParty": [
+    "Alamofire",
+    "Firebase",
+    "FirebaseAuth",
+    "FirebaseDatabase",
+    "FirebaseMessaging",
+    "FirebaseRemoteConfig",
+    "IQKeyboardManagerSwift",
+    "Kingfisher",
+    "SwiftUIRefresh"
+   ],
+   "causes": {
+    "unknown": 25,
+    "cascade": 4,
+    "other": 4,
+    "UserNotifications": 2
+   }
+  },
+  {
+   "app": "pencilresearch/OpenScanner",
+   "files": 27,
+   "clean": 15,
+   "unchecked": 0,
+   "errors": 65,
+   "missingApple": [
+    "CoreLocationUI",
+    "VisionKit"
+   ],
+   "thirdParty": [],
+   "causes": {
+    "CoreData": 2,
+    "other": 24,
+    "AppIntents": 6,
+    "cascade": 8,
+    "MapKit": 1,
+    "unknown": 22,
+    "Vision": 1,
+    "CoreGraphics": 1
+   }
+  },
+  {
+   "app": "rafsoh/dimeApp",
+   "files": 124,
+   "clean": 78,
+   "unchecked": 3,
+   "errors": 511,
+   "missingApple": [
+    "Darwin",
+    "FoundationModels",
+    "WatchConnectivity"
+   ],
+   "thirdParty": [
+    "ConfettiSwiftUI",
+    "Popovers",
+    "SQLite3",
+    "Sentry"
+   ],
+   "causes": {
+    "unknown": 122,
+    "CoreData": 34,
+    "cascade": 105,
+    "UIKit": 10,
+    "other": 142,
+    "SwiftUI": 44,
+    "AppIntents": 43,
+    "AVFoundation": 1,
+    "PhotosUI": 1,
+    "UserNotifications": 1,
+    "WidgetKit": 3,
+    "CloudKit": 5
+   }
+  },
+  {
+   "app": "ResistanceTo/MiniWatts",
+   "files": 41,
+   "clean": 28,
+   "unchecked": 0,
+   "errors": 165,
+   "missingApple": [
+    "CoreGraphics",
+    "ObjectiveC"
+   ],
+   "thirdParty": [],
+   "causes": {
+    "cascade": 32,
+    "unknown": 46,
+    "AppIntents": 10,
+    "other": 59,
+    "Charts": 5,
+    "SwiftUI": 2,
+    "AVKit": 1,
+    "CoreGraphics": 7,
+    "CoreMedia": 2,
+    "StoreKit": 1
+   }
+  },
+  {
+   "app": "rrroyal/Harbour",
+   "files": 196,
+   "clean": 62,
+   "unchecked": 4,
+   "errors": 986,
+   "missingApple": [
+    "AppKit",
+    "NotificationCenter"
+   ],
+   "thirdParty": [
+    "CommonFoundation",
+    "CommonHaptics",
+    "CommonOSLog",
+    "IndicatorsKit",
+    "KeychainKit",
+    "PortainerKit"
+   ],
+   "causes": {
+    "unknown": 391,
+    "UserNotifications": 3,
+    "cascade": 157,
+    "other": 306,
+    "SwiftUI": 50,
+    "Intents": 1,
+    "UIKit": 33,
+    "UniformTypeIdentifiers": 2,
+    "AppIntents": 22,
+    "asset symbol": 18,
+    "TipKit": 1,
+    "OSLog": 2
+   }
+  },
+  {
+   "app": "sameersyd/Expenso-iOS",
+   "files": 28,
+   "clean": 26,
+   "unchecked": 0,
+   "errors": 15,
+   "missingApple": [
+    "MobileCoreServices"
+   ],
+   "thirdParty": [
+    "Lottie"
+   ],
+   "causes": {
+    "unknown": 9,
+    "cascade": 2,
+    "other": 3,
+    "SwiftUI": 1
+   }
+  },
+  {
+   "app": "sameersyd/Skailer",
+   "files": 14,
+   "clean": 14,
+   "unchecked": 0,
+   "errors": 0,
+   "missingApple": [],
+   "thirdParty": [],
+   "causes": {}
+  },
+  {
+   "app": "sameersyd/Wiggles-iOS",
+   "files": 13,
+   "clean": 13,
+   "unchecked": 0,
+   "errors": 0,
+   "missingApple": [],
+   "thirdParty": [],
+   "causes": {}
+  },
+  {
+   "app": "TheCodeMonks/NYTimes-iOS",
+   "files": 25,
+   "clean": 20,
+   "unchecked": 0,
+   "errors": 10,
+   "missingApple": [],
+   "thirdParty": [
+    "KingfisherSwiftUI",
+    "Reachability",
+    "SwiftSoup"
+   ],
+   "causes": {
+    "unknown": 3,
+    "WebKit": 1,
+    "cascade": 2,
+    "UIKit": 1,
+    "other": 3
+   }
+  },
+  {
+   "app": "tnantoka/edhita",
+   "files": 20,
+   "clean": 14,
+   "unchecked": 0,
+   "errors": 27,
+   "missingApple": [
+    "AppTrackingTransparency"
+   ],
+   "thirdParty": [
+    "GoogleMobileAds",
+    "Ink",
+    "Introspect",
+    "UserMessagingPlatform"
+   ],
+   "causes": {
+    "SwiftUI": 1,
+    "unknown": 16,
+    "other": 2,
+    "UIKit": 4,
+    "cascade": 4
+   }
+  },
+  {
+   "app": "xiaoyouxinqing/PostDemo",
+   "files": 16,
+   "clean": 16,
+   "unchecked": 0,
+   "errors": 0,
+   "missingApple": [],
+   "thirdParty": [],
+   "causes": {}
+  }
+ ]
+}

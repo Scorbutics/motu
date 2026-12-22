@@ -5,15 +5,92 @@
 //   UILabel shows one line unless told otherwise;
 //   a UIColor keeps what it was made from (components, a catalog name, a system colour's name, an alpha
 //   applied after), which SwiftUI's Color(uiColor:) draws;
+//   a view controller makes its view the first time it is asked for, then says viewDidLoad(); a view
+//   keeps its superview and subviews, and its frame, bounds and centre agree; the screen is the
+//   device's (DeviceScreen, which the renderer sets);
 //   the general pasteboard holds the clipboard knob (Android's name; absent: empty, as a fresh Simulator's),
 //   and what the app copies, as a witness.
 import AppleStubs
 import Foundation
 
+/// An object kept without holding it: a superview, a parent, a view's controller.
+public final class Weak<Object: AnyObject> {
+    public private(set) weak var object: Object?
+    init(_ object: Object?) { self.object = object }
+}
+
+extension UIView {
+    /// The controller whose view this is, when UIKit made it for one (its `loadView` made none).
+    public var motuController: UIViewController? { (_stubValues.stored("UIView.controller") as? Weak<UIViewController>)?.object }
+}
+
+/// The screen the app is on: an iPhone 16 Pro's, unless the renderer says otherwise.
+public enum DeviceScreen {
+    nonisolated(unsafe) public static var size = CGSize(width: 402, height: 874)
+    nonisolated(unsafe) public static var scale: CGFloat = 3
+}
+
 enum Behaviour {
+    /// The views of the hierarchy, changed as UIKit changes it: a view has one superview at most.
+    private static func insert(_ child: UIView, in parent: UIView, at place: ([UIView]) -> Int) {
+        remove(child)
+        var views = (parent._stubValues.stored("UIView.subviews") as? [UIView]) ?? []
+        views.insert(child, at: min(max(0, place(views)), views.count))
+        parent._stubValues.set("UIView.subviews", views)
+        child._stubValues.set("UIView.superview", Weak(parent))
+    }
+
+    private static func remove(_ child: UIView) {
+        guard let parent = superview(child) else { return }
+        let views = (parent._stubValues.stored("UIView.subviews") as? [UIView]) ?? []
+        parent._stubValues.set("UIView.subviews", views.filter { $0 !== child })
+        child._stubValues.set("UIView.superview", Weak<UIView>(nil))
+    }
+
+    private static func superview(_ view: UIView) -> UIView? { (view._stubValues.stored("UIView.superview") as? Weak<UIView>)?.object }
+
+    private static func leave(_ child: UIViewController) {
+        guard let parent = (child._stubValues.stored("UIViewController.parent") as? Weak<UIViewController>)?.object else { return }
+        let children = (parent._stubValues.stored("UIViewController.children") as? [UIViewController]) ?? []
+        parent._stubValues.set("UIViewController.children", children.filter { $0 !== child })
+        child._stubValues.set("UIViewController.parent", Weak<UIViewController>(nil))
+    }
+
+    private static func rect(_ view: UIView, _ key: String) -> CGRect? { view._stubValues.stored(key) as? CGRect }
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
+        case "UIKit.UIView.alpha": return CGFloat(1)
+        case "UIKit.UIView.superview": return Arguments.get(arguments, 0, UIView.self).flatMap(superview)
+        case "UIKit.UIView.bounds":
+            return Arguments.get(arguments, 0, UIView.self).flatMap { rect($0, "UIView.frame") }.map { CGRect(origin: .zero, size: $0.size) }
+        case "UIKit.UIView.center":
+            return Arguments.get(arguments, 0, UIView.self).flatMap { rect($0, "UIView.frame") }.map { CGPoint(x: $0.midX, y: $0.midY) }
+        case "UIKit.UIView.frame":
+            return arguments.first is UIWindow ? CGRect(origin: .zero, size: DeviceScreen.size) : nil
+        case "UIKit.UIScreen.bounds": return CGRect(origin: .zero, size: DeviceScreen.size)
+        case "UIKit.UIScreen.scale", "UIKit.UIScreen.nativeScale": return DeviceScreen.scale
+        case "UIKit.UIScreen.nativeBounds":
+            return CGRect(x: 0, y: 0, width: DeviceScreen.size.width * DeviceScreen.scale, height: DeviceScreen.size.height * DeviceScreen.scale)
+        case "UIKit.UIViewController.parent":
+            return (Arguments.get(arguments, 0, UIViewController.self)?._stubValues.stored("UIViewController.parent") as? Weak<UIViewController>)?.object
+        case "UIKit.UIViewController.viewIfLoaded":
+            return Arguments.get(arguments, 0, UIViewController.self)?._stubValues.stored("UIViewController.view") as? UIView
+        case "UIKit.UIViewController.view":
+            guard let controller = Arguments.get(arguments, 0, UIViewController.self),
+                  !(controller._stubValues.stored("UIViewController.view") is UIView) else { return nil }
+            return MainActor.assumeIsolated {
+                controller.loadView()
+                if let own = controller._stubValues.stored("UIViewController.view") as? UIView {
+                    controller.viewDidLoad()
+                    return own
+                }
+                let made: UIView? = UIView()
+                made!._stubValues.set("UIView.controller", Weak(controller))
+                controller._stubValues.set("UIViewController.view", made)
+                controller.viewDidLoad()
+                return controller._stubValues.stored("UIViewController.view") as? UIView
+            }
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
         case "UIKit.UIPasteboard.string":
             return Knobs.value("clipboard") as? String
@@ -42,6 +119,50 @@ enum Behaviour {
 
     static func call(_ symbol: String, _ arguments: [Any]) {
         switch symbol {
+        case "UIKit.UIView.addSubview(_:)":
+            if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self) { insert(child, in: parent) { $0.count } }
+        case "UIKit.UIView.insertSubview(_:at:)":
+            if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self), let index = Arguments.get(arguments, 2, Int.self) { insert(child, in: parent) { _ in index } }
+        case "UIKit.UIView.insertSubview(_:belowSubview:)", "UIKit.UIView.insertSubview(_:aboveSubview:)":
+            if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self), let sibling = Arguments.get(arguments, 2, UIView.self) {
+                let above = symbol.contains("above") ? 1 : 0
+                insert(child, in: parent) { views in views.firstIndex { $0 === sibling }.map { $0 + above } ?? views.count }
+            }
+        case "UIKit.UIView.bringSubviewToFront(_:)", "UIKit.UIView.sendSubviewToBack(_:)":
+            if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self), superview(child) === parent {
+                insert(child, in: parent) { symbol.contains("bring") ? $0.count : 0 }
+            }
+        case "UIKit.UIView.removeFromSuperview()":
+            if let view = Arguments.get(arguments, 0, UIView.self) { remove(view) }
+        case "UIKit.UIView.bounds=":
+            if let view = Arguments.get(arguments, 0, UIView.self), let bounds = Arguments.get(arguments, 1, CGRect.self) {
+                // About its centre, as UIKit resizes a view.
+                let old = rect(view, "UIView.frame") ?? .zero
+                view._stubValues.set("UIView.frame", CGRect(x: old.midX - bounds.width / 2, y: old.midY - bounds.height / 2, width: bounds.width, height: bounds.height))
+            }
+        case "UIKit.UIView.frame=":
+            if let view = Arguments.get(arguments, 0, UIView.self), let frame = Arguments.get(arguments, 1, CGRect.self) {
+                if let bounds = rect(view, "UIView.bounds") { view._stubValues.set("UIView.bounds", CGRect(origin: bounds.origin, size: frame.size)) }
+                if view._stubValues.stored("UIView.center") != nil { view._stubValues.set("UIView.center", CGPoint(x: frame.midX, y: frame.midY)) }
+            }
+        case "UIKit.UIView.center=":
+            if let view = Arguments.get(arguments, 0, UIView.self), let center = Arguments.get(arguments, 1, CGPoint.self) {
+                let old = rect(view, "UIView.frame") ?? .zero
+                view._stubValues.set("UIView.frame", CGRect(x: center.x - old.width / 2, y: center.y - old.height / 2, width: old.width, height: old.height))
+            }
+        case "UIKit.UIScrollView.setContentOffset(_:animated:)":
+            if let view = Arguments.get(arguments, 0, UIScrollView.self), let offset = Arguments.get(arguments, 1, CGPoint.self) { view._stubValues.set("UIScrollView.contentOffset", offset) }
+        case "UIKit.UIViewController.addChild(_:)":
+            if let parent = Arguments.get(arguments, 0, UIViewController.self), let child = Arguments.get(arguments, 1, UIViewController.self) {
+                leave(child)
+                let children = (parent._stubValues.stored("UIViewController.children") as? [UIViewController]) ?? []
+                parent._stubValues.set("UIViewController.children", children + [child])
+                child._stubValues.set("UIViewController.parent", Weak(parent))
+            }
+        case "UIKit.UIViewController.removeFromParent()":
+            if let child = Arguments.get(arguments, 0, UIViewController.self) { leave(child) }
+        case "UIKit.UIViewController.loadViewIfNeeded()":
+            if let controller = Arguments.get(arguments, 0, UIViewController.self) { _ = MainActor.assumeIsolated { controller.view } }
         case "UIKit.UIImage.init(systemName:)", "UIKit.UIImage.init(systemName:withConfiguration:)", "UIKit.UIImage.init(systemName:compatibleWith:)":
             if let image = Arguments.get(arguments, 0, UIImage.self), let name = Arguments.get(arguments, 1, String.self) {
                 image._stubValues.set("UIImage.systemName", name)
@@ -49,6 +170,18 @@ enum Behaviour {
         case "UIKit.UIImage.init(named:)", "UIKit.UIImage.init(named:in:compatibleWith:)", "UIKit.UIImage.init(named:in:with:)":
             if let image = Arguments.get(arguments, 0, UIImage.self), let name = Arguments.get(arguments, 1, String.self) {
                 image._stubValues.set("UIImage.named", name)
+            }
+        case "UIKit.UIImage.init(contentsOfFile:)":
+            if let image = Arguments.get(arguments, 0, UIImage.self), let path = Arguments.get(arguments, 1, String.self) {
+                image._stubValues.set("UIImage.named", path)
+            }
+        case "UIKit.UIImage.init(data:)", "UIKit.UIImage.init(data:scale:)":
+            // Kept as a file, which is what SwiftUI's images are drawn from; the same data is the same file.
+            if let image = Arguments.get(arguments, 0, UIImage.self), let data = Arguments.get(arguments, 1, Data.self), !data.isEmpty {
+                let hash = data.reduce(into: UInt64(14_695_981_039_346_656_037)) { $0 = ($0 ^ UInt64($1)) &* 1_099_511_628_211 }
+                let file = FileManager.default.temporaryDirectory.appendingPathComponent("motu-image-\(String(hash, radix: 16)).\(data.first == 0x89 ? "png" : "jpg")")
+                if !FileManager.default.fileExists(atPath: file.path) { try? data.write(to: file, options: .atomic) }
+                image._stubValues.set("UIImage.named", file.path)
             }
         case "UIKit.UIColor.init(red:green:blue:alpha:)":
             if let color = Arguments.get(arguments, 0, UIColor.self) {

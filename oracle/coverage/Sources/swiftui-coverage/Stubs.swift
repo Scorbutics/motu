@@ -13,6 +13,7 @@
 // `--drop`: the ids a previous round could not compile on Linux (generate.mjs's loop); `--map`: the
 // lines each id was written on, for that loop.
 import Foundation
+import SwiftParser
 import SwiftSyntax
 
 /// A declaration of the interface, by the inventory's id.
@@ -45,10 +46,32 @@ func flatten(_ items: [DeclSyntax]) -> [DeclSyntax] {
     }
 }
 
+/// An interface parsed; a type its printer could not write (`<<error type>>`) as a name nothing has, so
+/// that it costs its own declaration and not the rest of the file.
+func parseInterface(_ path: String) -> SourceFileSyntax? {
+    guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
+    return Parser.parse(source: text.replacingOccurrences(of: "<<error type>>", with: "_UnprintedType")
+        // A C callback's own C type, which Linux's importer would look up.
+        .replacingOccurrences(of: ",\\s*cType:\\s*\"[^\"]*\"", with: "", options: .regularExpression))
+}
+
 final class StubIndex {
     var types: [String: StubDecl] = [:]
     var typeOrder: [String] = []
     var extensions: [StubDecl] = []
+    /// Types of the frameworks this one imports (their generated stubs): known, never written.
+    var external: Set<String> = []
+
+    /// An imported framework's generated stub: a WKWebView is a UIView, with a UIView's initializers.
+    func addExternal(file: SourceFileSyntax) {
+        let own = (types, typeOrder, extensions, bySimpleName)
+        types = [:]
+        for decl in flatten(file.statements.compactMap { $0.item.as(DeclSyntax.self) }) where !decl.is(ExtensionDeclSyntax.self) { add(decl, owner: nil) }
+        let theirs = types
+        (types, typeOrder, extensions, bySimpleName) = own
+        for (id, t) in theirs where types[id] == nil { types[id] = t; external.insert(id) }
+    }
+
     /// Top-level and nested type ids by their last component, to resolve a name a signature uses.
     var bySimpleName: [String: [String]] = [:]
 
@@ -101,6 +124,8 @@ final class StubIndex {
             entry.extended = extended
             for member in flatten(ext.memberBlock.members.map(\.decl)) {
                 if let n = name(of: member) { add(member, owner: extended); _ = n; continue }
+                // (A placeholder the interface printer could not write, `<#...#>`, is no declaration.)
+                if member.hasError { continue }
                 for id in memberIDs(member, owner: extended) { entry.members.append(StubDecl(id: id, node: member, owner: extended)) }
             }
             extensions.append(entry)
@@ -114,12 +139,13 @@ final class StubIndex {
             bySimpleName[n, default: []].append(id)
             for member in flatten(block.members.map(\.decl)) {
                 if name(of: member) != nil { add(member, owner: id); continue }
+                if member.hasError { continue }
                 for mid in memberIDs(member, owner: id) { entry.members.append(StubDecl(id: mid, node: member, owner: id)) }
             }
             return
         }
         // A top-level function, variable or typealias.
-        if owner == nil, let id = memberIDs(decl, owner: nil).first {
+        if owner == nil, !decl.hasError, let id = memberIDs(decl, owner: nil).first {
             let entry = StubDecl(id: "", node: decl, owner: nil)
             entry.extended = nil
             entry.members = [StubDecl(id: id, node: decl, owner: nil)]
@@ -135,6 +161,8 @@ final class StubIndex {
             s = current.contains(".") ? String(current[..<current.lastIndex(of: ".")!]) : nil
         }
         if types[name] != nil { return name }
+        // Written with its module (`UIKit.UIShadowProperties`).
+        if let dot = name.firstIndex(of: ".") { let rest = String(name[name.index(after: dot)...]); if types[rest] != nil { return rest } }
         return nil
     }
 }
@@ -144,7 +172,12 @@ final class TypeNames: SyntaxVisitor {
     var names: [String] = []
     init() { super.init(viewMode: .sourceAccurate) }
     override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind { names.append(node.name.text); return .visitChildren }
-    override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind { names.append(simpleName(node.trimmedDescription)); return .visitChildren }
+    override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind { names.append(Self.plain(TypeSyntax(node))); return .visitChildren }
+    /// `UIKit.UITableViewDiffableDataSource<S, I>.CellProvider` without what it is generic over.
+    private static func plain(_ type: TypeSyntax) -> String {
+        if let m = type.as(MemberTypeSyntax.self) { return plain(m.baseType) + "." + m.name.text }
+        return type.as(IdentifierTypeSyntax.self)?.name.text ?? type.trimmedDescription
+    }
     override func visit(_ node: CodeBlockSyntax) -> SyntaxVisitorContinueKind { .skipChildren }
 }
 
@@ -206,6 +239,28 @@ final class StubWriter {
         return names.names.compactMap { index.resolve($0, from: scope) }
     }
 
+    /// The type aliases a declaration names: a member's (`UIAlertAction.Handler`, or `Handler` inside its
+    /// type) or a top-level one (`UITrait`), by id.
+    private lazy var aliases: Set<String> = {
+        var out = Set<String>()
+        for entry in index.types.values + index.extensions { for m in entry.members where m.node.is(TypeAliasDeclSyntax.self) { out.insert(m.id) } }
+        return out
+    }()
+    private func keepAliases(_ m: StubDecl) {
+        let names = TypeNames(); names.walk(m.node)
+        for name in names.names {
+            var scope = m.owner
+            var ids = [name]
+            if name.hasPrefix(framework + ".") { ids.append(String(name.dropFirst(framework.count + 1))) }
+            while let s = scope { ids.append("\(s).\(name)"); scope = s.contains(".") ? String(s[..<s.lastIndex(of: ".")!]) : nil }
+            for id in ids where aliases.contains(id) { keep(id) }
+        }
+    }
+
+    /// What a type cannot do without whatever the apps write: its equality and its hash, a property
+    /// wrapper's value.
+    private static let essential: Set<String> = ["hash(into:)", "hashValue", "wrappedValue", "projectedValue", "subscript(_enclosingInstance:wrapped:storage:)"]
+
     private func keepType(_ id: String) {
         guard !dropped.contains(id), keptTypes.insert(id).inserted else { return }
         let entry = index.types[id]
@@ -229,6 +284,7 @@ final class StubWriter {
     }
 
     private func select(_ used: Set<String>) {
+        for id in index.external { keptTypes.insert(id); for m in index.types[id]?.members ?? [] { kept.insert(m.id) } }
         for id in used where index.types[id] != nil { keepType(id) }
         for entry in index.types.values { for m in entry.members where used.contains(m.id) { keep(m.id) } }
         for entry in index.extensions { for m in entry.members where used.contains(m.id) { keep(m.id) } }
@@ -247,9 +303,18 @@ final class StubWriter {
                 for m in entry.members where kept.contains(m.id) {
                     if let owner = m.owner, index.types[owner] != nil { keepType(owner) }
                     for t in referenced(m.node, scope: m.owner) { keepType(t) }
+                    keepAliases(m)
                 }
             }
             for id in keptTypes { if let s = superclass(of: id) { keepType(s) } }
+            // A struct's fields are all written (writeType): their types with them.
+            for id in keptTypes where index.types[id]?.node.kind == .structDecl && rawType(id) == nil {
+                for m in index.types[id]?.members ?? [] where isStoredField(m) { keep(m.id) }
+            }
+            for id in keptTypes { for m in members(of: id) {
+                let name = String(m.id.dropFirst(id.count + 1))
+                if Self.essential.contains(name) || name.hasPrefix("==(") || name.hasPrefix("<(") { keep(m.id) }
+            } }
             // A kept type's constants of its own type (AVAudioSession.Category.playback, an option set's
             // options): the values an app passes where the type is asked for.
             for id in keptTypes {
@@ -322,6 +387,8 @@ final class StubWriter {
             guard case let .attribute(a) = element else { continue }
             let name = a.attributeName.trimmedDescription
             guard keptAttributes.contains(name) else { continue }
+            // Linux has no version of iOS: what stays is what holds everywhere (`*, unavailable`).
+            if name == "available", let first = a.arguments?.trimmedDescription, !first.hasPrefix("*"), !first.hasPrefix("swift") { continue }
             // Objective-C's main-actor annotation (NS_SWIFT_UI_ACTOR) is imported as @preconcurrency:
             // a Swift 5 app calls UIKit's main-actor API from a nonisolated context with a warning,
             // not an error. The synthesized interface prints the attribute alone.
@@ -337,6 +404,7 @@ final class StubWriter {
     /// The modifiers kept, `drop` left out (`optional`, `dynamic`, `@objc`'s kin always are).
     /// Writing a protocol's default implementation: it is public, as the protocol is.
     private var publicDefault = false
+    private var inRequirement = false
 
     /// Writing a member that overrides one of a superclass's: it says so.
     private var addOverride = false
@@ -346,12 +414,19 @@ final class StubWriter {
         if addOverride, !add.contains("override") { add.append("override") }
         if publicDefault, !(list ?? []).contains(where: { ["public", "open"].contains($0.name.text) }) { add.insert("public", at: 0) }
         let always: Set<String> = ["optional", "dynamic", "required" /* re-added where it must */]
+        // A protocol's property is not weak.
+        let drop = inRequirement ? drop.union(["weak"]) : drop
         var out = (list ?? []).filter { !always.contains($0.name.text) && !drop.contains($0.name.text) }.map(\.trimmedDescription)
         for a in add where !out.contains(a) { out.insert(a, at: a == "override" || a == "convenience" ? out.count : 0) }
         // `required` back where the interface said it (inits only call this with it kept).
         if let list, list.contains(where: { $0.name.text == "required" }), !drop.contains("required"), !out.contains("required") { out.append("required") }
         return out.isEmpty ? "" : out.joined(separator: " ") + " "
     }
+
+    /// What is written already, by signature: the overlay and the synthesized interface may both print a
+    /// declaration, in a type or in an extension of it.
+    private var written = Set<String>()
+    private var writtenIDs = Set<String>()
 
     /// Extensions a type needs, written after the top-level type it is in (Swift wants them at file scope).
     private var fileScope: [String] = []
@@ -374,34 +449,37 @@ final class StubWriter {
     /// `override`).
     private func overrides(_ m: StubDecl) -> Bool {
         guard let owner = m.owner, index.types[owner]?.node.kind == .classDecl, !hasModifier(m.node, "override"),
-              m.node.kind == .functionDecl || m.node.kind == .variableDecl else { return false }
+              m.node.kind == .functionDecl || m.node.kind == .variableDecl || m.node.kind == .initializerDecl else { return false }
+        // An initializer overrides a designated one of the superclass; init(coder:) is `required` instead.
+        let isInit = m.node.kind == .initializerDecl
+        if isInit, m.id.hasSuffix(".init(coder:)") || hasModifier(m.node, "convenience") { return false }
         let suffix = String(m.id.dropFirst(owner.count))
         var s = superclass(of: owner)
         while let sup = s {
-            if members(of: sup).contains(where: { $0.id == sup + suffix && kept.contains($0.id) && !dropped.contains($0.id) }) { return true }
+            if members(of: sup).contains(where: { $0.id == sup + suffix && kept.contains($0.id) && !dropped.contains($0.id) && !(isInit && hasModifier($0.node, "convenience")) }) { return true }
             s = superclass(of: sup)
         }
         return false
     }
 
     private func write(member m: StubDecl, depth: Int, inProtocol: Bool, inExtension: Bool, defaultImplementation: Bool = false) {
+        writtenIDs.insert(m.id)
         let start = lines.count + 1
         publicDefault = defaultImplementation
+        inRequirement = inProtocol || defaultImplementation
+        defer { inRequirement = false }
         addOverride = !inExtension && overrides(m)
         defer { addOverride = false }
         defer { publicDefault = false }
         let symbol = "\"\(framework).\(m.id)\""
         let ownerIsClass = ownerKind(m.owner) == .classDecl || (m.owner != nil && index.types[m.owner!] == nil && inExtension && isLikelyClass(m.owner!))
         if let f = m.node.as(FunctionDeclSyntax.self) {
-            // A requirement has no default arguments (the interface shows the imported Objective-C method's).
-            var signature = f.signature
-            if inProtocol {
-                signature.parameterClause.parameters = FunctionParameterListSyntax(signature.parameterClause.parameters.map {
-                    $0.defaultValue == nil ? $0 : $0.with(\.type, $0.type.trimmed).with(\.defaultValue, nil)
-                })
-            }
-            let header = "\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
-            if inProtocol && !defaultImplementation { emit(header, depth) } else {
+            let header = "\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(f.signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            if inProtocol && !defaultImplementation {
+                // Objective-C's nullable arguments are printed with defaults, which a protocol cannot have.
+                let parameters = f.signature.parameterClause.parameters.map { $0.with(\.defaultValue, nil).with(\.trailingComma, nil).trimmedDescription }
+                emit("\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")(\(parameters.joined(separator: ", ")))\(f.signature.effectSpecifiers.map { " " + $0.trimmedDescription } ?? "")\(f.signature.returnClause.map { " " + $0.trimmedDescription } ?? "")\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")", depth)
+            } else {
                 let returns = f.signature.returnClause?.type.trimmedDescription
                 let body: String
                 let isStatic = f.modifiers.contains { ["static", "class"].contains($0.name.text) }
@@ -409,6 +487,8 @@ final class StubWriter {
                 switch returns {
                 case nil, "Void", "()": body = "{ Behaviour.call(\(symbol), \(args)) }"
                 case "Never": body = "{ Stub.unanswered(\(symbol)) }"
+                // A view modifier of the framework's leaves its view as it is; any other view is empty.
+                case let some? where some.hasPrefix("some ") && some.hasSuffix("View"): body = m.owner == "View" ? "{ self }" : "{ EmptyView() }"
                 default: body = "{ Stub.answer(Behaviour.value(\(symbol), \(args)), \(symbol)) }"
                 }
                 emit("\(header) \(body)", depth)
@@ -430,7 +510,7 @@ final class StubWriter {
                         body = "{ self.init(rawValue: \(ps.first!.secondName?.text ?? ps.first!.firstName.text)) }"
                     } else { body = "{ self.init(rawValue: Stub.value(\(symbol))) }" }
                 }
-                else if ownerKind(m.owner) == .structDecl && !inExtension { body = "{}" }
+                else if ownerKind(m.owner) == .structDecl && !inExtension { body = "{\(assignments(i, owner: m.owner!))}" }
                 else { body = "{ self = Stub.value(\(symbol)) }" }
                 emit("\(header) \(body)", depth)
             }
@@ -440,7 +520,9 @@ final class StubWriter {
             let isStatic = v.modifiers.contains { ["static", "class"].contains($0.name.text) }
             let accessors = binding.accessorBlock?.trimmedDescription ?? ""
             let settable = (accessors.isEmpty && v.bindingSpecifier.text == "var") || accessors.contains("set")
-            if inProtocol && !defaultImplementation {
+            if type.hasPrefix("some "), type.hasSuffix("View") {
+                emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) { EmptyView() }", depth)
+            } else if inProtocol && !defaultImplementation {
                 emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) { get\(settable ? " set" : "") }", depth)
             } else if let owner = m.owner, let raw = rawType(owner), let value = constant(m, typeID: owner, raw: raw) {
                 emit("\(attributes(v.attributes))\(modifierText(v.modifiers, drop: ["final"]))var \(name): \(type) { \(value) }", depth)
@@ -467,8 +549,9 @@ final class StubWriter {
             guard c.elements.first.map({ "\(m.owner.map { "\($0)." } ?? "")\($0.name.text)" }) == m.id else { return }
             emit("\(attributes(c.attributes))case \(c.elements.trimmedDescription)", depth)
         } else if let t = m.node.as(TypeAliasDeclSyntax.self) {
-            emit("\(attributes(t.attributes))\(modifierText(t.modifiers))typealias \(t.name.text)\(t.genericParameterClause?.trimmedDescription ?? "") \(t.initializer.trimmedDescription)", depth)
+            emit("\(attributes(t.attributes.filter { $0.as(AttributeSyntax.self)?.attributeName.trimmedDescription == "available" }))\(modifierText(t.modifiers))typealias \(t.name.text)\(t.genericParameterClause?.trimmedDescription ?? "") \(t.initializer.trimmedDescription)", depth)
         } else if let a = m.node.as(AssociatedTypeDeclSyntax.self) {
+            if inExtension { return }
             emit(a.trimmedDescription, depth)
         } else { return }
         record(m.id, from: start)
@@ -514,6 +597,18 @@ final class StubWriter {
         return out
     }
 
+    /// The same for a struct's initializer (`UIEdgeInsets(top:left:bottom:right:)`): the stored properties
+    /// its arguments are named after.
+    private func assignments(_ i: InitializerDeclSyntax, owner: String) -> String {
+        i.signature.parameterClause.parameters.compactMap { p in
+            let local = (p.secondName ?? p.firstName).text
+            guard let v = members(of: owner).first(where: { $0.id == "\(owner).\(p.firstName.text)" && kept.contains($0.id) && !dropped.contains($0.id) })?.node.as(VariableDeclSyntax.self),
+                  !v.modifiers.contains(where: { $0.name.text == "static" }), let binding = v.bindings.first, binding.accessorBlock == nil,
+                  binding.typeAnnotation?.type.trimmedDescription == p.type.trimmedDescription else { return nil }
+            return " self.\(p.firstName.text) = \(local) "
+        }.joined(separator: ";")
+    }
+
     /// An extended type that is not generated: a class if it is named as Foundation's classes are.
     private func isLikelyClass(_ id: String) -> Bool { id.hasPrefix("NS") && !id.contains(".") }
 
@@ -523,7 +618,10 @@ final class StubWriter {
         if let f = node.as(FunctionDeclSyntax.self) { node = DeclSyntax(f.with(\.attributes, []).with(\.body, nil)) }
         if let i = node.as(InitializerDeclSyntax.self) { node = DeclSyntax(i.with(\.attributes, []).with(\.body, nil)) }
         if let v = node.as(VariableDeclSyntax.self) { node = DeclSyntax(v.with(\.attributes, [])) }
-        return m.id + "|" + node.trimmedDescription.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\n", with: "")
+        if node.is(TypeAliasDeclSyntax.self) { return m.id }
+        var text = node.trimmedDescription.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\n", with: "")
+        for module in [framework, "Swift", "Foundation", "CoreFoundation", "ObjectiveC"] { text = text.replacingOccurrences(of: "\(module).", with: "") }
+        return m.id + "|" + text
     }
 
     /// Whether a conformance of `typeID` to `name` was dropped: to it, or to a protocol it refines.
@@ -547,6 +645,22 @@ final class StubWriter {
         }
     }
 
+    /// Whether a type, or one it is nested in, is generic: its name alone does not name a type.
+    func isGeneric(_ id: String) -> Bool {
+        guard let entry = index.types[id] else { return false }
+        let own = entry.node.as(StructDeclSyntax.self)?.genericParameterClause ?? entry.node.as(ClassDeclSyntax.self)?.genericParameterClause ?? entry.node.as(EnumDeclSyntax.self)?.genericParameterClause
+        return own != nil || entry.owner.map(isGeneric) ?? false
+    }
+
+    /// Whether a class adds no designated initializer to its (written) superclass's: it then writes none,
+    /// not even init(), and inherits them all, as in Objective-C (UIGraphicsPDFRenderer(bounds:)).
+    func inheritsInits(_ id: String) -> Bool {
+        guard let sup = superclass(of: id), !ownInit(id), !ownInit(sup) else { return false }
+        return !(index.types[id]?.members ?? []).contains { m in
+            m.node.kind == .initializerDecl && kept.contains(m.id) && !dropped.contains(m.id) && m.id != "\(id).init()" && !hasModifier(m.node, "convenience")
+        }
+    }
+
     /// How a class's initializer calls its superclass's designated one.
     func superInit(_ id: String) -> String {
         (superclass(of: id).map(ownInit) ?? false) ? "super.init(_stub: ())" : "super.init()"
@@ -556,13 +670,13 @@ final class StubWriter {
     func selfInit(_ id: String) -> String { ownInit(id) ? "self.init(_stub: ())" : "self.init()" }
 
     /// Whether a superclass declares a kept init?(coder:).
-    func codingAncestor(of id: String) -> Bool {
+    func codingAncestor(of id: String) -> InitializerDeclSyntax? {
         var s = superclass(of: id)
         while let sup = s {
-            if members(of: sup).contains(where: { $0.id == "\(sup).init(coder:)" && kept.contains($0.id) }) { return true }
+            if let m = members(of: sup).first(where: { $0.id == "\(sup).init(coder:)" && kept.contains($0.id) && !dropped.contains($0.id) }) { return m.node.as(InitializerDeclSyntax.self) }
             s = superclass(of: sup)
         }
-        return false
+        return nil
     }
 
     /// A struct's raw value type, when it is RawRepresentable (an option set, a typed constant).
@@ -611,6 +725,9 @@ final class StubWriter {
         return nil
     }
 
+    /// What a framework's own views conform to, when it is generated with SwiftUI.
+    private static let swiftUIProtocols: Set<String> = ["View", "ViewModifier", "DynamicProperty", "ButtonStyle", "Shape", "ShapeStyle", "Scene", "App"]
+
     private func inheritanceText(_ node: DeclSyntax, scope: String?, typeID: String) -> String {
         guard let clause = inheritance(of: node).first else { return "" }
         var out: [String] = []
@@ -618,12 +735,21 @@ final class StubWriter {
             let text = inherited.type.trimmedDescription.replacingOccurrences(of: "\(framework).", with: "")
             let name = simpleName(text.replacingOccurrences(of: "@unchecked ", with: "").replacingOccurrences(of: "Swift.", with: ""))
             if droppedConformance(typeID, name, scope: scope) { continue }
+            if name == "Error" { out.append("Swift.Error"); continue }
+            if imports.contains("SwiftUI"), Self.swiftUIProtocols.contains(simpleName(text.replacingOccurrences(of: "SwiftUICore.", with: "SwiftUI."))) { out.append(text); continue }
             if let id = index.resolve(name, from: scope), keptTypes.contains(id), !dropped.contains(id) { out.append(text); continue }
             if name == "NSObject", node.kind == .classDecl, ownInit(typeID) { continue }
+            // Objective-C's protocols are of classes only: a property set through one does not copy it.
+            if name == "NSObjectProtocol", node.kind == .protocolDecl { out.append("AnyObject"); continue }
             if portableInheritance.contains(name) || (i == 0 && node.kind == .enumDecl) { out.append(text) }
         }
         return out.isEmpty ? "" : ": " + out.joined(separator: ", ")
     }
+
+    private func isCategory(_ ext: StubDecl) -> Bool {
+        index.objectiveC.contains(ext.node.root.id) && ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause == nil
+    }
+    private func isCategoryMember(_ m: StubDecl) -> Bool { m.node.is(FunctionDeclSyntax.self) || m.node.is(VariableDeclSyntax.self) }
 
     private func writeType(_ id: String, depth: Int) {
         guard let entry = index.types[id], keptTypes.contains(id) else { return }
@@ -648,11 +774,11 @@ final class StubWriter {
                 // Its interface declares init() otherwise (failable, throwing): the stub's own is init(_stub:).
                 let overrides = superclass(of: id).map(ownInit) ?? false
                 emit("public \(overrides ? "override " : "")init(_stub: Void) { \(sup != nil ? superInit(id) : "") }", depth + 1)
-            } else {
+            } else if !inheritsInits(id) {
                 let overrides = sup != nil && !(superclass(of: id).map(ownInit) ?? false)
                 emit("public \(overrides ? "override " : "")init() \(sup != nil ? "{ \(superInit(id)) }" : "{}")", depth + 1)
             }
-            emit("nonisolated \(superclass(of: id) != nil ? "public override class" : "public class") func _stubMake() -> Any { MainActor.assumeIsolated { \(name)(\(ownInit(id) ? "_stub: ()" : "")) } }", depth + 1)
+            emit("nonisolated \(superclass(of: id) != nil ? (hasModifier(node, "open") ? "open override class" : "public override class") : (hasModifier(node, "open") ? "open class" : "public class")) func _stubMake() -> Any { MainActor.assumeIsolated { \(name)(\(ownInit(id) ? "_stub: ()" : "")) } }", depth + 1)
         }
         var skip: Set<String> = []
         if keyword == "struct", let raw = rawType(id) {
@@ -665,22 +791,30 @@ final class StubWriter {
             for m in entry.members where isStoredField(m) { keep(m.id) }
             if !entry.members.contains(where: { $0.id == "\(id).init()" && kept.contains($0.id) }) { emit("public init() {}", depth + 1) }
         }
-        var seen = Set<String>()
         for m in entry.members where kept.contains(m.id) && !skip.contains(m.id) {
             // `init()` is the stub's own, above, for classes (unless the interface's is failable or throws).
             if keyword == "class", m.id == "\(id).init()", !ownInit(id) { continue }
             // The overlay and the synthesized interface may both print a declaration: once.
-            guard seen.insert(signatureKey(m)).inserted else { continue }
+            guard written.insert(signatureKey(m)).inserted else { continue }
             write(member: m, depth: depth + 1, inProtocol: isProtocol, inExtension: false)
         }
+        // An Objective-C category's methods and properties (UIView's layoutSubviews, tintColor) are
+        // overridable there, and not in a Swift extension: they are written in the class.
+        if keyword == "class" {
+            for ext in index.extensions where ext.extended == id && isCategory(ext) {
+                for m in ext.members where isCategoryMember(m) && kept.contains(m.id) && !(dropped.contains("again: \(m.id)") && writtenIDs.contains(m.id)) && written.insert(signatureKey(m)).inserted {
+                    write(member: m, depth: depth + 1, inProtocol: false, inExtension: false)
+                }
+            }
+        }
         // init?(coder:) is required (NSCoding's, on iOS): every class below one that declares it has it.
-        if keyword == "class", !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), codingAncestor(of: id) {
-            emit("public required init?(coder: NSCoder) { \(superInit(id)) }", depth + 1)
+        if keyword == "class", !inheritsInits(id), !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), let coding = codingAncestor(of: id) {
+            emit("public required init\(coding.optionalMark?.text ?? "")(coder: NSCoder) { \(superInit(id)) }", depth + 1)
         }
         for nested in index.typeOrder where index.types[nested]?.owner == id { writeType(nested, depth: depth + 1) }
         emit("}", depth)
         if keyword == "class", isRootClass(id) { fileScope.append("extension \(id): _StubMakeable {}") }
-        if keyword == "struct", rawType(id) == nil { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
+        if keyword == "struct", rawType(id) == nil, !isGeneric(id) { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
         if depth == 0 { for line in fileScope { emit(line, 0) }; fileScope = [] }
         record(id, from: start)
         // A protocol's optional requirements: required here, with a default that does nothing. An
@@ -705,17 +839,34 @@ final class StubWriter {
         emit("// (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.", 0)
         emit("// Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).", 0)
         emit("import AppleStubs", 0)
+        emit("import AppleAdditions", 0)
         emit("import Foundation", 0)
+        // URLRequest and URLResponse are Foundation's own on iOS.
+        emit("#if canImport(FoundationNetworking)", 0)
+        emit("import FoundationNetworking", 0)
+        emit("#endif", 0)
         for module in imports { emit("import \(module)", 0) }
         for module in exports { emit("@_exported import \(module)", 0) }
         emit("", 0)
-        for id in index.typeOrder where index.types[id]?.owner == nil { writeType(id, depth: 0) }
+        for id in index.typeOrder where index.types[id]?.owner == nil && !index.external.contains(id) { writeType(id, depth: 0) }
+        // Types the framework nests in another's (UIKit's NSAttributedString.DocumentType).
+        for id in index.typeOrder where keptTypes.contains(id) && !dropped.contains(id) {
+            guard let owner = index.types[id]?.owner, index.types[owner] == nil || index.external.contains(owner), !index.external.contains(id), !dropped.contains("extension \(owner)") else { continue }
+            let start = lines.count + 1
+            emit("extension \(owner) {", 0)
+            writeType(id, depth: 1)
+            emit("}", 0)
+            record("extension \(owner)", from: start)
+            for line in fileScope { emit(line, 0) }
+            fileScope = []
+        }
         for ext in index.extensions {
-            let members = ext.members.filter { kept.contains($0.id) }
+            let constraint = ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause?.trimmedDescription ?? ""
+            let members = ext.members.filter { kept.contains($0.id) && !(dropped.contains("again: \($0.id)") && writtenIDs.contains($0.id)) && written.insert((constraint.isEmpty ? "" : constraint + "|") + signatureKey($0)).inserted }
             guard !members.isEmpty else { continue }
             if let extended = ext.extended {
                 if index.types[extended] != nil && !keptTypes.contains(extended) { continue }
-                if dropped.contains(extended) { continue }
+                if dropped.contains(extended) || dropped.contains("extension \(extended)") { continue }
                 let node = ext.node.as(ExtensionDeclSyntax.self)!
                 let start = lines.count + 1
                 emit("\(attributes(node.attributes))extension \(node.extendedType.trimmedDescription.replacingOccurrences(of: "\(framework).", with: ""))\(node.genericWhereClause.map { " " + $0.trimmedDescription } ?? "") {", 0)
@@ -727,7 +878,12 @@ final class StubWriter {
                 for m in members { write(member: m, depth: 0, inProtocol: false, inExtension: false) }
             }
         }
-        return lines.joined(separator: "\n") + "\n"
+        // Swift's names for what Linux's Foundation declares itself.
+        return lines.joined(separator: "\n").replacingOccurrences(of: "CoreFoundation.CG", with: "CG").replacingOccurrences(of: "ObjectiveC.NSObject", with: "NSObject").replacingOccurrences(of: "ObjectiveC.Selector", with: "Selector")
+            // SwiftUI is one module here; a property's opaque type has no alias.
+            .replacingOccurrences(of: "SwiftUICore.", with: "SwiftUI.")
+            // Foundation's on iOS, AppleAdditions' here.
+            .replacingOccurrences(of: "Foundation.NSItemProvider", with: "NSItemProvider").replacingOccurrences(of: "Foundation.NSUserActivity", with: "NSUserActivity").replacingOccurrences(of: "Foundation.UndoManager", with: "UndoManager").replacingOccurrences(of: "Foundation.LocalizedStringResource", with: "LocalizedStringResource") + "\n"
     }
 }
 
@@ -750,17 +906,19 @@ func runStubs(_ args: inout [String]) throws {
     let wholeUnder = Int(option(&args, "--whole-under").first ?? "") ?? 0
     let importModules = option(&args, "--import")
     let exportModules = option(&args, "--export")
+    let external = option(&args, "--external")
     let index = StubIndex()
     for path in args {
-        guard let tree = parse(path) else { FileHandle.standardError.write("cannot read \(path)\n".data(using: .utf8)!); exit(2) }
+        guard let tree = parseInterface(path) else { FileHandle.standardError.write("cannot read \(path)\n".data(using: .utf8)!); exit(2) }
         index.add(file: tree, objectiveC: path.hasSuffix(".synthesized.swift"))
     }
     // `--whole`: every public symbol, not only those used (a small framework, whose use the mined
     // apps cannot speak for).
     var keep = Set(used.filter { $0.value > 0 }.keys)
     let whole = index.types.count <= wholeUnder
+    for path in external { if let tree = parseInterface(path) { index.addExternal(file: tree) } }
     if whole {
-        for (id, t) in index.types { keep.insert(id); for m in t.members { keep.insert(m.id) } }
+        for (id, t) in index.types where !index.external.contains(id) { keep.insert(id); for m in t.members { keep.insert(m.id) } }
         for e in index.extensions { for m in e.members { keep.insert(m.id) } }
         keep = keep.filter { !$0.split(separator: ".").contains { $0.hasPrefix("_") } }
     }
@@ -772,5 +930,5 @@ func runStubs(_ args: inout [String]) throws {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         try encoder.encode(writer.map).write(to: URL(fileURLWithPath: mapPath))
     }
-    FileHandle.standardError.write("\(framework)\(whole ? " (whole)" : ""): \(writer.keptTypes.count) types, \(writer.kept.count) members kept of \(index.types.count) types\n".data(using: .utf8)!)
+    FileHandle.standardError.write("\(framework)\(whole ? " (whole)" : ""): \(writer.keptTypes.subtracting(index.external).count) types, \(writer.map.count) declarations written of \(index.types.count - index.external.count) types\n".data(using: .utf8)!)
 }

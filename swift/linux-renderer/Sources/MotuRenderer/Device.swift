@@ -27,7 +27,6 @@ enum Device {
     private static func value(_ key: String, _ phone: CGFloat) -> CGFloat {
         (profile?[key] as? Double).map { CGFloat($0) } ?? phone
     }
-    static let isProfiled = profile != nil
     static let name = (profile?["name"] as? String) ?? "iPhone 16 Pro"
     /// The display a page asked for in place of the device's own (the browser's renderer: a phone's page
     /// gives the app the screen it has). Never set by the Linux renderer, whose frames are compared.
@@ -79,10 +78,8 @@ enum Device {
 /// would lose the phone's locale and window at its first update).
 func onPhone(_ view: AnyView) -> AnyView {
     let phone = view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window)
-    // Another device: its size classes (the phone's are left as the engine has them, as they always were).
-    // In a browser always: its display can change under a view, whose type, so its state, must not.
-    #if !os(WASI)
-    guard Device.isProfiled else { return AnyView(phone) }
-    #endif
+    // The engine's own default is regular in both, an iPad's: a phone in portrait is compact in width
+    // (the oracle's traits), or an app that adapts shows its iPad layout and its sheets an iPad's form.
+    // Always set, in a browser too: its display can change under a view, whose type, so its state, must not.
     return AnyView(phone.environment(\.horizontalSizeClass, Device.sizeClasses.0).environment(\.verticalSizeClass, Device.sizeClasses.1))
 }

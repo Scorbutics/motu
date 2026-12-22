@@ -1,0 +1,175 @@
+# Real apps on Linux: what stops them compiling (2026-12-22)
+
+22 open-source iOS apps type-checked whole on Linux with `oracle/apps/survey.mjs`, against the fork at
+`76c0b342` and the Apple stubs. The apps are `oracle/coverage/apps.txt` without five Mac apps and three
+held-out ones (`oracle/apps/held-out.json`, picked before anything was compiled).
+
+**2 of 22 compile: Wiggles (already tuned on) and Skailer (never seen before).** 1000 of 1948 files have
+no error; 72 could not be checked (the compiler crashed or ran out of time on them).
+
+| App | Clean files | Unchecked | Errors | Missing Apple frameworks | Third-party modules |
+| --- | --- | --- | --- | --- | --- |
+| sameersyd/Skailer | 14 / 14 | 0 | 0 | 0 | 0 |
+| sameersyd/Wiggles-iOS | 13 / 13 | 0 | 0 | 0 | 0 |
+| mouredev/Pokemon-SwiftUI | 4 / 5 | 0 | 1 | 0 | 1 |
+| bpisano/Weather | 23 / 25 | 0 | 3 | 0 | 0 |
+| latelunchapps/github-contributions-ios | 18 / 25 | 0 | 14 | 2 | 2 |
+| alfianlosari/CoronaVirusTrackerSwiftUI | 20 / 24 | 0 | 18 | 1 | 0 |
+| TheCodeMonks/NYTimes-iOS | 17 / 25 | 0 | 35 | 1 | 3 |
+| xiaoyouxinqing/PostDemo | 7 / 16 | 0 | 37 | 0 | 0 |
+| tnantoka/edhita | 9 / 20 | 0 | 52 | 3 | 4 |
+| sameersyd/Expenso-iOS | 18 / 28 | 0 | 64 | 4 | 1 |
+| mikaelacaron/Basic-Car-Maintenance | 16 / 47 | 3 | 110 | 6 | 5 |
+| mouredev/Twitimer-iOS | 52 / 68 | 0 | 111 | 2 | 9 |
+| pencilresearch/OpenScanner | 8 / 27 | 1 | 183 | 11 | 0 |
+| Dimillian/ACHNBrowserUI | 126 / 194 | 32 | 338 | 8 | 6 |
+| ResistanceTo/MiniWatts | 10 / 41 | 0 | 420 | 6 | 0 |
+| AnthonyH93/GoCycling | 51 / 94 | 2 | 438 | 5 | 1 |
+| eggerco/cronica | 219 / 272 | 14 | 461 | 14 | 5 |
+| foqos-community/foqos | 109 / 195 | 3 | 534 | 12 | 1 |
+| rrroyal/Harbour | 56 / 196 | 8 | 1314 | 8 | 6 |
+| leathalman/Jotify | 8 / 60 | 2 | 1394 | 6 | 11 |
+| rafsoh/dimeApp | 50 / 124 | 4 | 1572 | 12 | 4 |
+| aheze/OpenFind | 152 / 435 | 3 | 2955 | 9 | 3 |
+
+## Causes, by the number of apps they stop
+
+| Cause | Apps | What it is |
+| --- | --- | --- |
+| UIKit members | 15 | Common ones: `UISceneSession.role` (8), `UIWindow.rootViewController` (6), `UIApplication.open` and `.windows` (6), `UIScreen.bounds` (5). `oracle/stubs/generate.mjs` keeps the members the apps are counted to use, and the count misses many whose receiver's type is inferred. |
+| Third-party packages | 15 | 40 or so modules, none in more than 3 apps (Firebase 3; Alamofire, Kingfisher, SwiftSoup 2). |
+| Foundation on Linux | at least 7 | `LocalizedStringResource` (7), `NSUserActivity` (6), `NSItemProvider` (5). |
+| SwiftUI itself | 7 for the first | `UIApplicationDelegateAdaptor` (7), `fileImporter` (4), `@Previewable` and `onContinueUserActivity` (3), `ColorPicker` (2); then some 40 names in one app each. |
+| Apple frameworks with no stub | 7 for the first | WidgetKit 7, Charts 5, WebKit 4; LinkPresentation, MapKit, CoreSpotlight, AuthenticationServices, CryptoKit 3. |
+| Objective-C runtime | 6 | `#selector`, mostly for notifications and gesture targets. |
+
+The survey also gives every app two imports our Linux hosts do not: FoundationNetworking (`URLSession`)
+and motu's CoreData (`@FetchRequest` in a file importing SwiftUI alone). The hosts need them too.
+
+## After the shared gaps were filled (the same day)
+
+**5 of 22 compile: Wiggles, Skailer, Weather, PostDemo and CoronaVirusTracker** (from 2). 1404 of 1948 files
+have no error (from 1000), 21 could not be checked (from 72).
+What was added was shared, not per app: all of UIKit and 28 more frameworks as stubs, Foundation's
+missing services, os, a keychain in memory, the five SwiftUI features. No app was tuned on.
+
+| App | Clean before | Clean now | Unchecked | Errors before | Errors now | Missing Apple frameworks | Third-party modules |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| aheze/OpenFind | 152 | 333 / 435 | 1 | 2955 | 543 | 4 | 3 |
+| alfianlosari/CoronaVirusTrackerSwiftUI | 20 | 24 / 24 | 0 | 18 | 0 | 0 | 0 |
+| AnthonyH93/GoCycling | 51 | 85 / 94 | 1 | 438 | 38 | 1 | 1 |
+| bpisano/Weather | 23 | 25 / 25 | 0 | 3 | 0 | 0 | 0 |
+| Dimillian/ACHNBrowserUI | 126 | 152 / 194 | 2 | 338 | 211 | 2 | 6 |
+| eggerco/cronica | 219 | 244 / 272 | 8 | 461 | 145 | 4 | 5 |
+| foqos-community/foqos | 109 | 120 / 195 | 2 | 534 | 401 | 5 | 1 |
+| latelunchapps/github-contributions-ios | 18 | 20 / 25 | 0 | 14 | 9 | 1 | 2 |
+| leathalman/Jotify | 8 | 28 / 60 | 0 | 1394 | 264 | 1 | 11 |
+| mikaelacaron/Basic-Car-Maintenance | 16 | 26 / 47 | 0 | 110 | 59 | 0 | 5 |
+| mouredev/Pokemon-SwiftUI | 4 | 4 / 5 | 0 | 1 | 1 | 0 | 1 |
+| mouredev/Twitimer-iOS | 52 | 57 / 68 | 0 | 111 | 35 | 0 | 9 |
+| pencilresearch/OpenScanner | 8 | 15 / 27 | 0 | 183 | 65 | 2 | 0 |
+| rafsoh/dimeApp | 50 | 78 / 124 | 3 | 1572 | 511 | 3 | 4 |
+| ResistanceTo/MiniWatts | 10 | 28 / 41 | 0 | 420 | 165 | 2 | 0 |
+| rrroyal/Harbour | 56 | 62 / 196 | 4 | 1314 | 986 | 2 | 6 |
+| sameersyd/Expenso-iOS | 18 | 26 / 28 | 0 | 64 | 15 | 1 | 1 |
+| sameersyd/Skailer | 14 | 14 / 14 | 0 | 0 | 0 | 0 | 0 |
+| sameersyd/Wiggles-iOS | 13 | 13 / 13 | 0 | 0 | 0 | 0 | 0 |
+| TheCodeMonks/NYTimes-iOS | 17 | 20 / 25 | 0 | 35 | 10 | 0 | 3 |
+| tnantoka/edhita | 9 | 14 / 20 | 0 | 52 | 27 | 1 | 4 |
+| xiaoyouxinqing/PostDemo | 7 | 16 / 16 | 0 | 37 | 0 | 0 | 0 |
+
+What stops the rest now:
+
+- **Their own packages.** 15 apps import some that are not there. For Expenso (Lottie and a charts package),
+  Pokemon (Alamofire) and Twitimer (Firebase and others) they are nearly all that is left. Building an
+  app's packages for Linux is the next step for these, and Firebase and Lottie are not expected to build.
+- **AppIntents** (4 apps) and **Charts**: too generic for the generator, which drops their builders and
+  the protocols that lean on each other. To be written by hand.
+- **Objective-C** in storyboard apps (`@IBOutlet`), KVO, and single names in one app each.
+
+PostDemo compiles alone (3 runs of 3), but one of its files is near the type-checker's time limit and
+passed it once beside another build. Compiling is still not working: see the next section.
+
+## The five that compile, launched (the same day)
+
+`oracle/apps/launch.mjs` builds the apps' own sources into one host and opens each on the Linux renderer,
+its taps sent as an accessibility press. **All five launch and show their main screen** (three
+did at first, two crashed). What was looked at, on an iPhone 16 Pro's window:
+
+| App | Seen working | Seen wrong or missing |
+| --- | --- | --- |
+| sameersyd/Skailer | Home, its own font, covers, shadows; the player | Nothing found on these two screens |
+| sameersyd/Wiggles-iOS | List and detail | Nothing found on these two screens |
+| bpisano/Weather | City list, city page, the "add city" sheet | No weather: its data comes from a web service, not answered here |
+| xiaoyouxinqing/PostDemo | Feed with photos, emoji and Chinese text | The rows are cut 16 points in at the left. Probably iOS's own look today (an inset list, rows of the screen's width), not checked. Its tabs answer no accessibility press, so they were not tried |
+| alfianlosari/CoronaVirusTracker | Four tabs, advice and about pages | The statistics stay at "Loading" (a web service); the map is empty (MapKit is a stub); text scrolls through the tab bar, which has no background |
+
+In every app, what scrolls is cut at the bottom safe area; iOS draws it on under the home indicator. A debug
+build opens Weather and the tracker in about a second, Wiggles in 2, Skailer in 7 and PostDemo in 15.
+
+There is no iOS picture of these apps to compare with: "working" is a person's reading of the screen, not a
+score.
+
+What was missing was in the engine, not in the apps, and most apps would have met it:
+
+| Fixed | Who needs it, of the 22 |
+| --- | --- |
+| An iPhone was told it is as wide as an iPad (its size class): sheets came as iPad forms, adaptive screens as iPad layouts | every app that adapts or presents a sheet |
+| `NavigationLink(value:)`, `navigationDestination` and a stack's path did nothing | 4 |
+| A link in a list was a blue button with no chevron, and a list's background stopped under the bar | 16 use links |
+| `listStyle` was read and ignored: every list was inset grouped | 13 |
+| Tabs could not be chosen; an image over a text as a tab's item was drawn at full size | not counted |
+| SF Symbols: 11 had a drawing; 356 of the 357 the apps use now have a free stand-in | every app |
+| The apps' own fonts, emoji, Chinese; shadows of images and text; images that are files of the bundle | not counted |
+| `catch let e as NSError` crashes (a Swift 6.3 bug on Linux): rewritten in the mirror | 4 |
+| A UIKit view hierarchy (a controller makes its view, subviews are drawn by their frames) | not counted |
+
+**Not measured.** The chevron, plain and grouped lists, the filled symbols of a tab bar, and the stand-in
+symbols' sizes follow Apple's documentation and common knowledge of iOS, no capture: the generated `listStyle`
+cases put the style on a text. A probe with a real list in each style, and a link in one, would settle them.
+
+## How far to trust it
+
+- Compiling is not working: 5 of the 22 were launched and looked at, two to four screens each.
+- Error counts are a lower bound, and one missing type makes many errors. Compare apps by causes.
+- An absent module is replaced by an empty one; an app needing one does not compile until it is there.
+- `os(iOS)` is read as true, and Swift 6 apps as Swift 5 (concurrency checks are not counted).
+- Causes are assigned by name against the public interfaces; a few are wrong (AppIntents' `@Property`
+  counts as SwiftUI's).
+- The harness was checked with an error planted in Wiggles, which it reports. Its first version stopped
+  at each app's first bad import and called the rest clean: those numbers were thrown away.
+- The held-out apps' API usage was counted before (weights.json, the stubs' `used`), their code not read.
+
+Run again (about 20 minutes on 4 cores, after `run-renderer.sh` has built the samples host, with the
+StoreKit, AppIntents, UniformTypeIdentifiers, UserNotifications, AVFoundation and motu-coredata-codegen
+targets): `node oracle/apps/survey.mjs <apps dir> <capture dir> <out.json>`.
+
+## What iOS answered (capture run 51113133664, iPhone)
+
+The probes for what the launched apps had drawn from the documentation alone, iOS against Linux before any
+fix. Points, from the lab recording (`ListStyleProbe`, `TabBarProbe`, `ScrollEdgeProbe`, `SymbolSizeProbe`,
+`NavigationProbe`).
+
+| | iOS | Linux |
+|---|---|---|
+| Row's text, plain, grouped and inset | 20 from the edge (link glyph at 21.3) | 16 (17.3) |
+| Row's text, inset grouped (with a row wider than the card) | card inset 20, text 40 | card stretched to the edges, the title with it |
+| Row with a `.title` label | 44 high, as the others | 56 |
+| Disclosure indicator, drawn | 6.7 × 11.3 | 4.3 × 7.7 |
+| Row wider than its cell | centred, cut equally at both ends | widens the list |
+| Button in plain, inset and sidebar | the label's colour | the accent colour |
+| Section footer, plain | drawn as a row; `inset` draws it as its header | small and grey |
+| Plain and inset, first separator | above the first row too | between rows |
+| Grouped, section's edges | a separator at each | none |
+| Between two sections, grouped styles (footer, then no header) | 51.7 | 69 |
+| Scroll view at the window's bottom | content goes on under the home indicator | cut 34 above |
+| Tab bar | content blurred behind it; clear at the content's end | opaque, never blurred |
+| Navigation bar, content scrolled under it | inline title over a blur | large title |
+| `defaultScrollAnchor(.bottom)` | starts at the end | ignored |
+| Symbols, box at body (96) | | 17 within 1 point both ways; 1.7 wide and 1.8 high off on average |
+
+As guessed: the filled tab symbols, the four ways to write a tab item, the default style being inset grouped,
+the headers' cases, the grouped styles' first row.
+
+Not settled: PostDemo's rows cut on the left alone (iOS cuts both ends, in this probe's rows). And
+`NavigationProbe` does not show what it was written for: at rest iOS shows its root, not the pushed level.

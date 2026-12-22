@@ -37,6 +37,12 @@ object PageBridge {
 
     /** -Dmotu.phases=true: the renderer enters the step [phase] ("" = between steps), for the page's counters. */
     @JvmStatic external fun mark(phase: String)
+
+    /** Whether the page composites SurfaceView layers itself (see [PageHost.layers]). */
+    @JvmStatic external fun layers(): Boolean
+
+    /** Layer [id]'s new buffer, from the producer's thread (see [PageHost.layer]). */
+    @JvmStatic external fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer)
 }
 
 object PageTransport : Transport {
@@ -59,5 +65,8 @@ object PageTransport : Transport {
         override fun frameRgba(seq: Int, width: Int, height: Int, rgba: IntArray) = PageBridge.frameRgba(seq, width, height, rgba)
         override fun frameBytes(seq: Int, width: Int, height: Int, bytes: ByteArray) = PageBridge.frameBytes(seq, width, height, bytes)
         override fun liveOnCanvas(): Boolean = PageBridge.liveOnCanvas()
+        // A page without these natives (an older one) composites nothing: the window draws its layers.
+        override fun layers(): Boolean = try { PageBridge.layers() } catch (e: UnsatisfiedLinkError) { false }
+        override fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer) = PageBridge.layer(id, width, height, pixels)
     }
 }

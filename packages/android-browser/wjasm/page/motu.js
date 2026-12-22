@@ -111,6 +111,23 @@ export default function motu(api) {
   // the answer goes as soon as the JVM gives it, and the page sends the next request while the render
   // thread still draws this one's picture — the JVM's thread and the render thread work at the same time.
   let pictures = false;
+  // The page composites SurfaceView layers itself (motuNrpLayers): each layer's latest buffer goes to it as a bitmap.
+  // One in the making at a time for a layer, the newest waiting behind it: a producer faster than the page loses
+  // frames here, never queues them.
+  let layers = false;
+  const layerMaking = new Map(); // id -> the record waiting for the one being made, or null
+  function layerFrame(f) {
+    if (!layers || !bitmaps) return;
+    if (layerMaking.has(f.seq)) { layerMaking.set(f.seq, f); return; }
+    layerMaking.set(f.seq, null);
+    const make = (r) => bitmapOf(r).then((bitmap) => {
+      toParent({ motuNrpLayer: { id: r.seq, width: r.width, height: r.height }, motuNrpBitmap: bitmap }, [bitmap]);
+      const next = layerMaking.get(r.seq);
+      if (next) { layerMaking.set(r.seq, null); return make(next); }
+      layerMaking.delete(r.seq);
+    }, () => layerMaking.delete(r.seq));
+    make(f);
+  }
   const bitmapWaiting = new Map();
   const BITMAP_WORKER = `onmessage = async (e) => {
     const { id, width, height, buffer, offset } = e.data;
@@ -175,7 +192,7 @@ export default function motu(api) {
         .catch((e) => toParent({ motuNrp: JSON.stringify({ type: "error", seq, code: 2, message: "WjASM: " + (e && e.message || e) }) }));
     };
     addEventListener("message", (e) => {
-      if (e.source === window.parent && e.data?.motuNrpBitmaps === true) { bitmaps = true; pictures = e.data.motuNrpPictures === true; return; }
+      if (e.source === window.parent && e.data?.motuNrpBitmaps === true) { bitmaps = true; pictures = e.data.motuNrpPictures === true; layers = e.data.motuNrpLayers === true; return; }
       if (e.source !== window.parent || typeof e.data?.motuNrp !== "string") return;
       const msg = JSON.parse(e.data.motuNrp);
       const s = ++ours;
@@ -233,7 +250,10 @@ export default function motu(api) {
     preRun(FS) {
       // /dev/motu-frames: a renderer on the page transport (PAGE=1) writes its frames there, raw; the
       // answer that names one follows (frame "rgba" / "raw"), and gets the picture made here.
-      WjasmFrames.frameDevice(FS, (f) => { rawFrames.set(f.seq, f); });
+      WjasmFrames.frameDevice(FS, (f) => { if (f.kind === 4) layerFrame(f); else rawFrames.set(f.seq, f); });
+      // The lagoon page composites SurfaceView layers itself when it says so (motuNrpLayers): their buffers then
+      // come here as their producers post them, and go to it as bitmaps, apart from any answer.
+      WjasmFrames.layersDevice(FS, () => layers);
       WjasmFrames.glDevice(FS, () => {
         const Module = api.Module;
         const yes = GL_WANTED && bitmaps && typeof Module._motu_webgl_arm === "function";

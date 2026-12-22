@@ -44,6 +44,8 @@ export class FrameSocket implements NrpSocket {
   onload: ((load: { cpu: number; heap?: number }) => void) | null = null;
   /** A tick's picture, sent after its answer (`frame: "follows"`) once the renderer has drawn it. */
   onpicture: ((p: LivePicture) => void) | null = null;
+  /** A SurfaceView layer's new buffer, from its producer, apart from any answer (see `LiveLayer`). */
+  onlayer: ((l: LiveLayer) => void) | null = null;
   failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
@@ -64,7 +66,8 @@ export class FrameSocket implements NrpSocket {
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
+      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown };
+        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -83,7 +86,9 @@ export class FrameSocket implements NrpSocket {
         // A page that does not know this message keeps sending PNG.
         // And a tick's picture apart from its answer: the answer comes as soon as the app has made the
         // frame, and the next request goes while the renderer still draws this one (see `onpicture`).
-        frame.contentWindow?.postMessage({ motuNrpBitmaps: true, motuNrpPictures: true }, this.#origin);
+        // And the SurfaceView layers composited here, as a device's compositor does: their buffers come as
+        // their producers post them (`onlayer`), and the window's pictures leave their holes.
+        frame.contentWindow?.postMessage({ motuNrpBitmaps: true, motuNrpPictures: true, motuNrpLayers: true }, this.#origin);
         this.readyState = OPEN;
         this.onopen?.();
       } else if (d?.motuNrpFailed) {
@@ -93,6 +98,10 @@ export class FrameSocket implements NrpSocket {
         removeEventListener('message', onMessage);
         this.onerror?.();
         this.onclose?.();
+      } else if (d?.motuNrpLayer && d.motuNrpBitmap instanceof ImageBitmap) {
+        const { id, width, height } = d.motuNrpLayer;
+        if (typeof id === 'number' && typeof width === 'number' && typeof height === 'number' && this.onlayer) this.onlayer({ id, width, height, bitmap: d.motuNrpBitmap });
+        else d.motuNrpBitmap.close();
       } else if (d?.motuNrpPicture && d.motuNrpBitmap instanceof ImageBitmap) {
         const { seq, width, height } = d.motuNrpPicture;
         if (typeof seq === 'number' && typeof width === 'number' && typeof height === 'number') this.onpicture?.({ seq, width, height, bitmap: d.motuNrpBitmap });
@@ -126,6 +135,15 @@ function openSocket(url: string): NrpSocket {
  */
 /** A live tick's picture, decoded, that came after its answer (an in-browser renderer: FrameSocket). */
 export interface LivePicture { seq: number; width: number; height: number; bitmap: ImageBitmap }
+
+/**
+ * A SurfaceView layer's latest buffer ([id] as a tick's `layers` name it), composited by the page under or over
+ * the window's picture, at the place the tick gives: what a device's compositor does with a game's frames.
+ */
+export interface LiveLayer { id: number; width: number; height: number; bitmap: ImageBitmap }
+
+/** Where a tick puts a layer: in the window's pixels, and over the window or under it (in its hole). */
+export interface LayerPlace { id: number; x: number; y: number; width: number; height: number; above: boolean }
 
 export interface StreamFrame {
   frame: number;
@@ -368,6 +386,11 @@ export class NrpClient {
   #onPicture: ((p: LivePicture) => void) | null = null;
   onPicture(paint: ((p: LivePicture) => void) | null): void {
     this.#onPicture = paint;
+  }
+  /** Who paints a SurfaceView layer's buffers (a renderer in this browser that composites them here). */
+  #onLayer: ((l: LiveLayer) => void) | null = null;
+  onLayer(paint: ((l: LiveLayer) => void) | null): void {
+    this.#onLayer = paint;
   }
 
   #opened = false;
@@ -664,6 +687,7 @@ export class NrpClient {
       };
       const framed: FrameSocket | null = ws instanceof FrameSocket ? ws : null;
       if (framed) framed.onpicture = (p) => { if (this.#onPicture) this.#onPicture(p); else p.bitmap.close(); };
+      if (framed) framed.onlayer = (l) => { if (this.#onLayer) this.#onLayer(l); else l.bitmap.close(); };
       ws.onmessage = (e) => {
         this.#heard = Date.now();
         if (e.data instanceof ArrayBuffer) {

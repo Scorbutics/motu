@@ -45,6 +45,14 @@ interface PageHost {
     fun frameBytes(seq: Int, width: Int, height: Int, bytes: ByteArray)
     /** The live view goes on the page's own WebGL2 canvas (nothing is read back). */
     fun liveOnCanvas(): Boolean
+    /**
+     * Whether the page composites SurfaceView layers itself, as a device's compositor does: each queue's
+     * buffers go to it as they are posted ([layer]), on the producer's thread, and the window's frames
+     * leave a hole where the view is ([SurfaceLayers]). A page that does not: the window draws them.
+     */
+    fun layers(): Boolean = false
+    /** Layer [id]'s new buffer: [width] x [height], 4 bytes a pixel in the live frames' order. */
+    fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer) {}
 }
 
 object Transports {

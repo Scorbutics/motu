@@ -5,7 +5,7 @@ import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate
 import { type NativeBoot, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseRenderer, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { type DrawingStep, drawing as drawingOf } from './drawing.js';
-import { type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
+import { type LayerPlace, type LiveLayer, type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
 
 /**
@@ -613,9 +613,70 @@ function defineScreen(): void {
       #picture?: HTMLCanvasElement;
       #pictureSize = '';
       #drawn: Promise<void> = Promise.resolve();
+      /**
+       * The SurfaceView layers this page composites (a renderer in this browser that hands them over: see
+       * `LiveLayer`), by id: each its own canvas, under the window's picture (seen through its hole) or over it,
+       * placed where the last tick put it. A game's frames reach them as its GL thread posts them, without a tick.
+       */
+      #layers = new Map<number, { canvas: HTMLCanvasElement; place?: LayerPlace }>();
+
+      #layerCanvas(id: number, above: boolean): HTMLCanvasElement {
+        const had = this.#layers.get(id);
+        if (had) return had.canvas;
+        const canvas = document.createElement('canvas');
+        canvas.className = 'frame layer';
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.hidden = true;
+        this.#layers.set(id, { canvas });
+        this.#stackLayer(canvas, above);
+        return canvas;
+      }
+
+      /** Under: between the settled picture and the window's live pictures. Over: above them all. */
+      #stackLayer(canvas: HTMLCanvasElement, above: boolean) {
+        if (above) (this.#picture ?? this.#canvas ?? this.#lastUnder() ?? this.#img!).after(canvas);
+        else (this.#lastUnder() ?? this.#img!).after(canvas);
+        canvas.dataset.above = String(above);
+      }
+
+      #lastUnder(): HTMLCanvasElement | undefined {
+        let last: HTMLCanvasElement | undefined;
+        for (const { canvas } of this.#layers.values()) if (canvas.dataset.above === 'false' && canvas.isConnected) last = canvas;
+        return last;
+      }
+
+      #showLayer(l: LiveLayer) {
+        if (!this.#live || !this.#screen) { l.bitmap.close(); return; }
+        const canvas = this.#layerCanvas(l.id, this.#layers.get(l.id)?.place?.above ?? false);
+        const shown = canvas.getContext('bitmaprenderer');
+        if (!shown) { l.bitmap.close(); return; }
+        shown.transferFromImageBitmap(l.bitmap);
+        canvas.hidden = !this.#layers.get(l.id)?.place;
+      }
+
+      /** Where the tick put each layer (none: the window has none any more, or composites them itself). */
+      #placeLayers(places: LayerPlace[] | undefined) {
+        const seen = new Set<number>();
+        for (const p of places ?? []) {
+          seen.add(p.id);
+          const canvas = this.#layerCanvas(p.id, p.above);
+          const entry = this.#layers.get(p.id)!;
+          if (entry.place?.above !== p.above) this.#stackLayer(canvas, p.above);
+          entry.place = p;
+          const d = this.#density || 1;
+          Object.assign(canvas.style, { left: `${p.x / d}px`, top: `${p.y / d}px`, width: `${p.width / d}px`, height: `${p.height / d}px` });
+        }
+        for (const [id, { canvas }] of this.#layers) if (!seen.has(id)) { canvas.remove(); this.#layers.delete(id); }
+      }
+
+      #hideLayers() {
+        for (const { canvas } of this.#layers.values()) canvas.remove();
+        this.#layers.clear();
+      }
 
       #setLive(on: boolean) {
         this.#live = on;
+        if (!on) this.#hideLayers();
         this.toggleAttribute('data-motu-live', on);
         if (this.#liveButton) {
           this.#liveButton.textContent = on ? '● live' : '○ live';
@@ -956,8 +1017,9 @@ function defineScreen(): void {
         const canvas = document.createElement('canvas');
         canvas.className = 'frame';
         // The live picture's canvas over the others; the 2D one between it and the settled picture.
-        if (kind === 'bitmaprenderer') (this.#canvas ?? this.#img!).after(canvas);
-        else this.#img!.after(canvas);
+        // SurfaceView layers composited here go under both (see #stackLayer).
+        if (kind === 'bitmaprenderer') (this.#canvas ?? this.#lastUnder() ?? this.#img!).after(canvas);
+        else (this.#lastUnder() ?? this.#img!).after(canvas);
         return canvas;
       }
 
@@ -990,6 +1052,7 @@ function defineScreen(): void {
           if (!this.#live) { p.bitmap.close(); return; }
           this.#showPicture(p.bitmap, p.width, p.height);
         });
+        this.#client.onLayer((l) => this.#showLayer(l));
         while (this.#live && (this.#fingers.size > 0 || still < 10)) {
           // In step with the display, unless this frame is late already: a tick answered in more than a
           // display frame (a renderer in this browser, on a phone) goes again at once, not one frame later.
@@ -1007,8 +1070,10 @@ function defineScreen(): void {
           last = this.#lastTick = now;
           if (!this.isConnected) break; // this screen went away (another state is shown): nothing to tick
           if (!r || r.type !== 'settled') { console.error(`motu: live tick: ${(r as NrpError | null)?.message}`); break; }
-          const t = r as Settled & { animating?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply };
+          const t = r as Settled & { animating?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply; layers?: LayerPlace[] };
           if (t.app) this.#showApp(t.app);
+          // A tick that drew nothing (sync -1, a window not laid out yet) keeps the layers where they are.
+          if ((t as { sync?: number }).sync !== -1 || t.layers) this.#placeLayers(t.layers);
           this.#wakeIn = t.wakeInMs ?? null;
           if (t.keyboard != null && t.keyboard !== this.#keyboardWanted) this.#showKeyboard(t.keyboard);
           const pic = t.bitmap ?? t.png;
@@ -1849,10 +1914,14 @@ function defineScreen(): void {
             canvas.width = png.width;
             canvas.height = png.height;
           }
-          canvas.getContext('2d')!.drawImage(png, 0, 0);
+          const g = canvas.getContext('2d')!;
+          // A window with SurfaceView layers composited here has holes: what the last picture had there goes.
+          if (this.#layers.size) g.clearRect(0, 0, canvas.width, canvas.height);
+          g.drawImage(png, 0, 0);
           canvas.hidden = false;
           return;
         }
+        this.#hideLayers(); // a settled frame is the whole screen, its layers drawn in it
         this.#img!.src = `data:image/png;base64,${png}`;
         // A settled frame is the whole screen; the live canvas keeps what was pushed, for the next push.
         if (this.#canvas) this.#canvas.hidden = true;

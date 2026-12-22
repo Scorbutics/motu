@@ -1275,6 +1275,7 @@ class MotuRenderer {
                 .put("animating", true).put("sync", -1).put("width", kept.width).put("height", kept.height)
             return Triple(out, kept, -1)
         }
+        SurfaceLayers.page = page
         val surface = LiveSurface.of(view, live, page).also { live = it }
         if (liveStale) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
         val settling = android.os.SystemClock.uptimeMillis() < liveUntil
@@ -1291,7 +1292,11 @@ class MotuRenderer {
         // whatever the app's views do: the page comes back within a frame to take them, as a device's
         // compositor would. Without it the page stopped ticking before the producer's first buffer, and
         // showed nothing until a tap.
+        // So does a page that composites the layers itself: their buffers reach it on their own, but the app's main
+        // thread, which only runs in ticks, must keep running while a producer is on screen (what a producer posts
+        // to it, a game's import telling its views). Such a tick is cheap: a buffer does not dirty the window.
         (listOfNotNull(wakeInMs()) + listOfNotNull(16L.takeIf { SurfaceLayers.any(view) })).minOrNull()?.let { out.put("wakeInMs", it) }
+        SurfaceLayers.placed(view)?.let { out.put("layers", it) }
         out.put("keyboard", keyboard.wanted(view)) // the app asked for a keyboard: the page shows its own
         if (benchKind == "text") out.put("text", FrameBench.text)
         if (benchKind == "timer") out.put("timer", JSONObject().put("delay", FrameBench.delayTicks).put("handler", FrameBench.handlerTicks))

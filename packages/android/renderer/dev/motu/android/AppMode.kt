@@ -171,6 +171,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                     .apply { isAccessible = true }.invoke(null) as List<android.database.sqlite.SQLiteDatabase>)
                     .forEach { db -> runCatching { db.close() } }
             }
+            forgetGraph()
             context.databaseList().filter { !it.endsWith("-journal") && !it.endsWith("-wal") && !it.endsWith("-shm") }
                 .forEach { context.deleteDatabase(it) }
             listOf(context.filesDir, context.cacheDir).forEach { dir -> dir.listFiles()?.forEach { it.deleteRecursively() } }
@@ -193,6 +194,30 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             ?: launcher()
             ?: throw Contradicted("the app declares no LAUNCHER activity, and the launch names none")
         push(intent, requestCode = null)
+    }
+
+    /**
+     * What an uninstall ends with the process, beyond the files: the app's Hilt graph. Its singletons hold what
+     * they opened (SQLDelight's driver, a RoomDatabase: the very connection just closed, never reopened), so an
+     * app relaunched in this process waited for its data for ever. The next screen asks for the graph and gets
+     * a new one. A DataStore the old graph made still counts its file as taken: forgotten too, or the new
+     * one refuses to open it. What an app keeps in its own statics (a `preferencesDataStore` delegate's
+     * values, a Koin graph) stays: only a new process forgets those.
+     */
+    private fun forgetGraph() {
+        runCatching {
+            val app = context.applicationContext
+            val holder = app.javaClass.methods.firstOrNull { it.name == "componentManager" && it.parameterCount == 0 } ?: return@runCatching
+            val manager = holder.invoke(app)
+            val component = generateSequence<Class<*>>(manager.javaClass) { it.superclass }
+                .firstNotNullOf { c -> c.declaredFields.firstOrNull { it.name == "component" } }.apply { isAccessible = true }
+            component.set(manager, null)
+        }.onFailure { println("motu: the app's Hilt graph was not renewed (${it.message}): its singletons outlive this fresh launch") }
+        runCatching {
+            val storage = Class.forName("androidx.datastore.core.FileStorage")
+            val files = storage.getDeclaredField("activeFiles").apply { isAccessible = true }.get(null) as MutableCollection<*>
+            synchronized(files) { files.clear() }
+        }
     }
 
     /**

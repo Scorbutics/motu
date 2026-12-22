@@ -7,7 +7,6 @@
   "native": {
     "renderer": "../../android/run-renderer.sh",
     "gradle": "../../../upstream",
-    "web": "../../android/build/web",
-    "server": "/__motu_renderer"
+    "web": "../../android/build/web"
   }
 }

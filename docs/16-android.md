@@ -351,6 +351,11 @@ named in the renderer's log and the rest go on. The app then opens on the launch
 affinity (a debug tool such as LeakCanary adds a second one), through an `<activity-alias>` when the
 launcher is one.
 
+A fresh launch (the bezel's Relaunch) gets a new renderer process. In the browser there is only one, so
+the renderer forgets what an uninstall would: the stored files, open databases, permissions, and the
+app's Hilt graph with the singletons that hold them. What an app keeps in statics (a Koin graph, the
+values a `preferencesDataStore` delegate has read) lives on there until the page is reloaded.
+
 This means the libraries of the build you render really run. An app whose DEBUG build carries a
 Firebase or analytics key may report from the renderer as it would from an emulator.
 

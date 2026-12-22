@@ -40,7 +40,9 @@ import org.robolectric.shadows.ShadowToast
  */
 class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit, private val finger: Finger,
               private val keyboard: Keyboard) {
-    private class Entry(val controller: ActivityController<out Activity>, val intent: Intent, val requestCode: Int?) {
+    /** An Activity running, in its [process] (see [Processes]). */
+    private class Entry(val controller: ActivityController<out Activity>, val intent: Intent, val requestCode: Int?,
+                        val process: String) {
         val activity: Activity get() = controller.get()
     }
 
@@ -111,6 +113,11 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true)
             }
             "back" -> back()
+            "upload" -> {
+                // A piece of a picked file, ahead of the answer that names it: nothing on screen changes.
+                device.upload(m)
+                return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app")
+            }
             "state" -> {}
             "answer" -> answer(m)
             "device" -> {
@@ -118,7 +125,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
                 m.optJSONObject("set")?.let { device.set(it) }
                 m.optString("notification").ifEmpty { null }?.let { device.tapNotification(it) }
             }
-            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, answer, device, state (the display: NRP display)")
+            else -> throw Contradicted("app action '$action': one of launch, tap, pointer, key, text, back, answer, upload, device, state (the display: NRP display)")
         }
         follow(lenient = m.optBoolean("lenient"))
         return reply(seq)
@@ -141,6 +148,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
      * started an Activity, or one finished — so the next frame is the new screen, as on a device.
      */
     fun followIfPending(): Boolean {
+        reap()
         val entry = stack.lastOrNull() ?: return false
         syncFocus() // a dialog or popup the ticks' time opened takes the focus
         if (covered() == null) device.observe(entry.activity)?.let { show(it, entry); return true }
@@ -152,7 +160,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
 
     private fun launch(m: JSONObject) {
         device.install()
-        while (stack.isNotEmpty()) stack.removeAt(stack.size - 1).controller.pause().stop().destroy()
+        while (stack.isNotEmpty()) stack.removeAt(stack.size - 1).let { e -> Processes.inside(e.process) { e.controller.pause().stop().destroy() } }
         device.pending = null
         device.outside = null
         device.returning = null
@@ -248,9 +256,11 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         for (entry in stack) {
             val state = android.os.Bundle()
             val resumed = entry === stack.last() && life == Life.RESUMED
-            if (resumed) entry.controller.pause()
-            entry.controller.saveInstanceState(state)
-            if (resumed) entry.controller.resume().postResume()
+            Processes.inside(entry.process) {
+                if (resumed) entry.controller.pause()
+                entry.controller.saveInstanceState(state)
+                if (resumed) entry.controller.resume().postResume()
+            }
             out.put(JSONObject().put("activity", entry.activity.localClassName)
                 .put("intent", marshal(entry.activity.localClassName) { entry.intent.writeToParcel(it, 0) })
                 .put("state", marshal(entry.activity.localClassName) { it.writeBundle(state) })
@@ -283,10 +293,14 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         finger.drop() // the window under it goes away
         val component = intent.component ?: throw Contradicted("cannot start $intent: no component")
         val cls = activityClass(component)
-        stack.lastOrNull()?.controller?.pause()
+        val below = stack.lastOrNull()
+        below?.let { b -> Processes.inside(b.process) { b.controller.pause() } }
+        // In its process (android:process), started if it is not running.
+        val process = Processes.of(component)
+        Processes.front(process)
         val controller = if (state == null) Robolectric.buildActivity(cls, intent).setup() else Robolectric.buildActivity(cls, intent).setup(state)
-        stack.lastOrNull()?.controller?.stop()
-        stack += Entry(controller, intent, requestCode)
+        below?.let { b -> Processes.inside(b.process) { b.controller.stop() } }
+        stack += Entry(controller, intent, requestCode, process)
         life = Life.RESUMED
     }
 
@@ -299,7 +313,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         finger.drop()
         for (entry in stack) {
             val before = entry.activity
-            entry.controller.configurationChange(config)
+            Processes.inside(entry.process) { entry.controller.configurationChange(config) }
             // A relaunch makes a new window; the sandbox's relaunch does not add it (ActivityThread does,
             // on a device, as it did when this Activity started — `setup()` ends with it).
             if (entry.activity !== before && !entry.activity.window.decorView.isAttachedToWindow) entry.controller.visible()
@@ -510,12 +524,33 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         val done = shadowOf(entry.activity)
         val resultCode = done.resultCode
         val data = done.resultIntent
-        entry.controller.pause().stop().destroy()
+        Processes.inside(entry.process) { entry.controller.pause().stop().destroy() }
         events.put(JSONObject().put("kind", "finished").put("activity", entry.activity.localClassName)
             .put("result", if (entry.requestCode != null) resultName(resultCode) else JSONObject.NULL))
-        val below = stack.lastOrNull() ?: return
+        val below = stack.lastOrNull() ?: return reap()
+        Processes.front(below.process)
         if (entry.requestCode != null) shadowOf(below.activity).receiveResult(entry.intent, resultCode, data)
         below.controller.restart().resume()
+        reap()
+    }
+
+    /**
+     * The processes the app ended (`Process.killProcess`, as a game's Activity does in its onDestroy) take their Activities
+     * with them, with no callback, as on a device; the one now in front comes back.
+     */
+    private fun reap() {
+        val gone = Processes.killed()
+        if (gone.isEmpty()) return
+        val top = stack.lastOrNull()
+        stack.removeAll { it.process in gone }
+        events.put(JSONObject().put("kind", "processEnded").put("processes", JSONArray(gone)))
+        val now = stack.lastOrNull() ?: return
+        Processes.front(now.process)
+        if (now !== top) {
+            finger.drop()
+            now.controller.restart().resume()
+            life = Life.RESUMED
+        }
     }
 
     private fun resultName(code: Int) = when (code) {

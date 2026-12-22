@@ -31,8 +31,12 @@ const snapFile = path.resolve(snapArg);
 const site = (() => {
   // The site the snapshot was taken on: the one whose SHA256SUMS hashes to the header's siteId
   // (snap/integrity.js). A snapshot restores only on its own java.wasm.
-  const b = fs.readFileSync(snapFile).subarray(0, 1 << 20);
-  const h = JSON.parse(b.toString("utf8", 8, 8 + b.readUInt32LE(4)));
+  // (the header at its own length: one that keeps modules, as sowasm's JIT does, is tens of megabytes)
+  const fd = fs.openSync(snapFile, "r"), head = Buffer.alloc(8);
+  fs.readSync(fd, head, 0, 8, 0);
+  const b = Buffer.alloc(head.readUInt32LE(4));
+  fs.readSync(fd, b, 0, b.length, 8); fs.closeSync(fd);
+  const h = JSON.parse(b.toString("utf8"));
   const { siteSums } = require(path.join(require("./wjasm.js").root, "snap/integrity.js"));
   const sites = fs.readdirSync(path.join(ROOT, "out"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, "out", d.name));
   const found = sites.filter((d) => fs.existsSync(path.join(d, "java.wasm")) && siteSums(d)?.id === h.siteId);
@@ -180,8 +184,16 @@ fs.writeFileSync(path.join(out, "host.json"), JSON.stringify({ mounts, stats }))
 // replay never loaded (a tap on something it never touched, another screen) is read from these.
 fs.rmSync(path.join(out, "host"), { recursive: true, force: true });
 let hostBytes = 0;
+// A class file of a classpath folder that the pack holds whole is not linked: a host may refuse its name (A$B.class),
+// and the page never asks the host for it.
+const inFolder = (f) => classpath.some((e) => f.path.startsWith(e + "/") && fs.statSync(e).isDirectory());
+const packedWhole = (f) => f.pages && f.pages.length >= Math.ceil(fs.statSync(f.path).size / 4096);
 for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) {
   if (!fs.existsSync(f.path)) throw new Error(`${f.path}: in the pack, not on this machine`);
+  if (inFolder(f) && !/^[\w.@+-]+$/.test(path.basename(f.path))) {
+    if (packedWhole(f)) continue;
+    throw new Error(`${f.path}: a name a host may refuse, and the pack holds only part of it`);
+  }
   const dest = path.join(out, "host", f.path);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.symlinkSync(fs.realpathSync(f.path), dest);

@@ -1360,6 +1360,7 @@ class MotuRenderer {
                 .put("animating", true).put("sync", -1).put("width", kept.width).put("height", kept.height)
             return Triple(out, kept, -1)
         }
+        SurfaceLayers.page = page
         val surface = LiveSurface.of(view, live, page).also { live = it }
         if (liveStale && livePressed) liveUntil = android.os.SystemClock.uptimeMillis() + 1000
         livePressed = false
@@ -1373,12 +1374,21 @@ class MotuRenderer {
             .put("sync", sync)
             .put("frameMs", (t1 - t0) / 1e6).put("drawMs", (t2 - t1) / 1e6)
             .put("width", surface.width).put("height", surface.height)
-        val wake = wakeInMs()
+        // A SurfaceView on screen has a producer of its own (a game's GL thread, a video) that posts buffers
+        // whatever the app's views do: the page comes back within a frame to take them, as a device's
+        // compositor would. Without it the page stopped ticking before the producer's first buffer, and
+        // showed nothing until a tap.
+        // So does a page that composites the layers itself: their buffers reach it on their own, but the app's main
+        // thread, which only runs in ticks, must keep running while a producer is on screen (what a producer posts
+        // to it, a game's import telling its views). Such a tick is cheap: a buffer does not dirty the window.
+        val wake = (listOfNotNull(wakeInMs()) + listOfNotNull(16L.takeIf { SurfaceLayers.any(view) })).minOrNull()
         wake?.let { out.put("wakeInMs", it) }
+        SurfaceLayers.placed(view)?.let { out.put("layers", it) }
         // IDLE: nothing in this frame or after it can change the screen without new input — nothing moves
         // or settles, nothing is due on the main looper or Compose's clock, no finger is down and no app
         // thread may still post a result (see appThreadsBusy). A page may stop ticking at once then,
-        // rather than ticking a rest period through for a result that cannot come.
+        // rather than ticking a rest period through for a result that cannot come. A SurfaceView's
+        // producer keeps a wake, so such a page is never idle.
         if (!surface.animating && !settling && wake == null && !finger.held && !appThreadsBusy()) out.put("idle", true)
         out.put("keyboard", keyboard.wanted(view)) // the app asked for a keyboard: the page shows its own
         if (benchKind == "text") out.put("text", FrameBench.text)

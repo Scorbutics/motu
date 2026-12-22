@@ -34,3 +34,5 @@ packages:
   # views drawn by the iOS Simulator and by OpenSwiftUI on Linux, never looked at by an engine fix.
   - 'examples/ios-sudoku/motu'
   - 'examples/ios-scrumdinger/motu'
+  # PSDK's engine (arm64 libraries) on the app's SurfaceView: native libraries in the lagoon (packages/android-browser/native-libs).
+  - 'examples/psdk-engine/motu'

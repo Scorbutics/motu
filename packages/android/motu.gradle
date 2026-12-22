@@ -418,7 +418,9 @@ afterEvaluate {
         inputs.files(merged)
         def out = new File(motuHome, 'build/classpath.txt')
         def libsOut = new File(motuHome, 'build/native-libraries.txt')
-        outputs.files(out, libsOut)
+        // The arm64 ones by path: what a renderer that translates them (android-browser's native-libs) loads.
+        def arm64Out = new File(motuHome, 'build/native-libraries-arm64.txt')
+        outputs.files(out, libsOut, arm64Out)
         doLast {
             out.parentFile.mkdirs()
             out.text = test.classpath.files.collect { it.absolutePath }.join('\n') + '\n'
@@ -426,6 +428,9 @@ afterEvaluate {
             def libs = new TreeSet<String>()
             merged.files.findAll { it.isDirectory() }.each { d -> d.eachFileRecurse(groovy.io.FileType.FILES) { if (it.name.endsWith('.so')) libs << it.name } }
             libsOut.text = libs.collect { it + '\n' }.join('')
+            def arm64 = new TreeSet<String>()
+            merged.files.findAll { it.isDirectory() }.each { d -> d.eachFileRecurse(groovy.io.FileType.FILES) { if (it.name.endsWith('.so') && it.parentFile.name == 'arm64-v8a') arm64 << it.absolutePath } }
+            arm64Out.text = arm64.collect { it + '\n' }.join('')
             println "motu: native libraries (${libs.size()}) -> ${libsOut}"
         }
     }

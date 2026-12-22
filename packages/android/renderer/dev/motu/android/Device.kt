@@ -157,6 +157,9 @@ class Device(private val note: (JSONObject) -> Unit) {
         return asked
     }
 
+    /** A piece of a file the person picks, sent before the pick's answer names it (see [DeviceApps.upload]). */
+    fun upload(m: JSONObject) = apps.upload(m)
+
     /** The person taps a notification: its content intent is sent, as the shade sends it. */
     fun tapNotification(key: String) = shade.tapNotification(key)
 

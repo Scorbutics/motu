@@ -52,7 +52,9 @@ export interface DeviceState {
 
 export interface DeviceNotification { key: string; title: string | null; text: string | null; channel: string | null; tappable: boolean; actions: string[] }
 
-export type DeviceAnswer = (m: Record<string, unknown>) => void;
+/** Answers what is on screen. A picked file goes as itself (`{ name, type, size, blob }` in `files`): the page sends
+ * it to the renderer in pieces before the answer (see MotuScreen), telling `progress` how far it is. */
+export type DeviceAnswer = (m: Record<string, unknown>, progress?: (sent: number, total: number) => void) => void;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -150,7 +152,7 @@ export class SystemUi {
     this.layer.hidden = !key;
     if (!key) return;
     if (pending) {
-      const a = (m: Record<string, unknown>) => this.answer({ id: pending.id, ...m });
+      const a: DeviceAnswer = (m, progress) => this.answer({ id: pending.id, ...m }, progress);
       if (pending.kind === 'permission') this.#permission(pending, a);
       else if (pending.kind === 'share') this.#share(pending, a);
       else if (pending.kind === 'resolver') this.#resolver(pending, a);
@@ -427,27 +429,28 @@ export class SystemUi {
       el('span', 'sys-pick-title', p.multiple ? 'Select items' : 'Select an item'));
     c.append(top, el('p', 'sys-pick-types', `${p.app} · ${(p.types as string[] ?? []).join(', ')}`));
     const list = el('ul', 'sys-pick-list');
-    const chosen: { name: string; type: string; data: string }[] = [];
+    const chosen: { name: string; type: string; size: number; blob: Blob }[] = [];
     const file = el('input');
     file.type = 'file';
     file.multiple = !!p.multiple;
     const accept = (p.types as string[] ?? []).filter((t) => t !== '*/*').join(',');
     if (accept) file.accept = accept;
     file.hidden = true;
-    const ok = button('sys-option', 'Select', () => answer({ choice: 'pick', files: chosen }));
+    // The files themselves, not their contents: a game's archive is hundreds of MB, which no message can carry.
+    const ok = button('sys-option', 'Select', () => {
+      ok.disabled = true;
+      const total = chosen.reduce((n, f) => n + f.size, 0);
+      answer({ choice: 'pick', files: chosen }, (sent) => { ok.textContent = `Copying… ${total ? Math.floor((100 * sent) / total) : 100}%`; });
+    });
     ok.disabled = true;
     file.addEventListener('change', () => {
+      if (!p.multiple) { chosen.length = 0; list.replaceChildren(); }
       for (const f of file.files ?? []) {
-        const r = new FileReader();
-        r.onload = () => {
-          if (!p.multiple) { chosen.length = 0; list.replaceChildren(); }
-          chosen.push({ name: f.name, type: f.type, data: String(r.result) });
-          const li = el('li', '', `${f.name} · ${bytes(f.size)}`);
-          if (f.type.startsWith('image/')) { const i = el('img', 'sys-thumb'); i.src = String(r.result); i.alt = ''; li.prepend(i); }
-          list.append(li);
-          ok.disabled = false;
-        };
-        r.readAsDataURL(f);
+        chosen.push({ name: f.name, type: f.type, size: f.size, blob: f });
+        const li = el('li', '', `${f.name} · ${bytes(f.size)}`);
+        if (f.type.startsWith('image/')) { const i = el('img', 'sys-thumb'); i.src = URL.createObjectURL(f); i.alt = ''; li.prepend(i); }
+        list.append(li);
+        ok.disabled = false;
       }
     });
     c.append(list, button('sys-cam-source', 'From this computer…', () => file.click()), file, ok);

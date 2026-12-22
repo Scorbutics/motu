@@ -1,0 +1,13 @@
+{
+  "title": "PSDK engine — an Android app's arm64 libraries in the browser",
+  "about": "PSDK's engine (a Ruby VM and LiteRGSS, the app's arm64 libraries) drawing on the app's own SurfaceView, rendered by its Compose code in a Robolectric renderer (motu/android). Start the renderer first: motu/android/run-renderer.sh",
+  "transport": "mock",
+  "defaultTheme": "motu",
+  "mount": "react",
+  "stations": {},
+  "native": {
+    "renderer": "../../android/run-renderer.sh",
+    "web": "../../android/build/web",
+    "server": "/__motu_renderer"
+  }
+}

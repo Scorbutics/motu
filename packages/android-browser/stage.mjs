@@ -56,7 +56,17 @@ const shipped = readFileSync(libsFile, 'utf8').split('\n').filter(Boolean);
 const nativeLibraries = shipped.filter((l) => !NEVER_LOADED[l]);
 const setAside = shipped.filter((l) => NEVER_LOADED[l]);
 if (setAside.length) console.log(`native libraries set aside (never loaded at the renderer's API level): ${setAside.map((l) => `${l} — ${NEVER_LOADED[l]}`).join('; ')}`);
-if (nativeLibraries.length) {
+// MOTU_NATIVE_LIBS=translate: staged anyway, for a JVM that translates arm64 libraries while it runs (WjASM with
+// sowasm, native-libs/): their arm64 copies go to build/web/lib, the folder its java.library.path names.
+const translated = process.env.MOTU_NATIVE_LIBS === 'translate';
+if (nativeLibraries.length && translated) {
+  const arm64File = join(APP_MOTU, 'build/native-libraries-arm64.txt');
+  const arm64 = existsSync(arm64File) ? readFileSync(arm64File, 'utf8').split('\n').filter(Boolean) : [];
+  const missing = nativeLibraries.filter((l) => !arm64.some((p) => basename(p) === l));
+  if (missing.length) { console.error(`stage.mjs: no arm64 build of ${missing.join(', ')} (motuClasspath's native-libraries-arm64.txt)`); process.exit(2); }
+  console.log(`native libraries, translated while they run: ${nativeLibraries.join(', ')}`);
+}
+if (nativeLibraries.length && !translated) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const reason = 'This renderer is not available because the app contains native libraries';
@@ -67,6 +77,11 @@ if (nativeLibraries.length) {
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'cp'), { recursive: true });
+if (nativeLibraries.length) {
+  mkdirSync(join(OUT, 'lib'), { recursive: true });
+  for (const p of readFileSync(join(APP_MOTU, 'build/native-libraries-arm64.txt'), 'utf8').split('\n').filter(Boolean))
+    if (!NEVER_LOADED[basename(p)]) cpSync(p, join(OUT, 'lib', basename(p)));
+}
 mkdirSync(join(OUT, 'res'), { recursive: true });
 mkdirSync(join(OUT, 'android-all'), { recursive: true });
 

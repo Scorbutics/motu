@@ -56,9 +56,12 @@ const at = (p) => `${B}/__motu_tree/${sha(treeBytes)}/${p}`;
 {
   const r = await fetch(at('index.html'));
   t('a page in a tree is served as html', r.status === 200 && /text\/html/.test(r.headers.get('content-type')) && (await r.text()) === '<b>');
-  t('…a page marked isolate isolates itself', r.headers.get('document-isolation-policy') === 'isolate-and-require-corp' && r.headers.get('cross-origin-embedder-policy') === 'credentialless');
+  t('…a page marked isolate isolates itself', r.headers.get('document-isolation-policy') === 'isolate-and-require-corp' && r.headers.get('cross-origin-embedder-policy') === 'require-corp');
   const under = await fetch(at('index.html?motu-coi=1'));
-  t('…but not under a parent that is isolated already (it would get a process of its own)', under.status === 200 && !under.headers.get('document-isolation-policy') && under.headers.get('cross-origin-embedder-policy') === 'credentialless');
+  t('…but not under a parent that is isolated already (it would get a process of its own)', under.status === 200 && !under.headers.get('document-isolation-policy') && under.headers.get('cross-origin-embedder-policy') === 'require-corp');
+  // require-corp, not credentialless: under a shell isolated by require-corp (a browser without credentialless) a
+  // frame or worker that says credentialless says nothing that browser knows, and is refused.
+  t('a tree\'s files say require-corp, which every browser that isolates knows', (await fetch(at('cp/app.jar'))).headers.get('cross-origin-embedder-policy') === 'require-corp');
   t('a file that is not marked does not isolate itself', !(await fetch(at('cp/app.jar'))).headers.get('document-isolation-policy'));
   const h = await fetch(at('cp/app.jar'), { method: 'HEAD', headers: { range: 'bytes=0-1' } });
   t('HEAD answers the length of the range, no body', h.status === 206 && h.headers.get('content-length') === '2');

@@ -121,6 +121,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-list-style-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-navigation-motion-probe': {
     input: [],
     output: {  },
@@ -147,6 +152,11 @@ export const CONTRACTS = {
     effects: [],
   },
   'x-redaction-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-scroll-edge-probe': {
     input: [],
     output: {  },
     effects: [],
@@ -192,6 +202,16 @@ export const CONTRACTS = {
     effects: [],
   },
   'x-symbol-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-symbol-size-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-tab-bar-probe': {
     input: [],
     output: {  },
     effects: [],

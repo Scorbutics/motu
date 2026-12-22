@@ -18,6 +18,11 @@
 #ifndef HWUI_THREADBASE_H
 #define HWUI_THREADBASE_H
 
+// MOTU_WASM_JVM (build.py --jvm): built with threads, so the render thread is a real thread again, as
+// on a host JVM (its host loop waits on a condition variable; a snapshot parks it there). The inline
+// design below needs single-threaded primitives: a post under a held lock deadlocks with real ones
+// (DrawFrameTask::postAndWait). CommonPool stays inline: it takes no lock.
+
 #include <utils/Thread.h>
 
 #include <algorithm>
@@ -31,7 +36,7 @@ class ThreadBase : public Thread {
     PREVENT_COPY_AND_ASSIGN(ThreadBase);
 
 public:
-#ifdef MOTU_WASM
+#if defined(MOTU_WASM) && !defined(MOTU_WASM_JVM)
     // motu wasm build: no threads in a page. Posting work runs it now, on the caller (the JVM's
     // thread), so runSync() finds its future already set and nothing ever waits.
     ThreadBase() : Thread(false), mQueue([this]() { motuDrain(); }, mLock) {}
@@ -43,7 +48,7 @@ public:
 
     void requestExit() { Thread::requestExit(); }
 
-#ifdef MOTU_WASM
+#if defined(MOTU_WASM) && !defined(MOTU_WASM_JVM)
     void start(const char* = "ThreadBase") { mMotuStarted = true; }
     bool isRunning() const { return mMotuStarted; }
 #else
@@ -52,7 +57,7 @@ public:
 
     void join() { Thread::join(); }
 
-#ifndef MOTU_WASM
+#if !defined(MOTU_WASM) || defined(MOTU_WASM_JVM)
     bool isRunning() const { return Thread::isRunning(); }
 #endif
 
@@ -62,7 +67,9 @@ protected:
         nsecs_t nextWakeup = mQueue.nextWakeup(lock);
         std::chrono::nanoseconds duration = std::chrono::nanoseconds::max();
         if (nextWakeup < std::numeric_limits<nsecs_t>::max()) {
-            int timeout = nextWakeup - WorkQueue::clock::now();
+            // 64 bits (AOSP has an int): work posted to run at once has runAt 0, and 0 - now cut to 32
+            // bits is positive half of the time, up to 2.1 s of sleep with that work waiting.
+            nsecs_t timeout = nextWakeup - WorkQueue::clock::now();
             if (timeout < 0) timeout = 0;
             duration = std::chrono::nanoseconds(timeout);
         }
@@ -80,7 +87,7 @@ protected:
     }
 
 private:
-#ifdef MOTU_WASM
+#if defined(MOTU_WASM) && !defined(MOTU_WASM_JVM)
     // process() runs the items that were due when it started; work those items post lands in the
     // queue after that snapshot. So a post during a drain only marks it, and the drain goes round
     // again until a pass posts nothing. (Leaving it queued blocks every later runSync: WorkQueue only

@@ -13,6 +13,7 @@ and `MODULE_LICENSE_*` files) — read those texts for the terms themselves.
 | --- | --- | --- |
 | `motu_native.wasm` (`aosp-wasm/`) | AOSP's host `libandroid_runtime` and its dependencies, compiled with emcc | **served to browsers** by the staged build (`serve.mjs`, a published lagoon), under `/native-gl` |
 | the browser JVM | CheerpJ, by Leaning Technologies | **loaded by the browser from CheerpJ's CDN**; never bundled or self-hosted by motu |
+| WjASM's `java.wasm` with Android's natives (`wjasm/link/`) | [WjASM](https://github.com/Scorbutics/WjASM) (OpenJDK, GPL-2.0-only) with `aosp-wasm/` built `--jvm` linked in | **served to browsers** by a lagoon staged with `wjasm/stage-web.js`; see WjASM's `LICENSES.md`, including its open point on linking Apache-2.0 natives into a GPL-2.0-only program |
 
 `motu_native.wasm` is the artefact that leaves the machine (to whichever browser opens the staged
 build), so its components' notices must travel with it wherever it is served.
@@ -22,6 +23,8 @@ build), so its components' notices must travel with it wherever it is served.
 - `aosp-wasm/patches/` — modify AOSP sources (Apache-2.0 unless the patched file says otherwise);
   distributed under the terms of the files they change.
 - `patches/` — modify Robolectric's sources (MIT), for CheerpJ's bytecode gaps; under Robolectric's terms.
+- `wjasm/robo/patches/`, `wjasm/robo/direct-patches/` (its `SandboxClassLoader.java`) — modify Robolectric's
+  sources (MIT) for WjASM; under Robolectric's terms.
 
 ## CheerpJ
 

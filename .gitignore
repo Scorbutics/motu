@@ -28,3 +28,6 @@ dist-sandbox/
 
 # Build output of scripts/build-packages.mjs: what @motujs/cli ships from outside its own package
 packages/cli/bundled/
+
+# WjASM (packages/android-browser/wjasm/app.js): this machine's app settings
+packages/android-browser/wjasm/local.env

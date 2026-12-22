@@ -226,6 +226,10 @@ if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
     `    <font weight="${w}" style="italic">Roboto-${n === 'Regular' ? '' : n}Italic.ttf</font>`]);
   writeFileSync(join(nat, 'fonts/fonts.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<familyset version="23">\n  <family name="sans-serif">\n${fonts.join('\n')}\n  </family>\n  <family>\n    <font weight="400" style="normal">${SYMBOLS}</font>\n  </family>\n${extraFamilies}</familyset>\n`);
   execFileSync('unzip', ['-oqj', join(m2, ver, allJar), 'icu/icudt*.dat', '-d', nat]);
+  // Android's hyphenation patterns (54 files, 1.8 MB): Hyphenator.init maps every language's at boot,
+  // so a WjASM snapshot holds them and a page never fetches them (wjasm/robo/run-node.sh mounts them).
+  // Without them an app that turns hyphenation on gets none ("Target Hyphenator not found").
+  execFileSync('unzip', ['-oqj', dist, 'hyphen-data/*', '-d', join(nat, 'hyphen-data')]);
   // The loader copies these into /files/ (java.io.File needs a real directory; /app/ is HTTP).
   writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1')), SYMBOLS, ...extra].join('\n') + '\n');
   native = true;

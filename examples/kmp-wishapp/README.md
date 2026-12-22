@@ -101,6 +101,11 @@ holds the screens to what its Kotlin stored.
 - Typing goes at the end of a field: no moving the caret, no selection. `@FocusState` does not follow it.
 - **Menus do not open.** The wish's "…" button (mark done, delete) is not drawn, and a long press on a link or a
   tag opens nothing. So a wish cannot be marked done or deleted from its page.
+- An `if` inside a toolbar group is read once: the list's share button, which waits for the wishes, never
+  comes. "Edit" on the list does nothing. After Relaunch with live on, the settings may not open until the
+  page is reloaded. Live, the lines between rows are not always drawn.
+- A plural (`.stringsdict`) read through `NSLocalizedString` always takes its "other" form.
+- The screen behind the settings sheet is black, not the receded main screen.
 - A link in a list is blue with no chevron; an iPhone draws it black with one. Markdown in a text shows as written.
 - Text is in DejaVu Sans or Inter, not San Francisco. The symbols are Material's, at estimated sizes
   (`symbols/`), not Apple's.

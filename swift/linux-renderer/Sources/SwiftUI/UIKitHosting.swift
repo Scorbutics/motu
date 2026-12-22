@@ -220,6 +220,18 @@ enum UIKitColors {
         "blue": [0, 0, 1, 1], "cyan": [0, 1, 1, 1], "yellow": [1, 1, 0, 1], "magenta": [1, 0, 1, 1],
         "orange": [1, 0.5, 0, 1], "purple": [0.5, 0, 0.5, 1], "brown": [0.6, 0.4, 0.2, 1], "clear": [0, 0, 0, 0],
     ]
+    /// UIKit's semantic colours, as iOS resolves them in light mode (WIP: in dark mode too).
+    static let semantic: [String: (UInt32, Double)] = [
+        "tertiaryLabel": (0x3C3C43, 0.3), "quaternaryLabel": (0x3C3C43, 0.18), "placeholderText": (0x3C3C43, 0.3),
+        "separator": (0x3C3C43, 0.29), "opaqueSeparator": (0xC6C6C8, 1), "link": (0x007AFF, 1),
+        "systemFill": (0x787880, 0.2), "secondarySystemFill": (0x787880, 0.16),
+        "tertiarySystemFill": (0x767680, 0.12), "quaternarySystemFill": (0x747480, 0.08),
+        "systemBackground": (0xFFFFFF, 1), "secondarySystemBackground": (0xF2F2F7, 1), "tertiarySystemBackground": (0xFFFFFF, 1),
+        "systemGroupedBackground": (0xF2F2F7, 1), "secondarySystemGroupedBackground": (0xFFFFFF, 1),
+        "tertiarySystemGroupedBackground": (0xF2F2F7, 1),
+        "systemGray2": (0xAEAEB2, 1), "systemGray3": (0xC7C7CC, 1), "systemGray4": (0xD1D1D6, 1),
+        "systemGray5": (0xE5E5EA, 1), "systemGray6": (0xF2F2F7, 1),
+    ]
     /// UIKit's system colours that SwiftUI names too (SwiftUI's `.red` is UIKit's `systemRed`).
     static let system: [String: Color] = [
         "systemRed": .red, "systemOrange": .orange, "systemYellow": .yellow, "systemGreen": .green,
@@ -240,7 +252,10 @@ enum UIKitColors {
             color = Color(name, bundle: nil)
         } else if let name = values.stored("UIColor.system") as? String {
             if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }
-            else { color = system[name] ?? .clear }
+            else if let (rgb, opacity) = semantic[name] {
+                let part = { (shift: UInt32) in Double((rgb >> shift) & 0xFF) / 255 }
+                color = Color(.sRGB, red: part(16), green: part(8), blue: part(0), opacity: opacity)
+            } else { color = system[name] ?? .clear }
         } else {
             color = .clear
         }

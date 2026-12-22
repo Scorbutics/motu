@@ -51,8 +51,11 @@ interface PageHost {
      * leave a hole where the view is ([SurfaceLayers]). A page that does not: the window draws them.
      */
     fun layers(): Boolean = false
-    /** Layer [id]'s new buffer: [width] x [height], 4 bytes a pixel in the live frames' order. */
-    fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer) {}
+    /**
+     * Layer [id]'s new buffer: [width] x [height], 4 bytes a pixel in the live frames' order. [opaque]: the queue's format
+     * has no alpha (a SurfaceView's default, PixelFormat.OPAQUE), and the compositor ignores what the buffer has there.
+     */
+    fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer, opaque: Boolean) {}
 }
 
 object Transports {

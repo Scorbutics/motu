@@ -130,9 +130,11 @@ export default function motu(api) {
   }
   const bitmapWaiting = new Map();
   const BITMAP_WORKER = `onmessage = async (e) => {
-    const { id, width, height, buffer, offset } = e.data;
+    const { id, width, height, buffer, offset, opaque } = e.data;
     const words = new Uint32Array(buffer, offset, width * height);
-    for (let i = 0; i < words.length; i++) { const v = words[i]; words[i] = (v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16); }
+    // An opaque layer's alpha means nothing (a device's compositor ignores it): 255.
+    const a = opaque ? 0xff000000 : 0;
+    for (let i = 0; i < words.length; i++) { const v = words[i]; words[i] = (v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16) | a; }
     const bitmap = await createImageBitmap(new ImageData(new Uint8ClampedArray(buffer, offset, width * height * 4), width, height));
     postMessage({ id, bitmap }, [bitmap]);
   };`;
@@ -150,7 +152,7 @@ export default function motu(api) {
         spike.info.bitmapMs = (spike.info.bitmapMs || 0) + (performance.now() - t); spike.info.bitmaps = (spike.info.bitmaps || 0) + 1;
         ok(bitmap);
       });
-      bitmapWorker.postMessage({ id, width: f.width, height: f.height, buffer: px.buffer, offset: px.byteOffset }, [px.buffer]);
+      bitmapWorker.postMessage({ id, width: f.width, height: f.height, buffer: px.buffer, offset: px.byteOffset, opaque: f.kind === 4 }, [px.buffer]);
     });
   }
 
@@ -250,7 +252,7 @@ export default function motu(api) {
     preRun(FS) {
       // /dev/motu-frames: a renderer on the page transport (PAGE=1) writes its frames there, raw; the
       // answer that names one follows (frame "rgba" / "raw"), and gets the picture made here.
-      WjasmFrames.frameDevice(FS, (f) => { if (f.kind === 4) layerFrame(f); else rawFrames.set(f.seq, f); });
+      WjasmFrames.frameDevice(FS, (f) => { if (f.kind === 4 || f.kind === 5) layerFrame(f); else rawFrames.set(f.seq, f); });
       // The lagoon page composites SurfaceView layers itself when it says so (motuNrpLayers): their buffers then
       // come here as their producers post them, and go to it as bitmaps, apart from any answer.
       WjasmFrames.layersDevice(FS, () => layers);

@@ -172,12 +172,18 @@ object SurfaceLayers {
     fun post(surface: Surface, pixels: java.nio.ByteBuffer, width: Int, height: Int): Boolean {
         val layer = synchronized(layers) { layers.values.firstOrNull { surfaceOf(it.view) === surface } } ?: return false
         if (layer.reader.width != width || layer.reader.height != height || !surface.isValid) return false
-        if (layer.direct) { page?.layer(layer.id, width, height, pixels.duplicate()); return true }
+        if (layer.direct) { page?.layer(layer.id, width, height, pixels.duplicate(), opaque(layer.view)); return true }
         val next = layer.spare(width, height)
         next.copyPixelsFromBuffer(pixels)
         synchronized(layer) { layer.bitmap = next }
         layer.fresh.set(true)
         return true
+    }
+
+    /** Whether [view]'s queue has no alpha: its format (`setFormat`, PixelFormat.OPAQUE by default) is one without. */
+    private fun opaque(view: SurfaceView): Boolean = when (mFormat.getInt(view)) {
+        PixelFormat.OPAQUE, PixelFormat.RGBX_8888, PixelFormat.RGB_888, PixelFormat.RGB_565 -> true
+        else -> false
     }
 
     /** The last buffer latched from [view]'s queue. */
@@ -225,7 +231,7 @@ object SurfaceLayers {
                 for (y in 0 until h) { buffer.position(y * plane.rowStride); buffer.get(bytes, y * w * 4, w * 4) }
                 ByteBuffer.wrap(bytes)
             }
-            if (layer.direct) { page?.layer(layer.id, w, h, packed.duplicate().also { it.rewind() }); return }
+            if (layer.direct) { page?.layer(layer.id, w, h, packed.duplicate().also { it.rewind() }, opaque(layer.view)); return }
             val next = layer.spare(w, h)
             next.copyPixelsFromBuffer(packed)
             synchronized(layer) { layer.bitmap = next }

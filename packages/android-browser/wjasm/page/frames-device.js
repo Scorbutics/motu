@@ -5,8 +5,8 @@
 //
 // A record: "MFRM" kind seq width height length (little-endian 32-bit ints), then `length` bytes of
 // pixels, 4 per pixel, B G R A in memory. Kind 1: a picture a reply names (unpremultiplied); 2 and 3: a
-// live frame (premultiplied); 4: a SurfaceView layer's buffer, its id in place of the sequence number (written
-// by its producer's thread, whenever it posts one). A record may come in several writes.
+// live frame (premultiplied); 4 and 5: a SurfaceView layer's buffer, its id in place of the sequence number
+// (written by its producer's thread, whenever it posts one), 4 when its queue is opaque (its alpha means nothing). A record may come in several writes.
 (function (root) {
   "use strict";
   const MAGIC = 0x4d52464d, HEAD = 24;

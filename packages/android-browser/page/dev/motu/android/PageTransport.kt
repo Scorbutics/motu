@@ -42,7 +42,7 @@ object PageBridge {
     @JvmStatic external fun layers(): Boolean
 
     /** Layer [id]'s new buffer, from the producer's thread (see [PageHost.layer]). */
-    @JvmStatic external fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer)
+    @JvmStatic external fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer, opaque: Boolean)
 }
 
 object PageTransport : Transport {
@@ -67,6 +67,6 @@ object PageTransport : Transport {
         override fun liveOnCanvas(): Boolean = PageBridge.liveOnCanvas()
         // A page without these natives (an older one) composites nothing: the window draws its layers.
         override fun layers(): Boolean = try { PageBridge.layers() } catch (e: UnsatisfiedLinkError) { false }
-        override fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer) = PageBridge.layer(id, width, height, pixels)
+        override fun layer(id: Int, width: Int, height: Int, pixels: java.nio.ByteBuffer, opaque: Boolean) = PageBridge.layer(id, width, height, pixels, opaque)
     }
 }

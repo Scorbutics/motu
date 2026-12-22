@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `ColorPicker.init(_:selection:supportsOpacity:)`
-#if !OpenSwiftUI
 struct Case_ColorPicker_init_selection_supportsOpacity: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_ColorPicker_init_selection_supportsOpacity: View {
         .padding(8)
     }
 }
-#endif

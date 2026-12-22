@@ -166,7 +166,9 @@ for (const name of names) {
     if (gen.status !== 0) { console.error(`${name}: stubs failed\n${gen.stderr}`); process.exit(2); }
     writeFileSync(generated, gen.stdout);
     summary = gen.stderr.trim();
-    const build = run('swift', ['build', '--package-path', hostPackage ?? renderer, '--scratch-path', hostPackage ? join(hostPackage, '.build/host') : join(scratch, '.build'), '--target', moduleOf(name), ...(hostPackage ? ['-Xswiftc', '-disable-incremental-imports'] : [])], { env: process.env });
+    // Its own manifest cache: Compute's manifest names its headers by absolute path, and the shared cache
+    // would hand this checkout's path to every other build of the engine.
+    const build = run('swift', ['build', '--manifest-cache', 'local', '--package-path', hostPackage ?? renderer, '--scratch-path', hostPackage ? join(hostPackage, '.build/host') : join(scratch, '.build'), '--target', moduleOf(name), ...(hostPackage ? ['-Xswiftc', '-disable-incremental-imports'] : [])], { env: process.env });
     if (build.status === 0) { ok = true; break; }
     const map = JSON.parse(readFileSync(join(work, 'map.json'), 'utf8'));
     const errors = [...(build.stdout + build.stderr).matchAll(/^(.*?):(\d+):\d+: error: (.*)$/gm)];

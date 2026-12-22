@@ -46,6 +46,50 @@ no error; 72 could not be checked (the compiler crashed or ran out of time on th
 The survey also gives every app two imports our Linux hosts do not: FoundationNetworking (`URLSession`)
 and motu's CoreData (`@FetchRequest` in a file importing SwiftUI alone). The hosts need them too.
 
+## After the shared gaps were filled (the same day)
+
+**5 of 22 compile: Wiggles, Skailer, Weather, PostDemo and CoronaVirusTracker** (from 2). 1404 of 1948 files
+have no error (from 1000), 21 could not be checked (from 72).
+What was added was shared, not per app: all of UIKit and 28 more frameworks as stubs, Foundation's
+missing services, os, a keychain in memory, the five SwiftUI features. No app was tuned on.
+
+| App | Clean before | Clean now | Unchecked | Errors before | Errors now | Missing Apple frameworks | Third-party modules |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| aheze/OpenFind | 152 | 333 / 435 | 1 | 2955 | 543 | 4 | 3 |
+| alfianlosari/CoronaVirusTrackerSwiftUI | 20 | 24 / 24 | 0 | 18 | 0 | 0 | 0 |
+| AnthonyH93/GoCycling | 51 | 85 / 94 | 1 | 438 | 38 | 1 | 1 |
+| bpisano/Weather | 23 | 25 / 25 | 0 | 3 | 0 | 0 | 0 |
+| Dimillian/ACHNBrowserUI | 126 | 152 / 194 | 2 | 338 | 211 | 2 | 6 |
+| eggerco/cronica | 219 | 244 / 272 | 8 | 461 | 145 | 4 | 5 |
+| foqos-community/foqos | 109 | 120 / 195 | 2 | 534 | 401 | 5 | 1 |
+| latelunchapps/github-contributions-ios | 18 | 20 / 25 | 0 | 14 | 9 | 1 | 2 |
+| leathalman/Jotify | 8 | 28 / 60 | 0 | 1394 | 264 | 1 | 11 |
+| mikaelacaron/Basic-Car-Maintenance | 16 | 26 / 47 | 0 | 110 | 59 | 0 | 5 |
+| mouredev/Pokemon-SwiftUI | 4 | 4 / 5 | 0 | 1 | 1 | 0 | 1 |
+| mouredev/Twitimer-iOS | 52 | 57 / 68 | 0 | 111 | 35 | 0 | 9 |
+| pencilresearch/OpenScanner | 8 | 15 / 27 | 0 | 183 | 65 | 2 | 0 |
+| rafsoh/dimeApp | 50 | 78 / 124 | 3 | 1572 | 511 | 3 | 4 |
+| ResistanceTo/MiniWatts | 10 | 28 / 41 | 0 | 420 | 165 | 2 | 0 |
+| rrroyal/Harbour | 56 | 62 / 196 | 4 | 1314 | 986 | 2 | 6 |
+| sameersyd/Expenso-iOS | 18 | 26 / 28 | 0 | 64 | 15 | 1 | 1 |
+| sameersyd/Skailer | 14 | 14 / 14 | 0 | 0 | 0 | 0 | 0 |
+| sameersyd/Wiggles-iOS | 13 | 13 / 13 | 0 | 0 | 0 | 0 | 0 |
+| TheCodeMonks/NYTimes-iOS | 17 | 20 / 25 | 0 | 35 | 10 | 0 | 3 |
+| tnantoka/edhita | 9 | 14 / 20 | 0 | 52 | 27 | 1 | 4 |
+| xiaoyouxinqing/PostDemo | 7 | 16 / 16 | 0 | 37 | 0 | 0 | 0 |
+
+What stops the rest now:
+
+- **Their own packages.** 15 apps import some that are not there. For Expenso (Lottie and a charts package),
+  Pokemon (Alamofire) and Twitimer (Firebase and others) they are nearly all that is left. Building an
+  app's packages for Linux is the next step for these, and Firebase and Lottie are not expected to build.
+- **AppIntents** (4 apps) and **Charts**: too generic for the generator, which drops their builders and
+  the protocols that lean on each other. To be written by hand.
+- **Objective-C** in storyboard apps (`@IBOutlet`), KVO, and single names in one app each.
+
+PostDemo compiles alone (3 runs of 3), but one of its files is near the type-checker's time limit and
+passed it once beside another build. Compiling is still not working: see below.
+
 ## How far to trust it
 
 - Compiling is not working: nothing here was launched or looked at.

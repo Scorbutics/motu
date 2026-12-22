@@ -8317,10 +8317,3 @@ extension UISceneSession.Role {
 extension UIWindowScene.ActivationInteraction {
     public typealias ConfigurationProvider = (UIWindowScene.ActivationInteraction, CGPoint) -> UIWindowScene.ActivationConfiguration?
 }
-extension IndexPath {
-    public init(row: Int, section: Int) { self = Stub.value("UIKit.IndexPath.init(row:section:)") }
-    public init(item: Int, section: Int) { self = Stub.value("UIKit.IndexPath.init(item:section:)") }
-    public var section: Int { get { Stub.answer(Behaviour.value("UIKit.IndexPath.section", [self]), "UIKit.IndexPath.section") } set { Behaviour.call("UIKit.IndexPath.section=", [self, newValue]) } }
-    public var row: Int { get { Stub.answer(Behaviour.value("UIKit.IndexPath.row", [self]), "UIKit.IndexPath.row") } set { Behaviour.call("UIKit.IndexPath.row=", [self, newValue]) } }
-    public var item: Int { get { Stub.answer(Behaviour.value("UIKit.IndexPath.item", [self]), "UIKit.IndexPath.item") } set { Behaviour.call("UIKit.IndexPath.item=", [self, newValue]) } }
-}

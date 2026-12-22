@@ -10,7 +10,7 @@
  "interfaces": [
   "Intents.synthesized.swift"
  ],
- "summary": "Intents: 17 types, 109 declarations written of 542 types",
+ "summary": "Intents: 17 types, 106 declarations written of 542 types",
  "whole": false,
  "used": 75,
  "dropped": {}

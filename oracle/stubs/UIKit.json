@@ -11,7 +11,7 @@
   "UIKit.swiftinterface",
   "UIKit.synthesized.swift"
  ],
- "summary": "UIKit: 693 types, 6444 declarations written of 1149 types",
+ "summary": "UIKit: 693 types, 6438 declarations written of 1149 types",
  "whole": false,
  "used": 3986,
  "dropped": {
@@ -106,6 +106,11 @@
   "Foundation.IndexPath.item": "motu declares it (frameworks.json leave)",
   "Foundation.IndexPath.row": "motu declares it (frameworks.json leave)",
   "Foundation.IndexPath.section": "motu declares it (frameworks.json leave)",
+  "IndexPath.init(item:section:)": "motu declares it (frameworks.json leave)",
+  "IndexPath.init(row:section:)": "motu declares it (frameworks.json leave)",
+  "IndexPath.item": "motu declares it (frameworks.json leave)",
+  "IndexPath.row": "motu declares it (frameworks.json leave)",
+  "IndexPath.section": "motu declares it (frameworks.json leave)",
   "NSAdaptiveImageGlyph.contentType": "cannot find type 'UTType' in scope",
   "NSAdaptiveImageGlyph.init(_:)": "'AdaptiveImageGlyph' is not a member type of struct 'FoundationEssentials.AttributedString'",
   "NSAttributedString.init(attachment:)": "missing argument for parameter 'attachment' in call",

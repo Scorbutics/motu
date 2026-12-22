@@ -188,6 +188,11 @@ void motu_sk_surface_read_rgb(motu_sk_surface *s, uint8_t *out) {
     }
 }
 
+void motu_sk_surface_read_rgba(motu_sk_surface *s, int x, int y, int width, int height, uint8_t *out) {
+    SkImageInfo info = SkImageInfo::Make(width, height, kRGBA_8888_SkColorType, kUnpremul_SkAlphaType);
+    s->surface->readPixels(info, out, size_t(width) * 4, x, y);
+}
+
 void motu_sk_save(motu_sk_surface *s) { canvas(s)->save(); }
 void motu_sk_restore(motu_sk_surface *s) { canvas(s)->restore(); }
 

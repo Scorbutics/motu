@@ -83,6 +83,12 @@ enum Paint {
                 file: file, x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
                 tint: item.color.map(rgba), opacity: Double(item.opacity)
             )
+        case .backdrop:
+            guard let backdrop = item.backdrop else { return }
+            canvas.backdrop(
+                x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
+                blur: Double(backdrop.blur), saturation: Double(backdrop.saturation), opacity: Double(item.opacity)
+            )
         case .other:
             return
         }

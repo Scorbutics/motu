@@ -225,4 +225,20 @@ final class SkiaTests: XCTestCase {
         XCTAssertFalse(skia.image(file: "/nonexistent.png", x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
         XCTAssertFalse(Canvas(width: 60, height: 30, scale: 3).image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
     }
+
+    /// A bar's backdrop is the same picture on Skia as on MotuRaster's canvas, clipped as it asks.
+    func testABackdropIsTheSameOnBothSurfaces() throws {
+        let skia = try XCTUnwrap(SkiaSurface(width: 60, height: 90, scale: 3, mode: .draw, typefaces: typefaces))
+        let canvas = Canvas(width: 60, height: 90, scale: 3)
+        for surface in [skia, canvas] as [any Surface] {
+            surface.fill(.rect, x: 0, y: 10, width: 20, height: 10, shading: .solid(RGBA(red: 1, green: 0.8, blue: 0)), opacity: 1)
+            surface.clipped(to: [(svg: "M0 5L10 5L10 30L0 30Z", evenOdd: false)]) {
+                surface.backdrop(x: 0, y: 5, width: 20, height: 25, blur: 4, saturation: 1.6, opacity: 1)
+            }
+        }
+        let (a, b) = (skia.rgb(), canvas.rgb())
+        XCTAssertLessThanOrEqual(zip(a, b).map { abs(Int($0) - Int($1)) }.max() ?? 255, 2)
+        XCTAssertEqual(Array(a[(45 * 60 + 50) * 3 ..< (45 * 60 + 50) * 3 + 3]), [255, 204, 0], "outside the clip")
+        XCTAssertNotEqual(Array(a[(45 * 60 + 5) * 3 ..< (45 * 60 + 5) * 3 + 3]), [255, 204, 0])
+    }
 }

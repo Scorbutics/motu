@@ -46,6 +46,9 @@ void motu_sk_surface_clear(motu_sk_surface *surface, const float background[4]);
 /// The picture as RGB bytes, row after row (`width * height * 3`).
 void motu_sk_surface_read_rgb(motu_sk_surface *surface, uint8_t *out);
 
+/// The rectangle (device pixels, inside the picture) as RGBA bytes, row after row (`width * height * 4`).
+void motu_sk_surface_read_rgba(motu_sk_surface *surface, int x, int y, int width, int height, uint8_t *out);
+
 /// Until the matching `motu_sk_end_damage`, draws only in the rectangle (device pixels), which is made
 /// `background` first: a live frame redrawn where it changed, over the one before.
 void motu_sk_begin_damage(motu_sk_surface *surface, int x, int y, int width, int height, const float background[4]);

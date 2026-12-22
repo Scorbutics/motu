@@ -31,6 +31,9 @@ public protocol Surface: AnyObject {
     /// that colour. False when this surface draws no images, or cannot read the file.
     @discardableResult
     func image(file: String, x: Double, y: Double, width: Double, height: Double, tint: RGBA?, opacity: Double) -> Bool
+    /// Makes the rect (points) what is drawn there so far, seen through a bar: blurred by a Gaussian of
+    /// `blur` points, its colours `saturation` times as far from their grey (`Backdrop`).
+    func backdrop(x: Double, y: Double, width: Double, height: Double, blur: Double, saturation: Double, opacity: Double)
     /// The picture, RGB, row after row.
     func rgb() -> [UInt8]
     /// The picture as a PNG file.

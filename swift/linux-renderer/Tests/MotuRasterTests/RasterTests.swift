@@ -147,4 +147,22 @@ final class RasterTests: XCTestCase {
         XCTAssertTrue(edge > 60 && edge < 200, "edge \(edge)")
         XCTAssertEqual(canvas.pixel(14, 25).0, canvas.pixel(15, 25).0)
     }
+
+    /// Two halves under a bar: blurred into each other, mirrored at the bar's edges (what is outside does
+    /// not reach in), more vivid, and nothing drawn past it.
+    func testABackdropBlursWhatIsUnderItAlone() {
+        let canvas = Canvas(width: 40, height: 80, scale: 1)
+        canvas.fill(.rect, x: 0, y: 0, width: 40, height: 20, color: .black)
+        canvas.fill(.rect, x: 0, y: 40, width: 40, height: 20, color: RGBA(red: 1, green: 0.8, blue: 0.8))
+        canvas.backdrop(x: 0, y: 20, width: 40, height: 60, blur: 6, saturation: 1, opacity: 1)
+        XCTAssertTrue(canvas.pixel(10, 19) == (0, 0, 0))
+        XCTAssertEqual(canvas.pixel(10, 21).1, 255, "the black rows above the bar do not reach in")
+        let edge = canvas.pixel(10, 40).1, middle = canvas.pixel(10, 50).1
+        XCTAssertTrue(edge > middle && edge < 250, "the edge between the two is soft: \(edge), \(middle)")
+        XCTAssertEqual(canvas.pixel(10, 50).0, 255)
+        // Twice as far from its grey.
+        let vivid = Canvas(width: 10, height: 10, scale: 1, background: RGBA(red: 0.6, green: 0.5, blue: 0.5))
+        vivid.backdrop(x: 0, y: 0, width: 10, height: 10, blur: 6, saturation: 2, opacity: 1)
+        XCTAssertEqual(Int(vivid.pixel(5, 5).0) - Int(vivid.pixel(5, 5).1), 51, accuracy: 2)
+    }
 }

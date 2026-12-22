@@ -264,6 +264,16 @@ public final class SkiaSurface: Surface {
         motu_sk_end_shadow(surface)
     }
 
+    public func backdrop(x: Double, y: Double, width w: Double, height h: Double, blur: Double, saturation: Double, opacity: Double) {
+        guard opacity > 0, let r = pixelRect(x: x, y: y, width: w, height: h) else { return }
+        var under = [UInt8](repeating: 255, count: r.width * r.height * 4)
+        motu_sk_surface_read_rgba(surface, Int32(r.x), Int32(r.y), Int32(r.width), Int32(r.height), &under)
+        var shown = Backdrop.blurred(under, width: r.width, height: r.height, deviation: blur * scale, saturation: saturation)
+        // The composited pixels are premultiplied.
+        if opacity < 1 { for i in shown.indices { shown[i] = UInt8((Double(shown[i]) * opacity).rounded()) } }
+        motu_sk_composite(surface, Int32(r.x), Int32(r.y), Int32(r.width), Int32(r.height), shown)
+    }
+
     public func rgb() -> [UInt8] {
         var out = [UInt8](repeating: 0, count: width * height * 3)
         motu_sk_surface_read_rgb(surface, &out)

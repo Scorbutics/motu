@@ -59,6 +59,10 @@ final class LiveStream {
     // The worker's.
     private let worker = DispatchQueue(label: "motu.live.paint", qos: .userInteractive)
     private var bands: [Band] = []
+    /// The picture the bands draw rows of (nil without Skia).
+    #if canImport(MotuSkia)
+    private var picture: SkiaSurface?
+    #endif
 
     init(conn: Int, key: String, peer: Peer, window: Int) {
         self.conn = conn
@@ -199,8 +203,25 @@ final class LiveStream {
     private func paint(_ job: Job) {
         let start = Date()
         if bands.first?.surface.width != job.width || bands.first?.surface.height != job.height {
+            #if canImport(MotuSkia)
+            picture = Self.picture(width: job.width, height: job.height)
+            bands = Self.bands(of: picture, width: job.width, height: job.height)
+            #else
             bands = Self.bands(width: job.width, height: job.height)
+            #endif
         }
+        // A bar that blurs what is under it reads pixels other bands draw: the damage is drawn at once,
+        // and the bands only encode it.
+        let whole = zip(job.items, job.reaches).contains { $0.0.kind == .backdrop && $0.1.intersects(job.damage) }
+        #if canImport(MotuSkia)
+        if whole, let picture, let fonts = bands.first?.fonts {
+            let d = job.damage
+            let items = zip(job.items, job.reaches).filter { $0.1.intersects(d) }.map(\.0)
+            picture.redraw(x: Int(d.minX), y: Int(d.minY), width: Int(d.width), height: Int(d.height)) {
+                Paint.draw(items, on: picture, fonts: fonts)
+            }
+        }
+        #endif
         let touched = bands.filter { band in
             job.damage.intersects(CGRect(x: 0, y: band.y, width: job.width, height: band.rows))
         }
@@ -216,7 +237,7 @@ final class LiveStream {
                     // edge a little differently, so the only edges across are the bands' own seams,
                     // where every frame has them. A frame redrawn is then the frame drawn whole.
                     let area = CGRect(x: job.damage.minX, y: rows.minY, width: job.damage.width, height: rows.height)
-                    let drawn = Self.draw(job, in: area, on: band)
+                    let drawn = Self.draw(job, in: area, on: band, isDrawn: whole)
                     at[i] = drawn?.rect ?? .zero
                     out[i] = drawn?.png
                 }
@@ -263,31 +284,42 @@ final class LiveStream {
         lock.unlock()
     }
 
-    private static func bands(width: Int, height: Int) -> [Band] {
-        #if canImport(MotuSkia)
-        if Backend.current == .skia,
-           let picture = SkiaSurface(width: width, height: height, scale: Double(Device.scale), mode: .native, typefaces: Typefaces()) {
+    #if canImport(MotuSkia)
+    private static func picture(width: Int, height: Int) -> SkiaSurface? {
+        guard Backend.current == .skia else { return nil }
+        return SkiaSurface(width: width, height: height, scale: Double(Device.scale), mode: .native, typefaces: Typefaces())
+    }
+
+    private static func bands(of picture: SkiaSurface?, width: Int, height: Int) -> [Band] {
+        if let picture {
             let made = stride(from: 0, to: height, by: bandRows).compactMap { y -> Band? in
                 let rows = min(bandRows, height - y)
                 return picture.rows(y: y, height: rows).map { Band(y: y, rows: rows, surface: $0) }
             }
             if made.count == (height + bandRows - 1) / bandRows { return made }
         }
-        #endif
+        return bands(width: width, height: height)
+    }
+    #endif
+
+    private static func bands(width: Int, height: Int) -> [Band] {
         // MotuRaster (a build without Skia): one band, the whole picture drawn each time.
         return [Band(y: 0, rows: height, surface: Backend.current.surface(width: width, height: height, scale: Double(Device.scale)))]
     }
 
     /// The band's part of the damage (`area`, device pixels of the whole picture) drawn again: what
     /// reaches it, in order, over it made white. Its PNG, and where it goes.
-    private static func draw(_ job: Job, in area: CGRect, on band: Band) -> (png: [UInt8], rect: CGRect)? {
+    /// `isDrawn`: the picture has it already.
+    private static func draw(_ job: Job, in area: CGRect, on band: Band, isDrawn: Bool) -> (png: [UInt8], rect: CGRect)? {
         let (x, y, w, h) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
         guard w > 0, h > 0 else { return nil }
         let items = zip(job.items, job.reaches).filter { $0.1.intersects(area) }.map(\.0)
         #if canImport(MotuSkia)
         if let skia = band.surface as? SkiaSurface {
-            skia.redraw(x: x, y: y, width: w, height: h) {
-                Paint.draw(items, on: skia, fonts: band.fonts)
+            if !isDrawn {
+                skia.redraw(x: x, y: y, width: w, height: h) {
+                    Paint.draw(items, on: skia, fonts: band.fonts)
+                }
             }
             return skia.livePNG(x: x, y: y, width: w, height: h).map { ($0, area) }
         }
@@ -311,6 +343,8 @@ final class LiveStream {
             if b != nil { box = box.union(new.1[i]) }
         }
         guard !box.isNull else { return nil }
+        // What changes under a bar that blurs it changes all the bar shows.
+        for (item, reach) in zip(new.0, new.1) where item.kind == .backdrop && reach.intersects(box) { box = box.union(reach) }
         let x0 = max(0, Int(box.minX.rounded(.down))), y0 = max(0, Int(box.minY.rounded(.down)))
         let x1 = min(width, Int(box.maxX.rounded(.up))), y1 = min(height, Int(box.maxY.rounded(.up)))
         return x1 > x0 && y1 > y0 ? CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0) : nil

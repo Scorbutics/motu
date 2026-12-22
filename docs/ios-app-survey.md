@@ -173,3 +173,14 @@ the headers' cases, the grouped styles' first row.
 
 Not settled: PostDemo's rows cut on the left alone (iOS cuts both ends, in this probe's rows). And
 `NavigationProbe` does not show what it was written for: at rest iOS shows its root, not the pushed level.
+
+### After the fixes (the same day)
+
+Every row of the table above now follows iOS, checked against the same recording. Pixels that differ from
+iOS's picture: the six lists 0.007 to 0.010 %, the scroll view in a stack 0.002 and 0.003 %, the tab view
+0.15 and 0.16 % (its symbols are our own drawings). The bars' blur is fitted to their colours over yellow and
+white rows (3 levels of 255 off on average); the bars in dark are not measured.
+
+The five apps, launched again: all open. Wiggles draws on under the home indicator, and the tracker's
+text blurs behind its tab bar. PostDemo's rows are still cut on the left alone. None of this moves the
+coverage score: its cases hardly show whole screens.

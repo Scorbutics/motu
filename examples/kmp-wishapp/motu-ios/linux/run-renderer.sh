@@ -67,7 +67,9 @@ ln -s "$app/Info.plist" "$app"/Resources/*.lproj "$bin"/*.resources "$bundle/"
 
 if [ -n "${MOTU_LINUX_BUILD_ONLY:-}" ]; then exit 0; fi
 
-export OPENSWIFTUI_SYMBOLS="${OPENSWIFTUI_SYMBOLS:-$here/../symbols/symbols.json}"
+# SF Symbols: the samples' table, and the app's others (symbols/build.mjs).
+node "$here/../symbols/build.mjs" "$build/symbols.json"
+export OPENSWIFTUI_SYMBOLS="${OPENSWIFTUI_SYMBOLS:-$build/symbols.json}"
 export OPENSWIFTUI_ASSET_CATALOGS="${OPENSWIFTUI_ASSET_CATALOGS:-$app/Resources/Assets.xcassets}"
 if [ -n "${MOTU_IOS_PRINT_TREE:-}" ]; then export OPENSWIFTUI_PRINT_TREE=1; fi
 if [ -z "${MOTU_APP_HOME:-}" ]; then MOTU_APP_HOME="$(mktemp -d "${TMPDIR:-/tmp}/motu-wishapp.XXXXXX")"; fi

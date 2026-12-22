@@ -6,7 +6,7 @@
 //
 // Framework-free and motu-free: plain functions and a subscription. The page installs it over the real
 // routes; the lagoon over a fixture port.
-import type { Source } from "@motu/types"
+import type { Source } from "@motujs/types"
 import type { ShareLinkRegion } from "@/app/share/share-region"
 import type { ShareLink } from "@/src/auth/share-link-rules"
 

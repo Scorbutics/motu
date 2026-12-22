@@ -1,5 +1,5 @@
 "use client"
-import { Button, Panel } from "@motu/chrome/react"
+import { Button, Panel } from "@motujs/chrome/react"
 
 /**
  * THE TOKEN, ONCE (C3, C4). It is only ever in the create answer: rows carry no token, so once this is

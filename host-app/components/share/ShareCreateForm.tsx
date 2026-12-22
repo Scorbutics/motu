@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { Button } from "@motu/chrome/react"
+import { Button } from "@motujs/chrome/react"
 import { EXPIRIES, type CreateRequest, type Expiry } from "@/src/share/share-links-source"
 
 const EXPIRY_LABEL: Record<Expiry, string> = { "1d": "1 day", "7d": "7 days", "30d": "30 days", never: "Never" }

@@ -1,6 +1,8 @@
 // UIKit's stub, beyond its empty values (docs/proposals/ios-apple-stubs.md, kind A): what the views motu
 // draws (SwiftUI's UIKitHosting) hold, and UIKit's documented defaults for them.
 //   UIImage(systemName:) / UIImage(named:) keep the name they were made from;
+//   an image made from a file or data has that file's size, and gives a CGImage that stands for it, which
+//   makes the same image again;
 //   UIActivityIndicatorView animates from startAnimating() to stopAnimating(), and hides when stopped;
 //   UILabel shows one line unless told otherwise;
 //   a UIColor keeps what it was made from (components, a catalog name, a system colour's name, an alpha
@@ -68,6 +70,14 @@ enum Behaviour {
             return Arguments.get(arguments, 0, UIView.self).flatMap { rect($0, "UIView.frame") }.map { CGPoint(x: $0.midX, y: $0.midY) }
         case "UIKit.UIView.frame":
             return arguments.first is UIWindow ? CGRect(origin: .zero, size: DeviceScreen.size) : nil
+        case "UIKit.UIApplication.openSettingsURLString": return "app-settings:"
+        case "UIKit.UIImage.cgImage":
+            return Arguments.get(arguments, 0, UIImage.self)?._stubValues.stored("UIImage.named").flatMap { $0 as? String }.map { BitmapFile.image(named: $0) }
+        case "UIKit.UIImage.size":
+            guard let image = Arguments.get(arguments, 0, UIImage.self), let file = image.cgImage.flatMap(BitmapFile.of), file.width > 0 else { return nil }
+            let scale = max(image.scale, 1)
+            return CGSize(width: CGFloat(file.width) / scale, height: CGFloat(file.height) / scale)
+        case "UIKit.UIImage.preparingForDisplay()", "UIKit.UIImage.byPreparingForDisplay()": return Arguments.get(arguments, 0, UIImage.self)
         case "UIKit.UIScreen.bounds": return CGRect(origin: .zero, size: DeviceScreen.size)
         case "UIKit.UIScreen.scale", "UIKit.UIScreen.nativeScale": return DeviceScreen.scale
         case "UIKit.UIScreen.nativeBounds":
@@ -178,6 +188,10 @@ enum Behaviour {
                 let file = FileManager.default.temporaryDirectory.appendingPathComponent("motu-image-\(String(hash, radix: 16)).\(data.first == 0x89 ? "png" : "jpg")")
                 if !FileManager.default.fileExists(atPath: file.path) { try? data.write(to: file, options: .atomic) }
                 image._stubValues.set("UIImage.named", file.path)
+            }
+        case "UIKit.UIImage.init(cgImage:)", "UIKit.UIImage.init(cgImage:scale:orientation:)":
+            if let image = Arguments.get(arguments, 0, UIImage.self), let file = Arguments.get(arguments, 1, CGImage.self).flatMap(BitmapFile.of) {
+                image._stubValues.set("UIImage.named", file.name)
             }
         case "UIKit.UIColor.init(red:green:blue:alpha:)":
             if let color = Arguments.get(arguments, 0, UIColor.self) {

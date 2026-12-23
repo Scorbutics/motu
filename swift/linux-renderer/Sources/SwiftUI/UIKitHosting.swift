@@ -7,6 +7,7 @@
 //   proposed: its place in the layout is right, its content is not drawn.
 import Foundation
 import OpenSwiftUI
+@_spi(Headless) import OpenSwiftUICore
 import UIKit
 
 // MARK: - UIViewRepresentable
@@ -285,7 +286,7 @@ enum UIKitColors {
             color = Color(name, bundle: nil)
         } else if let name = values.stored("UIColor.system") as? String {
             if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }
-            else { color = system[name] ?? .clear }
+            else { color = system[name] ?? Color(platformSystemName: name) ?? .clear }
         } else {
             color = .clear
         }

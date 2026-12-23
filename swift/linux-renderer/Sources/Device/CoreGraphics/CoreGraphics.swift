@@ -1,8 +1,9 @@
 // `import CoreGraphics` (by alias, MotuCoreGraphics: a module named CoreGraphics would turn on the engine's
 // own `#if canImport(CoreGraphics)`): the engine's paths, colours and geometry, and the rest of what apps
 // name. A BITMAP IS NOT DRAWN HERE: no image is decoded into a CGImage and no context has pixels, so every
-// way to make one answers nil, as Core Graphics does when it cannot, and drawing into one does nothing.
-// Images shown by views do not come this way (UIImage keeps its file).
+// way to make one from pixels answers nil, as Core Graphics does when it cannot, and drawing into one does
+// nothing. Images shown by views do not come this way: UIImage keeps its file, and the CGImage it gives
+// stands for that file, with the size its header says (BitmapFile).
 @_exported import OpenCoreGraphicsShims
 import AppleAdditions
 import typealias AppleAdditions.CFString
@@ -48,8 +49,8 @@ extension CGImage {
     public convenience init?(maskWidth: Int, height: Int, bitsPerComponent: Int, bitsPerPixel: Int, bytesPerRow: Int, provider: CGDataProvider, decode: UnsafePointer<CGFloat>?, shouldInterpolate: Bool) { return nil }
     public convenience init?(jpegDataProviderSource: CGDataProvider, decode: UnsafePointer<CGFloat>?, shouldInterpolate: Bool, intent: CGColorRenderingIntent) { return nil }
     public convenience init?(pngDataProviderSource: CGDataProvider, decode: UnsafePointer<CGFloat>?, shouldInterpolate: Bool, intent: CGColorRenderingIntent) { return nil }
-    public var width: Int { 0 }
-    public var height: Int { 0 }
+    public var width: Int { BitmapFile.of(self)?.width ?? 0 }
+    public var height: Int { BitmapFile.of(self)?.height ?? 0 }
     public var bitsPerComponent: Int { 0 }
     public var bitsPerPixel: Int { 0 }
     public var bytesPerRow: Int { 0 }
@@ -68,6 +69,54 @@ extension CGImage {
     public func cropping(to rect: CGRect) -> CGImage? { nil }
     public func masking(_ mask: CGImage) -> CGImage? { nil }
 }
+
+/// An image by its file, or by its name in the bundle: what a CGImage that UIKit gave stands for.
+public struct BitmapFile: Sendable {
+    /// What UIImage was made from.
+    public var name: String
+    /// In pixels, as a PNG's or a JPEG's header says; 0 where it is not known (a catalog's name).
+    public var width = 0, height = 0
+
+    // One CGImage for each name, kept as long as the app runs.
+    nonisolated(unsafe) private static var images: [String: CGImage] = [:]
+    nonisolated(unsafe) private static var files: [ObjectIdentifier: BitmapFile] = [:]
+    private static let lock = NSLock()
+
+    public static func of(_ image: CGImage) -> BitmapFile? { lock.withLock { files[ObjectIdentifier(image)] } }
+
+    public static func image(named name: String) -> CGImage {
+        lock.withLock {
+            if let image = images[name] { return image }
+            // The engine's CGImage is an empty class that only its own module can make.
+            let image = Unmanaged<CGImage>.fromOpaque(allocateObject(unsafeBitCast(CGImage.self, to: UnsafeRawPointer.self), headerSize, 15)).takeRetainedValue()
+            let size = name.hasPrefix("/") ? size(FileManager.default.contents(atPath: name) ?? Data()) : nil
+            images[name] = image
+            files[ObjectIdentifier(image)] = BitmapFile(name: name, width: size?.0 ?? 0, height: size?.1 ?? 0)
+            return image
+        }
+    }
+
+    /// An object with no stored properties: its header alone.
+    private static let headerSize = 16
+
+    /// The size a PNG's IHDR or a JPEG's frame header says.
+    static func size(_ data: Data) -> (Int, Int)? {
+        let b = [UInt8](data)
+        func big(_ at: Int, _ count: Int) -> Int { b[at..<at + count].reduce(0) { $0 << 8 | Int($1) } }
+        if b.count > 24, b.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return (big(16, 4), big(20, 4)) }
+        guard b.count > 4, b[0] == 0xFF, b[1] == 0xD8 else { return nil }
+        var at = 2
+        while at + 9 < b.count, b[at] == 0xFF {
+            let marker = b[at + 1]
+            if (0xC0...0xCF).contains(marker), ![0xC4, 0xC8, 0xCC].contains(marker) { return (big(at + 7, 2), big(at + 5, 2)) }
+            at += marker == 0xFF ? 1 : 2 + big(at + 2, 2)
+        }
+        return nil
+    }
+}
+
+@_silgen_name("swift_allocObject")
+private func allocateObject(_ type: UnsafeRawPointer, _ size: Int, _ alignmentMask: Int) -> UnsafeRawPointer
 
 // MARK: - Colours
 

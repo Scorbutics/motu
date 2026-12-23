@@ -168,4 +168,21 @@ final class BehaviourTests: XCTestCase {
         XCTAssertNil(child.superview)
         XCTAssertTrue(b.subviews.isEmpty)
     }
+
+    /// An image read from a file has its size and a CGImage of it (Kingfisher takes both), and the image made
+    /// from that CGImage again is still one.
+    @MainActor func testAnImageHasItsSizeAndItsCGImage() throws {
+        // A 1 by 1 PNG.
+        let png = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="))
+        let image = try XCTUnwrap(UIImage(data: png))
+        XCTAssertEqual(image.size, CGSize(width: 1, height: 1))
+        let bitmap = try XCTUnwrap(image.cgImage)
+        XCTAssertEqual(bitmap.width, 1)
+        XCTAssertEqual(bitmap.height, 1)
+        XCTAssertEqual(UIImage(cgImage: bitmap).size, CGSize(width: 1, height: 1))
+    }
+
+    @MainActor func testTheSettingsLinkIsAURL() {
+        XCTAssertNotNil(URL(string: UIApplication.openSettingsURLString))
+    }
 }

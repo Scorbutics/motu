@@ -146,6 +146,14 @@ public final class SkiaSurface: Surface {
         motu_sk_restore(surface)
     }
 
+    public func placed(by matrix: [Double], _ draw: () -> Void) {
+        guard matrix.count == 6, measured == nil else { return draw() }
+        motu_sk_save(surface)
+        motu_sk_concat(surface, matrix.map { Float($0) })
+        draw()
+        motu_sk_restore(surface)
+    }
+
     /// The path's curves flattened as MotuRaster flattens them (by bend, for this scale): the
     /// flattening is part of what was measured against the oracle, so Skia is handed the same edges.
     private func vector(_ svg: String) -> VectorPath {

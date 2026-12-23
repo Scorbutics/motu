@@ -61,6 +61,8 @@ void motu_sk_free(void *bytes);
 
 void motu_sk_save(motu_sk_surface *surface);
 void motu_sk_restore(motu_sk_surface *surface);
+/// Draws what follows, until the matching restore, taken by `m` (a, b, c, d, tx, ty, in points).
+void motu_sk_concat(motu_sk_surface *surface, const float m[6]);
 
 /// Draws only inside `svg` (absolute M L Q C Z, points), antialiased, until the matching restore.
 /// False when the path data cannot be read (nothing is clipped then).

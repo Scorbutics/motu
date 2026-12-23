@@ -11,12 +11,13 @@ sha256="895628ecaf8f60dee5b4c3b04574a290335408049110a008d79ad4668382a79b"
 [ "$(uname -m)" = x86_64 ] || { echo "fetch-skia.sh: only the x64 build is pinned" >&2; exit 2; }
 
 root="${1:-${XDG_CACHE_HOME:-$HOME/.cache}/motu/skia}/$release"
-if [ ! -f "$root/out/Release-linux-x64/libskia.a" ]; then
+if [ ! -f "$root/out/Release-linux-x64/libsvg.a" ]; then
   mkdir -p "$root"
   zip="$root.zip"
   curl -fsSL -o "$zip" "https://github.com/JetBrains/skia-pack/releases/download/$release/$asset"
   echo "$sha256  $zip" | sha256sum -c --quiet - || { echo "fetch-skia.sh: $asset is not the pinned build" >&2; rm -f "$zip"; exit 2; }
-  unzip -q -o "$zip" 'include/*' 'modules/*' 'src/*' 'out/Release-linux-x64/libskia.a' -d "$root"
+  unzip -q -o "$zip" 'include/*' 'modules/*' 'src/*' 'out/Release-linux-x64/libskia.a' \
+    'out/Release-linux-x64/libsvg.a' 'out/Release-linux-x64/libskshaper.a' 'out/Release-linux-x64/libskresources.a' -d "$root"
   rm -f "$zip"
 fi
 echo "$root"

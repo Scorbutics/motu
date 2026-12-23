@@ -17,6 +17,8 @@ public protocol Surface: AnyObject {
     func fill(path svg: String, evenOdd: Bool, shading: Shading, opacity: Double)
     /// Draws what `draw` draws only where every one of `clips` (SVG path data, points) covers.
     func clipped(to clips: [(svg: String, evenOdd: Bool)], _ draw: () -> Void)
+    /// Draws what `draw` draws taken by `matrix` (`a, b, c, d, tx, ty`, points): turned, scaled, mirrored.
+    func placed(by matrix: [Double], _ draw: () -> Void)
     /// Draws a run of text where the engine set it, shaped from `font`.
     func text(_ run: TextRun, font: FontSource, opacity: Double)
     /// Draws the shadow of what `caster` draws (opaque, in black, on the surface it is given): its
@@ -41,6 +43,9 @@ public protocol Surface: AnyObject {
 }
 
 extension Canvas: Surface {
+    /// MotuRaster only moves what is placed: it turns and scales nothing.
+    public func placed(by matrix: [Double], _ draw: () -> Void) { draw() }
+
     /// MotuRaster draws no images yet.
     public func image(file: String, x: Double, y: Double, width: Double, height: Double, tint: RGBA?, opacity: Double) -> Bool {
         false

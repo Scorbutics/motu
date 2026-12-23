@@ -7,10 +7,19 @@
 #include "include/core/SkCanvas.h"
 #include "include/core/SkColorFilter.h"
 #include "include/codec/SkCodec.h"
+#ifdef MOTU_SKIA_SVG
+#include "include/core/SkStream.h"
+#include "modules/skunicode/include/SkUnicode.h"
+#include "modules/skunicode/include/SkUnicode_icu.h"
+#include "modules/svg/include/SkSVGDOM.h"
+#include "modules/svg/include/SkSVGSVG.h"
+#endif
 #include "include/codec/SkJpegDecoder.h"
 #include "include/codec/SkPngDecoder.h"
 #include <mutex>
 #include <string>
+#include <algorithm>
+#include <string_view>
 #include <unordered_map>
 #include "include/core/SkColorSpace.h"
 #include "include/core/SkData.h"
@@ -195,6 +204,9 @@ void motu_sk_surface_read_rgba(motu_sk_surface *s, int x, int y, int width, int 
 
 void motu_sk_save(motu_sk_surface *s) { canvas(s)->save(); }
 void motu_sk_restore(motu_sk_surface *s) { canvas(s)->restore(); }
+void motu_sk_concat(motu_sk_surface *s, const float m[6]) {
+    canvas(s)->concat(SkMatrix::MakeAll(m[0], m[2], m[4], m[1], m[3], m[5], 0, 0, 1));
+}
 
 bool motu_sk_clip_path(motu_sk_surface *s, const char *svg, bool even_odd) {
     auto p = path(svg, even_odd);
@@ -344,7 +356,12 @@ void motu_sk_draw_glyphs(motu_sk_surface *s, motu_sk_typeface *t, float size, in
     // Glyph origins are device pixels: drawn without the point scale, inside the clips already set.
     SkCanvas *k = canvas(s);
     k->save();
-    k->resetMatrix();
+    SkMatrix points = k->getTotalMatrix();
+    if (points == SkMatrix::Scale(s->scale, s->scale)) {
+        k->resetMatrix();
+    } else {
+        k->scale(1 / s->scale, 1 / s->scale);
+    }
     k->drawTextBlob(builder.make(), 0, 0, p);
     k->restore();
 }
@@ -394,11 +411,17 @@ void motu_sk_begin_damage(motu_sk_surface *s, int x, int y, int width, int heigh
 
 void motu_sk_end_damage(motu_sk_surface *s) { canvas(s)->restore(); }
 
+#ifdef MOTU_SKIA_SVG
+// Skia's text shaper asks for ICU only when it wraps text, which the SVG module does not: no ICU is linked.
+namespace SkUnicodes::ICU { sk_sp<SkUnicode> Make() { return nullptr; } }
+#endif
+
 namespace {
 
 /// Each image file decoded once, to raster pixels, for every surface and thread: a photo drawn much smaller
 /// than it is, only as large as it is drawn (a JPEG is decoded at eighths of its size, many times faster, and
 /// each pixel is then the mean of those it stands for); decoded again if it is later drawn larger.
+/// An SVG has no pixels of its own: it is drawn at the size asked for.
 sk_sp<SkImage> decoded(const char *path, float width, float height) {
     static std::mutex lock;
     struct Decoded { sk_sp<SkImage> image; bool reduced; };
@@ -417,7 +440,30 @@ sk_sp<SkImage> decoded(const char *path, float width, float height) {
     }
     bool reduced = false;
     sk_sp<SkImage> image;
-    if (auto data = SkData::MakeFromFileName(path)) {
+    auto data = SkData::MakeFromFileName(path);
+#ifdef MOTU_SKIA_SVG
+    if (data && std::string_view(path).ends_with(".svg")) {
+        SkMemoryStream stream(data);
+        int w = std::max(1, int(std::lround(width))), h = std::max(1, int(std::lround(height)));
+        auto surface = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(w, h));
+        if (auto svg = SkSVGDOM::Builder().make(stream); svg && surface) {
+            // Its own size maps onto the rect: `viewBox` maps itself, when it has one.
+            SkSize own = svg->containerSize();
+            if (svg->getRoot()->getViewBox().has_value() || own.isEmpty()) {
+                svg->getRoot()->setWidth(SkSVGLength(w));
+                svg->getRoot()->setHeight(SkSVGLength(h));
+                svg->setContainerSize(SkSize::Make(w, h));
+            } else {
+                surface->getCanvas()->scale(w / own.width(), h / own.height());
+            }
+            svg->render(surface->getCanvas());
+            image = surface->makeImageSnapshot();
+            reduced = true;
+        }
+        data = nullptr;
+    }
+#endif
+    if (data) {
         if (auto codec = SkCodec::MakeFromData(data)) {
             SkImageInfo info = codec->getInfo();
             for (int eighths = 1; eighths < 8; eighths++) {

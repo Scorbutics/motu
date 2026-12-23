@@ -48,6 +48,13 @@ enum Paint {
             }
             return
         }
+        if let placement = item.placement {
+            // Turned or scaled: drawn in its own box, which the surface takes to its place.
+            var upright = item
+            upright.placement = nil
+            upright.frame = [0, 0] + placement.size
+            return canvas.placed(by: placement.matrix.map { Double($0) }) { draw(upright, on: canvas, fonts: fonts) }
+        }
         switch item.kind {
         case .fill:
             guard let shading = shading(item) else { return }

@@ -29,6 +29,7 @@ import { islandDefaultsCommand } from './commands/defaults.mjs';
 import { syncCommand } from './commands/sync.mjs';
 import { removalCheckCommand } from './commands/removal-check.mjs';
 import { lagoonPublishCommand, lagoonServeCommand, lagoonEjectCommand, lagoonStatesCommand } from './commands/lagoon.mjs';
+import { lagoonUnpublishCommand } from './commands/lagoon-unpublish.mjs';
 import { lagoonCrawlCommand } from './commands/lagoon-crawl.mjs';
 import { lagoonTryCommand } from './commands/lagoon-try.mjs';
 import { labCommand } from './commands/lab/index.mjs';
@@ -98,6 +99,9 @@ ${color.bold('Usage:')}
   motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
                                                     (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)
   motu lagoon publish ... --slug <slug>             ...under another name (a recorded lagoon beside the live one)
+  motu lagoon unpublish [<slug>] [--old|--build <sha>] [--repo <r>] [--yes]
+                                                    take a lagoon (or its old builds, or one) off the host; says what
+                                                    would go until --yes. No slug: what is published
   motu lagoon crawl [--page <html>]                 open every declared state against the live renderer, once
                                                     (while it records: the recording then replays them all)
   motu lagoon serve [island]                        build that same page and serve it (preview it in a browser)
@@ -202,11 +206,10 @@ ${color.bold('lagoon publish flags:')}
                        only the chunks the host does not already have are sent
   --single             with --remote: upload one self-contained page instead (a host without chunks)
   --native-web <dir>   with --remote: send a native renderer's staged web build too (the Android one:
-                       motu/android/build/web), so native islands run in the viewer's browser
+                       motu/android/build/lagoon-web), so native islands run in the viewer's browser
   --native-server <url> with --remote: a native renderer process the lagoon can use too (wss://…, or a
                        path on the lagoon host such as /__motu_renderer); with --native-web the viewer
-                       picks either on the phone's bezel (the server by default, the browser when it is
-                       not reachable)
+                       picks either above the phone (the browser by default)
                        Both can be declared once in lagoon.config.json, "native": { "web": <dir from
                        that file>, "server": <url> }; a flag wins, --no-native-web/--no-native-server
                        leave the declared one out
@@ -384,6 +387,7 @@ async function main() {
     if (sub === 'crawl') return process.exit(await lagoonCrawlCommand(argv));
     if (sub === 'eject') return lagoonEjectCommand(argv);
     if (sub === 'publish') return lagoonPublishCommand(argv);
+    if (sub === 'unpublish') return process.exit(await lagoonUnpublishCommand(argv));
     if (sub === 'serve') return lagoonServeCommand(argv);
     console.error(color.red(`unknown: motu lagoon ${sub ?? ''}`));
     console.log(USAGE);

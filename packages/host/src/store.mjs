@@ -330,11 +330,54 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
     return { removed: drop.size, blobs: gcBlobs() };
   }
 
-  /** Delete blobs no surviving record references. Runs after any history change. */
-  function gcBlobs() {
+  /**
+   * Take a lagoon down, on somebody's word: all of it (`builds: 'all'`, its aliases with it), every build
+   * no alias serves (`'old'`), or one build named by its commit or content. The one removal that is a
+   * person's decision rather than the cap's, so it may break a URL someone holds — but never by surprise:
+   * `dryRun` says what would go, and a single build that `latest` or a branch serves is refused.
+   *
+   * The bytes that go are the ones no OTHER record, of any repo, still names (lagoons share chunks).
+   */
+  function unpublish(repo, slug, { builds, dryRun = false }) {
+    const entry = index.repos[repo];
+    const mine = entry?.history.filter((r) => r.slug === slug) ?? [];
+    if (!mine.length) return { error: 'missing' };
+    const pinned = aliasPinned(entry);
+    let drop;
+    if (builds === 'all') drop = mine;
+    else if (builds === 'old') drop = mine.filter((r) => !pinned.has(r.id));
+    else {
+      drop = mine.filter((r) => r.sha.startsWith(builds) || r.hash.startsWith(builds));
+      if (!drop.length) return { error: 'missing' };
+      if (new Set(drop.map((r) => r.hash)).size > 1) return { error: 'ambiguous', matches: drop.map((r) => r.hash.slice(0, 12)) };
+      if (drop.some((r) => pinned.has(r.id))) return { error: 'served' };
+    }
+    const ids = new Set(drop.map((r) => r.id));
+    const live = liveBlobs((of, r) => of === entry && ids.has(r.id));
+    const gone = new Set(drop.flatMap((r) => [r.hash, ...(r.refs ?? [])]).filter((h) => index.blobs[h] && !live.has(h)));
+    const report = {
+      removed: drop.map(({ sha, hash, branch, title, publishedAt }) => ({ sha, hash, branch, title, publishedAt })),
+      kept: mine.length - drop.length,
+      bytes: [...gone].reduce((n, h) => n + index.blobs[h].bytes, 0),
+    };
+    if (dryRun || !drop.length) return report;
+    entry.history = entry.history.filter((r) => !ids.has(r.id));
+    for (const [ref, slugs] of Object.entries(entry.aliases)) {
+      if (ids.has(slugs[slug])) delete slugs[slug];
+      if (!Object.keys(slugs).length) delete entry.aliases[ref];
+    }
+    if (!entry.history.length) delete index.repos[repo];
+    gcBlobs();
+    save();
+    return report;
+  }
+
+  /** Every blob something still needs; records [without] says yes to are read as gone. */
+  function liveBlobs(without = () => false) {
     const live = new Set();
     for (const entry of Object.values(index.repos)) {
       for (const r of entry.history) {
+        if (without(entry, r)) continue;
         live.add(r.hash);
         for (const h of r.refs ?? []) live.add(h);
       }
@@ -354,6 +397,12 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
         }
       }
     }
+    return live;
+  }
+
+  /** Delete blobs no surviving record references. Runs after any history change. */
+  function gcBlobs() {
+    const live = liveBlobs();
     let removed = 0;
     for (const hash of Object.keys(index.blobs)) {
       if (live.has(hash)) continue;
@@ -684,6 +733,7 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
     acceptCoverage,
     forgetCoverage,
     publish,
+    unpublish,
     resolveRef,
     read,
     readHash,

@@ -1,7 +1,9 @@
 import type { Lab, LabFlow, LabStep, LabType } from './index';
 
-export type Outcome = 'unreachable' | 'reply-lost' | { status: number };
+export type Outcome = 'unreachable' | 'reply-lost' | 'killed' | { status: number };
 export const OUTCOMES: string[];
+/** Opt-in: the process dies while it waits for this call's answer. No `finally` runs. */
+export const KILLED: 'killed';
 
 /** What a state opens: the product's own database and stand-ins, under the lab's control. */
 export interface BackendEnvironment {
@@ -41,6 +43,8 @@ export function createBackendLab<E extends BackendEnvironment>(o: {
   operations?: string[];
   jobs?: string[];
   clock?: boolean;
+  /** `OUTCOMES` by default. */
+  outcomes?: string[];
   seam?: AssaySeam | null;
   rpcWrites?: Record<string, string[]>;
   corpus?: string | null;

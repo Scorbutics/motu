@@ -380,5 +380,5 @@ Picked before any app was compiled, never read nor fixed for; tried at the end, 
 | Dimillian/IceCubesApp | 323 / 379 | 124 | 4 / 15 | no | - |
 
 **1 of 3**, and hush is the smallest app of all. An app never seen before mostly compiles (427 of 486 files), but one
-missing thing stops it: expect a middle-sized app to need a few fixes, and a large one with many packages, days.
+missing thing stops it: a middle-sized app may need a few fixes, a large one with many packages many more.
 The apps tuned on stand at 14 of 22, 101 screens walked, no crash.

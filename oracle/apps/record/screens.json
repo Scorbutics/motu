@@ -6,7 +6,7 @@
       "project": "Wiggles-iOS.xcodeproj", "scheme": "Wiggles-iOS", "bundle": "com.femargent.Wiggles-iOS",
       "screens": [
         { "name": "home" },
-        { "name": "details", "ios": ["Parkinson"], "linux": "dog_blue, Parkinson, 2 yrs | Playful, loc_icon, 341m away, Male, 12 min ago" }
+        { "name": "details", "ios": ["Parkinson"], "linux": "Parkinson, 2 yrs | Playful, 341m away, Male, 12 min ago" }
       ]
     },
     {
@@ -14,7 +14,7 @@
       "project": "Skailer.xcodeproj", "scheme": "Skailer", "bundle": "com.femargent.Skailer",
       "screens": [
         { "name": "home" },
-        { "name": "player", "ios": ["You & Me"], "linux": "cover5, You & Me, Imagine Dragons" }
+        { "name": "player", "ios": ["You & Me"], "linux": "You & Me, Imagine Dragons" }
       ]
     },
     {
@@ -42,7 +42,8 @@
           "    static var systemTraitsAffectingVerticalBarEdge: [UITrait] { [] }",
           "}",
           "struct MotuReservedRegion { enum Kind { case occlusion }; var frame: CGRect }",
-          "extension GeometryProxy { func reservedRegions(kind: MotuReservedRegion.Kind) -> [MotuReservedRegion] { [] } }"
+          "extension GeometryProxy { func reservedRegions(kind: MotuReservedRegion.Kind) -> [MotuReservedRegion] { [] } }",
+          "@available(iOS 18, *) extension TabRole { static var prominent: TabRole { .search } }"
         ]
       },
       "project": "app/dime.xcodeproj", "scheme": "dime", "bundle": "com.rafaelsoh.dime",

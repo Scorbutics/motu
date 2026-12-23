@@ -339,7 +339,18 @@ function warm(lists) {
   setTimeout(warm, 0, lists);
 }
 
+/** The frames an engine sends on [port], drawn. */
+const paints = (port) => {
+  port.onmessage = ({ data }) => {
+    let bitmap = null;
+    const began = performance.now();
+    try { bitmap = frame(data.frame); } catch (e) { console.error('motu ios-wasm: a frame was not drawn:', e); }
+    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height, ms: performance.now() - began, bytes: data.frame?.length }, bitmap ? [bitmap] : []);
+  };
+};
+
 onmessage = async ({ data: m }) => {
+  if (m.type === 'engine') return paints(m.port);
   if (m.type !== 'start') return;
   try {
     await start(m.base);
@@ -348,12 +359,7 @@ onmessage = async ({ data: m }) => {
     postMessage({ type: 'failed', message: `the painter did not start: ${e?.stack ?? e}` });
     return;
   }
-  m.port.onmessage = ({ data }) => {
-    let bitmap = null;
-    const began = performance.now();
-    try { bitmap = frame(data.frame); } catch (e) { console.error('motu ios-wasm: a frame was not drawn:', e); }
-    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height, ms: performance.now() - began, bytes: data.frame?.length }, bitmap ? [bitmap] : []);
-  };
+  paints(m.port);
   postMessage({ type: 'ready' });
   warm(recorded);
 };

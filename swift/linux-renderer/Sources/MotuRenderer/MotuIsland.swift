@@ -12,6 +12,9 @@ public struct MotuIsland {
     public let outputs: [String]
     /// The island is a whole app: drawn on the whole screen, safe areas included, as its window is.
     public let fillsScreen: Bool
+    /// The states the app can START in besides a fresh install, by name (a screen's `nativeApp({ state })`):
+    /// each fills the app's data through the app's own code, once its delegate has launched.
+    public var states: [String: @MainActor () -> Void] = [:]
     let make: (Seed, @escaping MotuEmit) throws -> AnyView
 
     public init(inputs: [String], outputs: [String], make: @escaping (Seed, @escaping MotuEmit) throws -> AnyView) {

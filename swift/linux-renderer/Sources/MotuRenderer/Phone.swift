@@ -42,9 +42,21 @@ enum Phone {
         }
     }
 
-    /// The app's view. It reads the device's size classes (a sheet is a page on a phone, a card on an iPad).
-    static func view(of island: MotuIsland, _ emit: @escaping MotuEmit) throws -> AnyView {
-        AnyView(try island.make(Seed([:]), emit)
+    /// What a launch asks the app to start in (`state`), as its host makes it; nil: a fresh install.
+    static func start(_ msg: Nrp.Message, of target: String, _ island: MotuIsland) throws -> (@MainActor () -> Void)? {
+        guard let name = msg["state"] as? String, !name.isEmpty else { return nil }
+        guard let state = island.states[name] else {
+            throw Contradicted("'\(target)' has no starting state '\(name)' (its host makes: \(island.states.isEmpty ? "none" : island.states.keys.sorted().joined(separator: ", ")))")
+        }
+        return state
+    }
+
+    /// The app's view, the app launched and its data filled by `start`. It reads the device's size classes (a
+    /// sheet is a page on a phone, a card on an iPad).
+    static func view(of island: MotuIsland, from start: (@MainActor () -> Void)?, _ emit: @escaping MotuEmit) throws -> AnyView {
+        let app = try island.make(Seed([:]), emit)
+        if let start { MainActor.assumeIsolated { start() } }
+        return AnyView(app
             .environment(\.horizontalSizeClass, Device.sizeClasses.0)
             .environment(\.verticalSizeClass, Device.sizeClasses.1))
     }

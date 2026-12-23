@@ -73,6 +73,12 @@ export interface NativeAppSpec {
    * a renderer that did not start from this one is refused. Usually with `data: 'kept'`.
    */
   snapshot?: string;
+  /**
+   * iOS: a starting state the app's lagoon host MAKES at each launch, by its name there (`MotuIsland.states`):
+   * the app's data written through the app's own code. A name the host does not have is refused. None: a
+   * fresh install.
+   */
+  state?: string;
 }
 
 /**
@@ -88,6 +94,7 @@ export function nativeApp(spec: NativeAppSpec): ElementRoot {
     platform: spec.platform, app: spec.activity ?? '', target: `app:${spec.activity ?? 'launcher'}`,
     ...(spec.data === 'kept' ? { 'app-data': 'kept' } : {}),
     ...(spec.snapshot ? { snapshot: spec.snapshot } : {}),
+    ...(spec.state ? { 'app-state': spec.state } : {}),
   });
 }
 
@@ -1738,7 +1745,8 @@ function defineScreen(): void {
         this.#say('');
         const activity = this.getAttribute('app') || undefined;
         const fresh = this.getAttribute('app-data') !== 'kept';
-        return this.#appRequest({ action: 'launch', fresh, ...(activity ? { activity } : {}) }).then(() => this.frames());
+        const state = this.getAttribute('app-state');
+        return this.#appRequest({ action: 'launch', fresh, ...(activity ? { activity } : {}), ...(state ? { state } : {}) }).then(() => this.frames());
       }
 
       /** A request to the app's own lab, through this page's renderer (NRP `lab`). */

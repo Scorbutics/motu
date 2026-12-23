@@ -138,9 +138,10 @@ public final class BrowserLagoon {
         switch action {
         case "launch":
             let (target, island) = try Phone.app(named: msg["activity"] as? String, in: registry)
+            let start = try Phone.start(msg, of: target, island)
             Phone.reset()
             let slot = BrowserSlot(name: Phone.appSlot, target: target, island: island, seed: [:])
-            slot.view = try Phone.view(of: island, emitter(for: Phone.appSlot))
+            slot.view = try Phone.view(of: island, from: start, emitter(for: Phone.appSlot))
             slots[Phone.appSlot] = slot
             live = slot
         case "state", "answer":

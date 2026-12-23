@@ -17,9 +17,9 @@ export async function files(base) {
   return Object.entries(index).map(([path, [at, length]]) => [path, new Uint8Array(bytes, at, length)]);
 }
 
-async function start(base) {
+async function start(base, compiled) {
   postMessage({ type: 'progress', step: 'download' });
-  const [module, all] = await Promise.all([WebAssembly.compileStreaming(fetch(new URL('app.wasm', base))), files(base)]);
+  const [module, all] = await Promise.all([compiled ?? WebAssembly.compileStreaming(fetch(new URL('app.wasm', base))), files(base)]);
   postMessage({ type: 'progress', step: 'start' });
   const log = (line) => postMessage({ type: 'log', line });
   const wasi = new Wasi({
@@ -37,7 +37,8 @@ async function start(base) {
   x = instance.exports;
   x._initialize();
   x.motu_start();
-  postMessage({ type: 'ready' });
+  // Compiled once: the page gives it to the next engine.
+  postMessage({ type: 'ready', module });
 }
 
 function request(id, text) {
@@ -58,7 +59,7 @@ function request(id, text) {
 
 onmessage = async ({ data: m }) => {
   try {
-    if (m.type === 'start') { port = m.port; await start(m.base); }
+    if (m.type === 'start') { port = m.port; await start(m.base, m.module); }
     else request(m.id, m.text);
   } catch (e) {
     postMessage({ type: 'failed', message: e instanceof WasiExit ? `the app exited with ${e.code}` : `the app stopped: ${e?.stack ?? e}` });

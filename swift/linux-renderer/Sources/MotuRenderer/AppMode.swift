@@ -22,13 +22,14 @@ extension Renderer {
         switch action {
         case "launch":
             let (entry, island) = try Phone.app(named: msg["activity"] as? String, in: registry)
+            let start = try Phone.start(msg, of: entry, island)
             if let old = slots.removeValue(forKey: key) { remove(old) }
             Phone.reset()
             // The lab's random stream from its seed.
             motu_lab_random_reset()
             let slot = Slot(name: Phone.appSlot, target: entry, island: island, seed: [:])
             slot.touches = true
-            slot.view = try Phone.view(of: island, emitter(for: Phone.appSlot))
+            slot.view = try Phone.view(of: island, from: start, emitter(for: Phone.appSlot))
             slots[key] = slot
             if let live, live.key == key { live.forceFrame() }
         case "state", "answer":

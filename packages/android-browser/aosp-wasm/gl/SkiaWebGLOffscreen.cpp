@@ -49,11 +49,12 @@ namespace {
 EMSCRIPTEN_WEBGL_CONTEXT_HANDLE gWebGL = 0;
 sk_sp<GrDirectContext> gGr;
 
-// A WebGL2 context on a new OffscreenCanvas of this thread: its handle, or 0.
+// A WebGL2 context on a new OffscreenCanvas of this thread: its handle, or 0. With alpha: a SurfaceView's
+// layer is drawn by the page under the window, seen through the hole the window leaves in its picture.
 EM_JS(int, motu_gl_create, (), {
     if (typeof OffscreenCanvas == 'undefined') return 0;
     return GL.createContext(new OffscreenCanvas(1, 1), {
-        majorVersion: 2, minorVersion: 0, alpha: false, depth: false, stencil: true, antialias: false,
+        majorVersion: 2, minorVersion: 0, alpha: true, depth: false, stencil: true, antialias: false,
         premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance',
         failIfMajorPerformanceCaveat: false, enableExtensionsByDefault: true,
     });
@@ -102,7 +103,7 @@ GrDirectContext* webgl() {
     EmscriptenWebGLContextAttributes attrs;
     emscripten_webgl_init_context_attributes(&attrs);
     attrs.majorVersion = 2;
-    attrs.alpha = false;       // the window is opaque
+    attrs.alpha = true;        // the holes of SurfaceView layers
     attrs.antialias = false;   // Skia anti-aliases itself, as on the device
     attrs.stencil = true;      // Ganesh clips with the stencil
     attrs.depth = false;

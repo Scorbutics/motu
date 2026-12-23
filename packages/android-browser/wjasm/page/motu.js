@@ -280,6 +280,8 @@ export default function motu(api) {
         return yes;
       });
     },
+    // Part of the app's files, not here yet, was fetched while the renderer waited: the page can say so.
+    fetched: (bytes) => toParent({ motuNrpProgress: { fetched: bytes } }),
     // A bridge's answers carry its frames (PNG in base64): not kept, not shown.
     hide: (s) => BRIDGE && s.startsWith("NRP "),
     line(s) {

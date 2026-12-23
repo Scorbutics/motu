@@ -1,0 +1,216 @@
+// A BACKEND's lab: the generic half of what every backend can be made to do.
+//
+// A backend has no screen and no loop, but it has the same two things a game has: a STATE (its rows, its
+// queue) and a FRAME (one queued request delivered). What it adds is an OUTSIDE that can go wrong. So:
+//
+//   state    entering one opens an ENVIRONMENT the product builds (its real schema, its stand-ins)
+//   frame    one delivery — `advance(n)`, or `deliver {copies}` for the duplicate a queue may always send
+//   knobs    `fail {call, outcome, times}`: what a third party does next
+//   facts    the queue, what the operations touched, and whatever the product declares
+//
+// THE KNOBS ARE READ FROM ASSAY, never listed here. `.assay/operations.json` already declares every
+// third-party call an operation may make, and a gate already keeps it true; that list IS the list of
+// things that can go wrong. A call added to an operation becomes a knob, and a line in the sweep below,
+// with nobody remembering to.
+//
+// motu does not depend on assay: the product passes its seam (`import * as seam from
+// '@scorbutics/assay-seam'`) and its declaration in. Nor does it repeat assay's gate. The lab writes the
+// ledger of everything it caused as an assay CORPUS, and `assay check <corpus>` judges the boundary —
+// on the failure paths, which probes rarely reach.
+
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { createLab, Refuse } from './adapter.mjs';
+
+/**
+ * How a call goes wrong. `unreachable`: it never arrived, nothing happened there. `reply-lost`: it
+ * arrived and took effect, and we never heard back — the one that duplicates things. Else a status.
+ */
+export const OUTCOMES = ['unreachable', 'reply-lost', '404', '429', '500', '503'];
+
+/** Far above any legitimate chain; reaching it means the operations feed themselves. */
+const MAX_DELIVERIES = 200;
+
+const WRITES = new Set(['insert', 'update', 'upsert', 'delete']);
+
+/** The third-party calls the named operations declare (all operations when none is named), sorted. */
+export function declaredCalls(declaration, operations = Object.keys(declaration.operations)) {
+  const calls = new Set();
+  for (const name of operations) {
+    const op = declaration.operations[name];
+    if (!op) throw new Error(`the assay declaration has no operation "${name}"`);
+    for (const call of op.calls ?? []) calls.add(call);
+  }
+  return [...calls].sort();
+}
+
+/** A declared call (`GET host/orders/{id}`) as a RegExp on the real one (`GET host/orders/42`). */
+export function callPattern(call) {
+  const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${call.split(/\{\w+\}/).map(literal).join('[^/]+')}$`);
+}
+
+/**
+ * @param {object} o
+ * @param {string} o.product
+ * @param {object} o.declaration     `.assay/operations.json`, parsed
+ * @param {string[]} [o.operations]  the operations this lab is about: their calls are its knobs
+ * @param {string[]} [o.jobs]        scheduled jobs `tick` may run
+ * @param {boolean} [o.clock]        the environments can move time (`elapse`)
+ * @param {object} [o.seam]          `@scorbutics/assay-seam`; without it there are no `effects.*` facts
+ * @param {object} [o.rpcWrites]     `.assay/rpc-writes.json`'s `writes`: what each database function writes
+ * @param {string} [o.corpus]        file to write the ledger to, for `assay check`
+ */
+export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs }) {
+  const calls = declaredCalls(declaration, operations);
+  if (corpus && !seam) throw new Error('a corpus is the seam\'s ledger: pass `seam` too');
+  let env = null;
+  let deliveries = 0;
+  let entries = [];
+
+  const lab = createLab({ product, frame: () => deliveries, ...(settleDeadlineMs ? { settleDeadlineMs } : {}) });
+
+  if (corpus) { mkdirSync(dirname(corpus), { recursive: true }); writeFileSync(corpus, ''); }
+  if (seam) {
+    seam.setLedgerSink((entry) => {
+      entries.push(entry);
+      if (corpus) appendFileSync(corpus, `${seam.LEDGER_TAG} ${JSON.stringify(entry)}\n`);
+    });
+  }
+
+  async function close() {
+    const last = env;
+    env = null;
+    deliveries = 0;
+    entries = [];
+    await last?.close();
+  }
+  const inside = () => {
+    if (!env) throw new Refuse('enter a state first: there is no environment yet');
+    return env;
+  };
+  // An operation may swallow the error of a call nothing answers, and carry on. Silence there would let a
+  // flow hold over a call its author never knew about.
+  function allAnswered() {
+    const missing = env?.undeclared?.() ?? [];
+    if (missing.length) throw new Error(`nothing in this environment answers ${[...new Set(missing)].join(', ')}`);
+  }
+  async function deliver(copies) {
+    await inside().deliver({ copies });
+    deliveries += copies;
+  }
+  async function settle(copies) {
+    for (let n = 0; (await inside().queued()).length; n++) {
+      if (n === MAX_DELIVERIES) throw new Error(`still not settled after ${MAX_DELIVERIES} deliveries`);
+      await deliver(copies);
+    }
+  }
+  const positive = (n, param) => { if (n < 1) throw new Refuse(`${param} wants at least 1`, param); };
+
+  const backend = {
+    /** `open(params)` returns the environment: see BackendEnvironment. The previous one is closed first. */
+    state(name, params, open) {
+      lab.state(name, params, async (p) => { await close(); env = await open(p); allAnswered(); });
+      return backend;
+    },
+    /** `fire(params, env)` */
+    action(name, params, fire) {
+      lab.action(name, params, async (p) => { await fire(p, inside()); allAnswered(); });
+      return backend;
+    },
+    /** `read(env)`. Null before any state is entered, so declare the type optional. */
+    fact(name, type, read) {
+      lab.fact(name, type, () => (env ? read(env) : null));
+      return backend;
+    },
+    /** The protocol end, for `listen(lab)` or `lab.serve(channel)`. */
+    lab,
+    close,
+  };
+
+  if (calls.length) {
+    backend.action('fail', { call: calls, outcome: OUTCOMES, times: 'int' }, ({ call, outcome, times }, e) => {
+      positive(times, 'times');
+      return e.fail(callPattern(call), /^\d+$/.test(outcome) ? { status: Number(outcome) } : outcome, times);
+    });
+    backend.fact('faults.unmet', { optional: { list: 'string' } }, (e) => e.unmetFaults());
+  }
+  backend.action('settle', {}, () => settle(1));
+  // Its own action, not an option of `settle`: at-least-once delivery is a promise worth a flow of its own.
+  backend.action('settle-duplicated', { copies: 'int' }, ({ copies }) => { positive(copies, 'copies'); return settle(copies); });
+  backend.action('deliver', { copies: 'int' }, async ({ copies }) => {
+    positive(copies, 'copies');
+    if (!(await inside().queued()).length) throw new Refuse('nothing is queued');
+    await deliver(copies);
+  });
+  lab.advance(async (n) => {
+    const waiting = (await inside().queued()).length;
+    if (!waiting) throw new Refuse('nothing is queued');
+    for (let i = 0; i < n; i++) {
+      if (!(await inside().queued()).length) throw new Refuse(`only ${i} request(s) were queued`);
+      await deliver(1);
+    }
+    allAnswered();
+  });
+  if (jobs.length) backend.action('tick', { job: jobs }, ({ job }, e) => e.tick(job));
+  if (clock) backend.action('elapse', { minutes: 'int' }, ({ minutes }, e) => { positive(minutes, 'minutes'); return e.elapse(minutes); });
+  lab.reset(close);
+
+  backend.fact('queue', { optional: { list: 'string' } }, async (e) => (await e.queued()).map((q) => q.operation));
+  backend.fact('deliveries', 'int?', () => deliveries);
+  if (seam) {
+    const distinct = (list) => [...new Set(list)].sort();
+    // A failed statement wrote nothing; a function counts as what it writes.
+    backend.fact('effects.writes', { optional: { list: 'string' } }, () => distinct(entries.filter((e) => !e.error).flatMap((e) =>
+      (WRITES.has(e.verb) ? [e.target] : e.verb === 'rpc' ? rpcWrites[e.target] ?? [] : []))));
+    backend.fact('effects.calls', { optional: { list: 'string' } }, () => distinct(entries.filter((e) => e.verb === 'call').map((e) => e.target)));
+  }
+  return backend;
+}
+
+/**
+ * ONE FLOW PER DECLARED CALL AND OUTCOME: break exactly that, run the same steps, expect the same end.
+ *
+ * What makes it worth more than the flows one thinks of: the calls come from assay's declaration, so it
+ * asks about the ones nobody thought of. Run it with `--no-mutate` — the sweep already varies the input,
+ * and each flow expects `faults.unmet: []`, so a call the scenario never makes fails instead of holding.
+ *
+ * @param {object} o
+ * @param {string[]} o.calls     `declaredCalls(declaration, ['process-payment'])`
+ * @param {string[]} [o.outcomes]
+ * @param {object} o.enter       the state each flow starts from
+ * @param {object[]} o.steps     from the fault to the recovered end
+ * @param {object} o.expect      what must be true at the end, WHATEVER failed on the way
+ * @param {Record<string,string>} [o.skip]  call -> why this scenario never makes it
+ * @param {Record<string,{why: string, expect: object}>} [o.known]  `call · outcome` -> a defect known and
+ *   not fixed yet, pinned to what really happens: fixing it breaks the flow, and the entry goes.
+ */
+export function faultSweep({ calls, outcomes = ['unreachable', 'reply-lost', '503'], enter, steps, expect, skip = {}, known = {} }) {
+  if (!steps?.length) throw new Error('faultSweep: `steps` must drive the scenario to its end');
+  const flows = {};
+  for (const call of calls) {
+    if (call in skip) continue;
+    for (const outcome of outcomes) {
+      // A read has no effect to lose: its lost reply is `unreachable`.
+      if (outcome === 'reply-lost' && /^(GET|HEAD) /.test(call) && outcomes.includes('unreachable')) continue;
+      const name = `${call} · ${outcome}`;
+      const end = { ...expect, ...known[name]?.expect, 'faults.unmet': [] };
+      const last = steps[steps.length - 1];
+      flows[name] = {
+        enter,
+        steps: [
+          { fire: { action: 'fail', params: { call, outcome, times: 1 } } },
+          ...steps.slice(0, -1),
+          { ...last, expect: { ...last.expect, ...end } },
+        ],
+      };
+    }
+  }
+  // A stale entry is a claim about nothing.
+  const stale = [
+    ...Object.keys(skip).filter((c) => !calls.includes(c)).map((c) => `skip: "${c}" is not a declared call`),
+    ...Object.keys(known).filter((k) => !(k in flows)).map((k) => `known: "${k}" is not in the sweep`),
+  ];
+  if (stale.length) throw new Error(`faultSweep:\n  - ${stale.join('\n  - ')}`);
+  return flows;
+}

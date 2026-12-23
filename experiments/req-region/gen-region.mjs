@@ -57,7 +57,7 @@ const clauses = doc.clause
 // ── 1. the app-side region type ──────────────────────────────────────────────────────────────────
 const typeImports = new Set()
 for (const s of state) for (const t of s.type.match(/\b[A-Z]\w+/g) ?? []) typeImports.add(t)
-const regionType = `${HEADER(`The ${id} region's state, as the APP names it. The spec decides; this file only states it.`)}import type { HostRegion } from "@motu/types"
+const regionType = `${HEADER(`The ${id} region's state, as the APP names it. The spec decides; this file only states it.`)}import type { HostRegion } from "@motujs/types"
 ${typeImports.size ? `import type { ${[...typeImports].join(', ')} } from "@/src/${pageDir}/${id}-source"\n` : ''}
 export interface ${pascal.replace(/s$/, '')}Region {
 ${state.map((s) => `  /** ${s.owner.toUpperCase()}${s.note ? ` — ${s.note}` : ''} */\n  ${s.key}: ${s.type}`).join('\n')}
@@ -74,7 +74,7 @@ writeFileSync(join(APP, 'app', pageDir, `${pageDir}-region.ts`), regionType)
 
 // ── 2. the archipelago ───────────────────────────────────────────────────────────────────────────
 const slotProp = (slot) => slot.replace(/^[^-]+-/, '')        // share-list → list
-const archipelagoFile = `${HEADER('Root, slots, who reads what and who asks for what — all of it from the spec.')}import { archipelago } from '@motu/core';
+const archipelagoFile = `${HEADER('Root, slots, who reads what and who asks for what — all of it from the spec.')}import { archipelago } from '@motujs/core';
 import type { ElementTypes } from '../../islands/registry';
 import type { ${R}, Produced${pascal.replace(/s$/, '')}Keys } from '@/app/${pageDir}/${pageDir}-region';
 import { ${source.id}Source } from '@/src/${pageDir}/${id}-source';
@@ -130,7 +130,7 @@ const flows = clauses.filter((c) => c.flow).map((c) => {
     steps: ${JSON.stringify(steps)},
   },`
 })
-writeFileSync(join(MOTU, 'src/archipelagos', id, `${id}.evidence.ts`), `${HEADER('One flow per clause that names what a person does and sees. motu checks these like any flow.')}import type { RegionScenario } from '@motu/runtime/mock';
+writeFileSync(join(MOTU, 'src/archipelagos', id, `${id}.evidence.ts`), `${HEADER('One flow per clause that names what a person does and sees. motu checks these like any flow.')}import type { RegionScenario } from '@motujs/runtime/mock';
 
 export const scenarios: RegionScenario[] = [
 ${flows.join('\n')}
@@ -153,7 +153,7 @@ for (const i of islands) {
     })
     return `  { name: ${JSON.stringify(name)}, seed: { ${seed.join(', ')} } },`
   })
-  writeFileSync(join(MOTU, 'src/islands', `${i.slot}.evidence.ts`), `${HEADER(`${i.slot}'s states: one per world the spec names. The data is the app's typed fixtures.`)}import type { Scenario } from '@motu/runtime/mock';
+  writeFileSync(join(MOTU, 'src/islands', `${i.slot}.evidence.ts`), `${HEADER(`${i.slot}'s states: one per world the spec names. The data is the app's typed fixtures.`)}import type { Scenario } from '@motujs/runtime/mock';
 import { ${[...used].join(', ')} } from '${fixtures}';
 
 export const scenarios: Scenario[] = [
@@ -165,8 +165,8 @@ ${scenarios.join('\n')}
 
 // ── 5. the lagoon: seed (host-fed keys), the source over the first world, the others as worlds ───
 const hostKeys = state.filter((s) => s.owner === 'host').map((s) => s.key)
-writeFileSync(join(MOTU, 'roots/lagoon/src/regions', `${id}.tsx`), `${HEADER('What the page establishes, and the source over the fixture port of each world the spec names.')}import { overridesFor, defineWorlds } from '@motu/react';
-import { channelFrom } from '@motu/core';
+writeFileSync(join(MOTU, 'roots/lagoon/src/regions', `${id}.tsx`), `${HEADER('What the page establishes, and the source over the fixture port of each world the spec names.')}import { overridesFor, defineWorlds } from '@motujs/react';
+import { channelFrom } from '@motujs/core';
 import { ${camel}Archipelago } from '../../../../src/archipelagos/${id}/${id}.archipelago.js';
 import { WORLD, fixturePort } from '../../../../src/shared/${id}-evidence.js';
 

@@ -2,8 +2,8 @@
 // The share-links page's composition root: the region over the REAL routes, and the same source the
 // lagoon installs over fixtures. Spec: motu/src/archipelagos/share-links/share-links.req.toml.
 import { useEffect } from "react"
-import { channelFrom } from "@motu/core"
-import { createRegion } from "@motu/adapter-next"
+import { channelFrom } from "@motujs/core"
+import { createRegion } from "@motujs/next"
 import { ELEMENT_REGISTRY } from "motu-host-islands"
 import { shareLinksArchipelago } from "@/motu/src/archipelagos/share-links/share-links.archipelago"
 import { ShareLinkList } from "@/components/share/ShareLinkList"

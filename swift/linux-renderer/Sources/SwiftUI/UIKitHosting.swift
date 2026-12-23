@@ -103,11 +103,11 @@ public protocol MotuViewHosting: AnyObject {
 }
 
 /// A UIKit view controller that holds a SwiftUI view: the view is drawn where the controller is.
-@MainActor
+@preconcurrency @MainActor
 open class UIHostingController<Content: View>: UIViewController, MotuViewHosting {
     public var rootView: Content
     public var motuHostedView: AnyView { AnyView(rootView) }
-    public init(rootView: Content) {
+    @preconcurrency public init(rootView: Content) {
         self.rootView = rootView
         super.init()
     }
@@ -292,4 +292,17 @@ enum UIKitColors {
         if let alpha { color = color.opacity(alpha) }
         return color
     }
+}
+
+// The names Xcode generates for an asset catalog, as UIKit takes them.
+extension UIColor {
+    /// A SwiftUI colour's components, as it is in the light.
+    public convenience init(_ color: Color) {
+        let c = color.resolve(in: EnvironmentValues())
+        self.init(red: CGFloat(c.red), green: CGFloat(c.green), blue: CGFloat(c.blue), alpha: CGFloat(c.opacity))
+    }
+    public convenience init(resource: ColorResource) { self.init(named: resource._name, in: resource._bundle, compatibleWith: nil)! }
+}
+extension UIImage {
+    public convenience init(resource: ImageResource) { self.init(named: resource._name, in: resource._bundle, compatibleWith: nil)! }
 }

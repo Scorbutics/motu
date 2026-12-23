@@ -3,19 +3,46 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
-@available(iOS 4.0, *) public class CMBlockBuffer {
+public class CMBlockBuffer {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMBlockBuffer() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Slice {
+    public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CMBlockBuffer.attachments", "CoreMedia.CMBlockBuffer.attachments", Behaviour.value("CoreMedia.CMBlockBuffer.attachments", [self])) } set { _stubValues.set("CMBlockBuffer.attachments", newValue); Behaviour.call("CoreMedia.CMBlockBuffer.attachments=", [self, newValue]) } }
+    public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMBlockBuffer.propagateAttachments(to:)", [self, destination]) }
+    public var owner: CMBlockBuffer { get { _stubValues.get("CMBlockBuffer.owner", "CoreMedia.CMBlockBuffer.owner", Behaviour.value("CoreMedia.CMBlockBuffer.owner", [self])) } }
+    public var startIndex: Int { get { _stubValues.get("CMBlockBuffer.startIndex", "CoreMedia.CMBlockBuffer.startIndex", Behaviour.value("CoreMedia.CMBlockBuffer.startIndex", [self])) } }
+    public var endIndex: Int { get { _stubValues.get("CMBlockBuffer.endIndex", "CoreMedia.CMBlockBuffer.endIndex", Behaviour.value("CoreMedia.CMBlockBuffer.endIndex", [self])) } }
+    public func append(length: Int, allocator: CFAllocator? = kCFAllocatorDefault, range: Range<Int>? = nil, flags: CMBlockBuffer.Flags = []) throws { Behaviour.call("CoreMedia.CMBlockBuffer.append(length:allocator:range:flags:)", [self, length, allocator, range, flags]) }
+    public func append(length: Int, allocator: @escaping CMBlockBuffer.CustomBlockAllocator, deallocator: @escaping CMBlockBuffer.CustomBlockDeallocator, range: Range<Int>? = nil, flags: CMBlockBuffer.Flags = []) throws { Behaviour.call("CoreMedia.CMBlockBuffer.append(length:allocator:deallocator:range:flags:)", [self, length, allocator, deallocator, range, flags]) }
+    public func append<T>(bufferReference: T, flags: CMBlockBuffer.Flags = []) throws where T : CMBlockBufferProtocol { Behaviour.call("CoreMedia.CMBlockBuffer.append(bufferReference:flags:)", [self, bufferReference, flags]) }
+    public func assureBlockMemory() throws { Behaviour.call("CoreMedia.CMBlockBuffer.assureBlockMemory()", [self]) }
+    public func withUnsafeMutableBytes<R>(atOffset offset: Int = 0, _ body: (UnsafeMutableRawBufferPointer) throws -> R) throws -> R { Stub.answer(Behaviour.value("CoreMedia.CMBlockBuffer.withUnsafeMutableBytes(atOffset:_:)", [self, offset, "<closure>"]), "CoreMedia.CMBlockBuffer.withUnsafeMutableBytes(atOffset:_:)") }
+    public var isEmpty: Bool { get { _stubValues.get("CMBlockBuffer.isEmpty", "CoreMedia.CMBlockBuffer.isEmpty", Behaviour.value("CoreMedia.CMBlockBuffer.isEmpty", [self])) } }
+    public class var typeID: CFTypeID { get { Stub.statics.get("CMBlockBuffer.typeID", "CoreMedia.CMBlockBuffer.typeID", Behaviour.value("CoreMedia.CMBlockBuffer.typeID", [])) } }
+    public struct Slice {
         public init() {}
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public struct Error: Sendable {
         public init() {}
         public static var structureAllocationFailed: NSError { get { Stub.statics.get("CMBlockBuffer.Error.structureAllocationFailed", "CoreMedia.CMBlockBuffer.Error.structureAllocationFailed", Behaviour.value("CoreMedia.CMBlockBuffer.Error.structureAllocationFailed", [])) } }
         public static var blockAllocationFailed: NSError { get { Stub.statics.get("CMBlockBuffer.Error.blockAllocationFailed", "CoreMedia.CMBlockBuffer.Error.blockAllocationFailed", Behaviour.value("CoreMedia.CMBlockBuffer.Error.blockAllocationFailed", [])) } }
@@ -27,22 +54,22 @@ import FoundationNetworking
         public static var unallocatedBlock: NSError { get { Stub.statics.get("CMBlockBuffer.Error.unallocatedBlock", "CoreMedia.CMBlockBuffer.Error.unallocatedBlock", Behaviour.value("CoreMedia.CMBlockBuffer.Error.unallocatedBlock", [])) } }
         public static var insufficientSpace: NSError { get { Stub.statics.get("CMBlockBuffer.Error.insufficientSpace", "CoreMedia.CMBlockBuffer.Error.insufficientSpace", Behaviour.value("CoreMedia.CMBlockBuffer.Error.insufficientSpace", [])) } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Flags: OptionSet, Sendable {
+    public struct Flags: OptionSet, Sendable {
         public let rawValue: UInt32
         public init(rawValue: UInt32) { self.rawValue = rawValue }
         public static var assureMemoryNow: CMBlockBuffer.Flags { CMBlockBuffer.Flags(rawValue: 1 << 0) }
         public static var alwaysCopyData: CMBlockBuffer.Flags { CMBlockBuffer.Flags(rawValue: 1 << 1) }
         public static var dontOptimizeDepth: CMBlockBuffer.Flags { CMBlockBuffer.Flags(rawValue: 1 << 2) }
         public static var permitEmptyReference: CMBlockBuffer.Flags { CMBlockBuffer.Flags(rawValue: 1 << 3) }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias ArrayLiteralElement = CMBlockBuffer.Flags
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMBlockBuffer.Flags
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = UInt32
+        public typealias ArrayLiteralElement = CMBlockBuffer.Flags
+        public typealias Element = CMBlockBuffer.Flags
+        public typealias RawValue = UInt32
     }
 }
 extension CMBlockBuffer.Slice: StubDefault { public static var stubDefault: CMBlockBuffer.Slice { CMBlockBuffer.Slice() } }
 extension CMBlockBuffer.Error: StubDefault { public static var stubDefault: CMBlockBuffer.Error { CMBlockBuffer.Error() } }
 extension CMBlockBuffer: _StubMakeable {}
-@available(iOS 4.0, *) public struct CMBlockBufferCustomBlockSource {
+public struct CMBlockBufferCustomBlockSource {
     public init() {}
     public init(version: UInt32, AllocateBlock: (@convention(c) (UnsafeMutableRawPointer?, Int) -> UnsafeMutableRawPointer?)?, FreeBlock: (@convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer, Int) -> Void)?, refCon: UnsafeMutableRawPointer?) { self.version = version ; self.AllocateBlock = AllocateBlock ; self.FreeBlock = FreeBlock ; self.refCon = refCon }
     public var version: UInt32 = Stub.value("CoreMedia.CMBlockBufferCustomBlockSource.version")
@@ -51,16 +78,42 @@ extension CMBlockBuffer: _StubMakeable {}
     public var refCon: UnsafeMutableRawPointer? = Stub.value("CoreMedia.CMBlockBufferCustomBlockSource.refCon")
 }
 extension CMBlockBufferCustomBlockSource: StubDefault { public static var stubDefault: CMBlockBufferCustomBlockSource { CMBlockBufferCustomBlockSource() } }
-@available(iOS 4.0, *) public class CMBufferQueue {
+public class CMBufferQueue {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMBufferQueue() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Handlers: @unchecked Sendable {
+    public func enqueue(_ buffer: CMBuffer) throws { Behaviour.call("CoreMedia.CMBufferQueue.enqueue(_:)", [self, buffer]) }
+    public func dequeue() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.dequeue()", [self]), "CoreMedia.CMBufferQueue.dequeue()") }
+    public func dequeueIfDataReady() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.dequeueIfDataReady()", [self]), "CoreMedia.CMBufferQueue.dequeueIfDataReady()") }
+    public var head: CMBuffer? { get { _stubValues.get("CMBufferQueue.head", "CoreMedia.CMBufferQueue.head", Behaviour.value("CoreMedia.CMBufferQueue.head", [self])) } }
+    public var isEmpty: Bool { get { _stubValues.get("CMBufferQueue.isEmpty", "CoreMedia.CMBufferQueue.isEmpty", Behaviour.value("CoreMedia.CMBufferQueue.isEmpty", [self])) } }
+    public func markEndOfData() throws { Behaviour.call("CoreMedia.CMBufferQueue.markEndOfData()", [self]) }
+    public var containsEndOfData: Bool { get { _stubValues.get("CMBufferQueue.containsEndOfData", "CoreMedia.CMBufferQueue.containsEndOfData", Behaviour.value("CoreMedia.CMBufferQueue.containsEndOfData", [self])) } }
+    public var isAtEndOfData: Bool { get { _stubValues.get("CMBufferQueue.isAtEndOfData", "CoreMedia.CMBufferQueue.isAtEndOfData", Behaviour.value("CoreMedia.CMBufferQueue.isAtEndOfData", [self])) } }
+    public func reset() throws { Behaviour.call("CoreMedia.CMBufferQueue.reset()", [self]) }
+    public func reset(_ body: (CMBuffer) throws -> ()) throws { Behaviour.call("CoreMedia.CMBufferQueue.reset(_:)", [self, "<closure>"]) }
+    public var bufferCount: CMItemCount { get { _stubValues.get("CMBufferQueue.bufferCount", "CoreMedia.CMBufferQueue.bufferCount", Behaviour.value("CoreMedia.CMBufferQueue.bufferCount", [self])) } }
+    public var duration: CMTime { get { _stubValues.get("CMBufferQueue.duration", "CoreMedia.CMBufferQueue.duration", Behaviour.value("CoreMedia.CMBufferQueue.duration", [self])) } }
+    public var minDecodeTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.minDecodeTimeStamp", "CoreMedia.CMBufferQueue.minDecodeTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.minDecodeTimeStamp", [self])) } }
+    public var firstDecodeTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.firstDecodeTimeStamp", "CoreMedia.CMBufferQueue.firstDecodeTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.firstDecodeTimeStamp", [self])) } }
+    public var minPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.minPresentationTimeStamp", "CoreMedia.CMBufferQueue.minPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.minPresentationTimeStamp", [self])) } }
+    public var firstPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.firstPresentationTimeStamp", "CoreMedia.CMBufferQueue.firstPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.firstPresentationTimeStamp", [self])) } }
+    public var maxPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.maxPresentationTimeStamp", "CoreMedia.CMBufferQueue.maxPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.maxPresentationTimeStamp", [self])) } }
+    public var endPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.endPresentationTimeStamp", "CoreMedia.CMBufferQueue.endPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.endPresentationTimeStamp", [self])) } }
+    public var totalSize: Int { get { _stubValues.get("CMBufferQueue.totalSize", "CoreMedia.CMBufferQueue.totalSize", Behaviour.value("CoreMedia.CMBufferQueue.totalSize", [self])) } }
+    public func installTrigger(condition: CMBufferQueue.TriggerCondition, _ body: CMBufferQueueTriggerHandler? = nil) throws -> CMBufferQueue.TriggerToken { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.installTrigger(condition:_:)", [self, condition, body]), "CoreMedia.CMBufferQueue.installTrigger(condition:_:)") }
+    public func removeTrigger(_ triggerToken: CMBufferQueue.TriggerToken) throws { Behaviour.call("CoreMedia.CMBufferQueue.removeTrigger(_:)", [self, triggerToken]) }
+    public func testTrigger(_ triggerToken: CMBufferQueue.TriggerToken) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.testTrigger(_:)", [self, triggerToken]), "CoreMedia.CMBufferQueue.testTrigger(_:)") }
+    public var buffers: CMBufferQueue.Buffers { get { _stubValues.get("CMBufferQueue.buffers", "CoreMedia.CMBufferQueue.buffers", Behaviour.value("CoreMedia.CMBufferQueue.buffers", [self])) } }
+    public func setValidationHandler(_ body: @escaping (CMBufferQueue, CMBuffer) throws -> Void) { Behaviour.call("CoreMedia.CMBufferQueue.setValidationHandler(_:)", [self, body]) }
+    public class var typeID: CFTypeID { get { Stub.statics.get("CMBufferQueue.typeID", "CoreMedia.CMBufferQueue.typeID", Behaviour.value("CoreMedia.CMBufferQueue.typeID", [])) } }
+    public struct Handlers: @unchecked Sendable {
         public init() {}
         public var getDecodeTimeStamp: CMBufferGetTimeHandler? = Stub.value("CoreMedia.CMBufferQueue.Handlers.getDecodeTimeStamp")
         public var getPresentationTimeStamp: CMBufferGetTimeHandler? = Stub.value("CoreMedia.CMBufferQueue.Handlers.getPresentationTimeStamp")
         public var getDuration: CMBufferGetTimeHandler = Stub.value("CoreMedia.CMBufferQueue.Handlers.getDuration")
         public var isDataReady: CMBufferGetBooleanHandler? = Stub.value("CoreMedia.CMBufferQueue.Handlers.isDataReady")
+        public var compare: CMBufferCompareHandler? = Stub.value("CoreMedia.CMBufferQueue.Handlers.compare")
         public var dataBecameReadyNotification: String? = Stub.value("CoreMedia.CMBufferQueue.Handlers.dataBecameReadyNotification")
         public var getSize: CMBufferGetSizeHandler? = Stub.value("CoreMedia.CMBufferQueue.Handlers.getSize")
         public init(withHandlers body: (inout CMBufferQueue.Handlers.Builder) -> Void) {}
@@ -74,10 +127,11 @@ extension CMBlockBufferCustomBlockSource: StubDefault { public static var stubDe
             public mutating func getPresentationTimeStamp(_ body: @escaping CMBufferGetTimeHandler) { Behaviour.call("CoreMedia.CMBufferQueue.Handlers.Builder.getPresentationTimeStamp(_:)", [self, body]) }
             public mutating func getDuration(_ body: @escaping CMBufferGetTimeHandler) { Behaviour.call("CoreMedia.CMBufferQueue.Handlers.Builder.getDuration(_:)", [self, body]) }
             public mutating func isDataReady(_ body: @escaping CMBufferGetBooleanHandler) { Behaviour.call("CoreMedia.CMBufferQueue.Handlers.Builder.isDataReady(_:)", [self, body]) }
+            public mutating func compare(_ body: @escaping CMBufferCompareHandler) { Behaviour.call("CoreMedia.CMBufferQueue.Handlers.Builder.compare(_:)", [self, body]) }
             public mutating func getSize(_ body: @escaping CMBufferGetSizeHandler) { Behaviour.call("CoreMedia.CMBufferQueue.Handlers.Builder.getSize(_:)", [self, body]) }
         }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public struct Error: Sendable {
         public init() {}
         public static var allocationFailed: NSError { get { Stub.statics.get("CMBufferQueue.Error.allocationFailed", "CoreMedia.CMBufferQueue.Error.allocationFailed", Behaviour.value("CoreMedia.CMBufferQueue.Error.allocationFailed", [])) } }
         public static var requiredParameterMissing: NSError { get { Stub.statics.get("CMBufferQueue.Error.requiredParameterMissing", "CoreMedia.CMBufferQueue.Error.requiredParameterMissing", Behaviour.value("CoreMedia.CMBufferQueue.Error.requiredParameterMissing", [])) } }
@@ -90,7 +144,7 @@ extension CMBlockBufferCustomBlockSource: StubDefault { public static var stubDe
         public static var invalidTriggerToken: NSError { get { Stub.statics.get("CMBufferQueue.Error.invalidTriggerToken", "CoreMedia.CMBufferQueue.Error.invalidTriggerToken", Behaviour.value("CoreMedia.CMBufferQueue.Error.invalidTriggerToken", [])) } }
         public static var invalidBuffer: NSError { get { Stub.statics.get("CMBufferQueue.Error.invalidBuffer", "CoreMedia.CMBufferQueue.Error.invalidBuffer", Behaviour.value("CoreMedia.CMBufferQueue.Error.invalidBuffer", [])) } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public enum TriggerCondition: Sendable {
+    public enum TriggerCondition: Sendable {
         case whenDurationBecomesLessThan(CMTime)
         case whenDurationBecomesLessThanOrEqualTo(CMTime)
         case whenDurationBecomesGreaterThan(CMTime)
@@ -103,13 +157,13 @@ extension CMBlockBufferCustomBlockSource: StubDefault { public static var stubDe
         case whenBufferCountBecomesLessThan(CMItemCount)
         case whenBufferCountBecomesGreaterThan(CMItemCount)
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Buffers: Sequence {
+    public struct Buffers: Sequence {
         public init() {}
         public func makeIterator() -> CMBufferQueue.Buffers.Iterator { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.Buffers.makeIterator()", [self]), "CoreMedia.CMBufferQueue.Buffers.makeIterator()") }
         public struct Iterator: IteratorProtocol {
             public init() {}
             public mutating func next() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.Buffers.Iterator.next()", [self]), "CoreMedia.CMBufferQueue.Buffers.Iterator.next()") }
-            @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = AnyObject
+            public typealias Element = AnyObject
         }
     }
 }
@@ -119,21 +173,52 @@ extension CMBufferQueue.Error: StubDefault { public static var stubDefault: CMBu
 extension CMBufferQueue.Buffers.Iterator: StubDefault { public static var stubDefault: CMBufferQueue.Buffers.Iterator { CMBufferQueue.Buffers.Iterator() } }
 extension CMBufferQueue.Buffers: StubDefault { public static var stubDefault: CMBufferQueue.Buffers { CMBufferQueue.Buffers() } }
 extension CMBufferQueue: _StubMakeable {}
-@available(iOS 4.0, *) public struct CMBufferCallbacks {
+public struct CMBufferCallbacks {
     public init() {}
     public var version: UInt32 = Stub.value("CoreMedia.CMBufferCallbacks.version")
     public var refcon: UnsafeMutableRawPointer? = Stub.value("CoreMedia.CMBufferCallbacks.refcon")
+    public var compare: CMBufferCompareCallback? = Stub.value("CoreMedia.CMBufferCallbacks.compare")
     public var dataBecameReadyNotification: Unmanaged<CFString>? = Stub.value("CoreMedia.CMBufferCallbacks.dataBecameReadyNotification")
     public var getSize: CMBufferGetSizeCallback? = Stub.value("CoreMedia.CMBufferCallbacks.getSize")
 }
 extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBufferCallbacks { CMBufferCallbacks() } }
-@available(iOS 4.0, *) public class CMFormatDescription: @unchecked Sendable {
+public class CMFormatDescription: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMFormatDescription() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Extensions: @unchecked Sendable {
+    public static var typeID: CFTypeID { get { Stub.statics.get("CMFormatDescription.typeID", "CoreMedia.CMFormatDescription.typeID", Behaviour.value("CoreMedia.CMFormatDescription.typeID", [])) } }
+    public func equalTo(_ otherFormatDescription: CMFormatDescription, extensionKeysToIgnore: [CMFormatDescription.Extensions.Key] = [], sampleDescriptionExtensionAtomKeysToIgnore: [String] = []) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.equalTo(_:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)", [self, otherFormatDescription, extensionKeysToIgnore, sampleDescriptionExtensionAtomKeysToIgnore]), "CoreMedia.CMFormatDescription.equalTo(_:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)") }
+    public var mediaType: CMFormatDescription.MediaType { get { _stubValues.get("CMFormatDescription.mediaType", "CoreMedia.CMFormatDescription.mediaType", Behaviour.value("CoreMedia.CMFormatDescription.mediaType", [self])) } }
+    public var mediaSubType: CMFormatDescription.MediaSubType { get { _stubValues.get("CMFormatDescription.mediaSubType", "CoreMedia.CMFormatDescription.mediaSubType", Behaviour.value("CoreMedia.CMFormatDescription.mediaSubType", [self])) } }
+    public var extensions: CMFormatDescription.Extensions { get { _stubValues.get("CMFormatDescription.extensions", "CoreMedia.CMFormatDescription.extensions", Behaviour.value("CoreMedia.CMFormatDescription.extensions", [self])) } }
+    public static func ==(lhs: CMFormatDescription, rhs: CMFormatDescription) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMFormatDescription.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public func withMagicCookie<R>(_ body: (UnsafeRawBufferPointer?) throws -> R) rethrows -> R { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.withMagicCookie(_:)", [self, "<closure>"]), "CoreMedia.CMFormatDescription.withMagicCookie(_:)") }
+    public var magicCookie: Data? { get { _stubValues.get("CMFormatDescription.magicCookie", "CoreMedia.CMFormatDescription.magicCookie", Behaviour.value("CoreMedia.CMFormatDescription.magicCookie", [self])) } }
+    public func equalTo(_ otherFormatDescription: CMAudioFormatDescription, equalityMask: CMFormatDescription.EqualityMask = .all) -> (Bool, equalityMask: CMFormatDescription.EqualityMask) { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.equalTo(_:equalityMask:)", [self, otherFormatDescription, equalityMask]), "CoreMedia.CMFormatDescription.equalTo(_:equalityMask:)") }
+    public var nalUnitHeaderLength: Int? { get { _stubValues.get("CMFormatDescription.nalUnitHeaderLength", "CoreMedia.CMFormatDescription.nalUnitHeaderLength", Behaviour.value("CoreMedia.CMFormatDescription.nalUnitHeaderLength", [self])) } }
+    public var parameterSets: CMFormatDescription.ParameterSetCollection { get { _stubValues.get("CMFormatDescription.parameterSets", "CoreMedia.CMFormatDescription.parameterSets", Behaviour.value("CoreMedia.CMFormatDescription.parameterSets", [self])) } }
+    public var dimensions: CMVideoDimensions { get { _stubValues.get("CMFormatDescription.dimensions", "CoreMedia.CMFormatDescription.dimensions", Behaviour.value("CoreMedia.CMFormatDescription.dimensions", [self])) } }
+    public func presentationDimensions(usePixelAspectRatio: Bool = true, useCleanAperture: Bool = true) -> CGSize { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.presentationDimensions(usePixelAspectRatio:useCleanAperture:)", [self, usePixelAspectRatio, useCleanAperture]), "CoreMedia.CMFormatDescription.presentationDimensions(usePixelAspectRatio:useCleanAperture:)") }
+    public func cleanAperture(originIsAtTopLeft: Bool) -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.cleanAperture(originIsAtTopLeft:)", [self, originIsAtTopLeft]), "CoreMedia.CMFormatDescription.cleanAperture(originIsAtTopLeft:)") }
+    public static var extensionKeysCommonWithImageBuffers: [CMFormatDescription.Extensions.Key] { get { Stub.statics.get("CMFormatDescription.extensionKeysCommonWithImageBuffers", "CoreMedia.CMFormatDescription.extensionKeysCommonWithImageBuffers", Behaviour.value("CoreMedia.CMFormatDescription.extensionKeysCommonWithImageBuffers", [])) } }
+    public var tagCollections: [[CMTag]]? { get { _stubValues.get("CMFormatDescription.tagCollections", "CoreMedia.CMFormatDescription.tagCollections", Behaviour.value("CoreMedia.CMFormatDescription.tagCollections", [self])) } }
+    public func matchesTaggedBufferGroup(_ taggedBuffers: [CMTaggedBuffer]) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.matchesTaggedBufferGroup(_:)", [self, taggedBuffers]), "CoreMedia.CMFormatDescription.matchesTaggedBufferGroup(_:)") }
+    public func displayFlags() throws -> CMFormatDescription.Extensions.Value.TextDisplayFlags { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.displayFlags()", [self]), "CoreMedia.CMFormatDescription.displayFlags()") }
+    public func justification() throws -> (horizontal: CMFormatDescription.Extensions.Value.TextJustification, vertical: CMFormatDescription.Extensions.Value.TextJustification) { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.justification()", [self]), "CoreMedia.CMFormatDescription.justification()") }
+    public func defaultTextBox(originIsAtTopLeft: Bool, heightOfTextTrack: CGFloat) throws -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.defaultTextBox(originIsAtTopLeft:heightOfTextTrack:)", [self, originIsAtTopLeft, heightOfTextTrack]), "CoreMedia.CMFormatDescription.defaultTextBox(originIsAtTopLeft:heightOfTextTrack:)") }
+    public func defaultStyle() throws -> (localFontID: Int, bold: Bool, italic: Bool, underline: Bool, fontSize: CGFloat, colorComponents: [CGFloat]) { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.defaultStyle()", [self]), "CoreMedia.CMFormatDescription.defaultStyle()") }
+    public func fontName(localFontID: Int) throws -> String { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.fontName(localFontID:)", [self, localFontID]), "CoreMedia.CMFormatDescription.fontName(localFontID:)") }
+    public var frameDuration: CMTime { get { _stubValues.get("CMFormatDescription.frameDuration", "CoreMedia.CMFormatDescription.frameDuration", Behaviour.value("CoreMedia.CMFormatDescription.frameDuration", [self])) } }
+    public var frameQuanta: UInt32 { get { _stubValues.get("CMFormatDescription.frameQuanta", "CoreMedia.CMFormatDescription.frameQuanta", Behaviour.value("CoreMedia.CMFormatDescription.frameQuanta", [self])) } }
+    public var timeCodeFlags: CMFormatDescription.TimeCode.Flag { get { _stubValues.get("CMFormatDescription.timeCodeFlags", "CoreMedia.CMFormatDescription.timeCodeFlags", Behaviour.value("CoreMedia.CMFormatDescription.timeCodeFlags", [self])) } }
+    public func keyWithLocalID(_ localKeyID: OSType) -> [String : CFPropertyList]? { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.keyWithLocalID(_:)", [self, localKeyID]), "CoreMedia.CMFormatDescription.keyWithLocalID(_:)") }
+    public var identifiers: [String] { get { _stubValues.get("CMFormatDescription.identifiers", "CoreMedia.CMFormatDescription.identifiers", Behaviour.value("CoreMedia.CMFormatDescription.identifiers", [self])) } }
+    public struct Extensions: @unchecked Sendable {
         public init() {}
-        @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Key: @unchecked Sendable {
+        public init(base: [CFString : CFPropertyList]?) {}
+        public subscript(key: CMFormatDescription.Extensions.Key) -> CMFormatDescription.Extensions.Value? { get { Stub.value("CoreMedia.CMFormatDescription.Extensions.subscript(key:)") } }
+        public subscript(key: CFString) -> CFPropertyList? { get { Stub.value("CoreMedia.CMFormatDescription.Extensions.subscript(key:)") } }
+        public struct Key: @unchecked Sendable {
             public init() {}
             public typealias RawValue = CFString
             public var rawValue: CFString = Stub.value("CoreMedia.CMFormatDescription.Extensions.Key.rawValue")
@@ -180,15 +265,17 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
             public static var defaultFontName: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.defaultFontName", "CoreMedia.CMFormatDescription.Extensions.Key.defaultFontName", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.defaultFontName", [])) } }
             public static var sourceReferenceName: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.sourceReferenceName", "CoreMedia.CMFormatDescription.Extensions.Key.sourceReferenceName", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.sourceReferenceName", [])) } }
             public static var metadataKeyTable: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.metadataKeyTable", "CoreMedia.CMFormatDescription.Extensions.Key.metadataKeyTable", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.metadataKeyTable", [])) } }
-            @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public static var ambientViewingEnvironment: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.ambientViewingEnvironment", "CoreMedia.CMFormatDescription.Extensions.Key.ambientViewingEnvironment", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.ambientViewingEnvironment", [])) } }
-            @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public static var bitsPerComponent: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.bitsPerComponent", "CoreMedia.CMFormatDescription.Extensions.Key.bitsPerComponent", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.bitsPerComponent", [])) } }
+            public static var ambientViewingEnvironment: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.ambientViewingEnvironment", "CoreMedia.CMFormatDescription.Extensions.Key.ambientViewingEnvironment", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.ambientViewingEnvironment", [])) } }
+            public static var bitsPerComponent: CMFormatDescription.Extensions.Key { get { Stub.statics.get("CMFormatDescription.Extensions.Key.bitsPerComponent", "CoreMedia.CMFormatDescription.Extensions.Key.bitsPerComponent", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Key.bitsPerComponent", [])) } }
         }
         public struct Value: @unchecked Sendable {
             public init() {}
+            public var propertyListRepresentation: CFPropertyList = Stub.value("CoreMedia.CMFormatDescription.Extensions.Value.propertyListRepresentation")
+            public init(_ plist: CFPropertyList) {}
             public static func number<T>(_ value: T) -> CMFormatDescription.Extensions.Value where T : Numeric { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.number(_:)", [value]), "CoreMedia.CMFormatDescription.Extensions.Value.number(_:)") }
             public static func string(_ value: String) -> CMFormatDescription.Extensions.Value { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.string(_:)", [value]), "CoreMedia.CMFormatDescription.Extensions.Value.string(_:)") }
             public static func string(_ value: CFString) -> CMFormatDescription.Extensions.Value { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.string(_:)", [value]), "CoreMedia.CMFormatDescription.Extensions.Value.string(_:)") }
-            @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public static func data(_ value: CFData) -> CMFormatDescription.Extensions.Value { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.data(_:)", [value]), "CoreMedia.CMFormatDescription.Extensions.Value.data(_:)") }
+            public static func data(_ value: CFData) -> CMFormatDescription.Extensions.Value { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.data(_:)", [value]), "CoreMedia.CMFormatDescription.Extensions.Value.data(_:)") }
             public static func cleanAperture<Width, Height, Horizontal, Vertical>(width: Width, height: Height, horizontalOffet: Horizontal, verticalOffset: Vertical) -> CMFormatDescription.Extensions.Value where Width : Numeric, Height : Numeric, Horizontal : Numeric, Vertical : Numeric { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.cleanAperture(width:height:horizontalOffet:verticalOffset:)", [width, height, horizontalOffet, verticalOffset]), "CoreMedia.CMFormatDescription.Extensions.Value.cleanAperture(width:height:horizontalOffet:verticalOffset:)") }
             public static func cleanAperture(width: (numerator: Int, denominator: Int), height: (numerator: Int, denominator: Int), horizontalOffet: (numerator: Int, denominator: Int), verticalOffset: (numerator: Int, denominator: Int)) -> CMFormatDescription.Extensions.Value { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.cleanAperture(width:height:horizontalOffet:verticalOffset:)", [width, height, horizontalOffet, verticalOffset]), "CoreMedia.CMFormatDescription.Extensions.Value.cleanAperture(width:height:horizontalOffet:verticalOffset:)") }
             public static func fieldDetail(_ fieldDetail: CMFormatDescription.Extensions.Value.FieldDetail) -> CMFormatDescription.Extensions.Value { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.fieldDetail(_:)", [fieldDetail]), "CoreMedia.CMFormatDescription.Extensions.Value.fieldDetail(_:)") }
@@ -272,6 +359,9 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
             }
             public struct MPEG2VideoProfile: @unchecked Sendable {
                 public init() {}
+                public var rawValue: FourCharCode = Stub.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.rawValue")
+                public init(rawValue: FourCharCode) { self.rawValue = rawValue }
+                public init(rawValue: Int32) {}
                 public static var hdv_720p30: CMFormatDescription.Extensions.Value.MPEG2VideoProfile { get { Stub.statics.get("CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_720p30", "CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_720p30", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_720p30", [])) } }
                 public static var hdv_1080i60: CMFormatDescription.Extensions.Value.MPEG2VideoProfile { get { Stub.statics.get("CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_1080i60", "CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_1080i60", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_1080i60", [])) } }
                 public static var hdv_1080i50: CMFormatDescription.Extensions.Value.MPEG2VideoProfile { get { Stub.statics.get("CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_1080i50", "CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_1080i50", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.hdv_1080i50", [])) } }
@@ -310,14 +400,14 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
                 public static var xdcam_HD422_720p25_CBR50: CMFormatDescription.Extensions.Value.MPEG2VideoProfile { get { Stub.statics.get("CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xdcam_HD422_720p25_CBR50", "CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xdcam_HD422_720p25_CBR50", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xdcam_HD422_720p25_CBR50", [])) } }
                 public static var xdcam_HD422_720p30_CBR50: CMFormatDescription.Extensions.Value.MPEG2VideoProfile { get { Stub.statics.get("CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xdcam_HD422_720p30_CBR50", "CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xdcam_HD422_720p30_CBR50", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xdcam_HD422_720p30_CBR50", [])) } }
                 public static var xf: CMFormatDescription.Extensions.Value.MPEG2VideoProfile { get { Stub.statics.get("CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xf", "CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xf", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.MPEG2VideoProfile.xf", [])) } }
-                @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = UInt32
+                public typealias RawValue = UInt32
             }
             public struct Vendor: @unchecked Sendable {
                 public init() {}
                 public var rawValue: CFString = Stub.value("CoreMedia.CMFormatDescription.Extensions.Value.Vendor.rawValue")
-                @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public init(rawValue: CFString) { self.rawValue = rawValue }
+                public init(rawValue: CFString) { self.rawValue = rawValue }
                 public static var apple: CMFormatDescription.Extensions.Value.Vendor { get { Stub.statics.get("CMFormatDescription.Extensions.Value.Vendor.apple", "CoreMedia.CMFormatDescription.Extensions.Value.Vendor.apple", Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.Vendor.apple", [])) } }
-                @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = CFString
+                public typealias RawValue = CFString
             }
             public struct AlphaChannelMode: @unchecked Sendable {
                 public init() {}
@@ -335,8 +425,8 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
                 public static var italic: CMFormatDescription.Extensions.Value.FontFace { CMFormatDescription.Extensions.Value.FontFace(rawValue: 1 << 1) }
                 public static var underline: CMFormatDescription.Extensions.Value.FontFace { CMFormatDescription.Extensions.Value.FontFace(rawValue: 1 << 2) }
                 public static var all: CMFormatDescription.Extensions.Value.FontFace { CMFormatDescription.Extensions.Value.FontFace(rawValue: 1 << 3) }
-                @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias ArrayLiteralElement = CMFormatDescription.Extensions.Value.FontFace
-                @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMFormatDescription.Extensions.Value.FontFace
+                public typealias ArrayLiteralElement = CMFormatDescription.Extensions.Value.FontFace
+                public typealias Element = CMFormatDescription.Extensions.Value.FontFace
             }
             public struct TextDisplayFlags: Sendable {
                 public init() {}
@@ -374,14 +464,16 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
             public init() {}
         }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public struct Error: Sendable {
         public init() {}
         public static var invalidParameter: NSError { get { Stub.statics.get("CMFormatDescription.Error.invalidParameter", "CoreMedia.CMFormatDescription.Error.invalidParameter", Behaviour.value("CoreMedia.CMFormatDescription.Error.invalidParameter", [])) } }
         public static var allocationFailed: NSError { get { Stub.statics.get("CMFormatDescription.Error.allocationFailed", "CoreMedia.CMFormatDescription.Error.allocationFailed", Behaviour.value("CoreMedia.CMFormatDescription.Error.allocationFailed", [])) } }
         public static var valueNotAvailable: NSError { get { Stub.statics.get("CMFormatDescription.Error.valueNotAvailable", "CoreMedia.CMFormatDescription.Error.valueNotAvailable", Behaviour.value("CoreMedia.CMFormatDescription.Error.valueNotAvailable", [])) } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct MediaType: Sendable {
+    public struct MediaType: Sendable {
         public init() {}
+        public var rawValue: CMMediaType = Stub.value("CoreMedia.CMFormatDescription.MediaType.rawValue")
+        public init(rawValue: CMMediaType) { self.rawValue = rawValue }
         public static var video: CMFormatDescription.MediaType { get { Stub.statics.get("CMFormatDescription.MediaType.video", "CoreMedia.CMFormatDescription.MediaType.video", Behaviour.value("CoreMedia.CMFormatDescription.MediaType.video", [])) } }
         public static var audio: CMFormatDescription.MediaType { get { Stub.statics.get("CMFormatDescription.MediaType.audio", "CoreMedia.CMFormatDescription.MediaType.audio", Behaviour.value("CoreMedia.CMFormatDescription.MediaType.audio", [])) } }
         public static var muxed: CMFormatDescription.MediaType { get { Stub.statics.get("CMFormatDescription.MediaType.muxed", "CoreMedia.CMFormatDescription.MediaType.muxed", Behaviour.value("CoreMedia.CMFormatDescription.MediaType.muxed", [])) } }
@@ -391,10 +483,12 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
         public static var timeCode: CMFormatDescription.MediaType { get { Stub.statics.get("CMFormatDescription.MediaType.timeCode", "CoreMedia.CMFormatDescription.MediaType.timeCode", Behaviour.value("CoreMedia.CMFormatDescription.MediaType.timeCode", [])) } }
         public static var metadata: CMFormatDescription.MediaType { get { Stub.statics.get("CMFormatDescription.MediaType.metadata", "CoreMedia.CMFormatDescription.MediaType.metadata", Behaviour.value("CoreMedia.CMFormatDescription.MediaType.metadata", [])) } }
         public static var taggedBufferGroup: CMFormatDescription.MediaType { get { Stub.statics.get("CMFormatDescription.MediaType.taggedBufferGroup", "CoreMedia.CMFormatDescription.MediaType.taggedBufferGroup", Behaviour.value("CoreMedia.CMFormatDescription.MediaType.taggedBufferGroup", [])) } }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = UInt32
+        public typealias RawValue = UInt32
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct MediaSubType: Sendable {
+    public struct MediaSubType: Sendable {
         public init() {}
+        public var rawValue: FourCharCode = Stub.value("CoreMedia.CMFormatDescription.MediaSubType.rawValue")
+        public init(rawValue: FourCharCode) { self.rawValue = rawValue }
         public static var linearPCM: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.linearPCM", "CoreMedia.CMFormatDescription.MediaSubType.linearPCM", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.linearPCM", [])) } }
         public static var ac3: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.ac3", "CoreMedia.CMFormatDescription.MediaSubType.ac3", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.ac3", [])) } }
         public static var iec60958AC3: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.iec60958AC3", "CoreMedia.CMFormatDescription.MediaSubType.iec60958AC3", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.iec60958AC3", [])) } }
@@ -489,7 +583,7 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
         public static var mpeg2Transport: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.mpeg2Transport", "CoreMedia.CMFormatDescription.MediaSubType.mpeg2Transport", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.mpeg2Transport", [])) } }
         public static var mpeg2Program: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.mpeg2Program", "CoreMedia.CMFormatDescription.MediaSubType.mpeg2Program", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.mpeg2Program", [])) } }
         public static var dv: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.dv", "CoreMedia.CMFormatDescription.MediaSubType.dv", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.dv", [])) } }
-        @available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public static var embeddedDeviceScreenRecording: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.embeddedDeviceScreenRecording", "CoreMedia.CMFormatDescription.MediaSubType.embeddedDeviceScreenRecording", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.embeddedDeviceScreenRecording", [])) } }
+        public static var embeddedDeviceScreenRecording: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.embeddedDeviceScreenRecording", "CoreMedia.CMFormatDescription.MediaSubType.embeddedDeviceScreenRecording", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.embeddedDeviceScreenRecording", [])) } }
         public static var cea608: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.cea608", "CoreMedia.CMFormatDescription.MediaSubType.cea608", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.cea608", [])) } }
         public static var cea708: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.cea708", "CoreMedia.CMFormatDescription.MediaSubType.cea708", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.cea708", [])) } }
         public static var atsc: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.atsc", "CoreMedia.CMFormatDescription.MediaSubType.atsc", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.atsc", [])) } }
@@ -505,7 +599,7 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
         public static var boxed: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.boxed", "CoreMedia.CMFormatDescription.MediaSubType.boxed", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.boxed", [])) } }
         public static var emsg: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.emsg", "CoreMedia.CMFormatDescription.MediaSubType.emsg", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.emsg", [])) } }
         public static var tbgr: CMFormatDescription.MediaSubType { get { Stub.statics.get("CMFormatDescription.MediaSubType.tbgr", "CoreMedia.CMFormatDescription.MediaSubType.tbgr", Behaviour.value("CoreMedia.CMFormatDescription.MediaSubType.tbgr", [])) } }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = UInt32
+        public typealias RawValue = UInt32
     }
     public struct EqualityMask: OptionSet, Sendable {
         public let rawValue: CMAudioFormatDescriptionMask
@@ -515,32 +609,32 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
         public static var channelLayout: CMFormatDescription.EqualityMask { CMFormatDescription.EqualityMask(rawValue: 1 << 2) }
         public static var extensions: CMFormatDescription.EqualityMask { CMFormatDescription.EqualityMask(rawValue: 1 << 3) }
         public static var all: CMFormatDescription.EqualityMask { CMFormatDescription.EqualityMask(rawValue: 1 << 4) }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias ArrayLiteralElement = CMFormatDescription.EqualityMask
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMFormatDescription.EqualityMask
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = CMAudioFormatDescriptionMask
+        public typealias ArrayLiteralElement = CMFormatDescription.EqualityMask
+        public typealias Element = CMFormatDescription.EqualityMask
+        public typealias RawValue = CMAudioFormatDescriptionMask
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct ParameterSetCollection: RandomAccessCollection {
+    public struct ParameterSetCollection: RandomAccessCollection {
         public init() {}
         public typealias Element = Data
         public typealias Index = Int
         public var startIndex: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.ParameterSetCollection.startIndex", [self]), "CoreMedia.CMFormatDescription.ParameterSetCollection.startIndex") } }
         public var endIndex: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.ParameterSetCollection.endIndex", [self]), "CoreMedia.CMFormatDescription.ParameterSetCollection.endIndex") } }
         public subscript(position: Int) -> Data { get { Stub.value("CoreMedia.CMFormatDescription.ParameterSetCollection.subscript(position:)") } }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Indices = Range<CMFormatDescription.ParameterSetCollection.Index>
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Iterator = IndexingIterator<CMFormatDescription.ParameterSetCollection>
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias SubSequence = Slice<CMFormatDescription.ParameterSetCollection>
+        public typealias Indices = Range<CMFormatDescription.ParameterSetCollection.Index>
+        public typealias Iterator = IndexingIterator<CMFormatDescription.ParameterSetCollection>
+        public typealias SubSequence = Slice<CMFormatDescription.ParameterSetCollection>
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct TimeCode: Sendable {
+    public struct TimeCode: Sendable {
         public init() {}
-        @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Flag: OptionSet, Sendable {
+        public struct Flag: OptionSet, Sendable {
             public let rawValue: UInt32
             public init(rawValue: UInt32) { self.rawValue = rawValue }
             public static var dropFrame: CMFormatDescription.TimeCode.Flag { CMFormatDescription.TimeCode.Flag(rawValue: 1 << 0) }
             public static var twentyFourHourMax: CMFormatDescription.TimeCode.Flag { CMFormatDescription.TimeCode.Flag(rawValue: 1 << 1) }
             public static var negTimesOK: CMFormatDescription.TimeCode.Flag { CMFormatDescription.TimeCode.Flag(rawValue: 1 << 2) }
-            @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias ArrayLiteralElement = CMFormatDescription.TimeCode.Flag
-            @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMFormatDescription.TimeCode.Flag
-            @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = UInt32
+            public typealias ArrayLiteralElement = CMFormatDescription.TimeCode.Flag
+            public typealias Element = CMFormatDescription.TimeCode.Flag
+            public typealias RawValue = UInt32
         }
     }
 }
@@ -564,54 +658,86 @@ extension CMFormatDescription.MediaSubType: StubDefault { public static var stub
 extension CMFormatDescription.ParameterSetCollection: StubDefault { public static var stubDefault: CMFormatDescription.ParameterSetCollection { CMFormatDescription.ParameterSetCollection() } }
 extension CMFormatDescription.TimeCode: StubDefault { public static var stubDefault: CMFormatDescription.TimeCode { CMFormatDescription.TimeCode() } }
 extension CMFormatDescription: _StubMakeable {}
-@available(iOS 4.0, *) public struct CMVideoDimensions {
+public struct CMVideoDimensions {
     public init() {}
     public init(width: Int32, height: Int32) { self.width = width ; self.height = height }
     public var width: Int32 = Stub.value("CoreMedia.CMVideoDimensions.width")
     public var height: Int32 = Stub.value("CoreMedia.CMVideoDimensions.height")
 }
 extension CMVideoDimensions: StubDefault { public static var stubDefault: CMVideoDimensions { CMVideoDimensions() } }
-@available(iOS 8.0, *) public struct CMImageDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+public struct CMImageDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: CFString
     public init(rawValue: CFString) { self.rawValue = rawValue }
     public init(_ rawValue: CFString) { self.init(rawValue: rawValue) }
 }
-@available(iOS 8.0, *) public struct CMSoundDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+public struct CMSoundDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: CFString
     public init(rawValue: CFString) { self.rawValue = rawValue }
     public init(_ rawValue: CFString) { self.init(rawValue: rawValue) }
 }
-@available(iOS 8.0, *) public struct CMTextDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+public struct CMTextDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: CFString
     public init(rawValue: CFString) { self.rawValue = rawValue }
     public init(_ rawValue: CFString) { self.init(rawValue: rawValue) }
 }
-@available(iOS 8.0, *) public struct CMClosedCaptionDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+public struct CMClosedCaptionDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: CFString
     public init(rawValue: CFString) { self.rawValue = rawValue }
     public init(_ rawValue: CFString) { self.init(rawValue: rawValue) }
 }
-@available(iOS 8.0, *) public struct CMTimeCodeDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+public struct CMTimeCodeDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: CFString
     public init(rawValue: CFString) { self.rawValue = rawValue }
     public init(_ rawValue: CFString) { self.init(rawValue: rawValue) }
 }
-@available(iOS 8.0, *) public struct CMMetadataDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+public struct CMMetadataDescriptionFlavor: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: CFString
     public init(rawValue: CFString) { self.rawValue = rawValue }
     public init(_ rawValue: CFString) { self.init(rawValue: rawValue) }
 }
-@available(iOS 6.0, *) public class CMMemoryPool: @unchecked Sendable {
+public class CMMemoryPool: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMMemoryPool() } }
 }
 extension CMMemoryPool: _StubMakeable {}
-@available(iOS 4.0, *) public class CMSampleBuffer {
+public class CMSampleBuffer {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMSampleBuffer() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CMSampleBuffer.attachments", "CoreMedia.CMSampleBuffer.attachments", Behaviour.value("CoreMedia.CMSampleBuffer.attachments", [self])) } set { _stubValues.set("CMSampleBuffer.attachments", newValue); Behaviour.call("CoreMedia.CMSampleBuffer.attachments=", [self, newValue]) } }
+    public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMSampleBuffer.propagateAttachments(to:)", [self, destination]) }
+    public static var typeID: CFTypeID { get { Stub.statics.get("CMSampleBuffer.typeID", "CoreMedia.CMSampleBuffer.typeID", Behaviour.value("CoreMedia.CMSampleBuffer.typeID", [])) } }
+    public func setDataBuffer(_ dataBuffer: CMBlockBuffer) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setDataBuffer(_:)", [self, dataBuffer]) }
+    public var dataBuffer: CMBlockBuffer? { get { _stubValues.get("CMSampleBuffer.dataBuffer", "CoreMedia.CMSampleBuffer.dataBuffer", Behaviour.value("CoreMedia.CMSampleBuffer.dataBuffer", [self])) } }
+    public var taggedBuffers: [CMTaggedBuffer]? { get { _stubValues.get("CMSampleBuffer.taggedBuffers", "CoreMedia.CMSampleBuffer.taggedBuffers", Behaviour.value("CoreMedia.CMSampleBuffer.taggedBuffers", [self])) } }
+    public var dataReadiness: CMSampleBuffer.DataReadiness { get { _stubValues.get("CMSampleBuffer.dataReadiness", "CoreMedia.CMSampleBuffer.dataReadiness", Behaviour.value("CoreMedia.CMSampleBuffer.dataReadiness", [self])) } }
+    public func setDataReadiness(_ newValue: CMSampleBuffer.DataReadiness) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setDataReadiness(_:)", [self, newValue]) }
+    public func makeDataReady() throws { Behaviour.call("CoreMedia.CMSampleBuffer.makeDataReady()", [self]) }
+    public func trackDataReadiness(_ sampleBufferToTrack: CMSampleBuffer) throws { Behaviour.call("CoreMedia.CMSampleBuffer.trackDataReadiness(_:)", [self, sampleBufferToTrack]) }
+    public func invalidate() throws { Behaviour.call("CoreMedia.CMSampleBuffer.invalidate()", [self]) }
+    public func setInvalidateHandler(_ body: @escaping (CMSampleBuffer) throws -> Void) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setInvalidateHandler(_:)", [self, body]) }
+    public var isValid: Bool { get { _stubValues.get("CMSampleBuffer.isValid", "CoreMedia.CMSampleBuffer.isValid", Behaviour.value("CoreMedia.CMSampleBuffer.isValid", [self])) } }
+    public var numSamples: Int { get { _stubValues.get("CMSampleBuffer.numSamples", "CoreMedia.CMSampleBuffer.numSamples", Behaviour.value("CoreMedia.CMSampleBuffer.numSamples", [self])) } }
+    public var duration: CMTime { get { _stubValues.get("CMSampleBuffer.duration", "CoreMedia.CMSampleBuffer.duration", Behaviour.value("CoreMedia.CMSampleBuffer.duration", [self])) } }
+    public var presentationTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.presentationTimeStamp", "CoreMedia.CMSampleBuffer.presentationTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.presentationTimeStamp", [self])) } }
+    public var decodeTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.decodeTimeStamp", "CoreMedia.CMSampleBuffer.decodeTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.decodeTimeStamp", [self])) } }
+    public var outputDuration: CMTime { get { _stubValues.get("CMSampleBuffer.outputDuration", "CoreMedia.CMSampleBuffer.outputDuration", Behaviour.value("CoreMedia.CMSampleBuffer.outputDuration", [self])) } }
+    public var outputPresentationTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.outputPresentationTimeStamp", "CoreMedia.CMSampleBuffer.outputPresentationTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.outputPresentationTimeStamp", [self])) } }
+    public func setOutputPresentationTimeStamp(_ pts: CMTime) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setOutputPresentationTimeStamp(_:)", [self, pts]) }
+    public var outputDecodeTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.outputDecodeTimeStamp", "CoreMedia.CMSampleBuffer.outputDecodeTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.outputDecodeTimeStamp", [self])) } }
+    public func sampleTimingInfos() throws -> [CMSampleTimingInfo] { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleTimingInfos()", [self]), "CoreMedia.CMSampleBuffer.sampleTimingInfos()") }
+    public func outputSampleTimingInfos() throws -> [CMSampleTimingInfo] { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.outputSampleTimingInfos()", [self]), "CoreMedia.CMSampleBuffer.outputSampleTimingInfos()") }
+    public func sampleTimingInfo(at sampleIndex: CMItemIndex) throws -> CMSampleTimingInfo { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleTimingInfo(at:)", [self, sampleIndex]), "CoreMedia.CMSampleBuffer.sampleTimingInfo(at:)") }
+    public func sampleSizes() throws -> [Int] { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleSizes()", [self]), "CoreMedia.CMSampleBuffer.sampleSizes()") }
+    public func sampleSize(at sampleIndex: Int) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleSize(at:)", [self, sampleIndex]), "CoreMedia.CMSampleBuffer.sampleSize(at:)") }
+    public var totalSampleSize: Int { get { _stubValues.get("CMSampleBuffer.totalSampleSize", "CoreMedia.CMSampleBuffer.totalSampleSize", Behaviour.value("CoreMedia.CMSampleBuffer.totalSampleSize", [self])) } }
+    public var formatDescription: CMFormatDescription? { get { _stubValues.get("CMSampleBuffer.formatDescription", "CoreMedia.CMSampleBuffer.formatDescription", Behaviour.value("CoreMedia.CMSampleBuffer.formatDescription", [self])) } }
+    public var sampleAttachments: CMSampleBuffer.SampleAttachmentsArray { get { _stubValues.get("CMSampleBuffer.sampleAttachments", "CoreMedia.CMSampleBuffer.sampleAttachments", Behaviour.value("CoreMedia.CMSampleBuffer.sampleAttachments", [self])) } set { _stubValues.set("CMSampleBuffer.sampleAttachments", newValue); Behaviour.call("CoreMedia.CMSampleBuffer.sampleAttachments=", [self, newValue]) } }
+    public func singleSampleBuffers() throws -> CMSampleBuffer.SingleSampleBuffers { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.singleSampleBuffers()", [self]), "CoreMedia.CMSampleBuffer.singleSampleBuffers()") }
+    public static var dataBecameReady: NSNotification.Name { get { Stub.statics.get("CMSampleBuffer.dataBecameReady", "CoreMedia.CMSampleBuffer.dataBecameReady", Behaviour.value("CoreMedia.CMSampleBuffer.dataBecameReady", [])) } }
+    public static var dataFailed: NSNotification.Name { get { Stub.statics.get("CMSampleBuffer.dataFailed", "CoreMedia.CMSampleBuffer.dataFailed", Behaviour.value("CoreMedia.CMSampleBuffer.dataFailed", [])) } }
+    public struct Error: Sendable {
         public init() {}
         public static var allocationFailed: NSError { get { Stub.statics.get("CMSampleBuffer.Error.allocationFailed", "CoreMedia.CMSampleBuffer.Error.allocationFailed", Behaviour.value("CoreMedia.CMSampleBuffer.Error.allocationFailed", [])) } }
         public static var requiredParameterMissing: NSError { get { Stub.statics.get("CMSampleBuffer.Error.requiredParameterMissing", "CoreMedia.CMSampleBuffer.Error.requiredParameterMissing", Behaviour.value("CoreMedia.CMSampleBuffer.Error.requiredParameterMissing", [])) } }
@@ -631,27 +757,28 @@ extension CMMemoryPool: _StubMakeable {}
         public static var dataFailed: NSError { get { Stub.statics.get("CMSampleBuffer.Error.dataFailed", "CoreMedia.CMSampleBuffer.Error.dataFailed", Behaviour.value("CoreMedia.CMSampleBuffer.Error.dataFailed", [])) } }
         public static var dataCanceled: NSError { get { Stub.statics.get("CMSampleBuffer.Error.dataCanceled", "CoreMedia.CMSampleBuffer.Error.dataCanceled", Behaviour.value("CoreMedia.CMSampleBuffer.Error.dataCanceled", [])) } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Flags: OptionSet, Sendable {
+    public struct Flags: OptionSet, Sendable {
         public let rawValue: UInt32
         public init(rawValue: UInt32) { self.rawValue = rawValue }
         public static var audioBufferListAssure16ByteAlignment: CMSampleBuffer.Flags { CMSampleBuffer.Flags(rawValue: 1 << 0) }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias ArrayLiteralElement = CMSampleBuffer.Flags
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMSampleBuffer.Flags
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = UInt32
+        public typealias ArrayLiteralElement = CMSampleBuffer.Flags
+        public typealias Element = CMSampleBuffer.Flags
+        public typealias RawValue = UInt32
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public enum DataReadiness: Hashable, Sendable {
+    public enum DataReadiness: Hashable, Sendable {
         case notReady
         case ready
-        public static func ==(a: CMSampleBuffer.DataReadiness, b: CMSampleBuffer.DataReadiness) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.DataReadiness.==(a:b:)", [a, b]), "CoreMedia.CMSampleBuffer.DataReadiness.==(a:b:)") }
+        case failed(OSStatus)
+        public static func ==(a: CMSampleBuffer.DataReadiness, b: CMSampleBuffer.DataReadiness) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMSampleBuffer.DataReadiness.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMSampleBuffer.DataReadiness.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.DataReadiness.hashValue", [self]), "CoreMedia.CMSampleBuffer.DataReadiness.hashValue") } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct PerSampleAttachmentsDictionary: Sequence {
+    public struct PerSampleAttachmentsDictionary: Sequence {
         public init() {}
         public typealias Element = (key: CMSampleBuffer.PerSampleAttachmentsDictionary.Key, value: Any)
         public func makeIterator() -> CMSampleBuffer.PerSampleAttachmentsDictionary.Iterator { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.PerSampleAttachmentsDictionary.makeIterator()", [self]), "CoreMedia.CMSampleBuffer.PerSampleAttachmentsDictionary.makeIterator()") }
         public subscript(key: CMSampleBuffer.PerSampleAttachmentsDictionary.Key) -> Any? { get { Stub.value("CoreMedia.CMSampleBuffer.PerSampleAttachmentsDictionary.subscript(key:)") } }
-        @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Key: @unchecked Sendable {
+        public struct Key: @unchecked Sendable {
             public init() {}
             public typealias RawValue = CFString
             public var rawValue: CFString = Stub.value("CoreMedia.CMSampleBuffer.PerSampleAttachmentsDictionary.Key.rawValue")
@@ -673,32 +800,32 @@ extension CMMemoryPool: _StubMakeable {}
         public struct Iterator: IteratorProtocol {
             public init() {}
             public mutating func next() -> (key: CMSampleBuffer.PerSampleAttachmentsDictionary.Key, value: Any)? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.PerSampleAttachmentsDictionary.Iterator.next()", [self]), "CoreMedia.CMSampleBuffer.PerSampleAttachmentsDictionary.Iterator.next()") }
-            @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = (key: CMSampleBuffer.PerSampleAttachmentsDictionary.Key, value: Any)
+            public typealias Element = (key: CMSampleBuffer.PerSampleAttachmentsDictionary.Key, value: Any)
         }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct SampleAttachmentsArray: Collection {
+    public struct SampleAttachmentsArray: Collection {
         public init() {}
         public func index(after i: Int) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.SampleAttachmentsArray.index(after:)", [self, i]), "CoreMedia.CMSampleBuffer.SampleAttachmentsArray.index(after:)") }
         public var startIndex: Int = Stub.value("CoreMedia.CMSampleBuffer.SampleAttachmentsArray.startIndex")
         public var endIndex: Int = Stub.value("CoreMedia.CMSampleBuffer.SampleAttachmentsArray.endIndex")
         public typealias Index = Int
         public subscript(sample: Int) -> CMSampleBuffer.PerSampleAttachmentsDictionary { get { Stub.value("CoreMedia.CMSampleBuffer.SampleAttachmentsArray.subscript(sample:)") } }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMSampleBuffer.PerSampleAttachmentsDictionary
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Indices = DefaultIndices<CMSampleBuffer.SampleAttachmentsArray>
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Iterator = IndexingIterator<CMSampleBuffer.SampleAttachmentsArray>
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias SubSequence = Slice<CMSampleBuffer.SampleAttachmentsArray>
+        public typealias Element = CMSampleBuffer.PerSampleAttachmentsDictionary
+        public typealias Indices = DefaultIndices<CMSampleBuffer.SampleAttachmentsArray>
+        public typealias Iterator = IndexingIterator<CMSampleBuffer.SampleAttachmentsArray>
+        public typealias SubSequence = Slice<CMSampleBuffer.SampleAttachmentsArray>
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct SingleSampleBuffers: Sequence {
+    public struct SingleSampleBuffers: Sequence {
         public init() {}
         public typealias Element = CMSampleBuffer
         public func makeIterator() -> CMSampleBuffer.SingleSampleBuffers.Iterator { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.SingleSampleBuffers.makeIterator()", [self]), "CoreMedia.CMSampleBuffer.SingleSampleBuffers.makeIterator()") }
         public struct Iterator: IteratorProtocol {
             public init() {}
             public mutating func next() -> CMSampleBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.SingleSampleBuffers.Iterator.next()", [self]), "CoreMedia.CMSampleBuffer.SingleSampleBuffers.Iterator.next()") }
-            @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias Element = CMSampleBuffer
+            public typealias Element = CMSampleBuffer
         }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct AttachmentKey: @unchecked Sendable {
+    public struct AttachmentKey: @unchecked Sendable {
         public init() {}
         public typealias RawValue = CFString
         public var rawValue: CFString = Stub.value("CoreMedia.CMSampleBuffer.AttachmentKey.rawValue")
@@ -726,7 +853,7 @@ extension CMMemoryPool: _StubMakeable {}
         public static var cameraIntrinsicMatrix: CMSampleBuffer.AttachmentKey { get { Stub.statics.get("CMSampleBuffer.AttachmentKey.cameraIntrinsicMatrix", "CoreMedia.CMSampleBuffer.AttachmentKey.cameraIntrinsicMatrix", Behaviour.value("CoreMedia.CMSampleBuffer.AttachmentKey.cameraIntrinsicMatrix", [])) } }
         public static var forceKeyFrame: CMSampleBuffer.AttachmentKey { get { Stub.statics.get("CMSampleBuffer.AttachmentKey.forceKeyFrame", "CoreMedia.CMSampleBuffer.AttachmentKey.forceKeyFrame", Behaviour.value("CoreMedia.CMSampleBuffer.AttachmentKey.forceKeyFrame", [])) } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct NotificationKey: @unchecked Sendable {
+    public struct NotificationKey: @unchecked Sendable {
         public init() {}
         public typealias RawValue = CFString
         public var rawValue: CFString = Stub.value("CoreMedia.CMSampleBuffer.NotificationKey.rawValue")
@@ -744,7 +871,7 @@ extension CMSampleBuffer.SingleSampleBuffers: StubDefault { public static var st
 extension CMSampleBuffer.AttachmentKey: StubDefault { public static var stubDefault: CMSampleBuffer.AttachmentKey { CMSampleBuffer.AttachmentKey() } }
 extension CMSampleBuffer.NotificationKey: StubDefault { public static var stubDefault: CMSampleBuffer.NotificationKey { CMSampleBuffer.NotificationKey() } }
 extension CMSampleBuffer: _StubMakeable {}
-@available(iOS 4.0, *) public struct CMSampleTimingInfo {
+public struct CMSampleTimingInfo {
     public init() {}
     public init(duration: CMTime, presentationTimeStamp: CMTime, decodeTimeStamp: CMTime) { self.duration = duration ; self.presentationTimeStamp = presentationTimeStamp ; self.decodeTimeStamp = decodeTimeStamp }
     public var duration: CMTime = Stub.value("CoreMedia.CMSampleTimingInfo.duration")
@@ -752,11 +879,19 @@ extension CMSampleBuffer: _StubMakeable {}
     public var decodeTimeStamp: CMTime = Stub.value("CoreMedia.CMSampleTimingInfo.decodeTimeStamp")
 }
 extension CMSampleTimingInfo: StubDefault { public static var stubDefault: CMSampleTimingInfo { CMSampleTimingInfo() } }
-@available(iOS 5.0, *) public class CMSimpleQueue {
+public class CMSimpleQueue {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMSimpleQueue() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public static var typeID: CFTypeID { get { Stub.statics.get("CMSimpleQueue.typeID", "CoreMedia.CMSimpleQueue.typeID", Behaviour.value("CoreMedia.CMSimpleQueue.typeID", [])) } }
+    public func enqueue(_ element: UnsafeRawPointer) throws { Behaviour.call("CoreMedia.CMSimpleQueue.enqueue(_:)", [self, element]) }
+    public func dequeue() -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueue.dequeue()", [self]), "CoreMedia.CMSimpleQueue.dequeue()") }
+    public var head: UnsafeRawPointer? { get { _stubValues.get("CMSimpleQueue.head", "CoreMedia.CMSimpleQueue.head", Behaviour.value("CoreMedia.CMSimpleQueue.head", [self])) } }
+    public func reset() throws { Behaviour.call("CoreMedia.CMSimpleQueue.reset()", [self]) }
+    public var capacity: Int { get { _stubValues.get("CMSimpleQueue.capacity", "CoreMedia.CMSimpleQueue.capacity", Behaviour.value("CoreMedia.CMSimpleQueue.capacity", [self])) } }
+    public var count: Int { get { _stubValues.get("CMSimpleQueue.count", "CoreMedia.CMSimpleQueue.count", Behaviour.value("CoreMedia.CMSimpleQueue.count", [self])) } }
+    public var fullness: Float { get { _stubValues.get("CMSimpleQueue.fullness", "CoreMedia.CMSimpleQueue.fullness", Behaviour.value("CoreMedia.CMSimpleQueue.fullness", [self])) } }
+    public struct Error: Sendable {
         public init() {}
         public static var allocationFailed: NSError { get { Stub.statics.get("CMSimpleQueue.Error.allocationFailed", "CoreMedia.CMSimpleQueue.Error.allocationFailed", Behaviour.value("CoreMedia.CMSimpleQueue.Error.allocationFailed", [])) } }
         public static var requiredParameterMissing: NSError { get { Stub.statics.get("CMSimpleQueue.Error.requiredParameterMissing", "CoreMedia.CMSimpleQueue.Error.requiredParameterMissing", Behaviour.value("CoreMedia.CMSimpleQueue.Error.requiredParameterMissing", [])) } }
@@ -766,11 +901,23 @@ extension CMSampleTimingInfo: StubDefault { public static var stubDefault: CMSam
 }
 extension CMSimpleQueue.Error: StubDefault { public static var stubDefault: CMSimpleQueue.Error { CMSimpleQueue.Error() } }
 extension CMSimpleQueue: _StubMakeable {}
-@available(iOS 6.0, *) public class CMClock: @unchecked Sendable {
+public class CMClock: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMClock() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public static var typeID: CFTypeID { get { Stub.statics.get("CMClock.typeID", "CoreMedia.CMClock.typeID", Behaviour.value("CoreMedia.CMClock.typeID", [])) } }
+    public static var hostTimeClock: CMClock { get { Stub.statics.get("CMClock.hostTimeClock", "CoreMedia.CMClock.hostTimeClock", Behaviour.value("CoreMedia.CMClock.hostTimeClock", [])) } }
+    public static func convertHostTimeToSystemUnits(_ hostTime: CMTime) -> UInt64 { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertHostTimeToSystemUnits(_:)", [hostTime]), "CoreMedia.CMClock.convertHostTimeToSystemUnits(_:)") }
+    public static func convertSystemUnitsToHostTime(_ systemUnits: UInt64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertSystemUnitsToHostTime(_:)", [systemUnits]), "CoreMedia.CMClock.convertSystemUnitsToHostTime(_:)") }
+    public var time: CMTime { get { _stubValues.get("CMClock.time", "CoreMedia.CMClock.time", Behaviour.value("CoreMedia.CMClock.time", [self])) } }
+    public func anchorTime() throws -> (anchorTime: CMTime, referenceTime: CMTime) { Stub.answer(Behaviour.value("CoreMedia.CMClock.anchorTime()", [self]), "CoreMedia.CMClock.anchorTime()") }
+    public func mightDrift(relativeTo otherClock: CMClock) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMClock.mightDrift(relativeTo:)", [self, otherClock]), "CoreMedia.CMClock.mightDrift(relativeTo:)") }
+    public func invalidate() { Behaviour.call("CoreMedia.CMClock.invalidate()", [self]) }
+    public func rate<T>(relativeTo relativeToClockOrTimebase: T) -> Double where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.rate(relativeTo:)", [self, relativeToClockOrTimebase]), "CoreMedia.CMClock.rate(relativeTo:)") }
+    public func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.rateAndAnchorTime(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMClock.rateAndAnchorTime(relativeTo:)") }
+    public func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertTime(_:to:)", [self, time, clockOrTimebase]), "CoreMedia.CMClock.convertTime(_:to:)") }
+    public func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.mightDrift(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMClock.mightDrift(relativeTo:)") }
+    public struct Error: Sendable {
         public init() {}
         public static var missingRequiredParameter: NSError { get { Stub.statics.get("CMClock.Error.missingRequiredParameter", "CoreMedia.CMClock.Error.missingRequiredParameter", Behaviour.value("CoreMedia.CMClock.Error.missingRequiredParameter", [])) } }
         public static var invalidParameter: NSError { get { Stub.statics.get("CMClock.Error.invalidParameter", "CoreMedia.CMClock.Error.invalidParameter", Behaviour.value("CoreMedia.CMClock.Error.invalidParameter", [])) } }
@@ -780,11 +927,46 @@ extension CMSimpleQueue: _StubMakeable {}
 }
 extension CMClock.Error: StubDefault { public static var stubDefault: CMClock.Error { CMClock.Error() } }
 extension CMClock: _StubMakeable {}
-@available(iOS 6.0, *) public class CMTimebase: @unchecked Sendable {
+public class CMTimebase: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMTimebase() } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public static var typeID: CFTypeID { get { Stub.statics.get("CMTimebase.typeID", "CoreMedia.CMTimebase.typeID", Behaviour.value("CoreMedia.CMTimebase.typeID", [])) } }
+    public var sourceTimebase: CMTimebase? { get { _stubValues.get("CMTimebase.sourceTimebase", "CoreMedia.CMTimebase.sourceTimebase", Behaviour.value("CoreMedia.CMTimebase.sourceTimebase", [self])) } }
+    public var masterTimebase: CMTimebase? { get { _stubValues.get("CMTimebase.masterTimebase", "CoreMedia.CMTimebase.masterTimebase", Behaviour.value("CoreMedia.CMTimebase.masterTimebase", [self])) } }
+    public var sourceClock: CMClock? { get { _stubValues.get("CMTimebase.sourceClock", "CoreMedia.CMTimebase.sourceClock", Behaviour.value("CoreMedia.CMTimebase.sourceClock", [self])) } }
+    public var masterClock: CMClock? { get { _stubValues.get("CMTimebase.masterClock", "CoreMedia.CMTimebase.masterClock", Behaviour.value("CoreMedia.CMTimebase.masterClock", [self])) } }
+    public var source: any CMSyncProtocol { get { _stubValues.get("CMTimebase.source", "CoreMedia.CMTimebase.source", Behaviour.value("CoreMedia.CMTimebase.source", [self])) } set { _stubValues.set("CMTimebase.source", newValue); Behaviour.call("CoreMedia.CMTimebase.source=", [self, newValue]) } }
+    public var master: any CMSyncProtocol { get { _stubValues.get("CMTimebase.master", "CoreMedia.CMTimebase.master", Behaviour.value("CoreMedia.CMTimebase.master", [self])) } set { _stubValues.set("CMTimebase.master", newValue); Behaviour.call("CoreMedia.CMTimebase.master=", [self, newValue]) } }
+    public var ultimateSourceClock: CMClock { get { _stubValues.get("CMTimebase.ultimateSourceClock", "CoreMedia.CMTimebase.ultimateSourceClock", Behaviour.value("CoreMedia.CMTimebase.ultimateSourceClock", [self])) } }
+    public var ultimateMasterClock: CMClock { get { _stubValues.get("CMTimebase.ultimateMasterClock", "CoreMedia.CMTimebase.ultimateMasterClock", Behaviour.value("CoreMedia.CMTimebase.ultimateMasterClock", [self])) } }
+    public var time: CMTime { get { _stubValues.get("CMTimebase.time", "CoreMedia.CMTimebase.time", Behaviour.value("CoreMedia.CMTimebase.time", [self])) } }
+    public func time(withTimescale timescale: CMTimeScale, rounding: CMTimeRoundingMethod = .`default`) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.time(withTimescale:rounding:)", [self, timescale, rounding]), "CoreMedia.CMTimebase.time(withTimescale:rounding:)") }
+    public func setTime(_ time: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setTime(_:)", [self, time]) }
+    public func setAnchorTime(_ anchorTime: CMTime, referenceTime: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setAnchorTime(_:referenceTime:)", [self, anchorTime, referenceTime]) }
+    public var rate: Double { get { _stubValues.get("CMTimebase.rate", "CoreMedia.CMTimebase.rate", Behaviour.value("CoreMedia.CMTimebase.rate", [self])) } }
+    public var timeAndRate: (time: CMTime, rate: Double) { get { _stubValues.get("CMTimebase.timeAndRate", "CoreMedia.CMTimebase.timeAndRate", Behaviour.value("CoreMedia.CMTimebase.timeAndRate", [self])) } }
+    public func setRate(_ rate: Double) throws { Behaviour.call("CoreMedia.CMTimebase.setRate(_:)", [self, rate]) }
+    public func setRateAndAnchorTime(rate: Double, anchorTime: CMTime, referenceTime: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setRateAndAnchorTime(rate:anchorTime:referenceTime:)", [self, rate, anchorTime, referenceTime]) }
+    public var effectiveRate: Double { get { _stubValues.get("CMTimebase.effectiveRate", "CoreMedia.CMTimebase.effectiveRate", Behaviour.value("CoreMedia.CMTimebase.effectiveRate", [self])) } }
+    public func addTimer(_ timer: Timer, on runloop: RunLoop) throws { Behaviour.call("CoreMedia.CMTimebase.addTimer(_:on:)", [self, timer, runloop]) }
+    public static var veryLongTimeInterval: CFTimeInterval { get { Stub.statics.get("CMTimebase.veryLongTimeInterval", "CoreMedia.CMTimebase.veryLongTimeInterval", Behaviour.value("CoreMedia.CMTimebase.veryLongTimeInterval", [])) } }
+    public static var farFuture: CFAbsoluteTime { get { Stub.statics.get("CMTimebase.farFuture", "CoreMedia.CMTimebase.farFuture", Behaviour.value("CoreMedia.CMTimebase.farFuture", [])) } }
+    public func removeTimer(_ timer: Timer) throws { Behaviour.call("CoreMedia.CMTimebase.removeTimer(_:)", [self, timer]) }
+    public func setTimerNextFireTime(_ timer: Timer, fireTime: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setTimerNextFireTime(_:fireTime:)", [self, timer, fireTime]) }
+    public func setTimerToFireImmediately(_ timer: Timer) throws { Behaviour.call("CoreMedia.CMTimebase.setTimerToFireImmediately(_:)", [self, timer]) }
+    public func addTimer<T>(_ timer: T) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.addTimer(_:)", [self, timer]) }
+    public func removeTimer<T>(_ timer: T) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.removeTimer(_:)", [self, timer]) }
+    public func setTimerNextFireTime<T>(_ timer: T, fireTime: CMTime) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.setTimerNextFireTime(_:fireTime:)", [self, timer, fireTime]) }
+    public func setTimerToFireImmediately<T>(_ timer: T) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.setTimerToFireImmediately(_:)", [self, timer]) }
+    public func notificationBarrier() throws { Behaviour.call("CoreMedia.CMTimebase.notificationBarrier()", [self]) }
+    public static var effectiveRateChanged: NSNotification.Name { get { Stub.statics.get("CMTimebase.effectiveRateChanged", "CoreMedia.CMTimebase.effectiveRateChanged", Behaviour.value("CoreMedia.CMTimebase.effectiveRateChanged", [])) } }
+    public static var timeJumped: NSNotification.Name { get { Stub.statics.get("CMTimebase.timeJumped", "CoreMedia.CMTimebase.timeJumped", Behaviour.value("CoreMedia.CMTimebase.timeJumped", [])) } }
+    public func rate<T>(relativeTo relativeToClockOrTimebase: T) -> Double where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.rate(relativeTo:)", [self, relativeToClockOrTimebase]), "CoreMedia.CMTimebase.rate(relativeTo:)") }
+    public func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.rateAndAnchorTime(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMTimebase.rateAndAnchorTime(relativeTo:)") }
+    public func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.convertTime(_:to:)", [self, time, clockOrTimebase]), "CoreMedia.CMTimebase.convertTime(_:to:)") }
+    public func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.mightDrift(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMTimebase.mightDrift(relativeTo:)") }
+    public struct Error: Sendable {
         public init() {}
         public static var missingRequiredParameter: NSError { get { Stub.statics.get("CMTimebase.Error.missingRequiredParameter", "CoreMedia.CMTimebase.Error.missingRequiredParameter", Behaviour.value("CoreMedia.CMTimebase.Error.missingRequiredParameter", [])) } }
         public static var invalidParameter: NSError { get { Stub.statics.get("CMTimebase.Error.invalidParameter", "CoreMedia.CMTimebase.Error.invalidParameter", Behaviour.value("CoreMedia.CMTimebase.Error.invalidParameter", [])) } }
@@ -792,41 +974,41 @@ extension CMClock: _StubMakeable {}
         public static var timerIntervalTooShort: NSError { get { Stub.statics.get("CMTimebase.Error.timerIntervalTooShort", "CoreMedia.CMTimebase.Error.timerIntervalTooShort", Behaviour.value("CoreMedia.CMTimebase.Error.timerIntervalTooShort", [])) } }
         public static var readOnly: NSError { get { Stub.statics.get("CMTimebase.Error.readOnly", "CoreMedia.CMTimebase.Error.readOnly", Behaviour.value("CoreMedia.CMTimebase.Error.readOnly", [])) } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct NotificationKey: @unchecked Sendable {
+    public struct NotificationKey: @unchecked Sendable {
         public init() {}
         public typealias RawValue = CFString
         public var rawValue: CFString = Stub.value("CoreMedia.CMTimebase.NotificationKey.rawValue")
         public init(rawValue: CFString) { self.rawValue = rawValue }
-        @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var eventTime: CMTimebase.NotificationKey { get { Stub.statics.get("CMTimebase.NotificationKey.eventTime", "CoreMedia.CMTimebase.NotificationKey.eventTime", Behaviour.value("CoreMedia.CMTimebase.NotificationKey.eventTime", [])) } }
+        public static var eventTime: CMTimebase.NotificationKey { get { Stub.statics.get("CMTimebase.NotificationKey.eventTime", "CoreMedia.CMTimebase.NotificationKey.eventTime", Behaviour.value("CoreMedia.CMTimebase.NotificationKey.eventTime", [])) } }
     }
 }
 extension CMTimebase.Error: StubDefault { public static var stubDefault: CMTimebase.Error { CMTimebase.Error() } }
 extension CMTimebase.NotificationKey: StubDefault { public static var stubDefault: CMTimebase.NotificationKey { CMTimebase.NotificationKey() } }
 extension CMTimebase: _StubMakeable {}
-@available(iOS 17.0, *) public struct CMStereoViewComponents: OptionSet, @unchecked Sendable {
+public struct CMStereoViewComponents: OptionSet, @unchecked Sendable {
     public let rawValue: UInt64
     public init(rawValue: UInt64) { self.rawValue = rawValue }
     public static var leftEye: CMStereoViewComponents { CMStereoViewComponents(rawValue: 1 << 0) }
     public static var rightEye: CMStereoViewComponents { CMStereoViewComponents(rawValue: 1 << 1) }
 }
-@available(iOS 17.0, *) public struct CMStereoViewInterpretationOptions: OptionSet, @unchecked Sendable {
+public struct CMStereoViewInterpretationOptions: OptionSet, @unchecked Sendable {
     public let rawValue: UInt64
     public init(rawValue: UInt64) { self.rawValue = rawValue }
     public static var stereoOrderReversed: CMStereoViewInterpretationOptions { CMStereoViewInterpretationOptions(rawValue: 1 << 0) }
     public static var additionalViews: CMStereoViewInterpretationOptions { CMStereoViewInterpretationOptions(rawValue: 1 << 1) }
 }
-@available(iOS 17.0, *) public enum CMProjectionType: UInt64, @unchecked Sendable {
+public enum CMProjectionType: UInt64, @unchecked Sendable {
     case rectangular = 1919247220
     case equirectangular = 1701934441
     case halfEquirectangular = 1751478645
     case fisheye = 1718186856
 }
-@available(iOS 17.0, *) public enum CMPackingType: UInt64, @unchecked Sendable {
+public enum CMPackingType: UInt64, @unchecked Sendable {
     case none = 1852796517
     case sideBySide = 1936286821
     case overUnder = 1870030194
 }
-@available(iOS 4.0, *) public struct CMTimeFlags: OptionSet, @unchecked Sendable {
+public struct CMTimeFlags: OptionSet, @unchecked Sendable {
     public let rawValue: UInt32
     public init(rawValue: UInt32) { self.rawValue = rawValue }
     public static var valid: CMTimeFlags { CMTimeFlags(rawValue: 1 << 0) }
@@ -836,7 +1018,7 @@ extension CMTimebase: _StubMakeable {}
     public static var indefinite: CMTimeFlags { CMTimeFlags(rawValue: 1 << 4) }
     public static var impliedValueFlagsMask: CMTimeFlags { CMTimeFlags(rawValue: 1 << 5) }
 }
-@available(iOS 4.0, *) public struct CMTime {
+public struct CMTime {
     public init() {}
     public init(value: CMTimeValue, timescale: CMTimeScale, flags: CMTimeFlags, epoch: CMTimeEpoch) { self.value = value ; self.timescale = timescale ; self.flags = flags ; self.epoch = epoch }
     public var value: CMTimeValue = Stub.value("CoreMedia.CMTime.value")
@@ -845,7 +1027,7 @@ extension CMTimebase: _StubMakeable {}
     public var epoch: CMTimeEpoch = Stub.value("CoreMedia.CMTime.epoch")
 }
 extension CMTime: StubDefault { public static var stubDefault: CMTime { CMTime() } }
-@available(iOS 4.0, *) public enum CMTimeRoundingMethod: UInt32, @unchecked Sendable {
+public enum CMTimeRoundingMethod: UInt32, @unchecked Sendable {
     case roundHalfAwayFromZero = 1
     case roundTowardZero = 2
     case roundAwayFromZero = 3
@@ -854,51 +1036,51 @@ extension CMTime: StubDefault { public static var stubDefault: CMTime { CMTime()
     case roundTowardNegativeInfinity = 6
     public static var `default`: CMTimeRoundingMethod { get { Stub.statics.get("CMTimeRoundingMethod.`default`", "CoreMedia.CMTimeRoundingMethod.`default`", Behaviour.value("CoreMedia.CMTimeRoundingMethod.`default`", [])) } }
 }
-@available(iOS 4.0, *) public struct CMTimeRange {
+public struct CMTimeRange {
     public init() {}
     public init(start: CMTime, duration: CMTime) { self.start = start ; self.duration = duration }
     public var start: CMTime = Stub.value("CoreMedia.CMTimeRange.start")
     public var duration: CMTime = Stub.value("CoreMedia.CMTimeRange.duration")
 }
 extension CMTimeRange: StubDefault { public static var stubDefault: CMTimeRange { CMTimeRange() } }
-@available(iOS 4.0, *) public struct CMTimeMapping {
+public struct CMTimeMapping {
     public init() {}
     public init(source: CMTimeRange, target: CMTimeRange) { self.source = source ; self.target = target }
     public var source: CMTimeRange = Stub.value("CoreMedia.CMTimeMapping.source")
     public var target: CMTimeRange = Stub.value("CoreMedia.CMTimeMapping.target")
 }
 extension CMTimeMapping: StubDefault { public static var stubDefault: CMTimeMapping { CMTimeMapping() } }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct CMAttachmentBearerAttachments {
+public struct CMAttachmentBearerAttachments {
     public init() {}
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(key: String) -> CMAttachmentBearerAttachments.Value? { get { Stub.value("CoreMedia.CMAttachmentBearerAttachments.subscript(key:)") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func removeAll() { Behaviour.call("CoreMedia.CMAttachmentBearerAttachments.removeAll()", [self]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var nonPropagated: [String : Any] { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.nonPropagated", [self]), "CoreMedia.CMAttachmentBearerAttachments.nonPropagated") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var propagated: [String : Any] { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.propagated", [self]), "CoreMedia.CMAttachmentBearerAttachments.propagated") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func merge(_ attachments: [String : Any], mode: CMAttachmentBearerAttachments.Mode) { Behaviour.call("CoreMedia.CMAttachmentBearerAttachments.merge(_:mode:)", [self, attachments, mode]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public enum Value {
+    public subscript(key: String) -> CMAttachmentBearerAttachments.Value? { get { Stub.value("CoreMedia.CMAttachmentBearerAttachments.subscript(key:)") } }
+    public func removeAll() { Behaviour.call("CoreMedia.CMAttachmentBearerAttachments.removeAll()", [self]) }
+    public var nonPropagated: [String : Any] { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.nonPropagated", [self]), "CoreMedia.CMAttachmentBearerAttachments.nonPropagated") } }
+    public var propagated: [String : Any] { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.propagated", [self]), "CoreMedia.CMAttachmentBearerAttachments.propagated") } }
+    public func merge(_ attachments: [String : Any], mode: CMAttachmentBearerAttachments.Mode) { Behaviour.call("CoreMedia.CMAttachmentBearerAttachments.merge(_:mode:)", [self, attachments, mode]) }
+    public enum Value {
         case shouldNotPropagate(Any)
         case shouldPropagate(Any)
         public var value: Any { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.Value.value", [self]), "CoreMedia.CMAttachmentBearerAttachments.Value.value") } }
         public var mode: CMAttachmentBearerAttachments.Mode { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.Value.mode", [self]), "CoreMedia.CMAttachmentBearerAttachments.Value.mode") } }
     }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public enum Mode: CMAttachmentMode, Sendable {
+    public enum Mode: CMAttachmentMode, Sendable {
         case shouldNotPropagate
         case shouldPropagate
         public init?(rawValue: CMAttachmentMode) { self = Stub.value("CoreMedia.CMAttachmentBearerAttachments.Mode.init(rawValue:)") }
-        @available(iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, macOS 10.15, *) public typealias RawValue = CMAttachmentMode
+        public typealias RawValue = CMAttachmentMode
         public var rawValue: CMAttachmentMode { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.Mode.rawValue", [self]), "CoreMedia.CMAttachmentBearerAttachments.Mode.rawValue") } }
     }
 }
 extension CMAttachmentBearerAttachments: StubDefault { public static var stubDefault: CMAttachmentBearerAttachments { CMAttachmentBearerAttachments() } }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public protocol CMAttachmentBearerProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *) var attachments: CMAttachmentBearerAttachments { get }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *) func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol
+public protocol CMAttachmentBearerProtocol {
+    var attachments: CMAttachmentBearerAttachments { get }
+    func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol
 }
 extension CMAttachmentBearerProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *) public var attachments: CMAttachmentBearerAttachments { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerProtocol.attachments", [self]), "CoreMedia.CMAttachmentBearerProtocol.attachments") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *) public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMAttachmentBearerProtocol.propagateAttachments(to:)", [destination]) }
+    public var attachments: CMAttachmentBearerAttachments { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerProtocol.attachments", [self]), "CoreMedia.CMAttachmentBearerProtocol.attachments") } }
+    public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMAttachmentBearerProtocol.propagateAttachments(to:)", [destination]) }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public protocol CMBlockBufferProtocol {
+public protocol CMBlockBufferProtocol {
     var owner: CMBlockBuffer { get }
     var startIndex: Int { get }
     var endIndex: Int { get }
@@ -908,9 +1090,9 @@ extension CMBlockBufferProtocol {
     public var startIndex: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.startIndex", [self]), "CoreMedia.CMBlockBufferProtocol.startIndex") } }
     public var endIndex: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.endIndex", [self]), "CoreMedia.CMBlockBufferProtocol.endIndex") } }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct CMSync: Sendable {
+public struct CMSync: Sendable {
     public init() {}
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public struct Error: Sendable {
+    public struct Error: Sendable {
         public init() {}
         public static var missingRequiredParameter: NSError { get { Stub.statics.get("CMSync.Error.missingRequiredParameter", "CoreMedia.CMSync.Error.missingRequiredParameter", Behaviour.value("CoreMedia.CMSync.Error.missingRequiredParameter", [])) } }
         public static var invalidParameter: NSError { get { Stub.statics.get("CMSync.Error.invalidParameter", "CoreMedia.CMSync.Error.invalidParameter", Behaviour.value("CoreMedia.CMSync.Error.invalidParameter", [])) } }
@@ -920,37 +1102,51 @@ extension CMBlockBufferProtocol {
 }
 extension CMSync.Error: StubDefault { public static var stubDefault: CMSync.Error { CMSync.Error() } }
 extension CMSync: StubDefault { public static var stubDefault: CMSync { CMSync() } }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public protocol CMSyncProtocol: Sendable {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) func rate<T>(relativeTo clockOrTimebase: T) -> Double where T : CMSyncProtocol
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) var time: CMTime { get }
+public protocol CMSyncProtocol: Sendable {
+    func rate<T>(relativeTo clockOrTimebase: T) -> Double where T : CMSyncProtocol
+    func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol
+    func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol
+    func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol
+    var time: CMTime { get }
 }
 extension CMSyncProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func rate<T>(relativeTo clockOrTimebase: T) -> Double where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.rate(relativeTo:)", [clockOrTimebase]), "CoreMedia.CMSyncProtocol.rate(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.rateAndAnchorTime(relativeTo:)", [clockOrTimebase]), "CoreMedia.CMSyncProtocol.rateAndAnchorTime(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.convertTime(_:to:)", [time, clockOrTimebase]), "CoreMedia.CMSyncProtocol.convertTime(_:to:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.mightDrift(relativeTo:)", [clockOrTimebase]), "CoreMedia.CMSyncProtocol.mightDrift(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var time: CMTime { get { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.time", [self]), "CoreMedia.CMSyncProtocol.time") } }
+    public func rate<T>(relativeTo clockOrTimebase: T) -> Double where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.rate(relativeTo:)", [clockOrTimebase]), "CoreMedia.CMSyncProtocol.rate(relativeTo:)") }
+    public func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.rateAndAnchorTime(relativeTo:)", [clockOrTimebase]), "CoreMedia.CMSyncProtocol.rateAndAnchorTime(relativeTo:)") }
+    public func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.convertTime(_:to:)", [time, clockOrTimebase]), "CoreMedia.CMSyncProtocol.convertTime(_:to:)") }
+    public func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.mightDrift(relativeTo:)", [clockOrTimebase]), "CoreMedia.CMSyncProtocol.mightDrift(relativeTo:)") }
+    public var time: CMTime { get { Stub.answer(Behaviour.value("CoreMedia.CMSyncProtocol.time", [self]), "CoreMedia.CMSyncProtocol.time") } }
 }
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public class CMTag: Equatable, CustomStringConvertible, @unchecked Sendable {
+public class CMTag: Equatable, CustomStringConvertible, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMTag() } }
+    public typealias RawCategory = FourCharCode
+    public var rawCategory: CMTag.RawCategory { get { _stubValues.get("CMTag.rawCategory", "CoreMedia.CMTag.rawCategory", Behaviour.value("CoreMedia.CMTag.rawCategory", [self])) } }
     public var rawTagValue: CMTag.Value { get { _stubValues.get("CMTag.rawTagValue", "CoreMedia.CMTag.rawTagValue", Behaviour.value("CoreMedia.CMTag.rawTagValue", [self])) } }
+    public init(rawCategory: CMTag.RawCategory, rawTagValue: CMTag.Value) { _stubValues.set("CMTag.rawCategory", rawCategory as CMTag.RawCategory); _stubValues.set("CMTag.rawTagValue", rawTagValue as CMTag.Value); Behaviour.call("CoreMedia.CMTag.init(rawCategory:rawTagValue:)", [self, rawCategory, rawTagValue]) }
     public func value<T>(onlyIfMatching category: CMTypedTag<T>.Category) -> T? where T : Sendable { Stub.answer(Behaviour.value("CoreMedia.CMTag.value(onlyIfMatching:)", [self, category]), "CoreMedia.CMTag.value(onlyIfMatching:)") }
-    public static func ==(lhs: CMTag, rhs: CMTag) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTag.==(lhs:rhs:)", [lhs, rhs]), "CoreMedia.CMTag.==(lhs:rhs:)") }
+    public static func ==(lhs: CMTag, rhs: CMTag) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMTag.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public var description: String { get { _stubValues.get("CMTag.description", "CoreMedia.CMTag.description", Behaviour.value("CoreMedia.CMTag.description", [self])) } }
+    public static func mediaType(_ value: CMFormatDescription.MediaType) -> CMTypedTag<CMFormatDescription.MediaType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.mediaType(_:)", [value]), "CoreMedia.CMTag.mediaType(_:)") }
+    public static func mediaSubType(_ value: CMFormatDescription.MediaSubType) -> CMTypedTag<CMFormatDescription.MediaSubType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.mediaSubType(_:)", [value]), "CoreMedia.CMTag.mediaSubType(_:)") }
+    public static func trackID(_ value: CMPersistentTrackID) -> CMTypedTag<CMPersistentTrackID> { Stub.answer(Behaviour.value("CoreMedia.CMTag.trackID(_:)", [value]), "CoreMedia.CMTag.trackID(_:)") }
+    public static func channelID(_ value: Int64) -> CMTypedTag<Int64> { Stub.answer(Behaviour.value("CoreMedia.CMTag.channelID(_:)", [value]), "CoreMedia.CMTag.channelID(_:)") }
+    public static func videoLayerID(_ value: Int64) -> CMTypedTag<Int64> { Stub.answer(Behaviour.value("CoreMedia.CMTag.videoLayerID(_:)", [value]), "CoreMedia.CMTag.videoLayerID(_:)") }
+    public static func pixelFormat(_ value: OSType) -> CMTypedTag<OSType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.pixelFormat(_:)", [value]), "CoreMedia.CMTag.pixelFormat(_:)") }
+    public static func packingType(_ value: CMPackingType) -> CMTypedTag<CMPackingType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.packingType(_:)", [value]), "CoreMedia.CMTag.packingType(_:)") }
+    public static func projectionType(_ value: CMProjectionType) -> CMTypedTag<CMProjectionType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.projectionType(_:)", [value]), "CoreMedia.CMTag.projectionType(_:)") }
+    public static func stereoView(_ value: CMStereoViewComponents) -> CMTypedTag<CMStereoViewComponents> { Stub.answer(Behaviour.value("CoreMedia.CMTag.stereoView(_:)", [value]), "CoreMedia.CMTag.stereoView(_:)") }
+    public static func stereoViewInterpretation(_ value: CMStereoViewInterpretationOptions) -> CMTypedTag<CMStereoViewInterpretationOptions> { Stub.answer(Behaviour.value("CoreMedia.CMTag.stereoViewInterpretation(_:)", [value]), "CoreMedia.CMTag.stereoViewInterpretation(_:)") }
     public enum Value: Sendable, Equatable {
         case int64(Int64)
         case float64(Float64)
+        case osType(OSType)
         case flags(UInt64)
-        public static func ==(a: CMTag.Value, b: CMTag.Value) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTag.Value.==(a:b:)", [a, b]), "CoreMedia.CMTag.Value.==(a:b:)") }
+        public static func ==(a: CMTag.Value, b: CMTag.Value) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMTag.Value.==(a:b:)", [a, b]), [a, b]) }
     }
 }
 extension CMTag: _StubMakeable {}
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public struct CMTaggedBuffer: CustomStringConvertible {
+public struct CMTaggedBuffer: CustomStringConvertible {
     public init() {}
     public var tags: [CMTag] = Stub.value("CoreMedia.CMTaggedBuffer.tags")
     public var buffer: CMTaggedBuffer.Buffer = Stub.value("CoreMedia.CMTaggedBuffer.buffer")
@@ -962,7 +1158,7 @@ extension CMTag: _StubMakeable {}
     }
 }
 extension CMTaggedBuffer: StubDefault { public static var stubDefault: CMTaggedBuffer { CMTaggedBuffer() } }
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public class CMTypedTag<TypedValue>: CMTag where TypedValue : Sendable {
+public class CMTypedTag<TypedValue>: CMTag where TypedValue : Sendable {
     public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { CMTypedTag() } }
     public var category: CMTypedTag<TypedValue>.Category { get { _stubValues.get("CMTypedTag.category", "CoreMedia.CMTypedTag.category", Behaviour.value("CoreMedia.CMTypedTag.category", [self])) } }
@@ -970,20 +1166,24 @@ extension CMTaggedBuffer: StubDefault { public static var stubDefault: CMTaggedB
     public init(category: CMTypedTag<TypedValue>.Category, value: TypedValue) { super.init(); _stubValues.set("CMTypedTag.category", category as CMTypedTag<TypedValue>.Category); _stubValues.set("CMTypedTag.value", value as TypedValue); Behaviour.call("CoreMedia.CMTypedTag.init(category:value:)", [self, category, value]) }
     public struct Category: Sendable {
         public init() {}
+        public var rawCategory: CMTypedTag<TypedValue>.RawCategory = Stub.value("CoreMedia.CMTypedTag.Category.rawCategory")
         public func value(for tagValue: CMTag.Value) -> TypedValue? { Stub.answer(Behaviour.value("CoreMedia.CMTypedTag.Category.value(for:)", [self, tagValue]), "CoreMedia.CMTypedTag.Category.value(for:)") }
         public func tagValue(for value: TypedValue) -> CMTag.Value { Stub.answer(Behaviour.value("CoreMedia.CMTypedTag.Category.tagValue(for:)", [self, value]), "CoreMedia.CMTypedTag.Category.tagValue(for:)") }
+        public init(rawCategory: CMTypedTag<TypedValue>.RawCategory, valueForTagValue: @escaping @Sendable (CMTag.Value) -> TypedValue?, tagValueForValue: @escaping @Sendable (TypedValue) -> CMTag.Value) { self.rawCategory = rawCategory }
     }
 }
-@available(iOS 4.0, *) public typealias CMAttachmentBearer = CFTypeRef
-@available(iOS 4.0, *) public typealias CMAttachmentMode = UInt32
+public typealias CMAttachmentBearer = CFTypeRef
+public typealias CMAttachmentMode = UInt32
 public var kCMAttachmentMode_ShouldNotPropagate: CMAttachmentMode { get { Stub.answer(Behaviour.value("CoreMedia.kCMAttachmentMode_ShouldNotPropagate", []), "CoreMedia.kCMAttachmentMode_ShouldNotPropagate") } }
 public var kCMAttachmentMode_ShouldPropagate: CMAttachmentMode { get { Stub.answer(Behaviour.value("CoreMedia.kCMAttachmentMode_ShouldPropagate", []), "CoreMedia.kCMAttachmentMode_ShouldPropagate") } }
-@available(iOS 4.0, *) public func CMSetAttachment(_ target: CMAttachmentBearer, key: CFString, value: CFTypeRef?, attachmentMode: CMAttachmentMode) { Behaviour.call("CoreMedia.CMSetAttachment(_:key:value:attachmentMode:)", [target, key, value, attachmentMode]) }
-@available(iOS 4.0, *) public func CMGetAttachment(_ target: CMAttachmentBearer, key: CFString, attachmentModeOut: UnsafeMutablePointer<CMAttachmentMode>?) -> CFTypeRef? { Stub.answer(Behaviour.value("CoreMedia.CMGetAttachment(_:key:attachmentModeOut:)", [target, key, attachmentModeOut]), "CoreMedia.CMGetAttachment(_:key:attachmentModeOut:)") }
-@available(iOS 4.0, *) public func CMRemoveAttachment(_ target: CMAttachmentBearer, key: CFString) { Behaviour.call("CoreMedia.CMRemoveAttachment(_:key:)", [target, key]) }
-@available(iOS 4.0, *) public func CMRemoveAllAttachments(_ target: CMAttachmentBearer) { Behaviour.call("CoreMedia.CMRemoveAllAttachments(_:)", [target]) }
-@available(iOS 4.0, *) public func CMSetAttachments(_ target: CMAttachmentBearer, attachments theAttachments: CFDictionary, attachmentMode: CMAttachmentMode) { Behaviour.call("CoreMedia.CMSetAttachments(_:attachments:attachmentMode:)", [target, theAttachments, attachmentMode]) }
-@available(iOS 4.0, *) public func CMPropagateAttachments(_ source: CMAttachmentBearer, destination: CMAttachmentBearer) { Behaviour.call("CoreMedia.CMPropagateAttachments(_:destination:)", [source, destination]) }
+public func CMSetAttachment(_ target: CMAttachmentBearer, key: CFString, value: CFTypeRef?, attachmentMode: CMAttachmentMode) { Behaviour.call("CoreMedia.CMSetAttachment(_:key:value:attachmentMode:)", [target, key, value, attachmentMode]) }
+public func CMGetAttachment(_ target: CMAttachmentBearer, key: CFString, attachmentModeOut: UnsafeMutablePointer<CMAttachmentMode>?) -> CFTypeRef? { Stub.answer(Behaviour.value("CoreMedia.CMGetAttachment(_:key:attachmentModeOut:)", [target, key, attachmentModeOut]), "CoreMedia.CMGetAttachment(_:key:attachmentModeOut:)") }
+public func CMRemoveAttachment(_ target: CMAttachmentBearer, key: CFString) { Behaviour.call("CoreMedia.CMRemoveAttachment(_:key:)", [target, key]) }
+public func CMRemoveAllAttachments(_ target: CMAttachmentBearer) { Behaviour.call("CoreMedia.CMRemoveAllAttachments(_:)", [target]) }
+public func CMCopyDictionaryOfAttachments(allocator: CFAllocator?, target: CMAttachmentBearer, attachmentMode: CMAttachmentMode) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMCopyDictionaryOfAttachments(allocator:target:attachmentMode:)", [allocator, target, attachmentMode]), "CoreMedia.CMCopyDictionaryOfAttachments(allocator:target:attachmentMode:)") }
+public func CMSetAttachments(_ target: CMAttachmentBearer, attachments theAttachments: CFDictionary, attachmentMode: CMAttachmentMode) { Behaviour.call("CoreMedia.CMSetAttachments(_:attachments:attachmentMode:)", [target, theAttachments, attachmentMode]) }
+public func CMPropagateAttachments(_ source: CMAttachmentBearer, destination: CMAttachmentBearer) { Behaviour.call("CoreMedia.CMPropagateAttachments(_:destination:)", [source, destination]) }
+public func CMAudioClockCreate(allocator: CFAllocator?, clockOut: UnsafeMutablePointer<CMClock?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMAudioClockCreate(allocator:clockOut:)", [allocator, clockOut]), "CoreMedia.CMAudioClockCreate(allocator:clockOut:)") }
 public var COREMEDIA_TRUE: Bool { get { Stub.answer(Behaviour.value("CoreMedia.COREMEDIA_TRUE", []), "CoreMedia.COREMEDIA_TRUE") } }
 public var COREMEDIA_FALSE: Bool { get { Stub.answer(Behaviour.value("CoreMedia.COREMEDIA_FALSE", []), "CoreMedia.COREMEDIA_FALSE") } }
 public typealias CMItemCount = CFIndex
@@ -1004,98 +1204,96 @@ public var COREMEDIA_DECLARE_RETURNS_RETAINED_BLOCK: Bool { get { Stub.answer(Be
 public var COREMEDIA_DECLARE_RELEASES_ARGUMENT: Bool { get { Stub.answer(Behaviour.value("CoreMedia.COREMEDIA_DECLARE_RELEASES_ARGUMENT", []), "CoreMedia.COREMEDIA_DECLARE_RELEASES_ARGUMENT") } }
 public typealias CMPersistentTrackID = Int32
 public var kCMPersistentTrackID_Invalid: CMPersistentTrackID { get { Stub.answer(Behaviour.value("CoreMedia.kCMPersistentTrackID_Invalid", []), "CoreMedia.kCMPersistentTrackID_Invalid") } }
-@available(iOS 4.0, *) public typealias CMBlockBufferFlags = UInt32
+public var kCMBlockBufferNoErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferNoErr", []), "CoreMedia.kCMBlockBufferNoErr") } }
+public var kCMBlockBufferStructureAllocationFailedErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferStructureAllocationFailedErr", []), "CoreMedia.kCMBlockBufferStructureAllocationFailedErr") } }
+public var kCMBlockBufferBlockAllocationFailedErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferBlockAllocationFailedErr", []), "CoreMedia.kCMBlockBufferBlockAllocationFailedErr") } }
+public var kCMBlockBufferBadCustomBlockSourceErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferBadCustomBlockSourceErr", []), "CoreMedia.kCMBlockBufferBadCustomBlockSourceErr") } }
+public var kCMBlockBufferBadOffsetParameterErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferBadOffsetParameterErr", []), "CoreMedia.kCMBlockBufferBadOffsetParameterErr") } }
+public var kCMBlockBufferBadLengthParameterErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferBadLengthParameterErr", []), "CoreMedia.kCMBlockBufferBadLengthParameterErr") } }
+public var kCMBlockBufferBadPointerParameterErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferBadPointerParameterErr", []), "CoreMedia.kCMBlockBufferBadPointerParameterErr") } }
+public var kCMBlockBufferEmptyBBufErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferEmptyBBufErr", []), "CoreMedia.kCMBlockBufferEmptyBBufErr") } }
+public var kCMBlockBufferUnallocatedBlockErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferUnallocatedBlockErr", []), "CoreMedia.kCMBlockBufferUnallocatedBlockErr") } }
+public var kCMBlockBufferInsufficientSpaceErr: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferInsufficientSpaceErr", []), "CoreMedia.kCMBlockBufferInsufficientSpaceErr") } }
+public typealias CMBlockBufferFlags = UInt32
 public var kCMBlockBufferAssureMemoryNowFlag: CMBlockBufferFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferAssureMemoryNowFlag", []), "CoreMedia.kCMBlockBufferAssureMemoryNowFlag") } }
 public var kCMBlockBufferAlwaysCopyDataFlag: CMBlockBufferFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferAlwaysCopyDataFlag", []), "CoreMedia.kCMBlockBufferAlwaysCopyDataFlag") } }
 public var kCMBlockBufferDontOptimizeDepthFlag: CMBlockBufferFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferDontOptimizeDepthFlag", []), "CoreMedia.kCMBlockBufferDontOptimizeDepthFlag") } }
 public var kCMBlockBufferPermitEmptyReferenceFlag: CMBlockBufferFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferPermitEmptyReferenceFlag", []), "CoreMedia.kCMBlockBufferPermitEmptyReferenceFlag") } }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer {
-    public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CMBlockBuffer.attachments", "CoreMedia.CMBlockBuffer.attachments", Behaviour.value("CoreMedia.CMBlockBuffer.attachments", [self])) } set { _stubValues.set("CMBlockBuffer.attachments", newValue); Behaviour.call("CoreMedia.CMBlockBuffer.attachments=", [self, newValue]) } }
-    public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMBlockBuffer.propagateAttachments(to:)", [self, destination]) }
+extension CMBlockBuffer {
+    public typealias CustomBlockAllocator = (Int) -> UnsafeMutableRawPointer?
+    public typealias CustomBlockDeallocator = (UnsafeMutableRawPointer, Int) -> Void
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer {
-    public var owner: CMBlockBuffer { get { _stubValues.get("CMBlockBuffer.owner", "CoreMedia.CMBlockBuffer.owner", Behaviour.value("CoreMedia.CMBlockBuffer.owner", [self])) } }
-    public var startIndex: Int { get { _stubValues.get("CMBlockBuffer.startIndex", "CoreMedia.CMBlockBuffer.startIndex", Behaviour.value("CoreMedia.CMBlockBuffer.startIndex", [self])) } }
-    public var endIndex: Int { get { _stubValues.get("CMBlockBuffer.endIndex", "CoreMedia.CMBlockBuffer.endIndex", Behaviour.value("CoreMedia.CMBlockBuffer.endIndex", [self])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public typealias CustomBlockAllocator = (Int) -> UnsafeMutableRawPointer?
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public typealias CustomBlockDeallocator = (UnsafeMutableRawPointer, Int) -> Void
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func append(length: Int, allocator: @escaping CMBlockBuffer.CustomBlockAllocator, deallocator: @escaping CMBlockBuffer.CustomBlockDeallocator, range: Range<Int>? = nil, flags: CMBlockBuffer.Flags = []) throws { Behaviour.call("CoreMedia.CMBlockBuffer.append(length:allocator:deallocator:range:flags:)", [self, length, allocator, deallocator, range, flags]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func append<T>(bufferReference: T, flags: CMBlockBuffer.Flags = []) throws where T : CMBlockBufferProtocol { Behaviour.call("CoreMedia.CMBlockBuffer.append(bufferReference:flags:)", [self, bufferReference, flags]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func assureBlockMemory() throws { Behaviour.call("CoreMedia.CMBlockBuffer.assureBlockMemory()", [self]) }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func withUnsafeMutableBytes<R>(atOffset offset: Int = 0, _ body: (UnsafeMutableRawBufferPointer) throws -> R) throws -> R { Stub.answer(Behaviour.value("CoreMedia.CMBlockBuffer.withUnsafeMutableBytes(atOffset:_:)", [self, offset, "<closure>"]), "CoreMedia.CMBlockBuffer.withUnsafeMutableBytes(atOffset:_:)") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var isEmpty: Bool { get { _stubValues.get("CMBlockBuffer.isEmpty", "CoreMedia.CMBlockBuffer.isEmpty", Behaviour.value("CoreMedia.CMBlockBuffer.isEmpty", [self])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBuffer.Slice {
+extension CMBlockBuffer.Slice {
     public var owner: CMBlockBuffer { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBuffer.Slice.owner", [self]), "CoreMedia.CMBlockBuffer.Slice.owner") } }
     public var startIndex: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBuffer.Slice.startIndex", [self]), "CoreMedia.CMBlockBuffer.Slice.startIndex") } }
     public var endIndex: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBuffer.Slice.endIndex", [self]), "CoreMedia.CMBlockBuffer.Slice.endIndex") } }
 }
 public var kCMBlockBufferCustomBlockSourceVersion: UInt32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMBlockBufferCustomBlockSourceVersion", []), "CoreMedia.kCMBlockBufferCustomBlockSourceVersion") } }
-@available(iOS 4.0, *) public func CMBlockBufferGetDataLength(_ theBuffer: CMBlockBuffer) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferGetDataLength(_:)", [theBuffer]), "CoreMedia.CMBlockBufferGetDataLength(_:)") }
-@available(iOS 4.0, *) public func CMBlockBufferIsRangeContiguous(_ theBuffer: CMBlockBuffer, atOffset offset: Int, length: Int) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferIsRangeContiguous(_:atOffset:length:)", [theBuffer, offset, length]), "CoreMedia.CMBlockBufferIsRangeContiguous(_:atOffset:length:)") }
-@available(iOS 4.0, *) public func CMBlockBufferIsEmpty(_ theBuffer: CMBlockBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferIsEmpty(_:)", [theBuffer]), "CoreMedia.CMBlockBufferIsEmpty(_:)") }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBufferQueue {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public typealias TriggerToken = CMBufferQueueTriggerToken
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func enqueue(_ buffer: CMBuffer) throws { Behaviour.call("CoreMedia.CMBufferQueue.enqueue(_:)", [self, buffer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func dequeue() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.dequeue()", [self]), "CoreMedia.CMBufferQueue.dequeue()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func dequeueIfDataReady() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.dequeueIfDataReady()", [self]), "CoreMedia.CMBufferQueue.dequeueIfDataReady()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var head: CMBuffer? { get { _stubValues.get("CMBufferQueue.head", "CoreMedia.CMBufferQueue.head", Behaviour.value("CoreMedia.CMBufferQueue.head", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var isEmpty: Bool { get { _stubValues.get("CMBufferQueue.isEmpty", "CoreMedia.CMBufferQueue.isEmpty", Behaviour.value("CoreMedia.CMBufferQueue.isEmpty", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func markEndOfData() throws { Behaviour.call("CoreMedia.CMBufferQueue.markEndOfData()", [self]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var containsEndOfData: Bool { get { _stubValues.get("CMBufferQueue.containsEndOfData", "CoreMedia.CMBufferQueue.containsEndOfData", Behaviour.value("CoreMedia.CMBufferQueue.containsEndOfData", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var isAtEndOfData: Bool { get { _stubValues.get("CMBufferQueue.isAtEndOfData", "CoreMedia.CMBufferQueue.isAtEndOfData", Behaviour.value("CoreMedia.CMBufferQueue.isAtEndOfData", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func reset() throws { Behaviour.call("CoreMedia.CMBufferQueue.reset()", [self]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func reset(_ body: (CMBuffer) throws -> ()) throws { Behaviour.call("CoreMedia.CMBufferQueue.reset(_:)", [self, "<closure>"]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var bufferCount: CMItemCount { get { _stubValues.get("CMBufferQueue.bufferCount", "CoreMedia.CMBufferQueue.bufferCount", Behaviour.value("CoreMedia.CMBufferQueue.bufferCount", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var duration: CMTime { get { _stubValues.get("CMBufferQueue.duration", "CoreMedia.CMBufferQueue.duration", Behaviour.value("CoreMedia.CMBufferQueue.duration", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var minDecodeTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.minDecodeTimeStamp", "CoreMedia.CMBufferQueue.minDecodeTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.minDecodeTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var firstDecodeTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.firstDecodeTimeStamp", "CoreMedia.CMBufferQueue.firstDecodeTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.firstDecodeTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var minPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.minPresentationTimeStamp", "CoreMedia.CMBufferQueue.minPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.minPresentationTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var firstPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.firstPresentationTimeStamp", "CoreMedia.CMBufferQueue.firstPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.firstPresentationTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var maxPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.maxPresentationTimeStamp", "CoreMedia.CMBufferQueue.maxPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.maxPresentationTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var endPresentationTimeStamp: CMTime { get { _stubValues.get("CMBufferQueue.endPresentationTimeStamp", "CoreMedia.CMBufferQueue.endPresentationTimeStamp", Behaviour.value("CoreMedia.CMBufferQueue.endPresentationTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var totalSize: Int { get { _stubValues.get("CMBufferQueue.totalSize", "CoreMedia.CMBufferQueue.totalSize", Behaviour.value("CoreMedia.CMBufferQueue.totalSize", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func installTrigger(condition: CMBufferQueue.TriggerCondition, _ body: CMBufferQueueTriggerHandler? = nil) throws -> CMBufferQueue.TriggerToken { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.installTrigger(condition:_:)", [self, condition, body]), "CoreMedia.CMBufferQueue.installTrigger(condition:_:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func removeTrigger(_ triggerToken: CMBufferQueue.TriggerToken) throws { Behaviour.call("CoreMedia.CMBufferQueue.removeTrigger(_:)", [self, triggerToken]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func testTrigger(_ triggerToken: CMBufferQueue.TriggerToken) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.testTrigger(_:)", [self, triggerToken]), "CoreMedia.CMBufferQueue.testTrigger(_:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var buffers: CMBufferQueue.Buffers { get { _stubValues.get("CMBufferQueue.buffers", "CoreMedia.CMBufferQueue.buffers", Behaviour.value("CoreMedia.CMBufferQueue.buffers", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setValidationHandler(_ body: @escaping (CMBufferQueue, CMBuffer) throws -> Void) { Behaviour.call("CoreMedia.CMBufferQueue.setValidationHandler(_:)", [self, body]) }
+public func CMBlockBufferCreateEmpty(allocator structureAllocator: CFAllocator?, capacity subBlockCapacity: UInt32, flags: CMBlockBufferFlags, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferCreateEmpty(allocator:capacity:flags:blockBufferOut:)", [structureAllocator, subBlockCapacity, flags, blockBufferOut]), "CoreMedia.CMBlockBufferCreateEmpty(allocator:capacity:flags:blockBufferOut:)") }
+public func CMBlockBufferCreateWithMemoryBlock(allocator structureAllocator: CFAllocator?, memoryBlock: UnsafeMutableRawPointer?, blockLength: Int, blockAllocator: CFAllocator?, customBlockSource: UnsafePointer<CMBlockBufferCustomBlockSource>?, offsetToData: Int, dataLength: Int, flags: CMBlockBufferFlags, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferCreateWithMemoryBlock(allocator:memoryBlock:blockLength:blockAllocator:customBlockSource:offsetToData:dataLength:flags:blockBufferOut:)", [structureAllocator, memoryBlock, blockLength, blockAllocator, customBlockSource, offsetToData, dataLength, flags, blockBufferOut]), "CoreMedia.CMBlockBufferCreateWithMemoryBlock(allocator:memoryBlock:blockLength:blockAllocator:customBlockSource:offsetToData:dataLength:flags:blockBufferOut:)") }
+public func CMBlockBufferCreateWithBufferReference(allocator structureAllocator: CFAllocator?, referenceBuffer bufferReference: CMBlockBuffer, offsetToData: Int, dataLength: Int, flags: CMBlockBufferFlags, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferCreateWithBufferReference(allocator:referenceBuffer:offsetToData:dataLength:flags:blockBufferOut:)", [structureAllocator, bufferReference, offsetToData, dataLength, flags, blockBufferOut]), "CoreMedia.CMBlockBufferCreateWithBufferReference(allocator:referenceBuffer:offsetToData:dataLength:flags:blockBufferOut:)") }
+public func CMBlockBufferCreateContiguous(allocator structureAllocator: CFAllocator?, sourceBuffer: CMBlockBuffer, blockAllocator: CFAllocator?, customBlockSource: UnsafePointer<CMBlockBufferCustomBlockSource>?, offsetToData: Int, dataLength: Int, flags: CMBlockBufferFlags, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferCreateContiguous(allocator:sourceBuffer:blockAllocator:customBlockSource:offsetToData:dataLength:flags:blockBufferOut:)", [structureAllocator, sourceBuffer, blockAllocator, customBlockSource, offsetToData, dataLength, flags, blockBufferOut]), "CoreMedia.CMBlockBufferCreateContiguous(allocator:sourceBuffer:blockAllocator:customBlockSource:offsetToData:dataLength:flags:blockBufferOut:)") }
+public func CMBlockBufferGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferGetTypeID()", []), "CoreMedia.CMBlockBufferGetTypeID()") }
+public func CMBlockBufferAppendMemoryBlock(_ theBuffer: CMBlockBuffer, memoryBlock: UnsafeMutableRawPointer?, length blockLength: Int, blockAllocator: CFAllocator?, customBlockSource: UnsafePointer<CMBlockBufferCustomBlockSource>?, offsetToData: Int, dataLength: Int, flags: CMBlockBufferFlags) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferAppendMemoryBlock(_:memoryBlock:length:blockAllocator:customBlockSource:offsetToData:dataLength:flags:)", [theBuffer, memoryBlock, blockLength, blockAllocator, customBlockSource, offsetToData, dataLength, flags]), "CoreMedia.CMBlockBufferAppendMemoryBlock(_:memoryBlock:length:blockAllocator:customBlockSource:offsetToData:dataLength:flags:)") }
+public func CMBlockBufferAppendBufferReference(_ theBuffer: CMBlockBuffer, targetBBuf: CMBlockBuffer, offsetToData: Int, dataLength: Int, flags: CMBlockBufferFlags) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferAppendBufferReference(_:targetBBuf:offsetToData:dataLength:flags:)", [theBuffer, targetBBuf, offsetToData, dataLength, flags]), "CoreMedia.CMBlockBufferAppendBufferReference(_:targetBBuf:offsetToData:dataLength:flags:)") }
+public func CMBlockBufferAssureBlockMemory(_ theBuffer: CMBlockBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferAssureBlockMemory(_:)", [theBuffer]), "CoreMedia.CMBlockBufferAssureBlockMemory(_:)") }
+public func CMBlockBufferAccessDataBytes(_ theBuffer: CMBlockBuffer, atOffset offset: Int, length: Int, temporaryBlock: UnsafeMutableRawPointer, returnedPointerOut: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferAccessDataBytes(_:atOffset:length:temporaryBlock:returnedPointerOut:)", [theBuffer, offset, length, temporaryBlock, returnedPointerOut]), "CoreMedia.CMBlockBufferAccessDataBytes(_:atOffset:length:temporaryBlock:returnedPointerOut:)") }
+public func CMBlockBufferCopyDataBytes(_ theSourceBuffer: CMBlockBuffer, atOffset offsetToData: Int, dataLength: Int, destination: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferCopyDataBytes(_:atOffset:dataLength:destination:)", [theSourceBuffer, offsetToData, dataLength, destination]), "CoreMedia.CMBlockBufferCopyDataBytes(_:atOffset:dataLength:destination:)") }
+public func CMBlockBufferReplaceDataBytes(with sourceBytes: UnsafeRawPointer, blockBuffer destinationBuffer: CMBlockBuffer, offsetIntoDestination: Int, dataLength: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferReplaceDataBytes(with:blockBuffer:offsetIntoDestination:dataLength:)", [sourceBytes, destinationBuffer, offsetIntoDestination, dataLength]), "CoreMedia.CMBlockBufferReplaceDataBytes(with:blockBuffer:offsetIntoDestination:dataLength:)") }
+public func CMBlockBufferFillDataBytes(with fillByte: CChar, blockBuffer destinationBuffer: CMBlockBuffer, offsetIntoDestination: Int, dataLength: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferFillDataBytes(with:blockBuffer:offsetIntoDestination:dataLength:)", [fillByte, destinationBuffer, offsetIntoDestination, dataLength]), "CoreMedia.CMBlockBufferFillDataBytes(with:blockBuffer:offsetIntoDestination:dataLength:)") }
+public func CMBlockBufferGetDataPointer(_ theBuffer: CMBlockBuffer, atOffset offset: Int, lengthAtOffsetOut: UnsafeMutablePointer<Int>?, totalLengthOut: UnsafeMutablePointer<Int>?, dataPointerOut: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferGetDataPointer(_:atOffset:lengthAtOffsetOut:totalLengthOut:dataPointerOut:)", [theBuffer, offset, lengthAtOffsetOut, totalLengthOut, dataPointerOut]), "CoreMedia.CMBlockBufferGetDataPointer(_:atOffset:lengthAtOffsetOut:totalLengthOut:dataPointerOut:)") }
+public func CMBlockBufferGetDataLength(_ theBuffer: CMBlockBuffer) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferGetDataLength(_:)", [theBuffer]), "CoreMedia.CMBlockBufferGetDataLength(_:)") }
+public func CMBlockBufferIsRangeContiguous(_ theBuffer: CMBlockBuffer, atOffset offset: Int, length: Int) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferIsRangeContiguous(_:atOffset:length:)", [theBuffer, offset, length]), "CoreMedia.CMBlockBufferIsRangeContiguous(_:atOffset:length:)") }
+public func CMBlockBufferIsEmpty(_ theBuffer: CMBlockBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferIsEmpty(_:)", [theBuffer]), "CoreMedia.CMBlockBufferIsEmpty(_:)") }
+public var kCMBufferQueueError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_AllocationFailed", []), "CoreMedia.kCMBufferQueueError_AllocationFailed") } }
+public var kCMBufferQueueError_RequiredParameterMissing: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_RequiredParameterMissing", []), "CoreMedia.kCMBufferQueueError_RequiredParameterMissing") } }
+public var kCMBufferQueueError_InvalidCMBufferCallbacksStruct: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_InvalidCMBufferCallbacksStruct", []), "CoreMedia.kCMBufferQueueError_InvalidCMBufferCallbacksStruct") } }
+public var kCMBufferQueueError_EnqueueAfterEndOfData: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_EnqueueAfterEndOfData", []), "CoreMedia.kCMBufferQueueError_EnqueueAfterEndOfData") } }
+public var kCMBufferQueueError_QueueIsFull: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_QueueIsFull", []), "CoreMedia.kCMBufferQueueError_QueueIsFull") } }
+public var kCMBufferQueueError_BadTriggerDuration: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_BadTriggerDuration", []), "CoreMedia.kCMBufferQueueError_BadTriggerDuration") } }
+public var kCMBufferQueueError_CannotModifyQueueFromTriggerCallback: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_CannotModifyQueueFromTriggerCallback", []), "CoreMedia.kCMBufferQueueError_CannotModifyQueueFromTriggerCallback") } }
+public var kCMBufferQueueError_InvalidTriggerCondition: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_InvalidTriggerCondition", []), "CoreMedia.kCMBufferQueueError_InvalidTriggerCondition") } }
+public var kCMBufferQueueError_InvalidTriggerToken: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_InvalidTriggerToken", []), "CoreMedia.kCMBufferQueueError_InvalidTriggerToken") } }
+public var kCMBufferQueueError_InvalidBuffer: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueError_InvalidBuffer", []), "CoreMedia.kCMBufferQueueError_InvalidBuffer") } }
+extension CMBufferQueue {
+    public typealias TriggerToken = CMBufferQueueTriggerToken
 }
-@available(iOS 4.0, *) public typealias CMBuffer = CFTypeRef
-@available(iOS 12.2, *) public typealias CMBufferGetTimeHandler = (CMBuffer) -> CMTime
-@available(iOS 12.2, *) public typealias CMBufferGetBooleanHandler = (CMBuffer) -> Bool
-@available(iOS 7.1, *) public typealias CMBufferGetSizeCallback = @convention(c) (CMBuffer, UnsafeMutableRawPointer?) -> Int
-@available(iOS 12.2, *) public typealias CMBufferGetSizeHandler = (CMBuffer) -> Int
-@available(iOS 4.0, *) public func CMBufferQueueGetCallbacksForUnsortedSampleBuffers() -> UnsafePointer<CMBufferCallbacks> { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetCallbacksForUnsortedSampleBuffers()", []), "CoreMedia.CMBufferQueueGetCallbacksForUnsortedSampleBuffers()") }
-@available(iOS 4.3, *) public func CMBufferQueueGetCallbacksForSampleBuffersSortedByOutputPTS() -> UnsafePointer<CMBufferCallbacks> { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetCallbacksForSampleBuffersSortedByOutputPTS()", []), "CoreMedia.CMBufferQueueGetCallbacksForSampleBuffersSortedByOutputPTS()") }
-@available(iOS 4.0, *) public func CMBufferQueueDequeue(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueDequeue(_:)", [queue]), "CoreMedia.CMBufferQueueDequeue(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueDequeueIfDataReady(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueDequeueIfDataReady(_:)", [queue]), "CoreMedia.CMBufferQueueDequeueIfDataReady(_:)") }
-@available(iOS, introduced: 4.0, deprecated: 18.0, renamed: "CMBufferQueueCopyHead(_:)") public func CMBufferQueueGetHead(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetHead(_:)", [queue]), "CoreMedia.CMBufferQueueGetHead(_:)") }
-@available(iOS 17.0, *) public func CMBufferQueueCopyHead(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueCopyHead(_:)", [queue]), "CoreMedia.CMBufferQueueCopyHead(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueIsEmpty(_ queue: CMBufferQueue) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueIsEmpty(_:)", [queue]), "CoreMedia.CMBufferQueueIsEmpty(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueContainsEndOfData(_ queue: CMBufferQueue) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueContainsEndOfData(_:)", [queue]), "CoreMedia.CMBufferQueueContainsEndOfData(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueIsAtEndOfData(_ queue: CMBufferQueue) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueIsAtEndOfData(_:)", [queue]), "CoreMedia.CMBufferQueueIsAtEndOfData(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetBufferCount(_ queue: CMBufferQueue) -> CMItemCount { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetBufferCount(_:)", [queue]), "CoreMedia.CMBufferQueueGetBufferCount(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetDuration(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetDuration(_:)", [queue]), "CoreMedia.CMBufferQueueGetDuration(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetMinDecodeTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetMinDecodeTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetMinDecodeTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetFirstDecodeTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetFirstDecodeTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetFirstDecodeTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetMinPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetMinPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetMinPresentationTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetFirstPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetFirstPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetFirstPresentationTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetMaxPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetMaxPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetMaxPresentationTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMBufferQueueGetEndPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetEndPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetEndPresentationTimeStamp(_:)") }
-@available(iOS 7.1, *) public func CMBufferQueueGetTotalSize(_ queue: CMBufferQueue) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetTotalSize(_:)", [queue]), "CoreMedia.CMBufferQueueGetTotalSize(_:)") }
-@available(iOS 4.0, *) public typealias CMBufferQueueTriggerToken = OpaquePointer
-@available(iOS 4.0, *) public typealias CMBufferQueueTriggerCallback = @convention(c) (UnsafeMutableRawPointer?, CMBufferQueueTriggerToken) -> Void
-@available(iOS 12.2, *) public typealias CMBufferQueueTriggerHandler = (CMBufferQueueTriggerToken) -> Void
-@available(iOS 4.0, *) public typealias CMBufferQueueTriggerCondition = Int32
+public typealias CMBuffer = CFTypeRef
+public typealias CMBufferGetTimeHandler = (CMBuffer) -> CMTime
+public typealias CMBufferGetBooleanHandler = (CMBuffer) -> Bool
+public typealias CMBufferCompareCallback = @convention(c) (CMBuffer, CMBuffer, UnsafeMutableRawPointer?) -> CFComparisonResult
+public typealias CMBufferCompareHandler = (CMBuffer, CMBuffer) -> CFComparisonResult
+public typealias CMBufferGetSizeCallback = @convention(c) (CMBuffer, UnsafeMutableRawPointer?) -> Int
+public typealias CMBufferGetSizeHandler = (CMBuffer) -> Int
+public func CMBufferQueueGetCallbacksForUnsortedSampleBuffers() -> UnsafePointer<CMBufferCallbacks> { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetCallbacksForUnsortedSampleBuffers()", []), "CoreMedia.CMBufferQueueGetCallbacksForUnsortedSampleBuffers()") }
+public func CMBufferQueueGetCallbacksForSampleBuffersSortedByOutputPTS() -> UnsafePointer<CMBufferCallbacks> { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetCallbacksForSampleBuffersSortedByOutputPTS()", []), "CoreMedia.CMBufferQueueGetCallbacksForSampleBuffersSortedByOutputPTS()") }
+public func CMBufferQueueCreate(allocator: CFAllocator?, capacity: CMItemCount, callbacks: UnsafePointer<CMBufferCallbacks>, queueOut: UnsafeMutablePointer<CMBufferQueue?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueCreate(allocator:capacity:callbacks:queueOut:)", [allocator, capacity, callbacks, queueOut]), "CoreMedia.CMBufferQueueCreate(allocator:capacity:callbacks:queueOut:)") }
+public func CMBufferQueueCreateWithHandlers(_ allocator: CFAllocator?, _ capacity: CMItemCount, _ handlers: OpaquePointer, _ queueOut: UnsafeMutablePointer<CMBufferQueue?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueCreateWithHandlers(_:_:_:_:)", [allocator, capacity, handlers, queueOut]), "CoreMedia.CMBufferQueueCreateWithHandlers(_:_:_:_:)") }
+public func CMBufferQueueGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetTypeID()", []), "CoreMedia.CMBufferQueueGetTypeID()") }
+public func CMBufferQueueEnqueue(_ queue: CMBufferQueue, buffer buf: CMBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueEnqueue(_:buffer:)", [queue, buf]), "CoreMedia.CMBufferQueueEnqueue(_:buffer:)") }
+public func CMBufferQueueDequeue(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueDequeue(_:)", [queue]), "CoreMedia.CMBufferQueueDequeue(_:)") }
+public func CMBufferQueueDequeueIfDataReady(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueDequeueIfDataReady(_:)", [queue]), "CoreMedia.CMBufferQueueDequeueIfDataReady(_:)") }
+public func CMBufferQueueGetHead(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetHead(_:)", [queue]), "CoreMedia.CMBufferQueueGetHead(_:)") }
+public func CMBufferQueueCopyHead(_ queue: CMBufferQueue) -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueCopyHead(_:)", [queue]), "CoreMedia.CMBufferQueueCopyHead(_:)") }
+public func CMBufferQueueIsEmpty(_ queue: CMBufferQueue) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueIsEmpty(_:)", [queue]), "CoreMedia.CMBufferQueueIsEmpty(_:)") }
+public func CMBufferQueueMarkEndOfData(_ queue: CMBufferQueue) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueMarkEndOfData(_:)", [queue]), "CoreMedia.CMBufferQueueMarkEndOfData(_:)") }
+public func CMBufferQueueContainsEndOfData(_ queue: CMBufferQueue) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueContainsEndOfData(_:)", [queue]), "CoreMedia.CMBufferQueueContainsEndOfData(_:)") }
+public func CMBufferQueueIsAtEndOfData(_ queue: CMBufferQueue) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueIsAtEndOfData(_:)", [queue]), "CoreMedia.CMBufferQueueIsAtEndOfData(_:)") }
+public func CMBufferQueueReset(_ queue: CMBufferQueue) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueReset(_:)", [queue]), "CoreMedia.CMBufferQueueReset(_:)") }
+public func CMBufferQueueResetWithCallback(_ queue: CMBufferQueue, callback: @convention(c) (CMBuffer, UnsafeMutableRawPointer?) -> Void, refcon: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueResetWithCallback(_:callback:refcon:)", [queue, "<closure>", refcon]), "CoreMedia.CMBufferQueueResetWithCallback(_:callback:refcon:)") }
+public func CMBufferQueueGetBufferCount(_ queue: CMBufferQueue) -> CMItemCount { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetBufferCount(_:)", [queue]), "CoreMedia.CMBufferQueueGetBufferCount(_:)") }
+public func CMBufferQueueGetDuration(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetDuration(_:)", [queue]), "CoreMedia.CMBufferQueueGetDuration(_:)") }
+public func CMBufferQueueGetMinDecodeTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetMinDecodeTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetMinDecodeTimeStamp(_:)") }
+public func CMBufferQueueGetFirstDecodeTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetFirstDecodeTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetFirstDecodeTimeStamp(_:)") }
+public func CMBufferQueueGetMinPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetMinPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetMinPresentationTimeStamp(_:)") }
+public func CMBufferQueueGetFirstPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetFirstPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetFirstPresentationTimeStamp(_:)") }
+public func CMBufferQueueGetMaxPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetMaxPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetMaxPresentationTimeStamp(_:)") }
+public func CMBufferQueueGetEndPresentationTimeStamp(_ queue: CMBufferQueue) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetEndPresentationTimeStamp(_:)", [queue]), "CoreMedia.CMBufferQueueGetEndPresentationTimeStamp(_:)") }
+public func CMBufferQueueGetTotalSize(_ queue: CMBufferQueue) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueGetTotalSize(_:)", [queue]), "CoreMedia.CMBufferQueueGetTotalSize(_:)") }
+public typealias CMBufferQueueTriggerToken = OpaquePointer
+public typealias CMBufferQueueTriggerCallback = @convention(c) (UnsafeMutableRawPointer?, CMBufferQueueTriggerToken) -> Void
+public typealias CMBufferQueueTriggerHandler = (CMBufferQueueTriggerToken) -> Void
+public typealias CMBufferQueueTriggerCondition = Int32
 public var kCMBufferQueueTrigger_WhenDurationBecomesLessThan: CMBufferQueueTriggerCondition { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesLessThan", []), "CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesLessThan") } }
 public var kCMBufferQueueTrigger_WhenDurationBecomesLessThanOrEqualTo: CMBufferQueueTriggerCondition { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesLessThanOrEqualTo", []), "CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesLessThanOrEqualTo") } }
 public var kCMBufferQueueTrigger_WhenDurationBecomesGreaterThan: CMBufferQueueTriggerCondition { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesGreaterThan", []), "CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesGreaterThan") } }
@@ -1108,154 +1306,199 @@ public var kCMBufferQueueTrigger_WhenReset: CMBufferQueueTriggerCondition { get 
 public var kCMBufferQueueTrigger_WhenBufferCountBecomesLessThan: CMBufferQueueTriggerCondition { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueTrigger_WhenBufferCountBecomesLessThan", []), "CoreMedia.kCMBufferQueueTrigger_WhenBufferCountBecomesLessThan") } }
 public var kCMBufferQueueTrigger_WhenBufferCountBecomesGreaterThan: CMBufferQueueTriggerCondition { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueTrigger_WhenBufferCountBecomesGreaterThan", []), "CoreMedia.kCMBufferQueueTrigger_WhenBufferCountBecomesGreaterThan") } }
 public var kCMBufferQueueTrigger_WhenDurationBecomesGreaterThanOrEqualToAndBufferCountBecomesGreaterThan: CMBufferQueueTriggerCondition { get { Stub.answer(Behaviour.value("CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesGreaterThanOrEqualToAndBufferCountBecomesGreaterThan", []), "CoreMedia.kCMBufferQueueTrigger_WhenDurationBecomesGreaterThanOrEqualToAndBufferCountBecomesGreaterThan") } }
-@available(iOS 4.0, *) public func CMBufferQueueTestTrigger(_ queue: CMBufferQueue, triggerToken: CMBufferQueueTriggerToken) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueTestTrigger(_:triggerToken:)", [queue, triggerToken]), "CoreMedia.CMBufferQueueTestTrigger(_:triggerToken:)") }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func equalTo(_ otherFormatDescription: CMFormatDescription, extensionKeysToIgnore: [CMFormatDescription.Extensions.Key] = [], sampleDescriptionExtensionAtomKeysToIgnore: [String] = []) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.equalTo(_:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)", [self, otherFormatDescription, extensionKeysToIgnore, sampleDescriptionExtensionAtomKeysToIgnore]), "CoreMedia.CMFormatDescription.equalTo(_:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var mediaType: CMFormatDescription.MediaType { get { _stubValues.get("CMFormatDescription.mediaType", "CoreMedia.CMFormatDescription.mediaType", Behaviour.value("CoreMedia.CMFormatDescription.mediaType", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var mediaSubType: CMFormatDescription.MediaSubType { get { _stubValues.get("CMFormatDescription.mediaSubType", "CoreMedia.CMFormatDescription.mediaSubType", Behaviour.value("CoreMedia.CMFormatDescription.mediaSubType", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var extensions: CMFormatDescription.Extensions { get { _stubValues.get("CMFormatDescription.extensions", "CoreMedia.CMFormatDescription.extensions", Behaviour.value("CoreMedia.CMFormatDescription.extensions", [self])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static func ==(lhs: CMFormatDescription, rhs: CMFormatDescription) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.==(lhs:rhs:)", [lhs, rhs]), "CoreMedia.CMFormatDescription.==(lhs:rhs:)") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func withMagicCookie<R>(_ body: (UnsafeRawBufferPointer?) throws -> R) rethrows -> R { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.withMagicCookie(_:)", [self, "<closure>"]), "CoreMedia.CMFormatDescription.withMagicCookie(_:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var magicCookie: Data? { get { _stubValues.get("CMFormatDescription.magicCookie", "CoreMedia.CMFormatDescription.magicCookie", Behaviour.value("CoreMedia.CMFormatDescription.magicCookie", [self])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func equalTo(_ otherFormatDescription: CMAudioFormatDescription, equalityMask: CMFormatDescription.EqualityMask = .all) -> (Bool, equalityMask: CMFormatDescription.EqualityMask) { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.equalTo(_:equalityMask:)", [self, otherFormatDescription, equalityMask]), "CoreMedia.CMFormatDescription.equalTo(_:equalityMask:)") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var nalUnitHeaderLength: Int? { get { _stubValues.get("CMFormatDescription.nalUnitHeaderLength", "CoreMedia.CMFormatDescription.nalUnitHeaderLength", Behaviour.value("CoreMedia.CMFormatDescription.nalUnitHeaderLength", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var parameterSets: CMFormatDescription.ParameterSetCollection { get { _stubValues.get("CMFormatDescription.parameterSets", "CoreMedia.CMFormatDescription.parameterSets", Behaviour.value("CoreMedia.CMFormatDescription.parameterSets", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var dimensions: CMVideoDimensions { get { _stubValues.get("CMFormatDescription.dimensions", "CoreMedia.CMFormatDescription.dimensions", Behaviour.value("CoreMedia.CMFormatDescription.dimensions", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func presentationDimensions(usePixelAspectRatio: Bool = true, useCleanAperture: Bool = true) -> CGSize { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.presentationDimensions(usePixelAspectRatio:useCleanAperture:)", [self, usePixelAspectRatio, useCleanAperture]), "CoreMedia.CMFormatDescription.presentationDimensions(usePixelAspectRatio:useCleanAperture:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func cleanAperture(originIsAtTopLeft: Bool) -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.cleanAperture(originIsAtTopLeft:)", [self, originIsAtTopLeft]), "CoreMedia.CMFormatDescription.cleanAperture(originIsAtTopLeft:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var extensionKeysCommonWithImageBuffers: [CMFormatDescription.Extensions.Key] { get { Stub.statics.get("CMFormatDescription.extensionKeysCommonWithImageBuffers", "CoreMedia.CMFormatDescription.extensionKeysCommonWithImageBuffers", Behaviour.value("CoreMedia.CMFormatDescription.extensionKeysCommonWithImageBuffers", [])) } }
-}
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public var tagCollections: [[CMTag]]? { get { _stubValues.get("CMFormatDescription.tagCollections", "CoreMedia.CMFormatDescription.tagCollections", Behaviour.value("CoreMedia.CMFormatDescription.tagCollections", [self])) } }
-}
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public func matchesTaggedBufferGroup(_ taggedBuffers: [CMTaggedBuffer]) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.matchesTaggedBufferGroup(_:)", [self, taggedBuffers]), "CoreMedia.CMFormatDescription.matchesTaggedBufferGroup(_:)") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func displayFlags() throws -> CMFormatDescription.Extensions.Value.TextDisplayFlags { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.displayFlags()", [self]), "CoreMedia.CMFormatDescription.displayFlags()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func justification() throws -> (horizontal: CMFormatDescription.Extensions.Value.TextJustification, vertical: CMFormatDescription.Extensions.Value.TextJustification) { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.justification()", [self]), "CoreMedia.CMFormatDescription.justification()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func defaultTextBox(originIsAtTopLeft: Bool, heightOfTextTrack: CGFloat) throws -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.defaultTextBox(originIsAtTopLeft:heightOfTextTrack:)", [self, originIsAtTopLeft, heightOfTextTrack]), "CoreMedia.CMFormatDescription.defaultTextBox(originIsAtTopLeft:heightOfTextTrack:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func defaultStyle() throws -> (localFontID: Int, bold: Bool, italic: Bool, underline: Bool, fontSize: CGFloat, colorComponents: [CGFloat]) { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.defaultStyle()", [self]), "CoreMedia.CMFormatDescription.defaultStyle()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func fontName(localFontID: Int) throws -> String { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.fontName(localFontID:)", [self, localFontID]), "CoreMedia.CMFormatDescription.fontName(localFontID:)") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var frameDuration: CMTime { get { _stubValues.get("CMFormatDescription.frameDuration", "CoreMedia.CMFormatDescription.frameDuration", Behaviour.value("CoreMedia.CMFormatDescription.frameDuration", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var frameQuanta: UInt32 { get { _stubValues.get("CMFormatDescription.frameQuanta", "CoreMedia.CMFormatDescription.frameQuanta", Behaviour.value("CoreMedia.CMFormatDescription.frameQuanta", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var timeCodeFlags: CMFormatDescription.TimeCode.Flag { get { _stubValues.get("CMFormatDescription.timeCodeFlags", "CoreMedia.CMFormatDescription.timeCodeFlags", Behaviour.value("CoreMedia.CMFormatDescription.timeCodeFlags", [self])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var identifiers: [String] { get { _stubValues.get("CMFormatDescription.identifiers", "CoreMedia.CMFormatDescription.identifiers", Behaviour.value("CoreMedia.CMFormatDescription.identifiers", [self])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions {
+public func CMBufferQueueInstallTrigger(_ queue: CMBufferQueue, callback: CMBufferQueueTriggerCallback?, refcon: UnsafeMutableRawPointer?, condition: CMBufferQueueTriggerCondition, time: CMTime, triggerTokenOut: UnsafeMutablePointer<CMBufferQueueTriggerToken?>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueInstallTrigger(_:callback:refcon:condition:time:triggerTokenOut:)", [queue, callback, refcon, condition, time, triggerTokenOut]), "CoreMedia.CMBufferQueueInstallTrigger(_:callback:refcon:condition:time:triggerTokenOut:)") }
+public func CMBufferQueueInstallTriggerWithIntegerThreshold(_ queue: CMBufferQueue, callback: CMBufferQueueTriggerCallback?, refcon: UnsafeMutableRawPointer?, condition: CMBufferQueueTriggerCondition, threshold: CMItemCount, triggerTokenOut: UnsafeMutablePointer<CMBufferQueueTriggerToken?>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueInstallTriggerWithIntegerThreshold(_:callback:refcon:condition:threshold:triggerTokenOut:)", [queue, callback, refcon, condition, threshold, triggerTokenOut]), "CoreMedia.CMBufferQueueInstallTriggerWithIntegerThreshold(_:callback:refcon:condition:threshold:triggerTokenOut:)") }
+public func CMBufferQueueInstallTriggerHandler(_ queue: CMBufferQueue, _ condition: CMBufferQueueTriggerCondition, _ time: CMTime, _ triggerTokenOut: UnsafeMutablePointer<CMBufferQueueTriggerToken?>?, _ handler: CMBufferQueueTriggerHandler?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueInstallTriggerHandler(_:_:_:_:_:)", [queue, condition, time, triggerTokenOut, handler]), "CoreMedia.CMBufferQueueInstallTriggerHandler(_:_:_:_:_:)") }
+public func CMBufferQueueInstallTriggerHandlerWithIntegerThreshold(_ queue: CMBufferQueue, _ condition: CMBufferQueueTriggerCondition, _ threshold: CMItemCount, _ triggerTokenOut: UnsafeMutablePointer<CMBufferQueueTriggerToken?>?, _ handler: CMBufferQueueTriggerHandler?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueInstallTriggerHandlerWithIntegerThreshold(_:_:_:_:_:)", [queue, condition, threshold, triggerTokenOut, handler]), "CoreMedia.CMBufferQueueInstallTriggerHandlerWithIntegerThreshold(_:_:_:_:_:)") }
+public func CMBufferQueueRemoveTrigger(_ queue: CMBufferQueue, triggerToken: CMBufferQueueTriggerToken) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueRemoveTrigger(_:triggerToken:)", [queue, triggerToken]), "CoreMedia.CMBufferQueueRemoveTrigger(_:triggerToken:)") }
+public func CMBufferQueueTestTrigger(_ queue: CMBufferQueue, triggerToken: CMBufferQueueTriggerToken) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueTestTrigger(_:triggerToken:)", [queue, triggerToken]), "CoreMedia.CMBufferQueueTestTrigger(_:triggerToken:)") }
+public func CMBufferQueueCallForEachBuffer(_ queue: CMBufferQueue, callback: @convention(c) (CMBuffer, UnsafeMutableRawPointer?) -> OSStatus, refcon: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueCallForEachBuffer(_:callback:refcon:)", [queue, "<closure>", refcon]), "CoreMedia.CMBufferQueueCallForEachBuffer(_:callback:refcon:)") }
+public typealias CMBufferValidationHandler = (CMBufferQueue, CMBuffer) -> OSStatus
+public func CMBufferQueueSetValidationHandler(_ queue: CMBufferQueue, _ handler: @escaping CMBufferValidationHandler) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueueSetValidationHandler(_:_:)", [queue, handler]), "CoreMedia.CMBufferQueueSetValidationHandler(_:_:)") }
+public var kCMFormatDescriptionError_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionError_InvalidParameter", []), "CoreMedia.kCMFormatDescriptionError_InvalidParameter") } }
+public var kCMFormatDescriptionError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionError_AllocationFailed", []), "CoreMedia.kCMFormatDescriptionError_AllocationFailed") } }
+public var kCMFormatDescriptionError_ValueNotAvailable: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionError_ValueNotAvailable", []), "CoreMedia.kCMFormatDescriptionError_ValueNotAvailable") } }
+extension CMFormatDescription.Extensions {
     public var startIndex: CMFormatDescription.Extensions.Index { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.startIndex", [self]), "CoreMedia.CMFormatDescription.Extensions.startIndex") } }
     public var endIndex: CMFormatDescription.Extensions.Index { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.endIndex", [self]), "CoreMedia.CMFormatDescription.Extensions.endIndex") } }
+    public subscript(position: CMFormatDescription.Extensions.Index) -> (key: CFString, value: CFPropertyList) { get { Stub.value("CoreMedia.CMFormatDescription.Extensions.subscript(position:)") } }
     public func index(after i: CMFormatDescription.Extensions.Index) -> CMFormatDescription.Extensions.Index { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.index(after:)", [self, i]), "CoreMedia.CMFormatDescription.Extensions.index(after:)") }
+    public typealias Element = (key: CFString, value: CFPropertyList)
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions {
-    public static func ==(lhs: CMFormatDescription.Extensions, rhs: CMFormatDescription.Extensions) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.==(lhs:rhs:)", [lhs, rhs]), "CoreMedia.CMFormatDescription.Extensions.==(lhs:rhs:)") }
+extension CMFormatDescription.Extensions {
+    public static func ==(lhs: CMFormatDescription.Extensions, rhs: CMFormatDescription.Extensions) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions {
+extension CMFormatDescription.Extensions {
     public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMFormatDescription.Extensions.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.hashValue", [self]), "CoreMedia.CMFormatDescription.Extensions.hashValue") } }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions.Value {
-    public static func ==(lhs: CMFormatDescription.Extensions.Value, rhs: CMFormatDescription.Extensions.Value) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.==(lhs:rhs:)", [lhs, rhs]), "CoreMedia.CMFormatDescription.Extensions.Value.==(lhs:rhs:)") }
+extension CMFormatDescription.Extensions.Value {
+    public static func ==(lhs: CMFormatDescription.Extensions.Value, rhs: CMFormatDescription.Extensions.Value) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMFormatDescription.Extensions.Value.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Value.hashValue", [self]), "CoreMedia.CMFormatDescription.Extensions.Value.hashValue") } }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions.Index {
-    public static func ==(lhs: CMFormatDescription.Extensions.Index, rhs: CMFormatDescription.Extensions.Index) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Index.==(lhs:rhs:)", [lhs, rhs]), "CoreMedia.CMFormatDescription.Extensions.Index.==(lhs:rhs:)") }
+extension CMFormatDescription.Extensions.Index {
+    public static func ==(lhs: CMFormatDescription.Extensions.Index, rhs: CMFormatDescription.Extensions.Index) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Index.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions.Index {
+extension CMFormatDescription.Extensions.Index {
     public static func <(lhs: CMFormatDescription.Extensions.Index, rhs: CMFormatDescription.Extensions.Index) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Index.<(lhs:rhs:)", [lhs, rhs]), "CoreMedia.CMFormatDescription.Extensions.Index.<(lhs:rhs:)") }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMFormatDescription.Extensions.Index {
+extension CMFormatDescription.Extensions.Index {
     public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMFormatDescription.Extensions.Index.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.Extensions.Index.hashValue", [self]), "CoreMedia.CMFormatDescription.Extensions.Index.hashValue") } }
 }
-@available(iOS 4.0, *) public func CMFormatDescriptionEqual(_ formatDescription: CMFormatDescription?, otherFormatDescription: CMFormatDescription?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionEqual(_:otherFormatDescription:)", [formatDescription, otherFormatDescription]), "CoreMedia.CMFormatDescriptionEqual(_:otherFormatDescription:)") }
-@available(iOS 4.3, *) public func CMFormatDescriptionEqualIgnoringExtensionKeys(_ formatDescription: CMFormatDescription?, otherFormatDescription: CMFormatDescription?, extensionKeysToIgnore formatDescriptionExtensionKeysToIgnore: CFTypeRef?, sampleDescriptionExtensionAtomKeysToIgnore: CFTypeRef?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionEqualIgnoringExtensionKeys(_:otherFormatDescription:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)", [formatDescription, otherFormatDescription, formatDescriptionExtensionKeysToIgnore, sampleDescriptionExtensionAtomKeysToIgnore]), "CoreMedia.CMFormatDescriptionEqualIgnoringExtensionKeys(_:otherFormatDescription:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)") }
-@available(iOS 4.0, *) public func CMFormatDescriptionGetExtensions(_ desc: CMFormatDescription) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionGetExtensions(_:)", [desc]), "CoreMedia.CMFormatDescriptionGetExtensions(_:)") }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_OriginalCompressionSettings: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_OriginalCompressionSettings", []), "CoreMedia.kCMFormatDescriptionExtension_OriginalCompressionSettings") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms", []), "CoreMedia.kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_VerbatimSampleDescription: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_VerbatimSampleDescription", []), "CoreMedia.kCMFormatDescriptionExtension_VerbatimSampleDescription") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_VerbatimISOSampleEntry: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_VerbatimISOSampleEntry", []), "CoreMedia.kCMFormatDescriptionExtension_VerbatimISOSampleEntry") } }
-@available(iOS 4.0, *) public typealias CMAudioFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public func CMAudioFormatDescriptionGetMagicCookie(_ desc: CMAudioFormatDescription, sizeOut: UnsafeMutablePointer<Int>?) -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionGetMagicCookie(_:sizeOut:)", [desc, sizeOut]), "CoreMedia.CMAudioFormatDescriptionGetMagicCookie(_:sizeOut:)") }
-@available(iOS 4.0, *) public typealias CMAudioFormatDescriptionMask = UInt32
+public typealias CMMediaType = FourCharCode
+public var kCMMediaType_Video: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_Video", []), "CoreMedia.kCMMediaType_Video") } }
+public var kCMMediaType_Audio: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_Audio", []), "CoreMedia.kCMMediaType_Audio") } }
+public var kCMMediaType_Muxed: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_Muxed", []), "CoreMedia.kCMMediaType_Muxed") } }
+public var kCMMediaType_Text: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_Text", []), "CoreMedia.kCMMediaType_Text") } }
+public var kCMMediaType_ClosedCaption: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_ClosedCaption", []), "CoreMedia.kCMMediaType_ClosedCaption") } }
+public var kCMMediaType_Subtitle: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_Subtitle", []), "CoreMedia.kCMMediaType_Subtitle") } }
+public var kCMMediaType_TimeCode: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_TimeCode", []), "CoreMedia.kCMMediaType_TimeCode") } }
+public var kCMMediaType_Metadata: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_Metadata", []), "CoreMedia.kCMMediaType_Metadata") } }
+public var kCMMediaType_TaggedBufferGroup: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_TaggedBufferGroup", []), "CoreMedia.kCMMediaType_TaggedBufferGroup") } }
+public var kCMMediaType_AuxiliaryPicture: CMMediaType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMediaType_AuxiliaryPicture", []), "CoreMedia.kCMMediaType_AuxiliaryPicture") } }
+public func CMFormatDescriptionCreate(allocator: CFAllocator?, mediaType: CMMediaType, mediaSubType: FourCharCode, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionCreate(allocator:mediaType:mediaSubType:extensions:formatDescriptionOut:)", [allocator, mediaType, mediaSubType, extensions, formatDescriptionOut]), "CoreMedia.CMFormatDescriptionCreate(allocator:mediaType:mediaSubType:extensions:formatDescriptionOut:)") }
+public func CMFormatDescriptionGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionGetTypeID()", []), "CoreMedia.CMFormatDescriptionGetTypeID()") }
+public func CMFormatDescriptionEqual(_ formatDescription: CMFormatDescription?, otherFormatDescription: CMFormatDescription?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionEqual(_:otherFormatDescription:)", [formatDescription, otherFormatDescription]), "CoreMedia.CMFormatDescriptionEqual(_:otherFormatDescription:)") }
+public func CMFormatDescriptionEqualIgnoringExtensionKeys(_ formatDescription: CMFormatDescription?, otherFormatDescription: CMFormatDescription?, extensionKeysToIgnore formatDescriptionExtensionKeysToIgnore: CFTypeRef?, sampleDescriptionExtensionAtomKeysToIgnore: CFTypeRef?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionEqualIgnoringExtensionKeys(_:otherFormatDescription:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)", [formatDescription, otherFormatDescription, formatDescriptionExtensionKeysToIgnore, sampleDescriptionExtensionAtomKeysToIgnore]), "CoreMedia.CMFormatDescriptionEqualIgnoringExtensionKeys(_:otherFormatDescription:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)") }
+public func CMFormatDescriptionGetMediaType(_ desc: CMFormatDescription) -> CMMediaType { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionGetMediaType(_:)", [desc]), "CoreMedia.CMFormatDescriptionGetMediaType(_:)") }
+public func CMFormatDescriptionGetMediaSubType(_ desc: CMFormatDescription) -> FourCharCode { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionGetMediaSubType(_:)", [desc]), "CoreMedia.CMFormatDescriptionGetMediaSubType(_:)") }
+public func CMFormatDescriptionGetExtensions(_ desc: CMFormatDescription) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionGetExtensions(_:)", [desc]), "CoreMedia.CMFormatDescriptionGetExtensions(_:)") }
+public var kCMFormatDescriptionExtension_OriginalCompressionSettings: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_OriginalCompressionSettings", []), "CoreMedia.kCMFormatDescriptionExtension_OriginalCompressionSettings") } }
+public var kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms", []), "CoreMedia.kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms") } }
+public var kCMFormatDescriptionExtension_VerbatimSampleDescription: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_VerbatimSampleDescription", []), "CoreMedia.kCMFormatDescriptionExtension_VerbatimSampleDescription") } }
+public var kCMFormatDescriptionExtension_VerbatimISOSampleEntry: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_VerbatimISOSampleEntry", []), "CoreMedia.kCMFormatDescriptionExtension_VerbatimISOSampleEntry") } }
+public func CMFormatDescriptionGetExtension(_ desc: CMFormatDescription, extensionKey: CFString) -> CFPropertyList? { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescriptionGetExtension(_:extensionKey:)", [desc, extensionKey]), "CoreMedia.CMFormatDescriptionGetExtension(_:extensionKey:)") }
+public typealias CMAudioCodecType = FourCharCode
+public var kCMAudioCodecType_AAC_LCProtected: CMAudioCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioCodecType_AAC_LCProtected", []), "CoreMedia.kCMAudioCodecType_AAC_LCProtected") } }
+public var kCMAudioCodecType_AAC_AudibleProtected: CMAudioCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioCodecType_AAC_AudibleProtected", []), "CoreMedia.kCMAudioCodecType_AAC_AudibleProtected") } }
+public typealias CMAudioFormatDescription = CMFormatDescription
+public func CMAudioFormatDescriptionGetMagicCookie(_ desc: CMAudioFormatDescription, sizeOut: UnsafeMutablePointer<Int>?) -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionGetMagicCookie(_:sizeOut:)", [desc, sizeOut]), "CoreMedia.CMAudioFormatDescriptionGetMagicCookie(_:sizeOut:)") }
+public func CMAudioFormatDescriptionCreateSummary(allocator: CFAllocator?, formatDescriptionArray: CFArray, flags: UInt32, formatDescriptionOut: UnsafeMutablePointer<CMAudioFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionCreateSummary(allocator:formatDescriptionArray:flags:formatDescriptionOut:)", [allocator, formatDescriptionArray, flags, formatDescriptionOut]), "CoreMedia.CMAudioFormatDescriptionCreateSummary(allocator:formatDescriptionArray:flags:formatDescriptionOut:)") }
+public typealias CMAudioFormatDescriptionMask = UInt32
 public var kCMAudioFormatDescriptionMask_StreamBasicDescription: CMAudioFormatDescriptionMask { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioFormatDescriptionMask_StreamBasicDescription", []), "CoreMedia.kCMAudioFormatDescriptionMask_StreamBasicDescription") } }
 public var kCMAudioFormatDescriptionMask_MagicCookie: CMAudioFormatDescriptionMask { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioFormatDescriptionMask_MagicCookie", []), "CoreMedia.kCMAudioFormatDescriptionMask_MagicCookie") } }
 public var kCMAudioFormatDescriptionMask_ChannelLayout: CMAudioFormatDescriptionMask { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioFormatDescriptionMask_ChannelLayout", []), "CoreMedia.kCMAudioFormatDescriptionMask_ChannelLayout") } }
 public var kCMAudioFormatDescriptionMask_Extensions: CMAudioFormatDescriptionMask { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioFormatDescriptionMask_Extensions", []), "CoreMedia.kCMAudioFormatDescriptionMask_Extensions") } }
 public var kCMAudioFormatDescriptionMask_All: CMAudioFormatDescriptionMask { get { Stub.answer(Behaviour.value("CoreMedia.kCMAudioFormatDescriptionMask_All", []), "CoreMedia.kCMAudioFormatDescriptionMask_All") } }
-@available(iOS 4.0, *) public func CMAudioFormatDescriptionEqual(_ formatDescription: CMAudioFormatDescription, otherFormatDescription: CMAudioFormatDescription, equalityMask: CMAudioFormatDescriptionMask, equalityMaskOut: UnsafeMutablePointer<CMAudioFormatDescriptionMask>?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionEqual(_:otherFormatDescription:equalityMask:equalityMaskOut:)", [formatDescription, otherFormatDescription, equalityMask, equalityMaskOut]), "CoreMedia.CMAudioFormatDescriptionEqual(_:otherFormatDescription:equalityMask:equalityMaskOut:)") }
-@available(iOS 4.0, *) public typealias CMVideoFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_FormatName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FormatName", []), "CoreMedia.kCMFormatDescriptionExtension_FormatName") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_Depth: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_Depth", []), "CoreMedia.kCMFormatDescriptionExtension_Depth") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_CleanAperture: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_CleanAperture", []), "CoreMedia.kCMFormatDescriptionExtension_CleanAperture") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionKey_CleanApertureWidth: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureWidth", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureWidth") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionKey_CleanApertureHeight: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHeight", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHeight") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionKey_CleanApertureHorizontalOffset: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffset", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffset") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionKey_CleanApertureVerticalOffset: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffset", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffset") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionKey_CleanApertureWidthRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureWidthRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureWidthRational") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionKey_CleanApertureHeightRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHeightRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHeightRational") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionKey_CleanApertureHorizontalOffsetRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffsetRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffsetRational") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionKey_CleanApertureVerticalOffsetRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffsetRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffsetRational") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_FieldCount: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FieldCount", []), "CoreMedia.kCMFormatDescriptionExtension_FieldCount") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_FieldDetail: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FieldDetail", []), "CoreMedia.kCMFormatDescriptionExtension_FieldDetail") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionFieldDetail_TemporalTopFirst: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_TemporalTopFirst", []), "CoreMedia.kCMFormatDescriptionFieldDetail_TemporalTopFirst") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionFieldDetail_TemporalBottomFirst: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_TemporalBottomFirst", []), "CoreMedia.kCMFormatDescriptionFieldDetail_TemporalBottomFirst") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionFieldDetail_SpatialFirstLineEarly: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineEarly", []), "CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineEarly") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionFieldDetail_SpatialFirstLineLate: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineLate", []), "CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineLate") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_PixelAspectRatio: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_PixelAspectRatio", []), "CoreMedia.kCMFormatDescriptionExtension_PixelAspectRatio") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionKey_PixelAspectRatioHorizontalSpacing: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioHorizontalSpacing", []), "CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioHorizontalSpacing") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionKey_PixelAspectRatioVerticalSpacing: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioVerticalSpacing", []), "CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioVerticalSpacing") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_ColorPrimaries: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ColorPrimaries", []), "CoreMedia.kCMFormatDescriptionExtension_ColorPrimaries") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionColorPrimaries_ITU_R_709_2: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_709_2", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_709_2") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionColorPrimaries_EBU_3213: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_EBU_3213", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_EBU_3213") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionColorPrimaries_SMPTE_C: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_SMPTE_C", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_SMPTE_C") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionColorPrimaries_DCI_P3: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_DCI_P3", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_DCI_P3") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionColorPrimaries_P3_D65: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_P3_D65", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_P3_D65") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionColorPrimaries_ITU_R_2020: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_2020", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_2020") } }
-@available(iOS 6.0, *) public var kCMFormatDescriptionColorPrimaries_P22: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_P22", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_P22") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_TransferFunction: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_TransferFunction", []), "CoreMedia.kCMFormatDescriptionExtension_TransferFunction") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionTransferFunction_ITU_R_709_2: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_709_2", []), "CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_709_2") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionTransferFunction_SMPTE_240M_1995: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_240M_1995", []), "CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_240M_1995") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionTransferFunction_UseGamma: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_UseGamma", []), "CoreMedia.kCMFormatDescriptionTransferFunction_UseGamma") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionTransferFunction_ITU_R_2020: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2020", []), "CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2020") } }
-@available(iOS 10.0, *) public var kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1", []), "CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1") } }
-@available(iOS 11.0, *) public var kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ", []), "CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ") } }
-@available(iOS 11.0, *) public var kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG", []), "CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG") } }
-@available(iOS 12.0, *) public var kCMFormatDescriptionTransferFunction_Linear: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_Linear", []), "CoreMedia.kCMFormatDescriptionTransferFunction_Linear") } }
-@available(iOS 13.0, *) public var kCMFormatDescriptionTransferFunction_sRGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_sRGB", []), "CoreMedia.kCMFormatDescriptionTransferFunction_sRGB") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_GammaLevel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_GammaLevel", []), "CoreMedia.kCMFormatDescriptionExtension_GammaLevel") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_YCbCrMatrix: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_YCbCrMatrix", []), "CoreMedia.kCMFormatDescriptionExtension_YCbCrMatrix") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionYCbCrMatrix_ITU_R_2020: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_2020", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_2020") } }
-@available(iOS 4.3, *) public var kCMFormatDescriptionExtension_FullRangeVideo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FullRangeVideo", []), "CoreMedia.kCMFormatDescriptionExtension_FullRangeVideo") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_ICCProfile: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ICCProfile", []), "CoreMedia.kCMFormatDescriptionExtension_ICCProfile") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_BytesPerRow: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_BytesPerRow", []), "CoreMedia.kCMFormatDescriptionExtension_BytesPerRow") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_ChromaLocationTopField: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ChromaLocationTopField", []), "CoreMedia.kCMFormatDescriptionExtension_ChromaLocationTopField") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_ChromaLocationBottomField: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ChromaLocationBottomField", []), "CoreMedia.kCMFormatDescriptionExtension_ChromaLocationBottomField") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Left", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Left") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_Center: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Center", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Center") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_TopLeft: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_TopLeft", []), "CoreMedia.kCMFormatDescriptionChromaLocation_TopLeft") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_Top: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Top", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Top") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_BottomLeft: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_BottomLeft", []), "CoreMedia.kCMFormatDescriptionChromaLocation_BottomLeft") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_Bottom: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Bottom", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Bottom") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionChromaLocation_DV420: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_DV420", []), "CoreMedia.kCMFormatDescriptionChromaLocation_DV420") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionConformsToMPEG2VideoProfile: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionConformsToMPEG2VideoProfile", []), "CoreMedia.kCMFormatDescriptionConformsToMPEG2VideoProfile") } }
-@available(iOS 14.0, *) public var kCMFormatDescriptionExtension_ProtectedContentOriginalFormat: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ProtectedContentOriginalFormat", []), "CoreMedia.kCMFormatDescriptionExtension_ProtectedContentOriginalFormat") } }
+public func CMAudioFormatDescriptionEqual(_ formatDescription: CMAudioFormatDescription, otherFormatDescription: CMAudioFormatDescription, equalityMask: CMAudioFormatDescriptionMask, equalityMaskOut: UnsafeMutablePointer<CMAudioFormatDescriptionMask>?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionEqual(_:otherFormatDescription:equalityMask:equalityMaskOut:)", [formatDescription, otherFormatDescription, equalityMask, equalityMaskOut]), "CoreMedia.CMAudioFormatDescriptionEqual(_:otherFormatDescription:equalityMask:equalityMaskOut:)") }
+public typealias CMVideoFormatDescription = CMFormatDescription
+public typealias CMPixelFormatType = FourCharCode
+public var kCMPixelFormat_32ARGB: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_32ARGB", []), "CoreMedia.kCMPixelFormat_32ARGB") } }
+public var kCMPixelFormat_32BGRA: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_32BGRA", []), "CoreMedia.kCMPixelFormat_32BGRA") } }
+public var kCMPixelFormat_24RGB: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_24RGB", []), "CoreMedia.kCMPixelFormat_24RGB") } }
+public var kCMPixelFormat_16BE555: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_16BE555", []), "CoreMedia.kCMPixelFormat_16BE555") } }
+public var kCMPixelFormat_16BE565: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_16BE565", []), "CoreMedia.kCMPixelFormat_16BE565") } }
+public var kCMPixelFormat_16LE555: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_16LE555", []), "CoreMedia.kCMPixelFormat_16LE555") } }
+public var kCMPixelFormat_16LE565: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_16LE565", []), "CoreMedia.kCMPixelFormat_16LE565") } }
+public var kCMPixelFormat_16LE5551: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_16LE5551", []), "CoreMedia.kCMPixelFormat_16LE5551") } }
+public var kCMPixelFormat_422YpCbCr8: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_422YpCbCr8", []), "CoreMedia.kCMPixelFormat_422YpCbCr8") } }
+public var kCMPixelFormat_422YpCbCr8_yuvs: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_422YpCbCr8_yuvs", []), "CoreMedia.kCMPixelFormat_422YpCbCr8_yuvs") } }
+public var kCMPixelFormat_444YpCbCr8: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_444YpCbCr8", []), "CoreMedia.kCMPixelFormat_444YpCbCr8") } }
+public var kCMPixelFormat_4444YpCbCrA8: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_4444YpCbCrA8", []), "CoreMedia.kCMPixelFormat_4444YpCbCrA8") } }
+public var kCMPixelFormat_422YpCbCr16: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_422YpCbCr16", []), "CoreMedia.kCMPixelFormat_422YpCbCr16") } }
+public var kCMPixelFormat_422YpCbCr10: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_422YpCbCr10", []), "CoreMedia.kCMPixelFormat_422YpCbCr10") } }
+public var kCMPixelFormat_444YpCbCr10: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_444YpCbCr10", []), "CoreMedia.kCMPixelFormat_444YpCbCr10") } }
+public var kCMPixelFormat_8IndexedGray_WhiteIsZero: CMPixelFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMPixelFormat_8IndexedGray_WhiteIsZero", []), "CoreMedia.kCMPixelFormat_8IndexedGray_WhiteIsZero") } }
+public typealias CMVideoCodecType = FourCharCode
+public var kCMVideoCodecType_422YpCbCr8: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_422YpCbCr8", []), "CoreMedia.kCMVideoCodecType_422YpCbCr8") } }
+public var kCMVideoCodecType_Animation: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_Animation", []), "CoreMedia.kCMVideoCodecType_Animation") } }
+public var kCMVideoCodecType_Cinepak: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_Cinepak", []), "CoreMedia.kCMVideoCodecType_Cinepak") } }
+public var kCMVideoCodecType_JPEG: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_JPEG", []), "CoreMedia.kCMVideoCodecType_JPEG") } }
+public var kCMVideoCodecType_JPEG_OpenDML: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_JPEG_OpenDML", []), "CoreMedia.kCMVideoCodecType_JPEG_OpenDML") } }
+public var kCMVideoCodecType_JPEG_XL: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_JPEG_XL", []), "CoreMedia.kCMVideoCodecType_JPEG_XL") } }
+public var kCMVideoCodecType_SorensonVideo: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_SorensonVideo", []), "CoreMedia.kCMVideoCodecType_SorensonVideo") } }
+public var kCMVideoCodecType_SorensonVideo3: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_SorensonVideo3", []), "CoreMedia.kCMVideoCodecType_SorensonVideo3") } }
+public var kCMVideoCodecType_H263: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_H263", []), "CoreMedia.kCMVideoCodecType_H263") } }
+public var kCMVideoCodecType_H264: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_H264", []), "CoreMedia.kCMVideoCodecType_H264") } }
+public var kCMVideoCodecType_HEVC: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_HEVC", []), "CoreMedia.kCMVideoCodecType_HEVC") } }
+public var kCMVideoCodecType_HEVCWithAlpha: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_HEVCWithAlpha", []), "CoreMedia.kCMVideoCodecType_HEVCWithAlpha") } }
+public var kCMVideoCodecType_DolbyVisionHEVC: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DolbyVisionHEVC", []), "CoreMedia.kCMVideoCodecType_DolbyVisionHEVC") } }
+public var kCMVideoCodecType_MPEG4Video: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_MPEG4Video", []), "CoreMedia.kCMVideoCodecType_MPEG4Video") } }
+public var kCMVideoCodecType_MPEG2Video: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_MPEG2Video", []), "CoreMedia.kCMVideoCodecType_MPEG2Video") } }
+public var kCMVideoCodecType_MPEG1Video: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_MPEG1Video", []), "CoreMedia.kCMVideoCodecType_MPEG1Video") } }
+public var kCMVideoCodecType_VP9: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_VP9", []), "CoreMedia.kCMVideoCodecType_VP9") } }
+public var kCMVideoCodecType_DVCNTSC: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCNTSC", []), "CoreMedia.kCMVideoCodecType_DVCNTSC") } }
+public var kCMVideoCodecType_DVCPAL: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPAL", []), "CoreMedia.kCMVideoCodecType_DVCPAL") } }
+public var kCMVideoCodecType_DVCProPAL: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCProPAL", []), "CoreMedia.kCMVideoCodecType_DVCProPAL") } }
+public var kCMVideoCodecType_DVCPro50NTSC: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPro50NTSC", []), "CoreMedia.kCMVideoCodecType_DVCPro50NTSC") } }
+public var kCMVideoCodecType_DVCPro50PAL: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPro50PAL", []), "CoreMedia.kCMVideoCodecType_DVCPro50PAL") } }
+public var kCMVideoCodecType_DVCPROHD720p60: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPROHD720p60", []), "CoreMedia.kCMVideoCodecType_DVCPROHD720p60") } }
+public var kCMVideoCodecType_DVCPROHD720p50: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPROHD720p50", []), "CoreMedia.kCMVideoCodecType_DVCPROHD720p50") } }
+public var kCMVideoCodecType_DVCPROHD1080i60: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPROHD1080i60", []), "CoreMedia.kCMVideoCodecType_DVCPROHD1080i60") } }
+public var kCMVideoCodecType_DVCPROHD1080i50: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPROHD1080i50", []), "CoreMedia.kCMVideoCodecType_DVCPROHD1080i50") } }
+public var kCMVideoCodecType_DVCPROHD1080p30: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPROHD1080p30", []), "CoreMedia.kCMVideoCodecType_DVCPROHD1080p30") } }
+public var kCMVideoCodecType_DVCPROHD1080p25: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DVCPROHD1080p25", []), "CoreMedia.kCMVideoCodecType_DVCPROHD1080p25") } }
+public var kCMVideoCodecType_AppleProRes4444XQ: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProRes4444XQ", []), "CoreMedia.kCMVideoCodecType_AppleProRes4444XQ") } }
+public var kCMVideoCodecType_AppleProRes4444: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProRes4444", []), "CoreMedia.kCMVideoCodecType_AppleProRes4444") } }
+public var kCMVideoCodecType_AppleProRes422HQ: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProRes422HQ", []), "CoreMedia.kCMVideoCodecType_AppleProRes422HQ") } }
+public var kCMVideoCodecType_AppleProRes422: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProRes422", []), "CoreMedia.kCMVideoCodecType_AppleProRes422") } }
+public var kCMVideoCodecType_AppleProRes422LT: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProRes422LT", []), "CoreMedia.kCMVideoCodecType_AppleProRes422LT") } }
+public var kCMVideoCodecType_AppleProRes422Proxy: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProRes422Proxy", []), "CoreMedia.kCMVideoCodecType_AppleProRes422Proxy") } }
+public var kCMVideoCodecType_AppleProResRAW: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProResRAW", []), "CoreMedia.kCMVideoCodecType_AppleProResRAW") } }
+public var kCMVideoCodecType_AppleProResRAWHQ: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AppleProResRAWHQ", []), "CoreMedia.kCMVideoCodecType_AppleProResRAWHQ") } }
+public var kCMVideoCodecType_DisparityHEVC: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DisparityHEVC", []), "CoreMedia.kCMVideoCodecType_DisparityHEVC") } }
+public var kCMVideoCodecType_DepthHEVC: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_DepthHEVC", []), "CoreMedia.kCMVideoCodecType_DepthHEVC") } }
+public var kCMVideoCodecType_AV1: CMVideoCodecType { get { Stub.answer(Behaviour.value("CoreMedia.kCMVideoCodecType_AV1", []), "CoreMedia.kCMVideoCodecType_AV1") } }
+public var kCMFormatDescriptionExtension_FormatName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FormatName", []), "CoreMedia.kCMFormatDescriptionExtension_FormatName") } }
+public var kCMFormatDescriptionExtension_Depth: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_Depth", []), "CoreMedia.kCMFormatDescriptionExtension_Depth") } }
+public var kCMFormatDescriptionExtension_CleanAperture: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_CleanAperture", []), "CoreMedia.kCMFormatDescriptionExtension_CleanAperture") } }
+public var kCMFormatDescriptionKey_CleanApertureWidth: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureWidth", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureWidth") } }
+public var kCMFormatDescriptionKey_CleanApertureHeight: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHeight", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHeight") } }
+public var kCMFormatDescriptionKey_CleanApertureHorizontalOffset: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffset", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffset") } }
+public var kCMFormatDescriptionKey_CleanApertureVerticalOffset: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffset", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffset") } }
+public var kCMFormatDescriptionKey_CleanApertureWidthRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureWidthRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureWidthRational") } }
+public var kCMFormatDescriptionKey_CleanApertureHeightRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHeightRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHeightRational") } }
+public var kCMFormatDescriptionKey_CleanApertureHorizontalOffsetRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffsetRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureHorizontalOffsetRational") } }
+public var kCMFormatDescriptionKey_CleanApertureVerticalOffsetRational: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffsetRational", []), "CoreMedia.kCMFormatDescriptionKey_CleanApertureVerticalOffsetRational") } }
+public var kCMFormatDescriptionExtension_FieldCount: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FieldCount", []), "CoreMedia.kCMFormatDescriptionExtension_FieldCount") } }
+public var kCMFormatDescriptionExtension_FieldDetail: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FieldDetail", []), "CoreMedia.kCMFormatDescriptionExtension_FieldDetail") } }
+public var kCMFormatDescriptionFieldDetail_TemporalTopFirst: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_TemporalTopFirst", []), "CoreMedia.kCMFormatDescriptionFieldDetail_TemporalTopFirst") } }
+public var kCMFormatDescriptionFieldDetail_TemporalBottomFirst: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_TemporalBottomFirst", []), "CoreMedia.kCMFormatDescriptionFieldDetail_TemporalBottomFirst") } }
+public var kCMFormatDescriptionFieldDetail_SpatialFirstLineEarly: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineEarly", []), "CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineEarly") } }
+public var kCMFormatDescriptionFieldDetail_SpatialFirstLineLate: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineLate", []), "CoreMedia.kCMFormatDescriptionFieldDetail_SpatialFirstLineLate") } }
+public var kCMFormatDescriptionExtension_PixelAspectRatio: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_PixelAspectRatio", []), "CoreMedia.kCMFormatDescriptionExtension_PixelAspectRatio") } }
+public var kCMFormatDescriptionKey_PixelAspectRatioHorizontalSpacing: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioHorizontalSpacing", []), "CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioHorizontalSpacing") } }
+public var kCMFormatDescriptionKey_PixelAspectRatioVerticalSpacing: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioVerticalSpacing", []), "CoreMedia.kCMFormatDescriptionKey_PixelAspectRatioVerticalSpacing") } }
+public var kCMFormatDescriptionExtension_ColorPrimaries: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ColorPrimaries", []), "CoreMedia.kCMFormatDescriptionExtension_ColorPrimaries") } }
+public var kCMFormatDescriptionColorPrimaries_ITU_R_709_2: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_709_2", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_709_2") } }
+public var kCMFormatDescriptionColorPrimaries_EBU_3213: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_EBU_3213", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_EBU_3213") } }
+public var kCMFormatDescriptionColorPrimaries_SMPTE_C: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_SMPTE_C", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_SMPTE_C") } }
+public var kCMFormatDescriptionColorPrimaries_DCI_P3: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_DCI_P3", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_DCI_P3") } }
+public var kCMFormatDescriptionColorPrimaries_P3_D65: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_P3_D65", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_P3_D65") } }
+public var kCMFormatDescriptionColorPrimaries_ITU_R_2020: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_2020", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_ITU_R_2020") } }
+public var kCMFormatDescriptionColorPrimaries_P22: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionColorPrimaries_P22", []), "CoreMedia.kCMFormatDescriptionColorPrimaries_P22") } }
+public var kCMFormatDescriptionExtension_TransferFunction: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_TransferFunction", []), "CoreMedia.kCMFormatDescriptionExtension_TransferFunction") } }
+public var kCMFormatDescriptionTransferFunction_ITU_R_709_2: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_709_2", []), "CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_709_2") } }
+public var kCMFormatDescriptionTransferFunction_SMPTE_240M_1995: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_240M_1995", []), "CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_240M_1995") } }
+public var kCMFormatDescriptionTransferFunction_UseGamma: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_UseGamma", []), "CoreMedia.kCMFormatDescriptionTransferFunction_UseGamma") } }
+public var kCMFormatDescriptionTransferFunction_ITU_R_2020: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2020", []), "CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2020") } }
+public var kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1", []), "CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1") } }
+public var kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ", []), "CoreMedia.kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ") } }
+public var kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG", []), "CoreMedia.kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG") } }
+public var kCMFormatDescriptionTransferFunction_Linear: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_Linear", []), "CoreMedia.kCMFormatDescriptionTransferFunction_Linear") } }
+public var kCMFormatDescriptionTransferFunction_sRGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionTransferFunction_sRGB", []), "CoreMedia.kCMFormatDescriptionTransferFunction_sRGB") } }
+public var kCMFormatDescriptionExtension_GammaLevel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_GammaLevel", []), "CoreMedia.kCMFormatDescriptionExtension_GammaLevel") } }
+public var kCMFormatDescriptionExtension_YCbCrMatrix: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_YCbCrMatrix", []), "CoreMedia.kCMFormatDescriptionExtension_YCbCrMatrix") } }
+public var kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2") } }
+public var kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4") } }
+public var kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995") } }
+public var kCMFormatDescriptionYCbCrMatrix_ITU_R_2020: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_2020", []), "CoreMedia.kCMFormatDescriptionYCbCrMatrix_ITU_R_2020") } }
+public var kCMFormatDescriptionExtension_FullRangeVideo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_FullRangeVideo", []), "CoreMedia.kCMFormatDescriptionExtension_FullRangeVideo") } }
+public var kCMFormatDescriptionExtension_ICCProfile: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ICCProfile", []), "CoreMedia.kCMFormatDescriptionExtension_ICCProfile") } }
+public var kCMFormatDescriptionExtension_BytesPerRow: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_BytesPerRow", []), "CoreMedia.kCMFormatDescriptionExtension_BytesPerRow") } }
+public var kCMFormatDescriptionExtension_ChromaLocationTopField: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ChromaLocationTopField", []), "CoreMedia.kCMFormatDescriptionExtension_ChromaLocationTopField") } }
+public var kCMFormatDescriptionExtension_ChromaLocationBottomField: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ChromaLocationBottomField", []), "CoreMedia.kCMFormatDescriptionExtension_ChromaLocationBottomField") } }
+public var kCMFormatDescriptionChromaLocation_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Left", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Left") } }
+public var kCMFormatDescriptionChromaLocation_Center: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Center", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Center") } }
+public var kCMFormatDescriptionChromaLocation_TopLeft: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_TopLeft", []), "CoreMedia.kCMFormatDescriptionChromaLocation_TopLeft") } }
+public var kCMFormatDescriptionChromaLocation_Top: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Top", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Top") } }
+public var kCMFormatDescriptionChromaLocation_BottomLeft: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_BottomLeft", []), "CoreMedia.kCMFormatDescriptionChromaLocation_BottomLeft") } }
+public var kCMFormatDescriptionChromaLocation_Bottom: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_Bottom", []), "CoreMedia.kCMFormatDescriptionChromaLocation_Bottom") } }
+public var kCMFormatDescriptionChromaLocation_DV420: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionChromaLocation_DV420", []), "CoreMedia.kCMFormatDescriptionChromaLocation_DV420") } }
+public var kCMFormatDescriptionConformsToMPEG2VideoProfile: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionConformsToMPEG2VideoProfile", []), "CoreMedia.kCMFormatDescriptionConformsToMPEG2VideoProfile") } }
+public var kCMFormatDescriptionExtension_ProtectedContentOriginalFormat: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ProtectedContentOriginalFormat", []), "CoreMedia.kCMFormatDescriptionExtension_ProtectedContentOriginalFormat") } }
 public var kCMMPEG2VideoProfile_HDV_720p30: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMMPEG2VideoProfile_HDV_720p30", []), "CoreMedia.kCMMPEG2VideoProfile_HDV_720p30") } }
 public var kCMMPEG2VideoProfile_HDV_1080i60: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMMPEG2VideoProfile_HDV_1080i60", []), "CoreMedia.kCMMPEG2VideoProfile_HDV_1080i60") } }
 public var kCMMPEG2VideoProfile_HDV_1080i50: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMMPEG2VideoProfile_HDV_1080i50", []), "CoreMedia.kCMMPEG2VideoProfile_HDV_1080i50") } }
@@ -1294,50 +1537,70 @@ public var kCMMPEG2VideoProfile_XDCAM_HD422_720p24_CBR50: Int32 { get { Stub.ans
 public var kCMMPEG2VideoProfile_XDCAM_HD422_720p25_CBR50: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMMPEG2VideoProfile_XDCAM_HD422_720p25_CBR50", []), "CoreMedia.kCMMPEG2VideoProfile_XDCAM_HD422_720p25_CBR50") } }
 public var kCMMPEG2VideoProfile_XDCAM_HD422_720p30_CBR50: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMMPEG2VideoProfile_XDCAM_HD422_720p30_CBR50", []), "CoreMedia.kCMMPEG2VideoProfile_XDCAM_HD422_720p30_CBR50") } }
 public var kCMMPEG2VideoProfile_XF: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMMPEG2VideoProfile_XF", []), "CoreMedia.kCMMPEG2VideoProfile_XF") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_TemporalQuality: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_TemporalQuality", []), "CoreMedia.kCMFormatDescriptionExtension_TemporalQuality") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_SpatialQuality: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_SpatialQuality", []), "CoreMedia.kCMFormatDescriptionExtension_SpatialQuality") } }
-@available(iOS 9.0, *) public var kCMFormatDescriptionExtension_VerbatimImageDescription: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_VerbatimImageDescription", []), "CoreMedia.kCMFormatDescriptionExtension_VerbatimImageDescription") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_Version: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_Version", []), "CoreMedia.kCMFormatDescriptionExtension_Version") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_RevisionLevel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_RevisionLevel", []), "CoreMedia.kCMFormatDescriptionExtension_RevisionLevel") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtension_Vendor: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_Vendor", []), "CoreMedia.kCMFormatDescriptionExtension_Vendor") } }
-@available(iOS 4.0, *) public var kCMFormatDescriptionVendor_Apple: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionVendor_Apple", []), "CoreMedia.kCMFormatDescriptionVendor_Apple") } }
-@available(iOS 11.0, *) public var kCMFormatDescriptionExtension_MasteringDisplayColorVolume: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_MasteringDisplayColorVolume", []), "CoreMedia.kCMFormatDescriptionExtension_MasteringDisplayColorVolume") } }
-@available(iOS 11.0, *) public var kCMFormatDescriptionExtension_ContentLightLevelInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ContentLightLevelInfo", []), "CoreMedia.kCMFormatDescriptionExtension_ContentLightLevelInfo") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_ContentColorVolume: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ContentColorVolume", []), "CoreMedia.kCMFormatDescriptionExtension_ContentColorVolume") } }
-@available(iOS 12.0, *) public var kCMFormatDescriptionExtension_AlternativeTransferCharacteristics: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AlternativeTransferCharacteristics", []), "CoreMedia.kCMFormatDescriptionExtension_AlternativeTransferCharacteristics") } }
-@available(iOS 13.0, *) public var kCMFormatDescriptionExtension_AuxiliaryTypeInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AuxiliaryTypeInfo", []), "CoreMedia.kCMFormatDescriptionExtension_AuxiliaryTypeInfo") } }
-@available(iOS 13.0, *) public var kCMFormatDescriptionExtension_AlphaChannelMode: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AlphaChannelMode", []), "CoreMedia.kCMFormatDescriptionExtension_AlphaChannelMode") } }
-@available(iOS 13.0, *) public var kCMFormatDescriptionAlphaChannelMode_StraightAlpha: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionAlphaChannelMode_StraightAlpha", []), "CoreMedia.kCMFormatDescriptionAlphaChannelMode_StraightAlpha") } }
-@available(iOS 13.0, *) public var kCMFormatDescriptionAlphaChannelMode_PremultipliedAlpha: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionAlphaChannelMode_PremultipliedAlpha", []), "CoreMedia.kCMFormatDescriptionAlphaChannelMode_PremultipliedAlpha") } }
-@available(iOS 13.0, *) public var kCMFormatDescriptionExtension_ContainsAlphaChannel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ContainsAlphaChannel", []), "CoreMedia.kCMFormatDescriptionExtension_ContainsAlphaChannel") } }
-@available(iOS 15.0, *) public var kCMFormatDescriptionExtension_BitsPerComponent: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_BitsPerComponent", []), "CoreMedia.kCMFormatDescriptionExtension_BitsPerComponent") } }
-@available(iOS 15.0, *) public var kCMFormatDescriptionExtension_HorizontalFieldOfView: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HorizontalFieldOfView", []), "CoreMedia.kCMFormatDescriptionExtension_HorizontalFieldOfView") } }
-@available(iOS 17.2, *) public var kCMFormatDescriptionExtension_LogTransferFunction: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_LogTransferFunction", []), "CoreMedia.kCMFormatDescriptionExtension_LogTransferFunction") } }
-@available(iOS 17.2, *) public var kCMFormatDescriptionLogTransferFunction_AppleLog: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionLogTransferFunction_AppleLog", []), "CoreMedia.kCMFormatDescriptionLogTransferFunction_AppleLog") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_HeroEye: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HeroEye", []), "CoreMedia.kCMFormatDescriptionExtension_HeroEye") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionHeroEye_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionHeroEye_Left", []), "CoreMedia.kCMFormatDescriptionHeroEye_Left") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionHeroEye_Right: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionHeroEye_Right", []), "CoreMedia.kCMFormatDescriptionHeroEye_Right") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_StereoCameraBaseline: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_StereoCameraBaseline", []), "CoreMedia.kCMFormatDescriptionExtension_StereoCameraBaseline") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_HorizontalDisparityAdjustment: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HorizontalDisparityAdjustment", []), "CoreMedia.kCMFormatDescriptionExtension_HorizontalDisparityAdjustment") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_HasLeftStereoEyeView: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HasLeftStereoEyeView", []), "CoreMedia.kCMFormatDescriptionExtension_HasLeftStereoEyeView") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_HasRightStereoEyeView: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HasRightStereoEyeView", []), "CoreMedia.kCMFormatDescriptionExtension_HasRightStereoEyeView") } }
-@available(iOS 17.0, *) public var kCMFormatDescriptionExtension_HasAdditionalViews: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HasAdditionalViews", []), "CoreMedia.kCMFormatDescriptionExtension_HasAdditionalViews") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionExtension_ProjectionKind: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ProjectionKind", []), "CoreMedia.kCMFormatDescriptionExtension_ProjectionKind") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionProjectionKind_Rectilinear: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionProjectionKind_Rectilinear", []), "CoreMedia.kCMFormatDescriptionProjectionKind_Rectilinear") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionProjectionKind_Equirectangular: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionProjectionKind_Equirectangular", []), "CoreMedia.kCMFormatDescriptionProjectionKind_Equirectangular") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionProjectionKind_HalfEquirectangular: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionProjectionKind_HalfEquirectangular", []), "CoreMedia.kCMFormatDescriptionProjectionKind_HalfEquirectangular") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionExtension_ViewPackingKind: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ViewPackingKind", []), "CoreMedia.kCMFormatDescriptionExtension_ViewPackingKind") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionViewPackingKind_SideBySide: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionViewPackingKind_SideBySide", []), "CoreMedia.kCMFormatDescriptionViewPackingKind_SideBySide") } }
-@available(iOS 18.0, *) public var kCMFormatDescriptionViewPackingKind_OverUnder: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionViewPackingKind_OverUnder", []), "CoreMedia.kCMFormatDescriptionViewPackingKind_OverUnder") } }
-@available(iOS 4.0, *) public func CMVideoFormatDescriptionGetDimensions(_ videoDesc: CMVideoFormatDescription) -> CMVideoDimensions { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetDimensions(_:)", [videoDesc]), "CoreMedia.CMVideoFormatDescriptionGetDimensions(_:)") }
-@available(iOS 4.0, *) public func CMVideoFormatDescriptionGetPresentationDimensions(_ videoDesc: CMVideoFormatDescription, usePixelAspectRatio: Bool, useCleanAperture: Bool) -> CGSize { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetPresentationDimensions(_:usePixelAspectRatio:useCleanAperture:)", [videoDesc, usePixelAspectRatio, useCleanAperture]), "CoreMedia.CMVideoFormatDescriptionGetPresentationDimensions(_:usePixelAspectRatio:useCleanAperture:)") }
-@available(iOS 4.0, *) public func CMVideoFormatDescriptionGetCleanAperture(_ videoDesc: CMVideoFormatDescription, originIsAtTopLeft: Bool) -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetCleanAperture(_:originIsAtTopLeft:)", [videoDesc, originIsAtTopLeft]), "CoreMedia.CMVideoFormatDescriptionGetCleanAperture(_:originIsAtTopLeft:)") }
-@available(iOS 4.0, *) public func CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers() -> CFArray { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers()", []), "CoreMedia.CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers()") }
+public var kCMFormatDescriptionExtension_TemporalQuality: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_TemporalQuality", []), "CoreMedia.kCMFormatDescriptionExtension_TemporalQuality") } }
+public var kCMFormatDescriptionExtension_SpatialQuality: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_SpatialQuality", []), "CoreMedia.kCMFormatDescriptionExtension_SpatialQuality") } }
+public var kCMFormatDescriptionExtension_VerbatimImageDescription: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_VerbatimImageDescription", []), "CoreMedia.kCMFormatDescriptionExtension_VerbatimImageDescription") } }
+public var kCMFormatDescriptionExtension_Version: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_Version", []), "CoreMedia.kCMFormatDescriptionExtension_Version") } }
+public var kCMFormatDescriptionExtension_RevisionLevel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_RevisionLevel", []), "CoreMedia.kCMFormatDescriptionExtension_RevisionLevel") } }
+public var kCMFormatDescriptionExtension_Vendor: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_Vendor", []), "CoreMedia.kCMFormatDescriptionExtension_Vendor") } }
+public var kCMFormatDescriptionVendor_Apple: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionVendor_Apple", []), "CoreMedia.kCMFormatDescriptionVendor_Apple") } }
+public var kCMFormatDescriptionExtension_MasteringDisplayColorVolume: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_MasteringDisplayColorVolume", []), "CoreMedia.kCMFormatDescriptionExtension_MasteringDisplayColorVolume") } }
+public var kCMFormatDescriptionExtension_ContentLightLevelInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ContentLightLevelInfo", []), "CoreMedia.kCMFormatDescriptionExtension_ContentLightLevelInfo") } }
+public var kCMFormatDescriptionExtension_ContentColorVolume: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ContentColorVolume", []), "CoreMedia.kCMFormatDescriptionExtension_ContentColorVolume") } }
+public var kCMFormatDescriptionExtension_AlternativeTransferCharacteristics: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AlternativeTransferCharacteristics", []), "CoreMedia.kCMFormatDescriptionExtension_AlternativeTransferCharacteristics") } }
+public var kCMFormatDescriptionExtension_AuxiliaryTypeInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AuxiliaryTypeInfo", []), "CoreMedia.kCMFormatDescriptionExtension_AuxiliaryTypeInfo") } }
+public var kCMFormatDescriptionExtension_AlphaChannelMode: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AlphaChannelMode", []), "CoreMedia.kCMFormatDescriptionExtension_AlphaChannelMode") } }
+public var kCMFormatDescriptionAlphaChannelMode_StraightAlpha: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionAlphaChannelMode_StraightAlpha", []), "CoreMedia.kCMFormatDescriptionAlphaChannelMode_StraightAlpha") } }
+public var kCMFormatDescriptionAlphaChannelMode_PremultipliedAlpha: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionAlphaChannelMode_PremultipliedAlpha", []), "CoreMedia.kCMFormatDescriptionAlphaChannelMode_PremultipliedAlpha") } }
+public var kCMFormatDescriptionExtension_ContainsAlphaChannel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ContainsAlphaChannel", []), "CoreMedia.kCMFormatDescriptionExtension_ContainsAlphaChannel") } }
+public var kCMFormatDescriptionExtension_BitsPerComponent: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_BitsPerComponent", []), "CoreMedia.kCMFormatDescriptionExtension_BitsPerComponent") } }
+public var kCMFormatDescriptionExtension_HorizontalFieldOfView: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HorizontalFieldOfView", []), "CoreMedia.kCMFormatDescriptionExtension_HorizontalFieldOfView") } }
+public var kCMFormatDescriptionExtension_LogTransferFunction: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_LogTransferFunction", []), "CoreMedia.kCMFormatDescriptionExtension_LogTransferFunction") } }
+public var kCMFormatDescriptionLogTransferFunction_AppleLog: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionLogTransferFunction_AppleLog", []), "CoreMedia.kCMFormatDescriptionLogTransferFunction_AppleLog") } }
+public var kCMFormatDescriptionExtension_HeroEye: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HeroEye", []), "CoreMedia.kCMFormatDescriptionExtension_HeroEye") } }
+public var kCMFormatDescriptionHeroEye_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionHeroEye_Left", []), "CoreMedia.kCMFormatDescriptionHeroEye_Left") } }
+public var kCMFormatDescriptionHeroEye_Right: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionHeroEye_Right", []), "CoreMedia.kCMFormatDescriptionHeroEye_Right") } }
+public var kCMFormatDescriptionExtension_StereoCameraBaseline: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_StereoCameraBaseline", []), "CoreMedia.kCMFormatDescriptionExtension_StereoCameraBaseline") } }
+public var kCMFormatDescriptionExtension_HorizontalDisparityAdjustment: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HorizontalDisparityAdjustment", []), "CoreMedia.kCMFormatDescriptionExtension_HorizontalDisparityAdjustment") } }
+public var kCMFormatDescriptionExtension_HasLeftStereoEyeView: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HasLeftStereoEyeView", []), "CoreMedia.kCMFormatDescriptionExtension_HasLeftStereoEyeView") } }
+public var kCMFormatDescriptionExtension_HasRightStereoEyeView: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HasRightStereoEyeView", []), "CoreMedia.kCMFormatDescriptionExtension_HasRightStereoEyeView") } }
+public var kCMFormatDescriptionExtension_HasAdditionalViews: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_HasAdditionalViews", []), "CoreMedia.kCMFormatDescriptionExtension_HasAdditionalViews") } }
+public var kCMFormatDescriptionExtension_ProjectionKind: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ProjectionKind", []), "CoreMedia.kCMFormatDescriptionExtension_ProjectionKind") } }
+public var kCMFormatDescriptionProjectionKind_Rectilinear: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionProjectionKind_Rectilinear", []), "CoreMedia.kCMFormatDescriptionProjectionKind_Rectilinear") } }
+public var kCMFormatDescriptionProjectionKind_Equirectangular: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionProjectionKind_Equirectangular", []), "CoreMedia.kCMFormatDescriptionProjectionKind_Equirectangular") } }
+public var kCMFormatDescriptionProjectionKind_HalfEquirectangular: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionProjectionKind_HalfEquirectangular", []), "CoreMedia.kCMFormatDescriptionProjectionKind_HalfEquirectangular") } }
+public var kCMFormatDescriptionExtension_ViewPackingKind: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_ViewPackingKind", []), "CoreMedia.kCMFormatDescriptionExtension_ViewPackingKind") } }
+public var kCMFormatDescriptionViewPackingKind_SideBySide: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionViewPackingKind_SideBySide", []), "CoreMedia.kCMFormatDescriptionViewPackingKind_SideBySide") } }
+public var kCMFormatDescriptionViewPackingKind_OverUnder: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionViewPackingKind_OverUnder", []), "CoreMedia.kCMFormatDescriptionViewPackingKind_OverUnder") } }
+public func CMVideoFormatDescriptionCreate(allocator: CFAllocator?, codecType: CMVideoCodecType, width: Int32, height: Int32, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMVideoFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreate(allocator:codecType:width:height:extensions:formatDescriptionOut:)", [allocator, codecType, width, height, extensions, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreate(allocator:codecType:width:height:extensions:formatDescriptionOut:)") }
+public func CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator: CFAllocator?, parameterSetCount: Int, parameterSetPointers: UnsafePointer<UnsafePointer<UInt8>>, parameterSetSizes: UnsafePointer<Int>, nalUnitHeaderLength NALUnitHeaderLength: Int32, formatDescriptionOut: UnsafeMutablePointer<CMFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:formatDescriptionOut:)", [allocator, parameterSetCount, parameterSetPointers, parameterSetSizes, NALUnitHeaderLength, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:formatDescriptionOut:)") }
+public func CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator: CFAllocator?, parameterSetCount: Int, parameterSetPointers: UnsafePointer<UnsafePointer<UInt8>>, parameterSetSizes: UnsafePointer<Int>, nalUnitHeaderLength NALUnitHeaderLength: Int32, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:extensions:formatDescriptionOut:)", [allocator, parameterSetCount, parameterSetPointers, parameterSetSizes, NALUnitHeaderLength, extensions, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:extensions:formatDescriptionOut:)") }
+public func CMVideoFormatDescriptionGetH264ParameterSetAtIndex(_ videoDesc: CMFormatDescription, parameterSetIndex: Int, parameterSetPointerOut: UnsafeMutablePointer<UnsafePointer<UInt8>?>?, parameterSetSizeOut: UnsafeMutablePointer<Int>?, parameterSetCountOut: UnsafeMutablePointer<Int>?, nalUnitHeaderLengthOut NALUnitHeaderLengthOut: UnsafeMutablePointer<Int32>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetH264ParameterSetAtIndex(_:parameterSetIndex:parameterSetPointerOut:parameterSetSizeOut:parameterSetCountOut:nalUnitHeaderLengthOut:)", [videoDesc, parameterSetIndex, parameterSetPointerOut, parameterSetSizeOut, parameterSetCountOut, NALUnitHeaderLengthOut]), "CoreMedia.CMVideoFormatDescriptionGetH264ParameterSetAtIndex(_:parameterSetIndex:parameterSetPointerOut:parameterSetSizeOut:parameterSetCountOut:nalUnitHeaderLengthOut:)") }
+public func CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(_ videoDesc: CMFormatDescription, parameterSetIndex: Int, parameterSetPointerOut: UnsafeMutablePointer<UnsafePointer<UInt8>?>?, parameterSetSizeOut: UnsafeMutablePointer<Int>?, parameterSetCountOut: UnsafeMutablePointer<Int>?, nalUnitHeaderLengthOut NALUnitHeaderLengthOut: UnsafeMutablePointer<Int32>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(_:parameterSetIndex:parameterSetPointerOut:parameterSetSizeOut:parameterSetCountOut:nalUnitHeaderLengthOut:)", [videoDesc, parameterSetIndex, parameterSetPointerOut, parameterSetSizeOut, parameterSetCountOut, NALUnitHeaderLengthOut]), "CoreMedia.CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(_:parameterSetIndex:parameterSetPointerOut:parameterSetSizeOut:parameterSetCountOut:nalUnitHeaderLengthOut:)") }
+public func CMVideoFormatDescriptionGetDimensions(_ videoDesc: CMVideoFormatDescription) -> CMVideoDimensions { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetDimensions(_:)", [videoDesc]), "CoreMedia.CMVideoFormatDescriptionGetDimensions(_:)") }
+public func CMVideoFormatDescriptionGetPresentationDimensions(_ videoDesc: CMVideoFormatDescription, usePixelAspectRatio: Bool, useCleanAperture: Bool) -> CGSize { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetPresentationDimensions(_:usePixelAspectRatio:useCleanAperture:)", [videoDesc, usePixelAspectRatio, useCleanAperture]), "CoreMedia.CMVideoFormatDescriptionGetPresentationDimensions(_:usePixelAspectRatio:useCleanAperture:)") }
+public func CMVideoFormatDescriptionGetCleanAperture(_ videoDesc: CMVideoFormatDescription, originIsAtTopLeft: Bool) -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetCleanAperture(_:originIsAtTopLeft:)", [videoDesc, originIsAtTopLeft]), "CoreMedia.CMVideoFormatDescriptionGetCleanAperture(_:originIsAtTopLeft:)") }
+public func CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers() -> CFArray { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers()", []), "CoreMedia.CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers()") }
 public typealias CMTaggedBufferGroupFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public typealias CMMuxedFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public typealias CMClosedCaptionFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public typealias CMTextFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public typealias CMTextDisplayFlags = UInt32
+public typealias CMTaggedBufferGroupFormatType = FourCharCode
+public typealias CMMuxedFormatDescription = CMFormatDescription
+public typealias CMMuxedStreamType = FourCharCode
+public var kCMMuxedStreamType_MPEG1System: CMMuxedStreamType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMuxedStreamType_MPEG1System", []), "CoreMedia.kCMMuxedStreamType_MPEG1System") } }
+public var kCMMuxedStreamType_MPEG2Transport: CMMuxedStreamType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMuxedStreamType_MPEG2Transport", []), "CoreMedia.kCMMuxedStreamType_MPEG2Transport") } }
+public var kCMMuxedStreamType_MPEG2Program: CMMuxedStreamType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMuxedStreamType_MPEG2Program", []), "CoreMedia.kCMMuxedStreamType_MPEG2Program") } }
+public var kCMMuxedStreamType_DV: CMMuxedStreamType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMuxedStreamType_DV", []), "CoreMedia.kCMMuxedStreamType_DV") } }
+public var kCMMuxedStreamType_EmbeddedDeviceScreenRecording: CMMuxedStreamType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMuxedStreamType_EmbeddedDeviceScreenRecording", []), "CoreMedia.kCMMuxedStreamType_EmbeddedDeviceScreenRecording") } }
+public func CMMuxedFormatDescriptionCreate(allocator: CFAllocator?, muxType: CMMuxedStreamType, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMMuxedFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMuxedFormatDescriptionCreate(allocator:muxType:extensions:formatDescriptionOut:)", [allocator, muxType, extensions, formatDescriptionOut]), "CoreMedia.CMMuxedFormatDescriptionCreate(allocator:muxType:extensions:formatDescriptionOut:)") }
+public typealias CMClosedCaptionFormatDescription = CMFormatDescription
+public typealias CMClosedCaptionFormatType = FourCharCode
+public var kCMClosedCaptionFormatType_CEA608: CMClosedCaptionFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMClosedCaptionFormatType_CEA608", []), "CoreMedia.kCMClosedCaptionFormatType_CEA608") } }
+public var kCMClosedCaptionFormatType_CEA708: CMClosedCaptionFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMClosedCaptionFormatType_CEA708", []), "CoreMedia.kCMClosedCaptionFormatType_CEA708") } }
+public var kCMClosedCaptionFormatType_ATSC: CMClosedCaptionFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMClosedCaptionFormatType_ATSC", []), "CoreMedia.kCMClosedCaptionFormatType_ATSC") } }
+public typealias CMTextFormatDescription = CMFormatDescription
+public typealias CMTextFormatType = FourCharCode
+public var kCMTextFormatType_QTText: CMTextFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatType_QTText", []), "CoreMedia.kCMTextFormatType_QTText") } }
+public var kCMTextFormatType_3GText: CMTextFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatType_3GText", []), "CoreMedia.kCMTextFormatType_3GText") } }
+public typealias CMTextDisplayFlags = UInt32
 public var kCMTextDisplayFlag_scrollIn: CMTextDisplayFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextDisplayFlag_scrollIn", []), "CoreMedia.kCMTextDisplayFlag_scrollIn") } }
 public var kCMTextDisplayFlag_scrollOut: CMTextDisplayFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextDisplayFlag_scrollOut", []), "CoreMedia.kCMTextDisplayFlag_scrollOut") } }
 public var kCMTextDisplayFlag_scrollDirectionMask: CMTextDisplayFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextDisplayFlag_scrollDirectionMask", []), "CoreMedia.kCMTextDisplayFlag_scrollDirectionMask") } }
@@ -1351,550 +1614,609 @@ public var kCMTextDisplayFlag_fillTextRegion: CMTextDisplayFlags { get { Stub.an
 public var kCMTextDisplayFlag_obeySubtitleFormatting: CMTextDisplayFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextDisplayFlag_obeySubtitleFormatting", []), "CoreMedia.kCMTextDisplayFlag_obeySubtitleFormatting") } }
 public var kCMTextDisplayFlag_forcedSubtitlesPresent: CMTextDisplayFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextDisplayFlag_forcedSubtitlesPresent", []), "CoreMedia.kCMTextDisplayFlag_forcedSubtitlesPresent") } }
 public var kCMTextDisplayFlag_allSubtitlesForced: CMTextDisplayFlags { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextDisplayFlag_allSubtitlesForced", []), "CoreMedia.kCMTextDisplayFlag_allSubtitlesForced") } }
-@available(iOS 4.0, *) public typealias CMTextJustificationValue = Int8
+public typealias CMTextJustificationValue = Int8
 public var kCMTextJustification_left_top: CMTextJustificationValue { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextJustification_left_top", []), "CoreMedia.kCMTextJustification_left_top") } }
 public var kCMTextJustification_centered: CMTextJustificationValue { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextJustification_centered", []), "CoreMedia.kCMTextJustification_centered") } }
 public var kCMTextJustification_bottom_right: CMTextJustificationValue { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextJustification_bottom_right", []), "CoreMedia.kCMTextJustification_bottom_right") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_DisplayFlags: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DisplayFlags", []), "CoreMedia.kCMTextFormatDescriptionExtension_DisplayFlags") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_BackgroundColor: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_BackgroundColor", []), "CoreMedia.kCMTextFormatDescriptionExtension_BackgroundColor") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionColor_Red: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Red", []), "CoreMedia.kCMTextFormatDescriptionColor_Red") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionColor_Green: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Green", []), "CoreMedia.kCMTextFormatDescriptionColor_Green") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionColor_Blue: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Blue", []), "CoreMedia.kCMTextFormatDescriptionColor_Blue") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionColor_Alpha: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Alpha", []), "CoreMedia.kCMTextFormatDescriptionColor_Alpha") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_DefaultTextBox: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DefaultTextBox", []), "CoreMedia.kCMTextFormatDescriptionExtension_DefaultTextBox") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionRect_Top: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Top", []), "CoreMedia.kCMTextFormatDescriptionRect_Top") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionRect_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Left", []), "CoreMedia.kCMTextFormatDescriptionRect_Left") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionRect_Bottom: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Bottom", []), "CoreMedia.kCMTextFormatDescriptionRect_Bottom") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionRect_Right: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Right", []), "CoreMedia.kCMTextFormatDescriptionRect_Right") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_DefaultStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DefaultStyle", []), "CoreMedia.kCMTextFormatDescriptionExtension_DefaultStyle") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_StartChar: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_StartChar", []), "CoreMedia.kCMTextFormatDescriptionStyle_StartChar") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_Font: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_Font", []), "CoreMedia.kCMTextFormatDescriptionStyle_Font") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_FontFace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_FontFace", []), "CoreMedia.kCMTextFormatDescriptionStyle_FontFace") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_ForegroundColor: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_ForegroundColor", []), "CoreMedia.kCMTextFormatDescriptionStyle_ForegroundColor") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_FontSize: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_FontSize", []), "CoreMedia.kCMTextFormatDescriptionStyle_FontSize") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_HorizontalJustification: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_HorizontalJustification", []), "CoreMedia.kCMTextFormatDescriptionExtension_HorizontalJustification") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_VerticalJustification: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_VerticalJustification", []), "CoreMedia.kCMTextFormatDescriptionExtension_VerticalJustification") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_EndChar: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_EndChar", []), "CoreMedia.kCMTextFormatDescriptionStyle_EndChar") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_FontTable: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_FontTable", []), "CoreMedia.kCMTextFormatDescriptionExtension_FontTable") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_TextJustification: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_TextJustification", []), "CoreMedia.kCMTextFormatDescriptionExtension_TextJustification") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_Height: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_Height", []), "CoreMedia.kCMTextFormatDescriptionStyle_Height") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionStyle_Ascent: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_Ascent", []), "CoreMedia.kCMTextFormatDescriptionStyle_Ascent") } }
-@available(iOS 4.0, *) public var kCMTextFormatDescriptionExtension_DefaultFontName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DefaultFontName", []), "CoreMedia.kCMTextFormatDescriptionExtension_DefaultFontName") } }
-@available(iOS 15.0, *) public var kCMFormatDescriptionExtension_AmbientViewingEnvironment: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AmbientViewingEnvironment", []), "CoreMedia.kCMFormatDescriptionExtension_AmbientViewingEnvironment") } }
-@available(iOS 4.0, *) public typealias CMTimeCodeFormatDescription = CMFormatDescription
+public var kCMTextFormatDescriptionExtension_DisplayFlags: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DisplayFlags", []), "CoreMedia.kCMTextFormatDescriptionExtension_DisplayFlags") } }
+public var kCMTextFormatDescriptionExtension_BackgroundColor: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_BackgroundColor", []), "CoreMedia.kCMTextFormatDescriptionExtension_BackgroundColor") } }
+public var kCMTextFormatDescriptionColor_Red: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Red", []), "CoreMedia.kCMTextFormatDescriptionColor_Red") } }
+public var kCMTextFormatDescriptionColor_Green: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Green", []), "CoreMedia.kCMTextFormatDescriptionColor_Green") } }
+public var kCMTextFormatDescriptionColor_Blue: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Blue", []), "CoreMedia.kCMTextFormatDescriptionColor_Blue") } }
+public var kCMTextFormatDescriptionColor_Alpha: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionColor_Alpha", []), "CoreMedia.kCMTextFormatDescriptionColor_Alpha") } }
+public var kCMTextFormatDescriptionExtension_DefaultTextBox: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DefaultTextBox", []), "CoreMedia.kCMTextFormatDescriptionExtension_DefaultTextBox") } }
+public var kCMTextFormatDescriptionRect_Top: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Top", []), "CoreMedia.kCMTextFormatDescriptionRect_Top") } }
+public var kCMTextFormatDescriptionRect_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Left", []), "CoreMedia.kCMTextFormatDescriptionRect_Left") } }
+public var kCMTextFormatDescriptionRect_Bottom: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Bottom", []), "CoreMedia.kCMTextFormatDescriptionRect_Bottom") } }
+public var kCMTextFormatDescriptionRect_Right: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionRect_Right", []), "CoreMedia.kCMTextFormatDescriptionRect_Right") } }
+public var kCMTextFormatDescriptionExtension_DefaultStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DefaultStyle", []), "CoreMedia.kCMTextFormatDescriptionExtension_DefaultStyle") } }
+public var kCMTextFormatDescriptionStyle_StartChar: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_StartChar", []), "CoreMedia.kCMTextFormatDescriptionStyle_StartChar") } }
+public var kCMTextFormatDescriptionStyle_Font: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_Font", []), "CoreMedia.kCMTextFormatDescriptionStyle_Font") } }
+public var kCMTextFormatDescriptionStyle_FontFace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_FontFace", []), "CoreMedia.kCMTextFormatDescriptionStyle_FontFace") } }
+public var kCMTextFormatDescriptionStyle_ForegroundColor: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_ForegroundColor", []), "CoreMedia.kCMTextFormatDescriptionStyle_ForegroundColor") } }
+public var kCMTextFormatDescriptionStyle_FontSize: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_FontSize", []), "CoreMedia.kCMTextFormatDescriptionStyle_FontSize") } }
+public var kCMTextFormatDescriptionExtension_HorizontalJustification: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_HorizontalJustification", []), "CoreMedia.kCMTextFormatDescriptionExtension_HorizontalJustification") } }
+public var kCMTextFormatDescriptionExtension_VerticalJustification: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_VerticalJustification", []), "CoreMedia.kCMTextFormatDescriptionExtension_VerticalJustification") } }
+public var kCMTextFormatDescriptionStyle_EndChar: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_EndChar", []), "CoreMedia.kCMTextFormatDescriptionStyle_EndChar") } }
+public var kCMTextFormatDescriptionExtension_FontTable: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_FontTable", []), "CoreMedia.kCMTextFormatDescriptionExtension_FontTable") } }
+public var kCMTextFormatDescriptionExtension_TextJustification: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_TextJustification", []), "CoreMedia.kCMTextFormatDescriptionExtension_TextJustification") } }
+public var kCMTextFormatDescriptionStyle_Height: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_Height", []), "CoreMedia.kCMTextFormatDescriptionStyle_Height") } }
+public var kCMTextFormatDescriptionStyle_Ascent: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionStyle_Ascent", []), "CoreMedia.kCMTextFormatDescriptionStyle_Ascent") } }
+public var kCMTextFormatDescriptionExtension_DefaultFontName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextFormatDescriptionExtension_DefaultFontName", []), "CoreMedia.kCMTextFormatDescriptionExtension_DefaultFontName") } }
+public var kCMFormatDescriptionExtension_AmbientViewingEnvironment: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtension_AmbientViewingEnvironment", []), "CoreMedia.kCMFormatDescriptionExtension_AmbientViewingEnvironment") } }
+public func CMTextFormatDescriptionGetDisplayFlags(_ desc: CMFormatDescription, displayFlagsOut: UnsafeMutablePointer<CMTextDisplayFlags>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetDisplayFlags(_:displayFlagsOut:)", [desc, displayFlagsOut]), "CoreMedia.CMTextFormatDescriptionGetDisplayFlags(_:displayFlagsOut:)") }
+public func CMTextFormatDescriptionGetJustification(_ desc: CMFormatDescription, horizontalOut horizontaJustificationlOut: UnsafeMutablePointer<CMTextJustificationValue>?, verticalOut verticalJustificationOut: UnsafeMutablePointer<CMTextJustificationValue>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetJustification(_:horizontalOut:verticalOut:)", [desc, horizontaJustificationlOut, verticalJustificationOut]), "CoreMedia.CMTextFormatDescriptionGetJustification(_:horizontalOut:verticalOut:)") }
+public func CMTextFormatDescriptionGetDefaultTextBox(_ desc: CMFormatDescription, originIsAtTopLeft: Bool, heightOfTextTrack: CGFloat, defaultTextBoxOut: UnsafeMutablePointer<CGRect>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetDefaultTextBox(_:originIsAtTopLeft:heightOfTextTrack:defaultTextBoxOut:)", [desc, originIsAtTopLeft, heightOfTextTrack, defaultTextBoxOut]), "CoreMedia.CMTextFormatDescriptionGetDefaultTextBox(_:originIsAtTopLeft:heightOfTextTrack:defaultTextBoxOut:)") }
+public typealias CMSubtitleFormatType = FourCharCode
+public var kCMSubtitleFormatType_3GText: CMSubtitleFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMSubtitleFormatType_3GText", []), "CoreMedia.kCMSubtitleFormatType_3GText") } }
+public var kCMSubtitleFormatType_WebVTT: CMSubtitleFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMSubtitleFormatType_WebVTT", []), "CoreMedia.kCMSubtitleFormatType_WebVTT") } }
+public typealias CMTimeCodeFormatDescription = CMFormatDescription
+public typealias CMTimeCodeFormatType = FourCharCode
+public var kCMTimeCodeFormatType_TimeCode32: CMTimeCodeFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatType_TimeCode32", []), "CoreMedia.kCMTimeCodeFormatType_TimeCode32") } }
+public var kCMTimeCodeFormatType_TimeCode64: CMTimeCodeFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatType_TimeCode64", []), "CoreMedia.kCMTimeCodeFormatType_TimeCode64") } }
+public var kCMTimeCodeFormatType_Counter32: CMTimeCodeFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatType_Counter32", []), "CoreMedia.kCMTimeCodeFormatType_Counter32") } }
+public var kCMTimeCodeFormatType_Counter64: CMTimeCodeFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatType_Counter64", []), "CoreMedia.kCMTimeCodeFormatType_Counter64") } }
 public var kCMTimeCodeFlag_DropFrame: UInt32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFlag_DropFrame", []), "CoreMedia.kCMTimeCodeFlag_DropFrame") } }
 public var kCMTimeCodeFlag_24HourMax: UInt32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFlag_24HourMax", []), "CoreMedia.kCMTimeCodeFlag_24HourMax") } }
 public var kCMTimeCodeFlag_NegTimesOK: UInt32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFlag_NegTimesOK", []), "CoreMedia.kCMTimeCodeFlag_NegTimesOK") } }
-@available(iOS 4.0, *) public func CMTimeCodeFormatDescriptionGetFrameDuration(_ timeCodeFormatDescription: CMTimeCodeFormatDescription) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionGetFrameDuration(_:)", [timeCodeFormatDescription]), "CoreMedia.CMTimeCodeFormatDescriptionGetFrameDuration(_:)") }
-@available(iOS 4.0, *) public func CMTimeCodeFormatDescriptionGetFrameQuanta(_ timeCodeFormatDescription: CMTimeCodeFormatDescription) -> UInt32 { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionGetFrameQuanta(_:)", [timeCodeFormatDescription]), "CoreMedia.CMTimeCodeFormatDescriptionGetFrameQuanta(_:)") }
-@available(iOS 4.0, *) public func CMTimeCodeFormatDescriptionGetTimeCodeFlags(_ desc: CMTimeCodeFormatDescription) -> UInt32 { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionGetTimeCodeFlags(_:)", [desc]), "CoreMedia.CMTimeCodeFormatDescriptionGetTimeCodeFlags(_:)") }
-@available(iOS 4.0, *) public var kCMTimeCodeFormatDescriptionExtension_SourceReferenceName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatDescriptionExtension_SourceReferenceName", []), "CoreMedia.kCMTimeCodeFormatDescriptionExtension_SourceReferenceName") } }
-@available(iOS 4.0, *) public var kCMTimeCodeFormatDescriptionKey_Value: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatDescriptionKey_Value", []), "CoreMedia.kCMTimeCodeFormatDescriptionKey_Value") } }
-@available(iOS 4.0, *) public var kCMTimeCodeFormatDescriptionKey_LangCode: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatDescriptionKey_LangCode", []), "CoreMedia.kCMTimeCodeFormatDescriptionKey_LangCode") } }
-@available(iOS 4.0, *) public typealias CMMetadataFormatDescription = CMFormatDescription
-@available(iOS 4.0, *) public var kCMFormatDescriptionExtensionKey_MetadataKeyTable: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtensionKey_MetadataKeyTable", []), "CoreMedia.kCMFormatDescriptionExtensionKey_MetadataKeyTable") } }
-@available(iOS 4.0, *) public var kCMMetadataFormatDescriptionKey_Namespace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_Namespace", []), "CoreMedia.kCMMetadataFormatDescriptionKey_Namespace") } }
-@available(iOS 4.0, *) public var kCMMetadataFormatDescriptionKey_Value: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_Value", []), "CoreMedia.kCMMetadataFormatDescriptionKey_Value") } }
-@available(iOS 4.0, *) public var kCMMetadataFormatDescriptionKey_LocalID: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_LocalID", []), "CoreMedia.kCMMetadataFormatDescriptionKey_LocalID") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionKey_DataType: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_DataType", []), "CoreMedia.kCMMetadataFormatDescriptionKey_DataType") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionKey_DataTypeNamespace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_DataTypeNamespace", []), "CoreMedia.kCMMetadataFormatDescriptionKey_DataTypeNamespace") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionKey_ConformingDataTypes: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_ConformingDataTypes", []), "CoreMedia.kCMMetadataFormatDescriptionKey_ConformingDataTypes") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionKey_LanguageTag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_LanguageTag", []), "CoreMedia.kCMMetadataFormatDescriptionKey_LanguageTag") } }
-@available(iOS 9.0, *) public var kCMMetadataFormatDescriptionKey_StructuralDependency: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_StructuralDependency", []), "CoreMedia.kCMMetadataFormatDescriptionKey_StructuralDependency") } }
-@available(iOS 9.0, *) public var kCMMetadataFormatDescriptionKey_SetupData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_SetupData", []), "CoreMedia.kCMMetadataFormatDescriptionKey_SetupData") } }
-@available(iOS 9.0, *) public var kCMMetadataFormatDescription_StructuralDependencyKey_DependencyIsInvalidFlag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescription_StructuralDependencyKey_DependencyIsInvalidFlag", []), "CoreMedia.kCMMetadataFormatDescription_StructuralDependencyKey_DependencyIsInvalidFlag") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType") } }
-@available(iOS 8.0, *) public var kCMMetadataFormatDescriptionMetadataSpecificationKey_ExtendedLanguageTag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_ExtendedLanguageTag", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_ExtendedLanguageTag") } }
-@available(iOS 9.0, *) public var kCMMetadataFormatDescriptionMetadataSpecificationKey_StructuralDependency: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_StructuralDependency", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_StructuralDependency") } }
-@available(iOS 9.0, *) public var kCMMetadataFormatDescriptionMetadataSpecificationKey_SetupData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_SetupData", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_SetupData") } }
-@available(iOS 8.0, *) public func CMMetadataFormatDescriptionGetIdentifiers(_ desc: CMMetadataFormatDescription) -> CFArray? { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionGetIdentifiers(_:)", [desc]), "CoreMedia.CMMetadataFormatDescriptionGetIdentifiers(_:)") }
-@available(iOS 8.0, *) public func CMDoesBigEndianSoundDescriptionRequireLegacyCBRSampleTableLayout(_ soundDescriptionBlockBuffer: CMBlockBuffer, flavor: CMSoundDescriptionFlavor?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMDoesBigEndianSoundDescriptionRequireLegacyCBRSampleTableLayout(_:flavor:)", [soundDescriptionBlockBuffer, flavor]), "CoreMedia.CMDoesBigEndianSoundDescriptionRequireLegacyCBRSampleTableLayout(_:flavor:)") }
-@available(iOS 6.0, *) public var kCMMemoryPoolOption_AgeOutPeriod: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMemoryPoolOption_AgeOutPeriod", []), "CoreMedia.kCMMemoryPoolOption_AgeOutPeriod") } }
-@available(iOS 6.0, *) public func CMMemoryPoolCreate(options: CFDictionary?) -> CMMemoryPool { Stub.answer(Behaviour.value("CoreMedia.CMMemoryPoolCreate(options:)", [options]), "CoreMedia.CMMemoryPoolCreate(options:)") }
-@available(iOS 6.0, *) public func CMMemoryPoolFlush(_ pool: CMMemoryPool) { Behaviour.call("CoreMedia.CMMemoryPoolFlush(_:)", [pool]) }
-@available(iOS 6.0, *) public func CMMemoryPoolInvalidate(_ pool: CMMemoryPool) { Behaviour.call("CoreMedia.CMMemoryPoolInvalidate(_:)", [pool]) }
-@available(iOS 8.0, *) public var kCMMetadataKeySpace_QuickTimeUserData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_QuickTimeUserData", []), "CoreMedia.kCMMetadataKeySpace_QuickTimeUserData") } }
-@available(iOS 8.0, *) public var kCMMetadataKeySpace_ISOUserData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_ISOUserData", []), "CoreMedia.kCMMetadataKeySpace_ISOUserData") } }
-@available(iOS 8.0, *) public var kCMMetadataKeySpace_QuickTimeMetadata: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_QuickTimeMetadata", []), "CoreMedia.kCMMetadataKeySpace_QuickTimeMetadata") } }
-@available(iOS 8.0, *) public var kCMMetadataKeySpace_iTunes: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_iTunes", []), "CoreMedia.kCMMetadataKeySpace_iTunes") } }
-@available(iOS 8.0, *) public var kCMMetadataKeySpace_ID3: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_ID3", []), "CoreMedia.kCMMetadataKeySpace_ID3") } }
-@available(iOS 8.0, *) public var kCMMetadataKeySpace_Icy: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_Icy", []), "CoreMedia.kCMMetadataKeySpace_Icy") } }
-@available(iOS 9.3, *) public var kCMMetadataKeySpace_HLSDateRange: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_HLSDateRange", []), "CoreMedia.kCMMetadataKeySpace_HLSDateRange") } }
-@available(iOS 8.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataLocation_ISO6709: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLocation_ISO6709", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLocation_ISO6709") } }
-@available(iOS 8.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataDirection_Facing: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataDirection_Facing", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataDirection_Facing") } }
-@available(iOS 8.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataPreferredAffineTransform: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataPreferredAffineTransform", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataPreferredAffineTransform") } }
-@available(iOS 9.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataVideoOrientation: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataVideoOrientation", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataVideoOrientation") } }
-@available(iOS 13.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransform: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransform", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransform") } }
-@available(iOS 13.2, *) public var kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransformReferenceDimensions: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransformReferenceDimensions", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransformReferenceDimensions") } }
-@available(iOS 18.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataSegmentIdentifier: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSegmentIdentifier", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSegmentIdentifier") } }
-@available(iOS 18.0, *) public var kCMMetadataIdentifier_QuickTimeMetadataSceneIlluminance: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSceneIlluminance", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSceneIlluminance") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_RawData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_RawData", []), "CoreMedia.kCMMetadataBaseDataType_RawData") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_UTF8: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UTF8", []), "CoreMedia.kCMMetadataBaseDataType_UTF8") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_UTF16: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UTF16", []), "CoreMedia.kCMMetadataBaseDataType_UTF16") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_GIF: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_GIF", []), "CoreMedia.kCMMetadataBaseDataType_GIF") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_JPEG: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_JPEG", []), "CoreMedia.kCMMetadataBaseDataType_JPEG") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_PNG: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PNG", []), "CoreMedia.kCMMetadataBaseDataType_PNG") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_BMP: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_BMP", []), "CoreMedia.kCMMetadataBaseDataType_BMP") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_Float32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_Float32", []), "CoreMedia.kCMMetadataBaseDataType_Float32") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_Float64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_Float64", []), "CoreMedia.kCMMetadataBaseDataType_Float64") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_SInt8: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt8", []), "CoreMedia.kCMMetadataBaseDataType_SInt8") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_SInt16: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt16", []), "CoreMedia.kCMMetadataBaseDataType_SInt16") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_SInt32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt32", []), "CoreMedia.kCMMetadataBaseDataType_SInt32") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_SInt64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt64", []), "CoreMedia.kCMMetadataBaseDataType_SInt64") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_UInt8: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt8", []), "CoreMedia.kCMMetadataBaseDataType_UInt8") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_UInt16: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt16", []), "CoreMedia.kCMMetadataBaseDataType_UInt16") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_UInt32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt32", []), "CoreMedia.kCMMetadataBaseDataType_UInt32") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_UInt64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt64", []), "CoreMedia.kCMMetadataBaseDataType_UInt64") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_PointF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PointF32", []), "CoreMedia.kCMMetadataBaseDataType_PointF32") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_DimensionsF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_DimensionsF32", []), "CoreMedia.kCMMetadataBaseDataType_DimensionsF32") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_RectF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_RectF32", []), "CoreMedia.kCMMetadataBaseDataType_RectF32") } }
-@available(iOS 8.0, *) public var kCMMetadataBaseDataType_AffineTransformF64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_AffineTransformF64", []), "CoreMedia.kCMMetadataBaseDataType_AffineTransformF64") } }
-@available(iOS 9.0, *) public var kCMMetadataBaseDataType_PolygonF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PolygonF32", []), "CoreMedia.kCMMetadataBaseDataType_PolygonF32") } }
-@available(iOS 9.0, *) public var kCMMetadataBaseDataType_PolylineF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PolylineF32", []), "CoreMedia.kCMMetadataBaseDataType_PolylineF32") } }
-@available(iOS 9.0, *) public var kCMMetadataBaseDataType_JSON: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_JSON", []), "CoreMedia.kCMMetadataBaseDataType_JSON") } }
-@available(iOS 13.0, *) public var kCMMetadataBaseDataType_PerspectiveTransformF64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PerspectiveTransformF64", []), "CoreMedia.kCMMetadataBaseDataType_PerspectiveTransformF64") } }
-@available(iOS 8.0, *) public var kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709") } }
-@available(iOS 8.0, *) public var kCMMetadataDataType_QuickTimeMetadataDirection: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataDirection", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataDirection") } }
-@available(iOS 18.0, *) public var kCMMetadataDataType_QuickTimeMetadataUUID: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataUUID", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataUUID") } }
-@available(iOS 18.0, *) public var kCMMetadataDataType_QuickTimeMetadataMilliLux: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataMilliLux", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataMilliLux") } }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryDataTypeIsRegistered(_ dataType: CFString) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryDataTypeIsRegistered(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryDataTypeIsRegistered(_:)") }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryGetDataTypeDescription(_ dataType: CFString) -> CFString { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetDataTypeDescription(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryGetDataTypeDescription(_:)") }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryGetConformingDataTypes(_ dataType: CFString) -> CFArray { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetConformingDataTypes(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryGetConformingDataTypes(_:)") }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryDataTypeConformsToDataType(_ dataType: CFString, conformsTo conformsToDataType: CFString) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryDataTypeConformsToDataType(_:conformsTo:)", [dataType, conformsToDataType]), "CoreMedia.CMMetadataDataTypeRegistryDataTypeConformsToDataType(_:conformsTo:)") }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryGetBaseDataTypes() -> CFArray? { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypes()", []), "CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypes()") }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryDataTypeIsBaseDataType(_ dataType: CFString) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryDataTypeIsBaseDataType(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryDataTypeIsBaseDataType(_:)") }
-@available(iOS 8.0, *) public func CMMetadataDataTypeRegistryGetBaseDataTypeForConformingDataType(_ dataType: CFString) -> CFString { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypeForConformingDataType(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypeForConformingDataType(_:)") }
+public func CMTimeCodeFormatDescriptionCreate(allocator: CFAllocator?, timeCodeFormatType: CMTimeCodeFormatType, frameDuration: CMTime, frameQuanta: UInt32, flags: UInt32, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMTimeCodeFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionCreate(allocator:timeCodeFormatType:frameDuration:frameQuanta:flags:extensions:formatDescriptionOut:)", [allocator, timeCodeFormatType, frameDuration, frameQuanta, flags, extensions, formatDescriptionOut]), "CoreMedia.CMTimeCodeFormatDescriptionCreate(allocator:timeCodeFormatType:frameDuration:frameQuanta:flags:extensions:formatDescriptionOut:)") }
+public func CMTimeCodeFormatDescriptionGetFrameDuration(_ timeCodeFormatDescription: CMTimeCodeFormatDescription) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionGetFrameDuration(_:)", [timeCodeFormatDescription]), "CoreMedia.CMTimeCodeFormatDescriptionGetFrameDuration(_:)") }
+public func CMTimeCodeFormatDescriptionGetFrameQuanta(_ timeCodeFormatDescription: CMTimeCodeFormatDescription) -> UInt32 { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionGetFrameQuanta(_:)", [timeCodeFormatDescription]), "CoreMedia.CMTimeCodeFormatDescriptionGetFrameQuanta(_:)") }
+public func CMTimeCodeFormatDescriptionGetTimeCodeFlags(_ desc: CMTimeCodeFormatDescription) -> UInt32 { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionGetTimeCodeFlags(_:)", [desc]), "CoreMedia.CMTimeCodeFormatDescriptionGetTimeCodeFlags(_:)") }
+public var kCMTimeCodeFormatDescriptionExtension_SourceReferenceName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatDescriptionExtension_SourceReferenceName", []), "CoreMedia.kCMTimeCodeFormatDescriptionExtension_SourceReferenceName") } }
+public var kCMTimeCodeFormatDescriptionKey_Value: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatDescriptionKey_Value", []), "CoreMedia.kCMTimeCodeFormatDescriptionKey_Value") } }
+public var kCMTimeCodeFormatDescriptionKey_LangCode: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeCodeFormatDescriptionKey_LangCode", []), "CoreMedia.kCMTimeCodeFormatDescriptionKey_LangCode") } }
+public typealias CMMetadataFormatDescription = CMFormatDescription
+public typealias CMMetadataFormatType = FourCharCode
+public var kCMMetadataFormatType_ICY: CMMetadataFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatType_ICY", []), "CoreMedia.kCMMetadataFormatType_ICY") } }
+public var kCMMetadataFormatType_ID3: CMMetadataFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatType_ID3", []), "CoreMedia.kCMMetadataFormatType_ID3") } }
+public var kCMMetadataFormatType_Boxed: CMMetadataFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatType_Boxed", []), "CoreMedia.kCMMetadataFormatType_Boxed") } }
+public var kCMMetadataFormatType_EMSG: CMMetadataFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatType_EMSG", []), "CoreMedia.kCMMetadataFormatType_EMSG") } }
+public var kCMFormatDescriptionExtensionKey_MetadataKeyTable: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionExtensionKey_MetadataKeyTable", []), "CoreMedia.kCMFormatDescriptionExtensionKey_MetadataKeyTable") } }
+public var kCMMetadataFormatDescriptionKey_Namespace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_Namespace", []), "CoreMedia.kCMMetadataFormatDescriptionKey_Namespace") } }
+public var kCMMetadataFormatDescriptionKey_Value: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_Value", []), "CoreMedia.kCMMetadataFormatDescriptionKey_Value") } }
+public var kCMMetadataFormatDescriptionKey_LocalID: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_LocalID", []), "CoreMedia.kCMMetadataFormatDescriptionKey_LocalID") } }
+public var kCMMetadataFormatDescriptionKey_DataType: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_DataType", []), "CoreMedia.kCMMetadataFormatDescriptionKey_DataType") } }
+public var kCMMetadataFormatDescriptionKey_DataTypeNamespace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_DataTypeNamespace", []), "CoreMedia.kCMMetadataFormatDescriptionKey_DataTypeNamespace") } }
+public var kCMMetadataFormatDescriptionKey_ConformingDataTypes: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_ConformingDataTypes", []), "CoreMedia.kCMMetadataFormatDescriptionKey_ConformingDataTypes") } }
+public var kCMMetadataFormatDescriptionKey_LanguageTag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_LanguageTag", []), "CoreMedia.kCMMetadataFormatDescriptionKey_LanguageTag") } }
+public var kCMMetadataFormatDescriptionKey_StructuralDependency: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_StructuralDependency", []), "CoreMedia.kCMMetadataFormatDescriptionKey_StructuralDependency") } }
+public var kCMMetadataFormatDescriptionKey_SetupData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionKey_SetupData", []), "CoreMedia.kCMMetadataFormatDescriptionKey_SetupData") } }
+public var kCMMetadataFormatDescription_StructuralDependencyKey_DependencyIsInvalidFlag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescription_StructuralDependencyKey_DependencyIsInvalidFlag", []), "CoreMedia.kCMMetadataFormatDescription_StructuralDependencyKey_DependencyIsInvalidFlag") } }
+public var kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier") } }
+public var kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType") } }
+public var kCMMetadataFormatDescriptionMetadataSpecificationKey_ExtendedLanguageTag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_ExtendedLanguageTag", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_ExtendedLanguageTag") } }
+public var kCMMetadataFormatDescriptionMetadataSpecificationKey_StructuralDependency: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_StructuralDependency", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_StructuralDependency") } }
+public var kCMMetadataFormatDescriptionMetadataSpecificationKey_SetupData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_SetupData", []), "CoreMedia.kCMMetadataFormatDescriptionMetadataSpecificationKey_SetupData") } }
+public func CMMetadataFormatDescriptionCreateWithKeys(allocator: CFAllocator?, metadataType: CMMetadataFormatType, keys: CFArray?, formatDescriptionOut: UnsafeMutablePointer<CMMetadataFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCreateWithKeys(allocator:metadataType:keys:formatDescriptionOut:)", [allocator, metadataType, keys, formatDescriptionOut]), "CoreMedia.CMMetadataFormatDescriptionCreateWithKeys(allocator:metadataType:keys:formatDescriptionOut:)") }
+public func CMMetadataFormatDescriptionCreateWithMetadataSpecifications(allocator: CFAllocator?, metadataType: CMMetadataFormatType, metadataSpecifications: CFArray, formatDescriptionOut: UnsafeMutablePointer<CMMetadataFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCreateWithMetadataSpecifications(allocator:metadataType:metadataSpecifications:formatDescriptionOut:)", [allocator, metadataType, metadataSpecifications, formatDescriptionOut]), "CoreMedia.CMMetadataFormatDescriptionCreateWithMetadataSpecifications(allocator:metadataType:metadataSpecifications:formatDescriptionOut:)") }
+public func CMMetadataFormatDescriptionCreateWithMetadataFormatDescriptionAndMetadataSpecifications(allocator: CFAllocator?, sourceDescription: CMMetadataFormatDescription, metadataSpecifications: CFArray, formatDescriptionOut: UnsafeMutablePointer<CMMetadataFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCreateWithMetadataFormatDescriptionAndMetadataSpecifications(allocator:sourceDescription:metadataSpecifications:formatDescriptionOut:)", [allocator, sourceDescription, metadataSpecifications, formatDescriptionOut]), "CoreMedia.CMMetadataFormatDescriptionCreateWithMetadataFormatDescriptionAndMetadataSpecifications(allocator:sourceDescription:metadataSpecifications:formatDescriptionOut:)") }
+public func CMMetadataFormatDescriptionCreateByMergingMetadataFormatDescriptions(allocator: CFAllocator?, sourceDescription: CMMetadataFormatDescription, otherSourceDescription: CMMetadataFormatDescription, formatDescriptionOut: UnsafeMutablePointer<CMMetadataFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCreateByMergingMetadataFormatDescriptions(allocator:sourceDescription:otherSourceDescription:formatDescriptionOut:)", [allocator, sourceDescription, otherSourceDescription, formatDescriptionOut]), "CoreMedia.CMMetadataFormatDescriptionCreateByMergingMetadataFormatDescriptions(allocator:sourceDescription:otherSourceDescription:formatDescriptionOut:)") }
+public func CMMetadataFormatDescriptionGetKeyWithLocalID(_ desc: CMMetadataFormatDescription, localKeyID: OSType) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionGetKeyWithLocalID(_:localKeyID:)", [desc, localKeyID]), "CoreMedia.CMMetadataFormatDescriptionGetKeyWithLocalID(_:localKeyID:)") }
+public func CMMetadataFormatDescriptionGetIdentifiers(_ desc: CMMetadataFormatDescription) -> CFArray? { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionGetIdentifiers(_:)", [desc]), "CoreMedia.CMMetadataFormatDescriptionGetIdentifiers(_:)") }
+public var kCMFormatDescriptionBridgeError_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_InvalidParameter", []), "CoreMedia.kCMFormatDescriptionBridgeError_InvalidParameter") } }
+public var kCMFormatDescriptionBridgeError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_AllocationFailed", []), "CoreMedia.kCMFormatDescriptionBridgeError_AllocationFailed") } }
+public var kCMFormatDescriptionBridgeError_InvalidSerializedSampleDescription: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_InvalidSerializedSampleDescription", []), "CoreMedia.kCMFormatDescriptionBridgeError_InvalidSerializedSampleDescription") } }
+public var kCMFormatDescriptionBridgeError_InvalidFormatDescription: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_InvalidFormatDescription", []), "CoreMedia.kCMFormatDescriptionBridgeError_InvalidFormatDescription") } }
+public var kCMFormatDescriptionBridgeError_IncompatibleFormatDescription: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_IncompatibleFormatDescription", []), "CoreMedia.kCMFormatDescriptionBridgeError_IncompatibleFormatDescription") } }
+public var kCMFormatDescriptionBridgeError_UnsupportedSampleDescriptionFlavor: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_UnsupportedSampleDescriptionFlavor", []), "CoreMedia.kCMFormatDescriptionBridgeError_UnsupportedSampleDescriptionFlavor") } }
+public var kCMFormatDescriptionBridgeError_InvalidSlice: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionBridgeError_InvalidSlice", []), "CoreMedia.kCMFormatDescriptionBridgeError_InvalidSlice") } }
+public func CMVideoFormatDescriptionCreateFromBigEndianImageDescriptionData(allocator: CFAllocator?, bigEndianImageDescriptionData imageDescriptionData: UnsafePointer<UInt8>, size: Int, stringEncoding: CFStringEncoding, flavor: CMImageDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMVideoFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateFromBigEndianImageDescriptionData(allocator:bigEndianImageDescriptionData:size:stringEncoding:flavor:formatDescriptionOut:)", [allocator, imageDescriptionData, size, stringEncoding, flavor, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateFromBigEndianImageDescriptionData(allocator:bigEndianImageDescriptionData:size:stringEncoding:flavor:formatDescriptionOut:)") }
+public func CMVideoFormatDescriptionCreateFromBigEndianImageDescriptionBlockBuffer(allocator: CFAllocator?, bigEndianImageDescriptionBlockBuffer imageDescriptionBlockBuffer: CMBlockBuffer, stringEncoding: CFStringEncoding, flavor: CMImageDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMVideoFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateFromBigEndianImageDescriptionBlockBuffer(allocator:bigEndianImageDescriptionBlockBuffer:stringEncoding:flavor:formatDescriptionOut:)", [allocator, imageDescriptionBlockBuffer, stringEncoding, flavor, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateFromBigEndianImageDescriptionBlockBuffer(allocator:bigEndianImageDescriptionBlockBuffer:stringEncoding:flavor:formatDescriptionOut:)") }
+public func CMVideoFormatDescriptionCopyAsBigEndianImageDescriptionBlockBuffer(allocator: CFAllocator?, videoFormatDescription: CMVideoFormatDescription, stringEncoding: CFStringEncoding, flavor: CMImageDescriptionFlavor?, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCopyAsBigEndianImageDescriptionBlockBuffer(allocator:videoFormatDescription:stringEncoding:flavor:blockBufferOut:)", [allocator, videoFormatDescription, stringEncoding, flavor, blockBufferOut]), "CoreMedia.CMVideoFormatDescriptionCopyAsBigEndianImageDescriptionBlockBuffer(allocator:videoFormatDescription:stringEncoding:flavor:blockBufferOut:)") }
+public func CMSwapBigEndianImageDescriptionToHost(_ imageDescriptionData: UnsafeMutablePointer<UInt8>, _ imageDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapBigEndianImageDescriptionToHost(_:_:)", [imageDescriptionData, imageDescriptionSize]), "CoreMedia.CMSwapBigEndianImageDescriptionToHost(_:_:)") }
+public func CMSwapHostEndianImageDescriptionToBig(_ imageDescriptionData: UnsafeMutablePointer<UInt8>, _ imageDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapHostEndianImageDescriptionToBig(_:_:)", [imageDescriptionData, imageDescriptionSize]), "CoreMedia.CMSwapHostEndianImageDescriptionToBig(_:_:)") }
+public func CMAudioFormatDescriptionCreateFromBigEndianSoundDescriptionData(allocator: CFAllocator?, bigEndianSoundDescriptionData soundDescriptionData: UnsafePointer<UInt8>, size: Int, flavor: CMSoundDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMAudioFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionCreateFromBigEndianSoundDescriptionData(allocator:bigEndianSoundDescriptionData:size:flavor:formatDescriptionOut:)", [allocator, soundDescriptionData, size, flavor, formatDescriptionOut]), "CoreMedia.CMAudioFormatDescriptionCreateFromBigEndianSoundDescriptionData(allocator:bigEndianSoundDescriptionData:size:flavor:formatDescriptionOut:)") }
+public func CMAudioFormatDescriptionCreateFromBigEndianSoundDescriptionBlockBuffer(allocator: CFAllocator?, bigEndianSoundDescriptionBlockBuffer soundDescriptionBlockBuffer: CMBlockBuffer, flavor: CMSoundDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMAudioFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionCreateFromBigEndianSoundDescriptionBlockBuffer(allocator:bigEndianSoundDescriptionBlockBuffer:flavor:formatDescriptionOut:)", [allocator, soundDescriptionBlockBuffer, flavor, formatDescriptionOut]), "CoreMedia.CMAudioFormatDescriptionCreateFromBigEndianSoundDescriptionBlockBuffer(allocator:bigEndianSoundDescriptionBlockBuffer:flavor:formatDescriptionOut:)") }
+public func CMAudioFormatDescriptionCopyAsBigEndianSoundDescriptionBlockBuffer(allocator: CFAllocator?, audioFormatDescription: CMAudioFormatDescription, flavor: CMSoundDescriptionFlavor?, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMAudioFormatDescriptionCopyAsBigEndianSoundDescriptionBlockBuffer(allocator:audioFormatDescription:flavor:blockBufferOut:)", [allocator, audioFormatDescription, flavor, blockBufferOut]), "CoreMedia.CMAudioFormatDescriptionCopyAsBigEndianSoundDescriptionBlockBuffer(allocator:audioFormatDescription:flavor:blockBufferOut:)") }
+public func CMDoesBigEndianSoundDescriptionRequireLegacyCBRSampleTableLayout(_ soundDescriptionBlockBuffer: CMBlockBuffer, flavor: CMSoundDescriptionFlavor?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMDoesBigEndianSoundDescriptionRequireLegacyCBRSampleTableLayout(_:flavor:)", [soundDescriptionBlockBuffer, flavor]), "CoreMedia.CMDoesBigEndianSoundDescriptionRequireLegacyCBRSampleTableLayout(_:flavor:)") }
+public func CMSwapBigEndianSoundDescriptionToHost(_ soundDescriptionData: UnsafeMutablePointer<UInt8>, _ soundDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapBigEndianSoundDescriptionToHost(_:_:)", [soundDescriptionData, soundDescriptionSize]), "CoreMedia.CMSwapBigEndianSoundDescriptionToHost(_:_:)") }
+public func CMSwapHostEndianSoundDescriptionToBig(_ soundDescriptionData: UnsafeMutablePointer<UInt8>, _ soundDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapHostEndianSoundDescriptionToBig(_:_:)", [soundDescriptionData, soundDescriptionSize]), "CoreMedia.CMSwapHostEndianSoundDescriptionToBig(_:_:)") }
+public func CMTextFormatDescriptionCreateFromBigEndianTextDescriptionData(allocator: CFAllocator?, bigEndianTextDescriptionData textDescriptionData: UnsafePointer<UInt8>, size: Int, flavor: CMTextDescriptionFlavor?, mediaType: CMMediaType, formatDescriptionOut: UnsafeMutablePointer<CMTextFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionCreateFromBigEndianTextDescriptionData(allocator:bigEndianTextDescriptionData:size:flavor:mediaType:formatDescriptionOut:)", [allocator, textDescriptionData, size, flavor, mediaType, formatDescriptionOut]), "CoreMedia.CMTextFormatDescriptionCreateFromBigEndianTextDescriptionData(allocator:bigEndianTextDescriptionData:size:flavor:mediaType:formatDescriptionOut:)") }
+public func CMTextFormatDescriptionCreateFromBigEndianTextDescriptionBlockBuffer(allocator: CFAllocator?, bigEndianTextDescriptionBlockBuffer textDescriptionBlockBuffer: CMBlockBuffer, flavor: CMTextDescriptionFlavor?, mediaType: CMMediaType, formatDescriptionOut: UnsafeMutablePointer<CMTextFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionCreateFromBigEndianTextDescriptionBlockBuffer(allocator:bigEndianTextDescriptionBlockBuffer:flavor:mediaType:formatDescriptionOut:)", [allocator, textDescriptionBlockBuffer, flavor, mediaType, formatDescriptionOut]), "CoreMedia.CMTextFormatDescriptionCreateFromBigEndianTextDescriptionBlockBuffer(allocator:bigEndianTextDescriptionBlockBuffer:flavor:mediaType:formatDescriptionOut:)") }
+public func CMTextFormatDescriptionCopyAsBigEndianTextDescriptionBlockBuffer(allocator: CFAllocator?, textFormatDescription: CMTextFormatDescription, flavor: CMTextDescriptionFlavor?, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionCopyAsBigEndianTextDescriptionBlockBuffer(allocator:textFormatDescription:flavor:blockBufferOut:)", [allocator, textFormatDescription, flavor, blockBufferOut]), "CoreMedia.CMTextFormatDescriptionCopyAsBigEndianTextDescriptionBlockBuffer(allocator:textFormatDescription:flavor:blockBufferOut:)") }
+public func CMSwapBigEndianTextDescriptionToHost(_ textDescriptionData: UnsafeMutablePointer<UInt8>, _ textDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapBigEndianTextDescriptionToHost(_:_:)", [textDescriptionData, textDescriptionSize]), "CoreMedia.CMSwapBigEndianTextDescriptionToHost(_:_:)") }
+public func CMSwapHostEndianTextDescriptionToBig(_ textDescriptionData: UnsafeMutablePointer<UInt8>, _ textDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapHostEndianTextDescriptionToBig(_:_:)", [textDescriptionData, textDescriptionSize]), "CoreMedia.CMSwapHostEndianTextDescriptionToBig(_:_:)") }
+public func CMClosedCaptionFormatDescriptionCreateFromBigEndianClosedCaptionDescriptionData(allocator: CFAllocator?, bigEndianClosedCaptionDescriptionData closedCaptionDescriptionData: UnsafePointer<UInt8>, size: Int, flavor: CMClosedCaptionDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMClosedCaptionFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMClosedCaptionFormatDescriptionCreateFromBigEndianClosedCaptionDescriptionData(allocator:bigEndianClosedCaptionDescriptionData:size:flavor:formatDescriptionOut:)", [allocator, closedCaptionDescriptionData, size, flavor, formatDescriptionOut]), "CoreMedia.CMClosedCaptionFormatDescriptionCreateFromBigEndianClosedCaptionDescriptionData(allocator:bigEndianClosedCaptionDescriptionData:size:flavor:formatDescriptionOut:)") }
+public func CMClosedCaptionFormatDescriptionCreateFromBigEndianClosedCaptionDescriptionBlockBuffer(allocator: CFAllocator?, bigEndianClosedCaptionDescriptionBlockBuffer closedCaptionDescriptionBlockBuffer: CMBlockBuffer, flavor: CMClosedCaptionDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMClosedCaptionFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMClosedCaptionFormatDescriptionCreateFromBigEndianClosedCaptionDescriptionBlockBuffer(allocator:bigEndianClosedCaptionDescriptionBlockBuffer:flavor:formatDescriptionOut:)", [allocator, closedCaptionDescriptionBlockBuffer, flavor, formatDescriptionOut]), "CoreMedia.CMClosedCaptionFormatDescriptionCreateFromBigEndianClosedCaptionDescriptionBlockBuffer(allocator:bigEndianClosedCaptionDescriptionBlockBuffer:flavor:formatDescriptionOut:)") }
+public func CMClosedCaptionFormatDescriptionCopyAsBigEndianClosedCaptionDescriptionBlockBuffer(allocator: CFAllocator?, closedCaptionFormatDescription: CMClosedCaptionFormatDescription, flavor: CMClosedCaptionDescriptionFlavor?, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMClosedCaptionFormatDescriptionCopyAsBigEndianClosedCaptionDescriptionBlockBuffer(allocator:closedCaptionFormatDescription:flavor:blockBufferOut:)", [allocator, closedCaptionFormatDescription, flavor, blockBufferOut]), "CoreMedia.CMClosedCaptionFormatDescriptionCopyAsBigEndianClosedCaptionDescriptionBlockBuffer(allocator:closedCaptionFormatDescription:flavor:blockBufferOut:)") }
+public func CMSwapBigEndianClosedCaptionDescriptionToHost(_ closedCaptionDescriptionData: UnsafeMutablePointer<UInt8>, _ closedCaptionDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapBigEndianClosedCaptionDescriptionToHost(_:_:)", [closedCaptionDescriptionData, closedCaptionDescriptionSize]), "CoreMedia.CMSwapBigEndianClosedCaptionDescriptionToHost(_:_:)") }
+public func CMSwapHostEndianClosedCaptionDescriptionToBig(_ closedCaptionDescriptionData: UnsafeMutablePointer<UInt8>, _ closedCaptionDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapHostEndianClosedCaptionDescriptionToBig(_:_:)", [closedCaptionDescriptionData, closedCaptionDescriptionSize]), "CoreMedia.CMSwapHostEndianClosedCaptionDescriptionToBig(_:_:)") }
+public func CMTimeCodeFormatDescriptionCreateFromBigEndianTimeCodeDescriptionData(allocator: CFAllocator?, bigEndianTimeCodeDescriptionData timeCodeDescriptionData: UnsafePointer<UInt8>, size: Int, flavor: CMTimeCodeDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMTimeCodeFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionCreateFromBigEndianTimeCodeDescriptionData(allocator:bigEndianTimeCodeDescriptionData:size:flavor:formatDescriptionOut:)", [allocator, timeCodeDescriptionData, size, flavor, formatDescriptionOut]), "CoreMedia.CMTimeCodeFormatDescriptionCreateFromBigEndianTimeCodeDescriptionData(allocator:bigEndianTimeCodeDescriptionData:size:flavor:formatDescriptionOut:)") }
+public func CMTimeCodeFormatDescriptionCreateFromBigEndianTimeCodeDescriptionBlockBuffer(allocator: CFAllocator?, bigEndianTimeCodeDescriptionBlockBuffer timeCodeDescriptionBlockBuffer: CMBlockBuffer, flavor: CMTimeCodeDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMTimeCodeFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionCreateFromBigEndianTimeCodeDescriptionBlockBuffer(allocator:bigEndianTimeCodeDescriptionBlockBuffer:flavor:formatDescriptionOut:)", [allocator, timeCodeDescriptionBlockBuffer, flavor, formatDescriptionOut]), "CoreMedia.CMTimeCodeFormatDescriptionCreateFromBigEndianTimeCodeDescriptionBlockBuffer(allocator:bigEndianTimeCodeDescriptionBlockBuffer:flavor:formatDescriptionOut:)") }
+public func CMTimeCodeFormatDescriptionCopyAsBigEndianTimeCodeDescriptionBlockBuffer(allocator: CFAllocator?, timeCodeFormatDescription: CMTimeCodeFormatDescription, flavor: CMTimeCodeDescriptionFlavor?, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimeCodeFormatDescriptionCopyAsBigEndianTimeCodeDescriptionBlockBuffer(allocator:timeCodeFormatDescription:flavor:blockBufferOut:)", [allocator, timeCodeFormatDescription, flavor, blockBufferOut]), "CoreMedia.CMTimeCodeFormatDescriptionCopyAsBigEndianTimeCodeDescriptionBlockBuffer(allocator:timeCodeFormatDescription:flavor:blockBufferOut:)") }
+public func CMSwapBigEndianTimeCodeDescriptionToHost(_ timeCodeDescriptionData: UnsafeMutablePointer<UInt8>, _ timeCodeDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapBigEndianTimeCodeDescriptionToHost(_:_:)", [timeCodeDescriptionData, timeCodeDescriptionSize]), "CoreMedia.CMSwapBigEndianTimeCodeDescriptionToHost(_:_:)") }
+public func CMSwapHostEndianTimeCodeDescriptionToBig(_ timeCodeDescriptionData: UnsafeMutablePointer<UInt8>, _ timeCodeDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapHostEndianTimeCodeDescriptionToBig(_:_:)", [timeCodeDescriptionData, timeCodeDescriptionSize]), "CoreMedia.CMSwapHostEndianTimeCodeDescriptionToBig(_:_:)") }
+public func CMMetadataFormatDescriptionCreateFromBigEndianMetadataDescriptionData(allocator: CFAllocator?, bigEndianMetadataDescriptionData metadataDescriptionData: UnsafePointer<UInt8>, size: Int, flavor: CMMetadataDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMMetadataFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCreateFromBigEndianMetadataDescriptionData(allocator:bigEndianMetadataDescriptionData:size:flavor:formatDescriptionOut:)", [allocator, metadataDescriptionData, size, flavor, formatDescriptionOut]), "CoreMedia.CMMetadataFormatDescriptionCreateFromBigEndianMetadataDescriptionData(allocator:bigEndianMetadataDescriptionData:size:flavor:formatDescriptionOut:)") }
+public func CMMetadataFormatDescriptionCreateFromBigEndianMetadataDescriptionBlockBuffer(allocator: CFAllocator?, bigEndianMetadataDescriptionBlockBuffer metadataDescriptionBlockBuffer: CMBlockBuffer, flavor: CMMetadataDescriptionFlavor?, formatDescriptionOut: UnsafeMutablePointer<CMMetadataFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCreateFromBigEndianMetadataDescriptionBlockBuffer(allocator:bigEndianMetadataDescriptionBlockBuffer:flavor:formatDescriptionOut:)", [allocator, metadataDescriptionBlockBuffer, flavor, formatDescriptionOut]), "CoreMedia.CMMetadataFormatDescriptionCreateFromBigEndianMetadataDescriptionBlockBuffer(allocator:bigEndianMetadataDescriptionBlockBuffer:flavor:formatDescriptionOut:)") }
+public func CMMetadataFormatDescriptionCopyAsBigEndianMetadataDescriptionBlockBuffer(allocator: CFAllocator?, metadataFormatDescription: CMMetadataFormatDescription, flavor: CMMetadataDescriptionFlavor?, blockBufferOut: UnsafeMutablePointer<CMBlockBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataFormatDescriptionCopyAsBigEndianMetadataDescriptionBlockBuffer(allocator:metadataFormatDescription:flavor:blockBufferOut:)", [allocator, metadataFormatDescription, flavor, blockBufferOut]), "CoreMedia.CMMetadataFormatDescriptionCopyAsBigEndianMetadataDescriptionBlockBuffer(allocator:metadataFormatDescription:flavor:blockBufferOut:)") }
+public func CMSwapBigEndianMetadataDescriptionToHost(_ metadataDescriptionData: UnsafeMutablePointer<UInt8>, _ metadataDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapBigEndianMetadataDescriptionToHost(_:_:)", [metadataDescriptionData, metadataDescriptionSize]), "CoreMedia.CMSwapBigEndianMetadataDescriptionToHost(_:_:)") }
+public func CMSwapHostEndianMetadataDescriptionToBig(_ metadataDescriptionData: UnsafeMutablePointer<UInt8>, _ metadataDescriptionSize: Int) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSwapHostEndianMetadataDescriptionToBig(_:_:)", [metadataDescriptionData, metadataDescriptionSize]), "CoreMedia.CMSwapHostEndianMetadataDescriptionToBig(_:_:)") }
+public var kCMMemoryPoolError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMemoryPoolError_AllocationFailed", []), "CoreMedia.kCMMemoryPoolError_AllocationFailed") } }
+public var kCMMemoryPoolError_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMemoryPoolError_InvalidParameter", []), "CoreMedia.kCMMemoryPoolError_InvalidParameter") } }
+public func CMMemoryPoolGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMMemoryPoolGetTypeID()", []), "CoreMedia.CMMemoryPoolGetTypeID()") }
+public var kCMMemoryPoolOption_AgeOutPeriod: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMemoryPoolOption_AgeOutPeriod", []), "CoreMedia.kCMMemoryPoolOption_AgeOutPeriod") } }
+public func CMMemoryPoolCreate(options: CFDictionary?) -> CMMemoryPool { Stub.answer(Behaviour.value("CoreMedia.CMMemoryPoolCreate(options:)", [options]), "CoreMedia.CMMemoryPoolCreate(options:)") }
+public func CMMemoryPoolGetAllocator(_ pool: CMMemoryPool) -> CFAllocator { Stub.answer(Behaviour.value("CoreMedia.CMMemoryPoolGetAllocator(_:)", [pool]), "CoreMedia.CMMemoryPoolGetAllocator(_:)") }
+public func CMMemoryPoolFlush(_ pool: CMMemoryPool) { Behaviour.call("CoreMedia.CMMemoryPoolFlush(_:)", [pool]) }
+public func CMMemoryPoolInvalidate(_ pool: CMMemoryPool) { Behaviour.call("CoreMedia.CMMemoryPoolInvalidate(_:)", [pool]) }
+public var kCMMetadataIdentifierError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_AllocationFailed", []), "CoreMedia.kCMMetadataIdentifierError_AllocationFailed") } }
+public var kCMMetadataIdentifierError_RequiredParameterMissing: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_RequiredParameterMissing", []), "CoreMedia.kCMMetadataIdentifierError_RequiredParameterMissing") } }
+public var kCMMetadataIdentifierError_BadKey: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_BadKey", []), "CoreMedia.kCMMetadataIdentifierError_BadKey") } }
+public var kCMMetadataIdentifierError_BadKeyLength: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_BadKeyLength", []), "CoreMedia.kCMMetadataIdentifierError_BadKeyLength") } }
+public var kCMMetadataIdentifierError_BadKeyType: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_BadKeyType", []), "CoreMedia.kCMMetadataIdentifierError_BadKeyType") } }
+public var kCMMetadataIdentifierError_BadNumberKey: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_BadNumberKey", []), "CoreMedia.kCMMetadataIdentifierError_BadNumberKey") } }
+public var kCMMetadataIdentifierError_BadKeySpace: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_BadKeySpace", []), "CoreMedia.kCMMetadataIdentifierError_BadKeySpace") } }
+public var kCMMetadataIdentifierError_BadIdentifier: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_BadIdentifier", []), "CoreMedia.kCMMetadataIdentifierError_BadIdentifier") } }
+public var kCMMetadataIdentifierError_NoKeyValueAvailable: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifierError_NoKeyValueAvailable", []), "CoreMedia.kCMMetadataIdentifierError_NoKeyValueAvailable") } }
+public var kCMMetadataDataTypeRegistryError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataTypeRegistryError_AllocationFailed", []), "CoreMedia.kCMMetadataDataTypeRegistryError_AllocationFailed") } }
+public var kCMMetadataDataTypeRegistryError_RequiredParameterMissing: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataTypeRegistryError_RequiredParameterMissing", []), "CoreMedia.kCMMetadataDataTypeRegistryError_RequiredParameterMissing") } }
+public var kCMMetadataDataTypeRegistryError_BadDataTypeIdentifier: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataTypeRegistryError_BadDataTypeIdentifier", []), "CoreMedia.kCMMetadataDataTypeRegistryError_BadDataTypeIdentifier") } }
+public var kCMMetadataDataTypeRegistryError_DataTypeAlreadyRegistered: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataTypeRegistryError_DataTypeAlreadyRegistered", []), "CoreMedia.kCMMetadataDataTypeRegistryError_DataTypeAlreadyRegistered") } }
+public var kCMMetadataDataTypeRegistryError_RequiresConformingBaseType: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataTypeRegistryError_RequiresConformingBaseType", []), "CoreMedia.kCMMetadataDataTypeRegistryError_RequiresConformingBaseType") } }
+public var kCMMetadataDataTypeRegistryError_MultipleConformingBaseTypes: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataTypeRegistryError_MultipleConformingBaseTypes", []), "CoreMedia.kCMMetadataDataTypeRegistryError_MultipleConformingBaseTypes") } }
+public var kCMMetadataKeySpace_QuickTimeUserData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_QuickTimeUserData", []), "CoreMedia.kCMMetadataKeySpace_QuickTimeUserData") } }
+public var kCMMetadataKeySpace_ISOUserData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_ISOUserData", []), "CoreMedia.kCMMetadataKeySpace_ISOUserData") } }
+public var kCMMetadataKeySpace_QuickTimeMetadata: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_QuickTimeMetadata", []), "CoreMedia.kCMMetadataKeySpace_QuickTimeMetadata") } }
+public var kCMMetadataKeySpace_iTunes: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_iTunes", []), "CoreMedia.kCMMetadataKeySpace_iTunes") } }
+public var kCMMetadataKeySpace_ID3: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_ID3", []), "CoreMedia.kCMMetadataKeySpace_ID3") } }
+public var kCMMetadataKeySpace_Icy: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_Icy", []), "CoreMedia.kCMMetadataKeySpace_Icy") } }
+public var kCMMetadataKeySpace_HLSDateRange: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataKeySpace_HLSDateRange", []), "CoreMedia.kCMMetadataKeySpace_HLSDateRange") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataLocation_ISO6709: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLocation_ISO6709", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLocation_ISO6709") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataDirection_Facing: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataDirection_Facing", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataDirection_Facing") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataPreferredAffineTransform: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataPreferredAffineTransform", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataPreferredAffineTransform") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataVideoOrientation: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataVideoOrientation", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataVideoOrientation") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransform: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransform", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransform") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransformReferenceDimensions: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransformReferenceDimensions", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataLivePhotoStillImageTransformReferenceDimensions") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataSegmentIdentifier: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSegmentIdentifier", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSegmentIdentifier") } }
+public var kCMMetadataIdentifier_QuickTimeMetadataSceneIlluminance: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSceneIlluminance", []), "CoreMedia.kCMMetadataIdentifier_QuickTimeMetadataSceneIlluminance") } }
+public func CMMetadataCreateIdentifierForKeyAndKeySpace(allocator: CFAllocator?, key: CFTypeRef, keySpace: CFString, identifierOut: UnsafeMutablePointer<CFString?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataCreateIdentifierForKeyAndKeySpace(allocator:key:keySpace:identifierOut:)", [allocator, key, keySpace, identifierOut]), "CoreMedia.CMMetadataCreateIdentifierForKeyAndKeySpace(allocator:key:keySpace:identifierOut:)") }
+public func CMMetadataCreateKeyFromIdentifier(allocator: CFAllocator?, identifier: CFString, keyOut: UnsafeMutablePointer<CFTypeRef?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataCreateKeyFromIdentifier(allocator:identifier:keyOut:)", [allocator, identifier, keyOut]), "CoreMedia.CMMetadataCreateKeyFromIdentifier(allocator:identifier:keyOut:)") }
+public func CMMetadataCreateKeyFromIdentifierAsCFData(allocator: CFAllocator?, identifier: CFString, keyOut: UnsafeMutablePointer<CFData?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataCreateKeyFromIdentifierAsCFData(allocator:identifier:keyOut:)", [allocator, identifier, keyOut]), "CoreMedia.CMMetadataCreateKeyFromIdentifierAsCFData(allocator:identifier:keyOut:)") }
+public func CMMetadataCreateKeySpaceFromIdentifier(allocator: CFAllocator?, identifier: CFString, keySpaceOut: UnsafeMutablePointer<CFString?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataCreateKeySpaceFromIdentifier(allocator:identifier:keySpaceOut:)", [allocator, identifier, keySpaceOut]), "CoreMedia.CMMetadataCreateKeySpaceFromIdentifier(allocator:identifier:keySpaceOut:)") }
+public var kCMMetadataBaseDataType_RawData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_RawData", []), "CoreMedia.kCMMetadataBaseDataType_RawData") } }
+public var kCMMetadataBaseDataType_UTF8: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UTF8", []), "CoreMedia.kCMMetadataBaseDataType_UTF8") } }
+public var kCMMetadataBaseDataType_UTF16: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UTF16", []), "CoreMedia.kCMMetadataBaseDataType_UTF16") } }
+public var kCMMetadataBaseDataType_GIF: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_GIF", []), "CoreMedia.kCMMetadataBaseDataType_GIF") } }
+public var kCMMetadataBaseDataType_JPEG: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_JPEG", []), "CoreMedia.kCMMetadataBaseDataType_JPEG") } }
+public var kCMMetadataBaseDataType_PNG: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PNG", []), "CoreMedia.kCMMetadataBaseDataType_PNG") } }
+public var kCMMetadataBaseDataType_BMP: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_BMP", []), "CoreMedia.kCMMetadataBaseDataType_BMP") } }
+public var kCMMetadataBaseDataType_Float32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_Float32", []), "CoreMedia.kCMMetadataBaseDataType_Float32") } }
+public var kCMMetadataBaseDataType_Float64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_Float64", []), "CoreMedia.kCMMetadataBaseDataType_Float64") } }
+public var kCMMetadataBaseDataType_SInt8: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt8", []), "CoreMedia.kCMMetadataBaseDataType_SInt8") } }
+public var kCMMetadataBaseDataType_SInt16: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt16", []), "CoreMedia.kCMMetadataBaseDataType_SInt16") } }
+public var kCMMetadataBaseDataType_SInt32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt32", []), "CoreMedia.kCMMetadataBaseDataType_SInt32") } }
+public var kCMMetadataBaseDataType_SInt64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_SInt64", []), "CoreMedia.kCMMetadataBaseDataType_SInt64") } }
+public var kCMMetadataBaseDataType_UInt8: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt8", []), "CoreMedia.kCMMetadataBaseDataType_UInt8") } }
+public var kCMMetadataBaseDataType_UInt16: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt16", []), "CoreMedia.kCMMetadataBaseDataType_UInt16") } }
+public var kCMMetadataBaseDataType_UInt32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt32", []), "CoreMedia.kCMMetadataBaseDataType_UInt32") } }
+public var kCMMetadataBaseDataType_UInt64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_UInt64", []), "CoreMedia.kCMMetadataBaseDataType_UInt64") } }
+public var kCMMetadataBaseDataType_PointF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PointF32", []), "CoreMedia.kCMMetadataBaseDataType_PointF32") } }
+public var kCMMetadataBaseDataType_DimensionsF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_DimensionsF32", []), "CoreMedia.kCMMetadataBaseDataType_DimensionsF32") } }
+public var kCMMetadataBaseDataType_RectF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_RectF32", []), "CoreMedia.kCMMetadataBaseDataType_RectF32") } }
+public var kCMMetadataBaseDataType_AffineTransformF64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_AffineTransformF64", []), "CoreMedia.kCMMetadataBaseDataType_AffineTransformF64") } }
+public var kCMMetadataBaseDataType_PolygonF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PolygonF32", []), "CoreMedia.kCMMetadataBaseDataType_PolygonF32") } }
+public var kCMMetadataBaseDataType_PolylineF32: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PolylineF32", []), "CoreMedia.kCMMetadataBaseDataType_PolylineF32") } }
+public var kCMMetadataBaseDataType_JSON: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_JSON", []), "CoreMedia.kCMMetadataBaseDataType_JSON") } }
+public var kCMMetadataBaseDataType_PerspectiveTransformF64: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataBaseDataType_PerspectiveTransformF64", []), "CoreMedia.kCMMetadataBaseDataType_PerspectiveTransformF64") } }
+public var kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709") } }
+public var kCMMetadataDataType_QuickTimeMetadataDirection: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataDirection", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataDirection") } }
+public var kCMMetadataDataType_QuickTimeMetadataUUID: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataUUID", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataUUID") } }
+public var kCMMetadataDataType_QuickTimeMetadataMilliLux: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMMetadataDataType_QuickTimeMetadataMilliLux", []), "CoreMedia.kCMMetadataDataType_QuickTimeMetadataMilliLux") } }
+public func CMMetadataDataTypeRegistryRegisterDataType(_ dataType: CFString, description: CFString, conformingDataTypes: CFArray) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryRegisterDataType(_:description:conformingDataTypes:)", [dataType, description, conformingDataTypes]), "CoreMedia.CMMetadataDataTypeRegistryRegisterDataType(_:description:conformingDataTypes:)") }
+public func CMMetadataDataTypeRegistryDataTypeIsRegistered(_ dataType: CFString) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryDataTypeIsRegistered(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryDataTypeIsRegistered(_:)") }
+public func CMMetadataDataTypeRegistryGetDataTypeDescription(_ dataType: CFString) -> CFString { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetDataTypeDescription(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryGetDataTypeDescription(_:)") }
+public func CMMetadataDataTypeRegistryGetConformingDataTypes(_ dataType: CFString) -> CFArray { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetConformingDataTypes(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryGetConformingDataTypes(_:)") }
+public func CMMetadataDataTypeRegistryDataTypeConformsToDataType(_ dataType: CFString, conformsTo conformsToDataType: CFString) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryDataTypeConformsToDataType(_:conformsTo:)", [dataType, conformsToDataType]), "CoreMedia.CMMetadataDataTypeRegistryDataTypeConformsToDataType(_:conformsTo:)") }
+public func CMMetadataDataTypeRegistryGetBaseDataTypes() -> CFArray? { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypes()", []), "CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypes()") }
+public func CMMetadataDataTypeRegistryDataTypeIsBaseDataType(_ dataType: CFString) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryDataTypeIsBaseDataType(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryDataTypeIsBaseDataType(_:)") }
+public func CMMetadataDataTypeRegistryGetBaseDataTypeForConformingDataType(_ dataType: CFString) -> CFString { Stub.answer(Behaviour.value("CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypeForConformingDataType(_:)", [dataType]), "CoreMedia.CMMetadataDataTypeRegistryGetBaseDataTypeForConformingDataType(_:)") }
+public var kCMSampleBufferError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_AllocationFailed", []), "CoreMedia.kCMSampleBufferError_AllocationFailed") } }
+public var kCMSampleBufferError_RequiredParameterMissing: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_RequiredParameterMissing", []), "CoreMedia.kCMSampleBufferError_RequiredParameterMissing") } }
+public var kCMSampleBufferError_AlreadyHasDataBuffer: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_AlreadyHasDataBuffer", []), "CoreMedia.kCMSampleBufferError_AlreadyHasDataBuffer") } }
+public var kCMSampleBufferError_BufferNotReady: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_BufferNotReady", []), "CoreMedia.kCMSampleBufferError_BufferNotReady") } }
+public var kCMSampleBufferError_SampleIndexOutOfRange: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_SampleIndexOutOfRange", []), "CoreMedia.kCMSampleBufferError_SampleIndexOutOfRange") } }
+public var kCMSampleBufferError_BufferHasNoSampleSizes: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_BufferHasNoSampleSizes", []), "CoreMedia.kCMSampleBufferError_BufferHasNoSampleSizes") } }
+public var kCMSampleBufferError_BufferHasNoSampleTimingInfo: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_BufferHasNoSampleTimingInfo", []), "CoreMedia.kCMSampleBufferError_BufferHasNoSampleTimingInfo") } }
+public var kCMSampleBufferError_ArrayTooSmall: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_ArrayTooSmall", []), "CoreMedia.kCMSampleBufferError_ArrayTooSmall") } }
+public var kCMSampleBufferError_InvalidEntryCount: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_InvalidEntryCount", []), "CoreMedia.kCMSampleBufferError_InvalidEntryCount") } }
+public var kCMSampleBufferError_CannotSubdivide: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_CannotSubdivide", []), "CoreMedia.kCMSampleBufferError_CannotSubdivide") } }
+public var kCMSampleBufferError_SampleTimingInfoInvalid: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_SampleTimingInfoInvalid", []), "CoreMedia.kCMSampleBufferError_SampleTimingInfoInvalid") } }
+public var kCMSampleBufferError_InvalidMediaTypeForOperation: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_InvalidMediaTypeForOperation", []), "CoreMedia.kCMSampleBufferError_InvalidMediaTypeForOperation") } }
+public var kCMSampleBufferError_InvalidSampleData: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_InvalidSampleData", []), "CoreMedia.kCMSampleBufferError_InvalidSampleData") } }
+public var kCMSampleBufferError_InvalidMediaFormat: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_InvalidMediaFormat", []), "CoreMedia.kCMSampleBufferError_InvalidMediaFormat") } }
+public var kCMSampleBufferError_Invalidated: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_Invalidated", []), "CoreMedia.kCMSampleBufferError_Invalidated") } }
+public var kCMSampleBufferError_DataFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_DataFailed", []), "CoreMedia.kCMSampleBufferError_DataFailed") } }
+public var kCMSampleBufferError_DataCanceled: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferError_DataCanceled", []), "CoreMedia.kCMSampleBufferError_DataCanceled") } }
 public var kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment: UInt32 { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment", []), "CoreMedia.kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment") } }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMSampleBuffer {
-    public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CMSampleBuffer.attachments", "CoreMedia.CMSampleBuffer.attachments", Behaviour.value("CoreMedia.CMSampleBuffer.attachments", [self])) } set { _stubValues.set("CMSampleBuffer.attachments", newValue); Behaviour.call("CoreMedia.CMSampleBuffer.attachments=", [self, newValue]) } }
-    public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMSampleBuffer.propagateAttachments(to:)", [self, destination]) }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMSampleBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setDataBuffer(_ dataBuffer: CMBlockBuffer) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setDataBuffer(_:)", [self, dataBuffer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var dataBuffer: CMBlockBuffer? { get { _stubValues.get("CMSampleBuffer.dataBuffer", "CoreMedia.CMSampleBuffer.dataBuffer", Behaviour.value("CoreMedia.CMSampleBuffer.dataBuffer", [self])) } }
-    @available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) public var taggedBuffers: [CMTaggedBuffer]? { get { _stubValues.get("CMSampleBuffer.taggedBuffers", "CoreMedia.CMSampleBuffer.taggedBuffers", Behaviour.value("CoreMedia.CMSampleBuffer.taggedBuffers", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var dataReadiness: CMSampleBuffer.DataReadiness { get { _stubValues.get("CMSampleBuffer.dataReadiness", "CoreMedia.CMSampleBuffer.dataReadiness", Behaviour.value("CoreMedia.CMSampleBuffer.dataReadiness", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setDataReadiness(_ newValue: CMSampleBuffer.DataReadiness) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setDataReadiness(_:)", [self, newValue]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func makeDataReady() throws { Behaviour.call("CoreMedia.CMSampleBuffer.makeDataReady()", [self]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func trackDataReadiness(_ sampleBufferToTrack: CMSampleBuffer) throws { Behaviour.call("CoreMedia.CMSampleBuffer.trackDataReadiness(_:)", [self, sampleBufferToTrack]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func invalidate() throws { Behaviour.call("CoreMedia.CMSampleBuffer.invalidate()", [self]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setInvalidateHandler(_ body: @escaping (CMSampleBuffer) throws -> Void) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setInvalidateHandler(_:)", [self, body]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var isValid: Bool { get { _stubValues.get("CMSampleBuffer.isValid", "CoreMedia.CMSampleBuffer.isValid", Behaviour.value("CoreMedia.CMSampleBuffer.isValid", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var numSamples: Int { get { _stubValues.get("CMSampleBuffer.numSamples", "CoreMedia.CMSampleBuffer.numSamples", Behaviour.value("CoreMedia.CMSampleBuffer.numSamples", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var duration: CMTime { get { _stubValues.get("CMSampleBuffer.duration", "CoreMedia.CMSampleBuffer.duration", Behaviour.value("CoreMedia.CMSampleBuffer.duration", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var presentationTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.presentationTimeStamp", "CoreMedia.CMSampleBuffer.presentationTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.presentationTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var decodeTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.decodeTimeStamp", "CoreMedia.CMSampleBuffer.decodeTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.decodeTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var outputDuration: CMTime { get { _stubValues.get("CMSampleBuffer.outputDuration", "CoreMedia.CMSampleBuffer.outputDuration", Behaviour.value("CoreMedia.CMSampleBuffer.outputDuration", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var outputPresentationTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.outputPresentationTimeStamp", "CoreMedia.CMSampleBuffer.outputPresentationTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.outputPresentationTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setOutputPresentationTimeStamp(_ pts: CMTime) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setOutputPresentationTimeStamp(_:)", [self, pts]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var outputDecodeTimeStamp: CMTime { get { _stubValues.get("CMSampleBuffer.outputDecodeTimeStamp", "CoreMedia.CMSampleBuffer.outputDecodeTimeStamp", Behaviour.value("CoreMedia.CMSampleBuffer.outputDecodeTimeStamp", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func sampleTimingInfos() throws -> [CMSampleTimingInfo] { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleTimingInfos()", [self]), "CoreMedia.CMSampleBuffer.sampleTimingInfos()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func outputSampleTimingInfos() throws -> [CMSampleTimingInfo] { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.outputSampleTimingInfos()", [self]), "CoreMedia.CMSampleBuffer.outputSampleTimingInfos()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func sampleTimingInfo(at sampleIndex: CMItemIndex) throws -> CMSampleTimingInfo { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleTimingInfo(at:)", [self, sampleIndex]), "CoreMedia.CMSampleBuffer.sampleTimingInfo(at:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func sampleSizes() throws -> [Int] { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleSizes()", [self]), "CoreMedia.CMSampleBuffer.sampleSizes()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func sampleSize(at sampleIndex: Int) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.sampleSize(at:)", [self, sampleIndex]), "CoreMedia.CMSampleBuffer.sampleSize(at:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var totalSampleSize: Int { get { _stubValues.get("CMSampleBuffer.totalSampleSize", "CoreMedia.CMSampleBuffer.totalSampleSize", Behaviour.value("CoreMedia.CMSampleBuffer.totalSampleSize", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var formatDescription: CMFormatDescription? { get { _stubValues.get("CMSampleBuffer.formatDescription", "CoreMedia.CMSampleBuffer.formatDescription", Behaviour.value("CoreMedia.CMSampleBuffer.formatDescription", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var sampleAttachments: CMSampleBuffer.SampleAttachmentsArray { get { _stubValues.get("CMSampleBuffer.sampleAttachments", "CoreMedia.CMSampleBuffer.sampleAttachments", Behaviour.value("CoreMedia.CMSampleBuffer.sampleAttachments", [self])) } set { _stubValues.set("CMSampleBuffer.sampleAttachments", newValue); Behaviour.call("CoreMedia.CMSampleBuffer.sampleAttachments=", [self, newValue]) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMSampleBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func singleSampleBuffers() throws -> CMSampleBuffer.SingleSampleBuffers { Stub.answer(Behaviour.value("CoreMedia.CMSampleBuffer.singleSampleBuffers()", [self]), "CoreMedia.CMSampleBuffer.singleSampleBuffers()") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMSampleBuffer {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var dataBecameReady: NSNotification.Name { get { Stub.statics.get("CMSampleBuffer.dataBecameReady", "CoreMedia.CMSampleBuffer.dataBecameReady", Behaviour.value("CoreMedia.CMSampleBuffer.dataBecameReady", [])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var dataFailed: NSNotification.Name { get { Stub.statics.get("CMSampleBuffer.dataFailed", "CoreMedia.CMSampleBuffer.dataFailed", Behaviour.value("CoreMedia.CMSampleBuffer.dataFailed", [])) } }
-}
 extension CMSampleTimingInfo {
-    @available(iOS 4.0, *) public static var invalid: CMSampleTimingInfo { get { Stub.statics.get("CMSampleTimingInfo.invalid", "CoreMedia.CMSampleTimingInfo.invalid", Behaviour.value("CoreMedia.CMSampleTimingInfo.invalid", [])) } }
+    public static var invalid: CMSampleTimingInfo { get { Stub.statics.get("CMSampleTimingInfo.invalid", "CoreMedia.CMSampleTimingInfo.invalid", Behaviour.value("CoreMedia.CMSampleTimingInfo.invalid", [])) } }
 }
-@available(iOS 4.0, *) public func CMSampleBufferGetDataBuffer(_ sbuf: CMSampleBuffer) -> CMBlockBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDataBuffer(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDataBuffer(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferDataIsReady(_ sbuf: CMSampleBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferDataIsReady(_:)", [sbuf]), "CoreMedia.CMSampleBufferDataIsReady(_:)") }
-@available(iOS 8.0, *) public typealias CMSampleBufferInvalidateHandler = (CMSampleBuffer) -> Void
-@available(iOS 4.0, *) public func CMSampleBufferIsValid(_ sbuf: CMSampleBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferIsValid(_:)", [sbuf]), "CoreMedia.CMSampleBufferIsValid(_:)") }
-@available(iOS 4.0, *) public var kCMSampleBufferNotification_DataBecameReady: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferNotification_DataBecameReady", []), "CoreMedia.kCMSampleBufferNotification_DataBecameReady") } }
-@available(iOS 8.0, *) public var kCMSampleBufferNotification_DataFailed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferNotification_DataFailed", []), "CoreMedia.kCMSampleBufferNotification_DataFailed") } }
-@available(iOS 8.0, *) public var kCMSampleBufferNotificationParameter_OSStatus: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferNotificationParameter_OSStatus", []), "CoreMedia.kCMSampleBufferNotificationParameter_OSStatus") } }
-@available(iOS 4.0, *) public var kCMSampleBufferConduitNotification_InhibitOutputUntil: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotification_InhibitOutputUntil", []), "CoreMedia.kCMSampleBufferConduitNotification_InhibitOutputUntil") } }
-@available(iOS 4.0, *) public var kCMSampleBufferConduitNotificationParameter_ResumeTag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_ResumeTag", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_ResumeTag") } }
-@available(iOS 4.0, *) public var kCMSampleBufferConduitNotification_ResetOutput: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotification_ResetOutput", []), "CoreMedia.kCMSampleBufferConduitNotification_ResetOutput") } }
-@available(iOS 4.3, *) public var kCMSampleBufferConduitNotification_UpcomingOutputPTSRangeChanged: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotification_UpcomingOutputPTSRangeChanged", []), "CoreMedia.kCMSampleBufferConduitNotification_UpcomingOutputPTSRangeChanged") } }
-@available(iOS 4.3, *) public var kCMSampleBufferConduitNotificationParameter_UpcomingOutputPTSRangeMayOverlapQueuedOutputPTSRange: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_UpcomingOutputPTSRangeMayOverlapQueuedOutputPTSRange", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_UpcomingOutputPTSRangeMayOverlapQueuedOutputPTSRange") } }
-@available(iOS 4.3, *) public var kCMSampleBufferConduitNotificationParameter_MinUpcomingOutputPTS: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_MinUpcomingOutputPTS", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_MinUpcomingOutputPTS") } }
-@available(iOS 5.0, *) public var kCMSampleBufferConduitNotificationParameter_MaxUpcomingOutputPTS: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_MaxUpcomingOutputPTS", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_MaxUpcomingOutputPTS") } }
-@available(iOS 4.0, *) public var kCMSampleBufferConsumerNotification_BufferConsumed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConsumerNotification_BufferConsumed", []), "CoreMedia.kCMSampleBufferConsumerNotification_BufferConsumed") } }
-@available(iOS 4.0, *) public func CMSampleBufferGetNumSamples(_ sbuf: CMSampleBuffer) -> CMItemCount { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetNumSamples(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetNumSamples(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetDuration(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDuration(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDuration(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetPresentationTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetPresentationTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetPresentationTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetDecodeTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDecodeTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDecodeTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetOutputDuration(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputDuration(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetOutputDuration(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetOutputPresentationTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputPresentationTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetOutputPresentationTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetOutputDecodeTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputDecodeTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetOutputDecodeTimeStamp(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetSampleSize(_ sbuf: CMSampleBuffer, at sampleIndex: CMItemIndex) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleSize(_:at:)", [sbuf, sampleIndex]), "CoreMedia.CMSampleBufferGetSampleSize(_:at:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetTotalSampleSize(_ sbuf: CMSampleBuffer) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetTotalSampleSize(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetTotalSampleSize(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetFormatDescription(_ sbuf: CMSampleBuffer) -> CMFormatDescription? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetFormatDescription(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetFormatDescription(_:)") }
-@available(iOS 4.0, *) public func CMSampleBufferGetSampleAttachmentsArray(_ sbuf: CMSampleBuffer, createIfNecessary: Bool) -> CFArray? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleAttachmentsArray(_:createIfNecessary:)", [sbuf, createIfNecessary]), "CoreMedia.CMSampleBufferGetSampleAttachmentsArray(_:createIfNecessary:)") }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_NotSync: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_NotSync", []), "CoreMedia.kCMSampleAttachmentKey_NotSync") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_PartialSync: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_PartialSync", []), "CoreMedia.kCMSampleAttachmentKey_PartialSync") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_HasRedundantCoding: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HasRedundantCoding", []), "CoreMedia.kCMSampleAttachmentKey_HasRedundantCoding") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_IsDependedOnByOthers: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_IsDependedOnByOthers", []), "CoreMedia.kCMSampleAttachmentKey_IsDependedOnByOthers") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_DependsOnOthers: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_DependsOnOthers", []), "CoreMedia.kCMSampleAttachmentKey_DependsOnOthers") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_EarlierDisplayTimesAllowed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_EarlierDisplayTimesAllowed", []), "CoreMedia.kCMSampleAttachmentKey_EarlierDisplayTimesAllowed") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_DisplayImmediately: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_DisplayImmediately", []), "CoreMedia.kCMSampleAttachmentKey_DisplayImmediately") } }
-@available(iOS 4.0, *) public var kCMSampleAttachmentKey_DoNotDisplay: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_DoNotDisplay", []), "CoreMedia.kCMSampleAttachmentKey_DoNotDisplay") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_ResetDecoderBeforeDecoding: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_ResetDecoderBeforeDecoding", []), "CoreMedia.kCMSampleBufferAttachmentKey_ResetDecoderBeforeDecoding") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_DrainAfterDecoding: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DrainAfterDecoding", []), "CoreMedia.kCMSampleBufferAttachmentKey_DrainAfterDecoding") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_PostNotificationWhenConsumed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_PostNotificationWhenConsumed", []), "CoreMedia.kCMSampleBufferAttachmentKey_PostNotificationWhenConsumed") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_ResumeOutput: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_ResumeOutput", []), "CoreMedia.kCMSampleBufferAttachmentKey_ResumeOutput") } }
-@available(iOS 11.0, *) public var kCMSampleAttachmentKey_HEVCTemporalLevelInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCTemporalLevelInfo", []), "CoreMedia.kCMSampleAttachmentKey_HEVCTemporalLevelInfo") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_TemporalLevel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_TemporalLevel", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_TemporalLevel") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_ProfileSpace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileSpace", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileSpace") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_TierFlag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_TierFlag", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_TierFlag") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_ProfileIndex: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileIndex", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileIndex") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_ProfileCompatibilityFlags: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileCompatibilityFlags", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileCompatibilityFlags") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_ConstraintIndicatorFlags: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ConstraintIndicatorFlags", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ConstraintIndicatorFlags") } }
-@available(iOS 11.0, *) public var kCMHEVCTemporalLevelInfoKey_LevelIndex: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_LevelIndex", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_LevelIndex") } }
-@available(iOS 11.0, *) public var kCMSampleAttachmentKey_HEVCTemporalSubLayerAccess: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCTemporalSubLayerAccess", []), "CoreMedia.kCMSampleAttachmentKey_HEVCTemporalSubLayerAccess") } }
-@available(iOS 11.0, *) public var kCMSampleAttachmentKey_HEVCStepwiseTemporalSubLayerAccess: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCStepwiseTemporalSubLayerAccess", []), "CoreMedia.kCMSampleAttachmentKey_HEVCStepwiseTemporalSubLayerAccess") } }
-@available(iOS 11.0, *) public var kCMSampleAttachmentKey_HEVCSyncSampleNALUnitType: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCSyncSampleNALUnitType", []), "CoreMedia.kCMSampleAttachmentKey_HEVCSyncSampleNALUnitType") } }
-@available(iOS 13.0, *) public var kCMSampleAttachmentKey_AudioIndependentSampleDecoderRefreshCount: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_AudioIndependentSampleDecoderRefreshCount", []), "CoreMedia.kCMSampleAttachmentKey_AudioIndependentSampleDecoderRefreshCount") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_TransitionID: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_TransitionID", []), "CoreMedia.kCMSampleBufferAttachmentKey_TransitionID") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_TrimDurationAtStart: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtStart", []), "CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtStart") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_TrimDurationAtEnd: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtEnd", []), "CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtEnd") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_SpeedMultiplier: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_SpeedMultiplier", []), "CoreMedia.kCMSampleBufferAttachmentKey_SpeedMultiplier") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_Reverse: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_Reverse", []), "CoreMedia.kCMSampleBufferAttachmentKey_Reverse") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_FillDiscontinuitiesWithSilence: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_FillDiscontinuitiesWithSilence", []), "CoreMedia.kCMSampleBufferAttachmentKey_FillDiscontinuitiesWithSilence") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_EmptyMedia: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_EmptyMedia", []), "CoreMedia.kCMSampleBufferAttachmentKey_EmptyMedia") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_PermanentEmptyMedia: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_PermanentEmptyMedia", []), "CoreMedia.kCMSampleBufferAttachmentKey_PermanentEmptyMedia") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_DisplayEmptyMediaImmediately: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DisplayEmptyMediaImmediately", []), "CoreMedia.kCMSampleBufferAttachmentKey_DisplayEmptyMediaImmediately") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_EndsPreviousSampleDuration: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_EndsPreviousSampleDuration", []), "CoreMedia.kCMSampleBufferAttachmentKey_EndsPreviousSampleDuration") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_SampleReferenceURL: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceURL", []), "CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceURL") } }
-@available(iOS 4.0, *) public var kCMSampleBufferAttachmentKey_SampleReferenceByteOffset: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceByteOffset", []), "CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceByteOffset") } }
-@available(iOS 4.3, *) public var kCMSampleBufferAttachmentKey_GradualDecoderRefresh: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_GradualDecoderRefresh", []), "CoreMedia.kCMSampleBufferAttachmentKey_GradualDecoderRefresh") } }
-@available(iOS 6.0, *) public var kCMSampleBufferAttachmentKey_DroppedFrameReason: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReason", []), "CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReason") } }
-@available(iOS 6.0, *) public var kCMSampleBufferDroppedFrameReason_FrameWasLate: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReason_FrameWasLate", []), "CoreMedia.kCMSampleBufferDroppedFrameReason_FrameWasLate") } }
-@available(iOS 6.0, *) public var kCMSampleBufferDroppedFrameReason_OutOfBuffers: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReason_OutOfBuffers", []), "CoreMedia.kCMSampleBufferDroppedFrameReason_OutOfBuffers") } }
-@available(iOS 6.0, *) public var kCMSampleBufferDroppedFrameReason_Discontinuity: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReason_Discontinuity", []), "CoreMedia.kCMSampleBufferDroppedFrameReason_Discontinuity") } }
-@available(iOS 7.0, *) public var kCMSampleBufferAttachmentKey_DroppedFrameReasonInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReasonInfo", []), "CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReasonInfo") } }
-@available(iOS 7.0, *) public var kCMSampleBufferDroppedFrameReasonInfo_CameraModeSwitch: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReasonInfo_CameraModeSwitch", []), "CoreMedia.kCMSampleBufferDroppedFrameReasonInfo_CameraModeSwitch") } }
-@available(iOS 9.0, *) public var kCMSampleBufferAttachmentKey_StillImageLensStabilizationInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_StillImageLensStabilizationInfo", []), "CoreMedia.kCMSampleBufferAttachmentKey_StillImageLensStabilizationInfo") } }
-@available(iOS 9.0, *) public var kCMSampleBufferLensStabilizationInfo_Active: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_Active", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_Active") } }
-@available(iOS 9.0, *) public var kCMSampleBufferLensStabilizationInfo_OutOfRange: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_OutOfRange", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_OutOfRange") } }
-@available(iOS 9.0, *) public var kCMSampleBufferLensStabilizationInfo_Unavailable: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_Unavailable", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_Unavailable") } }
-@available(iOS 9.0, *) public var kCMSampleBufferLensStabilizationInfo_Off: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_Off", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_Off") } }
-@available(iOS 11.0, *) public var kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix", []), "CoreMedia.kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix") } }
-@available(iOS 8.0, *) public var kCMSampleBufferAttachmentKey_ForceKeyFrame: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_ForceKeyFrame", []), "CoreMedia.kCMSampleBufferAttachmentKey_ForceKeyFrame") } }
-@available(iOS 15.0, *) public var kCMSampleAttachmentKey_CryptorSubsampleAuxiliaryData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_CryptorSubsampleAuxiliaryData", []), "CoreMedia.kCMSampleAttachmentKey_CryptorSubsampleAuxiliaryData") } }
-@available(iOS 16.0, *) public var kCMSampleAttachmentKey_HDR10PlusPerFrameData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HDR10PlusPerFrameData", []), "CoreMedia.kCMSampleAttachmentKey_HDR10PlusPerFrameData") } }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMSimpleQueue {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func enqueue(_ element: UnsafeRawPointer) throws { Behaviour.call("CoreMedia.CMSimpleQueue.enqueue(_:)", [self, element]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func dequeue() -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueue.dequeue()", [self]), "CoreMedia.CMSimpleQueue.dequeue()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var head: UnsafeRawPointer? { get { _stubValues.get("CMSimpleQueue.head", "CoreMedia.CMSimpleQueue.head", Behaviour.value("CoreMedia.CMSimpleQueue.head", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func reset() throws { Behaviour.call("CoreMedia.CMSimpleQueue.reset()", [self]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var capacity: Int { get { _stubValues.get("CMSimpleQueue.capacity", "CoreMedia.CMSimpleQueue.capacity", Behaviour.value("CoreMedia.CMSimpleQueue.capacity", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var count: Int { get { _stubValues.get("CMSimpleQueue.count", "CoreMedia.CMSimpleQueue.count", Behaviour.value("CoreMedia.CMSimpleQueue.count", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var fullness: Float { get { _stubValues.get("CMSimpleQueue.fullness", "CoreMedia.CMSimpleQueue.fullness", Behaviour.value("CoreMedia.CMSimpleQueue.fullness", [self])) } }
-}
-@available(iOS 5.0, *) public func CMSimpleQueueDequeue(_ queue: CMSimpleQueue) -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueDequeue(_:)", [queue]), "CoreMedia.CMSimpleQueueDequeue(_:)") }
-@available(iOS 5.0, *) public func CMSimpleQueueGetHead(_ queue: CMSimpleQueue) -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetHead(_:)", [queue]), "CoreMedia.CMSimpleQueueGetHead(_:)") }
-@available(iOS 5.0, *) public func CMSimpleQueueGetCapacity(_ queue: CMSimpleQueue) -> Int32 { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetCapacity(_:)", [queue]), "CoreMedia.CMSimpleQueueGetCapacity(_:)") }
-@available(iOS 5.0, *) public func CMSimpleQueueGetCount(_ queue: CMSimpleQueue) -> Int32 { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetCount(_:)", [queue]), "CoreMedia.CMSimpleQueueGetCount(_:)") }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMClock {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var hostTimeClock: CMClock { get { Stub.statics.get("CMClock.hostTimeClock", "CoreMedia.CMClock.hostTimeClock", Behaviour.value("CoreMedia.CMClock.hostTimeClock", [])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static func convertHostTimeToSystemUnits(_ hostTime: CMTime) -> UInt64 { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertHostTimeToSystemUnits(_:)", [hostTime]), "CoreMedia.CMClock.convertHostTimeToSystemUnits(_:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static func convertSystemUnitsToHostTime(_ systemUnits: UInt64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertSystemUnitsToHostTime(_:)", [systemUnits]), "CoreMedia.CMClock.convertSystemUnitsToHostTime(_:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var time: CMTime { get { _stubValues.get("CMClock.time", "CoreMedia.CMClock.time", Behaviour.value("CoreMedia.CMClock.time", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func anchorTime() throws -> (anchorTime: CMTime, referenceTime: CMTime) { Stub.answer(Behaviour.value("CoreMedia.CMClock.anchorTime()", [self]), "CoreMedia.CMClock.anchorTime()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func mightDrift(relativeTo otherClock: CMClock) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMClock.mightDrift(relativeTo:)", [self, otherClock]), "CoreMedia.CMClock.mightDrift(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func invalidate() { Behaviour.call("CoreMedia.CMClock.invalidate()", [self]) }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMClock {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func rate<T>(relativeTo relativeToClockOrTimebase: T) -> Double where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.rate(relativeTo:)", [self, relativeToClockOrTimebase]), "CoreMedia.CMClock.rate(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.rateAndAnchorTime(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMClock.rateAndAnchorTime(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertTime(_:to:)", [self, time, clockOrTimebase]), "CoreMedia.CMClock.convertTime(_:to:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMClock.mightDrift(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMClock.mightDrift(relativeTo:)") }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMTimebase {
-    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public var sourceTimebase: CMTimebase? { get { _stubValues.get("CMTimebase.sourceTimebase", "CoreMedia.CMTimebase.sourceTimebase", Behaviour.value("CoreMedia.CMTimebase.sourceTimebase", [self])) } }
-    @available(macOS, introduced: 10.15, deprecated: 12.0, renamed: "sourceTimebase") @available(iOS, introduced: 13.0, deprecated: 15.0, renamed: "sourceTimebase") @available(tvOS, introduced: 13.0, deprecated: 15.0, renamed: "sourceTimebase") @available(watchOS, introduced: 6.0, deprecated: 8.0, renamed: "sourceTimebase") public var masterTimebase: CMTimebase? { get { _stubValues.get("CMTimebase.masterTimebase", "CoreMedia.CMTimebase.masterTimebase", Behaviour.value("CoreMedia.CMTimebase.masterTimebase", [self])) } }
-    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public var sourceClock: CMClock? { get { _stubValues.get("CMTimebase.sourceClock", "CoreMedia.CMTimebase.sourceClock", Behaviour.value("CoreMedia.CMTimebase.sourceClock", [self])) } }
-    @available(macOS, introduced: 10.15, deprecated: 12.0, renamed: "sourceClock") @available(iOS, introduced: 13.0, deprecated: 15.0, renamed: "sourceClock") @available(tvOS, introduced: 13.0, deprecated: 15.0, renamed: "sourceClock") @available(watchOS, introduced: 6.0, deprecated: 8.0, renamed: "sourceClock") public var masterClock: CMClock? { get { _stubValues.get("CMTimebase.masterClock", "CoreMedia.CMTimebase.masterClock", Behaviour.value("CoreMedia.CMTimebase.masterClock", [self])) } }
-    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public var source: any CMSyncProtocol { get { _stubValues.get("CMTimebase.source", "CoreMedia.CMTimebase.source", Behaviour.value("CoreMedia.CMTimebase.source", [self])) } set { _stubValues.set("CMTimebase.source", newValue); Behaviour.call("CoreMedia.CMTimebase.source=", [self, newValue]) } }
-    @available(macOS, introduced: 10.15, deprecated: 12.0, renamed: "source") @available(iOS, introduced: 13.0, deprecated: 15.0, renamed: "source") @available(tvOS, introduced: 13.0, deprecated: 15.0, renamed: "source") @available(watchOS, introduced: 6.0, deprecated: 8.0, renamed: "source") public var master: any CMSyncProtocol { get { _stubValues.get("CMTimebase.master", "CoreMedia.CMTimebase.master", Behaviour.value("CoreMedia.CMTimebase.master", [self])) } set { _stubValues.set("CMTimebase.master", newValue); Behaviour.call("CoreMedia.CMTimebase.master=", [self, newValue]) } }
-    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *) public var ultimateSourceClock: CMClock { get { _stubValues.get("CMTimebase.ultimateSourceClock", "CoreMedia.CMTimebase.ultimateSourceClock", Behaviour.value("CoreMedia.CMTimebase.ultimateSourceClock", [self])) } }
-    @available(macOS, introduced: 10.15, deprecated: 12.0, renamed: "ultimateSourceClock") @available(iOS, introduced: 13.0, deprecated: 15.0, renamed: "ultimateSourceClock") @available(tvOS, introduced: 13.0, deprecated: 15.0, renamed: "ultimateSourceClock") @available(watchOS, introduced: 6.0, deprecated: 8.0, renamed: "ultimateSourceClock") public var ultimateMasterClock: CMClock { get { _stubValues.get("CMTimebase.ultimateMasterClock", "CoreMedia.CMTimebase.ultimateMasterClock", Behaviour.value("CoreMedia.CMTimebase.ultimateMasterClock", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var time: CMTime { get { _stubValues.get("CMTimebase.time", "CoreMedia.CMTimebase.time", Behaviour.value("CoreMedia.CMTimebase.time", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func time(withTimescale timescale: CMTimeScale, rounding: CMTimeRoundingMethod = .`default`) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.time(withTimescale:rounding:)", [self, timescale, rounding]), "CoreMedia.CMTimebase.time(withTimescale:rounding:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setTime(_ time: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setTime(_:)", [self, time]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setAnchorTime(_ anchorTime: CMTime, referenceTime: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setAnchorTime(_:referenceTime:)", [self, anchorTime, referenceTime]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var rate: Double { get { _stubValues.get("CMTimebase.rate", "CoreMedia.CMTimebase.rate", Behaviour.value("CoreMedia.CMTimebase.rate", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var timeAndRate: (time: CMTime, rate: Double) { get { _stubValues.get("CMTimebase.timeAndRate", "CoreMedia.CMTimebase.timeAndRate", Behaviour.value("CoreMedia.CMTimebase.timeAndRate", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setRate(_ rate: Double) throws { Behaviour.call("CoreMedia.CMTimebase.setRate(_:)", [self, rate]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setRateAndAnchorTime(rate: Double, anchorTime: CMTime, referenceTime: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setRateAndAnchorTime(rate:anchorTime:referenceTime:)", [self, rate, anchorTime, referenceTime]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var effectiveRate: Double { get { _stubValues.get("CMTimebase.effectiveRate", "CoreMedia.CMTimebase.effectiveRate", Behaviour.value("CoreMedia.CMTimebase.effectiveRate", [self])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func addTimer(_ timer: Timer, on runloop: RunLoop) throws { Behaviour.call("CoreMedia.CMTimebase.addTimer(_:on:)", [self, timer, runloop]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var veryLongTimeInterval: CFTimeInterval { get { Stub.statics.get("CMTimebase.veryLongTimeInterval", "CoreMedia.CMTimebase.veryLongTimeInterval", Behaviour.value("CoreMedia.CMTimebase.veryLongTimeInterval", [])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func removeTimer(_ timer: Timer) throws { Behaviour.call("CoreMedia.CMTimebase.removeTimer(_:)", [self, timer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setTimerNextFireTime(_ timer: Timer, fireTime: CMTime) throws { Behaviour.call("CoreMedia.CMTimebase.setTimerNextFireTime(_:fireTime:)", [self, timer, fireTime]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setTimerToFireImmediately(_ timer: Timer) throws { Behaviour.call("CoreMedia.CMTimebase.setTimerToFireImmediately(_:)", [self, timer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func addTimer<T>(_ timer: T) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.addTimer(_:)", [self, timer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func removeTimer<T>(_ timer: T) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.removeTimer(_:)", [self, timer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setTimerNextFireTime<T>(_ timer: T, fireTime: CMTime) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.setTimerNextFireTime(_:fireTime:)", [self, timer, fireTime]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func setTimerToFireImmediately<T>(_ timer: T) throws where T : DispatchSourceTimer { Behaviour.call("CoreMedia.CMTimebase.setTimerToFireImmediately(_:)", [self, timer]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func notificationBarrier() throws { Behaviour.call("CoreMedia.CMTimebase.notificationBarrier()", [self]) }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMTimebase {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var effectiveRateChanged: NSNotification.Name { get { Stub.statics.get("CMTimebase.effectiveRateChanged", "CoreMedia.CMTimebase.effectiveRateChanged", Behaviour.value("CoreMedia.CMTimebase.effectiveRateChanged", [])) } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public static var timeJumped: NSNotification.Name { get { Stub.statics.get("CMTimebase.timeJumped", "CoreMedia.CMTimebase.timeJumped", Behaviour.value("CoreMedia.CMTimebase.timeJumped", [])) } }
-}
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMTimebase {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func rate<T>(relativeTo relativeToClockOrTimebase: T) -> Double where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.rate(relativeTo:)", [self, relativeToClockOrTimebase]), "CoreMedia.CMTimebase.rate(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.rateAndAnchorTime(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMTimebase.rateAndAnchorTime(relativeTo:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.convertTime(_:to:)", [self, time, clockOrTimebase]), "CoreMedia.CMTimebase.convertTime(_:to:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func mightDrift<T>(relativeTo clockOrTimebase: T) -> Bool where T : CMSyncProtocol { Stub.answer(Behaviour.value("CoreMedia.CMTimebase.mightDrift(relativeTo:)", [self, clockOrTimebase]), "CoreMedia.CMTimebase.mightDrift(relativeTo:)") }
-}
-@available(iOS 6.0, *) public typealias CMClockOrTimebase = CFTypeRef
+public typealias CMSampleBufferMakeDataReadyHandler = (CMSampleBuffer) -> OSStatus
+public func CMSampleBufferCreateWithMakeDataReadyHandler(_ allocator: CFAllocator?, _ dataBuffer: CMBlockBuffer?, _ dataReady: Bool, _ formatDescription: CMFormatDescription?, _ numSamples: CMItemCount, _ numSampleTimingEntries: CMItemCount, _ sampleTimingArray: UnsafePointer<CMSampleTimingInfo>?, _ numSampleSizeEntries: CMItemCount, _ sampleSizeArray: UnsafePointer<Int>?, _ sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>, _ makeDataReadyHandler: CMSampleBufferMakeDataReadyHandler?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateWithMakeDataReadyHandler(_:_:_:_:_:_:_:_:_:_:_:)", [allocator, dataBuffer, dataReady, formatDescription, numSamples, numSampleTimingEntries, sampleTimingArray, numSampleSizeEntries, sampleSizeArray, sampleBufferOut, makeDataReadyHandler]), "CoreMedia.CMSampleBufferCreateWithMakeDataReadyHandler(_:_:_:_:_:_:_:_:_:_:_:)") }
+public func CMSampleBufferCreateReady(allocator: CFAllocator?, dataBuffer: CMBlockBuffer?, formatDescription: CMFormatDescription?, sampleCount numSamples: CMItemCount, sampleTimingEntryCount numSampleTimingEntries: CMItemCount, sampleTimingArray: UnsafePointer<CMSampleTimingInfo>?, sampleSizeEntryCount numSampleSizeEntries: CMItemCount, sampleSizeArray: UnsafePointer<Int>?, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateReady(allocator:dataBuffer:formatDescription:sampleCount:sampleTimingEntryCount:sampleTimingArray:sampleSizeEntryCount:sampleSizeArray:sampleBufferOut:)", [allocator, dataBuffer, formatDescription, numSamples, numSampleTimingEntries, sampleTimingArray, numSampleSizeEntries, sampleSizeArray, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateReady(allocator:dataBuffer:formatDescription:sampleCount:sampleTimingEntryCount:sampleTimingArray:sampleSizeEntryCount:sampleSizeArray:sampleBufferOut:)") }
+public func CMSampleBufferCreateCopy(allocator: CFAllocator?, sampleBuffer sbuf: CMSampleBuffer, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateCopy(allocator:sampleBuffer:sampleBufferOut:)", [allocator, sbuf, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateCopy(allocator:sampleBuffer:sampleBufferOut:)") }
+public func CMSampleBufferCreateCopyWithNewTiming(allocator: CFAllocator?, sampleBuffer originalSBuf: CMSampleBuffer, sampleTimingEntryCount numSampleTimingEntries: CMItemCount, sampleTimingArray: UnsafePointer<CMSampleTimingInfo>?, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateCopyWithNewTiming(allocator:sampleBuffer:sampleTimingEntryCount:sampleTimingArray:sampleBufferOut:)", [allocator, originalSBuf, numSampleTimingEntries, sampleTimingArray, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateCopyWithNewTiming(allocator:sampleBuffer:sampleTimingEntryCount:sampleTimingArray:sampleBufferOut:)") }
+public func CMSampleBufferCopySampleBufferForRange(allocator: CFAllocator?, sampleBuffer sbuf: CMSampleBuffer, sampleRange: CFRange, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCopySampleBufferForRange(allocator:sampleBuffer:sampleRange:sampleBufferOut:)", [allocator, sbuf, sampleRange, sampleBufferOut]), "CoreMedia.CMSampleBufferCopySampleBufferForRange(allocator:sampleBuffer:sampleRange:sampleBufferOut:)") }
+public func CMSampleBufferGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetTypeID()", []), "CoreMedia.CMSampleBufferGetTypeID()") }
+public func CMSampleBufferSetDataBuffer(_ sbuf: CMSampleBuffer, newValue dataBuffer: CMBlockBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetDataBuffer(_:newValue:)", [sbuf, dataBuffer]), "CoreMedia.CMSampleBufferSetDataBuffer(_:newValue:)") }
+public func CMSampleBufferGetDataBuffer(_ sbuf: CMSampleBuffer) -> CMBlockBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDataBuffer(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDataBuffer(_:)") }
+public func CMSampleBufferSetDataReady(_ sbuf: CMSampleBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetDataReady(_:)", [sbuf]), "CoreMedia.CMSampleBufferSetDataReady(_:)") }
+public func CMSampleBufferDataIsReady(_ sbuf: CMSampleBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferDataIsReady(_:)", [sbuf]), "CoreMedia.CMSampleBufferDataIsReady(_:)") }
+public func CMSampleBufferSetDataFailed(_ sbuf: CMSampleBuffer, status: OSStatus) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetDataFailed(_:status:)", [sbuf, status]), "CoreMedia.CMSampleBufferSetDataFailed(_:status:)") }
+public func CMSampleBufferHasDataFailed(_ sbuf: CMSampleBuffer, statusOut: UnsafeMutablePointer<OSStatus>?) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferHasDataFailed(_:statusOut:)", [sbuf, statusOut]), "CoreMedia.CMSampleBufferHasDataFailed(_:statusOut:)") }
+public func CMSampleBufferMakeDataReady(_ sbuf: CMSampleBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferMakeDataReady(_:)", [sbuf]), "CoreMedia.CMSampleBufferMakeDataReady(_:)") }
+public func CMSampleBufferTrackDataReadiness(_ sbuf: CMSampleBuffer, sampleBufferToTrack: CMSampleBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferTrackDataReadiness(_:sampleBufferToTrack:)", [sbuf, sampleBufferToTrack]), "CoreMedia.CMSampleBufferTrackDataReadiness(_:sampleBufferToTrack:)") }
+public func CMSampleBufferInvalidate(_ sbuf: CMSampleBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferInvalidate(_:)", [sbuf]), "CoreMedia.CMSampleBufferInvalidate(_:)") }
+public typealias CMSampleBufferInvalidateHandler = (CMSampleBuffer) -> Void
+public func CMSampleBufferSetInvalidateHandler(_ sbuf: CMSampleBuffer, invalidateHandler: @escaping CMSampleBufferInvalidateHandler) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetInvalidateHandler(_:invalidateHandler:)", [sbuf, invalidateHandler]), "CoreMedia.CMSampleBufferSetInvalidateHandler(_:invalidateHandler:)") }
+public func CMSampleBufferIsValid(_ sbuf: CMSampleBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferIsValid(_:)", [sbuf]), "CoreMedia.CMSampleBufferIsValid(_:)") }
+public var kCMSampleBufferNotification_DataBecameReady: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferNotification_DataBecameReady", []), "CoreMedia.kCMSampleBufferNotification_DataBecameReady") } }
+public var kCMSampleBufferNotification_DataFailed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferNotification_DataFailed", []), "CoreMedia.kCMSampleBufferNotification_DataFailed") } }
+public var kCMSampleBufferNotificationParameter_OSStatus: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferNotificationParameter_OSStatus", []), "CoreMedia.kCMSampleBufferNotificationParameter_OSStatus") } }
+public var kCMSampleBufferConduitNotification_InhibitOutputUntil: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotification_InhibitOutputUntil", []), "CoreMedia.kCMSampleBufferConduitNotification_InhibitOutputUntil") } }
+public var kCMSampleBufferConduitNotificationParameter_ResumeTag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_ResumeTag", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_ResumeTag") } }
+public var kCMSampleBufferConduitNotification_ResetOutput: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotification_ResetOutput", []), "CoreMedia.kCMSampleBufferConduitNotification_ResetOutput") } }
+public var kCMSampleBufferConduitNotification_UpcomingOutputPTSRangeChanged: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotification_UpcomingOutputPTSRangeChanged", []), "CoreMedia.kCMSampleBufferConduitNotification_UpcomingOutputPTSRangeChanged") } }
+public var kCMSampleBufferConduitNotificationParameter_UpcomingOutputPTSRangeMayOverlapQueuedOutputPTSRange: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_UpcomingOutputPTSRangeMayOverlapQueuedOutputPTSRange", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_UpcomingOutputPTSRangeMayOverlapQueuedOutputPTSRange") } }
+public var kCMSampleBufferConduitNotificationParameter_MinUpcomingOutputPTS: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_MinUpcomingOutputPTS", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_MinUpcomingOutputPTS") } }
+public var kCMSampleBufferConduitNotificationParameter_MaxUpcomingOutputPTS: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConduitNotificationParameter_MaxUpcomingOutputPTS", []), "CoreMedia.kCMSampleBufferConduitNotificationParameter_MaxUpcomingOutputPTS") } }
+public var kCMSampleBufferConsumerNotification_BufferConsumed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferConsumerNotification_BufferConsumed", []), "CoreMedia.kCMSampleBufferConsumerNotification_BufferConsumed") } }
+public func CMSampleBufferGetNumSamples(_ sbuf: CMSampleBuffer) -> CMItemCount { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetNumSamples(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetNumSamples(_:)") }
+public func CMSampleBufferGetDuration(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDuration(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDuration(_:)") }
+public func CMSampleBufferGetPresentationTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetPresentationTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetPresentationTimeStamp(_:)") }
+public func CMSampleBufferGetDecodeTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDecodeTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDecodeTimeStamp(_:)") }
+public func CMSampleBufferGetOutputDuration(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputDuration(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetOutputDuration(_:)") }
+public func CMSampleBufferGetOutputPresentationTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputPresentationTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetOutputPresentationTimeStamp(_:)") }
+public func CMSampleBufferSetOutputPresentationTimeStamp(_ sbuf: CMSampleBuffer, newValue outputPresentationTimeStamp: CMTime) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetOutputPresentationTimeStamp(_:newValue:)", [sbuf, outputPresentationTimeStamp]), "CoreMedia.CMSampleBufferSetOutputPresentationTimeStamp(_:newValue:)") }
+public func CMSampleBufferGetOutputDecodeTimeStamp(_ sbuf: CMSampleBuffer) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputDecodeTimeStamp(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetOutputDecodeTimeStamp(_:)") }
+public func CMSampleBufferGetSampleTimingInfoArray(_ sbuf: CMSampleBuffer, entryCount numSampleTimingEntries: CMItemCount, arrayToFill timingArrayOut: UnsafeMutablePointer<CMSampleTimingInfo>?, entriesNeededOut timingArrayEntriesNeededOut: UnsafeMutablePointer<CMItemCount>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleTimingInfoArray(_:entryCount:arrayToFill:entriesNeededOut:)", [sbuf, numSampleTimingEntries, timingArrayOut, timingArrayEntriesNeededOut]), "CoreMedia.CMSampleBufferGetSampleTimingInfoArray(_:entryCount:arrayToFill:entriesNeededOut:)") }
+public func CMSampleBufferGetOutputSampleTimingInfoArray(_ sbuf: CMSampleBuffer, entryCount timingArrayEntries: CMItemCount, arrayToFill timingArrayOut: UnsafeMutablePointer<CMSampleTimingInfo>?, entriesNeededOut timingArrayEntriesNeededOut: UnsafeMutablePointer<CMItemCount>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetOutputSampleTimingInfoArray(_:entryCount:arrayToFill:entriesNeededOut:)", [sbuf, timingArrayEntries, timingArrayOut, timingArrayEntriesNeededOut]), "CoreMedia.CMSampleBufferGetOutputSampleTimingInfoArray(_:entryCount:arrayToFill:entriesNeededOut:)") }
+public func CMSampleBufferGetSampleTimingInfo(_ sbuf: CMSampleBuffer, at sampleIndex: CMItemIndex, timingInfoOut: UnsafeMutablePointer<CMSampleTimingInfo>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleTimingInfo(_:at:timingInfoOut:)", [sbuf, sampleIndex, timingInfoOut]), "CoreMedia.CMSampleBufferGetSampleTimingInfo(_:at:timingInfoOut:)") }
+public func CMSampleBufferGetSampleSizeArray(_ sbuf: CMSampleBuffer, entryCount sizeArrayEntries: CMItemCount, arrayToFill sizeArrayOut: UnsafeMutablePointer<Int>?, entriesNeededOut sizeArrayEntriesNeededOut: UnsafeMutablePointer<CMItemCount>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleSizeArray(_:entryCount:arrayToFill:entriesNeededOut:)", [sbuf, sizeArrayEntries, sizeArrayOut, sizeArrayEntriesNeededOut]), "CoreMedia.CMSampleBufferGetSampleSizeArray(_:entryCount:arrayToFill:entriesNeededOut:)") }
+public func CMSampleBufferGetSampleSize(_ sbuf: CMSampleBuffer, at sampleIndex: CMItemIndex) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleSize(_:at:)", [sbuf, sampleIndex]), "CoreMedia.CMSampleBufferGetSampleSize(_:at:)") }
+public func CMSampleBufferGetTotalSampleSize(_ sbuf: CMSampleBuffer) -> Int { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetTotalSampleSize(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetTotalSampleSize(_:)") }
+public func CMSampleBufferGetFormatDescription(_ sbuf: CMSampleBuffer) -> CMFormatDescription? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetFormatDescription(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetFormatDescription(_:)") }
+public func CMSampleBufferGetSampleAttachmentsArray(_ sbuf: CMSampleBuffer, createIfNecessary: Bool) -> CFArray? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetSampleAttachmentsArray(_:createIfNecessary:)", [sbuf, createIfNecessary]), "CoreMedia.CMSampleBufferGetSampleAttachmentsArray(_:createIfNecessary:)") }
+public var kCMSampleAttachmentKey_NotSync: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_NotSync", []), "CoreMedia.kCMSampleAttachmentKey_NotSync") } }
+public var kCMSampleAttachmentKey_PartialSync: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_PartialSync", []), "CoreMedia.kCMSampleAttachmentKey_PartialSync") } }
+public var kCMSampleAttachmentKey_HasRedundantCoding: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HasRedundantCoding", []), "CoreMedia.kCMSampleAttachmentKey_HasRedundantCoding") } }
+public var kCMSampleAttachmentKey_IsDependedOnByOthers: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_IsDependedOnByOthers", []), "CoreMedia.kCMSampleAttachmentKey_IsDependedOnByOthers") } }
+public var kCMSampleAttachmentKey_DependsOnOthers: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_DependsOnOthers", []), "CoreMedia.kCMSampleAttachmentKey_DependsOnOthers") } }
+public var kCMSampleAttachmentKey_EarlierDisplayTimesAllowed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_EarlierDisplayTimesAllowed", []), "CoreMedia.kCMSampleAttachmentKey_EarlierDisplayTimesAllowed") } }
+public var kCMSampleAttachmentKey_DisplayImmediately: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_DisplayImmediately", []), "CoreMedia.kCMSampleAttachmentKey_DisplayImmediately") } }
+public var kCMSampleAttachmentKey_DoNotDisplay: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_DoNotDisplay", []), "CoreMedia.kCMSampleAttachmentKey_DoNotDisplay") } }
+public var kCMSampleBufferAttachmentKey_ResetDecoderBeforeDecoding: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_ResetDecoderBeforeDecoding", []), "CoreMedia.kCMSampleBufferAttachmentKey_ResetDecoderBeforeDecoding") } }
+public var kCMSampleBufferAttachmentKey_DrainAfterDecoding: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DrainAfterDecoding", []), "CoreMedia.kCMSampleBufferAttachmentKey_DrainAfterDecoding") } }
+public var kCMSampleBufferAttachmentKey_PostNotificationWhenConsumed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_PostNotificationWhenConsumed", []), "CoreMedia.kCMSampleBufferAttachmentKey_PostNotificationWhenConsumed") } }
+public var kCMSampleBufferAttachmentKey_ResumeOutput: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_ResumeOutput", []), "CoreMedia.kCMSampleBufferAttachmentKey_ResumeOutput") } }
+public var kCMSampleAttachmentKey_HEVCTemporalLevelInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCTemporalLevelInfo", []), "CoreMedia.kCMSampleAttachmentKey_HEVCTemporalLevelInfo") } }
+public var kCMHEVCTemporalLevelInfoKey_TemporalLevel: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_TemporalLevel", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_TemporalLevel") } }
+public var kCMHEVCTemporalLevelInfoKey_ProfileSpace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileSpace", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileSpace") } }
+public var kCMHEVCTemporalLevelInfoKey_TierFlag: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_TierFlag", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_TierFlag") } }
+public var kCMHEVCTemporalLevelInfoKey_ProfileIndex: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileIndex", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileIndex") } }
+public var kCMHEVCTemporalLevelInfoKey_ProfileCompatibilityFlags: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileCompatibilityFlags", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ProfileCompatibilityFlags") } }
+public var kCMHEVCTemporalLevelInfoKey_ConstraintIndicatorFlags: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_ConstraintIndicatorFlags", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_ConstraintIndicatorFlags") } }
+public var kCMHEVCTemporalLevelInfoKey_LevelIndex: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMHEVCTemporalLevelInfoKey_LevelIndex", []), "CoreMedia.kCMHEVCTemporalLevelInfoKey_LevelIndex") } }
+public var kCMSampleAttachmentKey_HEVCTemporalSubLayerAccess: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCTemporalSubLayerAccess", []), "CoreMedia.kCMSampleAttachmentKey_HEVCTemporalSubLayerAccess") } }
+public var kCMSampleAttachmentKey_HEVCStepwiseTemporalSubLayerAccess: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCStepwiseTemporalSubLayerAccess", []), "CoreMedia.kCMSampleAttachmentKey_HEVCStepwiseTemporalSubLayerAccess") } }
+public var kCMSampleAttachmentKey_HEVCSyncSampleNALUnitType: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HEVCSyncSampleNALUnitType", []), "CoreMedia.kCMSampleAttachmentKey_HEVCSyncSampleNALUnitType") } }
+public var kCMSampleAttachmentKey_AudioIndependentSampleDecoderRefreshCount: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_AudioIndependentSampleDecoderRefreshCount", []), "CoreMedia.kCMSampleAttachmentKey_AudioIndependentSampleDecoderRefreshCount") } }
+public var kCMSampleBufferAttachmentKey_TransitionID: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_TransitionID", []), "CoreMedia.kCMSampleBufferAttachmentKey_TransitionID") } }
+public var kCMSampleBufferAttachmentKey_TrimDurationAtStart: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtStart", []), "CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtStart") } }
+public var kCMSampleBufferAttachmentKey_TrimDurationAtEnd: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtEnd", []), "CoreMedia.kCMSampleBufferAttachmentKey_TrimDurationAtEnd") } }
+public var kCMSampleBufferAttachmentKey_SpeedMultiplier: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_SpeedMultiplier", []), "CoreMedia.kCMSampleBufferAttachmentKey_SpeedMultiplier") } }
+public var kCMSampleBufferAttachmentKey_Reverse: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_Reverse", []), "CoreMedia.kCMSampleBufferAttachmentKey_Reverse") } }
+public var kCMSampleBufferAttachmentKey_FillDiscontinuitiesWithSilence: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_FillDiscontinuitiesWithSilence", []), "CoreMedia.kCMSampleBufferAttachmentKey_FillDiscontinuitiesWithSilence") } }
+public var kCMSampleBufferAttachmentKey_EmptyMedia: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_EmptyMedia", []), "CoreMedia.kCMSampleBufferAttachmentKey_EmptyMedia") } }
+public var kCMSampleBufferAttachmentKey_PermanentEmptyMedia: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_PermanentEmptyMedia", []), "CoreMedia.kCMSampleBufferAttachmentKey_PermanentEmptyMedia") } }
+public var kCMSampleBufferAttachmentKey_DisplayEmptyMediaImmediately: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DisplayEmptyMediaImmediately", []), "CoreMedia.kCMSampleBufferAttachmentKey_DisplayEmptyMediaImmediately") } }
+public var kCMSampleBufferAttachmentKey_EndsPreviousSampleDuration: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_EndsPreviousSampleDuration", []), "CoreMedia.kCMSampleBufferAttachmentKey_EndsPreviousSampleDuration") } }
+public var kCMSampleBufferAttachmentKey_SampleReferenceURL: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceURL", []), "CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceURL") } }
+public var kCMSampleBufferAttachmentKey_SampleReferenceByteOffset: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceByteOffset", []), "CoreMedia.kCMSampleBufferAttachmentKey_SampleReferenceByteOffset") } }
+public var kCMSampleBufferAttachmentKey_GradualDecoderRefresh: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_GradualDecoderRefresh", []), "CoreMedia.kCMSampleBufferAttachmentKey_GradualDecoderRefresh") } }
+public var kCMSampleBufferAttachmentKey_DroppedFrameReason: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReason", []), "CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReason") } }
+public var kCMSampleBufferDroppedFrameReason_FrameWasLate: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReason_FrameWasLate", []), "CoreMedia.kCMSampleBufferDroppedFrameReason_FrameWasLate") } }
+public var kCMSampleBufferDroppedFrameReason_OutOfBuffers: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReason_OutOfBuffers", []), "CoreMedia.kCMSampleBufferDroppedFrameReason_OutOfBuffers") } }
+public var kCMSampleBufferDroppedFrameReason_Discontinuity: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReason_Discontinuity", []), "CoreMedia.kCMSampleBufferDroppedFrameReason_Discontinuity") } }
+public var kCMSampleBufferAttachmentKey_DroppedFrameReasonInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReasonInfo", []), "CoreMedia.kCMSampleBufferAttachmentKey_DroppedFrameReasonInfo") } }
+public var kCMSampleBufferDroppedFrameReasonInfo_CameraModeSwitch: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferDroppedFrameReasonInfo_CameraModeSwitch", []), "CoreMedia.kCMSampleBufferDroppedFrameReasonInfo_CameraModeSwitch") } }
+public var kCMSampleBufferAttachmentKey_StillImageLensStabilizationInfo: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_StillImageLensStabilizationInfo", []), "CoreMedia.kCMSampleBufferAttachmentKey_StillImageLensStabilizationInfo") } }
+public var kCMSampleBufferLensStabilizationInfo_Active: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_Active", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_Active") } }
+public var kCMSampleBufferLensStabilizationInfo_OutOfRange: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_OutOfRange", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_OutOfRange") } }
+public var kCMSampleBufferLensStabilizationInfo_Unavailable: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_Unavailable", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_Unavailable") } }
+public var kCMSampleBufferLensStabilizationInfo_Off: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferLensStabilizationInfo_Off", []), "CoreMedia.kCMSampleBufferLensStabilizationInfo_Off") } }
+public var kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix", []), "CoreMedia.kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix") } }
+public var kCMSampleBufferAttachmentKey_ForceKeyFrame: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleBufferAttachmentKey_ForceKeyFrame", []), "CoreMedia.kCMSampleBufferAttachmentKey_ForceKeyFrame") } }
+public var kCMSampleAttachmentKey_CryptorSubsampleAuxiliaryData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_CryptorSubsampleAuxiliaryData", []), "CoreMedia.kCMSampleAttachmentKey_CryptorSubsampleAuxiliaryData") } }
+public var kCMSampleAttachmentKey_HDR10PlusPerFrameData: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMSampleAttachmentKey_HDR10PlusPerFrameData", []), "CoreMedia.kCMSampleAttachmentKey_HDR10PlusPerFrameData") } }
+public func CMSampleBufferCallBlockForEachSample(_ sbuf: CMSampleBuffer, _ handler: (CMSampleBuffer, CMItemCount) -> OSStatus) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCallBlockForEachSample(_:_:)", [sbuf, "<closure>"]), "CoreMedia.CMSampleBufferCallBlockForEachSample(_:_:)") }
+public var kCMSimpleQueueError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSimpleQueueError_AllocationFailed", []), "CoreMedia.kCMSimpleQueueError_AllocationFailed") } }
+public var kCMSimpleQueueError_RequiredParameterMissing: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSimpleQueueError_RequiredParameterMissing", []), "CoreMedia.kCMSimpleQueueError_RequiredParameterMissing") } }
+public var kCMSimpleQueueError_ParameterOutOfRange: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSimpleQueueError_ParameterOutOfRange", []), "CoreMedia.kCMSimpleQueueError_ParameterOutOfRange") } }
+public var kCMSimpleQueueError_QueueIsFull: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSimpleQueueError_QueueIsFull", []), "CoreMedia.kCMSimpleQueueError_QueueIsFull") } }
+public func CMSimpleQueueGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetTypeID()", []), "CoreMedia.CMSimpleQueueGetTypeID()") }
+public func CMSimpleQueueCreate(allocator: CFAllocator?, capacity: Int32, queueOut: UnsafeMutablePointer<CMSimpleQueue?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueCreate(allocator:capacity:queueOut:)", [allocator, capacity, queueOut]), "CoreMedia.CMSimpleQueueCreate(allocator:capacity:queueOut:)") }
+public func CMSimpleQueueEnqueue(_ queue: CMSimpleQueue, element: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueEnqueue(_:element:)", [queue, element]), "CoreMedia.CMSimpleQueueEnqueue(_:element:)") }
+public func CMSimpleQueueDequeue(_ queue: CMSimpleQueue) -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueDequeue(_:)", [queue]), "CoreMedia.CMSimpleQueueDequeue(_:)") }
+public func CMSimpleQueueGetHead(_ queue: CMSimpleQueue) -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetHead(_:)", [queue]), "CoreMedia.CMSimpleQueueGetHead(_:)") }
+public func CMSimpleQueueReset(_ queue: CMSimpleQueue) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueReset(_:)", [queue]), "CoreMedia.CMSimpleQueueReset(_:)") }
+public func CMSimpleQueueGetCapacity(_ queue: CMSimpleQueue) -> Int32 { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetCapacity(_:)", [queue]), "CoreMedia.CMSimpleQueueGetCapacity(_:)") }
+public func CMSimpleQueueGetCount(_ queue: CMSimpleQueue) -> Int32 { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueueGetCount(_:)", [queue]), "CoreMedia.CMSimpleQueueGetCount(_:)") }
+public typealias CMClockOrTimebase = CFTypeRef
 public var CMTIMEBASE_USE_SOURCE_TERMINOLOGY: Int32 { get { Stub.answer(Behaviour.value("CoreMedia.CMTIMEBASE_USE_SOURCE_TERMINOLOGY", []), "CoreMedia.CMTIMEBASE_USE_SOURCE_TERMINOLOGY") } }
-@available(iOS 6.0, *) public func CMClockGetHostTimeClock() -> CMClock { Stub.answer(Behaviour.value("CoreMedia.CMClockGetHostTimeClock()", []), "CoreMedia.CMClockGetHostTimeClock()") }
-@available(iOS 6.0, *) public func CMClockConvertHostTimeToSystemUnits(_ hostTime: CMTime) -> UInt64 { Stub.answer(Behaviour.value("CoreMedia.CMClockConvertHostTimeToSystemUnits(_:)", [hostTime]), "CoreMedia.CMClockConvertHostTimeToSystemUnits(_:)") }
-@available(iOS 6.0, *) public func CMClockMakeHostTimeFromSystemUnits(_ hostTime: UInt64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMClockMakeHostTimeFromSystemUnits(_:)", [hostTime]), "CoreMedia.CMClockMakeHostTimeFromSystemUnits(_:)") }
-@available(iOS 6.0, *) public func CMClockGetTime(_ clock: CMClock) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMClockGetTime(_:)", [clock]), "CoreMedia.CMClockGetTime(_:)") }
-@available(iOS 6.0, *) public func CMClockMightDrift(_ clock: CMClock, otherClock: CMClock) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMClockMightDrift(_:otherClock:)", [clock, otherClock]), "CoreMedia.CMClockMightDrift(_:otherClock:)") }
-@available(iOS 6.0, *) public func CMClockInvalidate(_ clock: CMClock) { Behaviour.call("CoreMedia.CMClockInvalidate(_:)", [clock]) }
-@available(iOS 9.0, *) public func CMTimebaseCopySourceTimebase(_ timebase: CMTimebase) -> CMTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopySourceTimebase(_:)", [timebase]), "CoreMedia.CMTimebaseCopySourceTimebase(_:)") }
-@available(iOS, introduced: 9.0, deprecated: 9.0, renamed: "CMTimebaseCopySourceTimebase(_:)") public func CMTimebaseCopyMasterTimebase(_ timebase: CMTimebase) -> CMTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyMasterTimebase(_:)", [timebase]), "CoreMedia.CMTimebaseCopyMasterTimebase(_:)") }
-@available(iOS 9.0, *) public func CMTimebaseCopySourceClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopySourceClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopySourceClock(_:)") }
-@available(iOS, introduced: 9.0, deprecated: 9.0, renamed: "CMTimebaseCopySourceClock(_:)") public func CMTimebaseCopyMasterClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopyMasterClock(_:)") }
-@available(iOS 9.0, *) public func CMTimebaseCopySource(_ timebase: CMTimebase) -> CMClockOrTimebase { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopySource(_:)", [timebase]), "CoreMedia.CMTimebaseCopySource(_:)") }
-@available(iOS, introduced: 9.0, deprecated: 9.0, renamed: "CMTimebaseCopySource(_:)") public func CMTimebaseCopyMaster(_ timebase: CMTimebase) -> CMClockOrTimebase { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyMaster(_:)", [timebase]), "CoreMedia.CMTimebaseCopyMaster(_:)") }
-@available(iOS 9.0, *) public func CMTimebaseCopyUltimateSourceClock(_ timebase: CMTimebase) -> CMClock { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyUltimateSourceClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopyUltimateSourceClock(_:)") }
-@available(iOS, introduced: 9.0, deprecated: 9.0, renamed: "CMTimebaseCopyUltimateSourceClock(_:)") public func CMTimebaseCopyUltimateMasterClock(_ timebase: CMTimebase) -> CMClock { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyUltimateMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopyUltimateMasterClock(_:)") }
-@available(iOS, introduced: 6.0, deprecated: 9.0, renamed: "CMTimebaseCopySourceTimebase(_:)") public func CMTimebaseGetMasterTimebase(_ timebase: CMTimebase) -> CMTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetMasterTimebase(_:)", [timebase]), "CoreMedia.CMTimebaseGetMasterTimebase(_:)") }
-@available(iOS, introduced: 6.0, deprecated: 9.0, renamed: "CMTimebaseCopySourceClock(_:)") public func CMTimebaseGetMasterClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseGetMasterClock(_:)") }
-@available(iOS, introduced: 6.0, deprecated: 9.0, renamed: "CMTimebaseCopySource(_:)") public func CMTimebaseGetMaster(_ timebase: CMTimebase) -> CMClockOrTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetMaster(_:)", [timebase]), "CoreMedia.CMTimebaseGetMaster(_:)") }
-@available(iOS, introduced: 6.0, deprecated: 9.0, renamed: "CMTimebaseCopyUltimateSourceClock(_:)") public func CMTimebaseGetUltimateMasterClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetUltimateMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseGetUltimateMasterClock(_:)") }
-@available(iOS 6.0, *) public func CMTimebaseGetTime(_ timebase: CMTimebase) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetTime(_:)", [timebase]), "CoreMedia.CMTimebaseGetTime(_:)") }
-@available(iOS 6.0, *) public func CMTimebaseGetTimeWithTimeScale(_ timebase: CMTimebase, timescale: CMTimeScale, method: CMTimeRoundingMethod) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetTimeWithTimeScale(_:timescale:method:)", [timebase, timescale, method]), "CoreMedia.CMTimebaseGetTimeWithTimeScale(_:timescale:method:)") }
-@available(iOS 6.0, *) public func CMTimebaseGetRate(_ timebase: CMTimebase) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetRate(_:)", [timebase]), "CoreMedia.CMTimebaseGetRate(_:)") }
-@available(iOS 6.0, *) public func CMTimebaseGetEffectiveRate(_ timebase: CMTimebase) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetEffectiveRate(_:)", [timebase]), "CoreMedia.CMTimebaseGetEffectiveRate(_:)") }
-@available(iOS 6.0, *) public func CMSyncGetRelativeRate(_ ofClockOrTimebase: CMClockOrTimebase, relativeTo relativeToClockOrTimebase: CMClockOrTimebase) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMSyncGetRelativeRate(_:relativeTo:)", [ofClockOrTimebase, relativeToClockOrTimebase]), "CoreMedia.CMSyncGetRelativeRate(_:relativeTo:)") }
-@available(iOS 6.0, *) public func CMSyncConvertTime(_ time: CMTime, from fromClockOrTimebase: CMClockOrTimebase, to toClockOrTimebase: CMClockOrTimebase) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSyncConvertTime(_:from:to:)", [time, fromClockOrTimebase, toClockOrTimebase]), "CoreMedia.CMSyncConvertTime(_:from:to:)") }
-@available(iOS 6.0, *) public func CMSyncMightDrift(_ clockOrTimebase1: CMClockOrTimebase, _ clockOrTimebase2: CMClockOrTimebase) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSyncMightDrift(_:_:)", [clockOrTimebase1, clockOrTimebase2]), "CoreMedia.CMSyncMightDrift(_:_:)") }
-@available(iOS 6.0, *) public func CMSyncGetTime(_ clockOrTimebase: CMClockOrTimebase) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSyncGetTime(_:)", [clockOrTimebase]), "CoreMedia.CMSyncGetTime(_:)") }
-@available(iOS 6.0, *) public var kCMTimebaseNotification_EffectiveRateChanged: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseNotification_EffectiveRateChanged", []), "CoreMedia.kCMTimebaseNotification_EffectiveRateChanged") } }
-@available(iOS 6.0, *) public var kCMTimebaseNotification_TimeJumped: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseNotification_TimeJumped", []), "CoreMedia.kCMTimebaseNotification_TimeJumped") } }
-@available(iOS 7.0, *) public var kCMTimebaseNotificationKey_EventTime: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseNotificationKey_EventTime", []), "CoreMedia.kCMTimebaseNotificationKey_EventTime") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_ForegroundColorARGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_ForegroundColorARGB", []), "CoreMedia.kCMTextMarkupAttribute_ForegroundColorARGB") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_BackgroundColorARGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_BackgroundColorARGB", []), "CoreMedia.kCMTextMarkupAttribute_BackgroundColorARGB") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_CharacterBackgroundColorARGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_CharacterBackgroundColorARGB", []), "CoreMedia.kCMTextMarkupAttribute_CharacterBackgroundColorARGB") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_BoldStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_BoldStyle", []), "CoreMedia.kCMTextMarkupAttribute_BoldStyle") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_ItalicStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_ItalicStyle", []), "CoreMedia.kCMTextMarkupAttribute_ItalicStyle") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_UnderlineStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_UnderlineStyle", []), "CoreMedia.kCMTextMarkupAttribute_UnderlineStyle") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_FontFamilyName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_FontFamilyName", []), "CoreMedia.kCMTextMarkupAttribute_FontFamilyName") } }
-@available(iOS 16.0, *) public var kCMTextMarkupAttribute_FontFamilyNameList: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_FontFamilyNameList", []), "CoreMedia.kCMTextMarkupAttribute_FontFamilyNameList") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_GenericFontFamilyName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_GenericFontFamilyName", []), "CoreMedia.kCMTextMarkupAttribute_GenericFontFamilyName") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_Default: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Default", []), "CoreMedia.kCMTextMarkupGenericFontName_Default") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_Serif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Serif", []), "CoreMedia.kCMTextMarkupGenericFontName_Serif") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_SansSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_SansSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_SansSerif") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_Monospace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Monospace", []), "CoreMedia.kCMTextMarkupGenericFontName_Monospace") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_ProportionalSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_ProportionalSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_ProportionalSerif") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_ProportionalSansSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_ProportionalSansSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_ProportionalSansSerif") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_MonospaceSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_MonospaceSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_MonospaceSerif") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_MonospaceSansSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_MonospaceSansSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_MonospaceSansSerif") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_Casual: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Casual", []), "CoreMedia.kCMTextMarkupGenericFontName_Casual") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_Cursive: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Cursive", []), "CoreMedia.kCMTextMarkupGenericFontName_Cursive") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_Fantasy: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Fantasy", []), "CoreMedia.kCMTextMarkupGenericFontName_Fantasy") } }
-@available(iOS 7.0, *) public var kCMTextMarkupGenericFontName_SmallCapital: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_SmallCapital", []), "CoreMedia.kCMTextMarkupGenericFontName_SmallCapital") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight", []), "CoreMedia.kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight") } }
-@available(iOS 6.0, *) public var kCMTextMarkupAttribute_RelativeFontSize: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_RelativeFontSize", []), "CoreMedia.kCMTextMarkupAttribute_RelativeFontSize") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_VerticalLayout: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_VerticalLayout", []), "CoreMedia.kCMTextMarkupAttribute_VerticalLayout") } }
-@available(iOS 7.0, *) public var kCMTextVerticalLayout_LeftToRight: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextVerticalLayout_LeftToRight", []), "CoreMedia.kCMTextVerticalLayout_LeftToRight") } }
-@available(iOS 7.0, *) public var kCMTextVerticalLayout_RightToLeft: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextVerticalLayout_RightToLeft", []), "CoreMedia.kCMTextVerticalLayout_RightToLeft") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_Alignment: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_Alignment", []), "CoreMedia.kCMTextMarkupAttribute_Alignment") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAlignmentType_Start: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Start", []), "CoreMedia.kCMTextMarkupAlignmentType_Start") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAlignmentType_Middle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Middle", []), "CoreMedia.kCMTextMarkupAlignmentType_Middle") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAlignmentType_End: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_End", []), "CoreMedia.kCMTextMarkupAlignmentType_End") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAlignmentType_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Left", []), "CoreMedia.kCMTextMarkupAlignmentType_Left") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAlignmentType_Right: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Right", []), "CoreMedia.kCMTextMarkupAlignmentType_Right") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_TextPositionPercentageRelativeToWritingDirection: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_TextPositionPercentageRelativeToWritingDirection", []), "CoreMedia.kCMTextMarkupAttribute_TextPositionPercentageRelativeToWritingDirection") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_OrthogonalLinePositionPercentageRelativeToWritingDirection: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_OrthogonalLinePositionPercentageRelativeToWritingDirection", []), "CoreMedia.kCMTextMarkupAttribute_OrthogonalLinePositionPercentageRelativeToWritingDirection") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_WritingDirectionSizePercentage: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_WritingDirectionSizePercentage", []), "CoreMedia.kCMTextMarkupAttribute_WritingDirectionSizePercentage") } }
-@available(iOS 7.0, *) public var kCMTextMarkupAttribute_CharacterEdgeStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_CharacterEdgeStyle", []), "CoreMedia.kCMTextMarkupAttribute_CharacterEdgeStyle") } }
-@available(iOS 7.0, *) public var kCMTextMarkupCharacterEdgeStyle_None: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_None", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_None") } }
-@available(iOS 7.0, *) public var kCMTextMarkupCharacterEdgeStyle_Raised: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_Raised", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_Raised") } }
-@available(iOS 7.0, *) public var kCMTextMarkupCharacterEdgeStyle_Depressed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_Depressed", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_Depressed") } }
-@available(iOS 7.0, *) public var kCMTextMarkupCharacterEdgeStyle_Uniform: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_Uniform", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_Uniform") } }
-@available(iOS 7.0, *) public var kCMTextMarkupCharacterEdgeStyle_DropShadow: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_DropShadow", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_DropShadow") } }
-@available(iOS 4.0, *) public typealias CMTimeValue = Int64
-@available(iOS 4.0, *) public typealias CMTimeScale = Int32
+public var kCMClockError_MissingRequiredParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMClockError_MissingRequiredParameter", []), "CoreMedia.kCMClockError_MissingRequiredParameter") } }
+public var kCMClockError_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMClockError_InvalidParameter", []), "CoreMedia.kCMClockError_InvalidParameter") } }
+public var kCMClockError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMClockError_AllocationFailed", []), "CoreMedia.kCMClockError_AllocationFailed") } }
+public var kCMClockError_UnsupportedOperation: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMClockError_UnsupportedOperation", []), "CoreMedia.kCMClockError_UnsupportedOperation") } }
+public var kCMTimebaseError_MissingRequiredParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseError_MissingRequiredParameter", []), "CoreMedia.kCMTimebaseError_MissingRequiredParameter") } }
+public var kCMTimebaseError_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseError_InvalidParameter", []), "CoreMedia.kCMTimebaseError_InvalidParameter") } }
+public var kCMTimebaseError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseError_AllocationFailed", []), "CoreMedia.kCMTimebaseError_AllocationFailed") } }
+public var kCMTimebaseError_TimerIntervalTooShort: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseError_TimerIntervalTooShort", []), "CoreMedia.kCMTimebaseError_TimerIntervalTooShort") } }
+public var kCMTimebaseError_ReadOnly: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseError_ReadOnly", []), "CoreMedia.kCMTimebaseError_ReadOnly") } }
+public var kCMSyncError_MissingRequiredParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSyncError_MissingRequiredParameter", []), "CoreMedia.kCMSyncError_MissingRequiredParameter") } }
+public var kCMSyncError_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSyncError_InvalidParameter", []), "CoreMedia.kCMSyncError_InvalidParameter") } }
+public var kCMSyncError_AllocationFailed: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSyncError_AllocationFailed", []), "CoreMedia.kCMSyncError_AllocationFailed") } }
+public var kCMSyncError_RateMustBeNonZero: OSStatus { get { Stub.answer(Behaviour.value("CoreMedia.kCMSyncError_RateMustBeNonZero", []), "CoreMedia.kCMSyncError_RateMustBeNonZero") } }
+public func CMClockGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMClockGetTypeID()", []), "CoreMedia.CMClockGetTypeID()") }
+public func CMClockGetHostTimeClock() -> CMClock { Stub.answer(Behaviour.value("CoreMedia.CMClockGetHostTimeClock()", []), "CoreMedia.CMClockGetHostTimeClock()") }
+public func CMClockConvertHostTimeToSystemUnits(_ hostTime: CMTime) -> UInt64 { Stub.answer(Behaviour.value("CoreMedia.CMClockConvertHostTimeToSystemUnits(_:)", [hostTime]), "CoreMedia.CMClockConvertHostTimeToSystemUnits(_:)") }
+public func CMClockMakeHostTimeFromSystemUnits(_ hostTime: UInt64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMClockMakeHostTimeFromSystemUnits(_:)", [hostTime]), "CoreMedia.CMClockMakeHostTimeFromSystemUnits(_:)") }
+public func CMClockGetTime(_ clock: CMClock) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMClockGetTime(_:)", [clock]), "CoreMedia.CMClockGetTime(_:)") }
+public func CMClockGetAnchorTime(_ clock: CMClock, clockTimeOut: UnsafeMutablePointer<CMTime>, referenceClockTimeOut: UnsafeMutablePointer<CMTime>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMClockGetAnchorTime(_:clockTimeOut:referenceClockTimeOut:)", [clock, clockTimeOut, referenceClockTimeOut]), "CoreMedia.CMClockGetAnchorTime(_:clockTimeOut:referenceClockTimeOut:)") }
+public func CMClockMightDrift(_ clock: CMClock, otherClock: CMClock) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMClockMightDrift(_:otherClock:)", [clock, otherClock]), "CoreMedia.CMClockMightDrift(_:otherClock:)") }
+public func CMClockInvalidate(_ clock: CMClock) { Behaviour.call("CoreMedia.CMClockInvalidate(_:)", [clock]) }
+public func CMTimebaseGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetTypeID()", []), "CoreMedia.CMTimebaseGetTypeID()") }
+public func CMTimebaseCreateWithSourceClock(allocator: CFAllocator?, sourceClock: CMClock, timebaseOut: UnsafeMutablePointer<CMTimebase?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCreateWithSourceClock(allocator:sourceClock:timebaseOut:)", [allocator, sourceClock, timebaseOut]), "CoreMedia.CMTimebaseCreateWithSourceClock(allocator:sourceClock:timebaseOut:)") }
+public func CMTimebaseCreateWithMasterClock(allocator: CFAllocator?, masterClock: CMClock, timebaseOut: UnsafeMutablePointer<CMTimebase?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCreateWithMasterClock(allocator:masterClock:timebaseOut:)", [allocator, masterClock, timebaseOut]), "CoreMedia.CMTimebaseCreateWithMasterClock(allocator:masterClock:timebaseOut:)") }
+public func CMTimebaseCreateWithSourceTimebase(allocator: CFAllocator?, sourceTimebase: CMTimebase, timebaseOut: UnsafeMutablePointer<CMTimebase?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCreateWithSourceTimebase(allocator:sourceTimebase:timebaseOut:)", [allocator, sourceTimebase, timebaseOut]), "CoreMedia.CMTimebaseCreateWithSourceTimebase(allocator:sourceTimebase:timebaseOut:)") }
+public func CMTimebaseCreateWithMasterTimebase(allocator: CFAllocator?, masterTimebase: CMTimebase, timebaseOut: UnsafeMutablePointer<CMTimebase?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCreateWithMasterTimebase(allocator:masterTimebase:timebaseOut:)", [allocator, masterTimebase, timebaseOut]), "CoreMedia.CMTimebaseCreateWithMasterTimebase(allocator:masterTimebase:timebaseOut:)") }
+public func CMTimebaseCopySourceTimebase(_ timebase: CMTimebase) -> CMTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopySourceTimebase(_:)", [timebase]), "CoreMedia.CMTimebaseCopySourceTimebase(_:)") }
+public func CMTimebaseCopyMasterTimebase(_ timebase: CMTimebase) -> CMTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyMasterTimebase(_:)", [timebase]), "CoreMedia.CMTimebaseCopyMasterTimebase(_:)") }
+public func CMTimebaseCopySourceClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopySourceClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopySourceClock(_:)") }
+public func CMTimebaseCopyMasterClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopyMasterClock(_:)") }
+public func CMTimebaseCopySource(_ timebase: CMTimebase) -> CMClockOrTimebase { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopySource(_:)", [timebase]), "CoreMedia.CMTimebaseCopySource(_:)") }
+public func CMTimebaseCopyMaster(_ timebase: CMTimebase) -> CMClockOrTimebase { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyMaster(_:)", [timebase]), "CoreMedia.CMTimebaseCopyMaster(_:)") }
+public func CMTimebaseCopyUltimateSourceClock(_ timebase: CMTimebase) -> CMClock { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyUltimateSourceClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopyUltimateSourceClock(_:)") }
+public func CMTimebaseCopyUltimateMasterClock(_ timebase: CMTimebase) -> CMClock { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseCopyUltimateMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseCopyUltimateMasterClock(_:)") }
+public func CMTimebaseGetMasterTimebase(_ timebase: CMTimebase) -> CMTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetMasterTimebase(_:)", [timebase]), "CoreMedia.CMTimebaseGetMasterTimebase(_:)") }
+public func CMTimebaseGetMasterClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseGetMasterClock(_:)") }
+public func CMTimebaseGetMaster(_ timebase: CMTimebase) -> CMClockOrTimebase? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetMaster(_:)", [timebase]), "CoreMedia.CMTimebaseGetMaster(_:)") }
+public func CMTimebaseGetUltimateMasterClock(_ timebase: CMTimebase) -> CMClock? { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetUltimateMasterClock(_:)", [timebase]), "CoreMedia.CMTimebaseGetUltimateMasterClock(_:)") }
+public func CMTimebaseSetSourceClock(_ timebase: CMTimebase, _ newSourceClock: CMClock) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetSourceClock(_:_:)", [timebase, newSourceClock]), "CoreMedia.CMTimebaseSetSourceClock(_:_:)") }
+public func CMTimebaseSetMasterClock(_ timebase: CMTimebase, _ newMasterClock: CMClock) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetMasterClock(_:_:)", [timebase, newMasterClock]), "CoreMedia.CMTimebaseSetMasterClock(_:_:)") }
+public func CMTimebaseSetSourceTimebase(_ timebase: CMTimebase, _ newSourceTimebase: CMTimebase) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetSourceTimebase(_:_:)", [timebase, newSourceTimebase]), "CoreMedia.CMTimebaseSetSourceTimebase(_:_:)") }
+public func CMTimebaseSetMasterTimebase(_ timebase: CMTimebase, _ newMasterTimebase: CMTimebase) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetMasterTimebase(_:_:)", [timebase, newMasterTimebase]), "CoreMedia.CMTimebaseSetMasterTimebase(_:_:)") }
+public func CMTimebaseGetTime(_ timebase: CMTimebase) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetTime(_:)", [timebase]), "CoreMedia.CMTimebaseGetTime(_:)") }
+public func CMTimebaseGetTimeWithTimeScale(_ timebase: CMTimebase, timescale: CMTimeScale, method: CMTimeRoundingMethod) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetTimeWithTimeScale(_:timescale:method:)", [timebase, timescale, method]), "CoreMedia.CMTimebaseGetTimeWithTimeScale(_:timescale:method:)") }
+public func CMTimebaseSetTime(_ timebase: CMTimebase, time: CMTime) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetTime(_:time:)", [timebase, time]), "CoreMedia.CMTimebaseSetTime(_:time:)") }
+public func CMTimebaseSetAnchorTime(_ timebase: CMTimebase, timebaseTime: CMTime, immediateSourceTime: CMTime) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetAnchorTime(_:timebaseTime:immediateSourceTime:)", [timebase, timebaseTime, immediateSourceTime]), "CoreMedia.CMTimebaseSetAnchorTime(_:timebaseTime:immediateSourceTime:)") }
+public func CMTimebaseGetRate(_ timebase: CMTimebase) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetRate(_:)", [timebase]), "CoreMedia.CMTimebaseGetRate(_:)") }
+public func CMTimebaseGetTimeAndRate(_ timebase: CMTimebase, timeOut: UnsafeMutablePointer<CMTime>?, rateOut: UnsafeMutablePointer<Float64>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetTimeAndRate(_:timeOut:rateOut:)", [timebase, timeOut, rateOut]), "CoreMedia.CMTimebaseGetTimeAndRate(_:timeOut:rateOut:)") }
+public func CMTimebaseSetRate(_ timebase: CMTimebase, rate: Float64) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetRate(_:rate:)", [timebase, rate]), "CoreMedia.CMTimebaseSetRate(_:rate:)") }
+public func CMTimebaseSetRateAndAnchorTime(_ timebase: CMTimebase, rate: Float64, anchorTime timebaseTime: CMTime, immediateSourceTime: CMTime) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateSourceTime:)", [timebase, rate, timebaseTime, immediateSourceTime]), "CoreMedia.CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateSourceTime:)") }
+public func CMTimebaseGetEffectiveRate(_ timebase: CMTimebase) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseGetEffectiveRate(_:)", [timebase]), "CoreMedia.CMTimebaseGetEffectiveRate(_:)") }
+public func CMTimebaseAddTimer(_ timebase: CMTimebase, timer: CFRunLoopTimer, runloop: CFRunLoop) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseAddTimer(_:timer:runloop:)", [timebase, timer, runloop]), "CoreMedia.CMTimebaseAddTimer(_:timer:runloop:)") }
+public func CMTimebaseRemoveTimer(_ timebase: CMTimebase, timer: CFRunLoopTimer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseRemoveTimer(_:timer:)", [timebase, timer]), "CoreMedia.CMTimebaseRemoveTimer(_:timer:)") }
+public func CMTimebaseSetTimerNextFireTime(_ timebase: CMTimebase, timer: CFRunLoopTimer, fireTime: CMTime, flags: UInt32) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetTimerNextFireTime(_:timer:fireTime:flags:)", [timebase, timer, fireTime, flags]), "CoreMedia.CMTimebaseSetTimerNextFireTime(_:timer:fireTime:flags:)") }
+public func CMTimebaseSetTimerToFireImmediately(_ timebase: CMTimebase, timer: CFRunLoopTimer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseSetTimerToFireImmediately(_:timer:)", [timebase, timer]), "CoreMedia.CMTimebaseSetTimerToFireImmediately(_:timer:)") }
+public func CMSyncGetRelativeRate(_ ofClockOrTimebase: CMClockOrTimebase, relativeTo relativeToClockOrTimebase: CMClockOrTimebase) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMSyncGetRelativeRate(_:relativeTo:)", [ofClockOrTimebase, relativeToClockOrTimebase]), "CoreMedia.CMSyncGetRelativeRate(_:relativeTo:)") }
+public func CMSyncGetRelativeRateAndAnchorTime(_ ofClockOrTimebase: CMClockOrTimebase, relativeTo relativeToClockOrTimebase: CMClockOrTimebase, relativeRateOut outRelativeRate: UnsafeMutablePointer<Float64>?, anchorTimeOut outOfClockOrTimebaseAnchorTime: UnsafeMutablePointer<CMTime>?, relativeToAnchorTimeOut outRelativeToClockOrTimebaseAnchorTime: UnsafeMutablePointer<CMTime>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSyncGetRelativeRateAndAnchorTime(_:relativeTo:relativeRateOut:anchorTimeOut:relativeToAnchorTimeOut:)", [ofClockOrTimebase, relativeToClockOrTimebase, outRelativeRate, outOfClockOrTimebaseAnchorTime, outRelativeToClockOrTimebaseAnchorTime]), "CoreMedia.CMSyncGetRelativeRateAndAnchorTime(_:relativeTo:relativeRateOut:anchorTimeOut:relativeToAnchorTimeOut:)") }
+public func CMSyncConvertTime(_ time: CMTime, from fromClockOrTimebase: CMClockOrTimebase, to toClockOrTimebase: CMClockOrTimebase) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSyncConvertTime(_:from:to:)", [time, fromClockOrTimebase, toClockOrTimebase]), "CoreMedia.CMSyncConvertTime(_:from:to:)") }
+public func CMSyncMightDrift(_ clockOrTimebase1: CMClockOrTimebase, _ clockOrTimebase2: CMClockOrTimebase) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSyncMightDrift(_:_:)", [clockOrTimebase1, clockOrTimebase2]), "CoreMedia.CMSyncMightDrift(_:_:)") }
+public func CMSyncGetTime(_ clockOrTimebase: CMClockOrTimebase) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMSyncGetTime(_:)", [clockOrTimebase]), "CoreMedia.CMSyncGetTime(_:)") }
+public func CMTimebaseNotificationBarrier(_ timebase: CMTimebase) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTimebaseNotificationBarrier(_:)", [timebase]), "CoreMedia.CMTimebaseNotificationBarrier(_:)") }
+public var kCMTimebaseNotification_EffectiveRateChanged: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseNotification_EffectiveRateChanged", []), "CoreMedia.kCMTimebaseNotification_EffectiveRateChanged") } }
+public var kCMTimebaseNotification_TimeJumped: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseNotification_TimeJumped", []), "CoreMedia.kCMTimebaseNotification_TimeJumped") } }
+public var kCMTimebaseNotificationKey_EventTime: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimebaseNotificationKey_EventTime", []), "CoreMedia.kCMTimebaseNotificationKey_EventTime") } }
+public var kCMTextMarkupAttribute_ForegroundColorARGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_ForegroundColorARGB", []), "CoreMedia.kCMTextMarkupAttribute_ForegroundColorARGB") } }
+public var kCMTextMarkupAttribute_BackgroundColorARGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_BackgroundColorARGB", []), "CoreMedia.kCMTextMarkupAttribute_BackgroundColorARGB") } }
+public var kCMTextMarkupAttribute_CharacterBackgroundColorARGB: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_CharacterBackgroundColorARGB", []), "CoreMedia.kCMTextMarkupAttribute_CharacterBackgroundColorARGB") } }
+public var kCMTextMarkupAttribute_BoldStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_BoldStyle", []), "CoreMedia.kCMTextMarkupAttribute_BoldStyle") } }
+public var kCMTextMarkupAttribute_ItalicStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_ItalicStyle", []), "CoreMedia.kCMTextMarkupAttribute_ItalicStyle") } }
+public var kCMTextMarkupAttribute_UnderlineStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_UnderlineStyle", []), "CoreMedia.kCMTextMarkupAttribute_UnderlineStyle") } }
+public var kCMTextMarkupAttribute_FontFamilyName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_FontFamilyName", []), "CoreMedia.kCMTextMarkupAttribute_FontFamilyName") } }
+public var kCMTextMarkupAttribute_FontFamilyNameList: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_FontFamilyNameList", []), "CoreMedia.kCMTextMarkupAttribute_FontFamilyNameList") } }
+public var kCMTextMarkupAttribute_GenericFontFamilyName: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_GenericFontFamilyName", []), "CoreMedia.kCMTextMarkupAttribute_GenericFontFamilyName") } }
+public var kCMTextMarkupGenericFontName_Default: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Default", []), "CoreMedia.kCMTextMarkupGenericFontName_Default") } }
+public var kCMTextMarkupGenericFontName_Serif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Serif", []), "CoreMedia.kCMTextMarkupGenericFontName_Serif") } }
+public var kCMTextMarkupGenericFontName_SansSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_SansSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_SansSerif") } }
+public var kCMTextMarkupGenericFontName_Monospace: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Monospace", []), "CoreMedia.kCMTextMarkupGenericFontName_Monospace") } }
+public var kCMTextMarkupGenericFontName_ProportionalSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_ProportionalSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_ProportionalSerif") } }
+public var kCMTextMarkupGenericFontName_ProportionalSansSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_ProportionalSansSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_ProportionalSansSerif") } }
+public var kCMTextMarkupGenericFontName_MonospaceSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_MonospaceSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_MonospaceSerif") } }
+public var kCMTextMarkupGenericFontName_MonospaceSansSerif: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_MonospaceSansSerif", []), "CoreMedia.kCMTextMarkupGenericFontName_MonospaceSansSerif") } }
+public var kCMTextMarkupGenericFontName_Casual: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Casual", []), "CoreMedia.kCMTextMarkupGenericFontName_Casual") } }
+public var kCMTextMarkupGenericFontName_Cursive: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Cursive", []), "CoreMedia.kCMTextMarkupGenericFontName_Cursive") } }
+public var kCMTextMarkupGenericFontName_Fantasy: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_Fantasy", []), "CoreMedia.kCMTextMarkupGenericFontName_Fantasy") } }
+public var kCMTextMarkupGenericFontName_SmallCapital: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupGenericFontName_SmallCapital", []), "CoreMedia.kCMTextMarkupGenericFontName_SmallCapital") } }
+public var kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight", []), "CoreMedia.kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight") } }
+public var kCMTextMarkupAttribute_RelativeFontSize: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_RelativeFontSize", []), "CoreMedia.kCMTextMarkupAttribute_RelativeFontSize") } }
+public var kCMTextMarkupAttribute_VerticalLayout: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_VerticalLayout", []), "CoreMedia.kCMTextMarkupAttribute_VerticalLayout") } }
+public var kCMTextVerticalLayout_LeftToRight: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextVerticalLayout_LeftToRight", []), "CoreMedia.kCMTextVerticalLayout_LeftToRight") } }
+public var kCMTextVerticalLayout_RightToLeft: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextVerticalLayout_RightToLeft", []), "CoreMedia.kCMTextVerticalLayout_RightToLeft") } }
+public var kCMTextMarkupAttribute_Alignment: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_Alignment", []), "CoreMedia.kCMTextMarkupAttribute_Alignment") } }
+public var kCMTextMarkupAlignmentType_Start: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Start", []), "CoreMedia.kCMTextMarkupAlignmentType_Start") } }
+public var kCMTextMarkupAlignmentType_Middle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Middle", []), "CoreMedia.kCMTextMarkupAlignmentType_Middle") } }
+public var kCMTextMarkupAlignmentType_End: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_End", []), "CoreMedia.kCMTextMarkupAlignmentType_End") } }
+public var kCMTextMarkupAlignmentType_Left: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Left", []), "CoreMedia.kCMTextMarkupAlignmentType_Left") } }
+public var kCMTextMarkupAlignmentType_Right: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAlignmentType_Right", []), "CoreMedia.kCMTextMarkupAlignmentType_Right") } }
+public var kCMTextMarkupAttribute_TextPositionPercentageRelativeToWritingDirection: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_TextPositionPercentageRelativeToWritingDirection", []), "CoreMedia.kCMTextMarkupAttribute_TextPositionPercentageRelativeToWritingDirection") } }
+public var kCMTextMarkupAttribute_OrthogonalLinePositionPercentageRelativeToWritingDirection: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_OrthogonalLinePositionPercentageRelativeToWritingDirection", []), "CoreMedia.kCMTextMarkupAttribute_OrthogonalLinePositionPercentageRelativeToWritingDirection") } }
+public var kCMTextMarkupAttribute_WritingDirectionSizePercentage: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_WritingDirectionSizePercentage", []), "CoreMedia.kCMTextMarkupAttribute_WritingDirectionSizePercentage") } }
+public var kCMTextMarkupAttribute_CharacterEdgeStyle: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupAttribute_CharacterEdgeStyle", []), "CoreMedia.kCMTextMarkupAttribute_CharacterEdgeStyle") } }
+public var kCMTextMarkupCharacterEdgeStyle_None: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_None", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_None") } }
+public var kCMTextMarkupCharacterEdgeStyle_Raised: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_Raised", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_Raised") } }
+public var kCMTextMarkupCharacterEdgeStyle_Depressed: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_Depressed", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_Depressed") } }
+public var kCMTextMarkupCharacterEdgeStyle_Uniform: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_Uniform", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_Uniform") } }
+public var kCMTextMarkupCharacterEdgeStyle_DropShadow: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTextMarkupCharacterEdgeStyle_DropShadow", []), "CoreMedia.kCMTextMarkupCharacterEdgeStyle_DropShadow") } }
+public typealias CMTimeValue = Int64
+public typealias CMTimeScale = Int32
 public var kCMTimeMaxTimescale: Int { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeMaxTimescale", []), "CoreMedia.kCMTimeMaxTimescale") } }
-@available(iOS 4.0, *) public typealias CMTimeEpoch = Int64
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) extension CMTime {
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public init(seconds: Double, preferredTimescale: CMTimeScale) { self = Stub.value("CoreMedia.CMTime.init(seconds:preferredTimescale:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public init(value: CMTimeValue, timescale: CMTimeScale) { self = Stub.value("CoreMedia.CMTime.init(value:timescale:)") }
+public typealias CMTimeEpoch = Int64
+extension CMTime {
+    public init(seconds: Double, preferredTimescale: CMTimeScale) { self = Stub.value("CoreMedia.CMTime.init(seconds:preferredTimescale:)") }
+    public init(value: CMTimeValue, timescale: CMTimeScale) { self = Stub.value("CoreMedia.CMTime.init(value:timescale:)") }
 }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) extension CMTime {
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isValid: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isValid", [self]), "CoreMedia.CMTime.isValid") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isPositiveInfinity: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isPositiveInfinity", [self]), "CoreMedia.CMTime.isPositiveInfinity") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isNegativeInfinity: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isNegativeInfinity", [self]), "CoreMedia.CMTime.isNegativeInfinity") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isIndefinite: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isIndefinite", [self]), "CoreMedia.CMTime.isIndefinite") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isNumeric: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isNumeric", [self]), "CoreMedia.CMTime.isNumeric") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var hasBeenRounded: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.hasBeenRounded", [self]), "CoreMedia.CMTime.hasBeenRounded") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var seconds: Double { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.seconds", [self]), "CoreMedia.CMTime.seconds") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func convertScale(_ newTimescale: Int32, method: CMTimeRoundingMethod) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTime.convertScale(_:method:)", [self, newTimescale, method]), "CoreMedia.CMTime.convertScale(_:method:)") }
+extension CMTime {
+    public var isValid: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isValid", [self]), "CoreMedia.CMTime.isValid") } }
+    public var isPositiveInfinity: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isPositiveInfinity", [self]), "CoreMedia.CMTime.isPositiveInfinity") } }
+    public var isNegativeInfinity: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isNegativeInfinity", [self]), "CoreMedia.CMTime.isNegativeInfinity") } }
+    public var isIndefinite: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isIndefinite", [self]), "CoreMedia.CMTime.isIndefinite") } }
+    public var isNumeric: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isNumeric", [self]), "CoreMedia.CMTime.isNumeric") } }
+    public var hasBeenRounded: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.hasBeenRounded", [self]), "CoreMedia.CMTime.hasBeenRounded") } }
+    public var seconds: Double { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.seconds", [self]), "CoreMedia.CMTime.seconds") } }
+    public func convertScale(_ newTimescale: Int32, method: CMTimeRoundingMethod) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTime.convertScale(_:method:)", [self, newTimescale, method]), "CoreMedia.CMTime.convertScale(_:method:)") }
 }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) extension CMTime {
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func +(addend1: CMTime, addend2: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTime.+(addend1:addend2:)", [addend1, addend2]), "CoreMedia.CMTime.+(addend1:addend2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func -(minuend: CMTime, subtrahend: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTime.-(minuend:subtrahend:)", [minuend, subtrahend]), "CoreMedia.CMTime.-(minuend:subtrahend:)") }
+extension CMTime {
+    public static func +(addend1: CMTime, addend2: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTime.+(addend1:addend2:)", [addend1, addend2]), "CoreMedia.CMTime.+(addend1:addend2:)") }
+    public static func -(minuend: CMTime, subtrahend: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTime.-(minuend:subtrahend:)", [minuend, subtrahend]), "CoreMedia.CMTime.-(minuend:subtrahend:)") }
 }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) extension CMTime {
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func <(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.<(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.<(time1:time2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func <=(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.<=(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.<=(time1:time2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func >(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.>(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.>(time1:time2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func >=(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.>=(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.>=(time1:time2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func ==(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.==(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.==(time1:time2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func !=(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.!=(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.!=(time1:time2:)") }
+extension CMTime {
+    public static func <(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.<(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.<(time1:time2:)") }
+    public static func <=(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.<=(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.<=(time1:time2:)") }
+    public static func >(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.>(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.>(time1:time2:)") }
+    public static func >=(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.>=(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.>=(time1:time2:)") }
+    public static func ==(time1: CMTime, time2: CMTime) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMTime.==(time1:time2:)", [time1, time2]), [time1, time2]) }
+    public static func !=(time1: CMTime, time2: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTime.!=(time1:time2:)", [time1, time2]), "CoreMedia.CMTime.!=(time1:time2:)") }
 }
-@available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) extension CMTime {
-    @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMTime.hash(into:)", [self, hasher]) }
+extension CMTime {
+    public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMTime.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.hashValue", [self]), "CoreMedia.CMTime.hashValue") } }
 }
 extension CMTime {
-    @available(iOS 4.0, *) public static var invalid: CMTime { get { Stub.statics.get("CMTime.invalid", "CoreMedia.CMTime.invalid", Behaviour.value("CoreMedia.CMTime.invalid", [])) } }
-    @available(iOS 4.0, *) public static var indefinite: CMTime { get { Stub.statics.get("CMTime.indefinite", "CoreMedia.CMTime.indefinite", Behaviour.value("CoreMedia.CMTime.indefinite", [])) } }
-    @available(iOS 4.0, *) public static var positiveInfinity: CMTime { get { Stub.statics.get("CMTime.positiveInfinity", "CoreMedia.CMTime.positiveInfinity", Behaviour.value("CoreMedia.CMTime.positiveInfinity", [])) } }
-    @available(iOS 4.0, *) public static var negativeInfinity: CMTime { get { Stub.statics.get("CMTime.negativeInfinity", "CoreMedia.CMTime.negativeInfinity", Behaviour.value("CoreMedia.CMTime.negativeInfinity", [])) } }
-    @available(iOS 4.0, *) public static var zero: CMTime { get { Stub.statics.get("CMTime.zero", "CoreMedia.CMTime.zero", Behaviour.value("CoreMedia.CMTime.zero", [])) } }
+    public static var invalid: CMTime { get { Stub.statics.get("CMTime.invalid", "CoreMedia.CMTime.invalid", Behaviour.value("CoreMedia.CMTime.invalid", [])) } }
+    public static var indefinite: CMTime { get { Stub.statics.get("CMTime.indefinite", "CoreMedia.CMTime.indefinite", Behaviour.value("CoreMedia.CMTime.indefinite", [])) } }
+    public static var positiveInfinity: CMTime { get { Stub.statics.get("CMTime.positiveInfinity", "CoreMedia.CMTime.positiveInfinity", Behaviour.value("CoreMedia.CMTime.positiveInfinity", [])) } }
+    public static var negativeInfinity: CMTime { get { Stub.statics.get("CMTime.negativeInfinity", "CoreMedia.CMTime.negativeInfinity", Behaviour.value("CoreMedia.CMTime.negativeInfinity", [])) } }
+    public static var zero: CMTime { get { Stub.statics.get("CMTime.zero", "CoreMedia.CMTime.zero", Behaviour.value("CoreMedia.CMTime.zero", [])) } }
 }
-@available(iOS 4.0, *) public func CMTimeMake(value: Int64, timescale: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMake(value:timescale:)", [value, timescale]), "CoreMedia.CMTimeMake(value:timescale:)") }
-@available(iOS 4.0, *) public func CMTimeMakeWithEpoch(value: Int64, timescale: Int32, epoch: Int64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMakeWithEpoch(value:timescale:epoch:)", [value, timescale, epoch]), "CoreMedia.CMTimeMakeWithEpoch(value:timescale:epoch:)") }
-@available(iOS 4.0, *) public func CMTimeMakeWithSeconds(_ seconds: Float64, preferredTimescale: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMakeWithSeconds(_:preferredTimescale:)", [seconds, preferredTimescale]), "CoreMedia.CMTimeMakeWithSeconds(_:preferredTimescale:)") }
-@available(iOS 4.0, *) public func CMTimeGetSeconds(_ time: CMTime) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMTimeGetSeconds(_:)", [time]), "CoreMedia.CMTimeGetSeconds(_:)") }
-@available(iOS 4.0, *) public func CMTimeConvertScale(_ time: CMTime, timescale newTimescale: Int32, method: CMTimeRoundingMethod) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeConvertScale(_:timescale:method:)", [time, newTimescale, method]), "CoreMedia.CMTimeConvertScale(_:timescale:method:)") }
-@available(iOS 4.0, *) public func CMTimeAdd(_ lhs: CMTime, _ rhs: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeAdd(_:_:)", [lhs, rhs]), "CoreMedia.CMTimeAdd(_:_:)") }
-@available(iOS 4.0, *) public func CMTimeSubtract(_ lhs: CMTime, _ rhs: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeSubtract(_:_:)", [lhs, rhs]), "CoreMedia.CMTimeSubtract(_:_:)") }
-@available(iOS 4.0, *) public func CMTimeMultiply(_ time: CMTime, multiplier: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMultiply(_:multiplier:)", [time, multiplier]), "CoreMedia.CMTimeMultiply(_:multiplier:)") }
-@available(iOS 4.0, *) public func CMTimeMultiplyByFloat64(_ time: CMTime, multiplier: Float64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMultiplyByFloat64(_:multiplier:)", [time, multiplier]), "CoreMedia.CMTimeMultiplyByFloat64(_:multiplier:)") }
-@available(iOS 7.1, *) public func CMTimeMultiplyByRatio(_ time: CMTime, multiplier: Int32, divisor: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMultiplyByRatio(_:multiplier:divisor:)", [time, multiplier, divisor]), "CoreMedia.CMTimeMultiplyByRatio(_:multiplier:divisor:)") }
-@available(iOS 4.0, *) public func CMTimeCompare(_ time1: CMTime, _ time2: CMTime) -> Int32 { Stub.answer(Behaviour.value("CoreMedia.CMTimeCompare(_:_:)", [time1, time2]), "CoreMedia.CMTimeCompare(_:_:)") }
-@available(iOS 4.0, *) public func CMTimeMinimum(_ time1: CMTime, _ time2: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMinimum(_:_:)", [time1, time2]), "CoreMedia.CMTimeMinimum(_:_:)") }
-@available(iOS 4.0, *) public func CMTimeMaximum(_ time1: CMTime, _ time2: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMaximum(_:_:)", [time1, time2]), "CoreMedia.CMTimeMaximum(_:_:)") }
-@available(iOS 4.0, *) public func CMTimeAbsoluteValue(_ time: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeAbsoluteValue(_:)", [time]), "CoreMedia.CMTimeAbsoluteValue(_:)") }
-@available(iOS 4.0, *) public func CMTimeMakeFromDictionary(_ dictionaryRepresentation: CFDictionary?) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMakeFromDictionary(_:)", [dictionaryRepresentation]), "CoreMedia.CMTimeMakeFromDictionary(_:)") }
-@available(iOS 4.0, *) public var kCMTimeValueKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeValueKey", []), "CoreMedia.kCMTimeValueKey") } }
-@available(iOS 4.0, *) public var kCMTimeScaleKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeScaleKey", []), "CoreMedia.kCMTimeScaleKey") } }
-@available(iOS 4.0, *) public var kCMTimeEpochKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeEpochKey", []), "CoreMedia.kCMTimeEpochKey") } }
-@available(iOS 4.0, *) public var kCMTimeFlagsKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeFlagsKey", []), "CoreMedia.kCMTimeFlagsKey") } }
-@available(iOS 4.0, *) public func CMTimeShow(_ time: CMTime) { Behaviour.call("CoreMedia.CMTimeShow(_:)", [time]) }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) extension CMTimeRange {
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public init(start: CMTime, end: CMTime) { self = Stub.value("CoreMedia.CMTimeRange.init(start:end:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isValid: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isValid", [self]), "CoreMedia.CMTimeRange.isValid") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isIndefinite: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isIndefinite", [self]), "CoreMedia.CMTimeRange.isIndefinite") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var isEmpty: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isEmpty", [self]), "CoreMedia.CMTimeRange.isEmpty") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public var end: CMTime { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.end", [self]), "CoreMedia.CMTimeRange.end") } }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func union(_ otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.union(_:)", [self, otherRange]), "CoreMedia.CMTimeRange.union(_:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func intersection(_ otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.intersection(_:)", [self, otherRange]), "CoreMedia.CMTimeRange.intersection(_:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func containsTime(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.containsTime(_:)", [self, time]), "CoreMedia.CMTimeRange.containsTime(_:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func containsTimeRange(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.containsTimeRange(_:)", [self, range]), "CoreMedia.CMTimeRange.containsTimeRange(_:)") }
+public func CMTimeMake(value: Int64, timescale: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMake(value:timescale:)", [value, timescale]), "CoreMedia.CMTimeMake(value:timescale:)") }
+public func CMTimeMakeWithEpoch(value: Int64, timescale: Int32, epoch: Int64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMakeWithEpoch(value:timescale:epoch:)", [value, timescale, epoch]), "CoreMedia.CMTimeMakeWithEpoch(value:timescale:epoch:)") }
+public func CMTimeMakeWithSeconds(_ seconds: Float64, preferredTimescale: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMakeWithSeconds(_:preferredTimescale:)", [seconds, preferredTimescale]), "CoreMedia.CMTimeMakeWithSeconds(_:preferredTimescale:)") }
+public func CMTimeGetSeconds(_ time: CMTime) -> Float64 { Stub.answer(Behaviour.value("CoreMedia.CMTimeGetSeconds(_:)", [time]), "CoreMedia.CMTimeGetSeconds(_:)") }
+public func CMTimeConvertScale(_ time: CMTime, timescale newTimescale: Int32, method: CMTimeRoundingMethod) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeConvertScale(_:timescale:method:)", [time, newTimescale, method]), "CoreMedia.CMTimeConvertScale(_:timescale:method:)") }
+public func CMTimeAdd(_ lhs: CMTime, _ rhs: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeAdd(_:_:)", [lhs, rhs]), "CoreMedia.CMTimeAdd(_:_:)") }
+public func CMTimeSubtract(_ lhs: CMTime, _ rhs: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeSubtract(_:_:)", [lhs, rhs]), "CoreMedia.CMTimeSubtract(_:_:)") }
+public func CMTimeMultiply(_ time: CMTime, multiplier: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMultiply(_:multiplier:)", [time, multiplier]), "CoreMedia.CMTimeMultiply(_:multiplier:)") }
+public func CMTimeMultiplyByFloat64(_ time: CMTime, multiplier: Float64) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMultiplyByFloat64(_:multiplier:)", [time, multiplier]), "CoreMedia.CMTimeMultiplyByFloat64(_:multiplier:)") }
+public func CMTimeMultiplyByRatio(_ time: CMTime, multiplier: Int32, divisor: Int32) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMultiplyByRatio(_:multiplier:divisor:)", [time, multiplier, divisor]), "CoreMedia.CMTimeMultiplyByRatio(_:multiplier:divisor:)") }
+public func CMTimeCompare(_ time1: CMTime, _ time2: CMTime) -> Int32 { Stub.answer(Behaviour.value("CoreMedia.CMTimeCompare(_:_:)", [time1, time2]), "CoreMedia.CMTimeCompare(_:_:)") }
+public func CMTimeMinimum(_ time1: CMTime, _ time2: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMinimum(_:_:)", [time1, time2]), "CoreMedia.CMTimeMinimum(_:_:)") }
+public func CMTimeMaximum(_ time1: CMTime, _ time2: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMaximum(_:_:)", [time1, time2]), "CoreMedia.CMTimeMaximum(_:_:)") }
+public func CMTimeAbsoluteValue(_ time: CMTime) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeAbsoluteValue(_:)", [time]), "CoreMedia.CMTimeAbsoluteValue(_:)") }
+public func CMTimeCopyAsDictionary(_ time: CMTime, allocator: CFAllocator?) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMTimeCopyAsDictionary(_:allocator:)", [time, allocator]), "CoreMedia.CMTimeCopyAsDictionary(_:allocator:)") }
+public func CMTimeMakeFromDictionary(_ dictionaryRepresentation: CFDictionary?) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMakeFromDictionary(_:)", [dictionaryRepresentation]), "CoreMedia.CMTimeMakeFromDictionary(_:)") }
+public var kCMTimeValueKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeValueKey", []), "CoreMedia.kCMTimeValueKey") } }
+public var kCMTimeScaleKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeScaleKey", []), "CoreMedia.kCMTimeScaleKey") } }
+public var kCMTimeEpochKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeEpochKey", []), "CoreMedia.kCMTimeEpochKey") } }
+public var kCMTimeFlagsKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeFlagsKey", []), "CoreMedia.kCMTimeFlagsKey") } }
+public func CMTimeCopyDescription(allocator: CFAllocator?, time: CMTime) -> CFString? { Stub.answer(Behaviour.value("CoreMedia.CMTimeCopyDescription(allocator:time:)", [allocator, time]), "CoreMedia.CMTimeCopyDescription(allocator:time:)") }
+public func CMTimeShow(_ time: CMTime) { Behaviour.call("CoreMedia.CMTimeShow(_:)", [time]) }
+extension CMTimeRange {
+    public init(start: CMTime, end: CMTime) { self = Stub.value("CoreMedia.CMTimeRange.init(start:end:)") }
+    public var isValid: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isValid", [self]), "CoreMedia.CMTimeRange.isValid") } }
+    public var isIndefinite: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isIndefinite", [self]), "CoreMedia.CMTimeRange.isIndefinite") } }
+    public var isEmpty: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isEmpty", [self]), "CoreMedia.CMTimeRange.isEmpty") } }
+    public var end: CMTime { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.end", [self]), "CoreMedia.CMTimeRange.end") } }
+    public func union(_ otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.union(_:)", [self, otherRange]), "CoreMedia.CMTimeRange.union(_:)") }
+    public func intersection(_ otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.intersection(_:)", [self, otherRange]), "CoreMedia.CMTimeRange.intersection(_:)") }
+    public func containsTime(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.containsTime(_:)", [self, time]), "CoreMedia.CMTimeRange.containsTime(_:)") }
+    public func containsTimeRange(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.containsTimeRange(_:)", [self, range]), "CoreMedia.CMTimeRange.containsTimeRange(_:)") }
 }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) extension CMTimeRange {
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func ==(range1: CMTimeRange, range2: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.==(range1:range2:)", [range1, range2]), "CoreMedia.CMTimeRange.==(range1:range2:)") }
-    @available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public static func !=(range1: CMTimeRange, range2: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.!=(range1:range2:)", [range1, range2]), "CoreMedia.CMTimeRange.!=(range1:range2:)") }
+extension CMTimeRange {
+    public static func ==(range1: CMTimeRange, range2: CMTimeRange) -> Bool { Stub.equal(Behaviour.value("CoreMedia.CMTimeRange.==(range1:range2:)", [range1, range2]), [range1, range2]) }
+    public static func !=(range1: CMTimeRange, range2: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.!=(range1:range2:)", [range1, range2]), "CoreMedia.CMTimeRange.!=(range1:range2:)") }
 }
-@available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) extension CMTimeRange {
-    @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMTimeRange.hash(into:)", [self, hasher]) }
+extension CMTimeRange {
+    public func hash(into hasher: inout Hasher) { Behaviour.call("CoreMedia.CMTimeRange.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.hashValue", [self]), "CoreMedia.CMTimeRange.hashValue") } }
 }
 extension CMTimeRange {
-    @available(iOS 4.0, *) public static var zero: CMTimeRange { get { Stub.statics.get("CMTimeRange.zero", "CoreMedia.CMTimeRange.zero", Behaviour.value("CoreMedia.CMTimeRange.zero", [])) } }
-    @available(iOS 4.0, *) public static var invalid: CMTimeRange { get { Stub.statics.get("CMTimeRange.invalid", "CoreMedia.CMTimeRange.invalid", Behaviour.value("CoreMedia.CMTimeRange.invalid", [])) } }
+    public static var zero: CMTimeRange { get { Stub.statics.get("CMTimeRange.zero", "CoreMedia.CMTimeRange.zero", Behaviour.value("CoreMedia.CMTimeRange.zero", [])) } }
+    public static var invalid: CMTimeRange { get { Stub.statics.get("CMTimeRange.invalid", "CoreMedia.CMTimeRange.invalid", Behaviour.value("CoreMedia.CMTimeRange.invalid", [])) } }
 }
-@available(iOS 4.0, *) public func CMTimeRangeMake(start: CMTime, duration: CMTime) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeMake(start:duration:)", [start, duration]), "CoreMedia.CMTimeRangeMake(start:duration:)") }
-@available(iOS 4.0, *) public func CMTimeRangeGetUnion(_ range: CMTimeRange, otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeGetUnion(_:otherRange:)", [range, otherRange]), "CoreMedia.CMTimeRangeGetUnion(_:otherRange:)") }
-@available(iOS 4.0, *) public func CMTimeRangeGetIntersection(_ range: CMTimeRange, otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeGetIntersection(_:otherRange:)", [range, otherRange]), "CoreMedia.CMTimeRangeGetIntersection(_:otherRange:)") }
-@available(iOS 4.0, *) public func CMTimeRangeEqual(_ range1: CMTimeRange, _ range2: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeEqual(_:_:)", [range1, range2]), "CoreMedia.CMTimeRangeEqual(_:_:)") }
-@available(iOS 4.0, *) public func CMTimeRangeContainsTime(_ range: CMTimeRange, time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeContainsTime(_:time:)", [range, time]), "CoreMedia.CMTimeRangeContainsTime(_:time:)") }
-@available(iOS 4.0, *) public func CMTimeRangeContainsTimeRange(_ range: CMTimeRange, otherRange: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeContainsTimeRange(_:otherRange:)", [range, otherRange]), "CoreMedia.CMTimeRangeContainsTimeRange(_:otherRange:)") }
-@available(iOS 4.0, *) public func CMTimeRangeGetEnd(_ range: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeGetEnd(_:)", [range]), "CoreMedia.CMTimeRangeGetEnd(_:)") }
-@available(iOS 4.0, *) public func CMTimeMapTimeFromRangeToRange(_ t: CMTime, fromRange: CMTimeRange, toRange: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMapTimeFromRangeToRange(_:fromRange:toRange:)", [t, fromRange, toRange]), "CoreMedia.CMTimeMapTimeFromRangeToRange(_:fromRange:toRange:)") }
-@available(iOS 4.0, *) public func CMTimeClampToRange(_ time: CMTime, range: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeClampToRange(_:range:)", [time, range]), "CoreMedia.CMTimeClampToRange(_:range:)") }
-@available(iOS 4.0, *) public func CMTimeMapDurationFromRangeToRange(_ dur: CMTime, fromRange: CMTimeRange, toRange: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMapDurationFromRangeToRange(_:fromRange:toRange:)", [dur, fromRange, toRange]), "CoreMedia.CMTimeMapDurationFromRangeToRange(_:fromRange:toRange:)") }
-@available(iOS 12.0, *) public func CMTimeFoldIntoRange(_ time: CMTime, foldRange: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeFoldIntoRange(_:foldRange:)", [time, foldRange]), "CoreMedia.CMTimeFoldIntoRange(_:foldRange:)") }
-@available(iOS 4.0, *) public func CMTimeRangeFromTimeToTime(start: CMTime, end: CMTime) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeFromTimeToTime(start:end:)", [start, end]), "CoreMedia.CMTimeRangeFromTimeToTime(start:end:)") }
-@available(iOS 4.0, *) public func CMTimeRangeMakeFromDictionary(_ dictionaryRepresentation: CFDictionary) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeMakeFromDictionary(_:)", [dictionaryRepresentation]), "CoreMedia.CMTimeRangeMakeFromDictionary(_:)") }
-@available(iOS 4.0, *) public var kCMTimeRangeStartKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeRangeStartKey", []), "CoreMedia.kCMTimeRangeStartKey") } }
-@available(iOS 4.0, *) public var kCMTimeRangeDurationKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeRangeDurationKey", []), "CoreMedia.kCMTimeRangeDurationKey") } }
-@available(iOS 4.0, *) public func CMTimeRangeShow(_ range: CMTimeRange) { Behaviour.call("CoreMedia.CMTimeRangeShow(_:)", [range]) }
+public func CMTimeRangeMake(start: CMTime, duration: CMTime) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeMake(start:duration:)", [start, duration]), "CoreMedia.CMTimeRangeMake(start:duration:)") }
+public func CMTimeRangeGetUnion(_ range: CMTimeRange, otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeGetUnion(_:otherRange:)", [range, otherRange]), "CoreMedia.CMTimeRangeGetUnion(_:otherRange:)") }
+public func CMTimeRangeGetIntersection(_ range: CMTimeRange, otherRange: CMTimeRange) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeGetIntersection(_:otherRange:)", [range, otherRange]), "CoreMedia.CMTimeRangeGetIntersection(_:otherRange:)") }
+public func CMTimeRangeEqual(_ range1: CMTimeRange, _ range2: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeEqual(_:_:)", [range1, range2]), "CoreMedia.CMTimeRangeEqual(_:_:)") }
+public func CMTimeRangeContainsTime(_ range: CMTimeRange, time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeContainsTime(_:time:)", [range, time]), "CoreMedia.CMTimeRangeContainsTime(_:time:)") }
+public func CMTimeRangeContainsTimeRange(_ range: CMTimeRange, otherRange: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeContainsTimeRange(_:otherRange:)", [range, otherRange]), "CoreMedia.CMTimeRangeContainsTimeRange(_:otherRange:)") }
+public func CMTimeRangeGetEnd(_ range: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeGetEnd(_:)", [range]), "CoreMedia.CMTimeRangeGetEnd(_:)") }
+public func CMTimeMapTimeFromRangeToRange(_ t: CMTime, fromRange: CMTimeRange, toRange: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMapTimeFromRangeToRange(_:fromRange:toRange:)", [t, fromRange, toRange]), "CoreMedia.CMTimeMapTimeFromRangeToRange(_:fromRange:toRange:)") }
+public func CMTimeClampToRange(_ time: CMTime, range: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeClampToRange(_:range:)", [time, range]), "CoreMedia.CMTimeClampToRange(_:range:)") }
+public func CMTimeMapDurationFromRangeToRange(_ dur: CMTime, fromRange: CMTimeRange, toRange: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeMapDurationFromRangeToRange(_:fromRange:toRange:)", [dur, fromRange, toRange]), "CoreMedia.CMTimeMapDurationFromRangeToRange(_:fromRange:toRange:)") }
+public func CMTimeFoldIntoRange(_ time: CMTime, foldRange: CMTimeRange) -> CMTime { Stub.answer(Behaviour.value("CoreMedia.CMTimeFoldIntoRange(_:foldRange:)", [time, foldRange]), "CoreMedia.CMTimeFoldIntoRange(_:foldRange:)") }
+public func CMTimeRangeFromTimeToTime(start: CMTime, end: CMTime) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeFromTimeToTime(start:end:)", [start, end]), "CoreMedia.CMTimeRangeFromTimeToTime(start:end:)") }
+public func CMTimeRangeCopyAsDictionary(_ range: CMTimeRange, allocator: CFAllocator?) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeCopyAsDictionary(_:allocator:)", [range, allocator]), "CoreMedia.CMTimeRangeCopyAsDictionary(_:allocator:)") }
+public func CMTimeRangeMakeFromDictionary(_ dictionaryRepresentation: CFDictionary) -> CMTimeRange { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeMakeFromDictionary(_:)", [dictionaryRepresentation]), "CoreMedia.CMTimeRangeMakeFromDictionary(_:)") }
+public var kCMTimeRangeStartKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeRangeStartKey", []), "CoreMedia.kCMTimeRangeStartKey") } }
+public var kCMTimeRangeDurationKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeRangeDurationKey", []), "CoreMedia.kCMTimeRangeDurationKey") } }
+public func CMTimeRangeCopyDescription(allocator: CFAllocator?, range: CMTimeRange) -> CFString? { Stub.answer(Behaviour.value("CoreMedia.CMTimeRangeCopyDescription(allocator:range:)", [allocator, range]), "CoreMedia.CMTimeRangeCopyDescription(allocator:range:)") }
+public func CMTimeRangeShow(_ range: CMTimeRange) { Behaviour.call("CoreMedia.CMTimeRangeShow(_:)", [range]) }
 extension CMTimeMapping {
-    @available(iOS 9.0, *) public static var invalid: CMTimeMapping { get { Stub.statics.get("CMTimeMapping.invalid", "CoreMedia.CMTimeMapping.invalid", Behaviour.value("CoreMedia.CMTimeMapping.invalid", [])) } }
+    public static var invalid: CMTimeMapping { get { Stub.statics.get("CMTimeMapping.invalid", "CoreMedia.CMTimeMapping.invalid", Behaviour.value("CoreMedia.CMTimeMapping.invalid", [])) } }
 }
-@available(iOS 9.0, *) public func CMTimeMappingMake(source: CMTimeRange, target: CMTimeRange) -> CMTimeMapping { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingMake(source:target:)", [source, target]), "CoreMedia.CMTimeMappingMake(source:target:)") }
-@available(iOS 9.0, *) public func CMTimeMappingMakeEmpty(target: CMTimeRange) -> CMTimeMapping { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingMakeEmpty(target:)", [target]), "CoreMedia.CMTimeMappingMakeEmpty(target:)") }
-@available(iOS 9.0, *) public func CMTimeMappingMakeFromDictionary(_ dictionaryRepresentation: CFDictionary) -> CMTimeMapping { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingMakeFromDictionary(_:)", [dictionaryRepresentation]), "CoreMedia.CMTimeMappingMakeFromDictionary(_:)") }
-@available(iOS 9.0, *) public var kCMTimeMappingSourceKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeMappingSourceKey", []), "CoreMedia.kCMTimeMappingSourceKey") } }
-@available(iOS 9.0, *) public var kCMTimeMappingTargetKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeMappingTargetKey", []), "CoreMedia.kCMTimeMappingTargetKey") } }
-@available(iOS 9.0, *) public func CMTimeMappingShow(_ mapping: CMTimeMapping) { Behaviour.call("CoreMedia.CMTimeMappingShow(_:)", [mapping]) }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMAttachmentBearerAttachments {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(key: CMSampleBuffer.AttachmentKey) -> CMAttachmentBearerAttachments.Value? { get { Stub.value("CoreMedia.CMAttachmentBearerAttachments.subscript(key:)") } }
+public func CMTimeMappingMake(source: CMTimeRange, target: CMTimeRange) -> CMTimeMapping { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingMake(source:target:)", [source, target]), "CoreMedia.CMTimeMappingMake(source:target:)") }
+public func CMTimeMappingMakeEmpty(target: CMTimeRange) -> CMTimeMapping { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingMakeEmpty(target:)", [target]), "CoreMedia.CMTimeMappingMakeEmpty(target:)") }
+public func CMTimeMappingCopyAsDictionary(_ mapping: CMTimeMapping, allocator: CFAllocator?) -> CFDictionary? { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingCopyAsDictionary(_:allocator:)", [mapping, allocator]), "CoreMedia.CMTimeMappingCopyAsDictionary(_:allocator:)") }
+public func CMTimeMappingMakeFromDictionary(_ dictionaryRepresentation: CFDictionary) -> CMTimeMapping { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingMakeFromDictionary(_:)", [dictionaryRepresentation]), "CoreMedia.CMTimeMappingMakeFromDictionary(_:)") }
+public var kCMTimeMappingSourceKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeMappingSourceKey", []), "CoreMedia.kCMTimeMappingSourceKey") } }
+public var kCMTimeMappingTargetKey: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeMappingTargetKey", []), "CoreMedia.kCMTimeMappingTargetKey") } }
+public func CMTimeMappingCopyDescription(allocator: CFAllocator?, mapping: CMTimeMapping) -> CFString? { Stub.answer(Behaviour.value("CoreMedia.CMTimeMappingCopyDescription(allocator:mapping:)", [allocator, mapping]), "CoreMedia.CMTimeMappingCopyDescription(allocator:mapping:)") }
+public func CMTimeMappingShow(_ mapping: CMTimeMapping) { Behaviour.call("CoreMedia.CMTimeMappingShow(_:)", [mapping]) }
+extension CMAttachmentBearerAttachments {
+    public subscript(key: CMSampleBuffer.AttachmentKey) -> CMAttachmentBearerAttachments.Value? { get { Stub.value("CoreMedia.CMAttachmentBearerAttachments.subscript(key:)") } }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBufferProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(bounds: ClosedRange<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(bounds: Range<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(bounds: PartialRangeUpTo<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(bounds: PartialRangeThrough<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(bounds: PartialRangeFrom<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public subscript(bounds: (UnboundedRange_) -> ()) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
+extension CMBlockBufferProtocol {
+    public subscript(bounds: ClosedRange<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
+    public subscript(bounds: Range<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
+    public subscript(bounds: PartialRangeUpTo<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
+    public subscript(bounds: PartialRangeThrough<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
+    public subscript(bounds: PartialRangeFrom<Int>) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
+    public subscript(bounds: (UnboundedRange_) -> ()) -> CMBlockBuffer.Slice { get { Stub.value("CoreMedia.CMBlockBufferProtocol.subscript(bounds:)") } }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBufferProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func makeContiguous(allocator: @escaping CMBlockBuffer.CustomBlockAllocator, deallocator: @escaping CMBlockBuffer.CustomBlockDeallocator, flags: CMBlockBuffer.Flags = []) throws -> CMBlockBuffer { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.makeContiguous(allocator:deallocator:flags:)", [self, allocator, deallocator, flags]), "CoreMedia.CMBlockBufferProtocol.makeContiguous(allocator:deallocator:flags:)") }
+extension CMBlockBufferProtocol {
+    public func makeContiguous(allocator: CFAllocator? = kCFAllocatorDefault, flags: CMBlockBuffer.Flags = []) throws -> CMBlockBuffer { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.makeContiguous(allocator:flags:)", [self, allocator, flags]), "CoreMedia.CMBlockBufferProtocol.makeContiguous(allocator:flags:)") }
+    public func makeContiguous(allocator: @escaping CMBlockBuffer.CustomBlockAllocator, deallocator: @escaping CMBlockBuffer.CustomBlockDeallocator, flags: CMBlockBuffer.Flags = []) throws -> CMBlockBuffer { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.makeContiguous(allocator:deallocator:flags:)", [self, allocator, deallocator, flags]), "CoreMedia.CMBlockBufferProtocol.makeContiguous(allocator:deallocator:flags:)") }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBufferProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func withContiguousStorage<R>(_ body: (UnsafeRawBufferPointer) throws -> R) throws -> R { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.withContiguousStorage(_:)", [self, "<closure>"]), "CoreMedia.CMBlockBufferProtocol.withContiguousStorage(_:)") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func dataBytes() throws -> Data { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.dataBytes()", [self]), "CoreMedia.CMBlockBufferProtocol.dataBytes()") }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func copyDataBytes(to destination: UnsafeMutableRawBufferPointer) throws { Behaviour.call("CoreMedia.CMBlockBufferProtocol.copyDataBytes(to:)", [self, destination]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func replaceDataBytes(with sourceBytes: UnsafeRawBufferPointer) throws { Behaviour.call("CoreMedia.CMBlockBufferProtocol.replaceDataBytes(with:)", [self, sourceBytes]) }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public func fillDataBytes(with fillByte: UInt8) throws { Behaviour.call("CoreMedia.CMBlockBufferProtocol.fillDataBytes(with:)", [self, fillByte]) }
+extension CMBlockBufferProtocol {
+    public func withContiguousStorage<R>(_ body: (UnsafeRawBufferPointer) throws -> R) throws -> R { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.withContiguousStorage(_:)", [self, "<closure>"]), "CoreMedia.CMBlockBufferProtocol.withContiguousStorage(_:)") }
+    public func dataBytes() throws -> Data { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.dataBytes()", [self]), "CoreMedia.CMBlockBufferProtocol.dataBytes()") }
+    public func copyDataBytes(to destination: UnsafeMutableRawBufferPointer) throws { Behaviour.call("CoreMedia.CMBlockBufferProtocol.copyDataBytes(to:)", [self, destination]) }
+    public func replaceDataBytes(with sourceBytes: UnsafeRawBufferPointer) throws { Behaviour.call("CoreMedia.CMBlockBufferProtocol.replaceDataBytes(with:)", [self, sourceBytes]) }
+    public func fillDataBytes(with fillByte: UInt8) throws { Behaviour.call("CoreMedia.CMBlockBufferProtocol.fillDataBytes(with:)", [self, fillByte]) }
 }
-@available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) extension CMBlockBufferProtocol {
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var dataLength: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.dataLength", [self]), "CoreMedia.CMBlockBufferProtocol.dataLength") } }
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *) public var isContiguous: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.isContiguous", [self]), "CoreMedia.CMBlockBufferProtocol.isContiguous") } }
+extension CMBlockBufferProtocol {
+    public var dataLength: Int { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.dataLength", [self]), "CoreMedia.CMBlockBufferProtocol.dataLength") } }
+    public var isContiguous: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMBlockBufferProtocol.isContiguous", [self]), "CoreMedia.CMBlockBufferProtocol.isContiguous") } }
 }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIMERANGE_IS_EMPTY(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_EMPTY(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_EMPTY(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIMERANGE_IS_INDEFINITE(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_INDEFINITE(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_INDEFINITE(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIMERANGE_IS_INVALID(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_INVALID(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_INVALID(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIMERANGE_IS_VALID(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_VALID(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_VALID(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_HAS_BEEN_ROUNDED(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_HAS_BEEN_ROUNDED(_:)", [time]), "CoreMedia.CMTIME_HAS_BEEN_ROUNDED(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_IS_INDEFINITE(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_INDEFINITE(_:)", [time]), "CoreMedia.CMTIME_IS_INDEFINITE(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_IS_INVALID(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_INVALID(_:)", [time]), "CoreMedia.CMTIME_IS_INVALID(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_IS_NEGATIVEINFINITY(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_NEGATIVEINFINITY(_:)", [time]), "CoreMedia.CMTIME_IS_NEGATIVEINFINITY(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_IS_NUMERIC(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_NUMERIC(_:)", [time]), "CoreMedia.CMTIME_IS_NUMERIC(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_IS_POSITIVEINFINITY(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_POSITIVEINFINITY(_:)", [time]), "CoreMedia.CMTIME_IS_POSITIVEINFINITY(_:)") }
-@available(macOS 10.7, iOS 4.0, tvOS 9.0, watchOS 6.0, visionOS 1.0, *) public func CMTIME_IS_VALID(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_VALID(_:)", [time]), "CoreMedia.CMTIME_IS_VALID(_:)") }
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) extension CMTag {
-    public static func mediaType(_ value: CMFormatDescription.MediaType) -> CMTypedTag<CMFormatDescription.MediaType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.mediaType(_:)", [value]), "CoreMedia.CMTag.mediaType(_:)") }
-    public static func mediaSubType(_ value: CMFormatDescription.MediaSubType) -> CMTypedTag<CMFormatDescription.MediaSubType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.mediaSubType(_:)", [value]), "CoreMedia.CMTag.mediaSubType(_:)") }
-    public static func trackID(_ value: CMPersistentTrackID) -> CMTypedTag<CMPersistentTrackID> { Stub.answer(Behaviour.value("CoreMedia.CMTag.trackID(_:)", [value]), "CoreMedia.CMTag.trackID(_:)") }
-    public static func channelID(_ value: Int64) -> CMTypedTag<Int64> { Stub.answer(Behaviour.value("CoreMedia.CMTag.channelID(_:)", [value]), "CoreMedia.CMTag.channelID(_:)") }
-    public static func videoLayerID(_ value: Int64) -> CMTypedTag<Int64> { Stub.answer(Behaviour.value("CoreMedia.CMTag.videoLayerID(_:)", [value]), "CoreMedia.CMTag.videoLayerID(_:)") }
-    public static func packingType(_ value: CMPackingType) -> CMTypedTag<CMPackingType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.packingType(_:)", [value]), "CoreMedia.CMTag.packingType(_:)") }
-    public static func projectionType(_ value: CMProjectionType) -> CMTypedTag<CMProjectionType> { Stub.answer(Behaviour.value("CoreMedia.CMTag.projectionType(_:)", [value]), "CoreMedia.CMTag.projectionType(_:)") }
-    public static func stereoView(_ value: CMStereoViewComponents) -> CMTypedTag<CMStereoViewComponents> { Stub.answer(Behaviour.value("CoreMedia.CMTag.stereoView(_:)", [value]), "CoreMedia.CMTag.stereoView(_:)") }
-    public static func stereoViewInterpretation(_ value: CMStereoViewInterpretationOptions) -> CMTypedTag<CMStereoViewInterpretationOptions> { Stub.answer(Behaviour.value("CoreMedia.CMTag.stereoViewInterpretation(_:)", [value]), "CoreMedia.CMTag.stereoViewInterpretation(_:)") }
-}
-@available(macOS, introduced: 10.8, deprecated: 12.0, renamed: "CMTimebaseSetAnchorTime(_:timebaseTime:immediateSourceTime:)") @available(iOS, introduced: 6.0, deprecated: 15.0, renamed: "CMTimebaseSetAnchorTime(_:timebaseTime:immediateSourceTime:)") @available(tvOS, introduced: 9.0, deprecated: 15.0, renamed: "CMTimebaseSetAnchorTime(_:timebaseTime:immediateSourceTime:)") @available(watchOS, introduced: 6.0, deprecated: 8.0, renamed: "CMTimebaseSetAnchorTime(_:timebaseTime:immediateSourceTime:)") public func CMTimebaseSetAnchorTime(_ timebase: CMTimebase, timebaseTime: CMTime, immediateMasterTime: CMTime) { Behaviour.call("CoreMedia.CMTimebaseSetAnchorTime(_:timebaseTime:immediateMasterTime:)", [timebase, timebaseTime, immediateMasterTime]) }
-@available(macOS, introduced: 10.8, deprecated: 12.0, renamed: "CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateSourceTime:)") @available(iOS, introduced: 6.0, deprecated: 15.0, renamed: "CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateSourceTime:)") @available(tvOS, introduced: 9.0, deprecated: 15.0, renamed: "CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateSourceTime:)") @available(watchOS, introduced: 6.0, deprecated: 8.0, renamed: "CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateSourceTime:)") public func CMTimebaseSetRateAndAnchorTime(_ timebase: CMTimebase, rate: Double, anchorTime: CMTime, immediateMasterTime: CMTime) { Behaviour.call("CoreMedia.CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateMasterTime:)", [timebase, rate, anchorTime, immediateMasterTime]) }
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) extension CMTypedTag.Category {
+public func CMTIMERANGE_IS_EMPTY(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_EMPTY(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_EMPTY(_:)") }
+public func CMTIMERANGE_IS_INDEFINITE(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_INDEFINITE(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_INDEFINITE(_:)") }
+public func CMTIMERANGE_IS_INVALID(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_INVALID(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_INVALID(_:)") }
+public func CMTIMERANGE_IS_VALID(_ range: CMTimeRange) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIMERANGE_IS_VALID(_:)", [range]), "CoreMedia.CMTIMERANGE_IS_VALID(_:)") }
+public func CMTIME_HAS_BEEN_ROUNDED(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_HAS_BEEN_ROUNDED(_:)", [time]), "CoreMedia.CMTIME_HAS_BEEN_ROUNDED(_:)") }
+public func CMTIME_IS_INDEFINITE(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_INDEFINITE(_:)", [time]), "CoreMedia.CMTIME_IS_INDEFINITE(_:)") }
+public func CMTIME_IS_INVALID(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_INVALID(_:)", [time]), "CoreMedia.CMTIME_IS_INVALID(_:)") }
+public func CMTIME_IS_NEGATIVEINFINITY(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_NEGATIVEINFINITY(_:)", [time]), "CoreMedia.CMTIME_IS_NEGATIVEINFINITY(_:)") }
+public func CMTIME_IS_NUMERIC(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_NUMERIC(_:)", [time]), "CoreMedia.CMTIME_IS_NUMERIC(_:)") }
+public func CMTIME_IS_POSITIVEINFINITY(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_POSITIVEINFINITY(_:)", [time]), "CoreMedia.CMTIME_IS_POSITIVEINFINITY(_:)") }
+public func CMTIME_IS_VALID(_ time: CMTime) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMTIME_IS_VALID(_:)", [time]), "CoreMedia.CMTIME_IS_VALID(_:)") }
+public func CMTimebaseSetAnchorTime(_ timebase: CMTimebase, timebaseTime: CMTime, immediateMasterTime: CMTime) { Behaviour.call("CoreMedia.CMTimebaseSetAnchorTime(_:timebaseTime:immediateMasterTime:)", [timebase, timebaseTime, immediateMasterTime]) }
+public func CMTimebaseSetRateAndAnchorTime(_ timebase: CMTimebase, rate: Double, anchorTime: CMTime, immediateMasterTime: CMTime) { Behaviour.call("CoreMedia.CMTimebaseSetRateAndAnchorTime(_:rate:anchorTime:immediateMasterTime:)", [timebase, rate, anchorTime, immediateMasterTime]) }
+extension CMTypedTag.Category {
     public static var mediaType: CMTypedTag<CMFormatDescription.MediaType>.Category { get { Stub.statics.get("CMTypedTag.Category.mediaType", "CoreMedia.CMTypedTag.Category.mediaType", Behaviour.value("CoreMedia.CMTypedTag.Category.mediaType", [])) } }
     public static var mediaSubType: CMTypedTag<CMFormatDescription.MediaSubType>.Category { get { Stub.statics.get("CMTypedTag.Category.mediaSubType", "CoreMedia.CMTypedTag.Category.mediaSubType", Behaviour.value("CoreMedia.CMTypedTag.Category.mediaSubType", [])) } }
     public static var trackID: CMTypedTag<CMPersistentTrackID>.Category { get { Stub.statics.get("CMTypedTag.Category.trackID", "CoreMedia.CMTypedTag.Category.trackID", Behaviour.value("CoreMedia.CMTypedTag.Category.trackID", [])) } }
     public static var channelID: CMTypedTag<Int64>.Category { get { Stub.statics.get("CMTypedTag.Category.channelID", "CoreMedia.CMTypedTag.Category.channelID", Behaviour.value("CoreMedia.CMTypedTag.Category.channelID", [])) } }
     public static var videoLayerID: CMTypedTag<Int64>.Category { get { Stub.statics.get("CMTypedTag.Category.videoLayerID", "CoreMedia.CMTypedTag.Category.videoLayerID", Behaviour.value("CoreMedia.CMTypedTag.Category.videoLayerID", [])) } }
+    public static var pixelFormat: CMTypedTag<OSType>.Category { get { Stub.statics.get("CMTypedTag.Category.pixelFormat", "CoreMedia.CMTypedTag.Category.pixelFormat", Behaviour.value("CoreMedia.CMTypedTag.Category.pixelFormat", [])) } }
     public static var packingType: CMTypedTag<CMPackingType>.Category { get { Stub.statics.get("CMTypedTag.Category.packingType", "CoreMedia.CMTypedTag.Category.packingType", Behaviour.value("CoreMedia.CMTypedTag.Category.packingType", [])) } }
     public static var projectionType: CMTypedTag<CMProjectionType>.Category { get { Stub.statics.get("CMTypedTag.Category.projectionType", "CoreMedia.CMTypedTag.Category.projectionType", Behaviour.value("CoreMedia.CMTypedTag.Category.projectionType", [])) } }
     public static var stereoView: CMTypedTag<CMStereoViewComponents>.Category { get { Stub.statics.get("CMTypedTag.Category.stereoView", "CoreMedia.CMTypedTag.Category.stereoView", Behaviour.value("CoreMedia.CMTypedTag.Category.stereoView", [])) } }
     public static var stereoViewInterpretation: CMTypedTag<CMStereoViewInterpretationOptions>.Category { get { Stub.statics.get("CMTypedTag.Category.stereoViewInterpretation", "CoreMedia.CMTypedTag.Category.stereoViewInterpretation", Behaviour.value("CoreMedia.CMTypedTag.Category.stereoViewInterpretation", [])) } }
 }
-@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *) extension Sequence where Self.Element : CMTag {
+extension Sequence where Self.Element : CMTag {
     public func filter<T>(matchingCategory category: CMTypedTag<T>.Category) -> [CMTypedTag<T>] where T : Sendable { Stub.answer(Behaviour.value("CoreMedia.Sequence.filter(matchingCategory:)", [self, category]), "CoreMedia.Sequence.filter(matchingCategory:)") }
     public func firstValue<T>(matchingCategory category: CMTypedTag<T>.Category) -> T? where T : Sendable { Stub.answer(Behaviour.value("CoreMedia.Sequence.firstValue(matchingCategory:)", [self, category]), "CoreMedia.Sequence.firstValue(matchingCategory:)") }
     public func first<T>(matchingCategory category: CMTypedTag<T>.Category) -> CMTypedTag<T>? where T : Sendable { Stub.answer(Behaviour.value("CoreMedia.Sequence.first(matchingCategory:)", [self, category]), "CoreMedia.Sequence.first(matchingCategory:)") }

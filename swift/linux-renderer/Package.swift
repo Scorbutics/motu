@@ -61,17 +61,17 @@ struct Stubbed { var name: String; var dependencies: [String] }
 let stubbed: [Stubbed] = [
 // BEGIN generated stubs
     Stubbed(name: "ActivityKit", dependencies: []),
-    Stubbed(name: "AppIntents", dependencies: ["CoreLocation", "CoreSpotlight", "UIKit", "UniformTypeIdentifiers"]),
+    Stubbed(name: "AppIntents", dependencies: ["CoreLocation", "CoreSpotlight", "UIKit", "UniformTypeIdentifiers", "SwiftUI"]),
     Stubbed(name: "AudioToolbox", dependencies: []),
     Stubbed(name: "AuthenticationServices", dependencies: ["LocalAuthentication", "UIKit", "SwiftUI"]),
     Stubbed(name: "AVFAudio", dependencies: []),
-    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio", "CoreMedia"]),
+    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio", "CoreMedia", "ImageIO"]),
     Stubbed(name: "AVKit", dependencies: ["AVFoundation", "TipKit", "UIKit", "SwiftUI"]),
     Stubbed(name: "BackgroundTasks", dependencies: []),
     Stubbed(name: "Charts", dependencies: ["SwiftUI"]),
     Stubbed(name: "CloudKit", dependencies: []),
     Stubbed(name: "CoreHaptics", dependencies: []),
-    Stubbed(name: "CoreImage", dependencies: []),
+    Stubbed(name: "CoreImage", dependencies: ["UIKit"]),
     Stubbed(name: "CoreLocation", dependencies: []),
     Stubbed(name: "CoreMedia", dependencies: []),
     Stubbed(name: "CoreMotion", dependencies: []),
@@ -164,6 +164,17 @@ package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleSt
 // implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
 package.targets.append(.target(name: "AppleAdditions", path: "Sources/Device/AppleAdditions"))
 package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
+// CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
+package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
+package.products.append(.library(name: "MotuCoreGraphics", targets: ["MotuCoreGraphics"]))
+// CommonCrypto too: the engine and swift-crypto ask `canImport(CommonCrypto)`.
+package.targets.append(.target(name: "MotuCommonCrypto", path: "Sources/Device/CommonCrypto"))
+package.products.append(.library(name: "MotuCommonCrypto", targets: ["MotuCommonCrypto"]))
+// The small system frameworks apps and their packages reach, by hand (each says what it answers).
+for (name, dependencies) in [("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("HealthKit", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"])] as [(String, [String])] {
+    package.targets.append(.target(name: name, dependencies: dependencies.map { .target(name: $0) }, path: "Sources/Device/\(name)"))
+    package.products.append(.library(name: name, targets: [name]))
+}
 /// QuartzCore and ImageIO by another name, as Combine is: the engine's own `#if canImport(QuartzCore)`
 /// would turn on beside a module of that name. An app's import finds them by alias
 /// (`-module-alias QuartzCore=MotuQuartzCore`); generate.mjs writes the stubs' own imports so.
@@ -172,12 +183,14 @@ for framework in stubbed {
     package.targets.append(.target(
         name: module(framework.name),
         // AppleAdditions: what iOS's Foundation has (Selector, NSUserActivity, NSItemProvider), which the
-        // interfaces name. CoreGraphics: UIKit re-exports it on iOS; here it is the engine's.
-        dependencies: ["AppleStubs", "AppleAdditions"] + (framework.name == "UIKit" ? [.product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")] : []) + framework.dependencies.map { .target(name: module($0)) },
+        // interfaces name. CoreGraphics: most name its types.
+        dependencies: ["AppleStubs", "AppleAdditions", "MotuCoreGraphics"] + framework.dependencies.map { .target(name: module($0)) },
         path: "Sources/Device/\(framework.name)"
     ))
     package.products.append(.library(name: module(framework.name), targets: [module(framework.name)]))
 }
+// A picked photo is loaded as a Transferable; SwiftUI re-exports the module.
+for name in ["PhotosUI", "SwiftUI"] { package.targets.first { $0.name == name }?.dependencies.append("CoreTransferable") }
 // SwiftData, done for real (kind C: docs/proposals/ios-coredata-swiftdata.md): an in-memory store behind
 // SwiftData's API, its @Model a macro of its own, its views' parts (@Query, .modelContainer) over SwiftUI.
 package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
@@ -201,7 +214,7 @@ package.products.append(.plugin(name: "CoreDataModels", targets: ["CoreDataModel
 package.targets.append(.testTarget(name: "CoreDataTests", dependencies: ["CoreData"], resources: [.copy("Trips.xcdatamodeld")], plugins: ["CoreDataModels"]))
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
-    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "Network", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))
 }
 
 if let skia {

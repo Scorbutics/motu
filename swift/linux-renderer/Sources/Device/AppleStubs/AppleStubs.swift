@@ -43,6 +43,33 @@ public enum Stub {
         return value(symbol)
     }
 
+    /// Whether a stub type's two values are equal: what its framework's Behaviour answered, else the same
+    /// object, or the same case or fields, each equal in turn.
+    public static func equal(_ answered: Any?, _ values: [Any]) -> Bool {
+        if let answered = answered as? Bool { return answered }
+        return values.count == 2 && same(values[0], values[1])
+    }
+
+    private static func same(_ a: Any, _ b: Any) -> Bool {
+        func bytes<T>(_ a: T) -> Bool {
+            guard let b = b as? T else { return false }
+            return withUnsafeBytes(of: a) { a in withUnsafeBytes(of: b) { a.elementsEqual($0) } }
+        }
+        guard type(of: a) == type(of: b) else { return false }
+        let (x, y) = (Mirror(reflecting: a), Mirror(reflecting: b))
+        if x.displayStyle == .class { return (a as AnyObject) === (b as AnyObject) }
+        let (xs, ys) = (Array(x.children), Array(y.children))
+        guard xs.count == ys.count else { return false }
+        // Nothing inside: an enum's plain case, or an empty struct.
+        if xs.isEmpty { return _openExistential(a, do: bytes) }
+        return zip(xs, ys).allSatisfy { p, q in
+            guard p.label == q.label, type(of: p.value) == type(of: q.value) else { return false }
+            guard let value = p.value as? any Equatable else { return same(p.value, q.value) }
+            func field<E: Equatable>(_ v: E) -> Bool { (q.value as? E) == v }
+            return field(value)
+        }
+    }
+
     public static func unanswered(_ symbol: String) -> Never {
         fatalError("\(symbol): the Linux stub has no answer for this (docs/proposals/ios-apple-stubs.md)")
     }

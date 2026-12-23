@@ -5,6 +5,7 @@ import AppleStubs
 import CoreHaptics
 import Foundation
 import GameKit
+import Network
 import Speech
 import UIKit
 import UserNotifications
@@ -39,6 +40,26 @@ final class BehaviourTests: XCTestCase {
         drain { submitted }
         XCTAssertTrue(submitted)
         XCTAssertEqual(Witnesses.take().last?["text"] as? String, "Score 42 submitted to best")
+    }
+
+    func testStubValuesAreEqualByCaseAndPayload() {
+        XCTAssertEqual(NWPath.Status.satisfied, .satisfied)
+        XCTAssertNotEqual(NWPath.Status.satisfied, .unsatisfied)
+        XCTAssertNotEqual(NWEndpoint.Host.name("a", nil), .name("b", nil))
+        XCTAssertEqual(NWEndpoint.Host.name("a", nil), .name("a", nil))
+    }
+
+    func testThePathMonitorIsOnlineUnlessAKnobSaysOtherwise() {
+        for (knob, status) in [(nil, NWPath.Status.satisfied), ("unsatisfied", .unsatisfied)] {
+            if let knob { Knobs.set(["network": ["status": knob]]) }
+            let monitor = NWPathMonitor()
+            nonisolated(unsafe) var told: NWPath.Status?
+            monitor.pathUpdateHandler = { told = $0.status }
+            monitor.start(queue: .main)
+            XCTAssertNil(told, "told later, never during the call")
+            drain { told != nil }
+            XCTAssertEqual(told, status)
+        }
     }
 
     func testHapticsUnsupportedByDefault() throws {

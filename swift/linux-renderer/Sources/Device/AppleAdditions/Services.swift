@@ -249,6 +249,9 @@ extension Timer {
 }
 
 // MARK: - Core Foundation's names
+// Foundation's classes, so that `string as CFString` and back is written as on iOS (Linux's own CFString is
+// another type, with no such cast). Where the two are both seen, a file imports these by name
+// (`import typealias AppleAdditions.CFString`): oracle/apps/sources.mjs and the generated stubs do.
 
 public typealias CFIndex = Int
 public typealias CFTypeRef = AnyObject
@@ -256,13 +259,18 @@ public typealias CFString = NSString
 public typealias CFDictionary = NSDictionary
 public typealias CFMutableDictionary = NSMutableDictionary
 public typealias CFArray = NSArray
+public typealias CFMutableArray = NSMutableArray
 public typealias CFData = NSData
+public typealias CFMutableData = NSMutableData
+public typealias CFUUID = NSUUID
 public typealias CFURL = NSURL
 public typealias CFNumber = NSNumber
 public typealias CFBoolean = NSNumber
 public typealias CFError = NSError
 public typealias CFTimeInterval = Double
 public typealias CFPropertyList = AnyObject
+nonisolated(unsafe) public let kCFBundleVersionKey: CFString! = "CFBundleVersion", kCFBundleNameKey: CFString! = "CFBundleName", kCFBundleIdentifierKey: CFString! = "CFBundleIdentifier", kCFBundleExecutableKey: CFString! = "CFBundleExecutable"
+nonisolated(unsafe) public let kCFBooleanTrue: CFBoolean! = NSNumber(value: true), kCFBooleanFalse: CFBoolean! = NSNumber(value: false)
 public typealias OSStatus = Int32
 /// Where a method leaves its error (`&error`).
 public typealias NSErrorPointer = UnsafeMutablePointer<NSError?>?

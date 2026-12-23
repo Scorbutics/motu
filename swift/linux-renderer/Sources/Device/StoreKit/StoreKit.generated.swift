@@ -3,11 +3,26 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
 @_exported import UIKit
+@_exported import MotuCoreGraphics
 
 public struct Message: Sendable {
     public init() {}
@@ -45,7 +60,7 @@ extension Message: StubDefault { public static var stubDefault: Message { Messag
         case invalidEncoding
         case invalidSignature
         case missingRequiredProperties
-        public static func ==(a: VerificationResult<SignedType>.VerificationError, b: VerificationResult<SignedType>.VerificationError) -> Bool { Stub.answer(Behaviour.value("StoreKit.VerificationResult.VerificationError.==(a:b:)", [a, b]), "StoreKit.VerificationResult.VerificationError.==(a:b:)") }
+        public static func ==(a: VerificationResult<SignedType>.VerificationError, b: VerificationResult<SignedType>.VerificationError) -> Bool { Stub.equal(Behaviour.value("StoreKit.VerificationResult.VerificationError.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.VerificationResult.VerificationError.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.VerificationResult.VerificationError.hashValue", [self]), "StoreKit.VerificationResult.VerificationError.hashValue") } }
     }
@@ -64,6 +79,8 @@ public struct Transaction: Identifiable {
     public var purchasedQuantity: Int = Stub.value("StoreKit.Transaction.purchasedQuantity")
     public var isUpgraded: Bool = Stub.value("StoreKit.Transaction.isUpgraded")
     public var offer: Transaction.Offer? = Stub.value("StoreKit.Transaction.offer")
+    public var offerType: Transaction.OfferType? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.offerType", [self]), "StoreKit.Transaction.offerType") } }
+    public var offerPaymentModeStringRepresentation: String? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.offerPaymentModeStringRepresentation", [self]), "StoreKit.Transaction.offerPaymentModeStringRepresentation") } }
     public var revocationDate: Date? = Stub.value("StoreKit.Transaction.revocationDate")
     public var revocationReason: Transaction.RevocationReason? = Stub.value("StoreKit.Transaction.revocationReason")
     public var productType: Product.ProductType = Stub.value("StoreKit.Transaction.productType")
@@ -71,6 +88,7 @@ public struct Transaction: Identifiable {
     public var environment: AppStore.Environment = Stub.value("StoreKit.Transaction.environment")
     public var reason: Transaction.Reason = Stub.value("StoreKit.Transaction.reason")
     public var storefront: Storefront = Stub.value("StoreKit.Transaction.storefront")
+    public var storefrontCountryCode: String { get { Stub.answer(Behaviour.value("StoreKit.Transaction.storefrontCountryCode", [self]), "StoreKit.Transaction.storefrontCountryCode") } }
     public var price: Decimal? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.price", [self]), "StoreKit.Transaction.price") } }
     public var currency: Locale.Currency? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.currency", [self]), "StoreKit.Transaction.currency") } }
     public var currencyCode: String? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.currencyCode", [self]), "StoreKit.Transaction.currencyCode") } }
@@ -92,7 +110,7 @@ public struct Transaction: Identifiable {
         public var displayName: String? = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.displayName")
         public var period: SubscriptionPeriod? = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.period")
         public var items: [Transaction.AdvancedCommerceInfo.Item] = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.items")
-        public static func ==(a: Transaction.AdvancedCommerceInfo, b: Transaction.AdvancedCommerceInfo) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.==(a:b:)", [a, b]), "StoreKit.Transaction.AdvancedCommerceInfo.==(a:b:)") }
+        public static func ==(a: Transaction.AdvancedCommerceInfo, b: Transaction.AdvancedCommerceInfo) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.AdvancedCommerceInfo.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.hashValue", [self]), "StoreKit.Transaction.AdvancedCommerceInfo.hashValue") } }
         public struct Item: Equatable, Hashable, Sendable {
@@ -100,7 +118,7 @@ public struct Transaction: Identifiable {
             public var details: Transaction.AdvancedCommerceInfo.Item.Details = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.details")
             public var refunds: [Transaction.AdvancedCommerceInfo.Refund]? = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.refunds")
             public var revocationDate: Date? = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.revocationDate")
-            public static func ==(a: Transaction.AdvancedCommerceInfo.Item, b: Transaction.AdvancedCommerceInfo.Item) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.==(a:b:)", [a, b]), "StoreKit.Transaction.AdvancedCommerceInfo.Item.==(a:b:)") }
+            public static func ==(a: Transaction.AdvancedCommerceInfo.Item, b: Transaction.AdvancedCommerceInfo.Item) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.AdvancedCommerceInfo.Item.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.hashValue", [self]), "StoreKit.Transaction.AdvancedCommerceInfo.Item.hashValue") } }
             public struct Details: Equatable, Hashable, Sendable {
@@ -110,7 +128,7 @@ public struct Transaction: Identifiable {
                 public var description: String = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.description")
                 public var offer: Transaction.AdvancedCommerceInfo.Offer? = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.offer")
                 public var price: Decimal = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.price")
-                public static func ==(a: Transaction.AdvancedCommerceInfo.Item.Details, b: Transaction.AdvancedCommerceInfo.Item.Details) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.==(a:b:)", [a, b]), "StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.==(a:b:)") }
+                public static func ==(a: Transaction.AdvancedCommerceInfo.Item.Details, b: Transaction.AdvancedCommerceInfo.Item.Details) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.hashValue", [self]), "StoreKit.Transaction.AdvancedCommerceInfo.Item.Details.hashValue") } }
             }
@@ -121,7 +139,7 @@ public struct Transaction: Identifiable {
             public var period: SubscriptionPeriod = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Offer.period")
             public var periodCount: Int = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Offer.periodCount")
             public var reason: Transaction.AdvancedCommerceInfo.Offer.Reason = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Offer.reason")
-            public static func ==(a: Transaction.AdvancedCommerceInfo.Offer, b: Transaction.AdvancedCommerceInfo.Offer) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Offer.==(a:b:)", [a, b]), "StoreKit.Transaction.AdvancedCommerceInfo.Offer.==(a:b:)") }
+            public static func ==(a: Transaction.AdvancedCommerceInfo.Offer, b: Transaction.AdvancedCommerceInfo.Offer) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Offer.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.AdvancedCommerceInfo.Offer.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Offer.hashValue", [self]), "StoreKit.Transaction.AdvancedCommerceInfo.Offer.hashValue") } }
             public struct Reason: Equatable, Hashable, RawRepresentable, Sendable {
@@ -139,7 +157,7 @@ public struct Transaction: Identifiable {
             public var type: Transaction.AdvancedCommerceInfo.Refund.RefundType = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Refund.type")
             public var date: Date = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Refund.date")
             public var amount: Decimal = Stub.value("StoreKit.Transaction.AdvancedCommerceInfo.Refund.amount")
-            public static func ==(a: Transaction.AdvancedCommerceInfo.Refund, b: Transaction.AdvancedCommerceInfo.Refund) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Refund.==(a:b:)", [a, b]), "StoreKit.Transaction.AdvancedCommerceInfo.Refund.==(a:b:)") }
+            public static func ==(a: Transaction.AdvancedCommerceInfo.Refund, b: Transaction.AdvancedCommerceInfo.Refund) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Refund.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.AdvancedCommerceInfo.Refund.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.AdvancedCommerceInfo.Refund.hashValue", [self]), "StoreKit.Transaction.AdvancedCommerceInfo.Refund.hashValue") } }
             public struct Reason: Equatable, Hashable, RawRepresentable, Sendable {
@@ -199,7 +217,7 @@ public struct Transaction: Identifiable {
         public var type: Transaction.OfferType = Stub.value("StoreKit.Transaction.Offer.type")
         public var paymentMode: Transaction.Offer.PaymentMode? = Stub.value("StoreKit.Transaction.Offer.paymentMode")
         public var period: Product.SubscriptionPeriod? = Stub.value("StoreKit.Transaction.Offer.period")
-        public static func ==(a: Transaction.Offer, b: Transaction.Offer) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.Offer.==(a:b:)", [a, b]), "StoreKit.Transaction.Offer.==(a:b:)") }
+        public static func ==(a: Transaction.Offer, b: Transaction.Offer) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.Offer.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.Offer.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.Offer.hashValue", [self]), "StoreKit.Transaction.Offer.hashValue") } }
         public struct PaymentMode: RawRepresentable, Equatable, Hashable, Sendable {
@@ -224,14 +242,14 @@ public struct Transaction: Identifiable {
     public enum RefundRequestError: Swift.Error {
         case duplicateRequest
         case failed
-        public static func ==(a: Transaction.RefundRequestError, b: Transaction.RefundRequestError) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.RefundRequestError.==(a:b:)", [a, b]), "StoreKit.Transaction.RefundRequestError.==(a:b:)") }
+        public static func ==(a: Transaction.RefundRequestError, b: Transaction.RefundRequestError) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.RefundRequestError.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.RefundRequestError.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.RefundRequestError.hashValue", [self]), "StoreKit.Transaction.RefundRequestError.hashValue") } }
     }
     public enum RefundRequestStatus {
         case success
         case userCancelled
-        public static func ==(a: Transaction.RefundRequestStatus, b: Transaction.RefundRequestStatus) -> Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.RefundRequestStatus.==(a:b:)", [a, b]), "StoreKit.Transaction.RefundRequestStatus.==(a:b:)") }
+        public static func ==(a: Transaction.RefundRequestStatus, b: Transaction.RefundRequestStatus) -> Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.RefundRequestStatus.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Transaction.RefundRequestStatus.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Transaction.RefundRequestStatus.hashValue", [self]), "StoreKit.Transaction.RefundRequestStatus.hashValue") } }
     }
@@ -281,7 +299,7 @@ public struct Product: Identifiable {
         public init() {}
         public var unit: Product.SubscriptionPeriod.Unit = Stub.value("StoreKit.Product.SubscriptionPeriod.unit")
         public var value: Int = Stub.value("StoreKit.Product.SubscriptionPeriod.value")
-        public static func ==(a: Product.SubscriptionPeriod, b: Product.SubscriptionPeriod) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionPeriod.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionPeriod.==(a:b:)") }
+        public static func ==(a: Product.SubscriptionPeriod, b: Product.SubscriptionPeriod) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionPeriod.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionPeriod.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionPeriod.hashValue", [self]), "StoreKit.Product.SubscriptionPeriod.hashValue") } }
         public enum Unit: Equatable, Hashable {
@@ -289,7 +307,7 @@ public struct Product: Identifiable {
             case week
             case month
             case year
-            public static func ==(a: Product.SubscriptionPeriod.Unit, b: Product.SubscriptionPeriod.Unit) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionPeriod.Unit.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionPeriod.Unit.==(a:b:)") }
+            public static func ==(a: Product.SubscriptionPeriod.Unit, b: Product.SubscriptionPeriod.Unit) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionPeriod.Unit.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionPeriod.Unit.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionPeriod.Unit.hashValue", [self]), "StoreKit.Product.SubscriptionPeriod.Unit.hashValue") } }
         }
@@ -300,7 +318,7 @@ public struct Product: Identifiable {
         public var visibility: Product.PromotionInfo.Visibility = Stub.value("StoreKit.Product.PromotionInfo.visibility")
         public func update() async throws { Behaviour.call("StoreKit.Product.PromotionInfo.update()", [self]) }
         public static func updateAll(_ promotions: some Collection<Product.PromotionInfo>) async throws { Behaviour.call("StoreKit.Product.PromotionInfo.updateAll(_:)", [promotions]) }
-        public static func ==(a: Product.PromotionInfo, b: Product.PromotionInfo) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.PromotionInfo.==(a:b:)", [a, b]), "StoreKit.Product.PromotionInfo.==(a:b:)") }
+        public static func ==(a: Product.PromotionInfo, b: Product.PromotionInfo) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.PromotionInfo.==(a:b:)", [a, b]), [a, b]) }
         public enum Visibility: Int, Equatable, Hashable {
             case appStoreConnectDefault
             case visible
@@ -317,7 +335,7 @@ public struct Product: Identifiable {
         public var winBackOffers: [Product.SubscriptionOffer] = Stub.value("StoreKit.Product.SubscriptionInfo.winBackOffers")
         public var subscriptionGroupID: String = Stub.value("StoreKit.Product.SubscriptionInfo.subscriptionGroupID")
         public var subscriptionPeriod: Product.SubscriptionPeriod = Stub.value("StoreKit.Product.SubscriptionInfo.subscriptionPeriod")
-        public static func ==(a: Product.SubscriptionInfo, b: Product.SubscriptionInfo) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionInfo.==(a:b:)") }
+        public static func ==(a: Product.SubscriptionInfo, b: Product.SubscriptionInfo) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionInfo.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionInfo.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.hashValue", [self]), "StoreKit.Product.SubscriptionInfo.hashValue") } }
         public struct RenewalState: RawRepresentable, Equatable, Hashable {
@@ -341,6 +359,8 @@ public struct Product: Identifiable {
             public var isInBillingRetry: Bool = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.isInBillingRetry")
             public var gracePeriodExpirationDate: Date? = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.gracePeriodExpirationDate")
             public var offer: Transaction.Offer? = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.offer")
+            public var offerType: Transaction.OfferType? { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.offerType", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.offerType") } }
+            public var offerPaymentModeStringRepresentation: String? { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.offerPaymentModeStringRepresentation", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.offerPaymentModeStringRepresentation") } }
             public var environment: AppStore.Environment = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.environment")
             public var currency: Locale.Currency? { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.currency", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.currency") } }
             public var currencyCode: String? { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.currencyCode", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.currencyCode") } }
@@ -358,14 +378,14 @@ public struct Product: Identifiable {
                 public var displayName: String = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.displayName")
                 public var period: SubscriptionPeriod = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.period")
                 public var items: [Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item] = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.items")
-                public static func ==(a: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo, b: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.==(a:b:)") }
+                public static func ==(a: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo, b: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.hashValue", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.hashValue") } }
                 public struct Item: Equatable, Hashable, Sendable {
                     public init() {}
                     public typealias Details = Transaction.AdvancedCommerceInfo.Item.Details
                     public var details: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.Details = Stub.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.details")
-                    public static func ==(a: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item, b: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.==(a:b:)") }
+                    public static func ==(a: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item, b: Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.==(a:b:)", [a, b]), [a, b]) }
                     public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.hash(into:)", [self, hasher]) }
                     public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.hashValue", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.AdvancedCommerceInfo.Item.hashValue") } }
                 }
@@ -384,7 +404,7 @@ public struct Product: Identifiable {
                 case noIncreasePending
                 case pending
                 case agreed
-                public static func ==(a: Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus, b: Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus.==(a:b:)") }
+                public static func ==(a: Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus, b: Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus.hashValue", [self]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.PriceIncreaseStatus.hashValue") } }
             }
@@ -394,7 +414,7 @@ public struct Product: Identifiable {
             public var state: Product.SubscriptionInfo.RenewalState = Stub.value("StoreKit.Product.SubscriptionInfo.Status.state")
             public var transaction: VerificationResult<Transaction> = Stub.value("StoreKit.Product.SubscriptionInfo.Status.transaction")
             public var renewalInfo: VerificationResult<Product.SubscriptionInfo.RenewalInfo> = Stub.value("StoreKit.Product.SubscriptionInfo.Status.renewalInfo")
-            public static func ==(a: Product.SubscriptionInfo.Status, b: Product.SubscriptionInfo.Status) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.Status.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionInfo.Status.==(a:b:)") }
+            public static func ==(a: Product.SubscriptionInfo.Status, b: Product.SubscriptionInfo.Status) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionInfo.Status.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionInfo.Status.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.Status.hashValue", [self]), "StoreKit.Product.SubscriptionInfo.Status.hashValue") } }
             public struct Statuses {
@@ -416,7 +436,7 @@ public struct Product: Identifiable {
         public static func custom(key: String, value: Bool) -> Product.PurchaseOption { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseOption.custom(key:value:)", [key, value]), "StoreKit.Product.PurchaseOption.custom(key:value:)") }
         public static func custom(key: String, value: Data) -> Product.PurchaseOption { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseOption.custom(key:value:)", [key, value]), "StoreKit.Product.PurchaseOption.custom(key:value:)") }
         public static func quantity(_ quantity: Int) -> Product.PurchaseOption { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseOption.quantity(_:)", [quantity]), "StoreKit.Product.PurchaseOption.quantity(_:)") }
-        public static func ==(a: Product.PurchaseOption, b: Product.PurchaseOption) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseOption.==(a:b:)", [a, b]), "StoreKit.Product.PurchaseOption.==(a:b:)") }
+        public static func ==(a: Product.PurchaseOption, b: Product.PurchaseOption) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.PurchaseOption.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.PurchaseOption.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseOption.hashValue", [self]), "StoreKit.Product.PurchaseOption.hashValue") } }
     }
@@ -434,7 +454,7 @@ public struct Product: Identifiable {
         case invalidOfferPrice
         case invalidOfferSignature
         case missingOfferParameters
-        public static func ==(a: Product.PurchaseError, b: Product.PurchaseError) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseError.==(a:b:)", [a, b]), "StoreKit.Product.PurchaseError.==(a:b:)") }
+        public static func ==(a: Product.PurchaseError, b: Product.PurchaseError) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.PurchaseError.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.PurchaseError.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseError.hashValue", [self]), "StoreKit.Product.PurchaseError.hashValue") } }
     }
@@ -456,7 +476,7 @@ public struct Product: Identifiable {
         public var period: Product.SubscriptionPeriod = Stub.value("StoreKit.Product.SubscriptionOffer.period")
         public var periodCount: Int = Stub.value("StoreKit.Product.SubscriptionOffer.periodCount")
         public var paymentMode: Product.SubscriptionOffer.PaymentMode = Stub.value("StoreKit.Product.SubscriptionOffer.paymentMode")
-        public static func ==(a: Product.SubscriptionOffer, b: Product.SubscriptionOffer) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionOffer.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionOffer.==(a:b:)") }
+        public static func ==(a: Product.SubscriptionOffer, b: Product.SubscriptionOffer) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionOffer.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionOffer.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionOffer.hashValue", [self]), "StoreKit.Product.SubscriptionOffer.hashValue") } }
         public struct OfferType: RawRepresentable, Equatable, Hashable {
@@ -481,7 +501,7 @@ public struct Product: Identifiable {
             public var nonce: UUID = Stub.value("StoreKit.Product.SubscriptionOffer.Signature.nonce")
             public var timestamp: Int = Stub.value("StoreKit.Product.SubscriptionOffer.Signature.timestamp")
             public var signature: Data = Stub.value("StoreKit.Product.SubscriptionOffer.Signature.signature")
-            public static func ==(a: Product.SubscriptionOffer.Signature, b: Product.SubscriptionOffer.Signature) -> Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionOffer.Signature.==(a:b:)", [a, b]), "StoreKit.Product.SubscriptionOffer.Signature.==(a:b:)") }
+            public static func ==(a: Product.SubscriptionOffer.Signature, b: Product.SubscriptionOffer.Signature) -> Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionOffer.Signature.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.Product.SubscriptionOffer.Signature.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionOffer.Signature.hashValue", [self]), "StoreKit.Product.SubscriptionOffer.Signature.hashValue") } }
         }
@@ -565,6 +585,7 @@ open class SKDownload: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKDownload() } }
     open var state: SKDownloadState { get { _stubValues.get("SKDownload.state", "StoreKit.SKDownload.state", Behaviour.value("StoreKit.SKDownload.state", [self])) } }
+    open var contentLength: Int64 { get { _stubValues.get("SKDownload.contentLength", "StoreKit.SKDownload.contentLength", Behaviour.value("StoreKit.SKDownload.contentLength", [self])) } }
     open var expectedContentLength: Int64 { get { _stubValues.get("SKDownload.expectedContentLength", "StoreKit.SKDownload.expectedContentLength", Behaviour.value("StoreKit.SKDownload.expectedContentLength", [self])) } }
     open var contentURL: URL? { get { _stubValues.get("SKDownload.contentURL", "StoreKit.SKDownload.contentURL", Behaviour.value("StoreKit.SKDownload.contentURL", [self])) } }
     open var error: (any Error)? { get { _stubValues.get("SKDownload.error", "StoreKit.SKDownload.error", Behaviour.value("StoreKit.SKDownload.error", [self])) } }
@@ -661,6 +682,7 @@ open class SKPayment: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKPayment() } }
     public convenience init(product: SKProduct) { self.init(); Behaviour.call("StoreKit.SKPayment.init(product:)", [self, product]) }
+    open var requestData: Data? { get { _stubValues.get("SKPayment.requestData", "StoreKit.SKPayment.requestData", Behaviour.value("StoreKit.SKPayment.requestData", [self])) } }
     open var quantity: Int { get { _stubValues.get("SKPayment.quantity", "StoreKit.SKPayment.quantity", Behaviour.value("StoreKit.SKPayment.quantity", [self])) } }
 }
 extension SKPayment: _StubMakeable {}
@@ -755,7 +777,13 @@ open class SKProductDiscount: NSObject, @unchecked Sendable {
     open var price: NSDecimalNumber { get { _stubValues.get("SKProductDiscount.price", "StoreKit.SKProductDiscount.price", Behaviour.value("StoreKit.SKProductDiscount.price", [self])) } }
     open var priceLocale: Locale { get { _stubValues.get("SKProductDiscount.priceLocale", "StoreKit.SKProductDiscount.priceLocale", Behaviour.value("StoreKit.SKProductDiscount.priceLocale", [self])) } }
     open var identifier: String? { get { _stubValues.get("SKProductDiscount.identifier", "StoreKit.SKProductDiscount.identifier", Behaviour.value("StoreKit.SKProductDiscount.identifier", [self])) } }
+    open var paymentMode: SKProductDiscount.PaymentMode { get { _stubValues.get("SKProductDiscount.paymentMode", "StoreKit.SKProductDiscount.paymentMode", Behaviour.value("StoreKit.SKProductDiscount.paymentMode", [self])) } }
     open var type: SKProductDiscount.`Type` { get { _stubValues.get("SKProductDiscount.type", "StoreKit.SKProductDiscount.type", Behaviour.value("StoreKit.SKProductDiscount.type", [self])) } }
+    public enum PaymentMode: UInt, @unchecked Sendable {
+        case payAsYouGo = 0
+        case payUpFront = 1
+        case freeTrial = 2
+    }
     public enum `Type`: UInt, @unchecked Sendable {
         case introductory = 0
         case subscription = 1
@@ -813,6 +841,11 @@ open class SKStorefront: NSObject, @unchecked Sendable {
     open var identifier: String { get { _stubValues.get("SKStorefront.identifier", "StoreKit.SKStorefront.identifier", Behaviour.value("StoreKit.SKStorefront.identifier", [self])) } }
 }
 extension SKStorefront: _StubMakeable {}
+public enum ProductIconPhase {
+    case failure(any Error)
+    case unavailable
+    case loading
+}
 public struct PurchaseAction {
     public init() {}
     public func callAsFunction(_ product: Product, options: Set<Product.PurchaseOption> = []) async throws -> Product.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.PurchaseAction.callAsFunction(_:options:)", [self, product, options]), "StoreKit.PurchaseAction.callAsFunction(_:options:)") }
@@ -854,7 +887,7 @@ extension Product.SubscriptionPeriod.Unit {
     public static func <(lhs: StoreKit.Product.SubscriptionPeriod.Unit, rhs: StoreKit.Product.SubscriptionPeriod.Unit) -> Swift.Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionPeriod.Unit.<(lhs:rhs:)", [lhs, rhs]), "StoreKit.Product.SubscriptionPeriod.Unit.<(lhs:rhs:)") }
 }
 extension Message {
-    public static func ==(lhs: StoreKit.Message, rhs: StoreKit.Message) -> Swift.Bool { Stub.answer(Behaviour.value("StoreKit.Message.==(lhs:rhs:)", [lhs, rhs]), "StoreKit.Message.==(lhs:rhs:)") }
+    public static func ==(lhs: StoreKit.Message, rhs: StoreKit.Message) -> Swift.Bool { Stub.equal(Behaviour.value("StoreKit.Message.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension Message {
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("StoreKit.Message.hash(into:)", [self, hasher]) }
@@ -867,7 +900,7 @@ extension Message {
     public static var messages: StoreKit.Message.Messages { get { Stub.statics.get("Message.messages", "StoreKit.Message.messages", Behaviour.value("StoreKit.Message.messages", [])) } }
 }
 extension Transaction {
-    public static func ==(lhs: StoreKit.Transaction, rhs: StoreKit.Transaction) -> Swift.Bool { Stub.answer(Behaviour.value("StoreKit.Transaction.==(lhs:rhs:)", [lhs, rhs]), "StoreKit.Transaction.==(lhs:rhs:)") }
+    public static func ==(lhs: StoreKit.Transaction, rhs: StoreKit.Transaction) -> Swift.Bool { Stub.equal(Behaviour.value("StoreKit.Transaction.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension Transaction {
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("StoreKit.Transaction.hash(into:)", [self, hasher]) }
@@ -902,7 +935,7 @@ extension Product {
     public func purchase(confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, viewController, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
 }
 extension Product {
-    public static func ==(lhs: StoreKit.Product, rhs: StoreKit.Product) -> Swift.Bool { Stub.answer(Behaviour.value("StoreKit.Product.==(lhs:rhs:)", [lhs, rhs]), "StoreKit.Product.==(lhs:rhs:)") }
+    public static func ==(lhs: StoreKit.Product, rhs: StoreKit.Product) -> Swift.Bool { Stub.equal(Behaviour.value("StoreKit.Product.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension Product {
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("StoreKit.Product.hash(into:)", [self, hasher]) }
@@ -932,7 +965,7 @@ extension Product.SubscriptionInfo.Status {
     public static var all: _Concurrency.AsyncStream<(groupID: Swift.String, statuses: [StoreKit.Product.SubscriptionInfo.Status])> { get { Stub.statics.get("Product.SubscriptionInfo.Status.all", "StoreKit.Product.SubscriptionInfo.Status.all", Behaviour.value("StoreKit.Product.SubscriptionInfo.Status.all", [])) } }
 }
 extension Product.SubscriptionInfo.RenewalInfo {
-    public static func ==(lhs: StoreKit.Product.SubscriptionInfo.RenewalInfo, rhs: StoreKit.Product.SubscriptionInfo.RenewalInfo) -> Swift.Bool { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.==(lhs:rhs:)", [lhs, rhs]), "StoreKit.Product.SubscriptionInfo.RenewalInfo.==(lhs:rhs:)") }
+    public static func ==(lhs: StoreKit.Product.SubscriptionInfo.RenewalInfo, rhs: StoreKit.Product.SubscriptionInfo.RenewalInfo) -> Swift.Bool { Stub.equal(Behaviour.value("StoreKit.Product.SubscriptionInfo.RenewalInfo.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension Product.SubscriptionInfo.RenewalInfo {
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("StoreKit.Product.SubscriptionInfo.RenewalInfo.hash(into:)", [self, hasher]) }
@@ -994,4 +1027,7 @@ extension Transaction.OwnershipType {
 }
 extension Message.Reason {
     public var localizedDescription: Swift.String { get { Stub.answer(Behaviour.value("StoreKit.Message.Reason.localizedDescription", [self]), "StoreKit.Message.Reason.localizedDescription") } }
+}
+extension ProductIconPhase {
+    public var error: (any Error)? { get { Stub.answer(Behaviour.value("StoreKit.ProductIconPhase.error", [self]), "StoreKit.ProductIconPhase.error") } }
 }

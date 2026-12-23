@@ -24,7 +24,7 @@ public struct PreviewItem: Swift.Equatable, Swift.Identifiable, Swift.Sendable, 
     public var editingMode: QuickLook.EditingMode = Stub.value("QuickLook.PreviewItem.editingMode")
     public init(url: Foundation.URL, displayName: Swift.String? = nil, editingMode: QuickLook.EditingMode = .updateContents) { self.displayName = displayName ; self.editingMode = editingMode }
     public var id: Foundation.UUID = Stub.value("QuickLook.PreviewItem.id")
-    public static func ==(lhs: QuickLook.PreviewItem, rhs: QuickLook.PreviewItem) -> Swift.Bool { Stub.answer(Behaviour.value("QuickLook.PreviewItem.==(lhs:rhs:)", [lhs, rhs]), "QuickLook.PreviewItem.==(lhs:rhs:)") }
+    public static func ==(lhs: QuickLook.PreviewItem, rhs: QuickLook.PreviewItem) -> Swift.Bool { Stub.equal(Behaviour.value("QuickLook.PreviewItem.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("QuickLook.PreviewItem.hash(into:)", [self, hasher]) }
     public typealias ID = Foundation.UUID
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("QuickLook.PreviewItem.hashValue", [self]), "QuickLook.PreviewItem.hashValue") } }

@@ -3,6 +3,20 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -11,6 +25,7 @@ import FoundationNetworking
 @_exported import CoreImage
 @_exported import CoreMedia
 @_exported import MotuImageIO
+@_exported import MotuCoreGraphics
 
 public struct Joint: Codable, Equatable, Hashable, Sendable, CustomStringConvertible {
     public init() {}
@@ -19,7 +34,7 @@ public struct Joint: Codable, Equatable, Hashable, Sendable, CustomStringConvert
     public var confidence: Float = Stub.value("Vision.Joint.confidence")
     public func distance(to joint: Joint) -> CGFloat { Stub.answer(Behaviour.value("Vision.Joint.distance(to:)", [self, joint]), "Vision.Joint.distance(to:)") }
     public var description: String { get { Stub.answer(Behaviour.value("Vision.Joint.description", [self]), "Vision.Joint.description") } }
-    public static func ==(a: Joint, b: Joint) -> Bool { Stub.answer(Behaviour.value("Vision.Joint.==(a:b:)", [a, b]), "Vision.Joint.==(a:b:)") }
+    public static func ==(a: Joint, b: Joint) -> Bool { Stub.equal(Behaviour.value("Vision.Joint.==(a:b:)", [a, b]), [a, b]) }
     public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.Joint.encode(to:)", [self, encoder]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.Joint.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.Joint.hashValue", [self]), "Vision.Joint.hashValue") } }
@@ -35,7 +50,7 @@ public struct NormalizedPoint: Hashable, Equatable, Codable, Sendable, CustomStr
     public var y: CGFloat { get { Stub.answer(Behaviour.value("Vision.NormalizedPoint.y", [self]), "Vision.NormalizedPoint.y") } }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.NormalizedPoint.hash(into:)", [self, hasher]) }
     public var description: String { get { Stub.answer(Behaviour.value("Vision.NormalizedPoint.description", [self]), "Vision.NormalizedPoint.description") } }
-    public static func ==(a: NormalizedPoint, b: NormalizedPoint) -> Bool { Stub.answer(Behaviour.value("Vision.NormalizedPoint.==(a:b:)", [a, b]), "Vision.NormalizedPoint.==(a:b:)") }
+    public static func ==(a: NormalizedPoint, b: NormalizedPoint) -> Bool { Stub.equal(Behaviour.value("Vision.NormalizedPoint.==(a:b:)", [a, b]), [a, b]) }
     public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.NormalizedPoint.encode(to:)", [self, encoder]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.NormalizedPoint.hashValue", [self]), "Vision.NormalizedPoint.hashValue") } }
     public init(from decoder: any Decoder) throws {}
@@ -117,6 +132,10 @@ open class VNImageRequestHandler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageRequestHandler() } }
+    public init(cgImage image: CGImage, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cgImage:options:)", [self, image, options]) }
+    public init(cgImage image: CGImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cgImage:orientation:options:)", [self, image, orientation, options]) }
+    public init(ciImage image: CIImage, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(ciImage:options:)", [self, image, options]) }
+    public init(ciImage image: CIImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(ciImage:orientation:options:)", [self, image, orientation, options]) }
     public init(url imageURL: URL, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(url:options:)", [self, imageURL, options]) }
     public init(url imageURL: URL, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(url:orientation:options:)", [self, imageURL, orientation, options]) }
     public init(data imageData: Data, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(data:options:)", [self, imageData, options]) }

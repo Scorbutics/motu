@@ -3,12 +3,26 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
 @_exported import MotuQuartzCore
-@_exported import OpenCoreGraphicsShims
+@_exported import MotuCoreGraphics
 
 public protocol UITraitDefinition {
     associatedtype Value
@@ -40,7 +54,7 @@ public struct UICellAccessory {
         case always
         case whenEditing
         case whenNotEditing
-        public static func ==(a: UICellAccessory.DisplayedState, b: UICellAccessory.DisplayedState) -> Bool { Stub.answer(Behaviour.value("UIKit.UICellAccessory.DisplayedState.==(a:b:)", [a, b]), "UIKit.UICellAccessory.DisplayedState.==(a:b:)") }
+        public static func ==(a: UICellAccessory.DisplayedState, b: UICellAccessory.DisplayedState) -> Bool { Stub.equal(Behaviour.value("UIKit.UICellAccessory.DisplayedState.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UICellAccessory.DisplayedState.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UICellAccessory.DisplayedState.hashValue", [self]), "UIKit.UICellAccessory.DisplayedState.hashValue") } }
     }
@@ -104,7 +118,7 @@ public struct UICellAccessory {
         case customView(UIView)
         case detail
         case popUpMenu
-        public static func ==(lhs: UICellAccessory.AccessoryType, rhs: UICellAccessory.AccessoryType) -> Bool { Stub.answer(Behaviour.value("UIKit.UICellAccessory.AccessoryType.==(lhs:rhs:)", [lhs, rhs]), "UIKit.UICellAccessory.AccessoryType.==(lhs:rhs:)") }
+        public static func ==(lhs: UICellAccessory.AccessoryType, rhs: UICellAccessory.AccessoryType) -> Bool { Stub.equal(Behaviour.value("UIKit.UICellAccessory.AccessoryType.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UICellAccessory.AccessoryType.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UICellAccessory.AccessoryType.hashValue", [self]), "UIKit.UICellAccessory.AccessoryType.hashValue") } }
     }
@@ -122,6 +136,22 @@ public struct UIConfigurationTextAttributesTransformer {
     public func callAsFunction(_ input: AttributeContainer) -> AttributeContainer { Stub.answer(Behaviour.value("UIKit.UIConfigurationTextAttributesTransformer.callAsFunction(_:)", [self, input]), "UIKit.UIConfigurationTextAttributesTransformer.callAsFunction(_:)") }
 }
 extension UIConfigurationTextAttributesTransformer: StubDefault { public static var stubDefault: UIConfigurationTextAttributesTransformer { UIConfigurationTextAttributesTransformer() } }
+@preconcurrency @MainActor public protocol UIContentView: AnyObject {
+    @preconcurrency @MainActor var configuration: any UIContentConfiguration { get set }
+    @preconcurrency @MainActor func supports(_ configuration: any UIContentConfiguration) -> Bool
+}
+extension UIContentView {
+    @preconcurrency @MainActor public var configuration: any UIContentConfiguration { get { Stub.answer(Behaviour.value("UIKit.UIContentView.configuration", [self]), "UIKit.UIContentView.configuration") } set { Behaviour.call("UIKit.UIContentView.configuration=", [self, newValue]) } }
+    @preconcurrency @MainActor public func supports(_ configuration: any UIContentConfiguration) -> Bool { Stub.answer(Behaviour.value("UIKit.UIContentView.supports(_:)", [configuration]), "UIKit.UIContentView.supports(_:)") }
+}
+public protocol UIContentConfiguration {
+    @preconcurrency @MainActor func makeContentView() -> any UIView & UIContentView
+    func updated(for state: any UIConfigurationState) -> Self
+}
+extension UIContentConfiguration {
+    @preconcurrency @MainActor public func makeContentView() -> any UIView & UIContentView { Stub.answer(Behaviour.value("UIKit.UIContentConfiguration.makeContentView()", []), "UIKit.UIContentConfiguration.makeContentView()") }
+    public func updated(for state: any UIConfigurationState) -> Self { Stub.answer(Behaviour.value("UIKit.UIContentConfiguration.updated(for:)", [state]), "UIKit.UIContentConfiguration.updated(for:)") }
+}
 public struct UIListSeparatorConfiguration: Hashable {
     public init() {}
     public var topSeparatorVisibility: UIListSeparatorConfiguration.Visibility = Stub.value("UIKit.UIListSeparatorConfiguration.topSeparatorVisibility")
@@ -131,14 +161,14 @@ public struct UIListSeparatorConfiguration: Hashable {
     public var color: UIColor = Stub.value("UIKit.UIListSeparatorConfiguration.color")
     public var multipleSelectionColor: UIColor = Stub.value("UIKit.UIListSeparatorConfiguration.multipleSelectionColor")
     public var visualEffect: UIVisualEffect? = Stub.value("UIKit.UIListSeparatorConfiguration.visualEffect")
-    public static func ==(a: UIListSeparatorConfiguration, b: UIListSeparatorConfiguration) -> Bool { Stub.answer(Behaviour.value("UIKit.UIListSeparatorConfiguration.==(a:b:)", [a, b]), "UIKit.UIListSeparatorConfiguration.==(a:b:)") }
+    public static func ==(a: UIListSeparatorConfiguration, b: UIListSeparatorConfiguration) -> Bool { Stub.equal(Behaviour.value("UIKit.UIListSeparatorConfiguration.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIListSeparatorConfiguration.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIListSeparatorConfiguration.hashValue", [self]), "UIKit.UIListSeparatorConfiguration.hashValue") } }
     public enum Visibility: Hashable {
         case automatic
         case visible
         case hidden
-        public static func ==(a: UIListSeparatorConfiguration.Visibility, b: UIListSeparatorConfiguration.Visibility) -> Bool { Stub.answer(Behaviour.value("UIKit.UIListSeparatorConfiguration.Visibility.==(a:b:)", [a, b]), "UIKit.UIListSeparatorConfiguration.Visibility.==(a:b:)") }
+        public static func ==(a: UIListSeparatorConfiguration.Visibility, b: UIListSeparatorConfiguration.Visibility) -> Bool { Stub.equal(Behaviour.value("UIKit.UIListSeparatorConfiguration.Visibility.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIListSeparatorConfiguration.Visibility.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIListSeparatorConfiguration.Visibility.hashValue", [self]), "UIKit.UIListSeparatorConfiguration.Visibility.hashValue") } }
     }
@@ -197,7 +227,7 @@ public struct UICollectionLayoutListConfiguration {
         case insetGrouped
         case sidebar
         case sidebarPlain
-        public static func ==(a: UICollectionLayoutListConfiguration.Appearance, b: UICollectionLayoutListConfiguration.Appearance) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.Appearance.==(a:b:)", [a, b]), "UIKit.UICollectionLayoutListConfiguration.Appearance.==(a:b:)") }
+        public static func ==(a: UICollectionLayoutListConfiguration.Appearance, b: UICollectionLayoutListConfiguration.Appearance) -> Bool { Stub.equal(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.Appearance.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UICollectionLayoutListConfiguration.Appearance.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.Appearance.hashValue", [self]), "UIKit.UICollectionLayoutListConfiguration.Appearance.hashValue") } }
     }
@@ -205,14 +235,14 @@ public struct UICollectionLayoutListConfiguration {
         case none
         case supplementary
         case firstItemInSection
-        public static func ==(a: UICollectionLayoutListConfiguration.HeaderMode, b: UICollectionLayoutListConfiguration.HeaderMode) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.HeaderMode.==(a:b:)", [a, b]), "UIKit.UICollectionLayoutListConfiguration.HeaderMode.==(a:b:)") }
+        public static func ==(a: UICollectionLayoutListConfiguration.HeaderMode, b: UICollectionLayoutListConfiguration.HeaderMode) -> Bool { Stub.equal(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.HeaderMode.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UICollectionLayoutListConfiguration.HeaderMode.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.HeaderMode.hashValue", [self]), "UIKit.UICollectionLayoutListConfiguration.HeaderMode.hashValue") } }
     }
     public enum FooterMode {
         case none
         case supplementary
-        public static func ==(a: UICollectionLayoutListConfiguration.FooterMode, b: UICollectionLayoutListConfiguration.FooterMode) -> Bool { Stub.answer(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.FooterMode.==(a:b:)", [a, b]), "UIKit.UICollectionLayoutListConfiguration.FooterMode.==(a:b:)") }
+        public static func ==(a: UICollectionLayoutListConfiguration.FooterMode, b: UICollectionLayoutListConfiguration.FooterMode) -> Bool { Stub.equal(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.FooterMode.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UICollectionLayoutListConfiguration.FooterMode.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UICollectionLayoutListConfiguration.FooterMode.hashValue", [self]), "UIKit.UICollectionLayoutListConfiguration.FooterMode.hashValue") } }
     }
@@ -225,7 +255,7 @@ public struct UIShadowProperties: Hashable {
     public var radius: CGFloat = Stub.value("UIKit.UIShadowProperties.radius")
     public var offset: CGSize = Stub.value("UIKit.UIShadowProperties.offset")
     public var path: UIBezierPath? = Stub.value("UIKit.UIShadowProperties.path")
-    public static func ==(lhs: UIShadowProperties, rhs: UIShadowProperties) -> Bool { Stub.answer(Behaviour.value("UIKit.UIShadowProperties.==(lhs:rhs:)", [lhs, rhs]), "UIKit.UIShadowProperties.==(lhs:rhs:)") }
+    public static func ==(lhs: UIShadowProperties, rhs: UIShadowProperties) -> Bool { Stub.equal(Behaviour.value("UIKit.UIShadowProperties.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIShadowProperties.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIShadowProperties.hashValue", [self]), "UIKit.UIShadowProperties.hashValue") } }
 }
@@ -245,6 +275,7 @@ public protocol UIWindowScenePlacement: Hashable {
     public mutating func reloadItems(_ identifiers: [ItemIdentifierType]) { Behaviour.call("UIKit.NSDiffableDataSourceSnapshot.reloadItems(_:)", [self, identifiers]) }
     public mutating func reconfigureItems(_ identifiers: [ItemIdentifierType]) { Behaviour.call("UIKit.NSDiffableDataSourceSnapshot.reconfigureItems(_:)", [self, identifiers]) }
     public mutating func appendSections(_ identifiers: [SectionIdentifierType]) { Behaviour.call("UIKit.NSDiffableDataSourceSnapshot.appendSections(_:)", [self, identifiers]) }
+    public mutating func reloadSections(_ identifiers: [SectionIdentifierType]) { Behaviour.call("UIKit.NSDiffableDataSourceSnapshot.reloadSections(_:)", [self, identifiers]) }
 }
 @MainActor @preconcurrency open class UICollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>: NSObject, UICollectionViewDataSource where SectionIdentifierType : Hashable, SectionIdentifierType : Sendable, ItemIdentifierType : Hashable, ItemIdentifierType : Sendable {
     public let _stubValues = StubValues()
@@ -311,6 +342,7 @@ extension UIConfigurationColorTransformer: StubDefault { public static var stubD
 public struct UIBackgroundConfiguration: Hashable {
     public init() {}
     public static func clear() -> UIBackgroundConfiguration { Stub.answer(Behaviour.value("UIKit.UIBackgroundConfiguration.clear()", []), "UIKit.UIBackgroundConfiguration.clear()") }
+    public static func listCell() -> UIBackgroundConfiguration { Stub.answer(Behaviour.value("UIKit.UIBackgroundConfiguration.listCell()", []), "UIKit.UIBackgroundConfiguration.listCell()") }
     public func updated(for state: any UIConfigurationState) -> UIBackgroundConfiguration { Stub.answer(Behaviour.value("UIKit.UIBackgroundConfiguration.updated(for:)", [self, state]), "UIKit.UIBackgroundConfiguration.updated(for:)") }
     public var customView: UIView? = Stub.value("UIKit.UIBackgroundConfiguration.customView")
     public var cornerRadius: CGFloat = Stub.value("UIKit.UIBackgroundConfiguration.cornerRadius")
@@ -326,7 +358,7 @@ public struct UIBackgroundConfiguration: Hashable {
     public var strokeWidth: CGFloat = Stub.value("UIKit.UIBackgroundConfiguration.strokeWidth")
     public var strokeOutset: CGFloat = Stub.value("UIKit.UIBackgroundConfiguration.strokeOutset")
     public var shadowProperties: UIShadowProperties = Stub.value("UIKit.UIBackgroundConfiguration.shadowProperties")
-    public static func ==(a: UIBackgroundConfiguration, b: UIBackgroundConfiguration) -> Bool { Stub.answer(Behaviour.value("UIKit.UIBackgroundConfiguration.==(a:b:)", [a, b]), "UIKit.UIBackgroundConfiguration.==(a:b:)") }
+    public static func ==(a: UIBackgroundConfiguration, b: UIBackgroundConfiguration) -> Bool { Stub.equal(Behaviour.value("UIKit.UIBackgroundConfiguration.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIBackgroundConfiguration.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIBackgroundConfiguration.hashValue", [self]), "UIKit.UIBackgroundConfiguration.hashValue") } }
 }
@@ -470,6 +502,18 @@ public struct UILayoutPriority: Hashable, Equatable, RawRepresentable, @unchecke
     }
 }
 extension NSLayoutConstraint: _StubMakeable {}
+@preconcurrency @MainActor public protocol UILayoutSupport: AnyObject {
+    var length: CGFloat { get }
+    var topAnchor: NSLayoutYAxisAnchor { get }
+    var bottomAnchor: NSLayoutYAxisAnchor { get }
+    var heightAnchor: NSLayoutDimension { get }
+}
+extension UILayoutSupport {
+    public var length: CGFloat { get { Stub.answer(Behaviour.value("UIKit.UILayoutSupport.length", [self]), "UIKit.UILayoutSupport.length") } }
+    public var topAnchor: NSLayoutYAxisAnchor { get { Stub.answer(Behaviour.value("UIKit.UILayoutSupport.topAnchor", [self]), "UIKit.UILayoutSupport.topAnchor") } }
+    public var bottomAnchor: NSLayoutYAxisAnchor { get { Stub.answer(Behaviour.value("UIKit.UILayoutSupport.bottomAnchor", [self]), "UIKit.UILayoutSupport.bottomAnchor") } }
+    public var heightAnchor: NSLayoutDimension { get { Stub.answer(Behaviour.value("UIKit.UILayoutSupport.heightAnchor", [self]), "UIKit.UILayoutSupport.heightAnchor") } }
+}
 open class NSLayoutManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -485,6 +529,8 @@ open class NSLayoutManager: NSObject {
     open func ensureLayout(forBoundingRect bounds: CGRect, in container: NSTextContainer) { Behaviour.call("UIKit.NSLayoutManager.ensureLayout(forBoundingRect:in:)", [self, bounds, container]) }
     open var numberOfGlyphs: Int { get { _stubValues.get("NSLayoutManager.numberOfGlyphs", "UIKit.NSLayoutManager.numberOfGlyphs", Behaviour.value("UIKit.NSLayoutManager.numberOfGlyphs", [self])) } }
     open func usedRect(for container: NSTextContainer) -> CGRect { Stub.answer(Behaviour.value("UIKit.NSLayoutManager.usedRect(for:)", [self, container]), "UIKit.NSLayoutManager.usedRect(for:)") }
+    open func glyph(at glyphIndex: Int, isValidIndex: UnsafeMutablePointer<ObjCBool>?) -> CGGlyph { Stub.answer(Behaviour.value("UIKit.NSLayoutManager.glyph(at:isValidIndex:)", [self, glyphIndex, isValidIndex]), "UIKit.NSLayoutManager.glyph(at:isValidIndex:)") }
+    open func glyph(at glyphIndex: Int) -> CGGlyph { Stub.answer(Behaviour.value("UIKit.NSLayoutManager.glyph(at:)", [self, glyphIndex]), "UIKit.NSLayoutManager.glyph(at:)") }
     open var hyphenationFactor: CGFloat { get { _stubValues.get("NSLayoutManager.hyphenationFactor", "UIKit.NSLayoutManager.hyphenationFactor", Behaviour.value("UIKit.NSLayoutManager.hyphenationFactor", [self])) } set { _stubValues.set("NSLayoutManager.hyphenationFactor", newValue); Behaviour.call("UIKit.NSLayoutManager.hyphenationFactor=", [self, newValue]) } }
     public enum TextLayoutOrientation: Int, @unchecked Sendable {
         case horizontal = 0
@@ -511,6 +557,7 @@ open class NSLayoutManager: NSObject {
 }
 extension NSLayoutManager: _StubMakeable {}
 public protocol NSLayoutManagerDelegate: AnyObject {
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldGenerateGlyphs glyphs: UnsafePointer<CGGlyph>, properties props: UnsafePointer<NSLayoutManager.GlyphProperty>, characterIndexes charIndexes: UnsafePointer<Int>, font aFont: UIFont, forGlyphRange glyphRange: NSRange) -> Int
     func layoutManager(_ layoutManager: NSLayoutManager, lineSpacingAfterGlyphAt glyphIndex: Int, withProposedLineFragmentRect rect: CGRect) -> CGFloat
     func layoutManager(_ layoutManager: NSLayoutManager, paragraphSpacingBeforeGlyphAt glyphIndex: Int, withProposedLineFragmentRect rect: CGRect) -> CGFloat
     func layoutManager(_ layoutManager: NSLayoutManager, paragraphSpacingAfterGlyphAt glyphIndex: Int, withProposedLineFragmentRect rect: CGRect) -> CGFloat
@@ -524,6 +571,7 @@ public protocol NSLayoutManagerDelegate: AnyObject {
     func layoutManager(_ layoutManager: NSLayoutManager, textContainer: NSTextContainer, didChangeGeometryFrom oldSize: CGSize)
 }
 extension NSLayoutManagerDelegate {
+    public func layoutManager(_ layoutManager: NSLayoutManager, shouldGenerateGlyphs glyphs: UnsafePointer<CGGlyph>, properties props: UnsafePointer<NSLayoutManager.GlyphProperty>, characterIndexes charIndexes: UnsafePointer<Int>, font aFont: UIFont, forGlyphRange glyphRange: NSRange) -> Int { Stub.answer(Behaviour.value("UIKit.NSLayoutManagerDelegate.layoutManager(_:shouldGenerateGlyphs:properties:characterIndexes:font:forGlyphRange:)", [layoutManager, glyphs, props, charIndexes, aFont, glyphRange]), "UIKit.NSLayoutManagerDelegate.layoutManager(_:shouldGenerateGlyphs:properties:characterIndexes:font:forGlyphRange:)") }
     public func layoutManager(_ layoutManager: NSLayoutManager, lineSpacingAfterGlyphAt glyphIndex: Int, withProposedLineFragmentRect rect: CGRect) -> CGFloat { Stub.answer(Behaviour.value("UIKit.NSLayoutManagerDelegate.layoutManager(_:lineSpacingAfterGlyphAt:withProposedLineFragmentRect:)", [layoutManager, glyphIndex, rect]), "UIKit.NSLayoutManagerDelegate.layoutManager(_:lineSpacingAfterGlyphAt:withProposedLineFragmentRect:)") }
     public func layoutManager(_ layoutManager: NSLayoutManager, paragraphSpacingBeforeGlyphAt glyphIndex: Int, withProposedLineFragmentRect rect: CGRect) -> CGFloat { Stub.answer(Behaviour.value("UIKit.NSLayoutManagerDelegate.layoutManager(_:paragraphSpacingBeforeGlyphAt:withProposedLineFragmentRect:)", [layoutManager, glyphIndex, rect]), "UIKit.NSLayoutManagerDelegate.layoutManager(_:paragraphSpacingBeforeGlyphAt:withProposedLineFragmentRect:)") }
     public func layoutManager(_ layoutManager: NSLayoutManager, paragraphSpacingAfterGlyphAt glyphIndex: Int, withProposedLineFragmentRect rect: CGRect) -> CGFloat { Stub.answer(Behaviour.value("UIKit.NSLayoutManagerDelegate.layoutManager(_:paragraphSpacingAfterGlyphAt:withProposedLineFragmentRect:)", [layoutManager, glyphIndex, rect]), "UIKit.NSLayoutManagerDelegate.layoutManager(_:paragraphSpacingAfterGlyphAt:withProposedLineFragmentRect:)") }
@@ -1038,6 +1086,7 @@ extension UIAlertAction: _StubMakeable {}
     public convenience init(title: String?, message: String?, preferredStyle: UIAlertController.Style) { self.init(); _stubValues.set("UIAlertController.title", title as String?); _stubValues.set("UIAlertController.message", message as String?); _stubValues.set("UIAlertController.preferredStyle", preferredStyle as UIAlertController.Style); Behaviour.call("UIKit.UIAlertController.init(title:message:preferredStyle:)", [self, title, message, preferredStyle]) }
     open func addAction(_ action: UIAlertAction) { Behaviour.call("UIKit.UIAlertController.addAction(_:)", [self, action]) }
     open var actions: [UIAlertAction] { get { _stubValues.get("UIAlertController.actions", "UIKit.UIAlertController.actions", Behaviour.value("UIKit.UIAlertController.actions", [self])) } }
+    open func addTextField(configurationHandler: ((UITextField) -> Void)? = nil) { Behaviour.call("UIKit.UIAlertController.addTextField(configurationHandler:)", [self, configurationHandler]) }
     open var textFields: [UITextField]? { get { _stubValues.get("UIAlertController.textFields", "UIKit.UIAlertController.textFields", Behaviour.value("UIKit.UIAlertController.textFields", [self])) } }
     open override var title: String? { get { _stubValues.get("UIAlertController.title", "UIKit.UIAlertController.title", Behaviour.value("UIKit.UIAlertController.title", [self])) } set { _stubValues.set("UIAlertController.title", newValue); Behaviour.call("UIKit.UIAlertController.title=", [self, newValue]) } }
     open var message: String? { get { _stubValues.get("UIAlertController.message", "UIKit.UIAlertController.message", Behaviour.value("UIKit.UIAlertController.message", [self])) } set { _stubValues.set("UIAlertController.message", newValue); Behaviour.call("UIKit.UIAlertController.message=", [self, newValue]) } }
@@ -1047,6 +1096,20 @@ extension UIAlertAction: _StubMakeable {}
         case actionSheet = 0
         case alert = 1
     }
+}
+@preconcurrency @MainActor open class UIAlertView: UIView {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertView() } }
+    public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIAlertView.init(frame:)", [self, frame]) }
+    required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIAlertView.init(coder:)", [self, coder]) }
+    open var delegate: AnyObject? { get { _stubValues.get("UIAlertView.delegate", "UIKit.UIAlertView.delegate", Behaviour.value("UIKit.UIAlertView.delegate", [self])) } set { _stubValues.set("UIAlertView.delegate", newValue); Behaviour.call("UIKit.UIAlertView.delegate=", [self, newValue]) } }
+    open var title: String { get { _stubValues.get("UIAlertView.title", "UIKit.UIAlertView.title", Behaviour.value("UIKit.UIAlertView.title", [self])) } set { _stubValues.set("UIAlertView.title", newValue); Behaviour.call("UIKit.UIAlertView.title=", [self, newValue]) } }
+    open var message: String? { get { _stubValues.get("UIAlertView.message", "UIKit.UIAlertView.message", Behaviour.value("UIKit.UIAlertView.message", [self])) } set { _stubValues.set("UIAlertView.message", newValue); Behaviour.call("UIKit.UIAlertView.message=", [self, newValue]) } }
+    open func addButton(withTitle title: String?) -> Int { Stub.answer(Behaviour.value("UIKit.UIAlertView.addButton(withTitle:)", [self, title]), "UIKit.UIAlertView.addButton(withTitle:)") }
+    open func buttonTitle(at buttonIndex: Int) -> String? { Stub.answer(Behaviour.value("UIKit.UIAlertView.buttonTitle(at:)", [self, buttonIndex]), "UIKit.UIAlertView.buttonTitle(at:)") }
+    open var isVisible: Bool { get { _stubValues.get("UIAlertView.isVisible", "UIKit.UIAlertView.isVisible", Behaviour.value("UIKit.UIAlertView.isVisible", [self])) } }
+    open func show() { Behaviour.call("UIKit.UIAlertView.show()", [self]) }
+    open func textField(at textFieldIndex: Int) -> UITextField? { Stub.answer(Behaviour.value("UIKit.UIAlertView.textField(at:)", [self, textFieldIndex]), "UIKit.UIAlertView.textField(at:)") }
 }
 @preconcurrency @MainActor public protocol UIAppearanceContainer: AnyObject {
 }
@@ -1100,12 +1163,16 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
     open var statusBarStyle: UIStatusBarStyle { get { _stubValues.get("UIApplication.statusBarStyle", "UIKit.UIApplication.statusBarStyle", Behaviour.value("UIKit.UIApplication.statusBarStyle", [self])) } }
     open var isStatusBarHidden: Bool { get { _stubValues.get("UIApplication.isStatusBarHidden", "UIKit.UIApplication.isStatusBarHidden", Behaviour.value("UIKit.UIApplication.isStatusBarHidden", [self])) } }
     open var statusBarOrientation: UIInterfaceOrientation { get { _stubValues.get("UIApplication.statusBarOrientation", "UIKit.UIApplication.statusBarOrientation", Behaviour.value("UIKit.UIApplication.statusBarOrientation", [self])) } }
+    open func supportedInterfaceOrientations(for window: UIWindow?) -> UIInterfaceOrientationMask { Stub.answer(Behaviour.value("UIKit.UIApplication.supportedInterfaceOrientations(for:)", [self, window]), "UIKit.UIApplication.supportedInterfaceOrientations(for:)") }
     open var statusBarFrame: CGRect { get { _stubValues.get("UIApplication.statusBarFrame", "UIKit.UIApplication.statusBarFrame", Behaviour.value("UIKit.UIApplication.statusBarFrame", [self])) } }
     open var applicationIconBadgeNumber: Int { get { _stubValues.get("UIApplication.applicationIconBadgeNumber", "UIKit.UIApplication.applicationIconBadgeNumber", Behaviour.value("UIKit.UIApplication.applicationIconBadgeNumber", [self])) } set { _stubValues.set("UIApplication.applicationIconBadgeNumber", newValue); Behaviour.call("UIKit.UIApplication.applicationIconBadgeNumber=", [self, newValue]) } }
     open var applicationState: UIApplication.State { get { _stubValues.get("UIApplication.applicationState", "UIKit.UIApplication.applicationState", Behaviour.value("UIKit.UIApplication.applicationState", [self])) } }
+    nonisolated open func beginBackgroundTask(expirationHandler handler: (@Sendable () -> Void)? = nil) -> UIBackgroundTaskIdentifier { Stub.answer(Behaviour.value("UIKit.UIApplication.beginBackgroundTask(expirationHandler:)", [self, handler]), "UIKit.UIApplication.beginBackgroundTask(expirationHandler:)") }
+    nonisolated open func beginBackgroundTask(withName taskName: String?, expirationHandler handler: (@Sendable () -> Void)? = nil) -> UIBackgroundTaskIdentifier { Stub.answer(Behaviour.value("UIKit.UIApplication.beginBackgroundTask(withName:expirationHandler:)", [self, taskName, handler]), "UIKit.UIApplication.beginBackgroundTask(withName:expirationHandler:)") }
     nonisolated open func endBackgroundTask(_ identifier: UIBackgroundTaskIdentifier) { Behaviour.call("UIKit.UIApplication.endBackgroundTask(_:)", [self, identifier]) }
     nonisolated open var isProtectedDataAvailable: Bool { get { _stubValues.get("UIApplication.isProtectedDataAvailable", "UIKit.UIApplication.isProtectedDataAvailable", Behaviour.value("UIKit.UIApplication.isProtectedDataAvailable", [self])) } }
     open var userInterfaceLayoutDirection: UIUserInterfaceLayoutDirection { get { _stubValues.get("UIApplication.userInterfaceLayoutDirection", "UIKit.UIApplication.userInterfaceLayoutDirection", Behaviour.value("UIKit.UIApplication.userInterfaceLayoutDirection", [self])) } }
+    open var preferredContentSizeCategory: UIContentSizeCategory { get { _stubValues.get("UIApplication.preferredContentSizeCategory", "UIKit.UIApplication.preferredContentSizeCategory", Behaviour.value("UIKit.UIApplication.preferredContentSizeCategory", [self])) } }
     open var connectedScenes: Set<UIScene> { get { _stubValues.get("UIApplication.connectedScenes", "UIKit.UIApplication.connectedScenes", Behaviour.value("UIKit.UIApplication.connectedScenes", [self])) } }
     nonisolated public static var openNotificationSettingsURLString: String { get { Stub.statics.get("UIApplication.openNotificationSettingsURLString", "UIKit.UIApplication.openNotificationSettingsURLString", Behaviour.value("UIKit.UIApplication.openNotificationSettingsURLString", [])) } }
     nonisolated public func isDefault(_ category: UIApplication.Category) throws -> Bool { Stub.answer(Behaviour.value("UIKit.UIApplication.isDefault(_:)", [self, category]), "UIKit.UIApplication.isDefault(_:)") }
@@ -1123,7 +1190,10 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
     nonisolated public class var didBecomeActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didBecomeActiveNotification", "UIKit.UIApplication.didBecomeActiveNotification", Behaviour.value("UIKit.UIApplication.didBecomeActiveNotification", [])) } }
     nonisolated public class var willResignActiveNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willResignActiveNotification", "UIKit.UIApplication.willResignActiveNotification", Behaviour.value("UIKit.UIApplication.willResignActiveNotification", [])) } }
     nonisolated public class var didReceiveMemoryWarningNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.didReceiveMemoryWarningNotification", "UIKit.UIApplication.didReceiveMemoryWarningNotification", Behaviour.value("UIKit.UIApplication.didReceiveMemoryWarningNotification", [])) } }
+    nonisolated public class var willTerminateNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willTerminateNotification", "UIKit.UIApplication.willTerminateNotification", Behaviour.value("UIKit.UIApplication.willTerminateNotification", [])) } }
     nonisolated public class var significantTimeChangeNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.significantTimeChangeNotification", "UIKit.UIApplication.significantTimeChangeNotification", Behaviour.value("UIKit.UIApplication.significantTimeChangeNotification", [])) } }
+    nonisolated public class var willChangeStatusBarOrientationNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.willChangeStatusBarOrientationNotification", "UIKit.UIApplication.willChangeStatusBarOrientationNotification", Behaviour.value("UIKit.UIApplication.willChangeStatusBarOrientationNotification", [])) } }
+    nonisolated public class var statusBarOrientationUserInfoKey: String { get { Stub.statics.get("UIApplication.statusBarOrientationUserInfoKey", "UIKit.UIApplication.statusBarOrientationUserInfoKey", Behaviour.value("UIKit.UIApplication.statusBarOrientationUserInfoKey", [])) } }
     nonisolated public class var protectedDataDidBecomeAvailableNotification: NSNotification.Name { get { Stub.statics.get("UIApplication.protectedDataDidBecomeAvailableNotification", "UIKit.UIApplication.protectedDataDidBecomeAvailableNotification", Behaviour.value("UIKit.UIApplication.protectedDataDidBecomeAvailableNotification", [])) } }
     nonisolated public class var openSettingsURLString: String { get { Stub.statics.get("UIApplication.openSettingsURLString", "UIKit.UIApplication.openSettingsURLString", Behaviour.value("UIKit.UIApplication.openSettingsURLString", [])) } }
     open func setStatusBarStyle(_ statusBarStyle: UIStatusBarStyle, animated: Bool) { Behaviour.call("UIKit.UIApplication.setStatusBarStyle(_:animated:)", [self, statusBarStyle, animated]) }
@@ -1367,6 +1437,7 @@ extension UIBarAppearance: _StubMakeable {}
     public convenience init(title: String?, style: UIBarButtonItem.Style, target: Any?, action: Selector?) { self.init(); _stubValues.set("UIBarItem.title", title as String?); _stubValues.set("UIBarButtonItem.style", style as UIBarButtonItem.Style); _stubValues.set("UIBarButtonItem.action", action as Selector?); Behaviour.call("UIKit.UIBarButtonItem.init(title:style:target:action:)", [self, title, style, target, action]) }
     public convenience init(barButtonSystemItem systemItem: UIBarButtonItem.SystemItem, target: Any?, action: Selector?) { self.init(); _stubValues.set("UIBarButtonItem.action", action as Selector?); Behaviour.call("UIKit.UIBarButtonItem.init(barButtonSystemItem:target:action:)", [self, systemItem, target, action]) }
     public convenience init(customView: UIView) { self.init(); _stubValues.set("UIBarButtonItem.customView", customView as UIView?); Behaviour.call("UIKit.UIBarButtonItem.init(customView:)", [self, customView]) }
+    open class func fixedSpace(_ width: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.UIBarButtonItem.fixedSpace(_:)", [width]), "UIKit.UIBarButtonItem.fixedSpace(_:)") }
     open class func flexibleSpace() -> Self { Stub.answer(Behaviour.value("UIKit.UIBarButtonItem.flexibleSpace()", []), "UIKit.UIBarButtonItem.flexibleSpace()") }
     open var style: UIBarButtonItem.Style { get { _stubValues.get("UIBarButtonItem.style", "UIKit.UIBarButtonItem.style", Behaviour.value("UIKit.UIBarButtonItem.style", [self])) } set { _stubValues.set("UIBarButtonItem.style", newValue); Behaviour.call("UIKit.UIBarButtonItem.style=", [self, newValue]) } }
     open var width: CGFloat { get { _stubValues.get("UIBarButtonItem.width", "UIKit.UIBarButtonItem.width", Behaviour.value("UIKit.UIBarButtonItem.width", [self])) } set { _stubValues.set("UIBarButtonItem.width", newValue); Behaviour.call("UIKit.UIBarButtonItem.width=", [self, newValue]) } }
@@ -1377,7 +1448,15 @@ extension UIBarAppearance: _StubMakeable {}
     open var menu: UIMenu? { get { _stubValues.get("UIBarButtonItem.menu", "UIKit.UIBarButtonItem.menu", Behaviour.value("UIKit.UIBarButtonItem.menu", [self])) } set { _stubValues.set("UIBarButtonItem.menu", newValue); Behaviour.call("UIKit.UIBarButtonItem.menu=", [self, newValue]) } }
     open var isSelected: Bool { get { _stubValues.get("UIBarButtonItem.isSelected", "UIKit.UIBarButtonItem.isSelected", Behaviour.value("UIKit.UIBarButtonItem.isSelected", [self])) } set { _stubValues.set("UIBarButtonItem.isSelected", newValue); Behaviour.call("UIKit.UIBarButtonItem.isSelected=", [self, newValue]) } }
     open var isHidden: Bool { get { _stubValues.get("UIBarButtonItem.isHidden", "UIKit.UIBarButtonItem.isHidden", Behaviour.value("UIKit.UIBarButtonItem.isHidden", [self])) } set { _stubValues.set("UIBarButtonItem.isHidden", newValue); Behaviour.call("UIKit.UIBarButtonItem.isHidden=", [self, newValue]) } }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIBarButtonItem.setBackgroundImage(_:for:barMetrics:)", [self, backgroundImage, state, barMetrics]) }
+    open func backgroundImage(for state: UIControl.State, barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIBarButtonItem.backgroundImage(for:barMetrics:)", [self, state, barMetrics]), "UIKit.UIBarButtonItem.backgroundImage(for:barMetrics:)") }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, style: UIBarButtonItem.Style, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIBarButtonItem.setBackgroundImage(_:for:style:barMetrics:)", [self, backgroundImage, state, style, barMetrics]) }
+    open func backgroundImage(for state: UIControl.State, style: UIBarButtonItem.Style, barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIBarButtonItem.backgroundImage(for:style:barMetrics:)", [self, state, style, barMetrics]), "UIKit.UIBarButtonItem.backgroundImage(for:style:barMetrics:)") }
     open var tintColor: UIColor? { get { _stubValues.get("UIBarButtonItem.tintColor", "UIKit.UIBarButtonItem.tintColor", Behaviour.value("UIKit.UIBarButtonItem.tintColor", [self])) } set { _stubValues.set("UIBarButtonItem.tintColor", newValue); Behaviour.call("UIKit.UIBarButtonItem.tintColor=", [self, newValue]) } }
+    open func setBackgroundVerticalPositionAdjustment(_ adjustment: CGFloat, for barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIBarButtonItem.setBackgroundVerticalPositionAdjustment(_:for:)", [self, adjustment, barMetrics]) }
+    open func setTitlePositionAdjustment(_ adjustment: UIOffset, for barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIBarButtonItem.setTitlePositionAdjustment(_:for:)", [self, adjustment, barMetrics]) }
+    open func setBackButtonBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIBarButtonItem.setBackButtonBackgroundImage(_:for:barMetrics:)", [self, backgroundImage, state, barMetrics]) }
+    open func setBackButtonBackgroundVerticalPositionAdjustment(_ adjustment: CGFloat, for barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIBarButtonItem.setBackButtonBackgroundVerticalPositionAdjustment(_:for:)", [self, adjustment, barMetrics]) }
     public enum Style: Int, @unchecked Sendable {
         case plain = 0
         case bordered = 1
@@ -1455,6 +1534,7 @@ extension UIBarPositioningDelegate {
     open var title: String? { get { _stubValues.get("UIBarItem.title", "UIKit.UIBarItem.title", Behaviour.value("UIKit.UIBarItem.title", [self])) } set { _stubValues.set("UIBarItem.title", newValue); Behaviour.call("UIKit.UIBarItem.title=", [self, newValue]) } }
     open var image: UIImage? { get { _stubValues.get("UIBarItem.image", "UIKit.UIBarItem.image", Behaviour.value("UIKit.UIBarItem.image", [self])) } set { _stubValues.set("UIBarItem.image", newValue); Behaviour.call("UIKit.UIBarItem.image=", [self, newValue]) } }
     open var tag: Int { get { _stubValues.get("UIBarItem.tag", "UIKit.UIBarItem.tag", Behaviour.value("UIKit.UIBarItem.tag", [self])) } set { _stubValues.set("UIBarItem.tag", newValue); Behaviour.call("UIKit.UIBarItem.tag=", [self, newValue]) } }
+    open func setTitleTextAttributes(_ attributes: [NSAttributedString.Key : Any]?, for state: UIControl.State) { Behaviour.call("UIKit.UIBarItem.setTitleTextAttributes(_:for:)", [self, attributes, state]) }
     open func titleTextAttributes(for state: UIControl.State) -> [NSAttributedString.Key : Any]? { Stub.answer(Behaviour.value("UIKit.UIBarItem.titleTextAttributes(for:)", [self, state]), "UIKit.UIBarItem.titleTextAttributes(for:)") }
 }
 extension UIBarItem: _StubMakeable {}
@@ -1489,6 +1569,7 @@ open class UIBezierPath: NSObject {
     open func stroke() { Behaviour.call("UIKit.UIBezierPath.stroke()", [self]) }
     open func fill(with blendMode: CGBlendMode, alpha: CGFloat) { Behaviour.call("UIKit.UIBezierPath.fill(with:alpha:)", [self, blendMode, alpha]) }
     open func stroke(with blendMode: CGBlendMode, alpha: CGFloat) { Behaviour.call("UIKit.UIBezierPath.stroke(with:alpha:)", [self, blendMode, alpha]) }
+    open func addClip() { Behaviour.call("UIKit.UIBezierPath.addClip()", [self]) }
 }
 extension UIBezierPath: _StubMakeable {}
 @preconcurrency @MainActor open class UIBlurEffect: UIVisualEffect {
@@ -1532,6 +1613,7 @@ extension UIBezierPath: _StubMakeable {}
     open func setTitle(_ title: String?, for state: UIControl.State) { Behaviour.call("UIKit.UIButton.setTitle(_:for:)", [self, title, state]) }
     open func setTitleColor(_ color: UIColor?, for state: UIControl.State) { Behaviour.call("UIKit.UIButton.setTitleColor(_:for:)", [self, color, state]) }
     open func setImage(_ image: UIImage?, for state: UIControl.State) { Behaviour.call("UIKit.UIButton.setImage(_:for:)", [self, image, state]) }
+    open func setBackgroundImage(_ image: UIImage?, for state: UIControl.State) { Behaviour.call("UIKit.UIButton.setBackgroundImage(_:for:)", [self, image, state]) }
     open func title(for state: UIControl.State) -> String? { Stub.answer(Behaviour.value("UIKit.UIButton.title(for:)", [self, state]), "UIKit.UIButton.title(for:)") }
     open func titleColor(for state: UIControl.State) -> UIColor? { Stub.answer(Behaviour.value("UIKit.UIButton.titleColor(for:)", [self, state]), "UIKit.UIButton.titleColor(for:)") }
     open func image(for state: UIControl.State) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIButton.image(for:)", [self, state]), "UIKit.UIButton.image(for:)") }
@@ -1545,7 +1627,9 @@ extension UIBezierPath: _StubMakeable {}
     @MainActor @preconcurrency public var configuration: UIButton.Configuration? { get { _stubValues.get("UIButton.configuration", "UIKit.UIButton.configuration", Behaviour.value("UIKit.UIButton.configuration", [self])) } set { _stubValues.set("UIButton.configuration", newValue); Behaviour.call("UIKit.UIButton.configuration=", [self, newValue]) } }
     open var contentEdgeInsets: UIEdgeInsets { get { _stubValues.get("UIButton.contentEdgeInsets", "UIKit.UIButton.contentEdgeInsets", Behaviour.value("UIKit.UIButton.contentEdgeInsets", [self])) } set { _stubValues.set("UIButton.contentEdgeInsets", newValue); Behaviour.call("UIKit.UIButton.contentEdgeInsets=", [self, newValue]) } }
     open var titleEdgeInsets: UIEdgeInsets { get { _stubValues.get("UIButton.titleEdgeInsets", "UIKit.UIButton.titleEdgeInsets", Behaviour.value("UIKit.UIButton.titleEdgeInsets", [self])) } set { _stubValues.set("UIButton.titleEdgeInsets", newValue); Behaviour.call("UIKit.UIButton.titleEdgeInsets=", [self, newValue]) } }
+    open var imageEdgeInsets: UIEdgeInsets { get { _stubValues.get("UIButton.imageEdgeInsets", "UIKit.UIButton.imageEdgeInsets", Behaviour.value("UIKit.UIButton.imageEdgeInsets", [self])) } set { _stubValues.set("UIButton.imageEdgeInsets", newValue); Behaviour.call("UIKit.UIButton.imageEdgeInsets=", [self, newValue]) } }
     open func contentRect(forBounds bounds: CGRect) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIButton.contentRect(forBounds:)", [self, bounds]), "UIKit.UIButton.contentRect(forBounds:)") }
+    open func titleRect(forContentRect contentRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIButton.titleRect(forContentRect:)", [self, contentRect]), "UIKit.UIButton.titleRect(forContentRect:)") }
     open func imageRect(forContentRect contentRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIButton.imageRect(forContentRect:)", [self, contentRect]), "UIKit.UIButton.imageRect(forContentRect:)") }
     public struct Configuration: Hashable {
         public init() {}
@@ -1582,7 +1666,7 @@ extension UIBezierPath: _StubMakeable {}
         public var titlePadding: CGFloat = Stub.value("UIKit.UIButton.Configuration.titlePadding")
         public var titleAlignment: UIButton.Configuration.TitleAlignment = Stub.value("UIKit.UIButton.Configuration.titleAlignment")
         public var automaticallyUpdateForSelection: Bool = Stub.value("UIKit.UIButton.Configuration.automaticallyUpdateForSelection")
-        public static func ==(a: UIButton.Configuration, b: UIButton.Configuration) -> Bool { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.==(a:b:)", [a, b]), "UIKit.UIButton.Configuration.==(a:b:)") }
+        public static func ==(a: UIButton.Configuration, b: UIButton.Configuration) -> Bool { Stub.equal(Behaviour.value("UIKit.UIButton.Configuration.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIButton.Configuration.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.hashValue", [self]), "UIKit.UIButton.Configuration.hashValue") } }
         public enum Size {
@@ -1590,7 +1674,7 @@ extension UIBezierPath: _StubMakeable {}
             case small
             case medium
             case large
-            public static func ==(a: UIButton.Configuration.Size, b: UIButton.Configuration.Size) -> Bool { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.Size.==(a:b:)", [a, b]), "UIKit.UIButton.Configuration.Size.==(a:b:)") }
+            public static func ==(a: UIButton.Configuration.Size, b: UIButton.Configuration.Size) -> Bool { Stub.equal(Behaviour.value("UIKit.UIButton.Configuration.Size.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIButton.Configuration.Size.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.Size.hashValue", [self]), "UIKit.UIButton.Configuration.Size.hashValue") } }
         }
@@ -1599,7 +1683,7 @@ extension UIBezierPath: _StubMakeable {}
             case leading
             case center
             case trailing
-            public static func ==(a: UIButton.Configuration.TitleAlignment, b: UIButton.Configuration.TitleAlignment) -> Bool { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.TitleAlignment.==(a:b:)", [a, b]), "UIKit.UIButton.Configuration.TitleAlignment.==(a:b:)") }
+            public static func ==(a: UIButton.Configuration.TitleAlignment, b: UIButton.Configuration.TitleAlignment) -> Bool { Stub.equal(Behaviour.value("UIKit.UIButton.Configuration.TitleAlignment.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIButton.Configuration.TitleAlignment.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.TitleAlignment.hashValue", [self]), "UIKit.UIButton.Configuration.TitleAlignment.hashValue") } }
         }
@@ -1610,7 +1694,7 @@ extension UIBezierPath: _StubMakeable {}
             case medium
             case large
             case capsule
-            public static func ==(a: UIButton.Configuration.CornerStyle, b: UIButton.Configuration.CornerStyle) -> Bool { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.CornerStyle.==(a:b:)", [a, b]), "UIKit.UIButton.Configuration.CornerStyle.==(a:b:)") }
+            public static func ==(a: UIButton.Configuration.CornerStyle, b: UIButton.Configuration.CornerStyle) -> Bool { Stub.equal(Behaviour.value("UIKit.UIButton.Configuration.CornerStyle.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIButton.Configuration.CornerStyle.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.CornerStyle.hashValue", [self]), "UIKit.UIButton.Configuration.CornerStyle.hashValue") } }
         }
@@ -1619,7 +1703,7 @@ extension UIBezierPath: _StubMakeable {}
             case bordered
             case borderless
             case borderlessTinted
-            public static func ==(a: UIButton.Configuration.MacIdiomStyle, b: UIButton.Configuration.MacIdiomStyle) -> Bool { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.MacIdiomStyle.==(a:b:)", [a, b]), "UIKit.UIButton.Configuration.MacIdiomStyle.==(a:b:)") }
+            public static func ==(a: UIButton.Configuration.MacIdiomStyle, b: UIButton.Configuration.MacIdiomStyle) -> Bool { Stub.equal(Behaviour.value("UIKit.UIButton.Configuration.MacIdiomStyle.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIButton.Configuration.MacIdiomStyle.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.MacIdiomStyle.hashValue", [self]), "UIKit.UIButton.Configuration.MacIdiomStyle.hashValue") } }
         }
@@ -1627,7 +1711,7 @@ extension UIBezierPath: _StubMakeable {}
             case automatic
             case none
             case popup
-            public static func ==(a: UIButton.Configuration.Indicator, b: UIButton.Configuration.Indicator) -> Bool { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.Indicator.==(a:b:)", [a, b]), "UIKit.UIButton.Configuration.Indicator.==(a:b:)") }
+            public static func ==(a: UIButton.Configuration.Indicator, b: UIButton.Configuration.Indicator) -> Bool { Stub.equal(Behaviour.value("UIKit.UIButton.Configuration.Indicator.==(a:b:)", [a, b]), [a, b]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("UIKit.UIButton.Configuration.Indicator.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("UIKit.UIButton.Configuration.Indicator.hashValue", [self]), "UIKit.UIButton.Configuration.Indicator.hashValue") } }
         }
@@ -1725,6 +1809,14 @@ extension UICollectionViewDataSource {
     public func indexTitles(for collectionView: UICollectionView) -> [String]? { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.indexTitles(for:)", [collectionView]), "UIKit.UICollectionViewDataSource.indexTitles(for:)") }
     public func collectionView(_ collectionView: UICollectionView, indexPathForIndexTitle title: String, at index: Int) -> IndexPath { Stub.answer(Behaviour.value("UIKit.UICollectionViewDataSource.collectionView(_:indexPathForIndexTitle:at:)", [collectionView, title, index]), "UIKit.UICollectionViewDataSource.collectionView(_:indexPathForIndexTitle:at:)") }
 }
+@preconcurrency @MainActor public protocol UICollectionViewDataSourcePrefetching: AnyObject {
+    func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath])
+    func collectionView(_ collectionView: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath])
+}
+extension UICollectionViewDataSourcePrefetching {
+    public func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionViewDataSourcePrefetching.collectionView(_:prefetchItemsAt:)", [collectionView, indexPaths]) }
+    public func collectionView(_ collectionView: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionViewDataSourcePrefetching.collectionView(_:cancelPrefetchingForItemsAt:)", [collectionView, indexPaths]) }
+}
 @preconcurrency @MainActor public protocol UICollectionViewDelegate: UIScrollViewDelegate {
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool
     func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath)
@@ -1816,6 +1908,8 @@ extension UICollectionViewDelegate {
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UICollectionView.init(coder:)", [self, coder]) }
     open var collectionViewLayout: UICollectionViewLayout { get { _stubValues.get("UICollectionView.collectionViewLayout", "UIKit.UICollectionView.collectionViewLayout", Behaviour.value("UIKit.UICollectionView.collectionViewLayout", [self])) } set { _stubValues.set("UICollectionView.collectionViewLayout", newValue); Behaviour.call("UIKit.UICollectionView.collectionViewLayout=", [self, newValue]) } }
     open var dataSource: (any UICollectionViewDataSource)? { get { _stubValues.get("UICollectionView.dataSource", "UIKit.UICollectionView.dataSource", Behaviour.value("UIKit.UICollectionView.dataSource", [self])) } set { _stubValues.set("UICollectionView.dataSource", newValue); Behaviour.call("UIKit.UICollectionView.dataSource=", [self, newValue]) } }
+    open var prefetchDataSource: (any UICollectionViewDataSourcePrefetching)? { get { _stubValues.get("UICollectionView.prefetchDataSource", "UIKit.UICollectionView.prefetchDataSource", Behaviour.value("UIKit.UICollectionView.prefetchDataSource", [self])) } set { _stubValues.set("UICollectionView.prefetchDataSource", newValue); Behaviour.call("UIKit.UICollectionView.prefetchDataSource=", [self, newValue]) } }
+    open var isPrefetchingEnabled: Bool { get { _stubValues.get("UICollectionView.isPrefetchingEnabled", "UIKit.UICollectionView.isPrefetchingEnabled", Behaviour.value("UIKit.UICollectionView.isPrefetchingEnabled", [self])) } set { _stubValues.set("UICollectionView.isPrefetchingEnabled", newValue); Behaviour.call("UIKit.UICollectionView.isPrefetchingEnabled=", [self, newValue]) } }
     open var dragDelegate: (any UICollectionViewDragDelegate)? { get { _stubValues.get("UICollectionView.dragDelegate", "UIKit.UICollectionView.dragDelegate", Behaviour.value("UIKit.UICollectionView.dragDelegate", [self])) } set { _stubValues.set("UICollectionView.dragDelegate", newValue); Behaviour.call("UIKit.UICollectionView.dragDelegate=", [self, newValue]) } }
     open var dropDelegate: (any UICollectionViewDropDelegate)? { get { _stubValues.get("UICollectionView.dropDelegate", "UIKit.UICollectionView.dropDelegate", Behaviour.value("UIKit.UICollectionView.dropDelegate", [self])) } set { _stubValues.set("UICollectionView.dropDelegate", newValue); Behaviour.call("UIKit.UICollectionView.dropDelegate=", [self, newValue]) } }
     open var dragInteractionEnabled: Bool { get { _stubValues.get("UICollectionView.dragInteractionEnabled", "UIKit.UICollectionView.dragInteractionEnabled", Behaviour.value("UIKit.UICollectionView.dragInteractionEnabled", [self])) } set { _stubValues.set("UICollectionView.dragInteractionEnabled", newValue); Behaviour.call("UIKit.UICollectionView.dragInteractionEnabled=", [self, newValue]) } }
@@ -1829,6 +1923,7 @@ extension UICollectionViewDelegate {
     open func dequeueReusableSupplementaryView(ofKind elementKind: String, withReuseIdentifier identifier: String, for indexPath: IndexPath) -> UICollectionReusableView { Stub.answer(Behaviour.value("UIKit.UICollectionView.dequeueReusableSupplementaryView(ofKind:withReuseIdentifier:for:)", [self, elementKind, identifier, indexPath]), "UIKit.UICollectionView.dequeueReusableSupplementaryView(ofKind:withReuseIdentifier:for:)") }
     open var allowsSelection: Bool { get { _stubValues.get("UICollectionView.allowsSelection", "UIKit.UICollectionView.allowsSelection", Behaviour.value("UIKit.UICollectionView.allowsSelection", [self])) } set { _stubValues.set("UICollectionView.allowsSelection", newValue); Behaviour.call("UIKit.UICollectionView.allowsSelection=", [self, newValue]) } }
     open var allowsMultipleSelection: Bool { get { _stubValues.get("UICollectionView.allowsMultipleSelection", "UIKit.UICollectionView.allowsMultipleSelection", Behaviour.value("UIKit.UICollectionView.allowsMultipleSelection", [self])) } set { _stubValues.set("UICollectionView.allowsMultipleSelection", newValue); Behaviour.call("UIKit.UICollectionView.allowsMultipleSelection=", [self, newValue]) } }
+    open var indexPathsForSelectedItems: [IndexPath]? { get { _stubValues.get("UICollectionView.indexPathsForSelectedItems", "UIKit.UICollectionView.indexPathsForSelectedItems", Behaviour.value("UIKit.UICollectionView.indexPathsForSelectedItems", [self])) } }
     open func selectItem(at indexPath: IndexPath?, animated: Bool, scrollPosition: UICollectionView.ScrollPosition) { Behaviour.call("UIKit.UICollectionView.selectItem(at:animated:scrollPosition:)", [self, indexPath, animated, scrollPosition]) }
     open func deselectItem(at indexPath: IndexPath, animated: Bool) { Behaviour.call("UIKit.UICollectionView.deselectItem(at:animated:)", [self, indexPath, animated]) }
     open func reloadData() { Behaviour.call("UIKit.UICollectionView.reloadData()", [self]) }
@@ -1848,6 +1943,7 @@ extension UICollectionViewDelegate {
     open var indexPathsForVisibleItems: [IndexPath] { get { _stubValues.get("UICollectionView.indexPathsForVisibleItems", "UIKit.UICollectionView.indexPathsForVisibleItems", Behaviour.value("UIKit.UICollectionView.indexPathsForVisibleItems", [self])) } }
     open func supplementaryView(forElementKind elementKind: String, at indexPath: IndexPath) -> UICollectionReusableView? { Stub.answer(Behaviour.value("UIKit.UICollectionView.supplementaryView(forElementKind:at:)", [self, elementKind, indexPath]), "UIKit.UICollectionView.supplementaryView(forElementKind:at:)") }
     open func scrollToItem(at indexPath: IndexPath, at scrollPosition: UICollectionView.ScrollPosition, animated: Bool) { Behaviour.call("UIKit.UICollectionView.scrollToItem(at:at:animated:)", [self, indexPath, scrollPosition, animated]) }
+    open func reloadSections(_ sections: IndexSet) { Behaviour.call("UIKit.UICollectionView.reloadSections(_:)", [self, sections]) }
     open func insertItems(at indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionView.insertItems(at:)", [self, indexPaths]) }
     open func deleteItems(at indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionView.deleteItems(at:)", [self, indexPaths]) }
     open func moveItem(at indexPath: IndexPath, to newIndexPath: IndexPath) { Behaviour.call("UIKit.UICollectionView.moveItem(at:to:)", [self, indexPath, newIndexPath]) }
@@ -2009,6 +2105,7 @@ extension UICollectionViewDropPlaceholderContext {
     open var isSelected: Bool { get { _stubValues.get("UICollectionViewCell.isSelected", "UIKit.UICollectionViewCell.isSelected", Behaviour.value("UIKit.UICollectionViewCell.isSelected", [self])) } set { _stubValues.set("UICollectionViewCell.isSelected", newValue); Behaviour.call("UIKit.UICollectionViewCell.isSelected=", [self, newValue]) } }
     open var isHighlighted: Bool { get { _stubValues.get("UICollectionViewCell.isHighlighted", "UIKit.UICollectionViewCell.isHighlighted", Behaviour.value("UIKit.UICollectionViewCell.isHighlighted", [self])) } set { _stubValues.set("UICollectionViewCell.isHighlighted", newValue); Behaviour.call("UIKit.UICollectionViewCell.isHighlighted=", [self, newValue]) } }
     open var backgroundView: UIView? { get { _stubValues.get("UICollectionViewCell.backgroundView", "UIKit.UICollectionViewCell.backgroundView", Behaviour.value("UIKit.UICollectionViewCell.backgroundView", [self])) } set { _stubValues.set("UICollectionViewCell.backgroundView", newValue); Behaviour.call("UIKit.UICollectionViewCell.backgroundView=", [self, newValue]) } }
+    @MainActor @preconcurrency public var contentConfiguration: (any UIContentConfiguration)? { get { _stubValues.get("UICollectionViewCell.contentConfiguration", "UIKit.UICollectionViewCell.contentConfiguration", Behaviour.value("UIKit.UICollectionViewCell.contentConfiguration", [self])) } set { _stubValues.set("UICollectionViewCell.contentConfiguration", newValue); Behaviour.call("UIKit.UICollectionViewCell.contentConfiguration=", [self, newValue]) } }
     public enum DragState: Int, @unchecked Sendable {
         case none = 0
         case lifting = 1
@@ -2156,6 +2253,7 @@ extension NSCollectionLayoutEnvironment {
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UICollectionViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UICollectionViewController.init(coder:)", [self, coder]) }
     open var collectionView: UICollectionView! { get { _stubValues.get("UICollectionViewController.collectionView", "UIKit.UICollectionViewController.collectionView", Behaviour.value("UIKit.UICollectionViewController.collectionView", [self])) } set { _stubValues.set("UICollectionViewController.collectionView", newValue); Behaviour.call("UIKit.UICollectionViewController.collectionView=", [self, newValue]) } }
+    open var clearsSelectionOnViewWillAppear: Bool { get { _stubValues.get("UICollectionViewController.clearsSelectionOnViewWillAppear", "UIKit.UICollectionViewController.clearsSelectionOnViewWillAppear", Behaviour.value("UIKit.UICollectionViewController.clearsSelectionOnViewWillAppear", [self])) } set { _stubValues.set("UICollectionViewController.clearsSelectionOnViewWillAppear", newValue); Behaviour.call("UIKit.UICollectionViewController.clearsSelectionOnViewWillAppear=", [self, newValue]) } }
     open var collectionViewLayout: UICollectionViewLayout { get { _stubValues.get("UICollectionViewController.collectionViewLayout", "UIKit.UICollectionViewController.collectionViewLayout", Behaviour.value("UIKit.UICollectionViewController.collectionViewLayout", [self])) } }
 }
 @preconcurrency @MainActor open class UICollectionViewFlowLayoutInvalidationContext: UICollectionViewLayoutInvalidationContext {
@@ -2376,6 +2474,12 @@ extension UIColorPickerViewControllerDelegate {
     open var selectedColor: UIColor { get { _stubValues.get("UIColorPickerViewController.selectedColor", "UIKit.UIColorPickerViewController.selectedColor", Behaviour.value("UIKit.UIColorPickerViewController.selectedColor", [self])) } set { _stubValues.set("UIColorPickerViewController.selectedColor", newValue); Behaviour.call("UIKit.UIColorPickerViewController.selectedColor=", [self, newValue]) } }
     open var supportsAlpha: Bool { get { _stubValues.get("UIColorPickerViewController.supportsAlpha", "UIKit.UIColorPickerViewController.supportsAlpha", Behaviour.value("UIKit.UIColorPickerViewController.supportsAlpha", [self])) } set { _stubValues.set("UIColorPickerViewController.supportsAlpha", newValue); Behaviour.call("UIKit.UIColorPickerViewController.supportsAlpha=", [self, newValue]) } }
 }
+@preconcurrency @MainActor open class UIColorWell: UIControl {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIColorWell() } }
+    open var title: String? { get { _stubValues.get("UIColorWell.title", "UIKit.UIColorWell.title", Behaviour.value("UIKit.UIColorWell.title", [self])) } set { _stubValues.set("UIColorWell.title", newValue); Behaviour.call("UIKit.UIColorWell.title=", [self, newValue]) } }
+    open var supportsAlpha: Bool { get { _stubValues.get("UIColorWell.supportsAlpha", "UIKit.UIColorWell.supportsAlpha", Behaviour.value("UIKit.UIColorWell.supportsAlpha", [self])) } set { _stubValues.set("UIColorWell.supportsAlpha", newValue); Behaviour.call("UIKit.UIColorWell.supportsAlpha=", [self, newValue]) } }
+    open var selectedColor: UIColor? { get { _stubValues.get("UIColorWell.selectedColor", "UIKit.UIColorWell.selectedColor", Behaviour.value("UIKit.UIColorWell.selectedColor", [self])) } set { _stubValues.set("UIColorWell.selectedColor", newValue); Behaviour.call("UIKit.UIColorWell.selectedColor=", [self, newValue]) } }
+}
 public struct UIKeyModifierFlags: OptionSet, @unchecked Sendable {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -2414,6 +2518,10 @@ public struct UIConfigurationStateCustomKey: Hashable, Equatable, RawRepresentab
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
     public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
+public struct UIContentSizeCategory: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
 }
 @preconcurrency @MainActor public protocol UIContentSizeCategoryAdjusting: AnyObject {
     var adjustsFontForContentSizeCategory: Bool { get set }
@@ -2671,8 +2779,10 @@ public enum UIUserInterfaceIdiom: Int, @unchecked Sendable {
     open var systemName: String { get { _stubValues.get("UIDevice.systemName", "UIKit.UIDevice.systemName", Behaviour.value("UIKit.UIDevice.systemName", [self])) } }
     open var systemVersion: String { get { _stubValues.get("UIDevice.systemVersion", "UIKit.UIDevice.systemVersion", Behaviour.value("UIKit.UIDevice.systemVersion", [self])) } }
     open var orientation: UIDeviceOrientation { get { _stubValues.get("UIDevice.orientation", "UIKit.UIDevice.orientation", Behaviour.value("UIKit.UIDevice.orientation", [self])) } }
+    open var identifierForVendor: UUID? { get { _stubValues.get("UIDevice.identifierForVendor", "UIKit.UIDevice.identifierForVendor", Behaviour.value("UIKit.UIDevice.identifierForVendor", [self])) } }
     open var batteryLevel: Float { get { _stubValues.get("UIDevice.batteryLevel", "UIKit.UIDevice.batteryLevel", Behaviour.value("UIKit.UIDevice.batteryLevel", [self])) } }
     open var userInterfaceIdiom: UIUserInterfaceIdiom { get { _stubValues.get("UIDevice.userInterfaceIdiom", "UIKit.UIDevice.userInterfaceIdiom", Behaviour.value("UIKit.UIDevice.userInterfaceIdiom", [self])) } }
+    open func playInputClick() { Behaviour.call("UIKit.UIDevice.playInputClick()", [self]) }
     nonisolated public class var orientationDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIDevice.orientationDidChangeNotification", "UIKit.UIDevice.orientationDidChangeNotification", Behaviour.value("UIKit.UIDevice.orientationDidChangeNotification", [])) } }
     public enum BatteryState: Int, @unchecked Sendable {
         case unknown = 0
@@ -2682,6 +2792,12 @@ public enum UIUserInterfaceIdiom: Int, @unchecked Sendable {
     }
 }
 extension UIDevice: _StubMakeable {}
+@preconcurrency @MainActor public protocol UIInputViewAudioFeedback: AnyObject {
+    var enableInputClicksWhenVisible: Bool { get }
+}
+extension UIInputViewAudioFeedback {
+    public var enableInputClicksWhenVisible: Bool { get { Stub.answer(Behaviour.value("UIKit.UIInputViewAudioFeedback.enableInputClicksWhenVisible", [self]), "UIKit.UIInputViewAudioFeedback.enableInputClicksWhenVisible") } }
+}
 @preconcurrency @MainActor public protocol UIDragAnimating: AnyObject {
     func addAnimations(_ animations: @escaping () -> Void)
     func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void)
@@ -2855,6 +2971,7 @@ open class UIDynamicAnimator: NSObject {
     open func removeBehavior(_ behavior: UIDynamicBehavior) { Behaviour.call("UIKit.UIDynamicAnimator.removeBehavior(_:)", [self, behavior]) }
     open func removeAllBehaviors() { Behaviour.call("UIKit.UIDynamicAnimator.removeAllBehaviors()", [self]) }
     open var referenceView: UIView? { get { _stubValues.get("UIDynamicAnimator.referenceView", "UIKit.UIDynamicAnimator.referenceView", Behaviour.value("UIKit.UIDynamicAnimator.referenceView", [self])) } }
+    open var behaviors: [UIDynamicBehavior] { get { _stubValues.get("UIDynamicAnimator.behaviors", "UIKit.UIDynamicAnimator.behaviors", Behaviour.value("UIKit.UIDynamicAnimator.behaviors", [self])) } }
     open func items(in rect: CGRect) -> [any UIDynamicItem] { Stub.answer(Behaviour.value("UIKit.UIDynamicAnimator.items(in:)", [self, rect]), "UIKit.UIDynamicAnimator.items(in:)") }
     open var isRunning: Bool { get { _stubValues.get("UIDynamicAnimator.isRunning", "UIKit.UIDynamicAnimator.isRunning", Behaviour.value("UIKit.UIDynamicAnimator.isRunning", [self])) } }
     open var elapsedTime: TimeInterval { get { _stubValues.get("UIDynamicAnimator.elapsedTime", "UIKit.UIDynamicAnimator.elapsedTime", Behaviour.value("UIKit.UIDynamicAnimator.elapsedTime", [self])) } }
@@ -2964,6 +3081,12 @@ extension UIEvent: _StubMakeable {}
     open func prepare() { Behaviour.call("UIKit.UIFeedbackGenerator.prepare()", [self]) }
 }
 extension UIFeedbackGenerator: _StubMakeable {}
+@preconcurrency @MainActor open class UITextSearchOptions: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextSearchOptions() } }
+}
+extension UITextSearchOptions: _StubMakeable {}
 public enum UIFocusItemDeferralMode: Int, @unchecked Sendable {
     case automatic = 0
     case always = 1
@@ -3069,6 +3192,7 @@ open class UIFont: NSObject, @unchecked Sendable {
     open class func fontNames(forFamilyName familyName: String) -> [String] { Stub.answer(Behaviour.value("UIKit.UIFont.fontNames(forFamilyName:)", [familyName]), "UIKit.UIFont.fontNames(forFamilyName:)") }
     open class func systemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:)", [fontSize]), "UIKit.UIFont.systemFont(ofSize:)") }
     open class func boldSystemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.boldSystemFont(ofSize:)", [fontSize]), "UIKit.UIFont.boldSystemFont(ofSize:)") }
+    open class func italicSystemFont(ofSize fontSize: CGFloat) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.italicSystemFont(ofSize:)", [fontSize]), "UIKit.UIFont.italicSystemFont(ofSize:)") }
     open class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:weight:)", [fontSize, weight]), "UIKit.UIFont.systemFont(ofSize:weight:)") }
     open class func monospacedDigitSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.monospacedDigitSystemFont(ofSize:weight:)", [fontSize, weight]), "UIKit.UIFont.monospacedDigitSystemFont(ofSize:weight:)") }
     open class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight, width: UIFont.Width) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.systemFont(ofSize:weight:width:)", [fontSize, weight, width]), "UIKit.UIFont.systemFont(ofSize:weight:width:)") }
@@ -3265,6 +3389,7 @@ public enum NSRectAlignment: Int, @unchecked Sendable {
     open var isEnabled: Bool { get { _stubValues.get("UIGestureRecognizer.isEnabled", "UIKit.UIGestureRecognizer.isEnabled", Behaviour.value("UIKit.UIGestureRecognizer.isEnabled", [self])) } set { _stubValues.set("UIGestureRecognizer.isEnabled", newValue); Behaviour.call("UIKit.UIGestureRecognizer.isEnabled=", [self, newValue]) } }
     open var view: UIView? { get { _stubValues.get("UIGestureRecognizer.view", "UIKit.UIGestureRecognizer.view", Behaviour.value("UIKit.UIGestureRecognizer.view", [self])) } }
     open var cancelsTouchesInView: Bool { get { _stubValues.get("UIGestureRecognizer.cancelsTouchesInView", "UIKit.UIGestureRecognizer.cancelsTouchesInView", Behaviour.value("UIKit.UIGestureRecognizer.cancelsTouchesInView", [self])) } set { _stubValues.set("UIGestureRecognizer.cancelsTouchesInView", newValue); Behaviour.call("UIKit.UIGestureRecognizer.cancelsTouchesInView=", [self, newValue]) } }
+    open var allowedPressTypes: [NSNumber] { get { _stubValues.get("UIGestureRecognizer.allowedPressTypes", "UIKit.UIGestureRecognizer.allowedPressTypes", Behaviour.value("UIKit.UIGestureRecognizer.allowedPressTypes", [self])) } set { _stubValues.set("UIGestureRecognizer.allowedPressTypes", newValue); Behaviour.call("UIKit.UIGestureRecognizer.allowedPressTypes=", [self, newValue]) } }
     open func location(in view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizer.location(in:)", [self, view]), "UIKit.UIGestureRecognizer.location(in:)") }
     open var numberOfTouches: Int { get { _stubValues.get("UIGestureRecognizer.numberOfTouches", "UIKit.UIGestureRecognizer.numberOfTouches", Behaviour.value("UIKit.UIGestureRecognizer.numberOfTouches", [self])) } }
     open func location(ofTouch touchIndex: Int, in view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizer.location(ofTouch:in:)", [self, touchIndex, view]), "UIKit.UIGestureRecognizer.location(ofTouch:in:)") }
@@ -3392,21 +3517,31 @@ open class UIImage: NSObject, @unchecked Sendable {
     open var cgImage: CGImage? { get { _stubValues.get("UIImage.cgImage", "UIKit.UIImage.cgImage", Behaviour.value("UIKit.UIImage.cgImage", [self])) } }
     open var imageOrientation: UIImage.Orientation { get { _stubValues.get("UIImage.imageOrientation", "UIKit.UIImage.imageOrientation", Behaviour.value("UIKit.UIImage.imageOrientation", [self])) } }
     open var scale: CGFloat { get { _stubValues.get("UIImage.scale", "UIKit.UIImage.scale", Behaviour.value("UIKit.UIImage.scale", [self])) } }
+    open class func animatedImage(with images: [UIImage], duration: TimeInterval) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIImage.animatedImage(with:duration:)", [images, duration]), "UIKit.UIImage.animatedImage(with:duration:)") }
     open var images: [UIImage]? { get { _stubValues.get("UIImage.images", "UIKit.UIImage.images", Behaviour.value("UIKit.UIImage.images", [self])) } }
     open var duration: TimeInterval { get { _stubValues.get("UIImage.duration", "UIKit.UIImage.duration", Behaviour.value("UIKit.UIImage.duration", [self])) } }
     open func draw(at point: CGPoint) { Behaviour.call("UIKit.UIImage.draw(at:)", [self, point]) }
     open func draw(at point: CGPoint, blendMode: CGBlendMode, alpha: CGFloat) { Behaviour.call("UIKit.UIImage.draw(at:blendMode:alpha:)", [self, point, blendMode, alpha]) }
     open func draw(in rect: CGRect) { Behaviour.call("UIKit.UIImage.draw(in:)", [self, rect]) }
     open func draw(in rect: CGRect, blendMode: CGBlendMode, alpha: CGFloat) { Behaviour.call("UIKit.UIImage.draw(in:blendMode:alpha:)", [self, rect, blendMode, alpha]) }
+    open func resizableImage(withCapInsets capInsets: UIEdgeInsets) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.resizableImage(withCapInsets:)", [self, capInsets]), "UIKit.UIImage.resizableImage(withCapInsets:)") }
+    open func resizableImage(withCapInsets capInsets: UIEdgeInsets, resizingMode: UIImage.ResizingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.resizableImage(withCapInsets:resizingMode:)", [self, capInsets, resizingMode]), "UIKit.UIImage.resizableImage(withCapInsets:resizingMode:)") }
+    open var capInsets: UIEdgeInsets { get { _stubValues.get("UIImage.capInsets", "UIKit.UIImage.capInsets", Behaviour.value("UIKit.UIImage.capInsets", [self])) } }
+    open var resizingMode: UIImage.ResizingMode { get { _stubValues.get("UIImage.resizingMode", "UIKit.UIImage.resizingMode", Behaviour.value("UIKit.UIImage.resizingMode", [self])) } }
+    open func withAlignmentRectInsets(_ alignmentInsets: UIEdgeInsets) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withAlignmentRectInsets(_:)", [self, alignmentInsets]), "UIKit.UIImage.withAlignmentRectInsets(_:)") }
+    open var alignmentRectInsets: UIEdgeInsets { get { _stubValues.get("UIImage.alignmentRectInsets", "UIKit.UIImage.alignmentRectInsets", Behaviour.value("UIKit.UIImage.alignmentRectInsets", [self])) } }
     open func withRenderingMode(_ renderingMode: UIImage.RenderingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withRenderingMode(_:)", [self, renderingMode]), "UIKit.UIImage.withRenderingMode(_:)") }
     open var renderingMode: UIImage.RenderingMode { get { _stubValues.get("UIImage.renderingMode", "UIKit.UIImage.renderingMode", Behaviour.value("UIKit.UIImage.renderingMode", [self])) } }
     open var traitCollection: UITraitCollection { get { _stubValues.get("UIImage.traitCollection", "UIKit.UIImage.traitCollection", Behaviour.value("UIKit.UIImage.traitCollection", [self])) } }
     open var imageAsset: UIImageAsset? { get { _stubValues.get("UIImage.imageAsset", "UIKit.UIImage.imageAsset", Behaviour.value("UIKit.UIImage.imageAsset", [self])) } }
+    open func imageFlippedForRightToLeftLayoutDirection() -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.imageFlippedForRightToLeftLayoutDirection()", [self]), "UIKit.UIImage.imageFlippedForRightToLeftLayoutDirection()") }
+    open var flipsForRightToLeftLayoutDirection: Bool { get { _stubValues.get("UIImage.flipsForRightToLeftLayoutDirection", "UIKit.UIImage.flipsForRightToLeftLayoutDirection", Behaviour.value("UIKit.UIImage.flipsForRightToLeftLayoutDirection", [self])) } }
     open var configuration: UIImage.Configuration? { get { _stubValues.get("UIImage.configuration", "UIKit.UIImage.configuration", Behaviour.value("UIKit.UIImage.configuration", [self])) } }
     open func withConfiguration(_ configuration: UIImage.Configuration) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withConfiguration(_:)", [self, configuration]), "UIKit.UIImage.withConfiguration(_:)") }
     open var symbolConfiguration: UIImage.SymbolConfiguration? { get { _stubValues.get("UIImage.symbolConfiguration", "UIKit.UIImage.symbolConfiguration", Behaviour.value("UIKit.UIImage.symbolConfiguration", [self])) } }
     open func withTintColor(_ color: UIColor) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withTintColor(_:)", [self, color]), "UIKit.UIImage.withTintColor(_:)") }
     open func withTintColor(_ color: UIColor, renderingMode: UIImage.RenderingMode) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImage.withTintColor(_:renderingMode:)", [self, color, renderingMode]), "UIKit.UIImage.withTintColor(_:renderingMode:)") }
+    open func preparingForDisplay() -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIImage.preparingForDisplay()", [self]), "UIKit.UIImage.preparingForDisplay()") }
     public func pngData() -> Data? { Stub.answer(Behaviour.value("UIKit.UIImage.pngData()", [self]), "UIKit.UIImage.pngData()") }
     public func jpegData(compressionQuality: CGFloat) -> Data? { Stub.answer(Behaviour.value("UIKit.UIImage.jpegData(compressionQuality:)", [self, compressionQuality]), "UIKit.UIImage.jpegData(compressionQuality:)") }
     open class var actions: UIImage { get { Stub.statics.get("UIImage.actions", "UIKit.UIImage.actions", Behaviour.value("UIKit.UIImage.actions", [])) } }
@@ -3503,11 +3638,20 @@ extension UIImageAsset: _StubMakeable {}
     open var sourceType: UIImagePickerController.SourceType { get { _stubValues.get("UIImagePickerController.sourceType", "UIKit.UIImagePickerController.sourceType", Behaviour.value("UIKit.UIImagePickerController.sourceType", [self])) } set { _stubValues.set("UIImagePickerController.sourceType", newValue); Behaviour.call("UIKit.UIImagePickerController.sourceType=", [self, newValue]) } }
     open var mediaTypes: [String] { get { _stubValues.get("UIImagePickerController.mediaTypes", "UIKit.UIImagePickerController.mediaTypes", Behaviour.value("UIKit.UIImagePickerController.mediaTypes", [self])) } set { _stubValues.set("UIImagePickerController.mediaTypes", newValue); Behaviour.call("UIKit.UIImagePickerController.mediaTypes=", [self, newValue]) } }
     open var allowsEditing: Bool { get { _stubValues.get("UIImagePickerController.allowsEditing", "UIKit.UIImagePickerController.allowsEditing", Behaviour.value("UIKit.UIImagePickerController.allowsEditing", [self])) } set { _stubValues.set("UIImagePickerController.allowsEditing", newValue); Behaviour.call("UIKit.UIImagePickerController.allowsEditing=", [self, newValue]) } }
+    open var videoQuality: UIImagePickerController.QualityType { get { _stubValues.get("UIImagePickerController.videoQuality", "UIKit.UIImagePickerController.videoQuality", Behaviour.value("UIKit.UIImagePickerController.videoQuality", [self])) } set { _stubValues.set("UIImagePickerController.videoQuality", newValue); Behaviour.call("UIKit.UIImagePickerController.videoQuality=", [self, newValue]) } }
     open var cameraDevice: UIImagePickerController.CameraDevice { get { _stubValues.get("UIImagePickerController.cameraDevice", "UIKit.UIImagePickerController.cameraDevice", Behaviour.value("UIKit.UIImagePickerController.cameraDevice", [self])) } set { _stubValues.set("UIImagePickerController.cameraDevice", newValue); Behaviour.call("UIKit.UIImagePickerController.cameraDevice=", [self, newValue]) } }
     public enum SourceType: Int, @unchecked Sendable {
         case photoLibrary = 0
         case camera = 1
         case savedPhotosAlbum = 2
+    }
+    public enum QualityType: Int, @unchecked Sendable {
+        case typeHigh = 0
+        case typeMedium = 1
+        case typeLow = 2
+        case type640x480 = 3
+        case typeIFrame1280x720 = 4
+        case typeIFrame960x540 = 5
     }
     public enum CameraCaptureMode: Int, @unchecked Sendable {
         case photo = 0
@@ -3543,11 +3687,14 @@ extension UIImagePickerControllerDelegate {
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImageView() } }
     public init(image: UIImage?) { super.init(); _stubValues.set("UIImageView.image", image as UIImage?); Behaviour.call("UIKit.UIImageView.init(image:)", [self, image]) }
+    public init(image: UIImage?, highlightedImage: UIImage?) { super.init(); _stubValues.set("UIImageView.image", image as UIImage?); _stubValues.set("UIImageView.highlightedImage", highlightedImage as UIImage?); Behaviour.call("UIKit.UIImageView.init(image:highlightedImage:)", [self, image, highlightedImage]) }
     open var image: UIImage? { get { _stubValues.get("UIImageView.image", "UIKit.UIImageView.image", Behaviour.value("UIKit.UIImageView.image", [self])) } set { _stubValues.set("UIImageView.image", newValue); Behaviour.call("UIKit.UIImageView.image=", [self, newValue]) } }
+    open var highlightedImage: UIImage? { get { _stubValues.get("UIImageView.highlightedImage", "UIKit.UIImageView.highlightedImage", Behaviour.value("UIKit.UIImageView.highlightedImage", [self])) } set { _stubValues.set("UIImageView.highlightedImage", newValue); Behaviour.call("UIKit.UIImageView.highlightedImage=", [self, newValue]) } }
     open var preferredSymbolConfiguration: UIImage.SymbolConfiguration? { get { _stubValues.get("UIImageView.preferredSymbolConfiguration", "UIKit.UIImageView.preferredSymbolConfiguration", Behaviour.value("UIKit.UIImageView.preferredSymbolConfiguration", [self])) } set { _stubValues.set("UIImageView.preferredSymbolConfiguration", newValue); Behaviour.call("UIKit.UIImageView.preferredSymbolConfiguration=", [self, newValue]) } }
     open override var isUserInteractionEnabled: Bool { get { _stubValues.get("UIImageView.isUserInteractionEnabled", "UIKit.UIImageView.isUserInteractionEnabled", Behaviour.value("UIKit.UIImageView.isUserInteractionEnabled", [self])) } set { _stubValues.set("UIImageView.isUserInteractionEnabled", newValue); Behaviour.call("UIKit.UIImageView.isUserInteractionEnabled=", [self, newValue]) } }
     open var isHighlighted: Bool { get { _stubValues.get("UIImageView.isHighlighted", "UIKit.UIImageView.isHighlighted", Behaviour.value("UIKit.UIImageView.isHighlighted", [self])) } set { _stubValues.set("UIImageView.isHighlighted", newValue); Behaviour.call("UIKit.UIImageView.isHighlighted=", [self, newValue]) } }
     open var animationDuration: TimeInterval { get { _stubValues.get("UIImageView.animationDuration", "UIKit.UIImageView.animationDuration", Behaviour.value("UIKit.UIImageView.animationDuration", [self])) } set { _stubValues.set("UIImageView.animationDuration", newValue); Behaviour.call("UIKit.UIImageView.animationDuration=", [self, newValue]) } }
+    open var animationRepeatCount: Int { get { _stubValues.get("UIImageView.animationRepeatCount", "UIKit.UIImageView.animationRepeatCount", Behaviour.value("UIKit.UIImageView.animationRepeatCount", [self])) } set { _stubValues.set("UIImageView.animationRepeatCount", newValue); Behaviour.call("UIKit.UIImageView.animationRepeatCount=", [self, newValue]) } }
     open override var tintColor: UIColor! { get { _stubValues.get("UIImageView.tintColor", "UIKit.UIImageView.tintColor", Behaviour.value("UIKit.UIImageView.tintColor", [self])) } set { _stubValues.set("UIImageView.tintColor", newValue); Behaviour.call("UIKit.UIImageView.tintColor=", [self, newValue]) } }
     open func startAnimating() { Behaviour.call("UIKit.UIImageView.startAnimating()", [self]) }
     open func stopAnimating() { Behaviour.call("UIKit.UIImageView.stopAnimating()", [self]) }
@@ -3599,6 +3746,12 @@ extension UIInteraction {
     public func willMove(to view: UIView?) { Behaviour.call("UIKit.UIInteraction.willMove(to:)", [view]) }
     public func didMove(to view: UIView?) { Behaviour.call("UIKit.UIInteraction.didMove(to:)", [view]) }
 }
+public enum UIBarStyle: Int, @unchecked Sendable {
+    case `default` = 0
+    case black = 1
+    public static var blackOpaque: UIBarStyle { get { Stub.statics.get("UIBarStyle.blackOpaque", "UIKit.UIBarStyle.blackOpaque", Behaviour.value("UIKit.UIBarStyle.blackOpaque", [])) } }
+    case blackTranslucent = 2
+}
 public enum UIUserInterfaceSizeClass: Int, @unchecked Sendable {
     case unspecified = 0
     case compact = 1
@@ -3641,6 +3794,15 @@ extension UIKey: _StubMakeable {}
     open override var state: UIMenuElement.State { get { _stubValues.get("UIKeyCommand.state", "UIKit.UIKeyCommand.state", Behaviour.value("UIKit.UIKeyCommand.state", [self])) } set { _stubValues.set("UIKeyCommand.state", newValue); Behaviour.call("UIKit.UIKeyCommand.state=", [self, newValue]) } }
     open override var alternates: [UICommandAlternate] { get { _stubValues.get("UIKeyCommand.alternates", "UIKit.UIKeyCommand.alternates", Behaviour.value("UIKit.UIKeyCommand.alternates", [self])) } }
     public convenience init(input: String, modifierFlags: UIKeyModifierFlags, action: Selector) { self.init(); _stubValues.set("UIKeyCommand.input", input as String?); _stubValues.set("UIKeyCommand.modifierFlags", modifierFlags as UIKeyModifierFlags); _stubValues.set("UICommand.action", action as Selector); Behaviour.call("UIKit.UIKeyCommand.init(input:modifierFlags:action:)", [self, input, modifierFlags, action]) }
+    nonisolated public class var f1: String { get { Stub.statics.get("UIKeyCommand.f1", "UIKit.UIKeyCommand.f1", Behaviour.value("UIKit.UIKeyCommand.f1", [])) } }
+    nonisolated public class var f2: String { get { Stub.statics.get("UIKeyCommand.f2", "UIKit.UIKeyCommand.f2", Behaviour.value("UIKit.UIKeyCommand.f2", [])) } }
+    nonisolated public class var f3: String { get { Stub.statics.get("UIKeyCommand.f3", "UIKit.UIKeyCommand.f3", Behaviour.value("UIKit.UIKeyCommand.f3", [])) } }
+    nonisolated public class var f4: String { get { Stub.statics.get("UIKeyCommand.f4", "UIKit.UIKeyCommand.f4", Behaviour.value("UIKit.UIKeyCommand.f4", [])) } }
+    nonisolated public class var f5: String { get { Stub.statics.get("UIKeyCommand.f5", "UIKit.UIKeyCommand.f5", Behaviour.value("UIKit.UIKeyCommand.f5", [])) } }
+    nonisolated public class var f6: String { get { Stub.statics.get("UIKeyCommand.f6", "UIKit.UIKeyCommand.f6", Behaviour.value("UIKit.UIKeyCommand.f6", [])) } }
+    nonisolated public class var f7: String { get { Stub.statics.get("UIKeyCommand.f7", "UIKit.UIKeyCommand.f7", Behaviour.value("UIKit.UIKeyCommand.f7", [])) } }
+    nonisolated public class var f8: String { get { Stub.statics.get("UIKeyCommand.f8", "UIKit.UIKeyCommand.f8", Behaviour.value("UIKit.UIKeyCommand.f8", [])) } }
+    nonisolated public class var f9: String { get { Stub.statics.get("UIKeyCommand.f9", "UIKit.UIKeyCommand.f9", Behaviour.value("UIKit.UIKeyCommand.f9", [])) } }
 }
 public enum UIKeyboardHIDUsage: CFIndex, @unchecked Sendable {
     case keyboardErrorRollOver = 1
@@ -3848,6 +4010,7 @@ public enum UIKeyboardHIDUsage: CFIndex, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILayoutGuide() } }
+    open var layoutFrame: CGRect { get { _stubValues.get("UILayoutGuide.layoutFrame", "UIKit.UILayoutGuide.layoutFrame", Behaviour.value("UIKit.UILayoutGuide.layoutFrame", [self])) } }
     open var identifier: String { get { _stubValues.get("UILayoutGuide.identifier", "UIKit.UILayoutGuide.identifier", Behaviour.value("UIKit.UILayoutGuide.identifier", [self])) } set { _stubValues.set("UILayoutGuide.identifier", newValue); Behaviour.call("UIKit.UILayoutGuide.identifier=", [self, newValue]) } }
     open var leadingAnchor: NSLayoutXAxisAnchor { get { _stubValues.get("UILayoutGuide.leadingAnchor", "UIKit.UILayoutGuide.leadingAnchor", Behaviour.value("UIKit.UILayoutGuide.leadingAnchor", [self])) } }
     open var trailingAnchor: NSLayoutXAxisAnchor { get { _stubValues.get("UILayoutGuide.trailingAnchor", "UIKit.UILayoutGuide.trailingAnchor", Behaviour.value("UIKit.UILayoutGuide.trailingAnchor", [self])) } }
@@ -3889,6 +4052,7 @@ extension UILocalNotification: _StubMakeable {}
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UILongPressGestureRecognizer() } }
     open var numberOfTapsRequired: Int { get { _stubValues.get("UILongPressGestureRecognizer.numberOfTapsRequired", "UIKit.UILongPressGestureRecognizer.numberOfTapsRequired", Behaviour.value("UIKit.UILongPressGestureRecognizer.numberOfTapsRequired", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.numberOfTapsRequired", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.numberOfTapsRequired=", [self, newValue]) } }
     open var minimumPressDuration: TimeInterval { get { _stubValues.get("UILongPressGestureRecognizer.minimumPressDuration", "UIKit.UILongPressGestureRecognizer.minimumPressDuration", Behaviour.value("UIKit.UILongPressGestureRecognizer.minimumPressDuration", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.minimumPressDuration", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.minimumPressDuration=", [self, newValue]) } }
+    open var allowableMovement: CGFloat { get { _stubValues.get("UILongPressGestureRecognizer.allowableMovement", "UIKit.UILongPressGestureRecognizer.allowableMovement", Behaviour.value("UIKit.UILongPressGestureRecognizer.allowableMovement", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.allowableMovement", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.allowableMovement=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UIMenu: UIMenuElement {
     public override init() { super.init() }
@@ -4021,14 +4185,18 @@ extension UIMotionEffect: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UINavigationBar: UIView, UIBarPositioning {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationBar() } }
+    open var barStyle: UIBarStyle { get { _stubValues.get("UINavigationBar.barStyle", "UIKit.UINavigationBar.barStyle", Behaviour.value("UIKit.UINavigationBar.barStyle", [self])) } set { _stubValues.set("UINavigationBar.barStyle", newValue); Behaviour.call("UIKit.UINavigationBar.barStyle=", [self, newValue]) } }
     open var delegate: (any UINavigationBarDelegate)? { get { _stubValues.get("UINavigationBar.delegate", "UIKit.UINavigationBar.delegate", Behaviour.value("UIKit.UINavigationBar.delegate", [self])) } set { _stubValues.set("UINavigationBar.delegate", newValue); Behaviour.call("UIKit.UINavigationBar.delegate=", [self, newValue]) } }
     open var isTranslucent: Bool { get { _stubValues.get("UINavigationBar.isTranslucent", "UIKit.UINavigationBar.isTranslucent", Behaviour.value("UIKit.UINavigationBar.isTranslucent", [self])) } set { _stubValues.set("UINavigationBar.isTranslucent", newValue); Behaviour.call("UIKit.UINavigationBar.isTranslucent=", [self, newValue]) } }
+    open var topItem: UINavigationItem? { get { _stubValues.get("UINavigationBar.topItem", "UIKit.UINavigationBar.topItem", Behaviour.value("UIKit.UINavigationBar.topItem", [self])) } }
     open var items: [UINavigationItem]? { get { _stubValues.get("UINavigationBar.items", "UIKit.UINavigationBar.items", Behaviour.value("UIKit.UINavigationBar.items", [self])) } set { _stubValues.set("UINavigationBar.items", newValue); Behaviour.call("UIKit.UINavigationBar.items=", [self, newValue]) } }
     open func setItems(_ items: [UINavigationItem]?, animated: Bool) { Behaviour.call("UIKit.UINavigationBar.setItems(_:animated:)", [self, items, animated]) }
     open var prefersLargeTitles: Bool { get { _stubValues.get("UINavigationBar.prefersLargeTitles", "UIKit.UINavigationBar.prefersLargeTitles", Behaviour.value("UIKit.UINavigationBar.prefersLargeTitles", [self])) } set { _stubValues.set("UINavigationBar.prefersLargeTitles", newValue); Behaviour.call("UIKit.UINavigationBar.prefersLargeTitles=", [self, newValue]) } }
     open override var tintColor: UIColor! { get { _stubValues.get("UINavigationBar.tintColor", "UIKit.UINavigationBar.tintColor", Behaviour.value("UIKit.UINavigationBar.tintColor", [self])) } set { _stubValues.set("UINavigationBar.tintColor", newValue); Behaviour.call("UIKit.UINavigationBar.tintColor=", [self, newValue]) } }
     open var barTintColor: UIColor? { get { _stubValues.get("UINavigationBar.barTintColor", "UIKit.UINavigationBar.barTintColor", Behaviour.value("UIKit.UINavigationBar.barTintColor", [self])) } set { _stubValues.set("UINavigationBar.barTintColor", newValue); Behaviour.call("UIKit.UINavigationBar.barTintColor=", [self, newValue]) } }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, for barPosition: UIBarPosition, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UINavigationBar.setBackgroundImage(_:for:barMetrics:)", [self, backgroundImage, barPosition, barMetrics]) }
     open func backgroundImage(for barPosition: UIBarPosition, barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UINavigationBar.backgroundImage(for:barMetrics:)", [self, barPosition, barMetrics]), "UIKit.UINavigationBar.backgroundImage(for:barMetrics:)") }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, for barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UINavigationBar.setBackgroundImage(_:for:)", [self, backgroundImage, barMetrics]) }
     open func backgroundImage(for barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UINavigationBar.backgroundImage(for:)", [self, barMetrics]), "UIKit.UINavigationBar.backgroundImage(for:)") }
     open var shadowImage: UIImage? { get { _stubValues.get("UINavigationBar.shadowImage", "UIKit.UINavigationBar.shadowImage", Behaviour.value("UIKit.UINavigationBar.shadowImage", [self])) } set { _stubValues.set("UINavigationBar.shadowImage", newValue); Behaviour.call("UIKit.UINavigationBar.shadowImage=", [self, newValue]) } }
     open var titleTextAttributes: [NSAttributedString.Key : Any]? { get { _stubValues.get("UINavigationBar.titleTextAttributes", "UIKit.UINavigationBar.titleTextAttributes", Behaviour.value("UIKit.UINavigationBar.titleTextAttributes", [self])) } set { _stubValues.set("UINavigationBar.titleTextAttributes", newValue); Behaviour.call("UIKit.UINavigationBar.titleTextAttributes=", [self, newValue]) } }
@@ -4344,6 +4512,7 @@ open class UIPasteboard: NSObject, @unchecked Sendable {
     public init?(name pasteboardName: UIPasteboard.Name, create: Bool) { super.init(); _stubValues.set("UIPasteboard.name", pasteboardName as UIPasteboard.Name); Behaviour.call("UIKit.UIPasteboard.init(name:create:)", [self, pasteboardName, create]) }
     open var name: UIPasteboard.Name { get { _stubValues.get("UIPasteboard.name", "UIKit.UIPasteboard.name", Behaviour.value("UIKit.UIPasteboard.name", [self])) } }
     open class func remove(withName pasteboardName: UIPasteboard.Name) { Behaviour.call("UIKit.UIPasteboard.remove(withName:)", [pasteboardName]) }
+    open var changeCount: Int { get { _stubValues.get("UIPasteboard.changeCount", "UIKit.UIPasteboard.changeCount", Behaviour.value("UIKit.UIPasteboard.changeCount", [self])) } }
     open var itemProviders: [NSItemProvider] { get { _stubValues.get("UIPasteboard.itemProviders", "UIKit.UIPasteboard.itemProviders", Behaviour.value("UIKit.UIPasteboard.itemProviders", [self])) } set { _stubValues.set("UIPasteboard.itemProviders", newValue); Behaviour.call("UIKit.UIPasteboard.itemProviders=", [self, newValue]) } }
     open var types: [String] { get { _stubValues.get("UIPasteboard.types", "UIKit.UIPasteboard.types", Behaviour.value("UIKit.UIPasteboard.types", [self])) } }
     open func data(forPasteboardType pasteboardType: String) -> Data? { Stub.answer(Behaviour.value("UIKit.UIPasteboard.data(forPasteboardType:)", [self, pasteboardType]), "UIKit.UIPasteboard.data(forPasteboardType:)") }
@@ -4384,6 +4553,40 @@ open class UIPasteboard: NSObject, @unchecked Sendable {
 }
 extension UIPasteboard.DetectedValues: StubDefault { public static var stubDefault: UIPasteboard.DetectedValues { UIPasteboard.DetectedValues() } }
 extension UIPasteboard: _StubMakeable {}
+@preconcurrency @MainActor open class UIPickerView: UIView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPickerView() } }
+    open var dataSource: (any UIPickerViewDataSource)? { get { _stubValues.get("UIPickerView.dataSource", "UIKit.UIPickerView.dataSource", Behaviour.value("UIKit.UIPickerView.dataSource", [self])) } set { _stubValues.set("UIPickerView.dataSource", newValue); Behaviour.call("UIKit.UIPickerView.dataSource=", [self, newValue]) } }
+    open var delegate: (any UIPickerViewDelegate)? { get { _stubValues.get("UIPickerView.delegate", "UIKit.UIPickerView.delegate", Behaviour.value("UIKit.UIPickerView.delegate", [self])) } set { _stubValues.set("UIPickerView.delegate", newValue); Behaviour.call("UIKit.UIPickerView.delegate=", [self, newValue]) } }
+    open var numberOfComponents: Int { get { _stubValues.get("UIPickerView.numberOfComponents", "UIKit.UIPickerView.numberOfComponents", Behaviour.value("UIKit.UIPickerView.numberOfComponents", [self])) } }
+    open func numberOfRows(inComponent component: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UIPickerView.numberOfRows(inComponent:)", [self, component]), "UIKit.UIPickerView.numberOfRows(inComponent:)") }
+    open func view(forRow row: Int, forComponent component: Int) -> UIView? { Stub.answer(Behaviour.value("UIKit.UIPickerView.view(forRow:forComponent:)", [self, row, component]), "UIKit.UIPickerView.view(forRow:forComponent:)") }
+    open func selectRow(_ row: Int, inComponent component: Int, animated: Bool) { Behaviour.call("UIKit.UIPickerView.selectRow(_:inComponent:animated:)", [self, row, component, animated]) }
+    open func selectedRow(inComponent component: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UIPickerView.selectedRow(inComponent:)", [self, component]), "UIKit.UIPickerView.selectedRow(inComponent:)") }
+}
+@preconcurrency @MainActor public protocol UIPickerViewDataSource: AnyObject {
+    func numberOfComponents(in pickerView: UIPickerView) -> Int
+    func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int
+}
+extension UIPickerViewDataSource {
+    public func numberOfComponents(in pickerView: UIPickerView) -> Int { Stub.answer(Behaviour.value("UIKit.UIPickerViewDataSource.numberOfComponents(in:)", [pickerView]), "UIKit.UIPickerViewDataSource.numberOfComponents(in:)") }
+    public func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UIPickerViewDataSource.pickerView(_:numberOfRowsInComponent:)", [pickerView, component]), "UIKit.UIPickerViewDataSource.pickerView(_:numberOfRowsInComponent:)") }
+}
+@preconcurrency @MainActor public protocol UIPickerViewDelegate: AnyObject {
+    func pickerView(_ pickerView: UIPickerView, widthForComponent component: Int) -> CGFloat
+    func pickerView(_ pickerView: UIPickerView, rowHeightForComponent component: Int) -> CGFloat
+    func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String?
+    func pickerView(_ pickerView: UIPickerView, attributedTitleForRow row: Int, forComponent component: Int) -> NSAttributedString?
+    func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView
+    func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int)
+}
+extension UIPickerViewDelegate {
+    public func pickerView(_ pickerView: UIPickerView, widthForComponent component: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UIPickerViewDelegate.pickerView(_:widthForComponent:)", [pickerView, component]), "UIKit.UIPickerViewDelegate.pickerView(_:widthForComponent:)") }
+    public func pickerView(_ pickerView: UIPickerView, rowHeightForComponent component: Int) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UIPickerViewDelegate.pickerView(_:rowHeightForComponent:)", [pickerView, component]), "UIKit.UIPickerViewDelegate.pickerView(_:rowHeightForComponent:)") }
+    public func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? { Stub.answer(Behaviour.value("UIKit.UIPickerViewDelegate.pickerView(_:titleForRow:forComponent:)", [pickerView, row, component]), "UIKit.UIPickerViewDelegate.pickerView(_:titleForRow:forComponent:)") }
+    public func pickerView(_ pickerView: UIPickerView, attributedTitleForRow row: Int, forComponent component: Int) -> NSAttributedString? { Stub.answer(Behaviour.value("UIKit.UIPickerViewDelegate.pickerView(_:attributedTitleForRow:forComponent:)", [pickerView, row, component]), "UIKit.UIPickerViewDelegate.pickerView(_:attributedTitleForRow:forComponent:)") }
+    public func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView { Stub.answer(Behaviour.value("UIKit.UIPickerViewDelegate.pickerView(_:viewForRow:forComponent:reusing:)", [pickerView, row, component, view]), "UIKit.UIPickerViewDelegate.pickerView(_:viewForRow:forComponent:reusing:)") }
+    public func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) { Behaviour.call("UIKit.UIPickerViewDelegate.pickerView(_:didSelectRow:inComponent:)", [pickerView, row, component]) }
+}
 @preconcurrency @MainActor open class UIPinchGestureRecognizer: UIGestureRecognizer {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPinchGestureRecognizer() } }
     open var scale: CGFloat { get { _stubValues.get("UIPinchGestureRecognizer.scale", "UIKit.UIPinchGestureRecognizer.scale", Behaviour.value("UIKit.UIPinchGestureRecognizer.scale", [self])) } set { _stubValues.set("UIPinchGestureRecognizer.scale", newValue); Behaviour.call("UIKit.UIPinchGestureRecognizer.scale=", [self, newValue]) } }
@@ -4419,11 +4622,22 @@ extension UIPopoverControllerDelegate {
     public func popoverControllerShouldDismissPopover(_ popoverController: UIPopoverController) -> Bool { Stub.answer(Behaviour.value("UIKit.UIPopoverControllerDelegate.popoverControllerShouldDismissPopover(_:)", [popoverController]), "UIKit.UIPopoverControllerDelegate.popoverControllerShouldDismissPopover(_:)") }
     public func popoverControllerDidDismissPopover(_ popoverController: UIPopoverController) { Behaviour.call("UIKit.UIPopoverControllerDelegate.popoverControllerDidDismissPopover(_:)", [popoverController]) }
 }
+@preconcurrency @MainActor public protocol UIPopoverPresentationControllerDelegate: UIAdaptivePresentationControllerDelegate {
+    func prepareForPopoverPresentation(_ popoverPresentationController: UIPopoverPresentationController)
+    func popoverPresentationControllerShouldDismissPopover(_ popoverPresentationController: UIPopoverPresentationController) -> Bool
+    func popoverPresentationControllerDidDismissPopover(_ popoverPresentationController: UIPopoverPresentationController)
+}
+extension UIPopoverPresentationControllerDelegate {
+    public func prepareForPopoverPresentation(_ popoverPresentationController: UIPopoverPresentationController) { Behaviour.call("UIKit.UIPopoverPresentationControllerDelegate.prepareForPopoverPresentation(_:)", [popoverPresentationController]) }
+    public func popoverPresentationControllerShouldDismissPopover(_ popoverPresentationController: UIPopoverPresentationController) -> Bool { Stub.answer(Behaviour.value("UIKit.UIPopoverPresentationControllerDelegate.popoverPresentationControllerShouldDismissPopover(_:)", [popoverPresentationController]), "UIKit.UIPopoverPresentationControllerDelegate.popoverPresentationControllerShouldDismissPopover(_:)") }
+    public func popoverPresentationControllerDidDismissPopover(_ popoverPresentationController: UIPopoverPresentationController) { Behaviour.call("UIKit.UIPopoverPresentationControllerDelegate.popoverPresentationControllerDidDismissPopover(_:)", [popoverPresentationController]) }
+}
 @preconcurrency @MainActor open class UIPopoverPresentationController: UIPresentationController {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPopoverPresentationController() } }
     open var permittedArrowDirections: UIPopoverArrowDirection { get { _stubValues.get("UIPopoverPresentationController.permittedArrowDirections", "UIKit.UIPopoverPresentationController.permittedArrowDirections", Behaviour.value("UIKit.UIPopoverPresentationController.permittedArrowDirections", [self])) } set { _stubValues.set("UIPopoverPresentationController.permittedArrowDirections", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.permittedArrowDirections=", [self, newValue]) } }
     open var sourceView: UIView? { get { _stubValues.get("UIPopoverPresentationController.sourceView", "UIKit.UIPopoverPresentationController.sourceView", Behaviour.value("UIKit.UIPopoverPresentationController.sourceView", [self])) } set { _stubValues.set("UIPopoverPresentationController.sourceView", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.sourceView=", [self, newValue]) } }
     open var sourceRect: CGRect { get { _stubValues.get("UIPopoverPresentationController.sourceRect", "UIKit.UIPopoverPresentationController.sourceRect", Behaviour.value("UIKit.UIPopoverPresentationController.sourceRect", [self])) } set { _stubValues.set("UIPopoverPresentationController.sourceRect", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.sourceRect=", [self, newValue]) } }
+    open var barButtonItem: UIBarButtonItem? { get { _stubValues.get("UIPopoverPresentationController.barButtonItem", "UIKit.UIPopoverPresentationController.barButtonItem", Behaviour.value("UIKit.UIPopoverPresentationController.barButtonItem", [self])) } set { _stubValues.set("UIPopoverPresentationController.barButtonItem", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.barButtonItem=", [self, newValue]) } }
     open var backgroundColor: UIColor? { get { _stubValues.get("UIPopoverPresentationController.backgroundColor", "UIKit.UIPopoverPresentationController.backgroundColor", Behaviour.value("UIKit.UIPopoverPresentationController.backgroundColor", [self])) } set { _stubValues.set("UIPopoverPresentationController.backgroundColor", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.backgroundColor=", [self, newValue]) } }
 }
 public protocol UIPopoverPresentationControllerSourceItem: AnyObject {
@@ -4469,6 +4683,8 @@ extension UIAdaptivePresentationControllerDelegate {
     open var presentationStyle: UIModalPresentationStyle { get { _stubValues.get("UIPresentationController.presentationStyle", "UIKit.UIPresentationController.presentationStyle", Behaviour.value("UIKit.UIPresentationController.presentationStyle", [self])) } }
     open var containerView: UIView? { get { _stubValues.get("UIPresentationController.containerView", "UIKit.UIPresentationController.containerView", Behaviour.value("UIKit.UIPresentationController.containerView", [self])) } }
     open var delegate: (any UIAdaptivePresentationControllerDelegate)? { get { _stubValues.get("UIPresentationController.delegate", "UIKit.UIPresentationController.delegate", Behaviour.value("UIKit.UIPresentationController.delegate", [self])) } set { _stubValues.set("UIPresentationController.delegate", newValue); Behaviour.call("UIKit.UIPresentationController.delegate=", [self, newValue]) } }
+    open var adaptivePresentationStyle: UIModalPresentationStyle { get { _stubValues.get("UIPresentationController.adaptivePresentationStyle", "UIKit.UIPresentationController.adaptivePresentationStyle", Behaviour.value("UIKit.UIPresentationController.adaptivePresentationStyle", [self])) } }
+    open func adaptivePresentationStyle(for traitCollection: UITraitCollection) -> UIModalPresentationStyle { Stub.answer(Behaviour.value("UIKit.UIPresentationController.adaptivePresentationStyle(for:)", [self, traitCollection]), "UIKit.UIPresentationController.adaptivePresentationStyle(for:)") }
     @discardableResult @preconcurrency @MainActor public func registerForTraitChanges(_ traits: [UITrait], target: Any, action: Selector) -> any UITraitChangeRegistration { Stub.answer(Behaviour.value("UIKit.UIPresentationController.registerForTraitChanges(_:target:action:)", [self, traits, target, action]), "UIKit.UIPresentationController.registerForTraitChanges(_:target:action:)") }
     @discardableResult @preconcurrency @MainActor public func registerForTraitChanges(_ traits: [UITrait], action: Selector) -> any UITraitChangeRegistration { Stub.answer(Behaviour.value("UIKit.UIPresentationController.registerForTraitChanges(_:action:)", [self, traits, action]), "UIKit.UIPresentationController.registerForTraitChanges(_:action:)") }
 }
@@ -4529,6 +4745,7 @@ extension UIPrintFormatter: _StubMakeable {}
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIProgressView() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIProgressView.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIProgressView.init(coder:)", [self, coder]) }
+    public convenience init(progressViewStyle style: UIProgressView.Style) { self.init(); _stubValues.set("UIProgressView.progressViewStyle", style as UIProgressView.Style); Behaviour.call("UIKit.UIProgressView.init(progressViewStyle:)", [self, style]) }
     open var progressViewStyle: UIProgressView.Style { get { _stubValues.get("UIProgressView.progressViewStyle", "UIKit.UIProgressView.progressViewStyle", Behaviour.value("UIKit.UIProgressView.progressViewStyle", [self])) } set { _stubValues.set("UIProgressView.progressViewStyle", newValue); Behaviour.call("UIKit.UIProgressView.progressViewStyle=", [self, newValue]) } }
     open var progress: Float { get { _stubValues.get("UIProgressView.progress", "UIKit.UIProgressView.progress", Behaviour.value("UIKit.UIProgressView.progress", [self])) } set { _stubValues.set("UIProgressView.progress", newValue); Behaviour.call("UIKit.UIProgressView.progress=", [self, newValue]) } }
     open var progressTintColor: UIColor? { get { _stubValues.get("UIProgressView.progressTintColor", "UIKit.UIProgressView.progressTintColor", Behaviour.value("UIKit.UIProgressView.progressTintColor", [self])) } set { _stubValues.set("UIProgressView.progressTintColor", newValue); Behaviour.call("UIKit.UIProgressView.progressTintColor=", [self, newValue]) } }
@@ -4537,6 +4754,14 @@ extension UIPrintFormatter: _StubMakeable {}
         case `default` = 0
         case bar = 1
     }
+}
+@preconcurrency @MainActor open class UIRefreshControl: UIControl {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIRefreshControl() } }
+    open var isRefreshing: Bool { get { _stubValues.get("UIRefreshControl.isRefreshing", "UIKit.UIRefreshControl.isRefreshing", Behaviour.value("UIKit.UIRefreshControl.isRefreshing", [self])) } }
+    open override var tintColor: UIColor! { get { _stubValues.get("UIRefreshControl.tintColor", "UIKit.UIRefreshControl.tintColor", Behaviour.value("UIKit.UIRefreshControl.tintColor", [self])) } set { _stubValues.set("UIRefreshControl.tintColor", newValue); Behaviour.call("UIKit.UIRefreshControl.tintColor=", [self, newValue]) } }
+    open var attributedTitle: NSAttributedString? { get { _stubValues.get("UIRefreshControl.attributedTitle", "UIKit.UIRefreshControl.attributedTitle", Behaviour.value("UIKit.UIRefreshControl.attributedTitle", [self])) } set { _stubValues.set("UIRefreshControl.attributedTitle", newValue); Behaviour.call("UIKit.UIRefreshControl.attributedTitle=", [self, newValue]) } }
+    open func beginRefreshing() { Behaviour.call("UIKit.UIRefreshControl.beginRefreshing()", [self]) }
+    open func endRefreshing() { Behaviour.call("UIKit.UIRefreshControl.endRefreshing()", [self]) }
 }
 @preconcurrency @MainActor public protocol UIResponderStandardEditActions: AnyObject {
     func cut(_ sender: Any?)
@@ -4603,6 +4828,7 @@ extension UIResponderStandardEditActions {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIResponder() } }
     open var next: UIResponder? { get { _stubValues.get("UIResponder.next", "UIKit.UIResponder.next", Behaviour.value("UIKit.UIResponder.next", [self])) } }
+    open var canBecomeFirstResponder: Bool { get { _stubValues.get("UIResponder.canBecomeFirstResponder", "UIKit.UIResponder.canBecomeFirstResponder", Behaviour.value("UIKit.UIResponder.canBecomeFirstResponder", [self])) } }
     open func becomeFirstResponder() -> Bool { Stub.answer(Behaviour.value("UIKit.UIResponder.becomeFirstResponder()", [self]), "UIKit.UIResponder.becomeFirstResponder()") }
     open func resignFirstResponder() -> Bool { Stub.answer(Behaviour.value("UIKit.UIResponder.resignFirstResponder()", [self]), "UIKit.UIResponder.resignFirstResponder()") }
     open var isFirstResponder: Bool { get { _stubValues.get("UIResponder.isFirstResponder", "UIKit.UIResponder.isFirstResponder", Behaviour.value("UIKit.UIResponder.isFirstResponder", [self])) } }
@@ -4814,6 +5040,7 @@ extension UIScreenMode: _StubMakeable {}
     open var panGestureRecognizer: UIPanGestureRecognizer { get { _stubValues.get("UIScrollView.panGestureRecognizer", "UIKit.UIScrollView.panGestureRecognizer", Behaviour.value("UIKit.UIScrollView.panGestureRecognizer", [self])) } }
     open var pinchGestureRecognizer: UIPinchGestureRecognizer? { get { _stubValues.get("UIScrollView.pinchGestureRecognizer", "UIKit.UIScrollView.pinchGestureRecognizer", Behaviour.value("UIKit.UIScrollView.pinchGestureRecognizer", [self])) } }
     open var keyboardDismissMode: UIScrollView.KeyboardDismissMode { get { _stubValues.get("UIScrollView.keyboardDismissMode", "UIKit.UIScrollView.keyboardDismissMode", Behaviour.value("UIKit.UIScrollView.keyboardDismissMode", [self])) } set { _stubValues.set("UIScrollView.keyboardDismissMode", newValue); Behaviour.call("UIKit.UIScrollView.keyboardDismissMode=", [self, newValue]) } }
+    open var refreshControl: UIRefreshControl? { get { _stubValues.get("UIScrollView.refreshControl", "UIKit.UIScrollView.refreshControl", Behaviour.value("UIKit.UIScrollView.refreshControl", [self])) } set { _stubValues.set("UIScrollView.refreshControl", newValue); Behaviour.call("UIKit.UIScrollView.refreshControl=", [self, newValue]) } }
     public enum IndicatorStyle: Int, @unchecked Sendable {
         case `default` = 0
         case black = 1
@@ -4884,10 +5111,13 @@ extension UILookToDictateCapable {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchBar() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UISearchBar.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISearchBar.init(coder:)", [self, coder]) }
+    open var barStyle: UIBarStyle { get { _stubValues.get("UISearchBar.barStyle", "UIKit.UISearchBar.barStyle", Behaviour.value("UIKit.UISearchBar.barStyle", [self])) } set { _stubValues.set("UISearchBar.barStyle", newValue); Behaviour.call("UIKit.UISearchBar.barStyle=", [self, newValue]) } }
     open var delegate: (any UISearchBarDelegate)? { get { _stubValues.get("UISearchBar.delegate", "UIKit.UISearchBar.delegate", Behaviour.value("UIKit.UISearchBar.delegate", [self])) } set { _stubValues.set("UISearchBar.delegate", newValue); Behaviour.call("UIKit.UISearchBar.delegate=", [self, newValue]) } }
     open var text: String? { get { _stubValues.get("UISearchBar.text", "UIKit.UISearchBar.text", Behaviour.value("UIKit.UISearchBar.text", [self])) } set { _stubValues.set("UISearchBar.text", newValue); Behaviour.call("UIKit.UISearchBar.text=", [self, newValue]) } }
     open var prompt: String? { get { _stubValues.get("UISearchBar.prompt", "UIKit.UISearchBar.prompt", Behaviour.value("UIKit.UISearchBar.prompt", [self])) } set { _stubValues.set("UISearchBar.prompt", newValue); Behaviour.call("UIKit.UISearchBar.prompt=", [self, newValue]) } }
     open var placeholder: String? { get { _stubValues.get("UISearchBar.placeholder", "UIKit.UISearchBar.placeholder", Behaviour.value("UIKit.UISearchBar.placeholder", [self])) } set { _stubValues.set("UISearchBar.placeholder", newValue); Behaviour.call("UIKit.UISearchBar.placeholder=", [self, newValue]) } }
+    open var searchTextField: UISearchTextField { get { _stubValues.get("UISearchBar.searchTextField", "UIKit.UISearchBar.searchTextField", Behaviour.value("UIKit.UISearchBar.searchTextField", [self])) } }
+    open func setShowsCancelButton(_ showsCancelButton: Bool, animated: Bool) { Behaviour.call("UIKit.UISearchBar.setShowsCancelButton(_:animated:)", [self, showsCancelButton, animated]) }
     open override var inputAssistantItem: UITextInputAssistantItem { get { _stubValues.get("UISearchBar.inputAssistantItem", "UIKit.UISearchBar.inputAssistantItem", Behaviour.value("UIKit.UISearchBar.inputAssistantItem", [self])) } }
     open override var tintColor: UIColor! { get { _stubValues.get("UISearchBar.tintColor", "UIKit.UISearchBar.tintColor", Behaviour.value("UIKit.UISearchBar.tintColor", [self])) } set { _stubValues.set("UISearchBar.tintColor", newValue); Behaviour.call("UIKit.UISearchBar.tintColor=", [self, newValue]) } }
     open var barTintColor: UIColor? { get { _stubValues.get("UISearchBar.barTintColor", "UIKit.UISearchBar.barTintColor", Behaviour.value("UIKit.UISearchBar.barTintColor", [self])) } set { _stubValues.set("UISearchBar.barTintColor", newValue); Behaviour.call("UIKit.UISearchBar.barTintColor=", [self, newValue]) } }
@@ -4897,6 +5127,8 @@ extension UILookToDictateCapable {
     open override var inputAccessoryView: UIView? { get { _stubValues.get("UISearchBar.inputAccessoryView", "UIKit.UISearchBar.inputAccessoryView", Behaviour.value("UIKit.UISearchBar.inputAccessoryView", [self])) } set { _stubValues.set("UISearchBar.inputAccessoryView", newValue); Behaviour.call("UIKit.UISearchBar.inputAccessoryView=", [self, newValue]) } }
     open var isEnabled: Bool { get { _stubValues.get("UISearchBar.isEnabled", "UIKit.UISearchBar.isEnabled", Behaviour.value("UIKit.UISearchBar.isEnabled", [self])) } set { _stubValues.set("UISearchBar.isEnabled", newValue); Behaviour.call("UIKit.UISearchBar.isEnabled=", [self, newValue]) } }
     open var backgroundImage: UIImage? { get { _stubValues.get("UISearchBar.backgroundImage", "UIKit.UISearchBar.backgroundImage", Behaviour.value("UIKit.UISearchBar.backgroundImage", [self])) } set { _stubValues.set("UISearchBar.backgroundImage", newValue); Behaviour.call("UIKit.UISearchBar.backgroundImage=", [self, newValue]) } }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, for barPosition: UIBarPosition, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UISearchBar.setBackgroundImage(_:for:barMetrics:)", [self, backgroundImage, barPosition, barMetrics]) }
+    open func backgroundImage(for barPosition: UIBarPosition, barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UISearchBar.backgroundImage(for:barMetrics:)", [self, barPosition, barMetrics]), "UIKit.UISearchBar.backgroundImage(for:barMetrics:)") }
     open func setImage(_ iconImage: UIImage?, for icon: UISearchBar.Icon, state: UIControl.State) { Behaviour.call("UIKit.UISearchBar.setImage(_:for:state:)", [self, iconImage, icon, state]) }
     open func image(for icon: UISearchBar.Icon, state: UIControl.State) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UISearchBar.image(for:state:)", [self, icon, state]), "UIKit.UISearchBar.image(for:state:)") }
     open var isLookToDictateEnabled: Bool { get { _stubValues.get("UISearchBar.isLookToDictateEnabled", "UIKit.UISearchBar.isLookToDictateEnabled", Behaviour.value("UIKit.UISearchBar.isLookToDictateEnabled", [self])) } set { _stubValues.set("UISearchBar.isLookToDictateEnabled", newValue); Behaviour.call("UIKit.UISearchBar.isLookToDictateEnabled=", [self, newValue]) } }
@@ -4973,6 +5205,7 @@ extension UISearchResultsUpdating {
     open var searchResultsUpdater: (any UISearchResultsUpdating)? { get { _stubValues.get("UISearchController.searchResultsUpdater", "UIKit.UISearchController.searchResultsUpdater", Behaviour.value("UIKit.UISearchController.searchResultsUpdater", [self])) } set { _stubValues.set("UISearchController.searchResultsUpdater", newValue); Behaviour.call("UIKit.UISearchController.searchResultsUpdater=", [self, newValue]) } }
     open var isActive: Bool { get { _stubValues.get("UISearchController.isActive", "UIKit.UISearchController.isActive", Behaviour.value("UIKit.UISearchController.isActive", [self])) } set { _stubValues.set("UISearchController.isActive", newValue); Behaviour.call("UIKit.UISearchController.isActive=", [self, newValue]) } }
     open var delegate: (any UISearchControllerDelegate)? { get { _stubValues.get("UISearchController.delegate", "UIKit.UISearchController.delegate", Behaviour.value("UIKit.UISearchController.delegate", [self])) } set { _stubValues.set("UISearchController.delegate", newValue); Behaviour.call("UIKit.UISearchController.delegate=", [self, newValue]) } }
+    open var dimsBackgroundDuringPresentation: Bool { get { _stubValues.get("UISearchController.dimsBackgroundDuringPresentation", "UIKit.UISearchController.dimsBackgroundDuringPresentation", Behaviour.value("UIKit.UISearchController.dimsBackgroundDuringPresentation", [self])) } set { _stubValues.set("UISearchController.dimsBackgroundDuringPresentation", newValue); Behaviour.call("UIKit.UISearchController.dimsBackgroundDuringPresentation=", [self, newValue]) } }
     open var obscuresBackgroundDuringPresentation: Bool { get { _stubValues.get("UISearchController.obscuresBackgroundDuringPresentation", "UIKit.UISearchController.obscuresBackgroundDuringPresentation", Behaviour.value("UIKit.UISearchController.obscuresBackgroundDuringPresentation", [self])) } set { _stubValues.set("UISearchController.obscuresBackgroundDuringPresentation", newValue); Behaviour.call("UIKit.UISearchController.obscuresBackgroundDuringPresentation=", [self, newValue]) } }
     open var hidesNavigationBarDuringPresentation: Bool { get { _stubValues.get("UISearchController.hidesNavigationBarDuringPresentation", "UIKit.UISearchController.hidesNavigationBarDuringPresentation", Behaviour.value("UIKit.UISearchController.hidesNavigationBarDuringPresentation", [self])) } set { _stubValues.set("UISearchController.hidesNavigationBarDuringPresentation", newValue); Behaviour.call("UIKit.UISearchController.hidesNavigationBarDuringPresentation=", [self, newValue]) } }
     open var searchResultsController: UIViewController? { get { _stubValues.get("UISearchController.searchResultsController", "UIKit.UISearchController.searchResultsController", Behaviour.value("UIKit.UISearchController.searchResultsController", [self])) } }
@@ -4997,6 +5230,39 @@ extension UISearchSuggestion {
     public var iconImage: UIImage? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.iconImage", [self]), "UIKit.UISearchSuggestion.iconImage") } }
     public var localizedAttributedSuggestion: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.localizedAttributedSuggestion", [self]), "UIKit.UISearchSuggestion.localizedAttributedSuggestion") } }
     public var representedObject: Any? { get { Stub.answer(Behaviour.value("UIKit.UISearchSuggestion.representedObject", [self]), "UIKit.UISearchSuggestion.representedObject") } set { Behaviour.call("UIKit.UISearchSuggestion.representedObject=", [self, newValue]) } }
+}
+@preconcurrency @MainActor open class UISearchTextField: UITextField {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchTextField() } }
+    open var tokens: [UISearchToken] { get { _stubValues.get("UISearchTextField.tokens", "UIKit.UISearchTextField.tokens", Behaviour.value("UIKit.UISearchTextField.tokens", [self])) } set { _stubValues.set("UISearchTextField.tokens", newValue); Behaviour.call("UIKit.UISearchTextField.tokens=", [self, newValue]) } }
+    open func tokens(in textRange: UITextRange) -> [UISearchToken] { Stub.answer(Behaviour.value("UIKit.UISearchTextField.tokens(in:)", [self, textRange]), "UIKit.UISearchTextField.tokens(in:)") }
+}
+@preconcurrency @MainActor open class UISearchToken: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchToken() } }
+    public init(icon: UIImage?, text: String) { super.init(); Behaviour.call("UIKit.UISearchToken.init(icon:text:)", [self, icon, text]) }
+    open var representedObject: Any? { get { _stubValues.get("UISearchToken.representedObject", "UIKit.UISearchToken.representedObject", Behaviour.value("UIKit.UISearchToken.representedObject", [self])) } set { _stubValues.set("UISearchToken.representedObject", newValue); Behaviour.call("UIKit.UISearchToken.representedObject=", [self, newValue]) } }
+}
+extension UISearchToken: _StubMakeable {}
+@preconcurrency @MainActor open class UISegmentedControl: UIControl {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISegmentedControl() } }
+    public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UISegmentedControl.init(frame:)", [self, frame]) }
+    required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISegmentedControl.init(coder:)", [self, coder]) }
+    public init(items: [Any]?) { super.init(); Behaviour.call("UIKit.UISegmentedControl.init(items:)", [self, items]) }
+    public convenience init(frame: CGRect, actions: [UIAction]) { self.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UISegmentedControl.init(frame:actions:)", [self, frame, actions]) }
+    open var numberOfSegments: Int { get { _stubValues.get("UISegmentedControl.numberOfSegments", "UIKit.UISegmentedControl.numberOfSegments", Behaviour.value("UIKit.UISegmentedControl.numberOfSegments", [self])) } }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UISegmentedControl.setBackgroundImage(_:for:barMetrics:)", [self, backgroundImage, state, barMetrics]) }
+    open func backgroundImage(for state: UIControl.State, barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UISegmentedControl.backgroundImage(for:barMetrics:)", [self, state, barMetrics]), "UIKit.UISegmentedControl.backgroundImage(for:barMetrics:)") }
+    open func setTitleTextAttributes(_ attributes: [NSAttributedString.Key : Any]?, for state: UIControl.State) { Behaviour.call("UIKit.UISegmentedControl.setTitleTextAttributes(_:for:)", [self, attributes, state]) }
+    open func titleTextAttributes(for state: UIControl.State) -> [NSAttributedString.Key : Any]? { Stub.answer(Behaviour.value("UIKit.UISegmentedControl.titleTextAttributes(for:)", [self, state]), "UIKit.UISegmentedControl.titleTextAttributes(for:)") }
+    public enum Segment: Int, @unchecked Sendable {
+        case any = 0
+        case left = 1
+        case center = 2
+        case right = 3
+        case alone = 4
+    }
 }
 @preconcurrency @MainActor open class UISelectionFeedbackGenerator: UIFeedbackGenerator {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISelectionFeedbackGenerator() } }
@@ -5031,6 +5297,12 @@ extension UISheetPresentationControllerDelegate {
     }
 }
 extension UISheetPresentationController.Detent: _StubMakeable {}
+@preconcurrency @MainActor open class UISlider: UIControl {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISlider() } }
+    open var value: Float { get { _stubValues.get("UISlider.value", "UIKit.UISlider.value", Behaviour.value("UIKit.UISlider.value", [self])) } set { _stubValues.set("UISlider.value", newValue); Behaviour.call("UIKit.UISlider.value=", [self, newValue]) } }
+    open var isContinuous: Bool { get { _stubValues.get("UISlider.isContinuous", "UIKit.UISlider.isContinuous", Behaviour.value("UIKit.UISlider.isContinuous", [self])) } set { _stubValues.set("UISlider.isContinuous", newValue); Behaviour.call("UIKit.UISlider.isContinuous=", [self, newValue]) } }
+    open func setValue(_ value: Float, animated: Bool) { Behaviour.call("UIKit.UISlider.setValue(_:animated:)", [self, value, animated]) }
+}
 @preconcurrency @MainActor open class UISnapBehavior: UIDynamicBehavior {
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISnapBehavior() } }
@@ -5051,8 +5323,11 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
     open func show(_ column: UISplitViewController.Column) { Behaviour.call("UIKit.UISplitViewController.show(_:)", [self, column]) }
     open var viewControllers: [UIViewController] { get { _stubValues.get("UISplitViewController.viewControllers", "UIKit.UISplitViewController.viewControllers", Behaviour.value("UIKit.UISplitViewController.viewControllers", [self])) } set { _stubValues.set("UISplitViewController.viewControllers", newValue); Behaviour.call("UIKit.UISplitViewController.viewControllers=", [self, newValue]) } }
     open var isCollapsed: Bool { get { _stubValues.get("UISplitViewController.isCollapsed", "UIKit.UISplitViewController.isCollapsed", Behaviour.value("UIKit.UISplitViewController.isCollapsed", [self])) } }
+    open var preferredDisplayMode: UISplitViewController.DisplayMode { get { _stubValues.get("UISplitViewController.preferredDisplayMode", "UIKit.UISplitViewController.preferredDisplayMode", Behaviour.value("UIKit.UISplitViewController.preferredDisplayMode", [self])) } set { _stubValues.set("UISplitViewController.preferredDisplayMode", newValue); Behaviour.call("UIKit.UISplitViewController.preferredDisplayMode=", [self, newValue]) } }
     open var displayMode: UISplitViewController.DisplayMode { get { _stubValues.get("UISplitViewController.displayMode", "UIKit.UISplitViewController.displayMode", Behaviour.value("UIKit.UISplitViewController.displayMode", [self])) } }
+    open var displayModeButtonItem: UIBarButtonItem { get { _stubValues.get("UISplitViewController.displayModeButtonItem", "UIKit.UISplitViewController.displayModeButtonItem", Behaviour.value("UIKit.UISplitViewController.displayModeButtonItem", [self])) } }
     open override func show(_ vc: UIViewController, sender: Any?) { Behaviour.call("UIKit.UISplitViewController.show(_:sender:)", [self, vc, sender]) }
+    public class var automaticDimension: CGFloat { get { Stub.statics.get("UISplitViewController.automaticDimension", "UIKit.UISplitViewController.automaticDimension", Behaviour.value("UIKit.UISplitViewController.automaticDimension", [])) } }
     public enum DisplayMode: Int, @unchecked Sendable {
         case automatic = 0
         case secondaryOnly = 1
@@ -5065,6 +5340,14 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
         public static var allVisible: UISplitViewController.DisplayMode { get { Stub.statics.get("UISplitViewController.DisplayMode.allVisible", "UIKit.UISplitViewController.DisplayMode.allVisible", Behaviour.value("UIKit.UISplitViewController.DisplayMode.allVisible", [])) } }
         public static var primaryOverlay: UISplitViewController.DisplayMode { get { Stub.statics.get("UISplitViewController.DisplayMode.primaryOverlay", "UIKit.UISplitViewController.DisplayMode.primaryOverlay", Behaviour.value("UIKit.UISplitViewController.DisplayMode.primaryOverlay", [])) } }
     }
+    public enum PrimaryEdge: Int, @unchecked Sendable {
+        case leading = 0
+        case trailing = 1
+    }
+    public enum BackgroundStyle: Int, @unchecked Sendable {
+        case none = 0
+        case sidebar = 1
+    }
     public enum Style: Int, @unchecked Sendable {
         case unspecified = 0
         case doubleColumn = 1
@@ -5075,6 +5358,17 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
         case supplementary = 1
         case secondary = 2
         case compact = 3
+    }
+    public enum SplitBehavior: Int, @unchecked Sendable {
+        case automatic = 0
+        case tile = 1
+        case overlay = 2
+        case displace = 3
+    }
+    public enum DisplayModeButtonVisibility: Int, @unchecked Sendable {
+        case automatic = 0
+        case never = 1
+        case always = 2
     }
 }
 @preconcurrency @MainActor public protocol UISplitViewControllerDelegate {
@@ -5150,6 +5444,7 @@ extension UISpringLoadedInteractionContext {
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIStackView.init(coder:)", [self, coder]) }
     public convenience init(arrangedSubviews views: [UIView]) { self.init(); _stubValues.set("UIStackView.arrangedSubviews", views as [UIView]); Behaviour.call("UIKit.UIStackView.init(arrangedSubviews:)", [self, views]) }
     open var arrangedSubviews: [UIView] { get { _stubValues.get("UIStackView.arrangedSubviews", "UIKit.UIStackView.arrangedSubviews", Behaviour.value("UIKit.UIStackView.arrangedSubviews", [self])) } }
+    open func addArrangedSubview(_ view: UIView) { Behaviour.call("UIKit.UIStackView.addArrangedSubview(_:)", [self, view]) }
     open var axis: NSLayoutConstraint.Axis { get { _stubValues.get("UIStackView.axis", "UIKit.UIStackView.axis", Behaviour.value("UIKit.UIStackView.axis", [self])) } set { _stubValues.set("UIStackView.axis", newValue); Behaviour.call("UIKit.UIStackView.axis=", [self, newValue]) } }
     open var distribution: UIStackView.Distribution { get { _stubValues.get("UIStackView.distribution", "UIKit.UIStackView.distribution", Behaviour.value("UIKit.UIStackView.distribution", [self])) } set { _stubValues.set("UIStackView.distribution", newValue); Behaviour.call("UIKit.UIStackView.distribution=", [self, newValue]) } }
     open var alignment: UIStackView.Alignment { get { _stubValues.get("UIStackView.alignment", "UIKit.UIStackView.alignment", Behaviour.value("UIKit.UIStackView.alignment", [self])) } set { _stubValues.set("UIStackView.alignment", newValue); Behaviour.call("UIKit.UIStackView.alignment=", [self, newValue]) } }
@@ -5182,6 +5477,17 @@ extension UISpringLoadedInteractionContext {
     open var statusBarFrame: CGRect { get { _stubValues.get("UIStatusBarManager.statusBarFrame", "UIKit.UIStatusBarManager.statusBarFrame", Behaviour.value("UIKit.UIStatusBarManager.statusBarFrame", [self])) } }
 }
 extension UIStatusBarManager: _StubMakeable {}
+@preconcurrency @MainActor open class UIStepper: UIControl {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStepper() } }
+    open var isContinuous: Bool { get { _stubValues.get("UIStepper.isContinuous", "UIKit.UIStepper.isContinuous", Behaviour.value("UIKit.UIStepper.isContinuous", [self])) } set { _stubValues.set("UIStepper.isContinuous", newValue); Behaviour.call("UIKit.UIStepper.isContinuous=", [self, newValue]) } }
+    open var wraps: Bool { get { _stubValues.get("UIStepper.wraps", "UIKit.UIStepper.wraps", Behaviour.value("UIKit.UIStepper.wraps", [self])) } set { _stubValues.set("UIStepper.wraps", newValue); Behaviour.call("UIKit.UIStepper.wraps=", [self, newValue]) } }
+    open var value: Double { get { _stubValues.get("UIStepper.value", "UIKit.UIStepper.value", Behaviour.value("UIKit.UIStepper.value", [self])) } set { _stubValues.set("UIStepper.value", newValue); Behaviour.call("UIKit.UIStepper.value=", [self, newValue]) } }
+    open var stepValue: Double { get { _stubValues.get("UIStepper.stepValue", "UIKit.UIStepper.stepValue", Behaviour.value("UIKit.UIStepper.stepValue", [self])) } set { _stubValues.set("UIStepper.stepValue", newValue); Behaviour.call("UIKit.UIStepper.stepValue=", [self, newValue]) } }
+    open func setBackgroundImage(_ image: UIImage?, for state: UIControl.State) { Behaviour.call("UIKit.UIStepper.setBackgroundImage(_:for:)", [self, image, state]) }
+    open func backgroundImage(for state: UIControl.State) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIStepper.backgroundImage(for:)", [self, state]), "UIKit.UIStepper.backgroundImage(for:)") }
+    open func incrementImage(for state: UIControl.State) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIStepper.incrementImage(for:)", [self, state]), "UIKit.UIStepper.incrementImage(for:)") }
+    open func decrementImage(for state: UIControl.State) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIStepper.decrementImage(for:)", [self, state]), "UIKit.UIStepper.decrementImage(for:)") }
+}
 @preconcurrency @MainActor open class UIStoryboard: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -5276,6 +5582,7 @@ extension UITab: _StubMakeable {}
     open var backgroundImage: UIImage? { get { _stubValues.get("UITabBar.backgroundImage", "UIKit.UITabBar.backgroundImage", Behaviour.value("UIKit.UITabBar.backgroundImage", [self])) } set { _stubValues.set("UITabBar.backgroundImage", newValue); Behaviour.call("UIKit.UITabBar.backgroundImage=", [self, newValue]) } }
     open var shadowImage: UIImage? { get { _stubValues.get("UITabBar.shadowImage", "UIKit.UITabBar.shadowImage", Behaviour.value("UIKit.UITabBar.shadowImage", [self])) } set { _stubValues.set("UITabBar.shadowImage", newValue); Behaviour.call("UIKit.UITabBar.shadowImage=", [self, newValue]) } }
     open var itemWidth: CGFloat { get { _stubValues.get("UITabBar.itemWidth", "UIKit.UITabBar.itemWidth", Behaviour.value("UIKit.UITabBar.itemWidth", [self])) } set { _stubValues.set("UITabBar.itemWidth", newValue); Behaviour.call("UIKit.UITabBar.itemWidth=", [self, newValue]) } }
+    open var barStyle: UIBarStyle { get { _stubValues.get("UITabBar.barStyle", "UIKit.UITabBar.barStyle", Behaviour.value("UIKit.UITabBar.barStyle", [self])) } set { _stubValues.set("UITabBar.barStyle", newValue); Behaviour.call("UIKit.UITabBar.barStyle=", [self, newValue]) } }
     open var isTranslucent: Bool { get { _stubValues.get("UITabBar.isTranslucent", "UIKit.UITabBar.isTranslucent", Behaviour.value("UIKit.UITabBar.isTranslucent", [self])) } set { _stubValues.set("UITabBar.isTranslucent", newValue); Behaviour.call("UIKit.UITabBar.isTranslucent=", [self, newValue]) } }
     open var standardAppearance: UITabBarAppearance { get { _stubValues.get("UITabBar.standardAppearance", "UIKit.UITabBar.standardAppearance", Behaviour.value("UIKit.UITabBar.standardAppearance", [self])) } set { _stubValues.set("UITabBar.standardAppearance", newValue); Behaviour.call("UIKit.UITabBar.standardAppearance=", [self, newValue]) } }
     open var scrollEdgeAppearance: UITabBarAppearance? { get { _stubValues.get("UITabBar.scrollEdgeAppearance", "UIKit.UITabBar.scrollEdgeAppearance", Behaviour.value("UIKit.UITabBar.scrollEdgeAppearance", [self])) } set { _stubValues.set("UITabBar.scrollEdgeAppearance", newValue); Behaviour.call("UIKit.UITabBar.scrollEdgeAppearance=", [self, newValue]) } }
@@ -5418,6 +5725,7 @@ extension UITabBarControllerDelegate {
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITabSidebarItem() } }
     public convenience init(request: UITabSidebarItem.Request) { self.init(); Behaviour.call("UIKit.UITabSidebarItem.init(request:)", [self, request]) }
     @MainActor @preconcurrency public var content: UITabSidebarItem.Content { get { _stubValues.get("UITabSidebarItem.content", "UIKit.UITabSidebarItem.content", Behaviour.value("UIKit.UITabSidebarItem.content", [self])) } }
+    @MainActor @preconcurrency public var contentConfiguration: any UIContentConfiguration { get { _stubValues.get("UITabSidebarItem.contentConfiguration", "UIKit.UITabSidebarItem.contentConfiguration", Behaviour.value("UIKit.UITabSidebarItem.contentConfiguration", [self])) } set { _stubValues.set("UITabSidebarItem.contentConfiguration", newValue); Behaviour.call("UIKit.UITabSidebarItem.contentConfiguration=", [self, newValue]) } }
     @MainActor @preconcurrency public var accessories: [UICellAccessory] { get { _stubValues.get("UITabSidebarItem.accessories", "UIKit.UITabSidebarItem.accessories", Behaviour.value("UIKit.UITabSidebarItem.accessories", [self])) } set { _stubValues.set("UITabSidebarItem.accessories", newValue); Behaviour.call("UIKit.UITabSidebarItem.accessories=", [self, newValue]) } }
     public enum Content {
         case tab(UITab)
@@ -5565,21 +5873,28 @@ extension UITableViewDelegate {
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITableView.init(coder:)", [self, coder]) }
     open var style: UITableView.Style { get { _stubValues.get("UITableView.style", "UIKit.UITableView.style", Behaviour.value("UIKit.UITableView.style", [self])) } }
     open var dataSource: (any UITableViewDataSource)? { get { _stubValues.get("UITableView.dataSource", "UIKit.UITableView.dataSource", Behaviour.value("UIKit.UITableView.dataSource", [self])) } set { _stubValues.set("UITableView.dataSource", newValue); Behaviour.call("UIKit.UITableView.dataSource=", [self, newValue]) } }
+    open var prefetchDataSource: (any UITableViewDataSourcePrefetching)? { get { _stubValues.get("UITableView.prefetchDataSource", "UIKit.UITableView.prefetchDataSource", Behaviour.value("UIKit.UITableView.prefetchDataSource", [self])) } set { _stubValues.set("UITableView.prefetchDataSource", newValue); Behaviour.call("UIKit.UITableView.prefetchDataSource=", [self, newValue]) } }
+    open var isPrefetchingEnabled: Bool { get { _stubValues.get("UITableView.isPrefetchingEnabled", "UIKit.UITableView.isPrefetchingEnabled", Behaviour.value("UIKit.UITableView.isPrefetchingEnabled", [self])) } set { _stubValues.set("UITableView.isPrefetchingEnabled", newValue); Behaviour.call("UIKit.UITableView.isPrefetchingEnabled=", [self, newValue]) } }
     open var dragDelegate: (any UITableViewDragDelegate)? { get { _stubValues.get("UITableView.dragDelegate", "UIKit.UITableView.dragDelegate", Behaviour.value("UIKit.UITableView.dragDelegate", [self])) } set { _stubValues.set("UITableView.dragDelegate", newValue); Behaviour.call("UIKit.UITableView.dragDelegate=", [self, newValue]) } }
     open var dropDelegate: (any UITableViewDropDelegate)? { get { _stubValues.get("UITableView.dropDelegate", "UIKit.UITableView.dropDelegate", Behaviour.value("UIKit.UITableView.dropDelegate", [self])) } set { _stubValues.set("UITableView.dropDelegate", newValue); Behaviour.call("UIKit.UITableView.dropDelegate=", [self, newValue]) } }
     open var rowHeight: CGFloat { get { _stubValues.get("UITableView.rowHeight", "UIKit.UITableView.rowHeight", Behaviour.value("UIKit.UITableView.rowHeight", [self])) } set { _stubValues.set("UITableView.rowHeight", newValue); Behaviour.call("UIKit.UITableView.rowHeight=", [self, newValue]) } }
+    open var estimatedRowHeight: CGFloat { get { _stubValues.get("UITableView.estimatedRowHeight", "UIKit.UITableView.estimatedRowHeight", Behaviour.value("UIKit.UITableView.estimatedRowHeight", [self])) } set { _stubValues.set("UITableView.estimatedRowHeight", newValue); Behaviour.call("UIKit.UITableView.estimatedRowHeight=", [self, newValue]) } }
     open var sectionHeaderTopPadding: CGFloat { get { _stubValues.get("UITableView.sectionHeaderTopPadding", "UIKit.UITableView.sectionHeaderTopPadding", Behaviour.value("UIKit.UITableView.sectionHeaderTopPadding", [self])) } set { _stubValues.set("UITableView.sectionHeaderTopPadding", newValue); Behaviour.call("UIKit.UITableView.sectionHeaderTopPadding=", [self, newValue]) } }
     open var separatorInset: UIEdgeInsets { get { _stubValues.get("UITableView.separatorInset", "UIKit.UITableView.separatorInset", Behaviour.value("UIKit.UITableView.separatorInset", [self])) } set { _stubValues.set("UITableView.separatorInset", newValue); Behaviour.call("UIKit.UITableView.separatorInset=", [self, newValue]) } }
     open var backgroundView: UIView? { get { _stubValues.get("UITableView.backgroundView", "UIKit.UITableView.backgroundView", Behaviour.value("UIKit.UITableView.backgroundView", [self])) } set { _stubValues.set("UITableView.backgroundView", newValue); Behaviour.call("UIKit.UITableView.backgroundView=", [self, newValue]) } }
     open var contextMenuInteraction: UIContextMenuInteraction? { get { _stubValues.get("UITableView.contextMenuInteraction", "UIKit.UITableView.contextMenuInteraction", Behaviour.value("UIKit.UITableView.contextMenuInteraction", [self])) } }
     open var numberOfSections: Int { get { _stubValues.get("UITableView.numberOfSections", "UIKit.UITableView.numberOfSections", Behaviour.value("UIKit.UITableView.numberOfSections", [self])) } }
     open func numberOfRows(inSection section: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UITableView.numberOfRows(inSection:)", [self, section]), "UIKit.UITableView.numberOfRows(inSection:)") }
+    open func rectForRow(at indexPath: IndexPath) -> CGRect { Stub.answer(Behaviour.value("UIKit.UITableView.rectForRow(at:)", [self, indexPath]), "UIKit.UITableView.rectForRow(at:)") }
     open func indexPath(for cell: UITableViewCell) -> IndexPath? { Stub.answer(Behaviour.value("UIKit.UITableView.indexPath(for:)", [self, cell]), "UIKit.UITableView.indexPath(for:)") }
     open func cellForRow(at indexPath: IndexPath) -> UITableViewCell? { Stub.answer(Behaviour.value("UIKit.UITableView.cellForRow(at:)", [self, indexPath]), "UIKit.UITableView.cellForRow(at:)") }
     open var visibleCells: [UITableViewCell] { get { _stubValues.get("UITableView.visibleCells", "UIKit.UITableView.visibleCells", Behaviour.value("UIKit.UITableView.visibleCells", [self])) } }
     open var indexPathsForVisibleRows: [IndexPath]? { get { _stubValues.get("UITableView.indexPathsForVisibleRows", "UIKit.UITableView.indexPathsForVisibleRows", Behaviour.value("UIKit.UITableView.indexPathsForVisibleRows", [self])) } }
     open func scrollToRow(at indexPath: IndexPath, at scrollPosition: UITableView.ScrollPosition, animated: Bool) { Behaviour.call("UIKit.UITableView.scrollToRow(at:at:animated:)", [self, indexPath, scrollPosition, animated]) }
     open func performBatchUpdates(_ updates: (() -> Void)?, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UITableView.performBatchUpdates(_:completion:)", [self, updates, completion]) }
+    open func beginUpdates() { Behaviour.call("UIKit.UITableView.beginUpdates()", [self]) }
+    open func endUpdates() { Behaviour.call("UIKit.UITableView.endUpdates()", [self]) }
+    open func reloadSections(_ sections: IndexSet, with animation: UITableView.RowAnimation) { Behaviour.call("UIKit.UITableView.reloadSections(_:with:)", [self, sections, animation]) }
     open func insertRows(at indexPaths: [IndexPath], with animation: UITableView.RowAnimation) { Behaviour.call("UIKit.UITableView.insertRows(at:with:)", [self, indexPaths, animation]) }
     open func deleteRows(at indexPaths: [IndexPath], with animation: UITableView.RowAnimation) { Behaviour.call("UIKit.UITableView.deleteRows(at:with:)", [self, indexPaths, animation]) }
     open func moveRow(at indexPath: IndexPath, to newIndexPath: IndexPath) { Behaviour.call("UIKit.UITableView.moveRow(at:to:)", [self, indexPath, newIndexPath]) }
@@ -5589,6 +5904,7 @@ extension UITableViewDelegate {
     open func setEditing(_ editing: Bool, animated: Bool) { Behaviour.call("UIKit.UITableView.setEditing(_:animated:)", [self, editing, animated]) }
     open var allowsSelection: Bool { get { _stubValues.get("UITableView.allowsSelection", "UIKit.UITableView.allowsSelection", Behaviour.value("UIKit.UITableView.allowsSelection", [self])) } set { _stubValues.set("UITableView.allowsSelection", newValue); Behaviour.call("UIKit.UITableView.allowsSelection=", [self, newValue]) } }
     open var allowsMultipleSelection: Bool { get { _stubValues.get("UITableView.allowsMultipleSelection", "UIKit.UITableView.allowsMultipleSelection", Behaviour.value("UIKit.UITableView.allowsMultipleSelection", [self])) } set { _stubValues.set("UITableView.allowsMultipleSelection", newValue); Behaviour.call("UIKit.UITableView.allowsMultipleSelection=", [self, newValue]) } }
+    open func selectRow(at indexPath: IndexPath?, animated: Bool, scrollPosition: UITableView.ScrollPosition) { Behaviour.call("UIKit.UITableView.selectRow(at:animated:scrollPosition:)", [self, indexPath, animated, scrollPosition]) }
     open func deselectRow(at indexPath: IndexPath, animated: Bool) { Behaviour.call("UIKit.UITableView.deselectRow(at:animated:)", [self, indexPath, animated]) }
     open var separatorStyle: UITableViewCell.SeparatorStyle { get { _stubValues.get("UITableView.separatorStyle", "UIKit.UITableView.separatorStyle", Behaviour.value("UIKit.UITableView.separatorStyle", [self])) } set { _stubValues.set("UITableView.separatorStyle", newValue); Behaviour.call("UIKit.UITableView.separatorStyle=", [self, newValue]) } }
     open var separatorColor: UIColor? { get { _stubValues.get("UITableView.separatorColor", "UIKit.UITableView.separatorColor", Behaviour.value("UIKit.UITableView.separatorColor", [self])) } set { _stubValues.set("UITableView.separatorColor", newValue); Behaviour.call("UIKit.UITableView.separatorColor=", [self, newValue]) } }
@@ -5604,6 +5920,7 @@ extension UITableViewDelegate {
     open func register(_ aClass: AnyClass?, forHeaderFooterViewReuseIdentifier identifier: String) { Behaviour.call("UIKit.UITableView.register(_:forHeaderFooterViewReuseIdentifier:)", [self, aClass, identifier]) }
     open var dragInteractionEnabled: Bool { get { _stubValues.get("UITableView.dragInteractionEnabled", "UIKit.UITableView.dragInteractionEnabled", Behaviour.value("UIKit.UITableView.dragInteractionEnabled", [self])) } set { _stubValues.set("UITableView.dragInteractionEnabled", newValue); Behaviour.call("UIKit.UITableView.dragInteractionEnabled=", [self, newValue]) } }
     open var hasActiveDrag: Bool { get { _stubValues.get("UITableView.hasActiveDrag", "UIKit.UITableView.hasActiveDrag", Behaviour.value("UIKit.UITableView.hasActiveDrag", [self])) } }
+    public class var automaticDimension: CGFloat { get { Stub.statics.get("UITableView.automaticDimension", "UIKit.UITableView.automaticDimension", Behaviour.value("UIKit.UITableView.automaticDimension", [])) } }
     public enum Style: Int, @unchecked Sendable {
         case plain = 0
         case grouped = 1
@@ -5656,6 +5973,14 @@ extension UITableViewDataSource {
     public func tableView(_ tableView: UITableView, sectionForSectionIndexTitle title: String, at index: Int) -> Int { Stub.answer(Behaviour.value("UIKit.UITableViewDataSource.tableView(_:sectionForSectionIndexTitle:at:)", [tableView, title, index]), "UIKit.UITableViewDataSource.tableView(_:sectionForSectionIndexTitle:at:)") }
     public func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDataSource.tableView(_:commit:forRowAt:)", [tableView, editingStyle, indexPath]) }
     public func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) { Behaviour.call("UIKit.UITableViewDataSource.tableView(_:moveRowAt:to:)", [tableView, sourceIndexPath, destinationIndexPath]) }
+}
+@preconcurrency @MainActor public protocol UITableViewDataSourcePrefetching: AnyObject {
+    func tableView(_ tableView: UITableView, prefetchRowsAt indexPaths: [IndexPath])
+    func tableView(_ tableView: UITableView, cancelPrefetchingForRowsAt indexPaths: [IndexPath])
+}
+extension UITableViewDataSourcePrefetching {
+    public func tableView(_ tableView: UITableView, prefetchRowsAt indexPaths: [IndexPath]) { Behaviour.call("UIKit.UITableViewDataSourcePrefetching.tableView(_:prefetchRowsAt:)", [tableView, indexPaths]) }
+    public func tableView(_ tableView: UITableView, cancelPrefetchingForRowsAt indexPaths: [IndexPath]) { Behaviour.call("UIKit.UITableViewDataSourcePrefetching.tableView(_:cancelPrefetchingForRowsAt:)", [tableView, indexPaths]) }
 }
 @preconcurrency @MainActor public protocol UITableViewDragDelegate: AnyObject {
     func tableView(_ tableView: UITableView, itemsForBeginning session: any UIDragSession, at indexPath: IndexPath) -> [UIDragItem]
@@ -5778,6 +6103,7 @@ extension UITableViewDropPlaceholderContext {
     open func setEditing(_ editing: Bool, animated: Bool) { Behaviour.call("UIKit.UITableViewCell.setEditing(_:animated:)", [self, editing, animated]) }
     open var showingDeleteConfirmation: Bool { get { _stubValues.get("UITableViewCell.showingDeleteConfirmation", "UIKit.UITableViewCell.showingDeleteConfirmation", Behaviour.value("UIKit.UITableViewCell.showingDeleteConfirmation", [self])) } }
     open func willTransition(to state: UITableViewCell.StateMask) { Behaviour.call("UIKit.UITableViewCell.willTransition(to:)", [self, state]) }
+    @MainActor @preconcurrency public var contentConfiguration: (any UIContentConfiguration)? { get { _stubValues.get("UITableViewCell.contentConfiguration", "UIKit.UITableViewCell.contentConfiguration", Behaviour.value("UIKit.UITableViewCell.contentConfiguration", [self])) } set { _stubValues.set("UITableViewCell.contentConfiguration", newValue); Behaviour.call("UIKit.UITableViewCell.contentConfiguration=", [self, newValue]) } }
     public enum CellStyle: Int, @unchecked Sendable {
         case `default` = 0
         case value1 = 1
@@ -5830,6 +6156,8 @@ extension UITableViewDropPlaceholderContext {
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UITableViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITableViewController.init(coder:)", [self, coder]) }
     open var tableView: UITableView! { get { _stubValues.get("UITableViewController.tableView", "UIKit.UITableViewController.tableView", Behaviour.value("UIKit.UITableViewController.tableView", [self])) } set { _stubValues.set("UITableViewController.tableView", newValue); Behaviour.call("UIKit.UITableViewController.tableView=", [self, newValue]) } }
+    open var clearsSelectionOnViewWillAppear: Bool { get { _stubValues.get("UITableViewController.clearsSelectionOnViewWillAppear", "UIKit.UITableViewController.clearsSelectionOnViewWillAppear", Behaviour.value("UIKit.UITableViewController.clearsSelectionOnViewWillAppear", [self])) } set { _stubValues.set("UITableViewController.clearsSelectionOnViewWillAppear", newValue); Behaviour.call("UIKit.UITableViewController.clearsSelectionOnViewWillAppear=", [self, newValue]) } }
+    open var refreshControl: UIRefreshControl? { get { _stubValues.get("UITableViewController.refreshControl", "UIKit.UITableViewController.refreshControl", Behaviour.value("UIKit.UITableViewController.refreshControl", [self])) } set { _stubValues.set("UITableViewController.refreshControl", newValue); Behaviour.call("UIKit.UITableViewController.refreshControl=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UITableViewHeaderFooterView: UIView {
     public override init() { super.init() }
@@ -5842,6 +6170,7 @@ extension UITableViewDropPlaceholderContext {
     open var backgroundView: UIView? { get { _stubValues.get("UITableViewHeaderFooterView.backgroundView", "UIKit.UITableViewHeaderFooterView.backgroundView", Behaviour.value("UIKit.UITableViewHeaderFooterView.backgroundView", [self])) } set { _stubValues.set("UITableViewHeaderFooterView.backgroundView", newValue); Behaviour.call("UIKit.UITableViewHeaderFooterView.backgroundView=", [self, newValue]) } }
     open var reuseIdentifier: String? { get { _stubValues.get("UITableViewHeaderFooterView.reuseIdentifier", "UIKit.UITableViewHeaderFooterView.reuseIdentifier", Behaviour.value("UIKit.UITableViewHeaderFooterView.reuseIdentifier", [self])) } }
     open func prepareForReuse() { Behaviour.call("UIKit.UITableViewHeaderFooterView.prepareForReuse()", [self]) }
+    @MainActor @preconcurrency public var contentConfiguration: (any UIContentConfiguration)? { get { _stubValues.get("UITableViewHeaderFooterView.contentConfiguration", "UIKit.UITableViewHeaderFooterView.contentConfiguration", Behaviour.value("UIKit.UITableViewHeaderFooterView.contentConfiguration", [self])) } set { _stubValues.set("UITableViewHeaderFooterView.contentConfiguration", newValue); Behaviour.call("UIKit.UITableViewHeaderFooterView.contentConfiguration=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UITapGestureRecognizer: UIGestureRecognizer {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITapGestureRecognizer() } }
@@ -5969,6 +6298,8 @@ extension UITextDropRequest {
     open func drawText(in rect: CGRect) { Behaviour.call("UIKit.UITextField.drawText(in:)", [self, rect]) }
     open override var inputView: UIView? { get { _stubValues.get("UITextField.inputView", "UIKit.UITextField.inputView", Behaviour.value("UIKit.UITextField.inputView", [self])) } set { _stubValues.set("UITextField.inputView", newValue); Behaviour.call("UIKit.UITextField.inputView=", [self, newValue]) } }
     open override var inputAccessoryView: UIView? { get { _stubValues.get("UITextField.inputAccessoryView", "UIKit.UITextField.inputAccessoryView", Behaviour.value("UIKit.UITextField.inputAccessoryView", [self])) } set { _stubValues.set("UITextField.inputAccessoryView", newValue); Behaviour.call("UIKit.UITextField.inputAccessoryView=", [self, newValue]) } }
+    nonisolated public class var textDidBeginEditingNotification: NSNotification.Name { get { Stub.statics.get("UITextField.textDidBeginEditingNotification", "UIKit.UITextField.textDidBeginEditingNotification", Behaviour.value("UIKit.UITextField.textDidBeginEditingNotification", [])) } }
+    nonisolated public class var textDidEndEditingNotification: NSNotification.Name { get { Stub.statics.get("UITextField.textDidEndEditingNotification", "UIKit.UITextField.textDidEndEditingNotification", Behaviour.value("UIKit.UITextField.textDidEndEditingNotification", [])) } }
     nonisolated public class var textDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UITextField.textDidChangeNotification", "UIKit.UITextField.textDidChangeNotification", Behaviour.value("UIKit.UITextField.textDidChangeNotification", [])) } }
     public enum BorderStyle: Int, @unchecked Sendable {
         case none = 0
@@ -6605,8 +6936,11 @@ extension UITextViewDelegate {
     open var layoutManager: NSLayoutManager { get { _stubValues.get("UITextView.layoutManager", "UIKit.UITextView.layoutManager", Behaviour.value("UIKit.UITextView.layoutManager", [self])) } }
     open var textStorage: NSTextStorage { get { _stubValues.get("UITextView.textStorage", "UIKit.UITextView.textStorage", Behaviour.value("UIKit.UITextView.textStorage", [self])) } }
     open var borderStyle: UITextView.BorderStyle { get { _stubValues.get("UITextView.borderStyle", "UIKit.UITextView.borderStyle", Behaviour.value("UIKit.UITextView.borderStyle", [self])) } set { _stubValues.set("UITextView.borderStyle", newValue); Behaviour.call("UIKit.UITextView.borderStyle=", [self, newValue]) } }
+    nonisolated public class var textDidBeginEditingNotification: NSNotification.Name { get { Stub.statics.get("UITextView.textDidBeginEditingNotification", "UIKit.UITextView.textDidBeginEditingNotification", Behaviour.value("UIKit.UITextView.textDidBeginEditingNotification", [])) } }
     nonisolated public class var textDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UITextView.textDidChangeNotification", "UIKit.UITextView.textDidChangeNotification", Behaviour.value("UIKit.UITextView.textDidChangeNotification", [])) } }
+    nonisolated public class var textDidEndEditingNotification: NSNotification.Name { get { Stub.statics.get("UITextView.textDidEndEditingNotification", "UIKit.UITextView.textDidEndEditingNotification", Behaviour.value("UIKit.UITextView.textDidEndEditingNotification", [])) } }
     @MainActor @preconcurrency public func compare(_ foundRange: UITextRange, toRange: UITextRange, document: AnyHashable??) -> ComparisonResult { Stub.answer(Behaviour.value("UIKit.UITextView.compare(_:toRange:document:)", [self, foundRange, toRange, document]), "UIKit.UITextView.compare(_:toRange:document:)") }
+    @MainActor @preconcurrency public func replaceAll(queryString: String, options: UITextSearchOptions, withText text: String) { Behaviour.call("UIKit.UITextView.replaceAll(queryString:options:withText:)", [self, queryString, options, text]) }
     @MainActor @preconcurrency public func scrollRangeToVisible(_ range: UITextRange, inDocument: AnyHashable??) { Behaviour.call("UIKit.UITextView.scrollRangeToVisible(_:inDocument:)", [self, range, inDocument]) }
     public enum BorderStyle: Int, @unchecked Sendable {
         case none = 0
@@ -6653,11 +6987,16 @@ extension UICubicTimingParameters: _StubMakeable {}
 extension UISpringTimingParameters: _StubMakeable {}
 @preconcurrency @MainActor open class UIToolbar: UIView, UIBarPositioning {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolbar() } }
+    open var barStyle: UIBarStyle { get { _stubValues.get("UIToolbar.barStyle", "UIKit.UIToolbar.barStyle", Behaviour.value("UIKit.UIToolbar.barStyle", [self])) } set { _stubValues.set("UIToolbar.barStyle", newValue); Behaviour.call("UIKit.UIToolbar.barStyle=", [self, newValue]) } }
     open var items: [UIBarButtonItem]? { get { _stubValues.get("UIToolbar.items", "UIKit.UIToolbar.items", Behaviour.value("UIKit.UIToolbar.items", [self])) } set { _stubValues.set("UIToolbar.items", newValue); Behaviour.call("UIKit.UIToolbar.items=", [self, newValue]) } }
     open var isTranslucent: Bool { get { _stubValues.get("UIToolbar.isTranslucent", "UIKit.UIToolbar.isTranslucent", Behaviour.value("UIKit.UIToolbar.isTranslucent", [self])) } set { _stubValues.set("UIToolbar.isTranslucent", newValue); Behaviour.call("UIKit.UIToolbar.isTranslucent=", [self, newValue]) } }
     open func setItems(_ items: [UIBarButtonItem]?, animated: Bool) { Behaviour.call("UIKit.UIToolbar.setItems(_:animated:)", [self, items, animated]) }
     open override var tintColor: UIColor! { get { _stubValues.get("UIToolbar.tintColor", "UIKit.UIToolbar.tintColor", Behaviour.value("UIKit.UIToolbar.tintColor", [self])) } set { _stubValues.set("UIToolbar.tintColor", newValue); Behaviour.call("UIKit.UIToolbar.tintColor=", [self, newValue]) } }
     open var barTintColor: UIColor? { get { _stubValues.get("UIToolbar.barTintColor", "UIKit.UIToolbar.barTintColor", Behaviour.value("UIKit.UIToolbar.barTintColor", [self])) } set { _stubValues.set("UIToolbar.barTintColor", newValue); Behaviour.call("UIKit.UIToolbar.barTintColor=", [self, newValue]) } }
+    open func setBackgroundImage(_ backgroundImage: UIImage?, forToolbarPosition topOrBottom: UIBarPosition, barMetrics: UIBarMetrics) { Behaviour.call("UIKit.UIToolbar.setBackgroundImage(_:forToolbarPosition:barMetrics:)", [self, backgroundImage, topOrBottom, barMetrics]) }
+    open func backgroundImage(forToolbarPosition topOrBottom: UIBarPosition, barMetrics: UIBarMetrics) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIToolbar.backgroundImage(forToolbarPosition:barMetrics:)", [self, topOrBottom, barMetrics]), "UIKit.UIToolbar.backgroundImage(forToolbarPosition:barMetrics:)") }
+    open func setShadowImage(_ shadowImage: UIImage?, forToolbarPosition topOrBottom: UIBarPosition) { Behaviour.call("UIKit.UIToolbar.setShadowImage(_:forToolbarPosition:)", [self, shadowImage, topOrBottom]) }
+    open func shadowImage(forToolbarPosition topOrBottom: UIBarPosition) -> UIImage? { Stub.answer(Behaviour.value("UIKit.UIToolbar.shadowImage(forToolbarPosition:)", [self, topOrBottom]), "UIKit.UIToolbar.shadowImage(forToolbarPosition:)") }
     open var standardAppearance: UIToolbarAppearance { get { _stubValues.get("UIToolbar.standardAppearance", "UIKit.UIToolbar.standardAppearance", Behaviour.value("UIKit.UIToolbar.standardAppearance", [self])) } set { _stubValues.set("UIToolbar.standardAppearance", newValue); Behaviour.call("UIKit.UIToolbar.standardAppearance=", [self, newValue]) } }
     open var compactAppearance: UIToolbarAppearance? { get { _stubValues.get("UIToolbar.compactAppearance", "UIKit.UIToolbar.compactAppearance", Behaviour.value("UIKit.UIToolbar.compactAppearance", [self])) } set { _stubValues.set("UIToolbar.compactAppearance", newValue); Behaviour.call("UIKit.UIToolbar.compactAppearance=", [self, newValue]) } }
     open var scrollEdgeAppearance: UIToolbarAppearance? { get { _stubValues.get("UIToolbar.scrollEdgeAppearance", "UIKit.UIToolbar.scrollEdgeAppearance", Behaviour.value("UIKit.UIToolbar.scrollEdgeAppearance", [self])) } set { _stubValues.set("UIToolbar.scrollEdgeAppearance", newValue); Behaviour.call("UIKit.UIToolbar.scrollEdgeAppearance=", [self, newValue]) } }
@@ -6724,9 +7063,11 @@ open class UITraitCollection: NSObject, @unchecked Sendable {
     public init(horizontalSizeClass: UIUserInterfaceSizeClass) { super.init(); _stubValues.set("UITraitCollection.horizontalSizeClass", horizontalSizeClass as UIUserInterfaceSizeClass); Behaviour.call("UIKit.UITraitCollection.init(horizontalSizeClass:)", [self, horizontalSizeClass]) }
     open var horizontalSizeClass: UIUserInterfaceSizeClass { get { _stubValues.get("UITraitCollection.horizontalSizeClass", "UIKit.UITraitCollection.horizontalSizeClass", Behaviour.value("UIKit.UITraitCollection.horizontalSizeClass", [self])) } }
     open var verticalSizeClass: UIUserInterfaceSizeClass { get { _stubValues.get("UITraitCollection.verticalSizeClass", "UIKit.UITraitCollection.verticalSizeClass", Behaviour.value("UIKit.UITraitCollection.verticalSizeClass", [self])) } }
+    open var preferredContentSizeCategory: UIContentSizeCategory { get { _stubValues.get("UITraitCollection.preferredContentSizeCategory", "UIKit.UITraitCollection.preferredContentSizeCategory", Behaviour.value("UIKit.UITraitCollection.preferredContentSizeCategory", [self])) } }
     public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UITraitDefinition { Stub.answer(Behaviour.value("UIKit.UITraitCollection.replacing(_:value:)", [self, trait, value]), "UIKit.UITraitCollection.replacing(_:value:)") }
     open class var current: UITraitCollection { get { Stub.statics.get("UITraitCollection.current", "UIKit.UITraitCollection.current", Behaviour.value("UIKit.UITraitCollection.current", [])) } set { Stub.statics.set("UITraitCollection.current", newValue); Behaviour.call("UIKit.UITraitCollection.current=", [newValue]) } }
     open func hasDifferentColorAppearance(comparedTo traitCollection: UITraitCollection?) -> Bool { Stub.answer(Behaviour.value("UIKit.UITraitCollection.hasDifferentColorAppearance(comparedTo:)", [self, traitCollection]), "UIKit.UITraitCollection.hasDifferentColorAppearance(comparedTo:)") }
+    open var imageConfiguration: UIImage.Configuration { get { _stubValues.get("UITraitCollection.imageConfiguration", "UIKit.UITraitCollection.imageConfiguration", Behaviour.value("UIKit.UITraitCollection.imageConfiguration", [self])) } }
 }
 extension UITraitCollection: _StubMakeable {}
 @preconcurrency @MainActor public protocol UITraitEnvironment: AnyObject {
@@ -6811,7 +7152,7 @@ extension UICoordinateSpace {
     public func convert(_ rect: CGRect, from coordinateSpace: any UICoordinateSpace) -> CGRect { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.convert(_:from:)", [rect, coordinateSpace]), "UIKit.UICoordinateSpace.convert(_:from:)") }
     public var bounds: CGRect { get { Stub.answer(Behaviour.value("UIKit.UICoordinateSpace.bounds", [self]), "UIKit.UICoordinateSpace.bounds") } }
 }
-@preconcurrency @MainActor open class UIView: UIResponder, UIAppearance, UIAppearanceContainer, UIDynamicItem, UITraitEnvironment, UICoordinateSpace, UIFocusItem, UIFocusItemContainer, CALayerDelegate {
+@preconcurrency @MainActor open class UIView: UIResponder, UIAppearance, UIAppearanceContainer, UIDynamicItem, UITraitEnvironment, UICoordinateSpace, UIFocusItem, UIFocusItemContainer, CALayerDelegate { open func display(_ layer: CALayer) {}; open func draw(_ layer: CALayer, in ctx: CGContext) {}; open func layerWillDraw(_ layer: CALayer) {}; open func layoutSublayers(of layer: CALayer) {}
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIView() } }
     open class var layerClass: AnyClass { get { Stub.statics.get("UIView.layerClass", "UIKit.UIView.layerClass", Behaviour.value("UIKit.UIView.layerClass", [])) } }
@@ -6889,6 +7230,8 @@ extension UICoordinateSpace {
     open var contentMode: UIView.ContentMode { get { _stubValues.get("UIView.contentMode", "UIKit.UIView.contentMode", Behaviour.value("UIKit.UIView.contentMode", [self])) } set { _stubValues.set("UIView.contentMode", newValue); Behaviour.call("UIKit.UIView.contentMode=", [self, newValue]) } }
     open var mask: UIView? { get { _stubValues.get("UIView.mask", "UIKit.UIView.mask", Behaviour.value("UIKit.UIView.mask", [self])) } set { _stubValues.set("UIView.mask", newValue); Behaviour.call("UIKit.UIView.mask=", [self, newValue]) } }
     open var tintColor: UIColor! { get { _stubValues.get("UIView.tintColor", "UIKit.UIView.tintColor", Behaviour.value("UIKit.UIView.tintColor", [self])) } set { _stubValues.set("UIView.tintColor", newValue); Behaviour.call("UIKit.UIView.tintColor=", [self, newValue]) } }
+    open class func setAnimationsEnabled(_ enabled: Bool) { Behaviour.call("UIKit.UIView.setAnimationsEnabled(_:)", [enabled]) }
+    open class var areAnimationsEnabled: Bool { get { Stub.statics.get("UIView.areAnimationsEnabled", "UIKit.UIView.areAnimationsEnabled", Behaviour.value("UIKit.UIView.areAnimationsEnabled", [])) } }
     open class func performWithoutAnimation(_ actionsWithoutAnimation: () -> Void) { Behaviour.call("UIKit.UIView.performWithoutAnimation(_:)", ["<closure>"]) }
     open class func animate(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.AnimationOptions = [], animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animate(withDuration:delay:options:animations:completion:)", [duration, delay, options, animations, completion]) }
     open class func animate(withDuration duration: TimeInterval, animations: @escaping () -> Void, completion: ((Bool) -> Void)? = nil) { Behaviour.call("UIKit.UIView.animate(withDuration:animations:completion:)", [duration, animations, completion]) }
@@ -6912,8 +7255,11 @@ extension UICoordinateSpace {
     open func removeConstraint(_ constraint: NSLayoutConstraint) { Behaviour.call("UIKit.UIView.removeConstraint(_:)", [self, constraint]) }
     open func removeConstraints(_ constraints: [NSLayoutConstraint]) { Behaviour.call("UIKit.UIView.removeConstraints(_:)", [self, constraints]) }
     open func updateConstraints() { Behaviour.call("UIKit.UIView.updateConstraints()", [self]) }
+    open func needsUpdateConstraints() -> Bool { Stub.answer(Behaviour.value("UIKit.UIView.needsUpdateConstraints()", [self]), "UIKit.UIView.needsUpdateConstraints()") }
+    open func setNeedsUpdateConstraints() { Behaviour.call("UIKit.UIView.setNeedsUpdateConstraints()", [self]) }
     open var translatesAutoresizingMaskIntoConstraints: Bool { get { _stubValues.get("UIView.translatesAutoresizingMaskIntoConstraints", "UIKit.UIView.translatesAutoresizingMaskIntoConstraints", Behaviour.value("UIKit.UIView.translatesAutoresizingMaskIntoConstraints", [self])) } set { _stubValues.set("UIView.translatesAutoresizingMaskIntoConstraints", newValue); Behaviour.call("UIKit.UIView.translatesAutoresizingMaskIntoConstraints=", [self, newValue]) } }
     open func alignmentRect(forFrame frame: CGRect) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIView.alignmentRect(forFrame:)", [self, frame]), "UIKit.UIView.alignmentRect(forFrame:)") }
+    open var alignmentRectInsets: UIEdgeInsets { get { _stubValues.get("UIView.alignmentRectInsets", "UIKit.UIView.alignmentRectInsets", Behaviour.value("UIKit.UIView.alignmentRectInsets", [self])) } }
     open var intrinsicContentSize: CGSize { get { _stubValues.get("UIView.intrinsicContentSize", "UIKit.UIView.intrinsicContentSize", Behaviour.value("UIKit.UIView.intrinsicContentSize", [self])) } }
     open func invalidateIntrinsicContentSize() { Behaviour.call("UIKit.UIView.invalidateIntrinsicContentSize()", [self]) }
     open func setContentHuggingPriority(_ priority: UILayoutPriority, for axis: NSLayoutConstraint.Axis) { Behaviour.call("UIKit.UIView.setContentHuggingPriority(_:for:)", [self, priority, axis]) }
@@ -7106,6 +7452,12 @@ extension UIViewImplicitlyAnimating {
     public func addCompletion() async -> UIViewAnimatingPosition { Stub.answer(Behaviour.value("UIKit.UIViewImplicitlyAnimating.addCompletion()", []), "UIKit.UIViewImplicitlyAnimating.addCompletion()") }
     public func continueAnimation(withTimingParameters parameters: (any UITimingCurveProvider)?, durationFactor: CGFloat) { Behaviour.call("UIKit.UIViewImplicitlyAnimating.continueAnimation(withTimingParameters:durationFactor:)", [parameters, durationFactor]) }
 }
+public enum UIModalTransitionStyle: Int, @unchecked Sendable {
+    case coverVertical = 0
+    case flipHorizontal = 1
+    case crossDissolve = 2
+    case partialCurl = 3
+}
 public enum UIModalPresentationStyle: Int, @unchecked Sendable {
     case fullScreen = 0
     case pageSheet = 1
@@ -7165,6 +7517,7 @@ extension UIContentContainer {
     open var isMovingToParent: Bool { get { _stubValues.get("UIViewController.isMovingToParent", "UIKit.UIViewController.isMovingToParent", Behaviour.value("UIKit.UIViewController.isMovingToParent", [self])) } }
     open func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)? = nil) { Behaviour.call("UIKit.UIViewController.present(_:animated:completion:)", [self, viewControllerToPresent, flag, completion]) }
     open func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) { Behaviour.call("UIKit.UIViewController.dismiss(animated:completion:)", [self, flag, completion]) }
+    open var modalTransitionStyle: UIModalTransitionStyle { get { _stubValues.get("UIViewController.modalTransitionStyle", "UIKit.UIViewController.modalTransitionStyle", Behaviour.value("UIKit.UIViewController.modalTransitionStyle", [self])) } set { _stubValues.set("UIViewController.modalTransitionStyle", newValue); Behaviour.call("UIKit.UIViewController.modalTransitionStyle=", [self, newValue]) } }
     open var modalPresentationStyle: UIModalPresentationStyle { get { _stubValues.get("UIViewController.modalPresentationStyle", "UIKit.UIViewController.modalPresentationStyle", Behaviour.value("UIKit.UIViewController.modalPresentationStyle", [self])) } set { _stubValues.set("UIViewController.modalPresentationStyle", newValue); Behaviour.call("UIKit.UIViewController.modalPresentationStyle=", [self, newValue]) } }
     open var modalPresentationCapturesStatusBarAppearance: Bool { get { _stubValues.get("UIViewController.modalPresentationCapturesStatusBarAppearance", "UIKit.UIViewController.modalPresentationCapturesStatusBarAppearance", Behaviour.value("UIKit.UIViewController.modalPresentationCapturesStatusBarAppearance", [self])) } set { _stubValues.set("UIViewController.modalPresentationCapturesStatusBarAppearance", newValue); Behaviour.call("UIKit.UIViewController.modalPresentationCapturesStatusBarAppearance=", [self, newValue]) } }
     open var extendedLayoutIncludesOpaqueBars: Bool { get { _stubValues.get("UIViewController.extendedLayoutIncludesOpaqueBars", "UIKit.UIViewController.extendedLayoutIncludesOpaqueBars", Behaviour.value("UIKit.UIViewController.extendedLayoutIncludesOpaqueBars", [self])) } set { _stubValues.set("UIViewController.extendedLayoutIncludesOpaqueBars", newValue); Behaviour.call("UIKit.UIViewController.extendedLayoutIncludesOpaqueBars=", [self, newValue]) } }
@@ -7183,6 +7536,7 @@ extension UIContentContainer {
     @discardableResult @preconcurrency @MainActor public func registerForTraitChanges(_ traits: [UITrait], target: Any, action: Selector) -> any UITraitChangeRegistration { Stub.answer(Behaviour.value("UIKit.UIViewController.registerForTraitChanges(_:target:action:)", [self, traits, target, action]), "UIKit.UIViewController.registerForTraitChanges(_:target:action:)") }
     @discardableResult @preconcurrency @MainActor public func registerForTraitChanges(_ traits: [UITrait], action: Selector) -> any UITraitChangeRegistration { Stub.answer(Behaviour.value("UIKit.UIViewController.registerForTraitChanges(_:action:)", [self, traits, action]), "UIKit.UIViewController.registerForTraitChanges(_:action:)") }
     open var shouldAutorotate: Bool { get { _stubValues.get("UIViewController.shouldAutorotate", "UIKit.UIViewController.shouldAutorotate", Behaviour.value("UIKit.UIViewController.shouldAutorotate", [self])) } }
+    open var supportedInterfaceOrientations: UIInterfaceOrientationMask { get { _stubValues.get("UIViewController.supportedInterfaceOrientations", "UIKit.UIViewController.supportedInterfaceOrientations", Behaviour.value("UIKit.UIViewController.supportedInterfaceOrientations", [self])) } }
     open var interfaceOrientation: UIInterfaceOrientation { get { _stubValues.get("UIViewController.interfaceOrientation", "UIKit.UIViewController.interfaceOrientation", Behaviour.value("UIKit.UIViewController.interfaceOrientation", [self])) } }
     open var isEditing: Bool { get { _stubValues.get("UIViewController.isEditing", "UIKit.UIViewController.isEditing", Behaviour.value("UIKit.UIViewController.isEditing", [self])) } set { _stubValues.set("UIViewController.isEditing", newValue); Behaviour.call("UIKit.UIViewController.isEditing=", [self, newValue]) } }
     open func setEditing(_ editing: Bool, animated: Bool) { Behaviour.call("UIKit.UIViewController.setEditing(_:animated:)", [self, editing, animated]) }
@@ -7198,9 +7552,12 @@ extension UIContentContainer {
     open func willMove(toParent parent: UIViewController?) { Behaviour.call("UIKit.UIViewController.willMove(toParent:)", [self, parent]) }
     open func didMove(toParent parent: UIViewController?) { Behaviour.call("UIKit.UIViewController.didMove(toParent:)", [self, parent]) }
     open var transitioningDelegate: (any UIViewControllerTransitioningDelegate)? { get { _stubValues.get("UIViewController.transitioningDelegate", "UIKit.UIViewController.transitioningDelegate", Behaviour.value("UIKit.UIViewController.transitioningDelegate", [self])) } set { _stubValues.set("UIViewController.transitioningDelegate", newValue); Behaviour.call("UIKit.UIViewController.transitioningDelegate=", [self, newValue]) } }
+    open var topLayoutGuide: any UILayoutSupport { get { _stubValues.get("UIViewController.topLayoutGuide", "UIKit.UIViewController.topLayoutGuide", Behaviour.value("UIKit.UIViewController.topLayoutGuide", [self])) } }
+    open var bottomLayoutGuide: any UILayoutSupport { get { _stubValues.get("UIViewController.bottomLayoutGuide", "UIKit.UIViewController.bottomLayoutGuide", Behaviour.value("UIKit.UIViewController.bottomLayoutGuide", [self])) } }
     open var additionalSafeAreaInsets: UIEdgeInsets { get { _stubValues.get("UIViewController.additionalSafeAreaInsets", "UIKit.UIViewController.additionalSafeAreaInsets", Behaviour.value("UIKit.UIViewController.additionalSafeAreaInsets", [self])) } set { _stubValues.set("UIViewController.additionalSafeAreaInsets", newValue); Behaviour.call("UIKit.UIViewController.additionalSafeAreaInsets=", [self, newValue]) } }
     open var extensionContext: NSExtensionContext? { get { _stubValues.get("UIViewController.extensionContext", "UIKit.UIViewController.extensionContext", Behaviour.value("UIKit.UIViewController.extensionContext", [self])) } }
     open var presentationController: UIPresentationController? { get { _stubValues.get("UIViewController.presentationController", "UIKit.UIViewController.presentationController", Behaviour.value("UIKit.UIViewController.presentationController", [self])) } }
+    open var sheetPresentationController: UISheetPresentationController? { get { _stubValues.get("UIViewController.sheetPresentationController", "UIKit.UIViewController.sheetPresentationController", Behaviour.value("UIKit.UIViewController.sheetPresentationController", [self])) } }
     open var popoverPresentationController: UIPopoverPresentationController? { get { _stubValues.get("UIViewController.popoverPresentationController", "UIKit.UIViewController.popoverPresentationController", Behaviour.value("UIKit.UIViewController.popoverPresentationController", [self])) } }
     open var isModalInPresentation: Bool { get { _stubValues.get("UIViewController.isModalInPresentation", "UIKit.UIViewController.isModalInPresentation", Behaviour.value("UIKit.UIViewController.isModalInPresentation", [self])) } set { _stubValues.set("UIViewController.isModalInPresentation", newValue); Behaviour.call("UIKit.UIViewController.isModalInPresentation=", [self, newValue]) } }
     open var transitionCoordinator: (any UIViewControllerTransitionCoordinator)? { get { _stubValues.get("UIViewController.transitionCoordinator", "UIKit.UIViewController.transitionCoordinator", Behaviour.value("UIKit.UIViewController.transitionCoordinator", [self])) } }
@@ -7624,6 +7981,9 @@ extension UIListSeparatorConfiguration {
     public var description: Swift.String { get { Stub.answer(Behaviour.value("UIKit.UIListSeparatorConfiguration.description", [self]), "UIKit.UIListSeparatorConfiguration.description") } }
     public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("UIKit.UIListSeparatorConfiguration.debugDescription", [self]), "UIKit.UIListSeparatorConfiguration.debugDescription") } }
 }
+extension UIContentSizeCategory {
+    public static func <(left: UIContentSizeCategory, right: UIContentSizeCategory) -> Swift.Bool { Stub.answer(Behaviour.value("UIKit.UIContentSizeCategory.<(left:right:)", [left, right]), "UIKit.UIContentSizeCategory.<(left:right:)") }
+}
 @available(swift 5.1) extension UIViewInvalidating where Self == UIView.Invalidations.Display {
     public static var display: UIView.Invalidations.Display { get { Stub.statics.get("UIViewInvalidating.display", "UIKit.UIViewInvalidating.display", Behaviour.value("UIKit.UIViewInvalidating.display", [])) } }
 }
@@ -7647,13 +8007,13 @@ extension UIShadowProperties {
     public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("UIKit.UIShadowProperties.debugDescription", [self]), "UIKit.UIShadowProperties.debugDescription") } }
 }
 extension UIEdgeInsets {
-    public static func ==(lhs: UIEdgeInsets, rhs: UIEdgeInsets) -> Swift.Bool { Stub.answer(Behaviour.value("UIKit.UIEdgeInsets.==(lhs:rhs:)", [lhs, rhs]), "UIKit.UIEdgeInsets.==(lhs:rhs:)") }
+    public static func ==(lhs: UIEdgeInsets, rhs: UIEdgeInsets) -> Swift.Bool { Stub.equal(Behaviour.value("UIKit.UIEdgeInsets.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension NSDirectionalEdgeInsets {
-    public static func ==(lhs: NSDirectionalEdgeInsets, rhs: NSDirectionalEdgeInsets) -> Swift.Bool { Stub.answer(Behaviour.value("UIKit.NSDirectionalEdgeInsets.==(lhs:rhs:)", [lhs, rhs]), "UIKit.NSDirectionalEdgeInsets.==(lhs:rhs:)") }
+    public static func ==(lhs: NSDirectionalEdgeInsets, rhs: NSDirectionalEdgeInsets) -> Swift.Bool { Stub.equal(Behaviour.value("UIKit.NSDirectionalEdgeInsets.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension UIOffset {
-    public static func ==(lhs: UIOffset, rhs: UIOffset) -> Swift.Bool { Stub.answer(Behaviour.value("UIKit.UIOffset.==(lhs:rhs:)", [lhs, rhs]), "UIKit.UIOffset.==(lhs:rhs:)") }
+    public static func ==(lhs: UIOffset, rhs: UIOffset) -> Swift.Bool { Stub.equal(Behaviour.value("UIKit.UIOffset.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension UIEdgeInsets {
     public init(from decoder: any Swift.Decoder) throws { self = Stub.value("UIKit.UIEdgeInsets.init(from:)") }
@@ -7835,7 +8195,12 @@ extension UIAccessibility {
     @preconcurrency @MainActor public static func post(notification: UIAccessibility.Notification, argument: Any?) { Behaviour.call("UIKit.UIAccessibility.post(notification:argument:)", [notification, argument]) }
     @preconcurrency @MainActor public static var isVoiceOverRunning: Bool { get { Stub.statics.get("UIAccessibility.isVoiceOverRunning", "UIKit.UIAccessibility.isVoiceOverRunning", Behaviour.value("UIKit.UIAccessibility.isVoiceOverRunning", [])) } }
     nonisolated public static var voiceOverStatusDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UIAccessibility.voiceOverStatusDidChangeNotification", "UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", Behaviour.value("UIKit.UIAccessibility.voiceOverStatusDidChangeNotification", [])) } }
+    @preconcurrency @MainActor public static var isInvertColorsEnabled: Bool { get { Stub.statics.get("UIAccessibility.isInvertColorsEnabled", "UIKit.UIAccessibility.isInvertColorsEnabled", Behaviour.value("UIKit.UIAccessibility.isInvertColorsEnabled", [])) } }
+    @preconcurrency @MainActor public static var isBoldTextEnabled: Bool { get { Stub.statics.get("UIAccessibility.isBoldTextEnabled", "UIKit.UIAccessibility.isBoldTextEnabled", Behaviour.value("UIKit.UIAccessibility.isBoldTextEnabled", [])) } }
+    @preconcurrency @MainActor public static var isReduceTransparencyEnabled: Bool { get { Stub.statics.get("UIAccessibility.isReduceTransparencyEnabled", "UIKit.UIAccessibility.isReduceTransparencyEnabled", Behaviour.value("UIKit.UIAccessibility.isReduceTransparencyEnabled", [])) } }
     @preconcurrency @MainActor public static var isReduceMotionEnabled: Bool { get { Stub.statics.get("UIAccessibility.isReduceMotionEnabled", "UIKit.UIAccessibility.isReduceMotionEnabled", Behaviour.value("UIKit.UIAccessibility.isReduceMotionEnabled", [])) } }
+    @preconcurrency @MainActor public static var isDarkerSystemColorsEnabled: Bool { get { Stub.statics.get("UIAccessibility.isDarkerSystemColorsEnabled", "UIKit.UIAccessibility.isDarkerSystemColorsEnabled", Behaviour.value("UIKit.UIAccessibility.isDarkerSystemColorsEnabled", [])) } }
+    @preconcurrency @MainActor public static var shouldDifferentiateWithoutColor: Bool { get { Stub.statics.get("UIAccessibility.shouldDifferentiateWithoutColor", "UIKit.UIAccessibility.shouldDifferentiateWithoutColor", Behaviour.value("UIKit.UIAccessibility.shouldDifferentiateWithoutColor", [])) } }
 }
 extension NSObject {
     @preconcurrency @MainActor open func accessibilityElementDidBecomeFocused() { Behaviour.call("UIKit.NSObject.accessibilityElementDidBecomeFocused()", [self]) }
@@ -7845,6 +8210,7 @@ extension NSObject {
     @preconcurrency @MainActor open func accessibilityActivate() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityActivate()", [self]), "UIKit.NSObject.accessibilityActivate()") }
     @preconcurrency @MainActor open func accessibilityIncrement() { Behaviour.call("UIKit.NSObject.accessibilityIncrement()", [self]) }
     @preconcurrency @MainActor open func accessibilityDecrement() { Behaviour.call("UIKit.NSObject.accessibilityDecrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityPerformEscape() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformEscape()", [self]), "UIKit.NSObject.accessibilityPerformEscape()") }
     @preconcurrency @MainActor open func accessibilityPerformMagicTap() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformMagicTap()", [self]), "UIKit.NSObject.accessibilityPerformMagicTap()") }
     @preconcurrency @MainActor open var accessibilityCustomActions: [UIAccessibilityCustomAction]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityCustomActions", [self]), "UIKit.NSObject.accessibilityCustomActions") } set { Behaviour.call("UIKit.NSObject.accessibilityCustomActions=", [self, newValue]) } }
 }
@@ -7974,6 +8340,22 @@ extension UIColor {
 extension UIColor {
     public convenience init(dynamicProvider: @escaping (UITraitCollection) -> UIColor) { self.init(); Behaviour.call("UIKit.UIColor.init(dynamicProvider:)", [self, dynamicProvider]) }
 }
+extension UIContentSizeCategory {
+    public static var unspecified: UIContentSizeCategory { UIContentSizeCategory(rawValue: "unspecified") }
+    public static var extraSmall: UIContentSizeCategory { UIContentSizeCategory(rawValue: "extraSmall") }
+    public static var small: UIContentSizeCategory { UIContentSizeCategory(rawValue: "small") }
+    public static var medium: UIContentSizeCategory { UIContentSizeCategory(rawValue: "medium") }
+    public static var large: UIContentSizeCategory { UIContentSizeCategory(rawValue: "large") }
+    public static var extraLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "extraLarge") }
+    public static var extraExtraLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "extraExtraLarge") }
+    public static var extraExtraExtraLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "extraExtraExtraLarge") }
+    public static var accessibilityMedium: UIContentSizeCategory { UIContentSizeCategory(rawValue: "accessibilityMedium") }
+    public static var accessibilityLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "accessibilityLarge") }
+    public static var accessibilityExtraLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "accessibilityExtraLarge") }
+    public static var accessibilityExtraExtraLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "accessibilityExtraExtraLarge") }
+    public static var accessibilityExtraExtraExtraLarge: UIContentSizeCategory { UIContentSizeCategory(rawValue: "accessibilityExtraExtraExtraLarge") }
+    nonisolated public static var didChangeNotification: NSNotification.Name { get { Stub.statics.get("UIContentSizeCategory.didChangeNotification", "UIKit.UIContentSizeCategory.didChangeNotification", Behaviour.value("UIKit.UIContentSizeCategory.didChangeNotification", [])) } }
+}
 public typealias UIContextMenuActionProvider = ([UIMenuElement]) -> UIMenu?
 public typealias UIContextMenuContentPreviewProvider = () -> UIViewController?
 extension UIContextualAction {
@@ -8080,6 +8462,7 @@ extension NSCoder {
     public class func string(for insets: NSDirectionalEdgeInsets) -> String { Stub.answer(Behaviour.value("UIKit.NSCoder.string(for:)", [insets]), "UIKit.NSCoder.string(for:)") }
     public class func string(for offset: UIOffset) -> String { Stub.answer(Behaviour.value("UIKit.NSCoder.string(for:)", [offset]), "UIKit.NSCoder.string(for:)") }
     public class func cgPoint(for string: String) -> CGPoint { Stub.answer(Behaviour.value("UIKit.NSCoder.cgPoint(for:)", [string]), "UIKit.NSCoder.cgPoint(for:)") }
+    public class func cgSize(for string: String) -> CGSize { Stub.answer(Behaviour.value("UIKit.NSCoder.cgSize(for:)", [string]), "UIKit.NSCoder.cgSize(for:)") }
     public class func cgRect(for string: String) -> CGRect { Stub.answer(Behaviour.value("UIKit.NSCoder.cgRect(for:)", [string]), "UIKit.NSCoder.cgRect(for:)") }
 }
 extension NSCoder {

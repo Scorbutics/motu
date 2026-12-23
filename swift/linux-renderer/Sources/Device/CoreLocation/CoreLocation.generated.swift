@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 open class CLBeaconIdentityConstraint {
     public let _stubValues = StubValues()
@@ -447,7 +462,7 @@ public struct CLLocationUpdate: Sendable {
         case otherNavigation
         case fitness
         case airborne
-        public static func ==(a: CLLocationUpdate.LiveConfiguration, b: CLLocationUpdate.LiveConfiguration) -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLLocationUpdate.LiveConfiguration.==(a:b:)", [a, b]), "CoreLocation.CLLocationUpdate.LiveConfiguration.==(a:b:)") }
+        public static func ==(a: CLLocationUpdate.LiveConfiguration, b: CLLocationUpdate.LiveConfiguration) -> Bool { Stub.equal(Behaviour.value("CoreLocation.CLLocationUpdate.LiveConfiguration.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreLocation.CLLocationUpdate.LiveConfiguration.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreLocation.CLLocationUpdate.LiveConfiguration.hashValue", [self]), "CoreLocation.CLLocationUpdate.LiveConfiguration.hashValue") } }
     }
@@ -502,7 +517,7 @@ final public class CLServiceSession: Sendable {
         case none
         case whenInUse
         case always
-        public static func ==(a: CLServiceSession.AuthorizationRequirement, b: CLServiceSession.AuthorizationRequirement) -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLServiceSession.AuthorizationRequirement.==(a:b:)", [a, b]), "CoreLocation.CLServiceSession.AuthorizationRequirement.==(a:b:)") }
+        public static func ==(a: CLServiceSession.AuthorizationRequirement, b: CLServiceSession.AuthorizationRequirement) -> Bool { Stub.equal(Behaviour.value("CoreLocation.CLServiceSession.AuthorizationRequirement.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreLocation.CLServiceSession.AuthorizationRequirement.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreLocation.CLServiceSession.AuthorizationRequirement.hashValue", [self]), "CoreLocation.CLServiceSession.AuthorizationRequirement.hashValue") } }
     }

@@ -44,7 +44,7 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
     }
 
     /// An object of this class's entity in the context's model, inserted into the context.
-    public convenience init(context: NSManagedObjectContext) {
+    public required convenience init(context: NSManagedObjectContext) {
         guard let entity = context.model?.entity(for: Self.self) else {
             fatalError("No NSEntityDescription in the context's model for class \(Self.self)")
         }
@@ -59,7 +59,8 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
         return entity
     }
 
-    open class func fetchRequest() -> NSFetchRequest<NSFetchRequestResult> {
+    /// An entity's own `fetchRequest()`, which returns its type, is preferred, as it is over Objective-C's.
+    @_disfavoredOverload open class func fetchRequest() -> NSFetchRequest<NSFetchRequestResult> {
         NSFetchRequest(entityName: entity().name ?? String(describing: self))
     }
 
@@ -657,4 +658,15 @@ open class NSPersistentCloudKitContainer: NSPersistentContainer {
         public let error: (any Error)? = nil
     }
     public func initializeCloudKitSchema(options: Any? = nil) throws {}
+}
+
+/// Core Data's bridge to the system's search, which there is none of here: it indexes nothing.
+open class NSCoreDataCoreSpotlightDelegate: NSObject {
+    public static let indexDidUpdateNotification = Notification.Name("NSCoreDataCoreSpotlightDelegateIndexDidUpdateNotification")
+    public private(set) var isIndexingEnabled = false
+    public init(forStoreWith description: NSPersistentStoreDescription, coordinator: NSPersistentStoreCoordinator) {}
+    open func domainIdentifier() -> String { "" }
+    open func indexName() -> String? { nil }
+    public func startSpotlightIndexing() { isIndexingEnabled = true }
+    public func stopSpotlightIndexing() { isIndexingEnabled = false }
 }

@@ -107,7 +107,7 @@ open class CKDatabase: NSObject, @unchecked Sendable {
                 case deleted
                 case purged
                 case encryptedDataReset
-                public static func ==(a: CKDatabase.DatabaseChange.Deletion.Reason, b: CKDatabase.DatabaseChange.Deletion.Reason) -> Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.==(a:b:)", [a, b]), "CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.==(a:b:)") }
+                public static func ==(a: CKDatabase.DatabaseChange.Deletion.Reason, b: CKDatabase.DatabaseChange.Deletion.Reason) -> Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.hashValue", [self]), "CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.hashValue") } }
             }
@@ -507,22 +507,22 @@ extension CKRecord.Reference {
     @available(swift 4.2) public typealias Action = CloudKit.CKRecord.ReferenceAction
 }
 extension CKDatabase.DatabaseChange.Modification {
-    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Modification, b: CloudKit.CKDatabase.DatabaseChange.Modification) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)", [a, b]), "CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Modification, b: CloudKit.CKDatabase.DatabaseChange.Modification) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.DatabaseChange.Modification.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.hashValue", [self]), "CloudKit.CKDatabase.DatabaseChange.Modification.hashValue") } }
 }
 extension CKDatabase.DatabaseChange.Deletion {
-    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Deletion, b: CloudKit.CKDatabase.DatabaseChange.Deletion) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.==(a:b:)", [a, b]), "CloudKit.CKDatabase.DatabaseChange.Deletion.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Deletion, b: CloudKit.CKDatabase.DatabaseChange.Deletion) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.DatabaseChange.Deletion.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.hashValue", [self]), "CloudKit.CKDatabase.DatabaseChange.Deletion.hashValue") } }
 }
 extension CKDatabase.RecordZoneChange.Modification {
-    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Modification, b: CloudKit.CKDatabase.RecordZoneChange.Modification) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Modification.==(a:b:)", [a, b]), "CloudKit.CKDatabase.RecordZoneChange.Modification.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Modification, b: CloudKit.CKDatabase.RecordZoneChange.Modification) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Modification.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.RecordZoneChange.Modification.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Modification.hashValue", [self]), "CloudKit.CKDatabase.RecordZoneChange.Modification.hashValue") } }
 }
 extension CKDatabase.RecordZoneChange.Deletion {
-    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Deletion, b: CloudKit.CKDatabase.RecordZoneChange.Deletion) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Deletion.==(a:b:)", [a, b]), "CloudKit.CKDatabase.RecordZoneChange.Deletion.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Deletion, b: CloudKit.CKDatabase.RecordZoneChange.Deletion) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Deletion.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.RecordZoneChange.Deletion.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Deletion.hashValue", [self]), "CloudKit.CKDatabase.RecordZoneChange.Deletion.hashValue") } }
 }

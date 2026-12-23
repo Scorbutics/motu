@@ -35,7 +35,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
     public func insert(phraseCountGenerator: SFCustomLanguageModelData.PhraseCountGenerator) { Behaviour.call("Speech.SFCustomLanguageModelData.insert(phraseCountGenerator:)", [self, phraseCountGenerator]) }
     public func insert(term: SFCustomLanguageModelData.CustomPronunciation) { Behaviour.call("Speech.SFCustomLanguageModelData.insert(term:)", [self, term]) }
     public func export(to path: URL) async throws { Behaviour.call("Speech.SFCustomLanguageModelData.export(to:)", [self, path]) }
-    public static func ==(lhs: SFCustomLanguageModelData, rhs: SFCustomLanguageModelData) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.==(lhs:rhs:)", [lhs, rhs]), "Speech.SFCustomLanguageModelData.==(lhs:rhs:)") }
+    public static func ==(lhs: SFCustomLanguageModelData, rhs: SFCustomLanguageModelData) -> Bool { Stub.equal(Behaviour.value("Speech.SFCustomLanguageModelData.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Speech.SFCustomLanguageModelData.hash(into:)", [self, hasher]) }
     public func encode(to encoder: any Encoder) throws { Behaviour.call("Speech.SFCustomLanguageModelData.encode(to:)", [self, encoder]) }
     public var hashValue: Int { get { _stubValues.get("SFCustomLanguageModelData.hashValue", "Speech.SFCustomLanguageModelData.hashValue", Behaviour.value("Speech.SFCustomLanguageModelData.hashValue", [self])) } }
@@ -47,7 +47,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
         public init(phrase: String, count: Int) { self.phrase = phrase ; self.count = count }
         public var description: String { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCount.description", [self]), "Speech.SFCustomLanguageModelData.PhraseCount.description") } }
         public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCount.insert(data:)", [self, data]) }
-        public static func ==(a: SFCustomLanguageModelData.PhraseCount, b: SFCustomLanguageModelData.PhraseCount) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCount.==(a:b:)", [a, b]), "Speech.SFCustomLanguageModelData.PhraseCount.==(a:b:)") }
+        public static func ==(a: SFCustomLanguageModelData.PhraseCount, b: SFCustomLanguageModelData.PhraseCount) -> Bool { Stub.equal(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCount.==(a:b:)", [a, b]), [a, b]) }
         public func encode(to encoder: any Encoder) throws { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCount.encode(to:)", [self, encoder]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCount.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCount.hashValue", [self]), "Speech.SFCustomLanguageModelData.PhraseCount.hashValue") } }
@@ -60,7 +60,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
         public init(grapheme: String, phonemes: [String]) { self.grapheme = grapheme ; self.phonemes = phonemes }
         public var description: String { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.CustomPronunciation.description", [self]), "Speech.SFCustomLanguageModelData.CustomPronunciation.description") } }
         public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.SFCustomLanguageModelData.CustomPronunciation.insert(data:)", [self, data]) }
-        public static func ==(a: SFCustomLanguageModelData.CustomPronunciation, b: SFCustomLanguageModelData.CustomPronunciation) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.CustomPronunciation.==(a:b:)", [a, b]), "Speech.SFCustomLanguageModelData.CustomPronunciation.==(a:b:)") }
+        public static func ==(a: SFCustomLanguageModelData.CustomPronunciation, b: SFCustomLanguageModelData.CustomPronunciation) -> Bool { Stub.equal(Behaviour.value("Speech.SFCustomLanguageModelData.CustomPronunciation.==(a:b:)", [a, b]), [a, b]) }
         public func encode(to encoder: any Encoder) throws { Behaviour.call("Speech.SFCustomLanguageModelData.CustomPronunciation.encode(to:)", [self, encoder]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Speech.SFCustomLanguageModelData.CustomPronunciation.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.CustomPronunciation.hashValue", [self]), "Speech.SFCustomLanguageModelData.CustomPronunciation.hashValue") } }
@@ -81,7 +81,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
         public typealias AsyncIterator = SFCustomLanguageModelData.PhraseCountGenerator.Iterator
         public typealias Element = SFCustomLanguageModelData.PhraseCount
         public func makeAsyncIterator() -> SFCustomLanguageModelData.PhraseCountGenerator.Iterator { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.makeAsyncIterator()", [self]), "Speech.SFCustomLanguageModelData.PhraseCountGenerator.makeAsyncIterator()") }
-        public static func ==(lhs: SFCustomLanguageModelData.PhraseCountGenerator, rhs: SFCustomLanguageModelData.PhraseCountGenerator) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.==(lhs:rhs:)", [lhs, rhs]), "Speech.SFCustomLanguageModelData.PhraseCountGenerator.==(lhs:rhs:)") }
+        public static func ==(lhs: SFCustomLanguageModelData.PhraseCountGenerator, rhs: SFCustomLanguageModelData.PhraseCountGenerator) -> Bool { Stub.equal(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCountGenerator.hash(into:)", [self, hasher]) }
         public func insert(data: SFCustomLanguageModelData) { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCountGenerator.insert(data:)", [self, data]) }
         public func encode(to encoder: any Encoder) throws { Behaviour.call("Speech.SFCustomLanguageModelData.PhraseCountGenerator.encode(to:)", [self, encoder]) }
@@ -109,7 +109,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
             public var count: Int = Stub.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.count")
             public init(_ body: String, count: Int) { self.count = count }
             public func insert(generator: SFCustomLanguageModelData.TemplatePhraseCountGenerator) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.insert(generator:)", [self, generator]) }
-            public static func ==(a: SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template, b: SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template) -> Bool { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.==(a:b:)", [a, b]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.==(a:b:)") }
+            public static func ==(a: SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template, b: SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template) -> Bool { Stub.equal(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.==(a:b:)", [a, b]), [a, b]) }
             public func encode(to encoder: any Encoder) throws { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.encode(to:)", [self, encoder]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.hashValue", [self]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template.hashValue") } }

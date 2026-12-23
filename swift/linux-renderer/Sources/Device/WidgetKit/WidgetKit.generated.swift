@@ -17,7 +17,7 @@ public struct TimelineEntryRelevance: Codable, Hashable {
     public var score: Float = Stub.value("WidgetKit.TimelineEntryRelevance.score")
     public var duration: TimeInterval = Stub.value("WidgetKit.TimelineEntryRelevance.duration")
     public init(score: Float, duration: TimeInterval = 0.0) { self.score = score ; self.duration = duration }
-    public static func ==(a: TimelineEntryRelevance, b: TimelineEntryRelevance) -> Bool { Stub.answer(Behaviour.value("WidgetKit.TimelineEntryRelevance.==(a:b:)", [a, b]), "WidgetKit.TimelineEntryRelevance.==(a:b:)") }
+    public static func ==(a: TimelineEntryRelevance, b: TimelineEntryRelevance) -> Bool { Stub.equal(Behaviour.value("WidgetKit.TimelineEntryRelevance.==(a:b:)", [a, b]), [a, b]) }
     public func encode(to encoder: any Encoder) throws { Behaviour.call("WidgetKit.TimelineEntryRelevance.encode(to:)", [self, encoder]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("WidgetKit.TimelineEntryRelevance.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("WidgetKit.TimelineEntryRelevance.hashValue", [self]), "WidgetKit.TimelineEntryRelevance.hashValue") } }
@@ -66,7 +66,7 @@ public struct WidgetAccentedRenderingMode: Hashable {
     public static var desaturated: WidgetAccentedRenderingMode { get { Stub.statics.get("WidgetAccentedRenderingMode.desaturated", "WidgetKit.WidgetAccentedRenderingMode.desaturated", Behaviour.value("WidgetKit.WidgetAccentedRenderingMode.desaturated", [])) } }
     public static var accentedDesaturated: WidgetAccentedRenderingMode { get { Stub.statics.get("WidgetAccentedRenderingMode.accentedDesaturated", "WidgetKit.WidgetAccentedRenderingMode.accentedDesaturated", Behaviour.value("WidgetKit.WidgetAccentedRenderingMode.accentedDesaturated", [])) } }
     public static var fullColor: WidgetAccentedRenderingMode { get { Stub.statics.get("WidgetAccentedRenderingMode.fullColor", "WidgetKit.WidgetAccentedRenderingMode.fullColor", Behaviour.value("WidgetKit.WidgetAccentedRenderingMode.fullColor", [])) } }
-    public static func ==(a: WidgetAccentedRenderingMode, b: WidgetAccentedRenderingMode) -> Bool { Stub.answer(Behaviour.value("WidgetKit.WidgetAccentedRenderingMode.==(a:b:)", [a, b]), "WidgetKit.WidgetAccentedRenderingMode.==(a:b:)") }
+    public static func ==(a: WidgetAccentedRenderingMode, b: WidgetAccentedRenderingMode) -> Bool { Stub.equal(Behaviour.value("WidgetKit.WidgetAccentedRenderingMode.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("WidgetKit.WidgetAccentedRenderingMode.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("WidgetKit.WidgetAccentedRenderingMode.hashValue", [self]), "WidgetKit.WidgetAccentedRenderingMode.hashValue") } }
 }
@@ -101,7 +101,7 @@ public struct DynamicIslandMode: Equatable {
     public static var compactLeading: DynamicIslandMode { get { Stub.statics.get("DynamicIslandMode.compactLeading", "WidgetKit.DynamicIslandMode.compactLeading", Behaviour.value("WidgetKit.DynamicIslandMode.compactLeading", [])) } }
     public static var compactTrailing: DynamicIslandMode { get { Stub.statics.get("DynamicIslandMode.compactTrailing", "WidgetKit.DynamicIslandMode.compactTrailing", Behaviour.value("WidgetKit.DynamicIslandMode.compactTrailing", [])) } }
     public static var minimal: DynamicIslandMode { get { Stub.statics.get("DynamicIslandMode.minimal", "WidgetKit.DynamicIslandMode.minimal", Behaviour.value("WidgetKit.DynamicIslandMode.minimal", [])) } }
-    public static func ==(a: DynamicIslandMode, b: DynamicIslandMode) -> Bool { Stub.answer(Behaviour.value("WidgetKit.DynamicIslandMode.==(a:b:)", [a, b]), "WidgetKit.DynamicIslandMode.==(a:b:)") }
+    public static func ==(a: DynamicIslandMode, b: DynamicIslandMode) -> Bool { Stub.equal(Behaviour.value("WidgetKit.DynamicIslandMode.==(a:b:)", [a, b]), [a, b]) }
 }
 extension DynamicIslandMode: StubDefault { public static var stubDefault: DynamicIslandMode { DynamicIslandMode() } }
 public struct DynamicIsland {
@@ -207,7 +207,7 @@ public struct DynamicIslandExpandedRegionVerticalPlacement: Equatable {
     public init() {}
     public static var `default`: DynamicIslandExpandedRegionVerticalPlacement { get { Stub.statics.get("DynamicIslandExpandedRegionVerticalPlacement.`default`", "WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.`default`", Behaviour.value("WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.`default`", [])) } }
     public static var belowIfTooWide: DynamicIslandExpandedRegionVerticalPlacement { get { Stub.statics.get("DynamicIslandExpandedRegionVerticalPlacement.belowIfTooWide", "WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.belowIfTooWide", Behaviour.value("WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.belowIfTooWide", [])) } }
-    public static func ==(a: DynamicIslandExpandedRegionVerticalPlacement, b: DynamicIslandExpandedRegionVerticalPlacement) -> Bool { Stub.answer(Behaviour.value("WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.==(a:b:)", [a, b]), "WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.==(a:b:)") }
+    public static func ==(a: DynamicIslandExpandedRegionVerticalPlacement, b: DynamicIslandExpandedRegionVerticalPlacement) -> Bool { Stub.equal(Behaviour.value("WidgetKit.DynamicIslandExpandedRegionVerticalPlacement.==(a:b:)", [a, b]), [a, b]) }
 }
 extension DynamicIslandExpandedRegionVerticalPlacement: StubDefault { public static var stubDefault: DynamicIslandExpandedRegionVerticalPlacement { DynamicIslandExpandedRegionVerticalPlacement() } }
 public struct DynamicIslandExpandedRegionPosition {
@@ -243,7 +243,7 @@ public struct WidgetRenderingMode: Equatable, CustomStringConvertible {
     public static var accented: WidgetRenderingMode { get { Stub.statics.get("WidgetRenderingMode.accented", "WidgetKit.WidgetRenderingMode.accented", Behaviour.value("WidgetKit.WidgetRenderingMode.accented", [])) } }
     public static var vibrant: WidgetRenderingMode { get { Stub.statics.get("WidgetRenderingMode.vibrant", "WidgetKit.WidgetRenderingMode.vibrant", Behaviour.value("WidgetKit.WidgetRenderingMode.vibrant", [])) } }
     public var description: String { get { Stub.answer(Behaviour.value("WidgetKit.WidgetRenderingMode.description", [self]), "WidgetKit.WidgetRenderingMode.description") } }
-    public static func ==(a: WidgetRenderingMode, b: WidgetRenderingMode) -> Bool { Stub.answer(Behaviour.value("WidgetKit.WidgetRenderingMode.==(a:b:)", [a, b]), "WidgetKit.WidgetRenderingMode.==(a:b:)") }
+    public static func ==(a: WidgetRenderingMode, b: WidgetRenderingMode) -> Bool { Stub.equal(Behaviour.value("WidgetKit.WidgetRenderingMode.==(a:b:)", [a, b]), [a, b]) }
 }
 extension WidgetRenderingMode: StubDefault { public static var stubDefault: WidgetRenderingMode { WidgetRenderingMode() } }
 public protocol IntentTimelineProvider {
@@ -280,7 +280,7 @@ extension ControlValueProvider {
         case compact
         case minimal
         case expanded
-        public static func ==(a: ActivityPreviewViewKind.DynamicIslandPreviewViewState, b: ActivityPreviewViewKind.DynamicIslandPreviewViewState) -> Bool { Stub.answer(Behaviour.value("WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.==(a:b:)", [a, b]), "WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.==(a:b:)") }
+        public static func ==(a: ActivityPreviewViewKind.DynamicIslandPreviewViewState, b: ActivityPreviewViewKind.DynamicIslandPreviewViewState) -> Bool { Stub.equal(Behaviour.value("WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.hashValue", [self]), "WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.hashValue") } }
     }
@@ -360,7 +360,7 @@ extension AppIntentTimelineProvider {
 }
 public struct WidgetLocation: Sendable, Hashable {
     public init() {}
-    public static func ==(a: WidgetLocation, b: WidgetLocation) -> Bool { Stub.answer(Behaviour.value("WidgetKit.WidgetLocation.==(a:b:)", [a, b]), "WidgetKit.WidgetLocation.==(a:b:)") }
+    public static func ==(a: WidgetLocation, b: WidgetLocation) -> Bool { Stub.equal(Behaviour.value("WidgetKit.WidgetLocation.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("WidgetKit.WidgetLocation.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("WidgetKit.WidgetLocation.hashValue", [self]), "WidgetKit.WidgetLocation.hashValue") } }
 }
@@ -370,7 +370,7 @@ public struct TimelineReloadPolicy: Equatable {
     public static var atEnd: TimelineReloadPolicy { get { Stub.statics.get("TimelineReloadPolicy.atEnd", "WidgetKit.TimelineReloadPolicy.atEnd", Behaviour.value("WidgetKit.TimelineReloadPolicy.atEnd", [])) } }
     public static var never: TimelineReloadPolicy { get { Stub.statics.get("TimelineReloadPolicy.never", "WidgetKit.TimelineReloadPolicy.never", Behaviour.value("WidgetKit.TimelineReloadPolicy.never", [])) } }
     public static func after(_ date: Date) -> TimelineReloadPolicy { Stub.answer(Behaviour.value("WidgetKit.TimelineReloadPolicy.after(_:)", [date]), "WidgetKit.TimelineReloadPolicy.after(_:)") }
-    public static func ==(a: TimelineReloadPolicy, b: TimelineReloadPolicy) -> Bool { Stub.answer(Behaviour.value("WidgetKit.TimelineReloadPolicy.==(a:b:)", [a, b]), "WidgetKit.TimelineReloadPolicy.==(a:b:)") }
+    public static func ==(a: TimelineReloadPolicy, b: TimelineReloadPolicy) -> Bool { Stub.equal(Behaviour.value("WidgetKit.TimelineReloadPolicy.==(a:b:)", [a, b]), [a, b]) }
 }
 extension TimelineReloadPolicy: StubDefault { public static var stubDefault: TimelineReloadPolicy { TimelineReloadPolicy() } }
 public struct TimelineProviderContext {
@@ -416,7 +416,7 @@ extension AppIntentConfiguration {
 }
 extension WidgetInfo {
     public var id: WidgetKit.WidgetInfo { get { Stub.answer(Behaviour.value("WidgetKit.WidgetInfo.id", [self]), "WidgetKit.WidgetInfo.id") } }
-    public static func ==(a: WidgetKit.WidgetInfo, b: WidgetKit.WidgetInfo) -> Swift.Bool { Stub.answer(Behaviour.value("WidgetKit.WidgetInfo.==(a:b:)", [a, b]), "WidgetKit.WidgetInfo.==(a:b:)") }
+    public static func ==(a: WidgetKit.WidgetInfo, b: WidgetKit.WidgetInfo) -> Swift.Bool { Stub.equal(Behaviour.value("WidgetKit.WidgetInfo.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("WidgetKit.WidgetInfo.hash(into:)", [self, hasher]) }
     public typealias ID = WidgetKit.WidgetInfo
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("WidgetKit.WidgetInfo.hashValue", [self]), "WidgetKit.WidgetInfo.hashValue") } }
@@ -440,7 +440,7 @@ extension SwiftUI.Image {
 }
 extension ControlInfo {
     public var id: Swift.String { get { Stub.answer(Behaviour.value("WidgetKit.ControlInfo.id", [self]), "WidgetKit.ControlInfo.id") } }
-    public static func ==(lhs: WidgetKit.ControlInfo, rhs: WidgetKit.ControlInfo) -> Swift.Bool { Stub.answer(Behaviour.value("WidgetKit.ControlInfo.==(lhs:rhs:)", [lhs, rhs]), "WidgetKit.ControlInfo.==(lhs:rhs:)") }
+    public static func ==(lhs: WidgetKit.ControlInfo, rhs: WidgetKit.ControlInfo) -> Swift.Bool { Stub.equal(Behaviour.value("WidgetKit.ControlInfo.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("WidgetKit.ControlInfo.hash(into:)", [self, hasher]) }
     public typealias ID = Swift.String
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("WidgetKit.ControlInfo.hashValue", [self]), "WidgetKit.ControlInfo.hashValue") } }

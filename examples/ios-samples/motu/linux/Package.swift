@@ -37,7 +37,7 @@ func sources(_ target: String) -> String {
 let foundationBringsObservation: [SwiftSetting] = [.unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "Observation", "-Xfrontend", "-import-module", "-Xfrontend", "AppleAdditions"])]
 // `import Combine` is the engine's Combine, whose module is MotuCombine (swift/linux-renderer/Package.swift
 // says why).
-let combineByAlias: [SwiftSetting] = [.unsafeFlags(["-module-alias", "Combine=MotuCombine"])]
+let combineByAlias: [SwiftSetting] = [.unsafeFlags(["-module-alias", "Combine=MotuCombine", "-module-alias", "CoreGraphics=MotuCoreGraphics"])]
 
 // Wiggles (../../upstream-wiggles), a real app: `import SwiftUI` is the engine's SwiftUI, as for the held-out
 // apps (their linux/Package.swift), not the samples' `OpenSwiftUI` define. On iOS, Foundation brings Combine

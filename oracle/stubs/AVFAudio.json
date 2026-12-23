@@ -10,9 +10,9 @@
  "interfaces": [
   "AVFAudio.synthesized.swift"
  ],
- "summary": "AVFAudio: 37 types, 239 declarations written of 137 types",
+ "summary": "AVFAudio: 37 types, 240 declarations written of 137 types",
  "whole": false,
- "used": 140,
+ "used": 143,
  "dropped": {
   "AVAudioFormat.formatDescription": "cannot find type 'CMAudioFormatDescription' in scope"
  }

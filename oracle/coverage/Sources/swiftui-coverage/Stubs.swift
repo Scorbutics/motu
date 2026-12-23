@@ -489,6 +489,9 @@ final class StubWriter {
                 case "Never": body = "{ Stub.unanswered(\(symbol)) }"
                 // A view modifier of the framework's leaves its view as it is; any other view is empty.
                 case let some? where some.hasPrefix("some ") && some.hasSuffix("View"): body = m.owner == "View" ? "{ self }" : "{ EmptyView() }"
+                case _ where f.name.text == "==":
+                    // Two values are equal as what they hold: an empty answer would make any two differ.
+                    body = "{ Stub.equal(Behaviour.value(\(symbol), \(args)), \(args)) }"
                 default: body = "{ Stub.answer(Behaviour.value(\(symbol), \(args)), \(symbol)) }"
                 }
                 emit("\(header) \(body)", depth)
@@ -840,6 +843,8 @@ final class StubWriter {
         emit("// Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).", 0)
         emit("import AppleStubs", 0)
         emit("import AppleAdditions", 0)
+        // Its Core Foundation names, before the engine's CoreGraphics brings Linux's own.
+        for name in ["CFTypeRef", "CFString", "CFDictionary", "CFMutableDictionary", "CFArray", "CFMutableArray", "CFData", "CFMutableData", "CFURL", "CFNumber", "CFBoolean", "CFError", "CFPropertyList", "CFUUID"] { emit("import typealias AppleAdditions.\(name)", 0) }
         emit("import Foundation", 0)
         // URLRequest and URLResponse are Foundation's own on iOS.
         emit("#if canImport(FoundationNetworking)", 0)

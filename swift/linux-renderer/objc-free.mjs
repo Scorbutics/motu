@@ -74,6 +74,15 @@ export function stripped(text) {
         out += JSON.stringify(parts.join('.')); i += path[0].length; changed = true; continue;
       }
     }
+    // Observing by a property's name (Foundation's, on NSObject): on Linux the method is the class's own.
+    if (text.startsWith('override', i) && !/\w/.test(text[i - 1] ?? '')) {
+      const observes = /^override(?=\s+(?:(?:public|open)\s+)?func\s+observeValue\s*\(\s*forKeyPath\b)/.exec(text.slice(i, i + 200));
+      if (observes) { i += observes[0].length; while (text[i] === ' ') i++; changed = true; continue; }
+    }
+    if (text.startsWith('super.observeValue', i)) {
+      const call = /^super\.observeValue\s*\([^()]*\)/.exec(text.slice(i, i + 400));
+      if (call) { out += `()${'\n'.repeat((call[0].match(/\n/g) ?? []).length)}`; i += call[0].length; changed = true; continue; }
+    }
     // Every error is an NSError: `catch let e as NSError {` catches what `catch let caught {` does.
     if (text.startsWith('catch', i) && !/\w/.test(text[i - 1] ?? '')) {
       const caught = /^catch\s*(\(?)\s*let\s+(\w+)\s+as\s+NSError\s*(\)?)(\s*(?:where\b[^{]*)?)\{/.exec(text.slice(i, i + 400));

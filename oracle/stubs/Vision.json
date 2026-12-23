@@ -11,12 +11,10 @@
   "Vision.swiftinterface",
   "Vision.synthesized.swift"
  ],
- "summary": "Vision: 15 types, 82 declarations written of 262 types",
+ "summary": "Vision: 15 types, 86 declarations written of 262 types",
  "whole": false,
- "used": 66,
+ "used": 69,
  "dropped": {
-  "VNImageRequestHandler.init(cgImage:options:)": "cannot find type 'CGImage' in scope",
-  "VNImageRequestHandler.init(cgImage:orientation:options:)": "cannot find type 'CGImage' in scope",
   "VNImageRequestHandler.init(cvPixelBuffer:depthData:orientation:options:)": "cannot find type 'CVPixelBuffer' in scope",
   "VNImageRequestHandler.init(cvPixelBuffer:options:)": "cannot find type 'CVPixelBuffer' in scope",
   "VNImageRequestHandler.init(cvPixelBuffer:orientation:options:)": "cannot find type 'CVPixelBuffer' in scope",

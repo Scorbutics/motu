@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 open class AVAudioBuffer: NSObject {
     public let _stubValues = StubValues()
@@ -16,7 +31,6 @@ open class AVAudioBuffer: NSObject {
 }
 extension AVAudioBuffer: _StubMakeable {}
 open class AVAudioPCMBuffer: AVAudioBuffer {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPCMBuffer() } }
     open var stride: Int { get { _stubValues.get("AVAudioPCMBuffer.stride", "AVFAudio.AVAudioPCMBuffer.stride", Behaviour.value("AVFAudio.AVAudioPCMBuffer.stride", [self])) } }
 }
@@ -47,6 +61,7 @@ open class AVAudioPlayer: NSObject {
     open var data: Data? { get { _stubValues.get("AVAudioPlayer.data", "AVFAudio.AVAudioPlayer.data", Behaviour.value("AVFAudio.AVAudioPlayer.data", [self])) } }
     open var pan: Float { get { _stubValues.get("AVAudioPlayer.pan", "AVFAudio.AVAudioPlayer.pan", Behaviour.value("AVFAudio.AVAudioPlayer.pan", [self])) } set { _stubValues.set("AVAudioPlayer.pan", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.pan=", [self, newValue]) } }
     open var volume: Float { get { _stubValues.get("AVAudioPlayer.volume", "AVFAudio.AVAudioPlayer.volume", Behaviour.value("AVFAudio.AVAudioPlayer.volume", [self])) } set { _stubValues.set("AVAudioPlayer.volume", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.volume=", [self, newValue]) } }
+    open func setVolume(_ volume: Float, fadeDuration duration: TimeInterval) { Behaviour.call("AVFAudio.AVAudioPlayer.setVolume(_:fadeDuration:)", [self, volume, duration]) }
     open var rate: Float { get { _stubValues.get("AVAudioPlayer.rate", "AVFAudio.AVAudioPlayer.rate", Behaviour.value("AVFAudio.AVAudioPlayer.rate", [self])) } set { _stubValues.set("AVAudioPlayer.rate", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.rate=", [self, newValue]) } }
     open var currentTime: TimeInterval { get { _stubValues.get("AVAudioPlayer.currentTime", "AVFAudio.AVAudioPlayer.currentTime", Behaviour.value("AVFAudio.AVAudioPlayer.currentTime", [self])) } set { _stubValues.set("AVAudioPlayer.currentTime", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.currentTime=", [self, newValue]) } }
     open var numberOfLoops: Int { get { _stubValues.get("AVAudioPlayer.numberOfLoops", "AVFAudio.AVAudioPlayer.numberOfLoops", Behaviour.value("AVFAudio.AVAudioPlayer.numberOfLoops", [self])) } set { _stubValues.set("AVAudioPlayer.numberOfLoops", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.numberOfLoops=", [self, newValue]) } }

@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 open class CIBarcodeDescriptor: NSObject {
     public let _stubValues = StubValues()
@@ -70,10 +85,14 @@ open class CIColor: NSObject {
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIColor() } }
     public convenience init(red r: CGFloat, green g: CGFloat, blue b: CGFloat) { self.init(); _stubValues.set("CIColor.red", r as CGFloat); _stubValues.set("CIColor.green", g as CGFloat); _stubValues.set("CIColor.blue", b as CGFloat); Behaviour.call("CoreImage.CIColor.init(red:green:blue:)", [self, r, g, b]) }
     public convenience init(string representation: String) { self.init(); Behaviour.call("CoreImage.CIColor.init(string:)", [self, representation]) }
+    public init(cgColor c: CGColor) { super.init(); Behaviour.call("CoreImage.CIColor.init(cgColor:)", [self, c]) }
     public convenience init(red r: CGFloat, green g: CGFloat, blue b: CGFloat, alpha a: CGFloat) { self.init(); _stubValues.set("CIColor.red", r as CGFloat); _stubValues.set("CIColor.green", g as CGFloat); _stubValues.set("CIColor.blue", b as CGFloat); _stubValues.set("CIColor.alpha", a as CGFloat); Behaviour.call("CoreImage.CIColor.init(red:green:blue:alpha:)", [self, r, g, b, a]) }
+    public convenience init?(red r: CGFloat, green g: CGFloat, blue b: CGFloat, alpha a: CGFloat, colorSpace: CGColorSpace) { self.init(); _stubValues.set("CIColor.red", r as CGFloat); _stubValues.set("CIColor.green", g as CGFloat); _stubValues.set("CIColor.blue", b as CGFloat); _stubValues.set("CIColor.alpha", a as CGFloat); _stubValues.set("CIColor.colorSpace", colorSpace as CGColorSpace); Behaviour.call("CoreImage.CIColor.init(red:green:blue:alpha:colorSpace:)", [self, r, g, b, a, colorSpace]) }
+    public convenience init?(red r: CGFloat, green g: CGFloat, blue b: CGFloat, colorSpace: CGColorSpace) { self.init(); _stubValues.set("CIColor.red", r as CGFloat); _stubValues.set("CIColor.green", g as CGFloat); _stubValues.set("CIColor.blue", b as CGFloat); _stubValues.set("CIColor.colorSpace", colorSpace as CGColorSpace); Behaviour.call("CoreImage.CIColor.init(red:green:blue:colorSpace:)", [self, r, g, b, colorSpace]) }
     open var numberOfComponents: Int { get { _stubValues.get("CIColor.numberOfComponents", "CoreImage.CIColor.numberOfComponents", Behaviour.value("CoreImage.CIColor.numberOfComponents", [self])) } }
     open var components: UnsafePointer<CGFloat> { get { _stubValues.get("CIColor.components", "CoreImage.CIColor.components", Behaviour.value("CoreImage.CIColor.components", [self])) } }
     open var alpha: CGFloat { get { _stubValues.get("CIColor.alpha", "CoreImage.CIColor.alpha", Behaviour.value("CoreImage.CIColor.alpha", [self])) } }
+    open var colorSpace: CGColorSpace { get { _stubValues.get("CIColor.colorSpace", "CoreImage.CIColor.colorSpace", Behaviour.value("CoreImage.CIColor.colorSpace", [self])) } }
     open var red: CGFloat { get { _stubValues.get("CIColor.red", "CoreImage.CIColor.red", Behaviour.value("CoreImage.CIColor.red", [self])) } }
     open var green: CGFloat { get { _stubValues.get("CIColor.green", "CoreImage.CIColor.green", Behaviour.value("CoreImage.CIColor.green", [self])) } }
     open var blue: CGFloat { get { _stubValues.get("CIColor.blue", "CoreImage.CIColor.blue", Behaviour.value("CoreImage.CIColor.blue", [self])) } }
@@ -94,13 +113,29 @@ open class CIContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIContext() } }
+    public init(cgContext cgctx: CGContext, options: [CIContextOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIContext.init(cgContext:options:)", [self, cgctx, options]) }
     public init(options: [CIContextOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIContext.init(options:)", [self, options]) }
+    open var workingColorSpace: CGColorSpace? { get { _stubValues.get("CIContext.workingColorSpace", "CoreImage.CIContext.workingColorSpace", Behaviour.value("CoreImage.CIContext.workingColorSpace", [self])) } }
     open var workingFormat: CIFormat { get { _stubValues.get("CIContext.workingFormat", "CoreImage.CIContext.workingFormat", Behaviour.value("CoreImage.CIContext.workingFormat", [self])) } }
     open func draw(_ image: CIImage, in inRect: CGRect, from fromRect: CGRect) { Behaviour.call("CoreImage.CIContext.draw(_:in:from:)", [self, image, inRect, fromRect]) }
+    open func render(_ image: CIImage, toBitmap data: UnsafeMutableRawPointer, rowBytes: Int, bounds: CGRect, format: CIFormat, colorSpace: CGColorSpace?) { Behaviour.call("CoreImage.CIContext.render(_:toBitmap:rowBytes:bounds:format:colorSpace:)", [self, image, data, rowBytes, bounds, format, colorSpace]) }
     open func clearCaches() { Behaviour.call("CoreImage.CIContext.clearCaches()", [self]) }
     open func inputImageMaximumSize() -> CGSize { Stub.answer(Behaviour.value("CoreImage.CIContext.inputImageMaximumSize()", [self]), "CoreImage.CIContext.inputImageMaximumSize()") }
     open func outputImageMaximumSize() -> CGSize { Stub.answer(Behaviour.value("CoreImage.CIContext.outputImageMaximumSize()", [self]), "CoreImage.CIContext.outputImageMaximumSize()") }
+    open func createCGImage(_ image: CIImage, from fromRect: CGRect) -> CGImage? { Stub.answer(Behaviour.value("CoreImage.CIContext.createCGImage(_:from:)", [self, image, fromRect]), "CoreImage.CIContext.createCGImage(_:from:)") }
+    open func createCGImage(_ image: CIImage, from fromRect: CGRect, format: CIFormat, colorSpace: CGColorSpace?) -> CGImage? { Stub.answer(Behaviour.value("CoreImage.CIContext.createCGImage(_:from:format:colorSpace:)", [self, image, fromRect, format, colorSpace]), "CoreImage.CIContext.createCGImage(_:from:format:colorSpace:)") }
+    open func createCGImage(_ image: CIImage, from fromRect: CGRect, format: CIFormat, colorSpace: CGColorSpace?, deferred: Bool) -> CGImage? { Stub.answer(Behaviour.value("CoreImage.CIContext.createCGImage(_:from:format:colorSpace:deferred:)", [self, image, fromRect, format, colorSpace, deferred]), "CoreImage.CIContext.createCGImage(_:from:format:colorSpace:deferred:)") }
+    open func tiffRepresentation(of image: CIImage, format: CIFormat, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) -> Data? { Stub.answer(Behaviour.value("CoreImage.CIContext.tiffRepresentation(of:format:colorSpace:options:)", [self, image, format, colorSpace, options]), "CoreImage.CIContext.tiffRepresentation(of:format:colorSpace:options:)") }
+    open func jpegRepresentation(of image: CIImage, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) -> Data? { Stub.answer(Behaviour.value("CoreImage.CIContext.jpegRepresentation(of:colorSpace:options:)", [self, image, colorSpace, options]), "CoreImage.CIContext.jpegRepresentation(of:colorSpace:options:)") }
+    open func heifRepresentation(of image: CIImage, format: CIFormat, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) -> Data? { Stub.answer(Behaviour.value("CoreImage.CIContext.heifRepresentation(of:format:colorSpace:options:)", [self, image, format, colorSpace, options]), "CoreImage.CIContext.heifRepresentation(of:format:colorSpace:options:)") }
+    open func heif10Representation(of image: CIImage, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) throws -> Data { Stub.answer(Behaviour.value("CoreImage.CIContext.heif10Representation(of:colorSpace:options:)", [self, image, colorSpace, options]), "CoreImage.CIContext.heif10Representation(of:colorSpace:options:)") }
+    open func pngRepresentation(of image: CIImage, format: CIFormat, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) -> Data? { Stub.answer(Behaviour.value("CoreImage.CIContext.pngRepresentation(of:format:colorSpace:options:)", [self, image, format, colorSpace, options]), "CoreImage.CIContext.pngRepresentation(of:format:colorSpace:options:)") }
     open func openEXRRepresentation(of image: CIImage, options: [CIImageRepresentationOption : Any] = [:]) throws -> Data { Stub.answer(Behaviour.value("CoreImage.CIContext.openEXRRepresentation(of:options:)", [self, image, options]), "CoreImage.CIContext.openEXRRepresentation(of:options:)") }
+    open func writeTIFFRepresentation(of image: CIImage, to url: URL, format: CIFormat, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) throws { Behaviour.call("CoreImage.CIContext.writeTIFFRepresentation(of:to:format:colorSpace:options:)", [self, image, url, format, colorSpace, options]) }
+    open func writePNGRepresentation(of image: CIImage, to url: URL, format: CIFormat, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) throws { Behaviour.call("CoreImage.CIContext.writePNGRepresentation(of:to:format:colorSpace:options:)", [self, image, url, format, colorSpace, options]) }
+    open func writeJPEGRepresentation(of image: CIImage, to url: URL, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) throws { Behaviour.call("CoreImage.CIContext.writeJPEGRepresentation(of:to:colorSpace:options:)", [self, image, url, colorSpace, options]) }
+    open func writeHEIFRepresentation(of image: CIImage, to url: URL, format: CIFormat, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) throws { Behaviour.call("CoreImage.CIContext.writeHEIFRepresentation(of:to:format:colorSpace:options:)", [self, image, url, format, colorSpace, options]) }
+    open func writeHEIF10Representation(of image: CIImage, to url: URL, colorSpace: CGColorSpace, options: [CIImageRepresentationOption : Any] = [:]) throws { Behaviour.call("CoreImage.CIContext.writeHEIF10Representation(of:to:colorSpace:options:)", [self, image, url, colorSpace, options]) }
     open func writeOpenEXRRepresentation(of image: CIImage, to url: URL, options: [CIImageRepresentationOption : Any] = [:]) throws { Behaviour.call("CoreImage.CIContext.writeOpenEXRRepresentation(of:to:options:)", [self, image, url, options]) }
     open func depthBlurEffectFilter(forImageURL url: URL, options: [AnyHashable : Any]? = nil) -> CIFilter? { Stub.answer(Behaviour.value("CoreImage.CIContext.depthBlurEffectFilter(forImageURL:options:)", [self, url, options]), "CoreImage.CIContext.depthBlurEffectFilter(forImageURL:options:)") }
     open func depthBlurEffectFilter(forImageData data: Data, options: [AnyHashable : Any]? = nil) -> CIFilter? { Stub.answer(Behaviour.value("CoreImage.CIContext.depthBlurEffectFilter(forImageData:options:)", [self, data, options]), "CoreImage.CIContext.depthBlurEffectFilter(forImageData:options:)") }
@@ -222,6 +257,7 @@ open class CIFilterShape: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIFilterShape() } }
     public init(rect r: CGRect) { super.init(); Behaviour.call("CoreImage.CIFilterShape.init(rect:)", [self, r]) }
+    open func transform(by m: CGAffineTransform, interior flag: Bool) -> CIFilterShape { Stub.answer(Behaviour.value("CoreImage.CIFilterShape.transform(by:interior:)", [self, m, flag]), "CoreImage.CIFilterShape.transform(by:interior:)") }
     open func insetBy(x dx: Int32, y dy: Int32) -> CIFilterShape { Stub.answer(Behaviour.value("CoreImage.CIFilterShape.insetBy(x:y:)", [self, dx, dy]), "CoreImage.CIFilterShape.insetBy(x:y:)") }
     open func union(with s2: CIFilterShape) -> CIFilterShape { Stub.answer(Behaviour.value("CoreImage.CIFilterShape.union(with:)", [self, s2]), "CoreImage.CIFilterShape.union(with:)") }
     open func union(with r: CGRect) -> CIFilterShape { Stub.answer(Behaviour.value("CoreImage.CIFilterShape.union(with:)", [self, r]), "CoreImage.CIFilterShape.union(with:)") }
@@ -245,18 +281,29 @@ open class CIImage: NSObject {
     open class var magenta: CIImage { get { Stub.statics.get("CIImage.magenta", "CoreImage.CIImage.magenta", Behaviour.value("CoreImage.CIImage.magenta", [])) } }
     open class var yellow: CIImage { get { Stub.statics.get("CIImage.yellow", "CoreImage.CIImage.yellow", Behaviour.value("CoreImage.CIImage.yellow", [])) } }
     open class var clear: CIImage { get { Stub.statics.get("CIImage.clear", "CoreImage.CIImage.clear", Behaviour.value("CoreImage.CIImage.clear", [])) } }
+    public init(cgImage image: CGImage) { super.init(); _stubValues.set("CIImage.cgImage", image as CGImage?); Behaviour.call("CoreImage.CIImage.init(cgImage:)", [self, image]) }
+    public init(cgImage image: CGImage, options: [CIImageOption : Any]? = nil) { super.init(); _stubValues.set("CIImage.cgImage", image as CGImage?); Behaviour.call("CoreImage.CIImage.init(cgImage:options:)", [self, image, options]) }
     public init?(data: Data) { super.init(); Behaviour.call("CoreImage.CIImage.init(data:)", [self, data]) }
     public init?(data: Data, options: [CIImageOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIImage.init(data:options:)", [self, data, options]) }
+    public init(bitmapData data: Data, bytesPerRow: Int, size: CGSize, format: CIFormat, colorSpace: CGColorSpace?) { super.init(); _stubValues.set("CIImage.colorSpace", colorSpace as CGColorSpace?); Behaviour.call("CoreImage.CIImage.init(bitmapData:bytesPerRow:size:format:colorSpace:)", [self, data, bytesPerRow, size, format, colorSpace]) }
+    public init(texture name: UInt32, size: CGSize, flipped: Bool, colorSpace: CGColorSpace?) { super.init(); _stubValues.set("CIImage.colorSpace", colorSpace as CGColorSpace?); Behaviour.call("CoreImage.CIImage.init(texture:size:flipped:colorSpace:)", [self, name, size, flipped, colorSpace]) }
     public init?(contentsOf url: URL) { super.init(); Behaviour.call("CoreImage.CIImage.init(contentsOf:)", [self, url]) }
     public init?(contentsOf url: URL, options: [CIImageOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIImage.init(contentsOf:options:)", [self, url, options]) }
+    public init(ioSurface surface: IOSurfaceRef) { super.init(); Behaviour.call("CoreImage.CIImage.init(ioSurface:)", [self, surface]) }
+    public init(ioSurface surface: IOSurfaceRef, options: [CIImageOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIImage.init(ioSurface:options:)", [self, surface, options]) }
     public init(color: CIColor) { super.init(); Behaviour.call("CoreImage.CIImage.init(color:)", [self, color]) }
+    open func transformed(by matrix: CGAffineTransform) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.transformed(by:)", [self, matrix]), "CoreImage.CIImage.transformed(by:)") }
+    open func transformed(by matrix: CGAffineTransform, highQualityDownsample: Bool) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.transformed(by:highQualityDownsample:)", [self, matrix, highQualityDownsample]), "CoreImage.CIImage.transformed(by:highQualityDownsample:)") }
     open func oriented(forExifOrientation orientation: Int32) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.oriented(forExifOrientation:)", [self, orientation]), "CoreImage.CIImage.oriented(forExifOrientation:)") }
+    open func orientationTransform(forExifOrientation orientation: Int32) -> CGAffineTransform { Stub.answer(Behaviour.value("CoreImage.CIImage.orientationTransform(forExifOrientation:)", [self, orientation]), "CoreImage.CIImage.orientationTransform(forExifOrientation:)") }
     open func composited(over dest: CIImage) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.composited(over:)", [self, dest]), "CoreImage.CIImage.composited(over:)") }
     open func cropped(to rect: CGRect) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.cropped(to:)", [self, rect]), "CoreImage.CIImage.cropped(to:)") }
     open func clampedToExtent() -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.clampedToExtent()", [self]), "CoreImage.CIImage.clampedToExtent()") }
     open func clamped(to rect: CGRect) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.clamped(to:)", [self, rect]), "CoreImage.CIImage.clamped(to:)") }
     open func applyingFilter(_ filterName: String, parameters params: [String : Any]) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.applyingFilter(_:parameters:)", [self, filterName, params]), "CoreImage.CIImage.applyingFilter(_:parameters:)") }
     open func applyingFilter(_ filterName: String) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.applyingFilter(_:)", [self, filterName]), "CoreImage.CIImage.applyingFilter(_:)") }
+    open func matchedToWorkingSpace(from colorSpace: CGColorSpace) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIImage.matchedToWorkingSpace(from:)", [self, colorSpace]), "CoreImage.CIImage.matchedToWorkingSpace(from:)") }
+    open func matchedFromWorkingSpace(to colorSpace: CGColorSpace) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIImage.matchedFromWorkingSpace(to:)", [self, colorSpace]), "CoreImage.CIImage.matchedFromWorkingSpace(to:)") }
     open func premultiplyingAlpha() -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.premultiplyingAlpha()", [self]), "CoreImage.CIImage.premultiplyingAlpha()") }
     open func unpremultiplyingAlpha() -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.unpremultiplyingAlpha()", [self]), "CoreImage.CIImage.unpremultiplyingAlpha()") }
     open func settingAlphaOne(in extent: CGRect) -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.settingAlphaOne(in:)", [self, extent]), "CoreImage.CIImage.settingAlphaOne(in:)") }
@@ -272,7 +319,9 @@ open class CIImage: NSObject {
     open var isOpaque: Bool { get { _stubValues.get("CIImage.isOpaque", "CoreImage.CIImage.isOpaque", Behaviour.value("CoreImage.CIImage.isOpaque", [self])) } }
     open var properties: [String : Any] { get { _stubValues.get("CIImage.properties", "CoreImage.CIImage.properties", Behaviour.value("CoreImage.CIImage.properties", [self])) } }
     open var url: URL? { get { _stubValues.get("CIImage.url", "CoreImage.CIImage.url", Behaviour.value("CoreImage.CIImage.url", [self])) } }
+    open var colorSpace: CGColorSpace? { get { _stubValues.get("CIImage.colorSpace", "CoreImage.CIImage.colorSpace", Behaviour.value("CoreImage.CIImage.colorSpace", [self])) } }
     open var contentHeadroom: Float { get { _stubValues.get("CIImage.contentHeadroom", "CoreImage.CIImage.contentHeadroom", Behaviour.value("CoreImage.CIImage.contentHeadroom", [self])) } }
+    open var cgImage: CGImage? { get { _stubValues.get("CIImage.cgImage", "CoreImage.CIImage.cgImage", Behaviour.value("CoreImage.CIImage.cgImage", [self])) } }
     open func regionOfInterest(for image: CIImage, in rect: CGRect) -> CGRect { Stub.answer(Behaviour.value("CoreImage.CIImage.regionOfInterest(for:in:)", [self, image, rect]), "CoreImage.CIImage.regionOfInterest(for:in:)") }
     open func autoAdjustmentFilters() -> [CIFilter] { Stub.answer(Behaviour.value("CoreImage.CIImage.autoAdjustmentFilters()", [self]), "CoreImage.CIImage.autoAdjustmentFilters()") }
     open func autoAdjustmentFilters(options: [CIImageAutoAdjustmentOption : Any]? = nil) -> [CIFilter] { Stub.answer(Behaviour.value("CoreImage.CIImage.autoAdjustmentFilters(options:)", [self, options]), "CoreImage.CIImage.autoAdjustmentFilters(options:)") }
@@ -297,6 +346,7 @@ open class CIImageAccumulator: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIImageAccumulator() } }
     public init?(extent: CGRect, format: CIFormat) { super.init(); _stubValues.set("CIImageAccumulator.extent", extent as CGRect); _stubValues.set("CIImageAccumulator.format", format as CIFormat); Behaviour.call("CoreImage.CIImageAccumulator.init(extent:format:)", [self, extent, format]) }
+    public init?(extent: CGRect, format: CIFormat, colorSpace: CGColorSpace) { super.init(); _stubValues.set("CIImageAccumulator.extent", extent as CGRect); _stubValues.set("CIImageAccumulator.format", format as CIFormat); Behaviour.call("CoreImage.CIImageAccumulator.init(extent:format:colorSpace:)", [self, extent, format, colorSpace]) }
     open var extent: CGRect { get { _stubValues.get("CIImageAccumulator.extent", "CoreImage.CIImageAccumulator.extent", Behaviour.value("CoreImage.CIImageAccumulator.extent", [self])) } }
     open var format: CIFormat { get { _stubValues.get("CIImageAccumulator.format", "CoreImage.CIImageAccumulator.format", Behaviour.value("CoreImage.CIImageAccumulator.format", [self])) } }
     open func image() -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImageAccumulator.image()", [self]), "CoreImage.CIImageAccumulator.image()") }
@@ -324,6 +374,7 @@ public protocol CIImageProcessorInput {
     var bytesPerRow: Int { get }
     var format: CIFormat { get }
     var baseAddress: UnsafeRawPointer { get }
+    var surface: IOSurfaceRef { get }
     var digest: UInt64 { get }
     var roiTileIndex: Int { get }
     var roiTileCount: Int { get }
@@ -333,6 +384,7 @@ extension CIImageProcessorInput {
     public var bytesPerRow: Int { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.bytesPerRow", [self]), "CoreImage.CIImageProcessorInput.bytesPerRow") } }
     public var format: CIFormat { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.format", [self]), "CoreImage.CIImageProcessorInput.format") } }
     public var baseAddress: UnsafeRawPointer { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.baseAddress", [self]), "CoreImage.CIImageProcessorInput.baseAddress") } }
+    public var surface: IOSurfaceRef { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.surface", [self]), "CoreImage.CIImageProcessorInput.surface") } }
     public var digest: UInt64 { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.digest", [self]), "CoreImage.CIImageProcessorInput.digest") } }
     public var roiTileIndex: Int { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.roiTileIndex", [self]), "CoreImage.CIImageProcessorInput.roiTileIndex") } }
     public var roiTileCount: Int { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorInput.roiTileCount", [self]), "CoreImage.CIImageProcessorInput.roiTileCount") } }
@@ -342,6 +394,7 @@ public protocol CIImageProcessorOutput {
     var bytesPerRow: Int { get }
     var format: CIFormat { get }
     var baseAddress: UnsafeMutableRawPointer { get }
+    var surface: IOSurfaceRef { get }
     var digest: UInt64 { get }
 }
 extension CIImageProcessorOutput {
@@ -349,6 +402,7 @@ extension CIImageProcessorOutput {
     public var bytesPerRow: Int { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorOutput.bytesPerRow", [self]), "CoreImage.CIImageProcessorOutput.bytesPerRow") } }
     public var format: CIFormat { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorOutput.format", [self]), "CoreImage.CIImageProcessorOutput.format") } }
     public var baseAddress: UnsafeMutableRawPointer { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorOutput.baseAddress", [self]), "CoreImage.CIImageProcessorOutput.baseAddress") } }
+    public var surface: IOSurfaceRef { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorOutput.surface", [self]), "CoreImage.CIImageProcessorOutput.surface") } }
     public var digest: UInt64 { get { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorOutput.digest", [self]), "CoreImage.CIImageProcessorOutput.digest") } }
 }
 open class CIKernel: NSObject {
@@ -380,6 +434,7 @@ open class CIBlendKernel: CIColorKernel {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIBlendKernel() } }
     public convenience init?(source string: String) { self.init(); Behaviour.call("CoreImage.CIBlendKernel.init(source:)", [self, string]) }
     open func apply(foreground: CIImage, background: CIImage) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIBlendKernel.apply(foreground:background:)", [self, foreground, background]), "CoreImage.CIBlendKernel.apply(foreground:background:)") }
+    open func apply(foreground: CIImage, background: CIImage, colorSpace: CGColorSpace) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIBlendKernel.apply(foreground:background:colorSpace:)", [self, foreground, background, colorSpace]), "CoreImage.CIBlendKernel.apply(foreground:background:colorSpace:)") }
     open class var componentAdd: CIBlendKernel { get { Stub.statics.get("CIBlendKernel.componentAdd", "CoreImage.CIBlendKernel.componentAdd", Behaviour.value("CoreImage.CIBlendKernel.componentAdd", [])) } }
     open class var componentMultiply: CIBlendKernel { get { Stub.statics.get("CIBlendKernel.componentMultiply", "CoreImage.CIBlendKernel.componentMultiply", Behaviour.value("CoreImage.CIBlendKernel.componentMultiply", [])) } }
     open class var componentMin: CIBlendKernel { get { Stub.statics.get("CIBlendKernel.componentMin", "CoreImage.CIBlendKernel.componentMin", Behaviour.value("CoreImage.CIBlendKernel.componentMin", [])) } }
@@ -489,6 +544,7 @@ open class CIRenderDestination: NSObject {
     open var isFlipped: Bool { get { _stubValues.get("CIRenderDestination.isFlipped", "CoreImage.CIRenderDestination.isFlipped", Behaviour.value("CoreImage.CIRenderDestination.isFlipped", [self])) } set { _stubValues.set("CIRenderDestination.isFlipped", newValue); Behaviour.call("CoreImage.CIRenderDestination.isFlipped=", [self, newValue]) } }
     open var isDithered: Bool { get { _stubValues.get("CIRenderDestination.isDithered", "CoreImage.CIRenderDestination.isDithered", Behaviour.value("CoreImage.CIRenderDestination.isDithered", [self])) } set { _stubValues.set("CIRenderDestination.isDithered", newValue); Behaviour.call("CoreImage.CIRenderDestination.isDithered=", [self, newValue]) } }
     open var isClamped: Bool { get { _stubValues.get("CIRenderDestination.isClamped", "CoreImage.CIRenderDestination.isClamped", Behaviour.value("CoreImage.CIRenderDestination.isClamped", [self])) } set { _stubValues.set("CIRenderDestination.isClamped", newValue); Behaviour.call("CoreImage.CIRenderDestination.isClamped=", [self, newValue]) } }
+    open var colorSpace: CGColorSpace? { get { _stubValues.get("CIRenderDestination.colorSpace", "CoreImage.CIRenderDestination.colorSpace", Behaviour.value("CoreImage.CIRenderDestination.colorSpace", [self])) } set { _stubValues.set("CIRenderDestination.colorSpace", newValue); Behaviour.call("CoreImage.CIRenderDestination.colorSpace=", [self, newValue]) } }
     open var blendKernel: CIBlendKernel? { get { _stubValues.get("CIRenderDestination.blendKernel", "CoreImage.CIRenderDestination.blendKernel", Behaviour.value("CoreImage.CIRenderDestination.blendKernel", [self])) } set { _stubValues.set("CIRenderDestination.blendKernel", newValue); Behaviour.call("CoreImage.CIRenderDestination.blendKernel=", [self, newValue]) } }
     open var blendsInDestinationColorSpace: Bool { get { _stubValues.get("CIRenderDestination.blendsInDestinationColorSpace", "CoreImage.CIRenderDestination.blendsInDestinationColorSpace", Behaviour.value("CoreImage.CIRenderDestination.blendsInDestinationColorSpace", [self])) } set { _stubValues.set("CIRenderDestination.blendsInDestinationColorSpace", newValue); Behaviour.call("CoreImage.CIRenderDestination.blendsInDestinationColorSpace=", [self, newValue]) } }
 }
@@ -536,6 +592,7 @@ open class CIVector: NSObject {
     public convenience init(x: CGFloat, y: CGFloat, z: CGFloat, w: CGFloat) { self.init(); _stubValues.set("CIVector.x", x as CGFloat); _stubValues.set("CIVector.y", y as CGFloat); _stubValues.set("CIVector.z", z as CGFloat); _stubValues.set("CIVector.w", w as CGFloat); Behaviour.call("CoreImage.CIVector.init(x:y:z:w:)", [self, x, y, z, w]) }
     public convenience init(cgPoint p: CGPoint) { self.init(); Behaviour.call("CoreImage.CIVector.init(cgPoint:)", [self, p]) }
     public convenience init(cgRect r: CGRect) { self.init(); Behaviour.call("CoreImage.CIVector.init(cgRect:)", [self, r]) }
+    public convenience init(cgAffineTransform r: CGAffineTransform) { self.init(); Behaviour.call("CoreImage.CIVector.init(cgAffineTransform:)", [self, r]) }
     public convenience init(string representation: String) { self.init(); Behaviour.call("CoreImage.CIVector.init(string:)", [self, representation]) }
     open func value(at index: Int) -> CGFloat { Stub.answer(Behaviour.value("CoreImage.CIVector.value(at:)", [self, index]), "CoreImage.CIVector.value(at:)") }
     open var count: Int { get { _stubValues.get("CIVector.count", "CoreImage.CIVector.count", Behaviour.value("CoreImage.CIVector.count", [self])) } }
@@ -545,6 +602,7 @@ open class CIVector: NSObject {
     open var w: CGFloat { get { _stubValues.get("CIVector.w", "CoreImage.CIVector.w", Behaviour.value("CoreImage.CIVector.w", [self])) } }
     open var cgPointValue: CGPoint { get { _stubValues.get("CIVector.cgPointValue", "CoreImage.CIVector.cgPointValue", Behaviour.value("CoreImage.CIVector.cgPointValue", [self])) } }
     open var cgRectValue: CGRect { get { _stubValues.get("CIVector.cgRectValue", "CoreImage.CIVector.cgRectValue", Behaviour.value("CoreImage.CIVector.cgRectValue", [self])) } }
+    open var cgAffineTransformValue: CGAffineTransform { get { _stubValues.get("CIVector.cgAffineTransformValue", "CoreImage.CIVector.cgAffineTransformValue", Behaviour.value("CoreImage.CIVector.cgAffineTransformValue", [self])) } }
     open var stringRepresentation: String { get { _stubValues.get("CIVector.stringRepresentation", "CoreImage.CIVector.stringRepresentation", Behaviour.value("CoreImage.CIVector.stringRepresentation", [self])) } }
 }
 extension CIVector: _StubMakeable {}
@@ -753,6 +811,9 @@ extension CIImageAutoAdjustmentOption {
     public static var features: CIImageAutoAdjustmentOption { CIImageAutoAdjustmentOption(rawValue: "features") }
     public static var crop: CIImageAutoAdjustmentOption { CIImageAutoAdjustmentOption(rawValue: "crop") }
     public static var level: CIImageAutoAdjustmentOption { CIImageAutoAdjustmentOption(rawValue: "level") }
+}
+extension CIImage {
+    public convenience init(imageProvider p: Any, size width: Int, _ height: Int, format f: CIFormat, colorSpace cs: CGColorSpace?, options: [CIImageOption : Any]? = nil) { self.init(); _stubValues.set("CIImage.colorSpace", cs as CGColorSpace?); Behaviour.call("CoreImage.CIImage.init(imageProvider:size:_:format:colorSpace:options:)", [self, p, width, height, f, cs, options]) }
 }
 extension NSObject {
     open func provideImageData(_ data: UnsafeMutableRawPointer, bytesPerRow rowbytes: Int, origin x: Int, _ y: Int, size width: Int, _ height: Int, userInfo info: Any?) { Behaviour.call("CoreImage.NSObject.provideImageData(_:bytesPerRow:origin:_:size:_:userInfo:)", [self, data, rowbytes, x, y, width, height, info]) }

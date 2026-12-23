@@ -16,7 +16,7 @@ extension ActivityAttributes {
 public enum ActivityStyle {
     case standard
     case transient
-    public static func ==(a: ActivityStyle, b: ActivityStyle) -> Bool { Stub.answer(Behaviour.value("ActivityKit.ActivityStyle.==(a:b:)", [a, b]), "ActivityKit.ActivityStyle.==(a:b:)") }
+    public static func ==(a: ActivityStyle, b: ActivityStyle) -> Bool { Stub.equal(Behaviour.value("ActivityKit.ActivityStyle.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("ActivityKit.ActivityStyle.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityStyle.hashValue", [self]), "ActivityKit.ActivityStyle.hashValue") } }
 }
@@ -113,7 +113,7 @@ public enum ActivityState: Sendable, Codable, Hashable {
     case ended
     case dismissed
     case stale
-    public static func ==(a: ActivityState, b: ActivityState) -> Bool { Stub.answer(Behaviour.value("ActivityKit.ActivityState.==(a:b:)", [a, b]), "ActivityKit.ActivityState.==(a:b:)") }
+    public static func ==(a: ActivityState, b: ActivityState) -> Bool { Stub.equal(Behaviour.value("ActivityKit.ActivityState.==(a:b:)", [a, b]), [a, b]) }
     public func encode(to encoder: any Encoder) throws { Behaviour.call("ActivityKit.ActivityState.encode(to:)", [self, encoder]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("ActivityKit.ActivityState.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityState.hashValue", [self]), "ActivityKit.ActivityState.hashValue") } }
@@ -132,12 +132,12 @@ public struct AlertConfiguration: Equatable, Sendable {
     public var body: LocalizedStringResource = Stub.value("ActivityKit.AlertConfiguration.body")
     public var sound: AlertConfiguration.AlertSound = Stub.value("ActivityKit.AlertConfiguration.sound")
     public init(title: LocalizedStringResource, body: LocalizedStringResource, sound: AlertConfiguration.AlertSound) { self.title = title ; self.body = body ; self.sound = sound }
-    public static func ==(a: AlertConfiguration, b: AlertConfiguration) -> Bool { Stub.answer(Behaviour.value("ActivityKit.AlertConfiguration.==(a:b:)", [a, b]), "ActivityKit.AlertConfiguration.==(a:b:)") }
+    public static func ==(a: AlertConfiguration, b: AlertConfiguration) -> Bool { Stub.equal(Behaviour.value("ActivityKit.AlertConfiguration.==(a:b:)", [a, b]), [a, b]) }
     public struct AlertSound: Equatable, Sendable {
         public init() {}
         public static var `default`: AlertConfiguration.AlertSound { get { Stub.statics.get("AlertConfiguration.AlertSound.`default`", "ActivityKit.AlertConfiguration.AlertSound.`default`", Behaviour.value("ActivityKit.AlertConfiguration.AlertSound.`default`", [])) } }
         public static func named(_ name: String) -> AlertConfiguration.AlertSound { Stub.answer(Behaviour.value("ActivityKit.AlertConfiguration.AlertSound.named(_:)", [name]), "ActivityKit.AlertConfiguration.AlertSound.named(_:)") }
-        public static func ==(a: AlertConfiguration.AlertSound, b: AlertConfiguration.AlertSound) -> Bool { Stub.answer(Behaviour.value("ActivityKit.AlertConfiguration.AlertSound.==(a:b:)", [a, b]), "ActivityKit.AlertConfiguration.AlertSound.==(a:b:)") }
+        public static func ==(a: AlertConfiguration.AlertSound, b: AlertConfiguration.AlertSound) -> Bool { Stub.equal(Behaviour.value("ActivityKit.AlertConfiguration.AlertSound.==(a:b:)", [a, b]), [a, b]) }
     }
 }
 extension AlertConfiguration.AlertSound: StubDefault { public static var stubDefault: AlertConfiguration.AlertSound { AlertConfiguration.AlertSound() } }
@@ -147,7 +147,7 @@ public struct ActivityUIDismissalPolicy: Equatable, Sendable {
     public static var `default`: ActivityUIDismissalPolicy { get { Stub.statics.get("ActivityUIDismissalPolicy.`default`", "ActivityKit.ActivityUIDismissalPolicy.`default`", Behaviour.value("ActivityKit.ActivityUIDismissalPolicy.`default`", [])) } }
     public static var immediate: ActivityUIDismissalPolicy { get { Stub.statics.get("ActivityUIDismissalPolicy.immediate", "ActivityKit.ActivityUIDismissalPolicy.immediate", Behaviour.value("ActivityKit.ActivityUIDismissalPolicy.immediate", [])) } }
     public static func after(_ date: Date) -> ActivityUIDismissalPolicy { Stub.answer(Behaviour.value("ActivityKit.ActivityUIDismissalPolicy.after(_:)", [date]), "ActivityKit.ActivityUIDismissalPolicy.after(_:)") }
-    public static func ==(a: ActivityUIDismissalPolicy, b: ActivityUIDismissalPolicy) -> Bool { Stub.answer(Behaviour.value("ActivityKit.ActivityUIDismissalPolicy.==(a:b:)", [a, b]), "ActivityKit.ActivityUIDismissalPolicy.==(a:b:)") }
+    public static func ==(a: ActivityUIDismissalPolicy, b: ActivityUIDismissalPolicy) -> Bool { Stub.equal(Behaviour.value("ActivityKit.ActivityUIDismissalPolicy.==(a:b:)", [a, b]), [a, b]) }
 }
 extension ActivityUIDismissalPolicy: StubDefault { public static var stubDefault: ActivityUIDismissalPolicy { ActivityUIDismissalPolicy() } }
 final public class ActivityAuthorizationInfo {
@@ -203,7 +203,7 @@ public enum ActivityAuthorizationError: CustomNSError, LocalizedError {
     public var errorCode: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityAuthorizationError.errorCode", [self]), "ActivityKit.ActivityAuthorizationError.errorCode") } }
     public var failureReason: String? { get { Stub.answer(Behaviour.value("ActivityKit.ActivityAuthorizationError.failureReason", [self]), "ActivityKit.ActivityAuthorizationError.failureReason") } }
     public var recoverySuggestion: String? { get { Stub.answer(Behaviour.value("ActivityKit.ActivityAuthorizationError.recoverySuggestion", [self]), "ActivityKit.ActivityAuthorizationError.recoverySuggestion") } }
-    public static func ==(a: ActivityAuthorizationError, b: ActivityAuthorizationError) -> Bool { Stub.answer(Behaviour.value("ActivityKit.ActivityAuthorizationError.==(a:b:)", [a, b]), "ActivityKit.ActivityAuthorizationError.==(a:b:)") }
+    public static func ==(a: ActivityAuthorizationError, b: ActivityAuthorizationError) -> Bool { Stub.equal(Behaviour.value("ActivityKit.ActivityAuthorizationError.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("ActivityKit.ActivityAuthorizationError.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityAuthorizationError.hashValue", [self]), "ActivityKit.ActivityAuthorizationError.hashValue") } }
 }
@@ -211,7 +211,7 @@ public struct PushType: Equatable {
     public init() {}
     public static var token: PushType { get { Stub.statics.get("PushType.token", "ActivityKit.PushType.token", Behaviour.value("ActivityKit.PushType.token", [])) } }
     public static func channel(_ name: String) -> PushType { Stub.answer(Behaviour.value("ActivityKit.PushType.channel(_:)", [name]), "ActivityKit.PushType.channel(_:)") }
-    public static func ==(a: PushType, b: PushType) -> Bool { Stub.answer(Behaviour.value("ActivityKit.PushType.==(a:b:)", [a, b]), "ActivityKit.PushType.==(a:b:)") }
+    public static func ==(a: PushType, b: PushType) -> Bool { Stub.equal(Behaviour.value("ActivityKit.PushType.==(a:b:)", [a, b]), [a, b]) }
 }
 extension PushType: StubDefault { public static var stubDefault: PushType { PushType() } }
 extension ActivityContent {

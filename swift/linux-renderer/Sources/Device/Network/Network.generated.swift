@@ -3,21 +3,33 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 public class NWProtocolTLS: NWProtocol {
-    public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolTLS() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolTLS.definition", "Network.NWProtocolTLS.definition", Behaviour.value("Network.NWProtocolTLS.definition", [])) } }
     public class Options: NWProtocolOptions {
-        public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
     }
     public class Metadata: NWProtocolMetadata {
-        public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
     }
 }
@@ -55,7 +67,7 @@ public struct IPv4Address: IPAddress, Hashable, CustomDebugStringConvertible {
     public init?(_ rawValue: Data, _ interface: NWInterface? = nil) {}
     public init?(_ string: String) {}
     public var interface: NWInterface? = Stub.value("Network.IPv4Address.interface")
-    public static func ==(lhs: IPv4Address, rhs: IPv4Address) -> Bool { Stub.answer(Behaviour.value("Network.IPv4Address.==(lhs:rhs:)", [lhs, rhs]), "Network.IPv4Address.==(lhs:rhs:)") }
+    public static func ==(lhs: IPv4Address, rhs: IPv4Address) -> Bool { Stub.equal(Behaviour.value("Network.IPv4Address.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Network.IPv4Address.hash(into:)", [self, hasher]) }
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.IPv4Address.debugDescription", [self]), "Network.IPv4Address.debugDescription") } }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.IPv4Address.hashValue", [self]), "Network.IPv4Address.hashValue") } }
@@ -69,6 +81,7 @@ public struct IPv6Address: IPAddress, Hashable, CustomDebugStringConvertible {
     public static var nodeLocalNodes: IPv6Address { get { Stub.statics.get("IPv6Address.nodeLocalNodes", "Network.IPv6Address.nodeLocalNodes", Behaviour.value("Network.IPv6Address.nodeLocalNodes", [])) } }
     public static var linkLocalNodes: IPv6Address { get { Stub.statics.get("IPv6Address.linkLocalNodes", "Network.IPv6Address.linkLocalNodes", Behaviour.value("Network.IPv6Address.linkLocalNodes", [])) } }
     public static var linkLocalRouters: IPv6Address { get { Stub.statics.get("IPv6Address.linkLocalRouters", "Network.IPv6Address.linkLocalRouters", Behaviour.value("Network.IPv6Address.linkLocalRouters", [])) } }
+    public var isAny: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isAny", [self]), "Network.IPv6Address.isAny") } }
     public var isLoopback: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isLoopback", [self]), "Network.IPv6Address.isLoopback") } }
     public var isLinkLocal: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isLinkLocal", [self]), "Network.IPv6Address.isLinkLocal") } }
     public var isMulticast: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isMulticast", [self]), "Network.IPv6Address.isMulticast") } }
@@ -76,7 +89,7 @@ public struct IPv6Address: IPAddress, Hashable, CustomDebugStringConvertible {
     public init?(_ string: String) {}
     public var interface: NWInterface? = Stub.value("Network.IPv6Address.interface")
     public var rawValue: Data { get { Stub.answer(Behaviour.value("Network.IPv6Address.rawValue", [self]), "Network.IPv6Address.rawValue") } }
-    public static func ==(lhs: IPv6Address, rhs: IPv6Address) -> Bool { Stub.answer(Behaviour.value("Network.IPv6Address.==(lhs:rhs:)", [lhs, rhs]), "Network.IPv6Address.==(lhs:rhs:)") }
+    public static func ==(lhs: IPv6Address, rhs: IPv6Address) -> Bool { Stub.equal(Behaviour.value("Network.IPv6Address.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Network.IPv6Address.hash(into:)", [self, hasher]) }
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.IPv6Address.debugDescription", [self]), "Network.IPv6Address.debugDescription") } }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.IPv6Address.hashValue", [self]), "Network.IPv6Address.hashValue") } }
@@ -99,7 +112,7 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
     case url(URL)
     case opaque(nw_endpoint_t)
     public var interface: NWInterface? { get { Stub.answer(Behaviour.value("Network.NWEndpoint.interface", [self]), "Network.NWEndpoint.interface") } }
-    public static func ==(lhs: NWEndpoint, rhs: NWEndpoint) -> Bool { Stub.answer(Behaviour.value("Network.NWEndpoint.==(lhs:rhs:)", [lhs, rhs]), "Network.NWEndpoint.==(lhs:rhs:)") }
+    public static func ==(lhs: NWEndpoint, rhs: NWEndpoint) -> Bool { Stub.equal(Behaviour.value("Network.NWEndpoint.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWEndpoint.hash(into:)", [self, hasher]) }
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWEndpoint.debugDescription", [self]), "Network.NWEndpoint.debugDescription") } }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWEndpoint.hashValue", [self]), "Network.NWEndpoint.hashValue") } }
@@ -112,7 +125,7 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
         public init(_ string: String) { self = Stub.value("Network.NWEndpoint.Host.init(_:)") }
         public var interface: NWInterface? { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.interface", [self]), "Network.NWEndpoint.Host.interface") } }
         public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.debugDescription", [self]), "Network.NWEndpoint.Host.debugDescription") } }
-        public static func ==(a: NWEndpoint.Host, b: NWEndpoint.Host) -> Bool { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.==(a:b:)", [a, b]), "Network.NWEndpoint.Host.==(a:b:)") }
+        public static func ==(a: NWEndpoint.Host, b: NWEndpoint.Host) -> Bool { Stub.equal(Behaviour.value("Network.NWEndpoint.Host.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWEndpoint.Host.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.hashValue", [self]), "Network.NWEndpoint.Host.hashValue") } }
     }
@@ -139,7 +152,7 @@ public enum NWError: Swift.Error, CustomDebugStringConvertible, Equatable {
     case posix(POSIXErrorCode)
     case tls(OSStatus)
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWError.debugDescription", [self]), "Network.NWError.debugDescription") } }
-    public static func ==(a: NWError, b: NWError) -> Bool { Stub.answer(Behaviour.value("Network.NWError.==(a:b:)", [a, b]), "Network.NWError.==(a:b:)") }
+    public static func ==(a: NWError, b: NWError) -> Bool { Stub.equal(Behaviour.value("Network.NWError.==(a:b:)", [a, b]), [a, b]) }
 }
 final public class NWListener: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
@@ -159,7 +172,7 @@ final public class NWListener: CustomDebugStringConvertible {
     final public func cancel() { Behaviour.call("Network.NWListener.cancel()", [self]) }
     public struct Service: Equatable, CustomDebugStringConvertible, Sendable {
         public init() {}
-        public static func ==(lhs: NWListener.Service, rhs: NWListener.Service) -> Bool { Stub.answer(Behaviour.value("Network.NWListener.Service.==(lhs:rhs:)", [lhs, rhs]), "Network.NWListener.Service.==(lhs:rhs:)") }
+        public static func ==(lhs: NWListener.Service, rhs: NWListener.Service) -> Bool { Stub.equal(Behaviour.value("Network.NWListener.Service.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWListener.Service.debugDescription", [self]), "Network.NWListener.Service.debugDescription") } }
         public var name: String? = Stub.value("Network.NWListener.Service.name")
         public var type: String = Stub.value("Network.NWListener.Service.type")
@@ -174,7 +187,7 @@ final public class NWListener: CustomDebugStringConvertible {
         case ready
         case failed(NWError)
         case cancelled
-        public static func ==(a: NWListener.State, b: NWListener.State) -> Bool { Stub.answer(Behaviour.value("Network.NWListener.State.==(a:b:)", [a, b]), "Network.NWListener.State.==(a:b:)") }
+        public static func ==(a: NWListener.State, b: NWListener.State) -> Bool { Stub.equal(Behaviour.value("Network.NWListener.State.==(a:b:)", [a, b]), [a, b]) }
     }
     public enum ServiceRegistrationChange {
         case add(NWEndpoint)
@@ -186,7 +199,7 @@ extension NWListener: _StubMakeable {}
 public struct NWInterface: Hashable, CustomDebugStringConvertible, Sendable {
     public init() {}
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWInterface.debugDescription", [self]), "Network.NWInterface.debugDescription") } }
-    public static func ==(lhs: NWInterface, rhs: NWInterface) -> Bool { Stub.answer(Behaviour.value("Network.NWInterface.==(lhs:rhs:)", [lhs, rhs]), "Network.NWInterface.==(lhs:rhs:)") }
+    public static func ==(lhs: NWInterface, rhs: NWInterface) -> Bool { Stub.equal(Behaviour.value("Network.NWInterface.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWInterface.hash(into:)", [self, hasher]) }
     public var type: NWInterface.InterfaceType { get { Stub.answer(Behaviour.value("Network.NWInterface.type", [self]), "Network.NWInterface.type") } }
     public var name: String { get { Stub.answer(Behaviour.value("Network.NWInterface.name", [self]), "Network.NWInterface.name") } }
@@ -198,7 +211,7 @@ public struct NWInterface: Hashable, CustomDebugStringConvertible, Sendable {
         case cellular
         case wiredEthernet
         case loopback
-        public static func ==(a: NWInterface.InterfaceType, b: NWInterface.InterfaceType) -> Bool { Stub.answer(Behaviour.value("Network.NWInterface.InterfaceType.==(a:b:)", [a, b]), "Network.NWInterface.InterfaceType.==(a:b:)") }
+        public static func ==(a: NWInterface.InterfaceType, b: NWInterface.InterfaceType) -> Bool { Stub.equal(Behaviour.value("Network.NWInterface.InterfaceType.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWInterface.InterfaceType.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWInterface.InterfaceType.hashValue", [self]), "Network.NWInterface.InterfaceType.hashValue") } }
     }
@@ -215,14 +228,24 @@ public struct NWPath: Equatable, CustomDebugStringConvertible, Sendable {
     public var supportsDNS: Bool = Stub.value("Network.NWPath.supportsDNS")
     public var localEndpoint: NWEndpoint? = Stub.value("Network.NWPath.localEndpoint")
     public var remoteEndpoint: NWEndpoint? = Stub.value("Network.NWPath.remoteEndpoint")
-    public static func ==(lhs: NWPath, rhs: NWPath) -> Bool { Stub.answer(Behaviour.value("Network.NWPath.==(lhs:rhs:)", [lhs, rhs]), "Network.NWPath.==(lhs:rhs:)") }
+    public static func ==(lhs: NWPath, rhs: NWPath) -> Bool { Stub.equal(Behaviour.value("Network.NWPath.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public enum Status: Sendable {
         case satisfied
         case unsatisfied
         case requiresConnection
-        public static func ==(a: NWPath.Status, b: NWPath.Status) -> Bool { Stub.answer(Behaviour.value("Network.NWPath.Status.==(a:b:)", [a, b]), "Network.NWPath.Status.==(a:b:)") }
+        public static func ==(a: NWPath.Status, b: NWPath.Status) -> Bool { Stub.equal(Behaviour.value("Network.NWPath.Status.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWPath.Status.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWPath.Status.hashValue", [self]), "Network.NWPath.Status.hashValue") } }
+    }
+    public enum UnsatisfiedReason: Sendable {
+        case notAvailable
+        case cellularDenied
+        case wifiDenied
+        case localNetworkDenied
+        case vpnInactive
+        public static func ==(a: NWPath.UnsatisfiedReason, b: NWPath.UnsatisfiedReason) -> Bool { Stub.equal(Behaviour.value("Network.NWPath.UnsatisfiedReason.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWPath.UnsatisfiedReason.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWPath.UnsatisfiedReason.hashValue", [self]), "Network.NWPath.UnsatisfiedReason.hashValue") } }
     }
 }
 extension NWPath: StubDefault { public static var stubDefault: NWPath { NWPath() } }
@@ -235,6 +258,8 @@ final public class NWPathMonitor {
     final public func start(queue: DispatchQueue) { Behaviour.call("Network.NWPathMonitor.start(queue:)", [self, queue]) }
     final public func cancel() { Behaviour.call("Network.NWPathMonitor.cancel()", [self]) }
     public var queue: DispatchQueue? { get { _stubValues.get("NWPathMonitor.queue", "Network.NWPathMonitor.queue", Behaviour.value("Network.NWPathMonitor.queue", [self])) } }
+    public var debugDescription: String { get { _stubValues.get("NWPathMonitor.debugDescription", "Network.NWPathMonitor.debugDescription", Behaviour.value("Network.NWPathMonitor.debugDescription", [self])) } }
+    final public func makeAsyncIterator() -> NWPathMonitor.Iterator { Stub.answer(Behaviour.value("Network.NWPathMonitor.makeAsyncIterator()", [self]), "Network.NWPathMonitor.makeAsyncIterator()") }
     public struct Iterator {
         public init() {}
         public mutating func next() async -> NWPathMonitor.Element? { Stub.answer(Behaviour.value("Network.NWPathMonitor.Iterator.next()", [self]), "Network.NWPathMonitor.Iterator.next()") }
@@ -247,7 +272,7 @@ public class NWProtocolDefinition: Equatable, CustomDebugStringConvertible, @unc
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolDefinition() } }
-    public static func ==(lhs: NWProtocolDefinition, rhs: NWProtocolDefinition) -> Bool { Stub.answer(Behaviour.value("Network.NWProtocolDefinition.==(lhs:rhs:)", [lhs, rhs]), "Network.NWProtocolDefinition.==(lhs:rhs:)") }
+    public static func ==(lhs: NWProtocolDefinition, rhs: NWProtocolDefinition) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolDefinition.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public var name: String { get { _stubValues.get("NWProtocolDefinition.name", "Network.NWProtocolDefinition.name", Behaviour.value("Network.NWProtocolDefinition.name", [self])) } }
     public var debugDescription: String { get { _stubValues.get("NWProtocolDefinition.debugDescription", "Network.NWProtocolDefinition.debugDescription", Behaviour.value("Network.NWProtocolDefinition.debugDescription", [self])) } }
 }
@@ -271,15 +296,12 @@ public class NWProtocol: @unchecked Sendable {
 }
 extension NWProtocol: _StubMakeable {}
 public class NWProtocolTCP: NWProtocol {
-    public override init() { super.init() }
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolTCP() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolTCP.definition", "Network.NWProtocolTCP.definition", Behaviour.value("Network.NWProtocolTCP.definition", [])) } }
     public class Options: NWProtocolOptions {
-        public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
     }
     public class Metadata: NWProtocolMetadata {
-        public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
     }
 }
@@ -299,6 +321,7 @@ final public class NWConnection: CustomDebugStringConvertible {
     final public func start(queue: DispatchQueue) { Behaviour.call("Network.NWConnection.start(queue:)", [self, queue]) }
     public var queue: DispatchQueue? { get { _stubValues.get("NWConnection.queue", "Network.NWConnection.queue", Behaviour.value("Network.NWConnection.queue", [self])) } }
     final public func cancel() { Behaviour.call("Network.NWConnection.cancel()", [self]) }
+    final public func forceCancel() { Behaviour.call("Network.NWConnection.forceCancel()", [self]) }
     final public func restart() { Behaviour.call("Network.NWConnection.restart()", [self]) }
     @preconcurrency final public func receive(minimumIncompleteLength: Int, maximumLength: Int, completion: @escaping @Sendable (_ content: Data?, _ contentContext: NWConnection.ContentContext?, _ isComplete: Bool, _ error: NWError?) -> Void) { Behaviour.call("Network.NWConnection.receive(minimumIncompleteLength:maximumLength:completion:)", [self, minimumIncompleteLength, maximumLength, completion]) }
     final public func batch(_ block: () -> Void) { Behaviour.call("Network.NWConnection.batch(_:)", [self, "<closure>"]) }
@@ -309,7 +332,7 @@ final public class NWConnection: CustomDebugStringConvertible {
         case ready
         case failed(NWError)
         case cancelled
-        public static func ==(a: NWConnection.State, b: NWConnection.State) -> Bool { Stub.answer(Behaviour.value("Network.NWConnection.State.==(a:b:)", [a, b]), "Network.NWConnection.State.==(a:b:)") }
+        public static func ==(a: NWConnection.State, b: NWConnection.State) -> Bool { Stub.equal(Behaviour.value("Network.NWConnection.State.==(a:b:)", [a, b]), [a, b]) }
     }
     public class ContentContext: @unchecked Sendable {
         public let _stubValues = StubValues()
@@ -320,6 +343,10 @@ final public class NWConnection: CustomDebugStringConvertible {
         public static var defaultMessage: NWConnection.ContentContext { get { Stub.statics.get("NWConnection.ContentContext.defaultMessage", "Network.NWConnection.ContentContext.defaultMessage", Behaviour.value("Network.NWConnection.ContentContext.defaultMessage", [])) } }
         public static var finalMessage: NWConnection.ContentContext { get { Stub.statics.get("NWConnection.ContentContext.finalMessage", "Network.NWConnection.ContentContext.finalMessage", Behaviour.value("Network.NWConnection.ContentContext.finalMessage", [])) } }
         public static var defaultStream: NWConnection.ContentContext { get { Stub.statics.get("NWConnection.ContentContext.defaultStream", "Network.NWConnection.ContentContext.defaultStream", Behaviour.value("Network.NWConnection.ContentContext.defaultStream", [])) } }
+    }
+    public enum SendCompletion {
+        @preconcurrency case contentProcessed(@Sendable (_ error: NWError?) -> Void)
+        case idempotent
     }
     public struct EstablishmentReport: CustomDebugStringConvertible, Sendable {
         public init() {}
@@ -343,7 +370,7 @@ final public class NWConnection: CustomDebugStringConvertible {
                 case query
                 case cache
                 case expiredCache
-                public static func ==(a: NWConnection.EstablishmentReport.Resolution.Source, b: NWConnection.EstablishmentReport.Resolution.Source) -> Bool { Stub.answer(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.Source.==(a:b:)", [a, b]), "Network.NWConnection.EstablishmentReport.Resolution.Source.==(a:b:)") }
+                public static func ==(a: NWConnection.EstablishmentReport.Resolution.Source, b: NWConnection.EstablishmentReport.Resolution.Source) -> Bool { Stub.equal(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.Source.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWConnection.EstablishmentReport.Resolution.Source.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.Source.hashValue", [self]), "Network.NWConnection.EstablishmentReport.Resolution.Source.hashValue") } }
             }
@@ -353,7 +380,7 @@ final public class NWConnection: CustomDebugStringConvertible {
                 case tcp
                 case tls
                 case https
-                public static func ==(a: NWConnection.EstablishmentReport.Resolution.DNSProtocol, b: NWConnection.EstablishmentReport.Resolution.DNSProtocol) -> Bool { Stub.answer(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.DNSProtocol.==(a:b:)", [a, b]), "Network.NWConnection.EstablishmentReport.Resolution.DNSProtocol.==(a:b:)") }
+                public static func ==(a: NWConnection.EstablishmentReport.Resolution.DNSProtocol, b: NWConnection.EstablishmentReport.Resolution.DNSProtocol) -> Bool { Stub.equal(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.DNSProtocol.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWConnection.EstablishmentReport.Resolution.DNSProtocol.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.DNSProtocol.hashValue", [self]), "Network.NWConnection.EstablishmentReport.Resolution.DNSProtocol.hashValue") } }
             }
@@ -418,6 +445,7 @@ final public class NWConnectionGroup: CustomDebugStringConvertible {
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: NWConnectionGroup.State) -> Void)? { get { _stubValues.get("NWConnectionGroup.stateUpdateHandler", "Network.NWConnectionGroup.stateUpdateHandler", Behaviour.value("Network.NWConnectionGroup.stateUpdateHandler", [self])) } set { _stubValues.set("NWConnectionGroup.stateUpdateHandler", newValue); Behaviour.call("Network.NWConnectionGroup.stateUpdateHandler=", [self, newValue]) } }
     @preconcurrency final public func send(content: Data?, to: NWEndpoint? = nil, message: NWConnectionGroup.Message = .default, completion: @escaping (_ error: NWError?) -> Void) { Behaviour.call("Network.NWConnectionGroup.send(content:to:message:completion:)", [self, content, to, message, completion]) }
     @preconcurrency public var newConnectionHandler: (@Sendable (_ connection: NWConnection) -> Void)? { get { _stubValues.get("NWConnectionGroup.newConnectionHandler", "Network.NWConnectionGroup.newConnectionHandler", Behaviour.value("Network.NWConnectionGroup.newConnectionHandler", [self])) } set { _stubValues.set("NWConnectionGroup.newConnectionHandler", newValue); Behaviour.call("Network.NWConnectionGroup.newConnectionHandler=", [self, newValue]) } }
+    final public func reinsert(connection: NWConnection) -> Bool { Stub.answer(Behaviour.value("Network.NWConnectionGroup.reinsert(connection:)", [self, connection]), "Network.NWConnectionGroup.reinsert(connection:)") }
     public var descriptor: any NWGroupDescriptor { get { _stubValues.get("NWConnectionGroup.descriptor", "Network.NWConnectionGroup.descriptor", Behaviour.value("Network.NWConnectionGroup.descriptor", [self])) } }
     public var parameters: NWParameters { get { _stubValues.get("NWConnectionGroup.parameters", "Network.NWConnectionGroup.parameters", Behaviour.value("Network.NWConnectionGroup.parameters", [self])) } }
     public init(with: any NWGroupDescriptor, using: NWParameters) { Behaviour.call("Network.NWConnectionGroup.init(with:using:)", [self, with, using]) }
@@ -430,10 +458,9 @@ final public class NWConnectionGroup: CustomDebugStringConvertible {
         case ready
         case failed(NWError)
         case cancelled
-        public static func ==(a: NWConnectionGroup.State, b: NWConnectionGroup.State) -> Bool { Stub.answer(Behaviour.value("Network.NWConnectionGroup.State.==(a:b:)", [a, b]), "Network.NWConnectionGroup.State.==(a:b:)") }
+        public static func ==(a: NWConnectionGroup.State, b: NWConnectionGroup.State) -> Bool { Stub.equal(Behaviour.value("Network.NWConnectionGroup.State.==(a:b:)", [a, b]), [a, b]) }
     }
     public class Message: NWConnection.ContentContext {
-        public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Message() } }
         public static var `default`: NWConnectionGroup.Message { get { Stub.statics.get("NWConnectionGroup.Message.`default`", "Network.NWConnectionGroup.Message.`default`", Behaviour.value("Network.NWConnectionGroup.Message.`default`", [])) } }
         public var remoteEndpoint: NWEndpoint? { get { _stubValues.get("NWConnectionGroup.Message.remoteEndpoint", "Network.NWConnectionGroup.Message.remoteEndpoint", Behaviour.value("Network.NWConnectionGroup.Message.remoteEndpoint", [self])) } }
@@ -459,13 +486,13 @@ public struct NWTXTRecord: Sendable {
         public var data: Data? { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.data", [self]), "Network.NWTXTRecord.Entry.data") } }
         public init(_ data: Data?) { self = Stub.value("Network.NWTXTRecord.Entry.init(_:)") }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWTXTRecord.Entry.hash(into:)", [self, hasher]) }
-        public static func ==(lhs: NWTXTRecord.Entry, rhs: NWTXTRecord.Entry) -> Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.==(lhs:rhs:)", [lhs, rhs]), "Network.NWTXTRecord.Entry.==(lhs:rhs:)") }
+        public static func ==(lhs: NWTXTRecord.Entry, rhs: NWTXTRecord.Entry) -> Bool { Stub.equal(Behaviour.value("Network.NWTXTRecord.Entry.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.debugDescription", [self]), "Network.NWTXTRecord.Entry.debugDescription") } }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.hashValue", [self]), "Network.NWTXTRecord.Entry.hashValue") } }
     }
     public struct Index: Comparable {
         public init() {}
-        public static func ==(lhs: NWTXTRecord.Index, rhs: NWTXTRecord.Index) -> Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.Index.==(lhs:rhs:)", [lhs, rhs]), "Network.NWTXTRecord.Index.==(lhs:rhs:)") }
+        public static func ==(lhs: NWTXTRecord.Index, rhs: NWTXTRecord.Index) -> Bool { Stub.equal(Behaviour.value("Network.NWTXTRecord.Index.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public static func <(lhs: NWTXTRecord.Index, rhs: NWTXTRecord.Index) -> Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.Index.<(lhs:rhs:)", [lhs, rhs]), "Network.NWTXTRecord.Index.<(lhs:rhs:)") }
     }
 }
@@ -491,7 +518,7 @@ final public class NWParameters: CustomDebugStringConvertible {
         case interactiveVoice
         case responsiveData
         case signaling
-        public static func ==(a: NWParameters.ServiceClass, b: NWParameters.ServiceClass) -> Bool { Stub.answer(Behaviour.value("Network.NWParameters.ServiceClass.==(a:b:)", [a, b]), "Network.NWParameters.ServiceClass.==(a:b:)") }
+        public static func ==(a: NWParameters.ServiceClass, b: NWParameters.ServiceClass) -> Bool { Stub.equal(Behaviour.value("Network.NWParameters.ServiceClass.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWParameters.ServiceClass.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.ServiceClass.hashValue", [self]), "Network.NWParameters.ServiceClass.hashValue") } }
     }
@@ -500,7 +527,7 @@ final public class NWParameters: CustomDebugStringConvertible {
         case handover
         case interactive
         case aggregate
-        public static func ==(a: NWParameters.MultipathServiceType, b: NWParameters.MultipathServiceType) -> Bool { Stub.answer(Behaviour.value("Network.NWParameters.MultipathServiceType.==(a:b:)", [a, b]), "Network.NWParameters.MultipathServiceType.==(a:b:)") }
+        public static func ==(a: NWParameters.MultipathServiceType, b: NWParameters.MultipathServiceType) -> Bool { Stub.equal(Behaviour.value("Network.NWParameters.MultipathServiceType.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWParameters.MultipathServiceType.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.MultipathServiceType.hashValue", [self]), "Network.NWParameters.MultipathServiceType.hashValue") } }
     }
@@ -509,7 +536,7 @@ final public class NWParameters: CustomDebugStringConvertible {
         case allow
         case prohibit
         case persistent
-        public static func ==(a: NWParameters.ExpiredDNSBehavior, b: NWParameters.ExpiredDNSBehavior) -> Bool { Stub.answer(Behaviour.value("Network.NWParameters.ExpiredDNSBehavior.==(a:b:)", [a, b]), "Network.NWParameters.ExpiredDNSBehavior.==(a:b:)") }
+        public static func ==(a: NWParameters.ExpiredDNSBehavior, b: NWParameters.ExpiredDNSBehavior) -> Bool { Stub.equal(Behaviour.value("Network.NWParameters.ExpiredDNSBehavior.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWParameters.ExpiredDNSBehavior.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.ExpiredDNSBehavior.hashValue", [self]), "Network.NWParameters.ExpiredDNSBehavior.hashValue") } }
     }
@@ -529,7 +556,7 @@ final public class NWParameters: CustomDebugStringConvertible {
     public enum Attribution: Equatable, Sendable {
         case developer
         case user
-        public static func ==(a: NWParameters.Attribution, b: NWParameters.Attribution) -> Bool { Stub.answer(Behaviour.value("Network.NWParameters.Attribution.==(a:b:)", [a, b]), "Network.NWParameters.Attribution.==(a:b:)") }
+        public static func ==(a: NWParameters.Attribution, b: NWParameters.Attribution) -> Bool { Stub.equal(Behaviour.value("Network.NWParameters.Attribution.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWParameters.Attribution.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.Attribution.hashValue", [self]), "Network.NWParameters.Attribution.hashValue") } }
     }
@@ -544,15 +571,14 @@ extension NWError {
 }
 extension NWPathMonitor {
     public typealias Element = Network.NWPath
-    public var debugDescription: Swift.String { get { _stubValues.get("NWPathMonitor.debugDescription", "Network.NWPathMonitor.debugDescription", Behaviour.value("Network.NWPathMonitor.debugDescription", [self])) } }
-    final public __consuming func makeAsyncIterator() -> Network.NWPathMonitor.Iterator { Stub.answer(Behaviour.value("Network.NWPathMonitor.makeAsyncIterator()", [self]), "Network.NWPathMonitor.makeAsyncIterator()") }
+    public typealias AsyncIterator = Network.NWPathMonitor.Iterator
 }
 extension NWConnection {
     convenience public init?(message: Network.NWConnectionGroup.Message) { self.init(); Behaviour.call("Network.NWConnection.init(message:)", [self, message]) }
     convenience public init?(from: Network.NWConnectionGroup, to: Network.NWEndpoint? = nil, using: Network.NWProtocolOptions? = nil) { self.init(); Behaviour.call("Network.NWConnection.init(from:to:using:)", [self, from, to, using]) }
 }
 extension NWTXTRecord {
-    public static func ==(lhs: Network.NWTXTRecord, rhs: Network.NWTXTRecord) -> Swift.Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.==(lhs:rhs:)", [lhs, rhs]), "Network.NWTXTRecord.==(lhs:rhs:)") }
+    public static func ==(lhs: Network.NWTXTRecord, rhs: Network.NWTXTRecord) -> Swift.Bool { Stub.equal(Behaviour.value("Network.NWTXTRecord.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension NWTXTRecord {
     public typealias Element = (key: Swift.String, value: Network.NWTXTRecord.Entry)

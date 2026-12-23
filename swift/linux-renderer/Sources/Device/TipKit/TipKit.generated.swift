@@ -50,7 +50,7 @@ final public class TipGroup: Swift.Sendable {
     public enum Priority: Swift.Sendable {
         case firstAvailable
         case ordered
-        public static func ==(a: TipKit.TipGroup.Priority, b: TipKit.TipGroup.Priority) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.TipGroup.Priority.==(a:b:)", [a, b]), "TipKit.TipGroup.Priority.==(a:b:)") }
+        public static func ==(a: TipKit.TipGroup.Priority, b: TipKit.TipGroup.Priority) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.TipGroup.Priority.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("TipKit.TipGroup.Priority.hash(into:)", [self, hasher]) }
         public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("TipKit.TipGroup.Priority.hashValue", [self]), "TipKit.TipGroup.Priority.hashValue") } }
     }
@@ -60,7 +60,7 @@ public struct TipKitError: Swift.Error, Swift.Hashable {
     public init() {}
     public var description: Swift.String { get { Stub.answer(Behaviour.value("TipKit.TipKitError.description", [self]), "TipKit.TipKitError.description") } }
     public var errorDescription: Swift.String? { get { Stub.answer(Behaviour.value("TipKit.TipKitError.errorDescription", [self]), "TipKit.TipKitError.errorDescription") } }
-    public static func ==(a: TipKit.TipKitError, b: TipKit.TipKitError) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.TipKitError.==(a:b:)", [a, b]), "TipKit.TipKitError.==(a:b:)") }
+    public static func ==(a: TipKit.TipKitError, b: TipKit.TipKitError) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.TipKitError.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("TipKit.TipKitError.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("TipKit.TipKitError.hashValue", [self]), "TipKit.TipKitError.hashValue") } }
 }
@@ -98,7 +98,7 @@ extension TipViewStyleConfiguration: StubDefault { public static var stubDefault
         public static func hours(_ value: Swift.Int) -> TipKit.Tips.DonationTimeRange { Stub.answer(Behaviour.value("TipKit.Tips.DonationTimeRange.hours(_:)", [value]), "TipKit.Tips.DonationTimeRange.hours(_:)") }
         public static func days(_ value: Swift.Int) -> TipKit.Tips.DonationTimeRange { Stub.answer(Behaviour.value("TipKit.Tips.DonationTimeRange.days(_:)", [value]), "TipKit.Tips.DonationTimeRange.days(_:)") }
         public static func weeks(_ value: Swift.Int) -> TipKit.Tips.DonationTimeRange { Stub.answer(Behaviour.value("TipKit.Tips.DonationTimeRange.weeks(_:)", [value]), "TipKit.Tips.DonationTimeRange.weeks(_:)") }
-        public static func ==(a: TipKit.Tips.DonationTimeRange, b: TipKit.Tips.DonationTimeRange) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Tips.DonationTimeRange.==(a:b:)", [a, b]), "TipKit.Tips.DonationTimeRange.==(a:b:)") }
+        public static func ==(a: TipKit.Tips.DonationTimeRange, b: TipKit.Tips.DonationTimeRange) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Tips.DonationTimeRange.==(a:b:)", [a, b]), [a, b]) }
         public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("TipKit.Tips.DonationTimeRange.encode(to:)", [self, encoder]) }
         public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("TipKit.Tips.DonationTimeRange.hash(into:)", [self, hasher]) }
         public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("TipKit.Tips.DonationTimeRange.hashValue", [self]), "TipKit.Tips.DonationTimeRange.hashValue") } }
@@ -192,7 +192,7 @@ extension TipViewStyleConfiguration: StubDefault { public static var stubDefault
         case pending
         case available
         case invalidated(TipKit.Tips.InvalidationReason)
-        public static func ==(a: TipKit.Tips.Status, b: TipKit.Tips.Status) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Tips.Status.==(a:b:)", [a, b]), "TipKit.Tips.Status.==(a:b:)") }
+        public static func ==(a: TipKit.Tips.Status, b: TipKit.Tips.Status) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Tips.Status.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("TipKit.Tips.Status.hash(into:)", [self, hasher]) }
         public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("TipKit.Tips.Status.hashValue", [self]), "TipKit.Tips.Status.hashValue") } }
     }
@@ -201,7 +201,7 @@ extension TipViewStyleConfiguration: StubDefault { public static var stubDefault
         case displayCountExceeded
         case displayDurationExceeded
         case tipClosed
-        public static func ==(a: TipKit.Tips.InvalidationReason, b: TipKit.Tips.InvalidationReason) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Tips.InvalidationReason.==(a:b:)", [a, b]), "TipKit.Tips.InvalidationReason.==(a:b:)") }
+        public static func ==(a: TipKit.Tips.InvalidationReason, b: TipKit.Tips.InvalidationReason) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Tips.InvalidationReason.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("TipKit.Tips.InvalidationReason.hash(into:)", [self, hasher]) }
         public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("TipKit.Tips.InvalidationReason.hashValue", [self]), "TipKit.Tips.InvalidationReason.hashValue") } }
     }
@@ -226,7 +226,7 @@ extension TipViewStyleConfiguration: StubDefault { public static var stubDefault
             public init() {}
             public static var automatic: TipKit.Tips.ConfigurationOption.CloudKitContainer { get { Stub.statics.get("Tips.ConfigurationOption.CloudKitContainer.automatic", "TipKit.Tips.ConfigurationOption.CloudKitContainer.automatic", Behaviour.value("TipKit.Tips.ConfigurationOption.CloudKitContainer.automatic", [])) } }
             public static func named(_ containerName: Swift.String) -> TipKit.Tips.ConfigurationOption.CloudKitContainer { Stub.answer(Behaviour.value("TipKit.Tips.ConfigurationOption.CloudKitContainer.named(_:)", [containerName]), "TipKit.Tips.ConfigurationOption.CloudKitContainer.named(_:)") }
-            public static func ==(a: TipKit.Tips.ConfigurationOption.CloudKitContainer, b: TipKit.Tips.ConfigurationOption.CloudKitContainer) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Tips.ConfigurationOption.CloudKitContainer.==(a:b:)", [a, b]), "TipKit.Tips.ConfigurationOption.CloudKitContainer.==(a:b:)") }
+            public static func ==(a: TipKit.Tips.ConfigurationOption.CloudKitContainer, b: TipKit.Tips.ConfigurationOption.CloudKitContainer) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Tips.ConfigurationOption.CloudKitContainer.==(a:b:)", [a, b]), [a, b]) }
         }
         public struct DisplayFrequency: Swift.Equatable, Swift.Sendable {
             public init() {}
@@ -235,14 +235,14 @@ extension TipViewStyleConfiguration: StubDefault { public static var stubDefault
             public static var daily: TipKit.Tips.ConfigurationOption.DisplayFrequency { get { Stub.statics.get("Tips.ConfigurationOption.DisplayFrequency.daily", "TipKit.Tips.ConfigurationOption.DisplayFrequency.daily", Behaviour.value("TipKit.Tips.ConfigurationOption.DisplayFrequency.daily", [])) } }
             public static var weekly: TipKit.Tips.ConfigurationOption.DisplayFrequency { get { Stub.statics.get("Tips.ConfigurationOption.DisplayFrequency.weekly", "TipKit.Tips.ConfigurationOption.DisplayFrequency.weekly", Behaviour.value("TipKit.Tips.ConfigurationOption.DisplayFrequency.weekly", [])) } }
             public static var monthly: TipKit.Tips.ConfigurationOption.DisplayFrequency { get { Stub.statics.get("Tips.ConfigurationOption.DisplayFrequency.monthly", "TipKit.Tips.ConfigurationOption.DisplayFrequency.monthly", Behaviour.value("TipKit.Tips.ConfigurationOption.DisplayFrequency.monthly", [])) } }
-            public static func ==(a: TipKit.Tips.ConfigurationOption.DisplayFrequency, b: TipKit.Tips.ConfigurationOption.DisplayFrequency) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Tips.ConfigurationOption.DisplayFrequency.==(a:b:)", [a, b]), "TipKit.Tips.ConfigurationOption.DisplayFrequency.==(a:b:)") }
+            public static func ==(a: TipKit.Tips.ConfigurationOption.DisplayFrequency, b: TipKit.Tips.ConfigurationOption.DisplayFrequency) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Tips.ConfigurationOption.DisplayFrequency.==(a:b:)", [a, b]), [a, b]) }
         }
         public struct DatastoreLocation: Swift.Equatable, Swift.Sendable {
             public init() {}
             public static var applicationDefault: TipKit.Tips.ConfigurationOption.DatastoreLocation { get { Stub.statics.get("Tips.ConfigurationOption.DatastoreLocation.applicationDefault", "TipKit.Tips.ConfigurationOption.DatastoreLocation.applicationDefault", Behaviour.value("TipKit.Tips.ConfigurationOption.DatastoreLocation.applicationDefault", [])) } }
             public static func groupContainer(identifier: Swift.String) throws -> TipKit.Tips.ConfigurationOption.DatastoreLocation { Stub.answer(Behaviour.value("TipKit.Tips.ConfigurationOption.DatastoreLocation.groupContainer(identifier:)", [identifier]), "TipKit.Tips.ConfigurationOption.DatastoreLocation.groupContainer(identifier:)") }
             public static func url(_ url: Foundation.URL) -> TipKit.Tips.ConfigurationOption.DatastoreLocation { Stub.answer(Behaviour.value("TipKit.Tips.ConfigurationOption.DatastoreLocation.url(_:)", [url]), "TipKit.Tips.ConfigurationOption.DatastoreLocation.url(_:)") }
-            public static func ==(a: TipKit.Tips.ConfigurationOption.DatastoreLocation, b: TipKit.Tips.ConfigurationOption.DatastoreLocation) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Tips.ConfigurationOption.DatastoreLocation.==(a:b:)", [a, b]), "TipKit.Tips.ConfigurationOption.DatastoreLocation.==(a:b:)") }
+            public static func ==(a: TipKit.Tips.ConfigurationOption.DatastoreLocation, b: TipKit.Tips.ConfigurationOption.DatastoreLocation) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Tips.ConfigurationOption.DatastoreLocation.==(a:b:)", [a, b]), [a, b]) }
         }
     }
 }
@@ -323,7 +323,7 @@ extension Foundation.PredicateExpressions {
         case lessThanOrEqual
         case greaterThan
         case greaterThanOrEqual
-        public static func ==(a: Foundation.PredicateExpressions.DonationFilterOperator, b: Foundation.PredicateExpressions.DonationFilterOperator) -> Swift.Bool { Stub.answer(Behaviour.value("TipKit.Foundation.PredicateExpressions.DonationFilterOperator.==(a:b:)", [a, b]), "TipKit.Foundation.PredicateExpressions.DonationFilterOperator.==(a:b:)") }
+        public static func ==(a: Foundation.PredicateExpressions.DonationFilterOperator, b: Foundation.PredicateExpressions.DonationFilterOperator) -> Swift.Bool { Stub.equal(Behaviour.value("TipKit.Foundation.PredicateExpressions.DonationFilterOperator.==(a:b:)", [a, b]), [a, b]) }
         public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("TipKit.Foundation.PredicateExpressions.DonationFilterOperator.encode(to:)", [self, encoder]) }
         public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("TipKit.Foundation.PredicateExpressions.DonationFilterOperator.hash(into:)", [self, hasher]) }
         public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("TipKit.Foundation.PredicateExpressions.DonationFilterOperator.hashValue", [self]), "TipKit.Foundation.PredicateExpressions.DonationFilterOperator.hashValue") } }

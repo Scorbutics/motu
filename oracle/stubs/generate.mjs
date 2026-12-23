@@ -208,6 +208,9 @@ for (const name of names) {
     if (!progress) { console.error(`${name}: no progress: ${mine.slice(0, 5).map((e) => e[0]).join('\n')}`); process.exit(2); }
   }
   if (!ok) { console.error(`${name}: still failing after ${rounds} rounds`); process.exit(1); }
+  // The browser's build (MOTU_WASM) is 32 bits, and its Foundation has no Progress: AppleAdditions has.
+  writeFileSync(generated, readFileSync(generated, 'utf8').replaceAll('Foundation.Progress', 'Progress')
+    .replace(/^( *)(case \w+ = )9223372036854775807$/gm, '$1#if _pointerBitWidth(_32)\n$1$22147483647\n$1#else\n$&\n$1#endif'));
 
   const pin = existsSync(join(interfaces, 'pin.json')) ? JSON.parse(readFileSync(join(interfaces, 'pin.json'), 'utf8')) : null;
   const report = {

@@ -101,7 +101,7 @@ let stubbed: [Stubbed] = [
 // END generated stubs
 ]
 
-// MOTU_WASM=1: the browser's renderer (examples/ios-samples/motu/wasm). MotuRenderer is then the registry's
+// MOTU_WASM=1: the browser's renderer (packages/ios-wasm). MotuRenderer is then the registry's
 // API and Browser/, the module a page calls: no socket, no raster, no threads, which WASI does not have.
 let wasm = ProcessInfo.processInfo.environment["MOTU_WASM"] == "1"
 
@@ -110,6 +110,7 @@ let package = Package(
     products: [
         .library(name: "SwiftUI", targets: ["SwiftUI"]),
         .library(name: "Combine", targets: ["MotuCombine"]),
+        .library(name: "Dispatch", targets: ["MotuDispatch"]),
         .library(name: "Observation", targets: ["Observation"]),
         .library(name: "MotuOSLog", targets: ["MotuOS", "MotuOSLog"]),
         .library(name: "MotuRenderer", targets: ["MotuRenderer"]),
@@ -126,6 +127,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "MotuProtocol"),
+        .target(name: "MotuDispatch", dependencies: ["MotuCombine"]),
         .target(name: "MotuCombine", dependencies: [
             .product(name: "OpenCombine", package: "OpenCombine"),
             // Neither builds for WASI: it has no Dispatch and no run loop.
@@ -155,8 +157,17 @@ let package = Package(
             "MotuProtocol",
             "AppleStubs",
             "SwiftUI",
+            "UIKit",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
-        ], sources: ["MotuIsland.swift", "Device.swift", "Semantics.swift", "Browser"]) : .target(name: "MotuRenderer", dependencies: [
+        ], sources: ["MotuIsland.swift", "Device.swift", "Keyboard.swift", "Log.swift", "Phone.swift", "Semantics.swift", "Browser"], linkerSettings:
+            ["signal", "mman", "process-clocks", "getpid"].map { .linkedLibrary("wasi-emulated-\($0)") } + [
+                // A WASI reactor: the page calls its exports, nothing runs at start. The stack: 8 MB. The linker's
+                // own 64 kB is overrun by a nested layout, over the app's data. First in memory, so an overrun
+                // stops there. The table: what a second module calls back (packages/ios-kmp's Kotlin). Foundation is linked statically: where AppleAdditions has a
+                // function by one of its symbols (Files.swift), the first, ours, is the one.
+                .unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-debug", "-Xlinker", "--export-table", "-Xlinker", "--allow-multiple-definition",
+                              "-Xlinker", "-z", "-Xlinker", "stack-size=8388608", "-Xlinker", "--stack-first", "-Xlinker", "--global-base=8388608"]),
+            ]) : .target(name: "MotuRenderer", dependencies: [
             "MotuProtocol",
             "MotuRaster",
             "MotuLab",

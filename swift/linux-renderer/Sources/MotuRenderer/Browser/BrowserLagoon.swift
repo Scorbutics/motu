@@ -5,8 +5,7 @@ import MotuProtocol
 @_spi(Headless) import OpenSwiftUI
 
 /// The lagoon host in a BROWSER: the app's islands, rendered by OpenSwiftUI compiled to WebAssembly, for the
-/// page that loaded this module (packages/ios-wasm). The host (motu/wasm, around the same generated registry
-/// as the Linux and iOS hosts) exports `motu_start`, which makes one.
+/// page that loaded this module (packages/ios-wasm). The host (motu/linux, `MotuLagoonWasm`) exports `motu_start`, which makes one.
 ///
 /// It answers the NRP requests the Linux renderer answers, with two differences. A frame is data (the binary
 /// display list, the fork's Docs/BinaryDisplayList.md), which the page draws: an answer that has one says
@@ -23,8 +22,6 @@ public final class BrowserLagoon {
     private var seq = 0
     /// The last answer's frame.
     private(set) var frame: [UInt8] = []
-
-    static let appSlot = "app"
 
     /// Makes the lagoon this module answers for.
     public static func start(registry: [String: MotuIsland]) {
@@ -82,6 +79,11 @@ public final class BrowserLagoon {
                 pointer(msg, slot: slot)
                 return ["type": "settled", "seq": seq, "slot": name, "live": true]
             }
+            if let action = msg["action"] as? String, action == "key" || action == "text" {
+                try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
+                slot.changed = true
+                return ["type": "settled", "seq": seq, "slot": name, "live": true]
+            }
             try tap(slot, msg)
             return settled(slot)
         case "tick":
@@ -135,54 +137,37 @@ public final class BrowserLagoon {
         let action = msg["action"] as? String ?? ""
         switch action {
         case "launch":
-            let apps = registry.filter { $0.value.fillsScreen }.keys.sorted()
-            guard let target = msg["activity"] as? String ?? (apps.count == 1 ? apps[0] : nil) else {
-                throw Contradicted("the screen names the app it launches: \(apps.joined(separator: ", "))")
-            }
-            let island = try entry(target)
-            guard island.fillsScreen else { throw Contradicted("'\(target)' is an island, not a whole app") }
-            // A launch is a fresh install: the device's knobs back to its own, nothing witnessed yet.
-            Knobs.reset()
-            _ = Witnesses.take()
-            MainActor.assumeIsolated { _HeadlessNavigation.reset() }
-            let slot = BrowserSlot(name: Self.appSlot, target: target, island: island, seed: [:])
-            slot.view = try island.make(Seed([:]), emitter(for: Self.appSlot))
-            slots[Self.appSlot] = slot
+            let (target, island) = try Phone.app(named: msg["activity"] as? String, in: registry)
+            Phone.reset()
+            let slot = BrowserSlot(name: Phone.appSlot, target: target, island: island, seed: [:])
+            slot.view = try Phone.view(of: island, emitter(for: Phone.appSlot))
+            slots[Phone.appSlot] = slot
             live = slot
         case "state", "answer":
             break
         case "back":
-            if MainActor.assumeIsolated({ _HeadlessNavigation.back() }) { try mounted(Self.appSlot).changed = true }
+            if MainActor.assumeIsolated({ _HeadlessNavigation.back() }) { try mounted(Phone.appSlot).changed = true }
         case "tap":
-            try tap(try mounted(Self.appSlot), msg)
+            try tap(try mounted(Phone.appSlot), msg)
         case "device":
             if let set = msg["set"] as? [String: Any] { Knobs.set(set) }
         case "pointer":
-            let slot = try mounted(Self.appSlot)
+            let slot = try mounted(Phone.appSlot)
             live = slot
             pointer(msg, slot: slot)
             let phase = msg["phase"] as? String ?? ""
             // Live, a lift is answered at once as well: the page's ticks draw what it set in motion and say
             // what happened, and the page asks for the app's text when that has come to rest (`tick`).
             if phase == "up", slot.ticked { slot.unread = 0 }
-            guard phase == "up", !slot.ticked else { return ["type": "settled", "seq": seq, "slot": Self.appSlot, "live": true, "phase": phase] }
+            guard phase == "up", !slot.ticked else { return ["type": "settled", "seq": seq, "slot": Phone.appSlot, "live": true, "phase": phase] }
         case "key", "text":
-            throw Contradicted("the in-browser iOS renderer sends no keyboard to an app yet: the finger only")
+            try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
+            try mounted(Phone.appSlot).changed = true
         default:
-            throw Contradicted("app action '\(action)': one of launch, tap, pointer, back, answer, device, state")
+            throw Contradicted("app action '\(action)': one of launch, tap, pointer, key, text, back, answer, device, state")
         }
-        let slot = try mounted(Self.appSlot)
-        return state(of: slot, in: settled(slot, pictured: msg["picture"] as? Bool ?? false))
-    }
-
-    /// `reply` as the app's state: which app it is, and what happened.
-    private func state(of slot: BrowserSlot, in reply: Nrp.Message) -> Nrp.Message {
-        var out = reply
-        out["activity"] = slot.target
-        out["title"] = String(slot.target.split(separator: ".").first ?? Substring(slot.target))
-        out["stack"] = [slot.target]
-        if out["happened"] == nil { out["happened"] = [[String: Any]]() }
-        return out
+        let slot = try mounted(Phone.appSlot)
+        return Phone.state(of: slot.target, in: settled(slot, pictured: msg["picture"] as? Bool ?? false))
     }
 
     // MARK: Frames
@@ -205,10 +190,7 @@ public final class BrowserLagoon {
             "ms": Int(Date().timeIntervalSince(started) * 1000),
         ]
         if pictured { follow(slot, in: &out) }
-        let happened = Witnesses.take()
-        if !happened.isEmpty { out["happened"] = happened }
-        let knobs = Knobs.state
-        if !knobs.isEmpty { out["device"] = knobs }
+        Phone.services(in: &out)
         return out
     }
 
@@ -241,20 +223,17 @@ public final class BrowserLagoon {
         let next = [slot.nextFrameIn, Tasks.next].compactMap { $0 }.min()
         slot.moving = next.map { $0 < 0.1 } ?? false
         out["animating"] = slot.moving
+        out["keyboard"] = Keyboard.isWanted
         if let next, !slot.moving { out["wakeInMs"] = Int((next * 1000).rounded(.up)) }
-        guard slot.name == Self.appSlot else { return out }
+        guard slot.name == Phone.appSlot else { return out }
         if let waited = slot.unread { slot.unread = waited + elapsed }
         if slot.moving, let waited = slot.unread, waited > 1 {
             // An app that never comes to rest (an animation without end): its text is read all the same.
-            out["app"] = state(of: slot, in: settled(slot, pictured: false))
+            out["app"] = Phone.state(of: slot.target, in: settled(slot, pictured: false))
         } else {
-            let happened = Witnesses.take()
-            if !happened.isEmpty {
-                var said: Nrp.Message = ["type": "settled", "seq": seq, "happened": happened]
-                let knobs = Knobs.state
-                if !knobs.isEmpty { said["device"] = knobs }
-                out["app"] = state(of: slot, in: said)
-            }
+            var said: Nrp.Message = ["type": "settled", "seq": seq]
+            Phone.services(in: &said)
+            if said["happened"] != nil { out["app"] = Phone.state(of: slot.target, in: said) }
         }
         return out
     }
@@ -262,14 +241,7 @@ public final class BrowserLagoon {
     // MARK: Input
 
     private func tap(_ slot: BrowserSlot, _ msg: Nrp.Message) throws {
-        let text = msg["text"] as? String
-        let node = (msg["node"] as? Int).map { id in slot.semantics.first { $0.id == id } }
-            ?? slot.semantics.first { $0.text == text } ?? slot.semantics.first { $0.text.contains(text ?? "\u{0}") }
-        guard let node else { throw Contradicted("nothing to tap there in \(slot.target); it shows: \(slot.semantics.map(\.text).joined(separator: " | "))") }
-        if node.disabled { throw Contradicted("'\(node.text)' is disabled") }
-        guard slot.renderer?.performAccessibilityAction(on: node.engineID) == true else {
-            throw Contradicted("'\(node.text)' did not act when activated")
-        }
+        try _HeadlessRenderer.tap(msg, among: slot.semantics, of: slot.target, on: slot.renderer)
         slot.changed = true
     }
 
@@ -279,37 +251,7 @@ public final class BrowserLagoon {
     private func pointer(_ msg: Nrp.Message, slot: BrowserSlot) {
         guard let engine = slot.renderer else { return }
         slot.changed = true
-        let at = { [self] (m: [String: Any]) in
-            CGPoint(x: number(m["x"]) / Double(Device.scale), y: number(m["y"]) / Double(Device.scale) - Double(slot.offset))
-        }
-        let phase: _HeadlessRenderer.TouchPhase
-        switch msg["phase"] as? String {
-        case "down": phase = .began
-        case "move": phase = .moved
-        case "up": phase = .ended
-        case "cancel": phase = .cancelled
-        case "scroll": return wheel(msg, at: at(msg), engine: engine)
-        default: return
-        }
-        for finger in msg["pointers"] as? [[String: Any]] ?? [msg] {
-            engine.touch(phase, id: finger["id"] as? Int ?? 0, at: at(finger))
-        }
-    }
-
-    /// The mouse wheel as an iPhone has it (Linux: Live.swift's `wheel`): a finger that drags the content by
-    /// the wheel's turn, then holds still before it lifts. 50 points a notch.
-    private func wheel(_ msg: Nrp.Message, at point: CGPoint, engine: _HeadlessRenderer) {
-        let dx = -number(msg["hscroll"]) * 50, dy = number(msg["vscroll"]) * 50
-        guard dx != 0 || dy != 0 else { return }
-        let id = 1_000_000, now = engine.currentTime
-        engine.touch(.began, id: id, at: point, time: now - 0.4)
-        for step in 1 ... 4 {
-            let f = Double(step) / 4
-            engine.touch(.moved, id: id, at: CGPoint(x: Double(point.x) + dx * f, y: Double(point.y) + dy * f), time: now - 0.4 + 0.05 * Double(step))
-        }
-        let end = CGPoint(x: Double(point.x) + dx, y: Double(point.y) + dy)
-        engine.touch(.moved, id: id, at: end, time: now - 0.05)
-        engine.touch(.ended, id: id, at: end, time: now)
+        engine.touch(msg, offset: slot.offset)
     }
 }
 
@@ -360,14 +302,10 @@ final class BrowserSlot {
             renderer.update(rootView: onPhone(view))
             return
         }
-        let made = _HeadlessRenderer(
-            rootView: onPhone(view), width: Device.width, height: island.fillsScreen ? Device.height : nil,
-            scale: Device.scale, safeArea: island.fillsScreen ? Device.safeArea : EdgeInsets(), touches: true
-        )
+        let made = _HeadlessRenderer.onDevice(view, fillsScreen: island.fillsScreen, touches: true)
         made.roundsFittingHeightUp = !island.fillsScreen
         // Off screen is off the display list: a long list costs what it shows.
         made.cullsToBounds = island.fillsScreen
-        made.enableAccessibility()
         renderer = made
     }
 
@@ -389,16 +327,7 @@ final class BrowserSlot {
         guard let renderer else { return }
         changed = false
         guard settling else { return take(renderer.renderFrame(after: 0)) }
-        var last = renderer.render()
-        var bytes = last.binaryEncoded()
-        for _ in 0 ..< 4 {
-            let next = renderer.render()
-            let encoded = next.binaryEncoded()
-            last = next
-            if encoded == bytes { break }
-            bytes = encoded
-        }
-        take(last)
+        take(renderer.settle { $0.binaryEncoded() })
     }
 
     func render(live elapsed: Double) {

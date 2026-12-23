@@ -878,7 +878,11 @@ public struct UIAccessibility {
         public static var failed: UIAccessibility.GuidedAccessError.Code { get { Stub.statics.get("UIAccessibility.GuidedAccessError.failed", "UIKit.UIAccessibility.GuidedAccessError.failed", Behaviour.value("UIKit.UIAccessibility.GuidedAccessError.failed", [])) } }
         public enum Code: Int, @unchecked Sendable, Equatable {
             case permissionDenied = 0
+            #if _pointerBitWidth(_32)
+            case failed = 2147483647
+            #else
             case failed = 9223372036854775807
+            #endif
         }
     }
     public enum GuidedAccessRestrictionState: Int, @unchecked Sendable {
@@ -7680,7 +7684,7 @@ extension UIDragDropSession {
     @preconcurrency public func canLoadObjects<T>(ofClass: T.Type) -> Swift.Bool where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : NSItemProviderReading { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.canLoadObjects(ofClass:)", [self, ofClass]), "UIKit.UIDragDropSession.canLoadObjects(ofClass:)") }
 }
 extension UIDropSession {
-    @preconcurrency public func loadObjects<T>(ofClass: T.Type, completion: @escaping ([T]) -> Swift.Void) -> Foundation.Progress where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : NSItemProviderReading { Stub.answer(Behaviour.value("UIKit.UIDropSession.loadObjects(ofClass:completion:)", [self, ofClass, completion]), "UIKit.UIDropSession.loadObjects(ofClass:completion:)") }
+    @preconcurrency public func loadObjects<T>(ofClass: T.Type, completion: @escaping ([T]) -> Swift.Void) -> Progress where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : NSItemProviderReading { Stub.answer(Behaviour.value("UIKit.UIDropSession.loadObjects(ofClass:completion:)", [self, ofClass, completion]), "UIKit.UIDropSession.loadObjects(ofClass:completion:)") }
 }
 extension UIApplicationDelegate {
     @preconcurrency public static func main() { Behaviour.call("UIKit.UIApplicationDelegate.main()", []) }

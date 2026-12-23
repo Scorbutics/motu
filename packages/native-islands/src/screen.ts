@@ -1298,7 +1298,8 @@ function defineScreen(): void {
 .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
-:host([data-motu-pending]) .frame { opacity: .9; }
+/* Darker, not see-through: the pictures are stacked, and an older one under the live one would show. */
+:host([data-motu-pending]) .frame { filter: brightness(.9); }
 :host([data-motu-redrawing]) img.frame { opacity: .45; filter: grayscale(.4); transition: opacity .2s; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
 .live, .rotate, .size, .where { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
@@ -1442,7 +1443,8 @@ function defineScreen(): void {
           screen.append(system);
           this.#system = new SystemUi(system,
             (m, progress) => void this.#whileWorking(this.#answerWithFiles(m, progress)).then(() => this.frames()),
-            () => void this.#whileWorking(this.#appRequest({ action: 'back' })).then(() => this.frames()));
+            () => void this.#whileWorking(this.#appRequest({ action: 'back' })).then(() => this.frames()),
+            () => void this.#whileWorking(this.#launchApp(true)));
         }
         // Shown again (a remount for another state): the last frame until this state's own is drawn.
         const before = lastFrames.get(this.getAttribute('target') ?? '');
@@ -1490,7 +1492,8 @@ function defineScreen(): void {
           back.className = 'live';
           back.textContent = '◁ Back';
           back.title = 'The system Back: the app decides what it does';
-          back.addEventListener('click', () => void this.#appRequest({ action: 'back' }).then(() => this.frames()));
+          // On the home screen Back does nothing, as on a phone: there is no app to ask.
+          back.addEventListener('click', () => { if (!this.#system?.home) void this.#appRequest({ action: 'back' }).then(() => this.frames()); });
           const again = document.createElement('button');
           again.type = 'button';
           again.className = 'live';
@@ -1743,11 +1746,12 @@ function defineScreen(): void {
         return this.#launchApp();
       }
 
-      #launchApp() {
+      /** [reopen]: from the home screen, its data as it was left, whatever the page declares for a first launch. */
+      #launchApp(reopen = false) {
         this.#say('');
         const activity = this.getAttribute('app') || undefined;
-        const fresh = this.getAttribute('app-data') !== 'kept';
-        const state = this.getAttribute('app-state');
+        const fresh = !reopen && this.getAttribute('app-data') !== 'kept';
+        const state = reopen ? null : this.getAttribute('app-state');
         return this.#appRequest({ action: 'launch', fresh, ...(activity ? { activity } : {}), ...(state ? { state } : {}) }).then(() => this.frames());
       }
 
@@ -1895,7 +1899,7 @@ function defineScreen(): void {
         if (r.device) this.#devicePanel?.update(r.device);
         if (this.#screen) systemBars(this.#screen, r.bars ?? null, r.device ?? this.#devicePanel?.state ?? null, density);
         if (this.#system) {
-          this.#system.show(r.pending ?? null, r.outside ?? null, r.device?.app ?? this.#devicePanel?.state.app ?? '');
+          this.#system.show(r.pending ?? null, r.outside ?? null, r.device?.app ?? this.#devicePanel?.state.app ?? '', r.stack?.length === 0);
           // Under the system's UI the app's own nodes are out of reach, as they are for a finger.
           if (this.#appLayer?.parentElement) (this.#appLayer.parentElement as HTMLElement).inert = this.#system.covering;
         }

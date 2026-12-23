@@ -61,7 +61,7 @@ import org.robolectric.annotation.LooperMode
 @RunWith(AndroidJUnit4::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @LooperMode(LooperMode.Mode.PAUSED)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [ManifestProviders::class, KeyMap::class, WindowRenderer::class, LayerSurfaceView::class, CanvasSurface::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
+@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", shadows = [ManifestProviders::class, KeyMap::class, WindowRenderer::class, LayerSurfaceView::class, CanvasSurface::class, NoMagnifier::class, ProcessEnvLinux::class, TimedAudioTrack::class, MotuMediaPlayer::class, MotuSoundPool::class, MotuMediaCodec::class])
 class MotuRenderer {
 
     /** -Dmotu.trace=true: where a slow JVM (a browser one) is spending its time. */
@@ -1019,8 +1019,8 @@ class MotuRenderer {
         }
     }
 
-    /** Something composed waits for Compose's next frame: the test environment's frame clock has awaiters. */
-    private fun composeFrameAwaited(): Boolean = frameClock?.let { it.javaClass.getMethod("getHasAwaiters").invoke(it) as Boolean } ?: false
+    /** Something composed waits for Compose's next frame, to change with it (see [ComposeRest]). */
+    private fun composeFrameAwaited(): Boolean = frameClock?.let(ComposeRest::moving) ?: false
 
     /** The rule's TestMonotonicFrameClock (AndroidComposeTestRule.environment.frameClock), the clock every composed animation waits on. */
     private val frameClock: Any? by lazy {

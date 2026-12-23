@@ -424,6 +424,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             return
         }
         val activity = top().activity
+        if (Windows.backInViews(activity)) return
         if (activity is ComponentActivity) activity.onBackPressedDispatcher.onBackPressed() else activity.finish()
     }
 

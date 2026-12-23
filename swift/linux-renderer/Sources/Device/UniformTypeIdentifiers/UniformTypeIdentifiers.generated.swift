@@ -2,78 +2,87 @@
 // (oracle/stubs/generate.mjs). Declarations an app reaches; bodies are motu's (MIT): no behaviour of Apple's.
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
+import AppleAdditions
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
-@available(iOS 14.0, *) public class UTTypeReference: NSObject, @unchecked Sendable {
+public class UTTypeReference: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UTTypeReference() } }
-    @available(iOS 14.0, *) public convenience init?(_ identifier: String) { self.init(); _stubValues.set("UTTypeReference.identifier", identifier as String); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(_:)", [self, identifier]) }
-    @available(iOS 14.0, *) public convenience init?(filenameExtension: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(filenameExtension:)", [self, filenameExtension]) }
-    @available(iOS 14.0, *) public convenience init?(filenameExtension: String, conformingTo supertype: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(filenameExtension:conformingTo:)", [self, filenameExtension, supertype]) }
-    @available(iOS 14.0, *) public convenience init?(mimeType: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(mimeType:)", [self, mimeType]) }
-    @available(iOS 14.0, *) public convenience init?(mimeType: String, conformingTo supertype: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(mimeType:conformingTo:)", [self, mimeType, supertype]) }
-    @available(iOS 14.0, *) open var identifier: String { get { _stubValues.get("UTTypeReference.identifier", "UniformTypeIdentifiers.UTTypeReference.identifier", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.identifier", [self])) } }
-    @available(iOS 14.0, *) open var preferredFilenameExtension: String? { get { _stubValues.get("UTTypeReference.preferredFilenameExtension", "UniformTypeIdentifiers.UTTypeReference.preferredFilenameExtension", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.preferredFilenameExtension", [self])) } }
-    @available(iOS 14.0, *) open var preferredMIMEType: String? { get { _stubValues.get("UTTypeReference.preferredMIMEType", "UniformTypeIdentifiers.UTTypeReference.preferredMIMEType", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.preferredMIMEType", [self])) } }
-    @available(iOS 14.0, *) open var localizedDescription: String? { get { _stubValues.get("UTTypeReference.localizedDescription", "UniformTypeIdentifiers.UTTypeReference.localizedDescription", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.localizedDescription", [self])) } }
-    @available(iOS 14.0, *) open var version: NSNumber? { get { _stubValues.get("UTTypeReference.version", "UniformTypeIdentifiers.UTTypeReference.version", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.version", [self])) } }
-    @available(iOS 14.0, *) open var referenceURL: URL? { get { _stubValues.get("UTTypeReference.referenceURL", "UniformTypeIdentifiers.UTTypeReference.referenceURL", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.referenceURL", [self])) } }
-    @available(iOS 14.0, *) open var isDynamic: Bool { get { _stubValues.get("UTTypeReference.isDynamic", "UniformTypeIdentifiers.UTTypeReference.isDynamic", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isDynamic", [self])) } }
-    @available(iOS 14.0, *) open var isDeclared: Bool { get { _stubValues.get("UTTypeReference.isDeclared", "UniformTypeIdentifiers.UTTypeReference.isDeclared", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isDeclared", [self])) } }
-    @available(iOS 14.0, *) open var isPublic: Bool { get { _stubValues.get("UTTypeReference.isPublic", "UniformTypeIdentifiers.UTTypeReference.isPublic", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isPublic", [self])) } }
+    public convenience init?(_ identifier: String) { self.init(); _stubValues.set("UTTypeReference.identifier", identifier as String); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(_:)", [self, identifier]) }
+    public convenience init?(filenameExtension: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(filenameExtension:)", [self, filenameExtension]) }
+    public convenience init?(filenameExtension: String, conformingTo supertype: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(filenameExtension:conformingTo:)", [self, filenameExtension, supertype]) }
+    public convenience init?(mimeType: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(mimeType:)", [self, mimeType]) }
+    public convenience init?(mimeType: String, conformingTo supertype: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(mimeType:conformingTo:)", [self, mimeType, supertype]) }
+    open var identifier: String { get { _stubValues.get("UTTypeReference.identifier", "UniformTypeIdentifiers.UTTypeReference.identifier", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.identifier", [self])) } }
+    open var preferredFilenameExtension: String? { get { _stubValues.get("UTTypeReference.preferredFilenameExtension", "UniformTypeIdentifiers.UTTypeReference.preferredFilenameExtension", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.preferredFilenameExtension", [self])) } }
+    open var preferredMIMEType: String? { get { _stubValues.get("UTTypeReference.preferredMIMEType", "UniformTypeIdentifiers.UTTypeReference.preferredMIMEType", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.preferredMIMEType", [self])) } }
+    open var localizedDescription: String? { get { _stubValues.get("UTTypeReference.localizedDescription", "UniformTypeIdentifiers.UTTypeReference.localizedDescription", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.localizedDescription", [self])) } }
+    open var version: NSNumber? { get { _stubValues.get("UTTypeReference.version", "UniformTypeIdentifiers.UTTypeReference.version", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.version", [self])) } }
+    open var referenceURL: URL? { get { _stubValues.get("UTTypeReference.referenceURL", "UniformTypeIdentifiers.UTTypeReference.referenceURL", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.referenceURL", [self])) } }
+    open var isDynamic: Bool { get { _stubValues.get("UTTypeReference.isDynamic", "UniformTypeIdentifiers.UTTypeReference.isDynamic", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isDynamic", [self])) } }
+    open var isDeclared: Bool { get { _stubValues.get("UTTypeReference.isDeclared", "UniformTypeIdentifiers.UTTypeReference.isDeclared", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isDeclared", [self])) } }
+    open var isPublic: Bool { get { _stubValues.get("UTTypeReference.isPublic", "UniformTypeIdentifiers.UTTypeReference.isPublic", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isPublic", [self])) } }
 }
 extension UTTypeReference: _StubMakeable {}
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) public struct UTTagClass: RawRepresentable {
+public struct UTTagClass: RawRepresentable {
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
-    @available(iOS 14.0, tvOS 14.0, watchOS 7.0, macOS 11.0, *) public typealias RawValue = String
+    public typealias RawValue = String
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) public struct UTType: Sendable {
+public struct UTType: Sendable {
     public init() {}
 }
 extension UTType: StubDefault { public static var stubDefault: UTType { UTType() } }
-@available(iOS 14.0, *) extension NSString {
-    @available(iOS 14.0, *) open func appendingPathComponent(_ partialName: String, conformingTo contentType: UTType) -> String { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSString.appendingPathComponent(_:conformingTo:)", [self, partialName, contentType]), "UniformTypeIdentifiers.NSString.appendingPathComponent(_:conformingTo:)") }
-    @available(iOS 14.0, *) open func appendingPathExtension(for contentType: UTType) -> String { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSString.appendingPathExtension(for:)", [self, contentType]), "UniformTypeIdentifiers.NSString.appendingPathExtension(for:)") }
+extension NSItemProvider {
+    open var registeredContentTypes: [UTType] { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSItemProvider.registeredContentTypes", [self]), "UniformTypeIdentifiers.NSItemProvider.registeredContentTypes") } }
+    open var registeredContentTypesForOpenInPlace: [UTType] { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSItemProvider.registeredContentTypesForOpenInPlace", [self]), "UniformTypeIdentifiers.NSItemProvider.registeredContentTypesForOpenInPlace") } }
+    open func registeredContentTypes(conformingTo contentType: UTType) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSItemProvider.registeredContentTypes(conformingTo:)", [self, contentType]), "UniformTypeIdentifiers.NSItemProvider.registeredContentTypes(conformingTo:)") }
 }
-@available(iOS 14.0, *) extension NSURL {
-    @available(iOS 14.0, *) open func appendingPathComponent(_ partialName: String, conformingTo contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSURL.appendingPathComponent(_:conformingTo:)", [self, partialName, contentType]), "UniformTypeIdentifiers.NSURL.appendingPathComponent(_:conformingTo:)") }
-    @available(iOS 14.0, *) open func appendingPathExtension(for contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSURL.appendingPathExtension(for:)", [self, contentType]), "UniformTypeIdentifiers.NSURL.appendingPathExtension(for:)") }
+extension NSString {
+    open func appendingPathComponent(_ partialName: String, conformingTo contentType: UTType) -> String { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSString.appendingPathComponent(_:conformingTo:)", [self, partialName, contentType]), "UniformTypeIdentifiers.NSString.appendingPathComponent(_:conformingTo:)") }
+    open func appendingPathExtension(for contentType: UTType) -> String { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSString.appendingPathExtension(for:)", [self, contentType]), "UniformTypeIdentifiers.NSString.appendingPathExtension(for:)") }
 }
-@available(iOS 14.0, *) extension UTTypeReference {
-    @available(iOS 14.0, *) open func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.conforms(to:)") }
-    @available(iOS 14.0, *) open func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)") }
-    @available(iOS 14.0, *) open func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)") }
+extension NSURL {
+    open func appendingPathComponent(_ partialName: String, conformingTo contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSURL.appendingPathComponent(_:conformingTo:)", [self, partialName, contentType]), "UniformTypeIdentifiers.NSURL.appendingPathComponent(_:conformingTo:)") }
+    open func appendingPathExtension(for contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSURL.appendingPathExtension(for:)", [self, contentType]), "UniformTypeIdentifiers.NSURL.appendingPathExtension(for:)") }
 }
-@available(iOS 14.0, *) extension UTTypeReference {
-    @available(iOS 14.0, *) public convenience init?(tag: String, tagClass: String, conformingTo supertype: UTType?) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(tag:tagClass:conformingTo:)", [self, tag, tagClass, supertype]) }
-    @available(iOS 14.0, *) open class func types(tag: String, tagClass: String, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)") }
-    @available(iOS 14.0, *) open var tags: [String : [String]] { get { _stubValues.get("UTTypeReference.tags", "UniformTypeIdentifiers.UTTypeReference.tags", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.tags", [self])) } }
+extension UTTypeReference {
+    open func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.conforms(to:)") }
+    open func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)") }
+    open func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)") }
 }
-@available(iOS 14.0, *) extension UTTypeReference {
-    @available(iOS 14.0, *) public convenience init(exportedAs identifier: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(exportedAs:)", [self, identifier]) }
-    @available(iOS 14.0, *) public convenience init(exportedAs identifier: String, conformingTo parentType: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(exportedAs:conformingTo:)", [self, identifier, parentType]) }
-    @available(iOS 14.0, *) public convenience init(importedAs identifier: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(importedAs:)", [self, identifier]) }
-    @available(iOS 14.0, *) public convenience init(importedAs identifier: String, conformingTo parentType: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(importedAs:conformingTo:)", [self, identifier, parentType]) }
+extension UTTypeReference {
+    public convenience init?(tag: String, tagClass: String, conformingTo supertype: UTType?) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(tag:tagClass:conformingTo:)", [self, tag, tagClass, supertype]) }
+    open class func types(tag: String, tagClass: String, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)") }
+    open var tags: [String : [String]] { get { _stubValues.get("UTTypeReference.tags", "UniformTypeIdentifiers.UTTypeReference.tags", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.tags", [self])) } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTTagClass {
+extension UTTypeReference {
+    public convenience init(exportedAs identifier: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(exportedAs:)", [self, identifier]) }
+    public convenience init(exportedAs identifier: String, conformingTo parentType: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(exportedAs:conformingTo:)", [self, identifier, parentType]) }
+    public convenience init(importedAs identifier: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(importedAs:)", [self, identifier]) }
+    public convenience init(importedAs identifier: String, conformingTo parentType: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(importedAs:conformingTo:)", [self, identifier, parentType]) }
+}
+extension UTTagClass {
     public static var filenameExtension: UTTagClass { UTTagClass(rawValue: "filenameExtension") }
     public static var mimeType: UTTagClass { UTTagClass(rawValue: "mimeType") }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTTagClass {
+extension UTTagClass {
     public static func ==(lhs: UTTagClass, rhs: UTTagClass) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTagClass.==(lhs:rhs:)", [lhs, rhs]), "UniformTypeIdentifiers.UTTagClass.==(lhs:rhs:)") }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UniformTypeIdentifiers.UTTagClass.hash(into:)", [self, hasher]) }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTTagClass {
+extension UTTagClass {
     public var description: String { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTagClass.description", [self]), "UniformTypeIdentifiers.UTTagClass.description") } }
     public var debugDescription: String { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTagClass.debugDescription", [self]), "UniformTypeIdentifiers.UTTagClass.debugDescription") } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTTagClass {
+extension UTTagClass {
     public func encode(to encoder: any Encoder) throws { Behaviour.call("UniformTypeIdentifiers.UTTagClass.encode(to:)", [self, encoder]) }
     public init(from decoder: any Decoder) throws { self.init(rawValue: Stub.value("UniformTypeIdentifiers.UTTagClass.init(from:)")) }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public init?(_ identifier: String) { self = Stub.value("UniformTypeIdentifiers.UTType.init(_:)") }
     public init?(filenameExtension: String, conformingTo supertype: UTType = .data) { self = Stub.value("UniformTypeIdentifiers.UTType.init(filenameExtension:conformingTo:)") }
     public init?(mimeType: String, conformingTo supertype: UTType = .data) { self = Stub.value("UniformTypeIdentifiers.UTType.init(mimeType:conformingTo:)") }
@@ -87,36 +96,36 @@ extension UTType: StubDefault { public static var stubDefault: UTType { UTType()
     public var isDeclared: Bool { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.isDeclared", [self]), "UniformTypeIdentifiers.UTType.isDeclared") } }
     public var isPublic: Bool { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.isPublic", [self]), "UniformTypeIdentifiers.UTType.isPublic") } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTType.conforms(to:)") }
     public func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTType.isSupertype(of:)") }
     public func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTType.isSubtype(of:)") }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public init?(tag: String, tagClass: UTTagClass, conformingTo supertype: UTType?) { self = Stub.value("UniformTypeIdentifiers.UTType.init(tag:tagClass:conformingTo:)") }
     public static func types(tag: String, tagClass: UTTagClass, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTType.types(tag:tagClass:conformingTo:)") }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public init(exportedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.value("UniformTypeIdentifiers.UTType.init(exportedAs:conformingTo:)") }
     public init(importedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.value("UniformTypeIdentifiers.UTType.init(importedAs:conformingTo:)") }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public static func ==(lhs: UTType, rhs: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.==(lhs:rhs:)", [lhs, rhs]), "UniformTypeIdentifiers.UTType.==(lhs:rhs:)") }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UniformTypeIdentifiers.UTType.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.hashValue", [self]), "UniformTypeIdentifiers.UTType.hashValue") } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public var description: String { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.description", [self]), "UniformTypeIdentifiers.UTType.description") } }
     public var debugDescription: String { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.debugDescription", [self]), "UniformTypeIdentifiers.UTType.debugDescription") } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public typealias ReferenceType = UTTypeReference
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public func encode(to encoder: any Encoder) throws { Behaviour.call("UniformTypeIdentifiers.UTType.encode(to:)", [self, encoder]) }
     public init(from decoder: any Decoder) throws { self = Stub.value("UniformTypeIdentifiers.UTType.init(from:)") }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension UTType {
+extension UTType {
     public static var item: UTType { get { Stub.statics.get("UTType.item", "UniformTypeIdentifiers.UTType.item", Behaviour.value("UniformTypeIdentifiers.UTType.item", [])) } }
     public static var content: UTType { get { Stub.statics.get("UTType.content", "UniformTypeIdentifiers.UTType.content", Behaviour.value("UniformTypeIdentifiers.UTType.content", [])) } }
     public static var compositeContent: UTType { get { Stub.statics.get("UTType.compositeContent", "UniformTypeIdentifiers.UTType.compositeContent", Behaviour.value("UniformTypeIdentifiers.UTType.compositeContent", [])) } }
@@ -144,7 +153,7 @@ extension UTType: StubDefault { public static var stubDefault: UTType { UTType()
     public static var html: UTType { get { Stub.statics.get("UTType.html", "UniformTypeIdentifiers.UTType.html", Behaviour.value("UniformTypeIdentifiers.UTType.html", [])) } }
     public static var xml: UTType { get { Stub.statics.get("UTType.xml", "UniformTypeIdentifiers.UTType.xml", Behaviour.value("UniformTypeIdentifiers.UTType.xml", [])) } }
     public static var yaml: UTType { get { Stub.statics.get("UTType.yaml", "UniformTypeIdentifiers.UTType.yaml", Behaviour.value("UniformTypeIdentifiers.UTType.yaml", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var css: UTType { get { Stub.statics.get("UTType.css", "UniformTypeIdentifiers.UTType.css", Behaviour.value("UniformTypeIdentifiers.UTType.css", [])) } }
+    public static var css: UTType { get { Stub.statics.get("UTType.css", "UniformTypeIdentifiers.UTType.css", Behaviour.value("UniformTypeIdentifiers.UTType.css", [])) } }
     public static var sourceCode: UTType { get { Stub.statics.get("UTType.sourceCode", "UniformTypeIdentifiers.UTType.sourceCode", Behaviour.value("UniformTypeIdentifiers.UTType.sourceCode", [])) } }
     public static var assemblyLanguageSource: UTType { get { Stub.statics.get("UTType.assemblyLanguageSource", "UniformTypeIdentifiers.UTType.assemblyLanguageSource", Behaviour.value("UniformTypeIdentifiers.UTType.assemblyLanguageSource", [])) } }
     public static var cSource: UTType { get { Stub.statics.get("UTType.cSource", "UniformTypeIdentifiers.UTType.cSource", Behaviour.value("UniformTypeIdentifiers.UTType.cSource", [])) } }
@@ -164,7 +173,7 @@ extension UTType: StubDefault { public static var stubDefault: UTType { UTType()
     public static var pythonScript: UTType { get { Stub.statics.get("UTType.pythonScript", "UniformTypeIdentifiers.UTType.pythonScript", Behaviour.value("UniformTypeIdentifiers.UTType.pythonScript", [])) } }
     public static var rubyScript: UTType { get { Stub.statics.get("UTType.rubyScript", "UniformTypeIdentifiers.UTType.rubyScript", Behaviour.value("UniformTypeIdentifiers.UTType.rubyScript", [])) } }
     public static var phpScript: UTType { get { Stub.statics.get("UTType.phpScript", "UniformTypeIdentifiers.UTType.phpScript", Behaviour.value("UniformTypeIdentifiers.UTType.phpScript", [])) } }
-    @available(macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0, *) public static var makefile: UTType { get { Stub.statics.get("UTType.makefile", "UniformTypeIdentifiers.UTType.makefile", Behaviour.value("UniformTypeIdentifiers.UTType.makefile", [])) } }
+    public static var makefile: UTType { get { Stub.statics.get("UTType.makefile", "UniformTypeIdentifiers.UTType.makefile", Behaviour.value("UniformTypeIdentifiers.UTType.makefile", [])) } }
     public static var json: UTType { get { Stub.statics.get("UTType.json", "UniformTypeIdentifiers.UTType.json", Behaviour.value("UniformTypeIdentifiers.UTType.json", [])) } }
     public static var propertyList: UTType { get { Stub.statics.get("UTType.propertyList", "UniformTypeIdentifiers.UTType.propertyList", Behaviour.value("UniformTypeIdentifiers.UTType.propertyList", [])) } }
     public static var xmlPropertyList: UTType { get { Stub.statics.get("UTType.xmlPropertyList", "UniformTypeIdentifiers.UTType.xmlPropertyList", Behaviour.value("UniformTypeIdentifiers.UTType.xmlPropertyList", [])) } }
@@ -186,11 +195,11 @@ extension UTType: StubDefault { public static var stubDefault: UTType { UTType()
     public static var livePhoto: UTType { get { Stub.statics.get("UTType.livePhoto", "UniformTypeIdentifiers.UTType.livePhoto", Behaviour.value("UniformTypeIdentifiers.UTType.livePhoto", [])) } }
     public static var heif: UTType { get { Stub.statics.get("UTType.heif", "UniformTypeIdentifiers.UTType.heif", Behaviour.value("UniformTypeIdentifiers.UTType.heif", [])) } }
     public static var heic: UTType { get { Stub.statics.get("UTType.heic", "UniformTypeIdentifiers.UTType.heic", Behaviour.value("UniformTypeIdentifiers.UTType.heic", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var heics: UTType { get { Stub.statics.get("UTType.heics", "UniformTypeIdentifiers.UTType.heics", Behaviour.value("UniformTypeIdentifiers.UTType.heics", [])) } }
+    public static var heics: UTType { get { Stub.statics.get("UTType.heics", "UniformTypeIdentifiers.UTType.heics", Behaviour.value("UniformTypeIdentifiers.UTType.heics", [])) } }
     public static var webP: UTType { get { Stub.statics.get("UTType.webP", "UniformTypeIdentifiers.UTType.webP", Behaviour.value("UniformTypeIdentifiers.UTType.webP", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var exr: UTType { get { Stub.statics.get("UTType.exr", "UniformTypeIdentifiers.UTType.exr", Behaviour.value("UniformTypeIdentifiers.UTType.exr", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var dng: UTType { get { Stub.statics.get("UTType.dng", "UniformTypeIdentifiers.UTType.dng", Behaviour.value("UniformTypeIdentifiers.UTType.dng", [])) } }
-    @available(macOS 15.2, iOS 18.2, watchOS 11.2, tvOS 18.2, *) public static var jpegxl: UTType { get { Stub.statics.get("UTType.jpegxl", "UniformTypeIdentifiers.UTType.jpegxl", Behaviour.value("UniformTypeIdentifiers.UTType.jpegxl", [])) } }
+    public static var exr: UTType { get { Stub.statics.get("UTType.exr", "UniformTypeIdentifiers.UTType.exr", Behaviour.value("UniformTypeIdentifiers.UTType.exr", [])) } }
+    public static var dng: UTType { get { Stub.statics.get("UTType.dng", "UniformTypeIdentifiers.UTType.dng", Behaviour.value("UniformTypeIdentifiers.UTType.dng", [])) } }
+    public static var jpegxl: UTType { get { Stub.statics.get("UTType.jpegxl", "UniformTypeIdentifiers.UTType.jpegxl", Behaviour.value("UniformTypeIdentifiers.UTType.jpegxl", [])) } }
     public static var threeDContent: UTType { get { Stub.statics.get("UTType.threeDContent", "UniformTypeIdentifiers.UTType.threeDContent", Behaviour.value("UniformTypeIdentifiers.UTType.threeDContent", [])) } }
     public static var usd: UTType { get { Stub.statics.get("UTType.usd", "UniformTypeIdentifiers.UTType.usd", Behaviour.value("UniformTypeIdentifiers.UTType.usd", [])) } }
     public static var usdz: UTType { get { Stub.statics.get("UTType.usdz", "UniformTypeIdentifiers.UTType.usdz", Behaviour.value("UniformTypeIdentifiers.UTType.usdz", [])) } }
@@ -236,7 +245,7 @@ extension UTType: StubDefault { public static var stubDefault: UTType { UTType()
     public static var bz2: UTType { get { Stub.statics.get("UTType.bz2", "UniformTypeIdentifiers.UTType.bz2", Behaviour.value("UniformTypeIdentifiers.UTType.bz2", [])) } }
     public static var zip: UTType { get { Stub.statics.get("UTType.zip", "UniformTypeIdentifiers.UTType.zip", Behaviour.value("UniformTypeIdentifiers.UTType.zip", [])) } }
     public static var appleArchive: UTType { get { Stub.statics.get("UTType.appleArchive", "UniformTypeIdentifiers.UTType.appleArchive", Behaviour.value("UniformTypeIdentifiers.UTType.appleArchive", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var tarArchive: UTType { get { Stub.statics.get("UTType.tarArchive", "UniformTypeIdentifiers.UTType.tarArchive", Behaviour.value("UniformTypeIdentifiers.UTType.tarArchive", [])) } }
+    public static var tarArchive: UTType { get { Stub.statics.get("UTType.tarArchive", "UniformTypeIdentifiers.UTType.tarArchive", Behaviour.value("UniformTypeIdentifiers.UTType.tarArchive", [])) } }
     public static var spreadsheet: UTType { get { Stub.statics.get("UTType.spreadsheet", "UniformTypeIdentifiers.UTType.spreadsheet", Behaviour.value("UniformTypeIdentifiers.UTType.spreadsheet", [])) } }
     public static var presentation: UTType { get { Stub.statics.get("UTType.presentation", "UniformTypeIdentifiers.UTType.presentation", Behaviour.value("UniformTypeIdentifiers.UTType.presentation", [])) } }
     public static var database: UTType { get { Stub.statics.get("UTType.database", "UniformTypeIdentifiers.UTType.database", Behaviour.value("UniformTypeIdentifiers.UTType.database", [])) } }
@@ -254,16 +263,20 @@ extension UTType: StubDefault { public static var stubDefault: UTType { UTType()
     public static var x509Certificate: UTType { get { Stub.statics.get("UTType.x509Certificate", "UniformTypeIdentifiers.UTType.x509Certificate", Behaviour.value("UniformTypeIdentifiers.UTType.x509Certificate", [])) } }
     public static var epub: UTType { get { Stub.statics.get("UTType.epub", "UniformTypeIdentifiers.UTType.epub", Behaviour.value("UniformTypeIdentifiers.UTType.epub", [])) } }
     public static var log: UTType { get { Stub.statics.get("UTType.log", "UniformTypeIdentifiers.UTType.log", Behaviour.value("UniformTypeIdentifiers.UTType.log", [])) } }
-    @available(macOS 14.0, iOS 17.0, watchOS 10.0, tvOS 17.0, *) public static var ahap: UTType { get { Stub.statics.get("UTType.ahap", "UniformTypeIdentifiers.UTType.ahap", Behaviour.value("UniformTypeIdentifiers.UTType.ahap", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var geoJSON: UTType { get { Stub.statics.get("UTType.geoJSON", "UniformTypeIdentifiers.UTType.geoJSON", Behaviour.value("UniformTypeIdentifiers.UTType.geoJSON", [])) } }
-    @available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, *) public static var linkPresentationMetadata: UTType { get { Stub.statics.get("UTType.linkPresentationMetadata", "UniformTypeIdentifiers.UTType.linkPresentationMetadata", Behaviour.value("UniformTypeIdentifiers.UTType.linkPresentationMetadata", [])) } }
+    public static var ahap: UTType { get { Stub.statics.get("UTType.ahap", "UniformTypeIdentifiers.UTType.ahap", Behaviour.value("UniformTypeIdentifiers.UTType.ahap", [])) } }
+    public static var geoJSON: UTType { get { Stub.statics.get("UTType.geoJSON", "UniformTypeIdentifiers.UTType.geoJSON", Behaviour.value("UniformTypeIdentifiers.UTType.geoJSON", [])) } }
+    public static var linkPresentationMetadata: UTType { get { Stub.statics.get("UTType.linkPresentationMetadata", "UniformTypeIdentifiers.UTType.linkPresentationMetadata", Behaviour.value("UniformTypeIdentifiers.UTType.linkPresentationMetadata", [])) } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension URLResourceValues {
+extension URLResourceValues {
     public var contentType: UTType? { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.URLResourceValues.contentType", [self]), "UniformTypeIdentifiers.URLResourceValues.contentType") } }
 }
-@available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *) extension URL {
+extension URL {
     public func appendingPathComponent(_ partialName: String, conformingTo contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.URL.appendingPathComponent(_:conformingTo:)", [self, partialName, contentType]), "UniformTypeIdentifiers.URL.appendingPathComponent(_:conformingTo:)") }
     public mutating func appendPathComponent(_ partialName: String, conformingTo contentType: UTType) { Behaviour.call("UniformTypeIdentifiers.URL.appendPathComponent(_:conformingTo:)", [self, partialName, contentType]) }
     public func appendingPathExtension(for contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.URL.appendingPathExtension(for:)", [self, contentType]), "UniformTypeIdentifiers.URL.appendingPathExtension(for:)") }
     public mutating func appendPathExtension(for contentType: UTType) { Behaviour.call("UniformTypeIdentifiers.URL.appendPathExtension(for:)", [self, contentType]) }
+}
+extension NSItemProvider {
+    public func loadDataRepresentation(for contentType: UTType, completionHandler: @escaping @Sendable (Data?, (any Error)?) -> Void) -> Progress { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSItemProvider.loadDataRepresentation(for:completionHandler:)", [self, contentType, completionHandler]), "UniformTypeIdentifiers.NSItemProvider.loadDataRepresentation(for:completionHandler:)") }
+    public func loadFileRepresentation(for contentType: UTType, openInPlace: Bool = false, completionHandler: @escaping @Sendable (URL?, Bool, (any Error)?) -> Void) -> Progress { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSItemProvider.loadFileRepresentation(for:openInPlace:completionHandler:)", [self, contentType, openInPlace, completionHandler]), "UniformTypeIdentifiers.NSItemProvider.loadFileRepresentation(for:openInPlace:completionHandler:)") }
 }

@@ -1,0 +1,10 @@
+{
+  "about": "WishApp's iOS app: its own SwiftUI over its own Kotlin, drawn by OpenSwiftUI on Linux (motu-ios/linux).",
+  "transport": "mock",
+  "defaultTheme": "motu",
+  "mount": "react",
+  "stations": {},
+  "native": {
+    "renderer": "../../ios/run-renderer.sh"
+  }
+}

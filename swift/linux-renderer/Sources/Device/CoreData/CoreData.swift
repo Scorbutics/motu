@@ -408,6 +408,22 @@ open class NSManagedObjectContext: NSObject, Observable {
         return try fetch(counted).count
     }
 
+    /// Runs a batch request. The store is in memory and the context's own, so what it deletes leaves the
+    /// context too (on iOS the context keeps its objects until it is told, or reset).
+    @discardableResult
+    public func execute(_ request: NSPersistentStoreRequest) throws -> NSPersistentStoreResult {
+        guard let batch = request as? NSBatchDeleteRequest else { throw NSError(domain: NSCocoaErrorDomain, code: 134060) }
+        let objects: [NSManagedObject] = try fetch(batch.fetchRequest.retyped())
+        objects.forEach(delete)
+        if !objects.isEmpty { try save() }
+        let result: Any = switch batch.resultType {
+        case .resultTypeStatusOnly: true
+        case .resultTypeObjectIDs: objects.map(\.objectID)
+        case .resultTypeCount: objects.count
+        }
+        return NSBatchDeleteResult(result: result, resultType: batch.resultType)
+    }
+
     public func object(with objectID: NSManagedObjectID) -> NSManagedObject {
         guard let object = store?.all.first(where: { $0.objectID === objectID }) else { fatalError("no object with \(objectID)") }
         return object
@@ -494,6 +510,25 @@ open class NSFetchRequest<ResultType>: NSObject, NSCopying {
     }
 }
 
+// MARK: - Batch requests
+
+open class NSPersistentStoreRequest: NSObject {}
+open class NSPersistentStoreResult: NSObject {}
+
+public enum NSBatchDeleteRequestResultType: UInt, Sendable { case resultTypeStatusOnly, resultTypeObjectIDs, resultTypeCount }
+
+open class NSBatchDeleteRequest: NSPersistentStoreRequest {
+    public let fetchRequest: NSFetchRequest<NSFetchRequestResult>
+    open var resultType: NSBatchDeleteRequestResultType = .resultTypeStatusOnly
+    public init(fetchRequest: NSFetchRequest<NSFetchRequestResult>) { self.fetchRequest = fetchRequest }
+}
+
+open class NSBatchDeleteResult: NSPersistentStoreResult {
+    public let result: Any?
+    public let resultType: NSBatchDeleteRequestResultType
+    init(result: Any?, resultType: NSBatchDeleteRequestResultType) { self.result = result; self.resultType = resultType }
+}
+
 // MARK: - Coordinator and container
 
 /// The objects of one coordinator, by entity, in the order they were inserted.
@@ -520,6 +555,10 @@ open class NSPersistentStoreCoordinator: NSObject {
         managedObjectModel = model
         super.init()
     }
+    /// The identifier an object's URI names, if the store holds the object.
+    public func managedObjectID(forURIRepresentation url: URL) -> NSManagedObjectID? {
+        storage.all.first { $0.objectID.uriRepresentation() == url }?.objectID
+    }
 }
 
 public let NSInMemoryStoreType = "InMemory"
@@ -531,6 +570,8 @@ public let NSMigratePersistentStoresAutomaticallyOption = "NSMigratePersistentSt
 public let NSInferMappingModelAutomaticallyOption = "NSInferMappingModelAutomaticallyOption"
 
 open class NSPersistentStoreDescription: NSObject {
+    /// Kept, and never used: there is no iCloud here.
+    open var cloudKitContainerOptions: NSPersistentCloudKitContainerOptions?
     public var url: URL?
     public var type = NSSQLiteStoreType
     public var configuration: String?
@@ -588,6 +629,32 @@ open class NSPersistentContainer: NSObject {
     open func performBackgroundTask<T>(_ block: @escaping (NSManagedObjectContext) throws -> T) async rethrows -> T { try block(newBackgroundContext()) }
 }
 
+/// The keys of a context's change notifications.
+public let NSInsertedObjectsKey = "inserted"
+public let NSUpdatedObjectsKey = "updated"
+public let NSDeletedObjectsKey = "deleted"
+public let NSRefreshedObjectsKey = "refreshed"
+public let NSInvalidatedObjectsKey = "invalidated"
+public let NSInvalidatedAllObjectsKey = "invalidatedAll"
+
+open class NSPersistentCloudKitContainerOptions: NSObject {
+    public let containerIdentifier: String
+    public init(containerIdentifier: String) { self.containerIdentifier = containerIdentifier }
+}
+
+/// iCloud signed out: the store is local, and no event ever comes.
 open class NSPersistentCloudKitContainer: NSPersistentContainer {
+    public static let eventChangedNotification = Notification.Name("NSPersistentCloudKitContainerEventChangedNotification")
+    public static let eventNotificationUserInfoKey = "event"
+    public enum EventType: Int, Sendable { case setup, `import`, export }
+    public final class Event: NSObject, @unchecked Sendable {
+        public let identifier = UUID()
+        public let storeIdentifier = ""
+        public let type: EventType = .setup
+        public let startDate = Date()
+        public let endDate: Date? = nil
+        public let succeeded = false
+        public let error: (any Error)? = nil
+    }
     public func initializeCloudKitSchema(options: Any? = nil) throws {}
 }

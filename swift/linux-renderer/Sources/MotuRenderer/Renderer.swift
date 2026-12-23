@@ -4,6 +4,7 @@ import MotuLab
 import MotuProtocol
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
+import UIKit
 
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
 /// same answers as the iOS renderer (../../Sources/MotuRenderer/Renderer.swift), drawn differently:
@@ -26,6 +27,9 @@ final class Renderer {
     private var current: (seq: Int, send: (Nrp.Message) -> Void)?
 
     init(registry: [String: MotuIsland], roots: [String: MotuRoot], recorder: Recorder) {
+        // UIScreen, for the app: the device drawn.
+        DeviceScreen.size = CGSize(width: Device.width, height: Device.height)
+        DeviceScreen.scale = Device.scale
         self.registry = registry
         self.roots = roots
         self.recorder = recorder
@@ -133,8 +137,16 @@ final class Renderer {
                 try pointer(msg, slot: slot, live: live)
                 return ["type": "settled", "seq": seq, "slot": name, "live": true]
             }
+            if action == "key" || action == "text" {
+                try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
+                if let live, live.conn == conn {
+                    live.forceFrame(whole: false)
+                    return ["type": "settled", "seq": seq, "slot": name, "live": true]
+                }
+                return settled(slot, seq: seq)
+            }
             guard action == "tap" else {
-                throw Contradicted("the Linux renderer answers settled taps only, not '\(action)', as the iOS renderer does")
+                throw Contradicted("the Linux renderer answers taps and typing, not '\(action)', as the iOS renderer does")
             }
             try tap(slot, node: msg["node"] as? Int, text: msg["text"] as? String)
             return settled(slot, seq: seq)
@@ -393,7 +405,8 @@ final class Screen {
             let index = places.firstIndex(of: name) ?? 0
             return AnyView(
                 (views[name] ?? AnyView(EmptyView()))
-                    .background(Marker.color(index))
+                    // Its own extent: a colour goes on under the safe area (a bar over it) unless told not to.
+                    .background(Marker.color(index), ignoresSafeAreaEdges: [])
                     .background(Marker.color(index, origin: true).frame(width: 1, height: 1), alignment: .topLeading)
             )
         }

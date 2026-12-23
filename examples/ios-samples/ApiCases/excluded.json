@@ -78,7 +78,6 @@
   "Color.Resolved.green",
   "Color.Resolved.red",
   "Color.init(_:bundle:)",
-  "ColorPicker.init(_:selection:supportsOpacity:)",
   "DefaultDocumentGroupLaunchActions.body",
   "DefaultDocumentGroupLaunchActions.init()",
   "DisclosureGroupStyle.automatic",

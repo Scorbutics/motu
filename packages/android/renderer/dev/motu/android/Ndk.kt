@@ -145,13 +145,18 @@ object Ndk {
 
     /** ANativeWindow_unlockAndPost: the CPU buffer, drawn into the Surface by the framework's own lockCanvas. */
     @JvmStatic fun post(surface: Surface, pixels: ByteBuffer, width: Int, height: Int, format: Int): Boolean = try {
+        // A SurfaceView's queue of this renderer takes the frame as it is, as its compositor takes a buffer.
+        if (format != 4 && SurfaceLayers.post(surface, pixels, width, height)) true else postDrawn(surface, pixels, width, height, format)
+    } catch (e: Exception) { android.util.Log.w("motu-native", "ANativeWindow_unlockAndPost: $e"); false }
+
+    private fun postDrawn(surface: Surface, pixels: ByteBuffer, width: Int, height: Int, format: Int): Boolean {
         val bitmap = Bitmap.createBitmap(width, height, if (format == 4) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888)
         bitmap.copyPixelsFromBuffer(pixels)
         val canvas = surface.lockCanvas(null)
         try { canvas.drawBitmap(bitmap, 0f, 0f, null) } finally { surface.unlockCanvasAndPost(canvas) }
         bitmap.recycle()
-        true
-    } catch (e: Exception) { android.util.Log.w("motu-native", "ANativeWindow_unlockAndPost: $e"); false }
+        return true
+    }
 
     // ---- AndroidBitmap (libjnigraphics): the app's Bitmap — its config, its color space, its compress.
 

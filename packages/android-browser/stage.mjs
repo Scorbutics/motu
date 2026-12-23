@@ -9,7 +9,7 @@
 //   build/web/cp/000-motu-config.jar  test_config.properties pointing at /app/res/…, plus the compiled
 //                                     patches/ (FIRST on the path)
 //   build/web/classpath.json        the CheerpJ classpath, in order
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
@@ -28,7 +28,8 @@ const BUILD = join(HERE, 'build');
 if (!process.env.MOTU_APP_ROOT) { console.error('stage.mjs: set MOTU_APP_ROOT to the app to stage (its Gradle root)'); process.exit(2); }
 const APP_ROOT = resolve(process.env.MOTU_APP_ROOT);
 const APP = join(APP_ROOT, 'app');
-const APP_MOTU = join(APP_ROOT, 'motu/android');
+// The app's motu side (`motuHome` in motu.gradle): beside its Gradle root, or where MOTU_HOME says.
+const APP_MOTU = process.env.MOTU_HOME ? resolve(process.env.MOTU_HOME) : join(APP_ROOT, 'motu/android');
 const OUT = join(APP_MOTU, 'build/web');
 const cpFile = join(APP_MOTU, 'build/classpath.txt');
 if (!existsSync(cpFile)) { console.error('no build/classpath.txt — run ./gradlew :app:motuClasspath'); process.exit(2); }
@@ -40,15 +41,32 @@ const libsFile = join(APP_MOTU, 'build/native-libraries.txt');
 if (!existsSync(libsFile)) { console.error('no build/native-libraries.txt — run ./gradlew :app:motuClasspath again'); process.exit(2); }
 // Set aside: libraries a dependency loads only below the API level the renderer runs (android-all 15, API
 // 35), with a Java path above it — never loaded here, so they do not stop the app running in a browser.
+// Or a library only one entry point of a dependency loads, when no class but that dependency's names it.
+// The jars [DATASTORE] excuses: DataStore's own, as Maven names them or as the Android plugin transforms them
+// (transformed/datastore-core/jars/classes.jar), and Firebase Sessions, which asks for the library, catches
+// its absence, and makes an ordinary DataStore instead.
 // Each one is named with why; anything else the APK ships counts.
+const DATASTORE = /[/]androidx[.]datastore[/]|[/]transformed[/](jetified-)?datastore-|[/]firebase-sessions-/;
 const NEVER_LOADED = {
   'libandroidx.graphics.path.so': 'androidx.graphics:graphics-path (Compose) loads it only below API 34',
+  ...(namedOutside('androidx/datastore/core/MultiProcess', DATASTORE) ? {}
+    : { 'libdatastore_shared_counter.so': 'androidx.datastore loads it only for a multi-process DataStore, which this app makes none of (Firebase Sessions does without)' }),
 };
 const shipped = readFileSync(libsFile, 'utf8').split('\n').filter(Boolean);
 const nativeLibraries = shipped.filter((l) => !NEVER_LOADED[l]);
 const setAside = shipped.filter((l) => NEVER_LOADED[l]);
 if (setAside.length) console.log(`native libraries set aside (never loaded at the renderer's API level): ${setAside.map((l) => `${l} — ${NEVER_LOADED[l]}`).join('; ')}`);
-if (nativeLibraries.length) {
+// MOTU_NATIVE_LIBS=translate: staged anyway, for a JVM that translates arm64 libraries while it runs (WjASM with
+// sowasm, native-libs/): their arm64 copies go to build/web/lib, the folder its java.library.path names.
+const translated = process.env.MOTU_NATIVE_LIBS === 'translate';
+if (nativeLibraries.length && translated) {
+  const arm64File = join(APP_MOTU, 'build/native-libraries-arm64.txt');
+  const arm64 = existsSync(arm64File) ? readFileSync(arm64File, 'utf8').split('\n').filter(Boolean) : [];
+  const missing = nativeLibraries.filter((l) => !arm64.some((p) => basename(p) === l));
+  if (missing.length) { console.error(`stage.mjs: no arm64 build of ${missing.join(', ')} (motuClasspath's native-libraries-arm64.txt)`); process.exit(2); }
+  console.log(`native libraries, translated while they run: ${nativeLibraries.join(', ')}`);
+}
+if (nativeLibraries.length && !translated) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const reason = 'This renderer is not available because the app contains native libraries';
@@ -59,6 +77,11 @@ if (nativeLibraries.length) {
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'cp'), { recursive: true });
+if (nativeLibraries.length) {
+  mkdirSync(join(OUT, 'lib'), { recursive: true });
+  for (const p of readFileSync(join(APP_MOTU, 'build/native-libraries-arm64.txt'), 'utf8').split('\n').filter(Boolean))
+    if (!NEVER_LOADED[basename(p)]) cpSync(p, join(OUT, 'lib', basename(p)));
+}
 mkdirSync(join(OUT, 'res'), { recursive: true });
 mkdirSync(join(OUT, 'android-all'), { recursive: true });
 
@@ -288,6 +311,23 @@ cpSync(join(HERE, 'jvm'), join(OUT, 'jvm'), { recursive: true, filter: (f) => !f
 // Standalone probes (build/bench, not staged) stay reachable at /bench/ across restages.
 if (existsSync(join(APP_MOTU, 'build/bench'))) symlinkSync('../bench', join(OUT, 'bench'));
 console.log(`staged ${classpath.length} classpath jars + ${allJar} -> ${OUT}`);
+
+/** Whether a class of the classpath names [what] (a constant-pool string), outside the entries [own] matches. */
+function namedOutside(what, own) {
+  const has = (buf) => buf.includes(what);
+  for (const e of readFileSync(cpFile, 'utf8').split('\n').filter(Boolean)) {
+    if (own.test(e) || !existsSync(e)) continue;
+    if (statSync(e).isDirectory()) {
+      for (const f of readdirSync(e, { recursive: true }).map(String)) if (f.endsWith('.class') && has(readFileSync(join(e, f)))) return true;
+    } else if (e.endsWith('.jar')) {
+      // unzip says 11 for a jar with no class, 1 for one with no entry at all (Firebase ships one): nothing named there.
+      const r = spawnSync('unzip', ['-p', e, '*.class'], { maxBuffer: 1 << 30 });
+      if (r.error || (r.status !== 0 && r.status !== 11 && !/zipfile is empty/.test(String(r.stderr)))) throw r.error ?? new Error(`unzip ${e}: ${r.stderr}`);
+      if (has(r.stdout)) return true;
+    }
+  }
+  return false;
+}
 
 /** Which fallback scripts the app's own string resources use (every values* directory). */
 function scriptsUsed(res) {

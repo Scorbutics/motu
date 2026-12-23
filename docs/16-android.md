@@ -173,6 +173,7 @@ all, exits 2 and names what it found. Behind a hub, the check starts this projec
 
 In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh`, `native.server` is
 the path the lagoon host proxies to a public renderer, and `native.web` is the staged in-browser build.
+`native.gradle` names the app's Gradle root when the app is not above its motu project (one fetched beside it).
 
 ### How a state is reached: recipes, and the reachability check
 
@@ -311,6 +312,52 @@ the system's answer. The implementation is `Device.kt` plus its parts: `DevicePe
 
 The messages themselves (`hello`, `mount`, `input`, `app`, `display`, `live`, `stream`, `audio`…) are
 defined in `packages/android/renderer/dev/motu/android/Protocol.kt`.
+
+### What a seed can say
+
+An island's inputs are its composable's parameters, read from Kotlin metadata, so a seed is written in the
+app's own types. JSON stands for them like this (`Values.kt`); an output's arguments come back the same way:
+
+| Kotlin | In a seed |
+|---|---|
+| numbers, `Boolean`, `String`, `List`, `Set`, `Map<String, …>` | the JSON value |
+| an `enum` entry | its name: `"MINT"` |
+| a class built by its constructor | its fields by name; one with a default may be left out |
+| a sealed type's `object` | its name: `"All"` |
+| a sealed type's class | its fields beside `$type`: `{ "$type": "ByTag", "tag": … }` |
+| a value class (`Dp`, `UserId`) | the value it wraps: `8`, `"u1"` |
+| a type that reads itself from text (`LocalDate`, `Instant`…, java.time or kotlinx.datetime) | that text: `"2026-05-04"` |
+| `Any` | whatever the JSON holds |
+
+A value that does not fit is refused, naming the parameter and what it takes. Interfaces that are not
+sealed, type parameters, and `Map`s keyed by anything but `String` cannot be seeded.
+
+### A Kotlin Multiplatform app
+
+Adopt motu in the ANDROID application module, as any Android app does: the shared module comes on its
+unit-test classpath, and its types seed the islands with nothing more to declare. `examples/kmp-wishapp`
+is a real one (Gradle 9, AGP 9, a `com.android.kotlin.multiplatform.library` shared module, SQLDelight,
+Hilt), fetched at a pinned commit.
+
+An app whose screens do not share one theme gives each island its own: `MotuProviders` reads
+`LocalIslandTarget.current`, the target of the island it wraps.
+
+### What starts before the app does
+
+The renderer starts the app as a phone does. Its manifest's ContentProviders are installed before
+`Application.onCreate`, the highest `initOrder` first (`ManifestProviders.kt`): that is how Firebase,
+androidx.startup and WorkManager start themselves, and Robolectric leaves them out. One that throws is
+named in the renderer's log and the rest go on. The app then opens on the launcher with its own task
+affinity (a debug tool such as LeakCanary adds a second one), through an `<activity-alias>` when the
+launcher is one.
+
+A fresh launch (the bezel's Relaunch) gets a new renderer process. In the browser there is only one, so
+the renderer forgets what an uninstall would: the stored files, open databases, permissions, and the
+app's Hilt graph with the singletons that hold them. What an app keeps in statics (a Koin graph, the
+values a `preferencesDataStore` delegate has read) lives on there until the page is reloaded.
+
+This means the libraries of the build you render really run. An app whose DEBUG build carries a
+Firebase or analytics key may report from the renderer as it would from an emulator.
 
 ## Native libraries
 

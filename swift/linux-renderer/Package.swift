@@ -60,16 +60,44 @@ let skia: (include: String, lib: String)? = ProcessInfo.processInfo.environment[
 struct Stubbed { var name: String; var dependencies: [String] }
 let stubbed: [Stubbed] = [
 // BEGIN generated stubs
-    Stubbed(name: "AppIntents", dependencies: ["UIKit", "UniformTypeIdentifiers"]),
+    Stubbed(name: "ActivityKit", dependencies: []),
+    Stubbed(name: "AppIntents", dependencies: ["CoreLocation", "CoreSpotlight", "UIKit", "UniformTypeIdentifiers"]),
+    Stubbed(name: "AudioToolbox", dependencies: []),
+    Stubbed(name: "AuthenticationServices", dependencies: ["LocalAuthentication", "UIKit", "SwiftUI"]),
     Stubbed(name: "AVFAudio", dependencies: []),
-    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio"]),
+    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio", "CoreMedia"]),
+    Stubbed(name: "AVKit", dependencies: ["AVFoundation", "TipKit", "UIKit", "SwiftUI"]),
+    Stubbed(name: "BackgroundTasks", dependencies: []),
+    Stubbed(name: "Charts", dependencies: ["SwiftUI"]),
+    Stubbed(name: "CloudKit", dependencies: []),
     Stubbed(name: "CoreHaptics", dependencies: []),
+    Stubbed(name: "CoreImage", dependencies: []),
+    Stubbed(name: "CoreLocation", dependencies: []),
+    Stubbed(name: "CoreMedia", dependencies: []),
+    Stubbed(name: "CoreMotion", dependencies: []),
+    Stubbed(name: "CoreSpotlight", dependencies: []),
     Stubbed(name: "GameKit", dependencies: ["UIKit"]),
+    Stubbed(name: "ImageIO", dependencies: []),
+    Stubbed(name: "Intents", dependencies: ["TipKit"]),
+    Stubbed(name: "LinkPresentation", dependencies: ["UIKit", "Vision"]),
+    Stubbed(name: "LocalAuthentication", dependencies: []),
+    Stubbed(name: "MapKit", dependencies: ["CoreLocation", "UIKit", "UniformTypeIdentifiers", "SwiftUI"]),
+    Stubbed(name: "Network", dependencies: []),
+    Stubbed(name: "PDFKit", dependencies: ["UIKit"]),
+    Stubbed(name: "Photos", dependencies: []),
+    Stubbed(name: "PhotosUI", dependencies: ["Photos", "UIKit", "UniformTypeIdentifiers", "SwiftUI"]),
+    Stubbed(name: "QuartzCore", dependencies: []),
+    Stubbed(name: "QuickLook", dependencies: ["UIKit", "SwiftUI"]),
+    Stubbed(name: "SafariServices", dependencies: ["UIKit"]),
     Stubbed(name: "Speech", dependencies: ["AVFAudio"]),
     Stubbed(name: "StoreKit", dependencies: ["UIKit"]),
-    Stubbed(name: "UIKit", dependencies: []),
+    Stubbed(name: "TipKit", dependencies: ["SwiftUI"]),
+    Stubbed(name: "UIKit", dependencies: ["QuartzCore"]),
     Stubbed(name: "UniformTypeIdentifiers", dependencies: []),
     Stubbed(name: "UserNotifications", dependencies: []),
+    Stubbed(name: "Vision", dependencies: ["AVFoundation", "CoreImage", "CoreMedia", "ImageIO"]),
+    Stubbed(name: "WebKit", dependencies: ["Network", "UIKit"]),
+    Stubbed(name: "WidgetKit", dependencies: ["ActivityKit", "AppIntents", "Intents", "SwiftUI"]),
 // END generated stubs
 ]
 
@@ -83,6 +111,7 @@ let package = Package(
         .library(name: "SwiftUI", targets: ["SwiftUI"]),
         .library(name: "Combine", targets: ["MotuCombine"]),
         .library(name: "Observation", targets: ["Observation"]),
+        .library(name: "MotuOSLog", targets: ["MotuOS", "MotuOSLog"]),
         .library(name: "MotuRenderer", targets: ["MotuRenderer"]),
     ],
     // OpenCombine at the engine's own requirement (its Package.swift): one Combine for both.
@@ -90,6 +119,8 @@ let package = Package(
         engine,
         .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
         .package(url: "https://github.com/OpenSwiftUIProject/OpenObservation", branch: "main"),
+        // The engine's CoreGraphics, at its own requirement.
+        .package(url: "https://github.com/OpenSwiftUIProject/OpenCoreGraphics", branch: "main"),
         // SwiftData's @Model (Sources/Device/SwiftDataMacros), at the engine's own swift-syntax.
         .package(url: "https://github.com/swiftlang/swift-syntax", "603.0.0"..<"604.0.0"),
     ],
@@ -101,16 +132,23 @@ let package = Package(
             .product(name: "OpenCombineFoundation", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
             .product(name: "OpenCombineDispatch", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
         ]),
+        // `os` and `OSLog`, by alias (`-module-alias os=MotuOS`, `OSLog=MotuOSLog`), as Combine is: a module named os would
+        // turn on the engine's own `#if canImport(os)` parts.
+        .target(name: "MotuOS", path: "Sources/Device/MotuOS"),
+        .target(name: "MotuOSLog", dependencies: ["MotuOS"], path: "Sources/Device/MotuOSLog"),
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
         // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
-        .target(name: "SwiftUI", dependencies: ["MotuCombine", "Observation", "UIKit", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "CMotuInit"),
+        .target(name: "SwiftUI", dependencies: ["CMotuInit", "MotuCombine", "Observation", "UIKit", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",
             providers: [.apt(["libharfbuzz-dev", "libfreetype-dev", "zlib1g-dev"])]
         ),
-        .target(name: "MotuRaster", dependencies: ["CMotuText"]),
+        // Optimized in a debug build too: it computes every edge's coverage pixel by pixel, and unoptimized
+        // that is most of an app's launch.
+        .target(name: "MotuRaster", dependencies: ["CMotuText"], swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]),
         // The lab's determinism: Swift's random stream, fixed (shared with the iOS lab build).
         .target(name: "MotuLab"),
         wasm ? .target(name: "MotuRenderer", dependencies: [
@@ -124,6 +162,7 @@ let package = Package(
             "MotuLab",
             "AppleStubs",
             "SwiftUI",
+            "UIKit",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
         ], exclude: ["Browser"]),
         .testTarget(name: "MotuRasterTests", dependencies: ["MotuRaster"]),
@@ -136,13 +175,20 @@ package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleSt
 // implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
 package.targets.append(.target(name: "AppleAdditions", path: "Sources/Device/AppleAdditions"))
 package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
+/// QuartzCore and ImageIO by another name, as Combine is: the engine's own `#if canImport(QuartzCore)`
+/// would turn on beside a module of that name. An app's import finds them by alias
+/// (`-module-alias QuartzCore=MotuQuartzCore`); generate.mjs writes the stubs' own imports so.
+func module(_ framework: String) -> String { ["QuartzCore", "ImageIO"].contains(framework) ? "Motu\(framework)" : framework }
 for framework in stubbed {
     package.targets.append(.target(
-        name: framework.name,
-        dependencies: ["AppleStubs"] + framework.dependencies.map { .target(name: $0) },
+        name: module(framework.name),
+        // AppleAdditions: what iOS's Foundation has (Selector, NSUserActivity, NSItemProvider), which the
+        // interfaces name. CoreGraphics: UIKit re-exports it on iOS; here it is the engine's. StoreKit
+        // extends SwiftUI's environment (Device/StoreKit/SwiftUI.swift).
+        dependencies: ["AppleStubs", "AppleAdditions"] + (framework.name == "UIKit" ? [.product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")] : []) + framework.dependencies.map { .target(name: module($0)) } + (framework.name == "StoreKit" ? ["SwiftUI"] : []),
         path: "Sources/Device/\(framework.name)"
     ))
-    package.products.append(.library(name: framework.name, targets: [framework.name]))
+    package.products.append(.library(name: module(framework.name), targets: [module(framework.name)]))
 }
 // SwiftData, done for real (kind C: docs/proposals/ios-coredata-swiftdata.md): an in-memory store behind
 // SwiftData's API, its @Model a macro of its own, its views' parts (@Query, .modelContainer) over SwiftUI.
@@ -153,6 +199,9 @@ package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
 package.targets.append(.target(name: "SwiftData", dependencies: ["SwiftDataMacros", "SwiftUI", "Observation"], path: "Sources/Device/SwiftData"))
 package.products.append(.library(name: "SwiftData", targets: ["SwiftData"]))
 package.targets.append(.testTarget(name: "SwiftDataTests", dependencies: ["SwiftData"]))
+// The keychain, in memory, and the system's random bytes (Sources/Device/Security).
+package.targets.append(.target(name: "Security", dependencies: ["AppleAdditions"], path: "Sources/Device/Security"))
+package.products.append(.library(name: "Security", targets: ["Security"]))
 // Core Data, done for real (kind C, the same proposal): an in-memory store behind Core Data's API, the
 // app's own model read from its .xcdatamodeld, and @FetchRequest over SwiftUI. The CoreDataModels build
 // plugin generates the classes Xcode generates for the model's entities, into the target holding it.

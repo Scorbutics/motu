@@ -1,7 +1,11 @@
 // The binary display list of OpenSwiftUI's headless renderer (the fork's Docs/BinaryDisplayList.md),
 // read into plain objects: the same fields as _HeadlessSnapshot's JSON.
 const MAGIC = [0x4f, 0x53, 0x44, 0x4c]; // "OSDL"
-const SIZES = { header: 72, item: 96, glyph: 56, gradient: 80, stop: 24, shadow: 32, clip: 8 };
+// Version 2 added a glyph run's font (64-byte runs) and a shadow's own clips (40-byte shadows).
+const SIZES_BY_VERSION = {
+  1: { header: 72, item: 96, glyph: 56, gradient: 80, stop: 24, shadow: 32, clip: 8 },
+  2: { header: 72, item: 96, glyph: 64, gradient: 80, stop: 24, shadow: 40, clip: 8 },
+};
 const KINDS = ['fill', 'text', 'image', 'other'];
 const OUTLINES = ['rect', 'roundedRect', 'ellipse', 'path'];
 const GRADIENTS = ['linear', 'radial', 'angular'];
@@ -15,7 +19,8 @@ export function decodeDisplayList(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   for (let i = 0; i < 4; i++) if (bytes[i] !== MAGIC[i]) throw new Error('not a display list');
   const version = view.getUint16(4, true);
-  if (version !== 1) throw new Error(`display list version ${version}`);
+  const SIZES = SIZES_BY_VERSION[version];
+  if (!SIZES) throw new Error(`display list version ${version}`);
   const headerSize = view.getUint16(6, true);
   const u32 = (o) => view.getUint32(o, true);
   const f64 = (o) => view.getFloat64(o, true);
@@ -37,6 +42,11 @@ export function decodeDisplayList(bytes) {
   const string = (o) => { const i = u32(o); return i === NONE ? undefined : stringTable[i]; };
   const list = (o) => { const first = u32(o), count = u32(o + 4); return Array.from({ length: count }, (_, i) => f64(s.numbers + (first + i) * 8)); };
   const rgba = (o) => ({ red: f32(o), green: f32(o + 4), blue: f32(o + 8), alpha: f32(o + 12) });
+  const clipList = (first, count) => Array.from({ length: count }, (_, k) => {
+    const c = s.clips + (first + k) * SIZES.clip;
+    const e = bytes[c + 4];
+    return { path: string(c), ...((e & 1) !== 0 ? { evenOdd: (e & 2) !== 0 } : {}) };
+  });
 
   const out = { width: f64(8), height: f64(16), scale: f64(24), items: [] };
   for (let i = 0; i < items; i++) {
@@ -58,16 +68,13 @@ export function decodeDisplayList(bytes) {
         const g = s.glyphs + (first + k) * SIZES.glyph;
         const gf = bytes[g + 36];
         return { x: f64(g), baseline: f64(g + 8), pointSize: f64(g + 16), weight: f64(g + 24), text: string(g + 32),
-          italic: (gf & 1) !== 0, ...((gf & 2) !== 0 ? { color: rgba(g + 40) } : {}) };
+          italic: (gf & 1) !== 0, ...((gf & 2) !== 0 ? { color: rgba(g + 40) } : {}),
+          ...(version >= 2 && (gf & 4) !== 0 ? { font: string(g + 56) } : {}) };
       });
     }
     if (has(F.clips)) {
       const first = u32(o + 72), count = u32(o + 76);
-      item.clips = Array.from({ length: count }, (_, k) => {
-        const c = s.clips + (first + k) * SIZES.clip;
-        const e = bytes[c + 4];
-        return { path: string(c), ...((e & 1) !== 0 ? { evenOdd: (e & 2) !== 0 } : {}) };
-      });
+      item.clips = clipList(first, count);
     }
     if (has(F.gradient)) {
       const g = s.gradients + u32(o + 80) * SIZES.gradient;
@@ -90,6 +97,8 @@ export function decodeDisplayList(bytes) {
     if (has(F.shadow)) {
       const sh = s.shadows + u32(o + 84) * SIZES.shadow;
       item.shadow = { color: rgba(sh), radius: f64(sh + 16), offset: list(sh + 24) };
+      // The clips that shape the caster, not the shadow (version 2).
+      if (version >= 2 && u32(sh + 32) !== NONE) item.shadow.clips = clipList(u32(sh + 32), u32(sh + 36));
     }
     out.items.push(item);
   }

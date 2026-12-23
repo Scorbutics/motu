@@ -1,0 +1,21 @@
+{
+  "name": "motu-psdk-engine",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The motu side of the PSDK engine example: one native island, the app's own Compose screen with PSDK's engine (arm64 libraries) drawing on its SurfaceView. The Android side is ../app (Gradle).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/android": "workspace:*",
+    "@motujs/android-browser": "workspace:*",
+    "@motujs/core": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

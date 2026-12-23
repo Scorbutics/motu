@@ -99,6 +99,11 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.ListFormatterProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(ListFormatterProbe())
     },
+    "LabProbes.ListStyleProbe": MotuIsland(inputs: ["style"], outputs: []) { seed, emit in
+        AnyView(ListStyleProbe(
+            style: try seed.value("style", or: "" as String)
+        ))
+    },
     "LabProbes.NavigationMotionProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
         AnyView(NavigationMotionProbe(
             run: try seed.value("run", or: false as Bool),
@@ -120,6 +125,11 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.RedactionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(RedactionProbe())
+    },
+    "LabProbes.ScrollEdgeProbe": MotuIsland(inputs: ["scrolled"], outputs: []) { seed, emit in
+        AnyView(ScrollEdgeProbe(
+            scrolled: try seed.value("scrolled", or: false as Bool)
+        ))
     },
     "LabProbes.ScrollMotionProbe": MotuIsland(inputs: ["run", "round"], outputs: ["onReport"]) { seed, emit in
         AnyView(ScrollMotionProbe(
@@ -155,6 +165,14 @@ let motuRegistry: [String: MotuIsland] = [
     },
     "LabProbes.SymbolProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(SymbolProbe())
+    },
+    "LabProbes.SymbolSizeProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
+        AnyView(SymbolSizeProbe())
+    },
+    "LabProbes.TabBarProbe": MotuIsland(inputs: ["scrolled"], outputs: []) { seed, emit in
+        AnyView(TabBarProbe(
+            scrolled: try seed.value("scrolled", or: false as Bool)
+        ))
     },
     "LabProbes.UIKitProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(UIKitProbe())

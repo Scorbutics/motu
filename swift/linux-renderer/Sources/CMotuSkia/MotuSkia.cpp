@@ -391,10 +391,13 @@ void motu_sk_end_damage(motu_sk_surface *s) { canvas(s)->restore(); }
 
 namespace {
 
-/// Each image file decoded once, to raster pixels, for every surface and thread.
-sk_sp<SkImage> decoded(const char *path) {
+/// Each image file decoded once, to raster pixels, for every surface and thread: a photo drawn much smaller
+/// than it is, only as large as it is drawn (a JPEG is decoded at eighths of its size, many times faster, and
+/// each pixel is then the mean of those it stands for); decoded again if it is later drawn larger.
+sk_sp<SkImage> decoded(const char *path, float width, float height) {
     static std::mutex lock;
-    static std::unordered_map<std::string, sk_sp<SkImage>> images;
+    struct Decoded { sk_sp<SkImage> image; bool reduced; };
+    static std::unordered_map<std::string, Decoded> images;
     std::lock_guard<std::mutex> guard(lock);
     static bool registered = [] {
         SkCodecs::Register(SkPngDecoder::Decoder());
@@ -403,15 +406,28 @@ sk_sp<SkImage> decoded(const char *path) {
     }();
     (void)registered;
     auto found = images.find(path);
-    if (found != images.end()) return found->second;
+    if (found != images.end() && (!found->second.image || !found->second.reduced
+                                  || (found->second.image->width() >= width && found->second.image->height() >= height))) {
+        return found->second.image;
+    }
+    bool reduced = false;
     sk_sp<SkImage> image;
     if (auto data = SkData::MakeFromFileName(path)) {
         if (auto codec = SkCodec::MakeFromData(data)) {
-            auto [img, result] = codec->getImage();
+            SkImageInfo info = codec->getInfo();
+            for (int eighths = 1; eighths < 8; eighths++) {
+                auto size = codec->getScaledDimensions(eighths / 8.f);
+                if (size.width() >= width && size.height() >= height && size.width() < info.width()) {
+                    info = info.makeDimensions(size);
+                    reduced = true;
+                    break;
+                }
+            }
+            auto [img, result] = codec->getImage(info);
             if (img && result == SkCodec::kSuccess) image = img->makeRasterImage(nullptr);
         }
     }
-    images.emplace(path, image);
+    images[path] = {image, reduced};
     return image;
 }
 
@@ -419,7 +435,9 @@ sk_sp<SkImage> decoded(const char *path) {
 
 bool motu_sk_draw_image_file(motu_sk_surface *s, const char *path, float x, float y, float width, float height,
                              const float *tint, float opacity) {
-    auto image = decoded(path);
+    // The rect in device pixels, by the canvas's own transform.
+    SkRect drawn = canvas(s)->getTotalMatrix().mapRect(SkRect::MakeXYWH(x, y, width, height));
+    auto image = decoded(path, drawn.width(), drawn.height());
     if (!image) return false;
     if (opacity <= 0 || width <= 0 || height <= 0) return true;
     SkPaint p;

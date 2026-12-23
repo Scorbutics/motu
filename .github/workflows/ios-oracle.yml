@@ -75,7 +75,8 @@ jobs:
   # each fetched at a pin by its upstream.sh.
   oracle:
     runs-on: macos-15
-    timeout-minutes: 60
+    # ios-samples took 54 on the iPhone (run 50951040719), before four more probes.
+    timeout-minutes: 90
     # The PIN: one Xcode, one iOS runtime, one device, whatever the image defaults to. Every
     # recording also writes them in its environment, and pin.json records the image itself.
     env:

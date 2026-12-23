@@ -1,0 +1,24 @@
+// node --test swift/linux-renderer/objc-free.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { stripped } from './objc-free.mjs';
+
+// null: nothing to rewrite.
+const flat = (t) => (stripped(t) ?? t).replace(/\s+/g, ' ').trim();
+
+// Swift 6.3 on Linux releases the error twice when a catch binds it `as NSError`: the app crashes.
+test('a catch that binds an NSError binds the error, then casts it', () => {
+  assert.equal(flat('do { try f() } catch let error as NSError{ print(error) }'),
+    'do { try f() } catch let motuCaught { let error = motuCaught as NSError; _ = error; print(error) }');
+  assert.match(flat('} catch (let e as NSError) {'), /catch let motuCaught \{ let e = motuCaught as NSError;/);
+});
+
+test('its where clause reads the error it bound', () => {
+  const out = flat('} catch let e as NSError where e.code == 3 {');
+  assert.match(out, /where /);
+  assert.doesNotMatch(out, /catch let e as NSError/);
+});
+
+test('a catch of any other type is left alone', () => {
+  assert.equal(flat('} catch let e as MyError {'), '} catch let e as MyError {');
+});

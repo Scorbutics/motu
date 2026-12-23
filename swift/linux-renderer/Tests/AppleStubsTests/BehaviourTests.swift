@@ -120,4 +120,31 @@ final class BehaviourTests: XCTestCase {
         XCTAssertEqual(granted, true)
         XCTAssertEqual(Witnesses.take().compactMap { $0["text"] as? String }, ["Permission asked: granted"])
     }
+
+    @MainActor func testAViewControllerMakesItsViewWhenItIsFirstRead() {
+        final class Screen: UIViewController {
+            var loads = 0
+            override func viewDidLoad() { loads += 1; view.addSubview(UIView(frame: CGRect(x: 10, y: 20, width: 30, height: 40))) }
+        }
+        let screen = Screen()
+        XCTAssertEqual(screen.loads, 0)
+        XCTAssertEqual(screen.view.subviews.count, 1)
+        _ = screen.view
+        XCTAssertEqual(screen.loads, 1)
+    }
+
+    @MainActor func testAViewHasOneSuperviewAndItsFrameBoundsAndCentreAgree() {
+        let a = UIView(), b = UIView(), child = UIView(frame: CGRect(x: 10, y: 20, width: 30, height: 40))
+        a.addSubview(child)
+        b.addSubview(child)
+        XCTAssertTrue(a.subviews.isEmpty)
+        XCTAssertTrue(child.superview === b)
+        XCTAssertEqual(child.bounds, CGRect(x: 0, y: 0, width: 30, height: 40))
+        XCTAssertEqual(child.center, CGPoint(x: 25, y: 40))
+        child.center = CGPoint(x: 50, y: 50)
+        XCTAssertEqual(child.frame, CGRect(x: 35, y: 30, width: 30, height: 40))
+        child.removeFromSuperview()
+        XCTAssertNil(child.superview)
+        XCTAssertTrue(b.subviews.isEmpty)
+    }
 }

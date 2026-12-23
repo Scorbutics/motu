@@ -22,6 +22,8 @@ int motu_audio_tracing(void) {
     return on;
 }
 
+int (*motu_audio_sink)(const MotuAudio *a, const void *data, int32_t frames);
+
 static int64_t nowNs(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (int64_t)t.tv_sec * 1000000000 + t.tv_nsec; }
 
 /** Advances the hardware: what has played since the last look, up to what was written. Called locked. */
@@ -44,6 +46,7 @@ static int64_t room(MotuAudio *a) { return a->capacity - (a->written - (int64_t)
 
 /** Hands [frames] frames to the AudioTrack (Ndk.audioWrite), through a direct buffer over them. */
 static void toTrack(MotuAudio *a, const void *data, int32_t frames) {
+    if (motu_audio_sink && frames > 0 && motu_audio_sink(a, data, frames)) return;
     JNIEnv *env = motu_env();
     if (!env || frames <= 0) return;
     static jmethodID m;
@@ -113,7 +116,7 @@ MotuAudio *motu_audio_open(const char *api, int32_t rate, int32_t channels, int3
     MotuAudio *a = calloc(1, sizeof *a);
     a->track = (*env)->NewGlobalRef(env, track);
     (*env)->DeleteLocalRef(env, track);
-    a->rate = rate; a->channels = channels; a->frameBytes = channels * sampleBytes;
+    a->rate = rate; a->channels = channels; a->frameBytes = channels * sampleBytes; a->encoding = encoding;
     a->burst = burst > 0 ? burst : rate / 100; // 10 ms
     a->capacity = capacity >= a->burst * 2 ? capacity : a->burst * 2;
     a->pull = pull; a->context = context;
@@ -226,6 +229,7 @@ void motu_audio_close(MotuAudio *a) {
     pthread_mutex_unlock(&a->lock);
     if (!pthread_equal(pthread_self(), a->thread)) pthread_join(a->thread, NULL);
     else pthread_detach(a->thread);
+    if (motu_audio_sink) motu_audio_sink(a, NULL, 0);
     trackCall(a, "audioRelease");
     JNIEnv *env = motu_env();
     if (env) (*env)->DeleteGlobalRef(env, a->track);

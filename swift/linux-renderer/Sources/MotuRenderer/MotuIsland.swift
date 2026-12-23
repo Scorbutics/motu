@@ -1,5 +1,7 @@
 import MotuProtocol
+@_spi(Headless) import OpenSwiftUI
 import SwiftUI
+import UIKit
 
 /// Reports one of the island's closures being called: its parameter name and the arguments.
 public typealias MotuEmit = (_ name: String, _ args: [Any]) -> Void
@@ -25,16 +27,57 @@ public struct MotuIsland {
         outputs = []
         fillsScreen = true
         make = { _, _ in
-            guard let content = MotuApp.windowContent(of: app()) else {
-                throw MotuAppError(description: "\(A.self)'s body has no window whose content is a view")
+            let app = app()
+            MainActor.assumeIsolated { MotuApp.launch(app) }
+            return AnyView(MotuAppWindow(app: _HeadlessInstalledApp(app)))
+        }
+    }
+
+    /// An app of the UIKit life cycle, as it starts: its scene delegate is connected to a scene, as iOS
+    /// does, and the window it makes is read. That window's root must hold a SwiftUI view.
+    public init(sceneDelegate: @escaping @MainActor () -> any UIWindowSceneDelegate) {
+        inputs = []
+        outputs = []
+        fillsScreen = true
+        make = { _, _ in
+            try MainActor.assumeIsolated {
+                let delegate = sceneDelegate()
+                let scene = UIWindowScene()
+                delegate.scene(scene, willConnectTo: UISceneSession(), options: UIScene.ConnectionOptions())
+                guard let window = delegate.window ?? nil else {
+                    throw MotuAppError(description: "\(type(of: delegate)) made no window")
+                }
+                guard let root = window.rootViewController as? any MotuViewHosting else {
+                    throw MotuAppError(description: "\(type(of: delegate))'s window's root is \(window.rootViewController.map { "\(type(of: $0))" } ?? "none"), not a UIHostingController")
+                }
+                connected.append(delegate)
+                return root.motuHostedView
             }
-            return content
         }
     }
 }
 
+/// The connected scene delegates, which own their windows (the scene's `delegate`, on iOS).
+@MainActor private var connected: [any UIWindowSceneDelegate] = []
+
 struct MotuAppError: Error, CustomStringConvertible {
     let description: String
+}
+
+/// The app's first window. Its `body` is read here, in a view that has the app's own state installed (its
+/// `@StateObject`s, `@AppStorage`…): read again, and its window updated, when one of them changes.
+struct MotuAppWindow<A: App>: View {
+    let app: _HeadlessInstalledApp<A>
+
+    var body: some View {
+        if let content = MotuApp.windowContent(of: app.app) {
+            content
+        } else {
+            let problem = "\(A.self)'s body has no window whose content is a view"
+            let _ = Log.say("motu-linux: \(problem)")
+            Text(verbatim: problem)
+        }
+    }
 }
 
 /// What an app shows, read from the app itself. SwiftUI hosts an app's scenes and gives no API for
@@ -42,6 +85,13 @@ struct MotuAppError: Error, CustomStringConvertible {
 /// modifiers the app put on it), then the window's content. That view is the one the app's own `body`
 /// built, its state and environment included.
 enum MotuApp {
+    /// The app's delegate, if it declares one (`@UIApplicationDelegateAdaptor`), made and told the app
+    /// launched before its body is read: apps set up there what their views use.
+    @MainActor
+    static func launch<A: App>(_ app: A) {
+        for child in Mirror(reflecting: app).children { (child.value as? any _LaunchesApp)?._launch() }
+    }
+
     static func windowContent<A: App>(of app: A) -> AnyView? {
         find(app.body, depth: 0)
     }

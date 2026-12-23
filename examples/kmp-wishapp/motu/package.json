@@ -1,0 +1,21 @@
+{
+  "name": "motu-kmp-wishapp",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The motu side of a real Kotlin Multiplatform app (WishApp): native islands over its own Compose functions, seeded with its shared module's types. The Android side is ./android.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@motujs/android": "workspace:*",
+    "@motujs/android-browser": "workspace:*",
+    "@motujs/core": "workspace:*",
+    "@motujs/native-islands": "workspace:*",
+    "@motujs/react": "workspace:*",
+    "@motujs/runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

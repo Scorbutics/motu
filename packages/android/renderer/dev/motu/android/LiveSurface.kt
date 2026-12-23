@@ -106,6 +106,10 @@ class LiveSurface private constructor(private val root: View, val width: Int, va
             val c = composite.beginRecording(width, height)
             try {
                 if (layered) {
+                    // A hole the page fills (it composites the layers itself) must be transparent in every frame:
+                    // hwui does not clear an opaque window's buffer before drawing, and what is translucent over
+                    // the hole (a halo around a button) piled up from frame to frame. Cleared here.
+                    c.drawColor(android.graphics.Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR)
                     // The compositor's stack: SurfaceView layers, the window in a layer of its own (a
                     // SurfaceView's draw() punches its hole there), then layers ordered on top.
                     SurfaceLayers.drawUnder(root, c)

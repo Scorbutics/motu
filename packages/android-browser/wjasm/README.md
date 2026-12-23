@@ -10,6 +10,7 @@ only the JVM: everything that makes it run motu's Android renderer is here.
 | `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore; `nrp-node.js`, its plugin of WjASM's Node runner), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
 | `stage-web.js` | A lagoon's build as one directory, for `motu lagoon publish --native-web` |
 | `bench/`, `aot-lists/` | Benches of the example apps, and the hot lists of the ahead-of-time stopgap |
+| `bench/gl-check.js` | Fails unless a lagoon's live view draws on the GPU: run it on every build before publishing (the CPU fallback shows the same screen) |
 | `page/` | motu's protocol on WjASM's page, as its plugin (`&plugin=`): `motu.js` answers the lagoon (`&bridge`) or plays a script (`&script`); `frames-device.js` is `/dev/motu-frames` and `/dev/motu-gl` |
 | `wjasm.js`, `app.js`, `env.sh` | Where WjASM is, and the app (`APP`, `CLASSPATH_FILE`, `WEBN`, `JVM_MOUNTS`: the environment, then `local.env` here, not committed) |
 
@@ -89,6 +90,9 @@ To publish it with the lagoon, stage it as one directory and hand that to motu. 
 node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.files
 motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
 ```
+
+An app whose motu project is not inside its Gradle root (`motuHome` in motu.gradle) names it: `MOTU_HOME`,
+its `motu/android` folder, for these scripts and for `stage.mjs`.
 
 The staged directory holds:
 - the page, the runtime, the snapshot and its pack, at the paths the page uses;

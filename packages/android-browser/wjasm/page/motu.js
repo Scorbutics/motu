@@ -14,6 +14,17 @@ export default function motu(api) {
   const { q, mode, spike, mark, status, line } = api;
   const BRIDGE = q.has("bridge") && window.parent !== window;
   const toParent = (m, transfer) => { if (BRIDGE) window.parent.postMessage(m, "*", transfer || []); };
+  // Into the JVM's standard input, in pieces its inbox holds: WjASM's api.push copies a whole text into the stdin shim's
+  // inbox (64 KB, jvm_stdin_inbox_size()), and a longer one wrote past it into the JVM's memory (a picked file's piece
+  // stopped the renderer: "memory access out of bounds"). 16384 UTF-16 units are at most 48 KB of UTF-8.
+  const push = (text) => {
+    for (let at = 0; at < text.length;) {
+      let end = Math.min(text.length, at + 16384);
+      if (end < text.length && /[\ud800-\udbff]/.test(text[end - 1])) end--; // never half a surrogate pair
+      api.push(text.slice(at, end));
+      at = end;
+    }
+  };
   const scriptUrl = q.get("script");
   const scriptLoad = scriptUrl && mode === "restore" ? fetch(scriptUrl).then((r) => r.text()) : null;
   let onNrp = null;
@@ -100,11 +111,30 @@ export default function motu(api) {
   // the answer goes as soon as the JVM gives it, and the page sends the next request while the render
   // thread still draws this one's picture — the JVM's thread and the render thread work at the same time.
   let pictures = false;
+  // The page composites SurfaceView layers itself (motuNrpLayers): each layer's latest buffer goes to it as a bitmap.
+  // One in the making at a time for a layer, the newest waiting behind it: a producer faster than the page loses
+  // frames here, never queues them.
+  let layers = false;
+  const layerMaking = new Map(); // id -> the record waiting for the one being made, or null
+  function layerFrame(f) {
+    if (!layers || !bitmaps) return;
+    if (layerMaking.has(f.seq)) { layerMaking.set(f.seq, f); return; }
+    layerMaking.set(f.seq, null);
+    const make = (r) => bitmapOf(r).then((bitmap) => {
+      toParent({ motuNrpLayer: { id: r.seq, width: r.width, height: r.height }, motuNrpBitmap: bitmap }, [bitmap]);
+      const next = layerMaking.get(r.seq);
+      if (next) { layerMaking.set(r.seq, null); return make(next); }
+      layerMaking.delete(r.seq);
+    }, () => layerMaking.delete(r.seq));
+    make(f);
+  }
   const bitmapWaiting = new Map();
   const BITMAP_WORKER = `onmessage = async (e) => {
-    const { id, kind, width, height, buffer, offset } = e.data;
+    const { id, kind, width, height, buffer, offset, opaque } = e.data;
     const words = new Uint32Array(buffer, offset, width * height);
-    for (let i = 0; i < words.length; i++) { const v = words[i]; words[i] = (v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16); }
+    // An opaque layer's alpha means nothing (a device's compositor ignores it): 255.
+    const a = opaque ? 0xff000000 : 0;
+    for (let i = 0; i < words.length; i++) { const v = words[i]; words[i] = (v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16) | a; }
     if (kind === 4) {
       // As the bitmap holds it, premultiplied: unpremultiplied where partly transparent.
       const px = new Uint8Array(buffer, offset, width * height * 4);
@@ -132,7 +162,7 @@ export default function motu(api) {
         spike.info.bitmapMs = (spike.info.bitmapMs || 0) + (performance.now() - t); spike.info.bitmaps = (spike.info.bitmaps || 0) + 1;
         ok(bitmap);
       });
-      bitmapWorker.postMessage({ id, kind: f.kind, width: f.width, height: f.height, buffer: px.buffer, offset: px.byteOffset }, [px.buffer]);
+      bitmapWorker.postMessage({ id, kind: f.kind, width: f.width, height: f.height, buffer: px.buffer, offset: px.byteOffset, opaque: f.kind === 8 }, [px.buffer]);
     });
   }
 
@@ -174,12 +204,12 @@ export default function motu(api) {
         .catch((e) => toParent({ motuNrp: JSON.stringify({ type: "error", seq, code: 2, message: "WjASM: " + (e && e.message || e) }) }));
     };
     addEventListener("message", (e) => {
-      if (e.source === window.parent && e.data?.motuNrpBitmaps === true) { bitmaps = true; pictures = e.data.motuNrpPictures === true; return; }
+      if (e.source === window.parent && e.data?.motuNrpBitmaps === true) { bitmaps = true; pictures = e.data.motuNrpPictures === true; layers = e.data.motuNrpLayers === true; return; }
       if (e.source !== window.parent || typeof e.data?.motuNrp !== "string") return;
       const msg = JSON.parse(e.data.motuNrp);
       const s = ++ours;
       theirs.set(s, { seq: msg.seq, type: msg.type });
-      api.push(JSON.stringify({ ...msg, seq: s }) + "\n");
+      push(JSON.stringify({ ...msg, seq: s }) + "\n");
     });
     toParent({ motuNrpProgress: { step: "screen", at: Math.round(performance.now()) } });
     toParent({ motuNrpReady: true });
@@ -194,7 +224,7 @@ export default function motu(api) {
       if (at >= script.length) return;
       const l = script[at++];
       waiting = JSON.parse(l).seq;
-      api.push(l + "\n");
+      push(l + "\n");
     };
     onNrp = (m) => {
       if (m.seq !== waiting) return;
@@ -232,14 +262,21 @@ export default function motu(api) {
     preRun(FS) {
       // /dev/motu-frames: a renderer on the page transport (PAGE=1) writes its frames there, raw; the
       // answer that names one follows (frame "rgba" / "raw"), and gets the picture made here.
-      WjasmFrames.frameDevice(FS, (f) => { rawFrames.set(f.seq, f); });
+      WjasmFrames.frameDevice(FS, (f) => { if (f.kind === 8 || f.kind === 9) layerFrame(f); else rawFrames.set(f.seq, f); });
+      // The lagoon page composites SurfaceView layers itself when it says so (motuNrpLayers): their buffers then
+      // come here as their producers post them, and go to it as bitmaps, apart from any answer.
+      WjasmFrames.layersDevice(FS, () => layers);
       WjasmFrames.glDevice(FS, () => {
         const Module = api.Module;
-        const yes = GL_WANTED && bitmaps && typeof Module._motu_webgl_arm === "function";
+        // In the program, or in the Android runtime linked as a library of its own (WjASM's snapSymbol).
+        const arm = Module._motu_webgl_arm ?? Module.snapSymbol?.("motu_webgl_arm");
+        const yes = GL_WANTED && bitmaps && typeof arm === "function";
         // `wjasm-gl` = "raster" in this origin's storage: the pipeline's fallback without the GPU, to test it.
         let raster = false; try { raster = localStorage.getItem("wjasm-gl") === "raster"; } catch {}
-        if (yes) Module._motu_webgl_arm(raster ? 2 : 1);
+        if (yes) arm(raster ? 2 : 1);
         spike.info.gl = yes;
+        // Why not, when not: the CPU draws the same screen, only slower, so nothing else would tell.
+        if (!yes) spike.info.glWhy = !GL_ASKED ? "not asked for" : !bitmaps ? "the page takes no bitmaps" : !GL_WANTED ? "no WebGL2 in a worker" : "the engine has no motu_webgl_arm";
         return yes;
       });
     },

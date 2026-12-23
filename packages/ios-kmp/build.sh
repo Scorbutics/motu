@@ -35,7 +35,9 @@ built="$out/.build"
 mkdir -p "$built/libraries" "$built/system-libraries"
 if [ -z "$wasm" ]; then
 # What iOS links from the system: the machine's own (libsqlite3-dev), reached alone, not its whole /usr/lib.
+# MOTU_SQLITE: another libsqlite3.so.
 sqlite="$(ls /usr/lib/*/libsqlite3.so /usr/lib64/libsqlite3.so /usr/lib/libsqlite3.so 2>/dev/null | head -1 || true)"
+sqlite="${MOTU_SQLITE:-$sqlite}"
 [ -n "$sqlite" ] || { echo 'motu-kmp: SQLite is not installed (libsqlite3-dev)' >&2; exit 2; }
 ln -sf "$sqlite" "$built/system-libraries/libsqlite3.so"
 fi

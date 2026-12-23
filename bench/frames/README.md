@@ -212,3 +212,31 @@ is what counts here, not the times. Builds run old, new, new, old; mean of two r
 - At this phone's 360-point width the "Female" label of Wiggles wraps.
 
 Raw: `apps/2026-12-23-phone/`.
+
+### The same day, a third round: rounded clips, the frames of a push
+
+On the laptop, alternated, ms:
+
+| | Before | After |
+| --- | --- | --- |
+| Wiggles scroll: painting, p50 (2 runs each) | 5.7–6.0 | 4.7–4.9 |
+| Wiggles push and pop: the engine, p50 (3 runs each) | 9.1–10.1 | 5.9–6.8 |
+| Wiggles push and pop: whole frame, p50 | 14.0–14.7 | 10.8–12.3 |
+| Wiggles push and pop: frames over 16 ms | 37–41 of 110–114 | 34–48 of 217–233 |
+| Wiggles push and pop: longest frame | 171–184 | 192–245 |
+
+There are twice the frames because the build before lost about half the taps: its pop, or its next push, drew one
+frame and nothing moved. All six move now.
+
+- **Rounded clips**: a shape that moves is a new path every frame, and it went through Skia's SVG reader. The
+  painter now builds it from its numbers. Moving one kept path instead was tried and rejected: Skia smooths its
+  edges differently (up to 65 of 255 on an avatar's rim).
+- **A push**: the slide's position went down both screens through the environment, so every text and view on
+  them was asked again each frame. Only what moves reads it now (the fork's `NavigationStack.swift`).
+- The pictures: 16 pixels of 901 million differ by 1 of 255 (the painter); the engine's 125 frames of two
+  pushes, a pop, a back swipe let go early and one completed were byte for byte the same when the change was made,
+  before the engine took the bar's cross-fade.
+- **Symbols**: the table had grown from 11 to over a thousand, decoded whole (1.1 MB) at the first symbol: 100 ms in
+  the first push. The engine decodes only the symbols it draws now.
+- Tried, no gain: Swift without its exclusivity checks.
+- What remains of a push is its first frame, the new screen being built.

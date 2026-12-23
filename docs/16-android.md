@@ -173,6 +173,8 @@ all, exits 2 and names what it found. Behind a hub, the check starts this projec
 
 In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh`, `native.server` is
 the path the lagoon host proxies to a public renderer, and `native.web` is the staged in-browser build.
+With both, ONE published lagoon offers both, above the phone, and opens in the browser unless the person
+chose the server: an app needs no second lagoon for its in-browser build.
 `native.gradle` names the app's Gradle root when the app is not above its motu project (one fetched beside it).
 
 ### How a state is reached: recipes, and the reachability check
@@ -269,7 +271,7 @@ The published page is the ordinary lagoon. Its native islands answer from the re
 of the slot that asked: its target, its seed, the taps since it mounted, and in a screen what the other
 places hold. It is never keyed by the order in which things were asked. A tap is keyed by the node it
 hits (its place, text and role), because Compose numbers its nodes anew in each composition. A state
-nobody recorded answers "not recorded". The live controls (live view, sound, rotation, size) are not
+nobody recorded answers "not recorded". The live controls (sound, rotation, size) are not
 shown. `lagoon.config.json`'s `native.recorded` names a recording that every publish carries.
 `.github/workflows/native-lagoon.yml` runs this for the Android examples.
 
@@ -354,7 +356,7 @@ named in the renderer's log and the rest go on. The app then opens on the launch
 affinity (a debug tool such as LeakCanary adds a second one), through an `<activity-alias>` when the
 launcher is one.
 
-A fresh launch (the bezel's Relaunch) gets a new renderer process. In the browser there is only one, so
+A fresh launch (Relaunch, above the phone) gets a new renderer process. In the browser there is only one, so
 the renderer forgets what an uninstall would: the stored files, open databases, permissions, and the
 app's Hilt graph with the singletons that hold them. What an app keeps in statics (a Koin graph, the
 values a `preferencesDataStore` delegate has read) lives on there until the page is reloaded.
@@ -384,7 +386,7 @@ use today.
 So the stage refuses such an app. `motuClasspath` lists the `.so` files in the merged APK, and
 `stage.mjs` writes `unavailable.json` instead of a build when any is left. Left means after
 `NEVER_LOADED`: libraries a dependency loads only below the renderer's API level, each with the reason
-written beside it. A publish then shows "In this browser — not available" in the bezel, disabled, with
+written beside it. A publish then shows "In this browser — not available" above the phone, disabled, with
 the reason as its tooltip. It is never left out silently. A person who chose that renderer before is
 moved to the server renderer.
 

@@ -4,7 +4,7 @@ import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate
 import { RecordedSocket } from './recorded.js';
 import { BROWSER_BOOT, IOS_BROWSER_BOOT, JAVA_KEPT_LABEL, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
 import { browserHealth, type NativeRequest } from './drawing.js';
-import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
 /** No heartbeat (every 3 s) for this long: the link is gone. */
@@ -670,15 +670,6 @@ export class NrpClient {
       };
       ws.onerror = () => {
         const message = ws.failure ?? `the native renderer is not reachable at ${this.url}`;
-        if (!this.boot.ready && serverByDefault()) {
-          // Nobody chose the server and it is not there: this tab runs Android in the browser instead.
-          const tab = store('sessionStorage');
-          tab?.setItem(FELL_BACK, '1');
-          if (tab?.getItem(FELL_BACK)) {
-            console.warn(`motu: ${message} — running the native islands in this browser instead`);
-            (globalThis as { location?: Location }).location?.reload();
-          }
-        }
         if (!this.boot.ready) {
           this.boot.failed = local && !this.#opened
             ? `No renderer is running on this computer. In the project, run: ${LOCAL_RENDERER_COMMAND} — this page connects as soon as it starts.`

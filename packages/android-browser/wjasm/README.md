@@ -84,11 +84,13 @@ VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&sit
 
 android-hello's snapshot is about 325 MB stored and 74 MB with brotli; the legacy example's, 455 MB.
 To publish it with the lagoon, stage it as one directory and hand that to motu. motu reads it as a
-`native-web-tree/1` build (`packages/cli/src/lib/native-web.mjs`).
+`native-web-tree/1` build (`packages/cli/src/lib/native-web.mjs`). `build/lagoon-web` is where the examples'
+`lagoon.config.json` (`native.web`) looks, so a plain publish carries it, beside the server renderer when one is
+declared: ONE lagoon per app, whose viewer picks where it runs. Not a second slug for the WASM build.
 
 ```sh
-node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.files
-motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
+node $M/stage-web.js $APP/motu/android/build/lagoon-web out/aot/snaps/lagoon.snap out/aot/lagoon.files
+motu lagoon publish --remote <host>   # from the app's motu folder
 ```
 
 What an app does for the first time after the snapshot reads its code file by file while the page waits: a first
@@ -99,7 +101,7 @@ background once the app runs:
 # steps (tap, text, back, …: robo/tour.js) added before the tour's last launch; then the snapshot and replay above
 node $M/robo/tour.js warm.nrp steps.txt > longer.nrp
 # AHEAD: what longer sessions read (JVM_READS), in parts of 1 MB beside the pack
-AHEAD=out/aot/more-reads.json node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.files
+AHEAD=out/aot/more-reads.json node $M/stage-web.js $APP/motu/android/build/lagoon-web out/aot/snaps/lagoon.snap out/aot/lagoon.files
 ```
 
 `window.__spike.info.missFetches` in the renderer's page counts what still made it wait: 0 is the aim.

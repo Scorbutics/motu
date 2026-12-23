@@ -20,12 +20,12 @@ test('a lagoon with only the in-browser renderer takes it, whatever another lago
   }
 });
 
-test('with both, the server unless the person chose the browser', () => {
+test('with both, this browser unless the person chose the server', () => {
   const both = { __MOTU_NATIVE_URL__: BROWSER, __MOTU_NATIVE_SERVER__: 'wss://host.example/r' };
   page(both);
-  assert.equal(renderer(), 'server');
-  page(both, { choice: 'browser' });
   assert.equal(renderer(), 'browser');
+  page(both, { choice: 'server' });
+  assert.equal(renderer(), 'server');
 });
 
 test('with neither, the renderer on the host that served the page', () => {

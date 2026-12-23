@@ -115,7 +115,7 @@ repository by `linux/Sources/WishAppStates`, labelled as on the author's screens
 - **Menus do not open.** The wish's "…" button (mark done, delete) is not drawn, and a long press on a link or a
   tag opens nothing. So a wish cannot be marked done or deleted from its page.
 - An `if` inside a toolbar group is read once: the list's share button, which waits for the wishes, never
-  comes. "Edit" on the list does nothing. After Relaunch with live on, the settings may not open until the
+  comes. "Edit" on the list does nothing. After Relaunch, the settings may not open until the
   page is reloaded. Live, the lines between rows are not always drawn.
 - A plural (`.stringsdict`) read through `NSLocalizedString` always takes its "other" form.
 - The screen behind the settings sheet is black, not the receded main screen.

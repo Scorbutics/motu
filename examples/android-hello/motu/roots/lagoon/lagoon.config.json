@@ -6,7 +6,7 @@
   "stations": {},
   "native": {
     "renderer": "../../android/run-renderer.sh",
-    "web": "../../android/build/web",
+    "web": "../../android/build/lagoon-web",
     "server": "/__motu_renderer"
   }
 }

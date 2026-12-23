@@ -21,7 +21,7 @@ WjASM (its `nativelib/`) translates arm64 `.so` files into WebAssembly modules t
   ```sh
   (cd examples/psdk-engine && ./gradlew :app:motuClasspath && MOTU_APP_ROOT=$PWD MOTU_NATIVE_LIBS=translate node ../../packages/android-browser/stage.mjs)
   packages/android-browser/native-libs/lagoon/stage.sh examples/psdk-engine dev.example.psdk.EngineScreenKt.EngineReady
-  (cd examples/psdk-engine/motu && motu lagoon publish --remote --slug psdk-engine --native-web $WJASM/out/web-lagoon-psdk-engine)
+  (cd examples/psdk-engine/motu && motu lagoon publish --remote --slug psdk-engine)
   ```
 - `test/ndk.sh`: libandroid and libOpenSLES against stand-in classes, in a desktop JVM. `test/surface.sh`: a translated library drawing on
   a `SurfaceView` in the renderer. `test/psdk/`: a whole app's engine (see its README).

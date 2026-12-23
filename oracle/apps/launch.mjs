@@ -5,10 +5,12 @@
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
 //       <out dir>/0.png, 1.png … and what each says (its readable nodes), one after each tap
+//   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
+//       every control it can reach tapped: a picture of each screen, what crashed, what did nothing (walk.json)
 //
 // Nothing of an app is stored in the repository. An app's own sources are changed only as its Linux host
-// changes them (objc-free.mjs; `os(iOS)` read as true). There is no network: what an app downloads is
-// missing, as on a phone in flight mode. Exits 0, 1 when the app contradicted (no window, nothing to
+// changes them (objc-free.mjs; `os(iOS)` read as true). What an app downloads arrives when this machine
+// reaches it. Exits 0, 1 when the app contradicted (no window, nothing to
 // tap), 2 when it could not run. Held-out apps are refused.
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -25,7 +27,8 @@ const refuse = (apps) => { for (const a of apps) if (held.includes(a)) { console
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'build' && rest.length >= 3) await build(...[resolve(rest[0]), resolve(rest[1])], rest.slice(2));
 else if (command === 'shoot' && rest.length >= 3) await shoot(resolve(rest[0]), rest[1], resolve(rest[2]), rest.slice(3));
-else { console.error('usage: launch.mjs build <apps dir> <work dir> owner/name … | shoot <work dir> owner/name <out dir> [tap …]'); process.exit(2); }
+else if (command === 'walk' && rest.length >= 3) await walk(resolve(rest[0]), rest[1], resolve(rest[2]), Number(rest[3] ?? 60));
+else { console.error('usage: launch.mjs build <apps dir> <work dir> owner/name … | shoot <work dir> owner/name <out dir> [tap …] | walk <work dir> owner/name <out dir> [seconds]'); process.exit(2); }
 
 async function build(appsDir, work, apps) {
   refuse(apps);
@@ -121,36 +124,108 @@ let package = Package(
   console.log(`built: ${apps.map(module).join(', ')}`);
 }
 
-async function shoot(work, app, out, taps) {
+/** The app's host, started beside its resources: `ask` answers a message, or null once the host has died or hung. */
+async function start(work, app) {
   refuse([app]);
   const name = module(app), bundle = join(work, 'bundles', name), exe = join(bundle, 'AppsHost');
   // Beside its resources, as in an iOS bundle: Bundle.main is the executable's folder. A link of its
   // own, so that the process's path is there.
   rmSync(exe, { force: true });
   const built = join(work, '.build/debug/AppsHost'); try { linkSync(built, exe); } catch { copyFileSync(built, exe); }
-  mkdirSync(out, { recursive: true });
   const catalogs = readdirSync(bundle).filter((f) => f.endsWith('.xcassets')).map((f) => join(bundle, f)).join(':');
   // The app's own fonts, by the names inside them (iOS: UIAppFonts).
   const fonts = readdirSync(bundle).filter((f) => /\.(ttf|otf)$/i.test(f)).map((f) => join(bundle, f)).join(':');
   const port = 19100 + (process.pid % 800);
-  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json') } });
+  // A home of its own, empty: a fresh install, whose defaults and documents no other app's host shares.
+  const home = join(work, 'homes', `${name}-${process.pid}`); rmSync(home, { recursive: true, force: true }); mkdirSync(home, { recursive: true });
+  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json') } });
   let log = ''; let gone = null; child.stdout.on('data', (d) => log += d); child.stderr.on('data', (d) => log += d);
-  child.on('exit', (code, signal) => { gone = signal ?? code; });
-  const end = (rc) => { writeFileSync(join(out, 'log.txt'), log); child.kill(); process.exit(rc); };
-  const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 50)); } return true; };
-  if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); end(2); }
+  const exited = new Promise((ok) => child.on('exit', (code, signal) => { gone = signal ?? code; ok(); }));
+  const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 20)); } return true; };
+  const stop = async () => { child.kill('SIGKILL'); await exited; rmSync(home, { recursive: true, force: true }); };
+  if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); await stop(); process.exit(2); }
   const ws = new WebSocket(`ws://127.0.0.1:${port}`); const answers = new Map(); let seq = 0;
   ws.onmessage = (m) => { const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
   await new Promise((ok) => { ws.onopen = ok; ws.onerror = ok; });
-  const ask = async (msg) => { const s = ++seq; ws.send(JSON.stringify({ ...msg, seq: s }));
-    if (!await until(() => answers.has(s), 90000)) { console.error(`${app}: ${gone !== null ? `CRASHED (${gone})` : 'no answer in 90 s'} at ${msg.action} ${msg.text ?? ''}\n${log.slice(-1500)}`); end(1); }
-    return answers.get(s); };
+  // A crash is said by the first line the runtime prints; the host then takes its time to write the backtrace.
+  const crash = () => log.match(/^.*Fatal error.*$|^.*(?:Program crashed|Signal \d+).*$/m)?.[0]?.trim() ?? null;
+  const ask = async (msg, ms = 90000) => { const s = ++seq; ws.send(JSON.stringify({ type: 'app', ...msg, seq: s }));
+    await until(() => answers.has(s) || crash(), ms);
+    return answers.get(s) ?? null; };
+  return { name, ask, stop, log: () => log, why: () => crash() ?? (gone !== null ? `exited (${gone})` : 'no answer') };
+}
+
+function readable(nodes) { return nodes.map((n) => `${n.clickable ? '[' + n.text + ']' : n.text}`).join(' | ').replace(/\n/g, ' '); }
+
+async function shoot(work, app, out, taps) {
+  const host = await start(work, app);
+  mkdirSync(out, { recursive: true });
+  const end = async (rc) => { writeFileSync(join(out, 'log.txt'), host.log()); await host.stop(); process.exit(rc); };
   let shot = 0;
-  for (const msg of [{ action: 'launch', activity: name }, ...taps.map((text) => ({ action: 'tap', text }))]) {
-    const a = await ask({ type: 'app', picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
-    if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); end(1); }
+  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => ({ action: 'tap', text }))]) {
+    const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
+    if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
+    if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
     writeFileSync(join(out, `${shot}.png`), Buffer.from(a.png, 'base64'));
-    console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${a.semantics.nodes.map((n) => `${n.clickable ? '[' + n.text + ']' : n.text}`).join(' | ').replace(/\n/g, ' ')}`);
+    console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${readable(a.semantics.nodes)}`);
   }
-  end(0);
+  await end(0);
+}
+
+/** Taps everything it can reach, breadth first, for `seconds`: each screen is known by its controls, and pictured
+ *  once. Says what stopped the app (each again from a fresh start, to say whether it always does), what did
+ *  nothing, and what time did not allow. */
+async function walk(work, app, out, seconds) {
+  rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+  const deadline = Date.now() + seconds * 1000;
+  let host = await start(work, app);
+  const report = { app, screens: [], crashes: [], still: [], refused: [], left: 0 };
+  const seen = new Map(); const queue = [];
+  const plain = (t) => (t ?? '').replace(/\d+/g, '0').replace(/\s+/g, ' ').slice(0, 60);
+  const key = (a) => [...new Set(a.semantics.nodes.filter((n) => n.clickable || n.role === 'heading').map((n) => plain(n.text)))].sort().join('|') || plain(a.semantics.nodes.map((n) => n.text).join('|'));
+  // A control by its text and which of those with that text it is.
+  const controls = (a) => { const count = new Map(); return a.semantics.nodes.filter((n) => n.clickable && !n.disabled).map((n) => {
+    const nth = count.get(n.text) ?? 0; count.set(n.text, nth + 1); return { text: n.text, nth }; }); };
+  const tap = async (a, c, play) => { const n = a.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth];
+    return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 30000) : { missing: true }; };
+  // From a fresh start each time: what an app keeps in its own globals outlives a relaunch in one process.
+  let used = false;
+  const go = async (path) => { if (used) { await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
+    for (const c of path) { if (!a?.semantics) return a; a = await tap(a, c, 0.5); } return a; };
+  const said = (path) => path.map((c) => c.text.replace(/\n/g, ' ').slice(0, 40) + (c.nth ? `#${c.nth + 1}` : '')).join(' > ');
+  const add = (a, path) => { const k = key(a); if (seen.has(k)) return; seen.set(k, true);
+    const n = report.screens.length; writeFileSync(join(out, `${n}.png`), Buffer.from(a.png, 'base64'));
+    report.screens.push({ n, path: said(path), says: readable(a.semantics.nodes).slice(0, 400) });
+    // Of rows alike (a long list's), three stand for all.
+    const alike = new Map(); const mine = controls(a).filter((c) => { const same = c.text.split(/[,\n]/).length > 1 ? 'row' + c.text.split(/[,\n]/).length : c.nth > 2 ? c.text : null;
+      if (!same) return true; const m = alike.get(same) ?? 0; alike.set(same, m + 1); return m < 3; });
+    queue.push({ path, todo: mine }); };
+  const died = async (path) => { const why = host.why(); await host.stop(); host = await start(work, app); used = false;
+    if (report.crashes.some((c) => c.why === why && why.includes('Fatal'))) return;
+    const again = await go(path); const always = !again;
+    report.crashes.push({ path: said(path), why: why.slice(0, 300), always });
+    if (always) { writeFileSync(join(out, `crash-${report.crashes.length}.txt`), host.log()); await host.stop(); host = await start(work, app); used = false; } };
+  const first = await go([]);
+  if (!first?.png) { report.crashes.push({ path: '(launch)', why: host.why(), always: true }); } else add(first, []);
+  while (queue.length && Date.now() < deadline) {
+    const { path, todo } = queue.shift();
+    let at = null, here = null;
+    while (todo.length && Date.now() < deadline) {
+      const c = todo.shift();
+      if (!at) { at = await go(path); if (!at) { await died(path); break; } if (!at.png) { report.refused.push(`${said(path)}: back again: ${(at.message ?? at.error ?? (at.missing ? 'not there' : JSON.stringify(at))).slice(0, 200)}`); todo.unshift(c); break; } here = key(at); }
+      const next = await tap(at, c, 0.5);
+      if (next === null) { await died([...path, c]); at = null; continue; }
+      if (next.missing) { at = null; continue; }
+      if (!next.png) { report.refused.push(`${said([...path, c])}: ${(next.message ?? next.error ?? '').slice(0, 160)}`); continue; }
+      if (next.png === at.png) report.still.push(said([...path, c]));
+      if (key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
+    }
+    report.left += todo.length;
+  }
+  report.left += queue.reduce((n, q) => n + q.todo.length, 0);
+  await host.stop();
+  writeFileSync(join(out, 'walk.json'), JSON.stringify(report, null, 1));
+  console.log(`${app}: ${report.screens.length} screens, ${report.crashes.length} crashes, ${report.still.length} taps that changed nothing, ${report.refused.length} refused, ${report.left} controls not tapped`);
+  for (const c of report.crashes) console.log(`  CRASH ${c.path}${c.always ? '' : ' (not again)'}: ${c.why}`);
+  process.exit(report.crashes.length ? 1 : 0);
 }

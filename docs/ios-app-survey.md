@@ -236,3 +236,34 @@ checked. Errors include the packages' own.
 NYTimes-iOS crashed in two launches of the first few. It publishes a download from a background thread, which iOS warns
 about and shows; off Darwin nothing kept that thread out of the view graph. The change now goes through the main
 thread.
+
+## Every screen of the ten (2026-12-23)
+
+`oracle/apps/launch.mjs walk` opens an app, presses every control it can reach from a fresh start and an
+empty home, and keeps a picture of each new screen, breadth first, for a given time. Over the ten apps, 200
+seconds each: **no crash** (two before the fixes: Kingfisher took a nil `cgImage`, and the settings link was no
+URL), 48 screens. Long apps were not finished: 80 controls of GoCycling, 20 of the tracker's, 8 of Skailer's
+and 3 of PostDemo's were left unpressed.
+
+What the walk found and is now fixed, all generic:
+
+| Seen in | Fault |
+| --- | --- |
+| GoCycling's alert, which nothing closed | A `@StateObject` read only by a `GeometryReader`'s content (or any view it is handed to unread) never updated the screen |
+| PostDemo's empty home | An app opened live drew its first frame for a window of no size; a bar item as wide as the screen widened the page |
+| Weather, NYTimes | `EditButton` and `onDelete` did nothing; a hidden `NavigationLink` in a row was not followed |
+| GoCycling, NYTimes | `Menu` and menu pickers did not open; `NavigationLink(tag:selection:)` and `actionSheet` did nothing |
+| Skailer, Weather | A sheet did not close through `presentationMode`, nor inherit its presenter's environment; the first touch after one was lost |
+| Every two-button alert | As tall as the window |
+| GoCycling's charts and heatmap | `Path(ellipseIn:)` as a view filled its frame; `UIColor.systemGray5` and 22 other system colours were clear |
+| github-contributions' guide | A paged `TabView` did not turn, had no index, and went under the navigation bar |
+| GoCycling's charts | A back button ran into the title |
+
+**Still wrong or missing.** Rows are not moved by a drag, nor swiped (`swipeActions`, swipe to delete); a `Map`
+draws an empty page; the share sheet, a file import and the Health permission show nothing. Pressing a control
+is the accessibility action, not a finger. An alert's text field is flush to its left edge, a wheel is flat.
+
+**Not measured.** No iOS recording shows the open menu, the editing controls, the page index or the system
+colours (the grays are the Human Interface Guidelines'): they follow the documentation, and were read by eye.
+PostDemo's rows are cut at both sides because its cells are 402 points wide in rows of 370: iOS is expected to
+do the same, which was not checked.

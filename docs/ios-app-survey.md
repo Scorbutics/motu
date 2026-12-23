@@ -347,7 +347,7 @@ what no test case has.
 | Wiggles, Skailer | The same screens, fonts, colours and shadows; a few points apart in places |
 | Expenso | The form and the bars are the same; the dashboard and the pie are only compared by eye with other data |
 | Weather | The same structure; its screenshots are iOS 13's lists, square and with grey headers. No weather here: it needs a key |
-| Pokemon | The same list, rows 65 points high where the screenshot (iOS 16) has 82 |
+| Pokemon | The same list; its rows were 65 points high where the screenshot (iOS 16) has 82, and are 82 now (below) |
 | NYTimes | Bars and titles the same; its articles need a key, so its rows were not compared |
 | CoronaVirusTracker | The same table and tabs, other icons; its map is blank here |
 | dime | The keypad, the settings, the tab bar and the insights are its newer version of the same screens. Past its first steps (by hand, `shoot`; the walk stops in them), an expense typed in is saved, listed, totalled and charted. Its amounts say US$ where the iPhone's say $ |
@@ -360,9 +360,11 @@ failed for either. No case rounds a square that far; one does turn a text (`View
 upright: **the pixel stage does not look inside a text's box**, so a text drawn in the wrong place, colour or angle
 within it passes. Fixed, that case and `scaleEffect`'s look as their iOS recordings do (capture 50570961671).
 
-One question is left for a probe on iOS: a row's margins. They are 4 points here, from a recording where a row of
-34-point text is 44 high; Pokemon's 60-point pictures have 11 above and below on iOS 16. Either the version or the
-kind of content decides; one list with a tall picture, recorded, would tell.
+The rows' height was asked of iOS (`RowHeightProbe`, capture 51336562188): **the content decides, not the version**.
+Content that fits a 44-point row with 4 points around it is centred in one; taller content has 11 points above and
+below, as Pokemon's pictures do. The same capture showed three more things, now as iOS has them: no gap over the first
+section under a large title, a separator that begins at the row's text and not at the picture before it, and several
+texts in a row read one by one. Not measured: content between 34 and 36.67 points high.
 
 An app is in the wrong English: Foundation on Linux answers `Locale.current` with `en_001` whatever the settings, so
 an app that writes its own dates and amounts has "23 December" and "US$5" where an American iPhone has "December 23"

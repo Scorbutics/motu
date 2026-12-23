@@ -2,8 +2,8 @@
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { RecordedSocket } from './recorded.js';
-import { BROWSER_BOOT, IOS_BROWSER_BOOT, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
-import { type NativeRequest, STUCK_STEP_MS } from './drawing.js';
+import { BROWSER_BOOT, IOS_BROWSER_BOOT, JAVA_KEPT_LABEL, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
+import { browserHealth, type NativeRequest } from './drawing.js';
 import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
@@ -14,9 +14,10 @@ const STUCK_MS = 30_000;
 interface AliveNotice { type: 'alive'; busy?: string; ms?: number }
 /**
  * The renderer's health: `lost` (a process: closed or silent — reconnecting), `stuck` on one request, or
- * `stopped` (one in this browser ended: `busy` says why).
+ * `stopped` (one in this browser ended: `busy` says why). `loading`: its request waits for files of the app
+ * this page did not have yet.
  */
-export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'resting' | 'stopped'; busy?: string; ms?: number }
+export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'loading' | 'resting' | 'stopped'; busy?: string; ms?: number }
 
 /**
  * How long a HIDDEN page keeps its renderer connection. A renderer serves the pages connected to it, and
@@ -38,8 +39,10 @@ export class FrameSocket implements NrpSocket {
   onclose: (() => void) | null = null;
   /** An answer, and its picture already decoded when the page sends one (see the ready message). */
   onmessage: ((e: { data: unknown; bitmap?: ImageBitmap }) => void) | null = null;
-  onprogress: ((step: string) => void) | null = null;
+  onprogress: ((step: string, label?: string) => void) | null = null;
   onbytes: ((bytes: number) => void) | null = null;
+  /** Files of the app fetched while the renderer waited for them. */
+  onfetched: (() => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
   onload: ((load: { cpu: number; heap?: number }) => void) | null = null;
   /** A tick's picture, sent after its answer (`frame: "follows"`) once the renderer has drawn it. */
@@ -67,7 +70,7 @@ export class FrameSocket implements NrpSocket {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
       const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown };
-        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
+        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown; fetched?: unknown; kept?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -76,8 +79,9 @@ export class FrameSocket implements NrpSocket {
           this.oncredit?.({ text: text.slice(0, 80), ...(typeof href === 'string' && /^https:\/\//.test(href) ? { href } : {}) });
         }
       } else if (d?.motuNrpProgress) {
-        if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step);
+        if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step, d.motuNrpProgress.kept === true ? JAVA_KEPT_LABEL : undefined);
         if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
+        if (typeof d.motuNrpProgress.fetched === 'number') this.onfetched?.();
         const { cpu, heap } = d.motuNrpProgress;
         if (typeof cpu === 'number') this.onload?.({ cpu, ...(typeof heap === 'number' ? { heap } : {}) });
       } else if (d?.motuNrpReady) {
@@ -329,9 +333,13 @@ export class NrpClient {
       const oldest = this.requests.find((r) => r.ms == null);
       // One request at a time: it is under way since the last answer, not since it was sent.
       const ms = oldest ? performance.now() - Math.max(oldest.at, ...this.requests.map((r) => (r.ms != null ? r.at + r.ms : 0))) : 0;
-      if (oldest && ms > STUCK_STEP_MS) this.#setHealth({ state: 'stuck', busy: oldest.action ?? oldest.type, ms });
-      else if (this.health.state === 'stuck') this.#setHealth({ state: 'ok' });
+      this.#setBrowserHealth(oldest && browserHealth(ms, performance.now() - this.#fetchedAt), oldest?.action ?? oldest?.type, ms);
     }, 1000);
+  }
+
+  #setBrowserHealth(state: 'ok' | 'stuck' | 'loading' | undefined, busy: string | undefined, ms: number) {
+    if (state === 'stuck' || state === 'loading') this.#setHealth({ state, busy, ms });
+    else if (this.health.state === 'stuck' || this.health.state === 'loading') this.#setHealth({ state: 'ok' });
   }
 
   // ---- HEALTH. A renderer process's heartbeat (`alive`, every 3 s, from its socket thread) tells a
@@ -341,6 +349,8 @@ export class NrpClient {
   /** When this connection last heard anything; heartbeats are only expected once one has come. */
   #heard = 0;
   #beats = false;
+  /** When a renderer in this browser last fetched files its request waited for. */
+  #fetchedAt = -Infinity;
   #watch: ReturnType<typeof setInterval> | undefined;
 
   /** The connection's health (called at once with where it is). Returns the unsubscribe. */
@@ -597,8 +607,9 @@ export class NrpClient {
     if (this.#open) return this.#open;
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
       const ws = openSocket(this.url);
-      ws.onprogress = (step) => this.#bootStep(step);
+      ws.onprogress = (step, label) => this.#bootStep(step, label);
       ws.onbytes = (bytes) => this.#bootBytes(bytes);
+      ws.onfetched = () => { this.#fetchedAt = performance.now(); };
       ws.onload = ({ cpu, heap }) => {
         this.boot.cpu = cpu;
         if (heap != null) this.boot.heap = heap;

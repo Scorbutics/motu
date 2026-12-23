@@ -458,7 +458,10 @@ markSandbox();
   // the region's ordinary state under the scenario's name. So this mounts the island alone, through
   // the same synthesised one-slot config `motu island verify` drives, inside the gallery's chrome:
   // what a human looks at is what was verified.
-  const wantedIsland = islandTag(readTarget() ?? opts.target);
+  //
+  // `?screen=` asks for something else, and a target the build carries does not outrank the address: a
+  // check's pooled server is booted for the first island, and every screen opened as that island.
+  const wantedIsland = islandTag(readTarget() ?? (screenAddressed ? '' : opts.target));
   let island: { tag: string; seed?: Record<string, unknown> } | undefined;
   // A REFUSAL MOUNTS NOTHING. The banner alone is not the refusal: leaving the first region on screen
   // under it is the substitution being refused, and a screenshot of it looks like a working lagoon.

@@ -155,7 +155,7 @@ export interface NativeCredit {
  */
 export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['opening', 'Opening the renderer', 0.5],
-  ['runtime', 'Downloading the Java runtime', 1],
+  ['runtime', 'Downloading Java and the app', 1],
   ['jvm', 'Starting Java', 4],
   ['framework', 'Loading the Android framework', 5],
   ['setup', 'Setting up Android', 1],
@@ -164,6 +164,8 @@ export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['activity', 'Launching the activity', 9],
   ['screen', 'Drawing the first screen', 2.5],
 ];
+/** Said instead of the download's label once the page knows Java was kept from another app or visit. */
+export const JAVA_KEPT_LABEL = 'Downloading the app (Java is already here)';
 /** The same for iOS apps in the browser (a renderer page that says `platform=ios`): one WebAssembly module. */
 export const IOS_BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['opening', 'Opening the renderer', 0.3],

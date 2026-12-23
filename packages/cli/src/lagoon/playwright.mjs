@@ -1715,7 +1715,10 @@ export async function runScreens({ port, screens = [], flows = [] }) {
         await open(page, addr({ screen: id }));
         const st = await state(page);
         const landed = await calls(page);
-        opened.push({ screen: id, ok: !!st?.ok, error: st?.ok ? null : (st?.error ?? 'the screen never reported a state'), calls: landed.length, undeclared: failing(landed) });
+        // OK MEANS THIS SCREEN: a page that opened something else also reports itself ok.
+        const ok = !!st?.ok && st.target === `screen:${id}`;
+        const error = ok ? null : (st?.error ?? (st ? `the lagoon opened "${st.target}" instead` : 'the screen never reported a state'));
+        opened.push({ screen: id, ok, error, calls: landed.length, undeclared: failing(landed) });
       } finally {
         await page.close().catch(() => {});
       }

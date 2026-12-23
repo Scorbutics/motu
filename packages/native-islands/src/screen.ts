@@ -830,11 +830,13 @@ function defineScreen(): void {
         } else if (h.state === 'stopped') {
           el.textContent = `${this.#systemName()} stopped in this browser${h.busy ? `: ${h.busy.slice(0, 200)}` : ''}. Reload the page to start it again.`;
           if (was !== 'stopped') this.#say(`${this.#systemName()} stopped in this browser`, 'error');
+        } else if (h.state === 'loading') {
+          el.textContent = 'Loading a part of the app this page did not have yet…';
         } else if (h.state === 'stuck') {
           el.textContent = `The renderer has been on “${h.busy}” for ${Math.round((h.ms ?? 0) / 1000)} s without answering: it is stuck. `
             + (this.shadowRoot?.querySelector('.where') ? 'Restart it, or choose another renderer below.' : 'It needs restarting.');
           if (was !== 'stuck') this.#say(`The renderer is stuck on “${h.busy}”`, 'error');
-        } else if (was !== 'ok') {
+        } else if (was !== 'ok' && was !== 'loading') {
           this.#say('The renderer answers again');
         }
       }

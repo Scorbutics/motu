@@ -236,9 +236,10 @@ export interface NrpSocket {
   /** Why it closed before it opened, when it can say. */
   readonly failure?: string;
   /** A boot step reported by an in-browser renderer. */
-  onprogress?: ((step: string) => void) | null;
+  onprogress?: ((step: string, label?: string) => void) | null;
   /** The bytes an in-browser renderer has downloaded so far. */
   onbytes?: ((bytes: number) => void) | null;
+  onfetched?: (() => void) | null;
   /** How busy its thread is (0–1) and the memory its page holds. */
   onload?: ((load: { cpu: number; heap?: number }) => void) | null;
   /** The credit an in-browser renderer's runtime asks for. */

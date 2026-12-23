@@ -91,6 +91,19 @@ node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.fil
 motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
 ```
 
+What an app does for the first time after the snapshot reads its code file by file while the page waits: a first
+tap on a text field, a menu. So the tour should use the app as a person would, and what is left comes in the
+background once the app runs:
+
+```sh
+# steps (tap, text, back, …: robo/tour.js) added before the tour's last launch; then the snapshot and replay above
+node $M/robo/tour.js warm.nrp steps.txt > longer.nrp
+# AHEAD: what longer sessions read (JVM_READS), in parts of 1 MB beside the pack
+AHEAD=out/aot/more-reads.json node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.files
+```
+
+`window.__spike.info.missFetches` in the renderer's page counts what still made it wait: 0 is the aim.
+
 An app whose motu project is not inside its Gradle root (`motuHome` in motu.gradle) names it: `MOTU_HOME`,
 its `motu/android` folder, for these scripts and for `stage.mjs`.
 

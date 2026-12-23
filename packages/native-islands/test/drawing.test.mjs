@@ -1,7 +1,7 @@
 // What a screen with no picture yet says it is waiting for: its own requests, nothing estimated.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawing, partName, SLOW_STEP_MS, STUCK_STEP_MS } from '../dist/drawing.js';
+import { browserHealth, drawing, partName, SLOW_STEP_MS, STUCK_STEP_MS } from '../dist/drawing.js';
 
 const display = { seq: 1, type: 'display', at: 100, ms: 50 };
 const states = (d) => d.steps.map((s) => `${s.label}: ${s.state}`);
@@ -43,4 +43,13 @@ test('a request made again counts once, and another screen\'s earlier ones do no
 test('a part is named as a person reads it', () => {
   assert.equal(partName('dev.example.hello.SplitPreviewKt.SplitPreview'), 'split preview');
   assert.equal(partName('com.example.inspect:layout/row_item'), 'row item');
+});
+
+test('a renderer that fetches files its request waits for is loading, not stuck', () => {
+  assert.equal(browserHealth(0, Infinity), 'ok');
+  assert.equal(browserHealth(1_000, 200), 'ok'); // over before anyone wonders
+  assert.equal(browserHealth(10_000, 1_100), 'loading');
+  assert.equal(browserHealth(STUCK_STEP_MS * 2, 1_100), 'loading');
+  assert.equal(browserHealth(10_000, 12_000), 'ok'); // fetched for the request before this one
+  assert.equal(browserHealth(STUCK_STEP_MS + 1, 20_000), 'stuck'); // the last file came long ago
 });

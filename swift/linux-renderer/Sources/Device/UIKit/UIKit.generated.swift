@@ -920,7 +920,9 @@ public struct UIAccessibility {
         case insertionPoint = 0
     }
     public struct GuidedAccessError: Hashable, Swift.Error {
-        public init() {}
+        public let code: Code
+        public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+        public init() { code = .permissionDenied }
         public static var errorDomain: String { get { Stub.statics.get("UIAccessibility.GuidedAccessError.errorDomain", "UIKit.UIAccessibility.GuidedAccessError.errorDomain", Behaviour.value("UIKit.UIAccessibility.GuidedAccessError.errorDomain", [])) } }
         public static var permissionDenied: UIAccessibility.GuidedAccessError.Code { get { Stub.statics.get("UIAccessibility.GuidedAccessError.permissionDenied", "UIKit.UIAccessibility.GuidedAccessError.permissionDenied", Behaviour.value("UIKit.UIAccessibility.GuidedAccessError.permissionDenied", [])) } }
         public static var failed: UIAccessibility.GuidedAccessError.Code { get { Stub.statics.get("UIAccessibility.GuidedAccessError.failed", "UIKit.UIAccessibility.GuidedAccessError.failed", Behaviour.value("UIKit.UIAccessibility.GuidedAccessError.failed", [])) } }
@@ -1201,7 +1203,9 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
         case webBrowser = 1
     }
     public struct CategoryDefaultError: Hashable, Swift.Error {
-        public init() {}
+        public let code: Code
+        public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+        public init() { code = .rateLimited }
         public static var errorDomain: String { get { Stub.statics.get("UIApplication.CategoryDefaultError.errorDomain", "UIKit.UIApplication.CategoryDefaultError.errorDomain", Behaviour.value("UIKit.UIApplication.CategoryDefaultError.errorDomain", [])) } }
         public static var rateLimited: UIApplication.CategoryDefaultError.Code { get { Stub.statics.get("UIApplication.CategoryDefaultError.rateLimited", "UIKit.UIApplication.CategoryDefaultError.rateLimited", Behaviour.value("UIKit.UIApplication.CategoryDefaultError.rateLimited", [])) } }
         public enum Code: Int, @unchecked Sendable, Equatable {
@@ -1536,6 +1540,30 @@ extension UIBarPositioningDelegate {
     open var tag: Int { get { _stubValues.get("UIBarItem.tag", "UIKit.UIBarItem.tag", Behaviour.value("UIKit.UIBarItem.tag", [self])) } set { _stubValues.set("UIBarItem.tag", newValue); Behaviour.call("UIKit.UIBarItem.tag=", [self, newValue]) } }
     open func setTitleTextAttributes(_ attributes: [NSAttributedString.Key : Any]?, for state: UIControl.State) { Behaviour.call("UIKit.UIBarItem.setTitleTextAttributes(_:for:)", [self, attributes, state]) }
     open func titleTextAttributes(for state: UIControl.State) -> [NSAttributedString.Key : Any]? { Stub.answer(Behaviour.value("UIKit.UIBarItem.titleTextAttributes(for:)", [self, state]), "UIKit.UIBarItem.titleTextAttributes(for:)") }
+    @preconcurrency @MainActor open var isAccessibilityElement: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.isAccessibilityElement", [self]), "UIKit.NSObject.isAccessibilityElement") } set { Behaviour.call("UIKit.NSObject.isAccessibilityElement=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityLabel: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityLabel", [self]), "UIKit.NSObject.accessibilityLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityLabel=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityAttributedLabel: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedLabel", [self]), "UIKit.NSObject.accessibilityAttributedLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedLabel=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityHint: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityHint", [self]), "UIKit.NSObject.accessibilityHint") } set { Behaviour.call("UIKit.NSObject.accessibilityHint=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityValue: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityValue", [self]), "UIKit.NSObject.accessibilityValue") } set { Behaviour.call("UIKit.NSObject.accessibilityValue=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityAttributedValue: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedValue", [self]), "UIKit.NSObject.accessibilityAttributedValue") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedValue=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityTraits: UIAccessibilityTraits { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityTraits", [self]), "UIKit.NSObject.accessibilityTraits") } set { Behaviour.call("UIKit.NSObject.accessibilityTraits=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityFrame: CGRect { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityFrame", [self]), "UIKit.NSObject.accessibilityFrame") } set { Behaviour.call("UIKit.NSObject.accessibilityFrame=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityElementsHidden: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementsHidden", [self]), "UIKit.NSObject.accessibilityElementsHidden") } set { Behaviour.call("UIKit.NSObject.accessibilityElementsHidden=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityViewIsModal: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityViewIsModal", [self]), "UIKit.NSObject.accessibilityViewIsModal") } set { Behaviour.call("UIKit.NSObject.accessibilityViewIsModal=", [self, newValue]) } }
+    @preconcurrency @MainActor open var shouldGroupAccessibilityChildren: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.shouldGroupAccessibilityChildren", [self]), "UIKit.NSObject.shouldGroupAccessibilityChildren") } set { Behaviour.call("UIKit.NSObject.shouldGroupAccessibilityChildren=", [self, newValue]) } }
+    @preconcurrency @MainActor open func accessibilityElementDidBecomeFocused() { Behaviour.call("UIKit.NSObject.accessibilityElementDidBecomeFocused()", [self]) }
+    @preconcurrency @MainActor open func accessibilityElementDidLoseFocus() { Behaviour.call("UIKit.NSObject.accessibilityElementDidLoseFocus()", [self]) }
+    @preconcurrency @MainActor open func accessibilityActivate() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityActivate()", [self]), "UIKit.NSObject.accessibilityActivate()") }
+    @preconcurrency @MainActor open func accessibilityIncrement() { Behaviour.call("UIKit.NSObject.accessibilityIncrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityDecrement() { Behaviour.call("UIKit.NSObject.accessibilityDecrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityPerformEscape() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformEscape()", [self]), "UIKit.NSObject.accessibilityPerformEscape()") }
+    @preconcurrency @MainActor open func accessibilityPerformMagicTap() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformMagicTap()", [self]), "UIKit.NSObject.accessibilityPerformMagicTap()") }
+    @preconcurrency @MainActor open var accessibilityCustomActions: [UIAccessibilityCustomAction]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityCustomActions", [self]), "UIKit.NSObject.accessibilityCustomActions") } set { Behaviour.call("UIKit.NSObject.accessibilityCustomActions=", [self, newValue]) } }
+    @preconcurrency @MainActor open func accessibilityElementCount() -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementCount()", [self]), "UIKit.NSObject.accessibilityElementCount()") }
+    @preconcurrency @MainActor open func accessibilityElement(at index: Int) -> Any? { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElement(at:)", [self, index]), "UIKit.NSObject.accessibilityElement(at:)") }
+    @preconcurrency @MainActor open func index(ofAccessibilityElement element: Any) -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.index(ofAccessibilityElement:)", [self, element]), "UIKit.NSObject.index(ofAccessibilityElement:)") }
+    @preconcurrency @MainActor open var accessibilityElements: [Any]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElements", [self]), "UIKit.NSObject.accessibilityElements") } set { Behaviour.call("UIKit.NSObject.accessibilityElements=", [self, newValue]) } }
+    open func awakeFromNib() { Behaviour.call("UIKit.NSObject.awakeFromNib()", [self]) }
 }
 extension UIBarItem: _StubMakeable {}
 open class UIBezierPath: NSObject {
@@ -1817,7 +1845,7 @@ extension UICollectionViewDataSourcePrefetching {
     public func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionViewDataSourcePrefetching.collectionView(_:prefetchItemsAt:)", [collectionView, indexPaths]) }
     public func collectionView(_ collectionView: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionViewDataSourcePrefetching.collectionView(_:cancelPrefetchingForItemsAt:)", [collectionView, indexPaths]) }
 }
-@preconcurrency @MainActor public protocol UICollectionViewDelegate: UIScrollViewDelegate {
+@preconcurrency @MainActor public protocol UICollectionViewDelegate: AnyObject, UIScrollViewDelegate {
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool
     func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath)
     func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath)
@@ -2080,7 +2108,7 @@ extension UICollectionViewDropItem {
     public var sourceIndexPath: IndexPath? { get { Stub.answer(Behaviour.value("UIKit.UICollectionViewDropItem.sourceIndexPath", [self]), "UIKit.UICollectionViewDropItem.sourceIndexPath") } }
     public var previewSize: CGSize { get { Stub.answer(Behaviour.value("UIKit.UICollectionViewDropItem.previewSize", [self]), "UIKit.UICollectionViewDropItem.previewSize") } }
 }
-@preconcurrency @MainActor public protocol UICollectionViewDropPlaceholderContext: UIDragAnimating {
+@preconcurrency @MainActor public protocol UICollectionViewDropPlaceholderContext: AnyObject, UIDragAnimating {
     var dragItem: UIDragItem { get }
     func commitInsertion(dataSourceUpdates: (IndexPath) -> Void) -> Bool
     func deletePlaceholder() -> Bool
@@ -2261,7 +2289,7 @@ extension NSCollectionLayoutEnvironment {
     open var invalidateFlowLayoutDelegateMetrics: Bool { get { _stubValues.get("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", "UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", Behaviour.value("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", [self])) } set { _stubValues.set("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics=", [self, newValue]) } }
     open var invalidateFlowLayoutAttributes: Bool { get { _stubValues.get("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", "UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", Behaviour.value("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", [self])) } set { _stubValues.set("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes=", [self, newValue]) } }
 }
-@preconcurrency @MainActor public protocol UICollectionViewDelegateFlowLayout: UICollectionViewDelegate {
+@preconcurrency @MainActor public protocol UICollectionViewDelegateFlowLayout: AnyObject, UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat
@@ -2569,7 +2597,7 @@ extension UIContextMenuInteractionAnimating {
     public func addAnimations(_ animations: @escaping () -> Void) { Behaviour.call("UIKit.UIContextMenuInteractionAnimating.addAnimations(_:)", [animations]) }
     public func addCompletion(_ completion: @escaping () -> Void) { Behaviour.call("UIKit.UIContextMenuInteractionAnimating.addCompletion(_:)", [completion]) }
 }
-@preconcurrency @MainActor public protocol UIContextMenuInteractionCommitAnimating: UIContextMenuInteractionAnimating {
+@preconcurrency @MainActor public protocol UIContextMenuInteractionCommitAnimating: AnyObject, UIContextMenuInteractionAnimating {
     var preferredCommitStyle: UIContextMenuInteractionCommitStyle { get set }
 }
 extension UIContextMenuInteractionCommitAnimating {
@@ -2890,7 +2918,7 @@ extension UIDragDropSession {
     public func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.hasItemsConforming(toTypeIdentifiers:)", [typeIdentifiers]), "UIKit.UIDragDropSession.hasItemsConforming(toTypeIdentifiers:)") }
     public func canLoadObjects(ofClass aClass: any NSItemProviderReading.Type) -> Bool { Stub.answer(Behaviour.value("UIKit.UIDragDropSession.canLoadObjects(ofClass:)", [aClass]), "UIKit.UIDragDropSession.canLoadObjects(ofClass:)") }
 }
-@preconcurrency @MainActor public protocol UIDragSession: UIDragDropSession {
+@preconcurrency @MainActor public protocol UIDragSession: AnyObject, UIDragDropSession {
     var localContext: Any? { get set }
 }
 extension UIDragSession {
@@ -2900,7 +2928,7 @@ public enum UIDropSessionProgressIndicatorStyle: UInt, @unchecked Sendable {
     case none = 0
     case `default` = 1
 }
-@preconcurrency @MainActor public protocol UIDropSession: UIDragDropSession {
+@preconcurrency @MainActor public protocol UIDropSession: AnyObject, UIDragDropSession {
     var localDragSession: (any UIDragSession)? { get }
     var progressIndicatorStyle: UIDropSessionProgressIndicatorStyle { get set }
     func loadObjects(ofClass aClass: any NSItemProviderReading.Type, completion: @escaping ([any NSItemProviderReading]) -> Void) -> Progress
@@ -3119,7 +3147,7 @@ extension UIFocusEnvironment {
     public var preferredFocusedView: UIView? { get { Stub.answer(Behaviour.value("UIKit.UIFocusEnvironment.preferredFocusedView", [self]), "UIKit.UIFocusEnvironment.preferredFocusedView") } }
     public var focusGroupIdentifier: String? { get { Stub.answer(Behaviour.value("UIKit.UIFocusEnvironment.focusGroupIdentifier", [self]), "UIKit.UIFocusEnvironment.focusGroupIdentifier") } }
 }
-@preconcurrency @MainActor public protocol UIFocusItem: UIFocusEnvironment {
+@preconcurrency @MainActor public protocol UIFocusItem: AnyObject, UIFocusEnvironment {
     var canBecomeFocused: Bool { get }
     var frame: CGRect { get }
     var focusEffect: UIFocusEffect? { get }
@@ -3145,7 +3173,7 @@ extension UIFocusItemContainer {
     public var coordinateSpace: any UICoordinateSpace { get { Stub.answer(Behaviour.value("UIKit.UIFocusItemContainer.coordinateSpace", [self]), "UIKit.UIFocusItemContainer.coordinateSpace") } }
     public func focusItems(in rect: CGRect) -> [any UIFocusItem] { Stub.answer(Behaviour.value("UIKit.UIFocusItemContainer.focusItems(in:)", [rect]), "UIKit.UIFocusItemContainer.focusItems(in:)") }
 }
-@preconcurrency @MainActor public protocol UIFocusItemScrollableContainer: UIFocusItemContainer {
+@preconcurrency @MainActor public protocol UIFocusItemScrollableContainer: AnyObject, UIFocusItemContainer {
     var contentOffset: CGPoint { get set }
     var contentSize: CGSize { get }
     var visibleSize: CGSize { get }
@@ -3549,6 +3577,30 @@ open class UIImage: NSObject, @unchecked Sendable {
     open class var remove: UIImage { get { Stub.statics.get("UIImage.remove", "UIKit.UIImage.remove", Behaviour.value("UIKit.UIImage.remove", [])) } }
     open class var checkmark: UIImage { get { Stub.statics.get("UIImage.checkmark", "UIKit.UIImage.checkmark", Behaviour.value("UIKit.UIImage.checkmark", [])) } }
     open class var strokedCheckmark: UIImage { get { Stub.statics.get("UIImage.strokedCheckmark", "UIKit.UIImage.strokedCheckmark", Behaviour.value("UIKit.UIImage.strokedCheckmark", [])) } }
+    @preconcurrency @MainActor open var isAccessibilityElement: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.isAccessibilityElement", [self]), "UIKit.NSObject.isAccessibilityElement") } set { Behaviour.call("UIKit.NSObject.isAccessibilityElement=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityLabel: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityLabel", [self]), "UIKit.NSObject.accessibilityLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityLabel=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityAttributedLabel: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedLabel", [self]), "UIKit.NSObject.accessibilityAttributedLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedLabel=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityHint: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityHint", [self]), "UIKit.NSObject.accessibilityHint") } set { Behaviour.call("UIKit.NSObject.accessibilityHint=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityValue: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityValue", [self]), "UIKit.NSObject.accessibilityValue") } set { Behaviour.call("UIKit.NSObject.accessibilityValue=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityAttributedValue: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedValue", [self]), "UIKit.NSObject.accessibilityAttributedValue") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedValue=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityTraits: UIAccessibilityTraits { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityTraits", [self]), "UIKit.NSObject.accessibilityTraits") } set { Behaviour.call("UIKit.NSObject.accessibilityTraits=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityFrame: CGRect { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityFrame", [self]), "UIKit.NSObject.accessibilityFrame") } set { Behaviour.call("UIKit.NSObject.accessibilityFrame=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityElementsHidden: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementsHidden", [self]), "UIKit.NSObject.accessibilityElementsHidden") } set { Behaviour.call("UIKit.NSObject.accessibilityElementsHidden=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityViewIsModal: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityViewIsModal", [self]), "UIKit.NSObject.accessibilityViewIsModal") } set { Behaviour.call("UIKit.NSObject.accessibilityViewIsModal=", [self, newValue]) } }
+    @preconcurrency @MainActor open var shouldGroupAccessibilityChildren: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.shouldGroupAccessibilityChildren", [self]), "UIKit.NSObject.shouldGroupAccessibilityChildren") } set { Behaviour.call("UIKit.NSObject.shouldGroupAccessibilityChildren=", [self, newValue]) } }
+    @preconcurrency @MainActor open func accessibilityElementDidBecomeFocused() { Behaviour.call("UIKit.NSObject.accessibilityElementDidBecomeFocused()", [self]) }
+    @preconcurrency @MainActor open func accessibilityElementDidLoseFocus() { Behaviour.call("UIKit.NSObject.accessibilityElementDidLoseFocus()", [self]) }
+    @preconcurrency @MainActor open func accessibilityActivate() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityActivate()", [self]), "UIKit.NSObject.accessibilityActivate()") }
+    @preconcurrency @MainActor open func accessibilityIncrement() { Behaviour.call("UIKit.NSObject.accessibilityIncrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityDecrement() { Behaviour.call("UIKit.NSObject.accessibilityDecrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityPerformEscape() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformEscape()", [self]), "UIKit.NSObject.accessibilityPerformEscape()") }
+    @preconcurrency @MainActor open func accessibilityPerformMagicTap() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformMagicTap()", [self]), "UIKit.NSObject.accessibilityPerformMagicTap()") }
+    @preconcurrency @MainActor open var accessibilityCustomActions: [UIAccessibilityCustomAction]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityCustomActions", [self]), "UIKit.NSObject.accessibilityCustomActions") } set { Behaviour.call("UIKit.NSObject.accessibilityCustomActions=", [self, newValue]) } }
+    @preconcurrency @MainActor open func accessibilityElementCount() -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementCount()", [self]), "UIKit.NSObject.accessibilityElementCount()") }
+    @preconcurrency @MainActor open func accessibilityElement(at index: Int) -> Any? { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElement(at:)", [self, index]), "UIKit.NSObject.accessibilityElement(at:)") }
+    @preconcurrency @MainActor open func index(ofAccessibilityElement element: Any) -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.index(ofAccessibilityElement:)", [self, element]), "UIKit.NSObject.index(ofAccessibilityElement:)") }
+    @preconcurrency @MainActor open var accessibilityElements: [Any]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElements", [self]), "UIKit.NSObject.accessibilityElements") } set { Behaviour.call("UIKit.NSObject.accessibilityElements=", [self, newValue]) } }
+    open func awakeFromNib() { Behaviour.call("UIKit.NSObject.awakeFromNib()", [self]) }
     public enum Orientation: Int, @unchecked Sendable {
         case up = 0
         case down = 1
@@ -4081,7 +4133,7 @@ extension UILocalNotification: _StubMakeable {}
         case automatic = -1
     }
 }
-@preconcurrency @MainActor public protocol UIMenuBuilder {
+@preconcurrency @MainActor public protocol UIMenuBuilder: AnyObject {
     var system: UIMenuSystem { get }
     func menu(for identifier: UIMenu.Identifier) -> UIMenu?
     func action(for identifier: UIAction.Identifier) -> UIAction?
@@ -4213,7 +4265,7 @@ extension UIMotionEffect: _StubMakeable {}
         case content = 3
     }
 }
-@preconcurrency @MainActor public protocol UINavigationBarDelegate: UIBarPositioningDelegate {
+@preconcurrency @MainActor public protocol UINavigationBarDelegate: AnyObject, UIBarPositioningDelegate {
     func navigationBar(_ navigationBar: UINavigationBar, shouldPush item: UINavigationItem) -> Bool
     func navigationBar(_ navigationBar: UINavigationBar, didPush item: UINavigationItem)
     func navigationBar(_ navigationBar: UINavigationBar, shouldPop item: UINavigationItem) -> Bool
@@ -4622,7 +4674,7 @@ extension UIPopoverControllerDelegate {
     public func popoverControllerShouldDismissPopover(_ popoverController: UIPopoverController) -> Bool { Stub.answer(Behaviour.value("UIKit.UIPopoverControllerDelegate.popoverControllerShouldDismissPopover(_:)", [popoverController]), "UIKit.UIPopoverControllerDelegate.popoverControllerShouldDismissPopover(_:)") }
     public func popoverControllerDidDismissPopover(_ popoverController: UIPopoverController) { Behaviour.call("UIKit.UIPopoverControllerDelegate.popoverControllerDidDismissPopover(_:)", [popoverController]) }
 }
-@preconcurrency @MainActor public protocol UIPopoverPresentationControllerDelegate: UIAdaptivePresentationControllerDelegate {
+@preconcurrency @MainActor public protocol UIPopoverPresentationControllerDelegate: AnyObject, UIAdaptivePresentationControllerDelegate {
     func prepareForPopoverPresentation(_ popoverPresentationController: UIPopoverPresentationController)
     func popoverPresentationControllerShouldDismissPopover(_ popoverPresentationController: UIPopoverPresentationController) -> Bool
     func popoverPresentationControllerDidDismissPopover(_ popoverPresentationController: UIPopoverPresentationController)
@@ -4856,6 +4908,30 @@ extension UIResponderStandardEditActions {
     nonisolated public class var keyboardAnimationDurationUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationDurationUserInfoKey", "UIKit.UIResponder.keyboardAnimationDurationUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardAnimationDurationUserInfoKey", [])) } }
     nonisolated public class var keyboardAnimationCurveUserInfoKey: String { get { Stub.statics.get("UIResponder.keyboardAnimationCurveUserInfoKey", "UIKit.UIResponder.keyboardAnimationCurveUserInfoKey", Behaviour.value("UIKit.UIResponder.keyboardAnimationCurveUserInfoKey", [])) } }
     nonisolated public class var keyboardWillChangeFrameNotification: NSNotification.Name { get { Stub.statics.get("UIResponder.keyboardWillChangeFrameNotification", "UIKit.UIResponder.keyboardWillChangeFrameNotification", Behaviour.value("UIKit.UIResponder.keyboardWillChangeFrameNotification", [])) } }
+    @preconcurrency @MainActor open var isAccessibilityElement: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.isAccessibilityElement", [self]), "UIKit.NSObject.isAccessibilityElement") } set { Behaviour.call("UIKit.NSObject.isAccessibilityElement=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityLabel: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityLabel", [self]), "UIKit.NSObject.accessibilityLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityLabel=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityAttributedLabel: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedLabel", [self]), "UIKit.NSObject.accessibilityAttributedLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedLabel=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityHint: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityHint", [self]), "UIKit.NSObject.accessibilityHint") } set { Behaviour.call("UIKit.NSObject.accessibilityHint=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityValue: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityValue", [self]), "UIKit.NSObject.accessibilityValue") } set { Behaviour.call("UIKit.NSObject.accessibilityValue=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityAttributedValue: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedValue", [self]), "UIKit.NSObject.accessibilityAttributedValue") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedValue=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityTraits: UIAccessibilityTraits { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityTraits", [self]), "UIKit.NSObject.accessibilityTraits") } set { Behaviour.call("UIKit.NSObject.accessibilityTraits=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityFrame: CGRect { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityFrame", [self]), "UIKit.NSObject.accessibilityFrame") } set { Behaviour.call("UIKit.NSObject.accessibilityFrame=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityElementsHidden: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementsHidden", [self]), "UIKit.NSObject.accessibilityElementsHidden") } set { Behaviour.call("UIKit.NSObject.accessibilityElementsHidden=", [self, newValue]) } }
+    @preconcurrency @MainActor open var accessibilityViewIsModal: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityViewIsModal", [self]), "UIKit.NSObject.accessibilityViewIsModal") } set { Behaviour.call("UIKit.NSObject.accessibilityViewIsModal=", [self, newValue]) } }
+    @preconcurrency @MainActor open var shouldGroupAccessibilityChildren: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.shouldGroupAccessibilityChildren", [self]), "UIKit.NSObject.shouldGroupAccessibilityChildren") } set { Behaviour.call("UIKit.NSObject.shouldGroupAccessibilityChildren=", [self, newValue]) } }
+    @preconcurrency @MainActor open func accessibilityElementDidBecomeFocused() { Behaviour.call("UIKit.NSObject.accessibilityElementDidBecomeFocused()", [self]) }
+    @preconcurrency @MainActor open func accessibilityElementDidLoseFocus() { Behaviour.call("UIKit.NSObject.accessibilityElementDidLoseFocus()", [self]) }
+    @preconcurrency @MainActor open func accessibilityActivate() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityActivate()", [self]), "UIKit.NSObject.accessibilityActivate()") }
+    @preconcurrency @MainActor open func accessibilityIncrement() { Behaviour.call("UIKit.NSObject.accessibilityIncrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityDecrement() { Behaviour.call("UIKit.NSObject.accessibilityDecrement()", [self]) }
+    @preconcurrency @MainActor open func accessibilityPerformEscape() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformEscape()", [self]), "UIKit.NSObject.accessibilityPerformEscape()") }
+    @preconcurrency @MainActor open func accessibilityPerformMagicTap() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformMagicTap()", [self]), "UIKit.NSObject.accessibilityPerformMagicTap()") }
+    @preconcurrency @MainActor open var accessibilityCustomActions: [UIAccessibilityCustomAction]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityCustomActions", [self]), "UIKit.NSObject.accessibilityCustomActions") } set { Behaviour.call("UIKit.NSObject.accessibilityCustomActions=", [self, newValue]) } }
+    @preconcurrency @MainActor open func accessibilityElementCount() -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementCount()", [self]), "UIKit.NSObject.accessibilityElementCount()") }
+    @preconcurrency @MainActor open func accessibilityElement(at index: Int) -> Any? { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElement(at:)", [self, index]), "UIKit.NSObject.accessibilityElement(at:)") }
+    @preconcurrency @MainActor open func index(ofAccessibilityElement element: Any) -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.index(ofAccessibilityElement:)", [self, element]), "UIKit.NSObject.index(ofAccessibilityElement:)") }
+    @preconcurrency @MainActor open var accessibilityElements: [Any]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElements", [self]), "UIKit.NSObject.accessibilityElements") } set { Behaviour.call("UIKit.NSObject.accessibilityElements=", [self, newValue]) } }
+    open func awakeFromNib() { Behaviour.call("UIKit.NSObject.awakeFromNib()", [self]) }
 }
 extension UIResponder: _StubMakeable {}
 @preconcurrency @MainActor open class UIRotationGestureRecognizer: UIGestureRecognizer {
@@ -5144,7 +5220,7 @@ extension UILookToDictateCapable {
         case minimal = 2
     }
 }
-@preconcurrency @MainActor public protocol UISearchBarDelegate: UIBarPositioningDelegate {
+@preconcurrency @MainActor public protocol UISearchBarDelegate: AnyObject, UIBarPositioningDelegate {
     func searchBarShouldBeginEditing(_ searchBar: UISearchBar) -> Bool
     func searchBarTextDidBeginEditing(_ searchBar: UISearchBar)
     func searchBarShouldEndEditing(_ searchBar: UISearchBar) -> Bool
@@ -5269,7 +5345,7 @@ extension UISearchToken: _StubMakeable {}
     open func selectionChanged() { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged()", [self]) }
     open func selectionChanged(at location: CGPoint) { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged(at:)", [self, location]) }
 }
-@preconcurrency @MainActor public protocol UISheetPresentationControllerDelegate: UIAdaptivePresentationControllerDelegate {
+@preconcurrency @MainActor public protocol UISheetPresentationControllerDelegate: AnyObject, UIAdaptivePresentationControllerDelegate {
     func sheetPresentationControllerDidChangeSelectedDetentIdentifier(_ sheetPresentationController: UISheetPresentationController)
 }
 extension UISheetPresentationControllerDelegate {
@@ -5371,7 +5447,7 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
         case always = 2
     }
 }
-@preconcurrency @MainActor public protocol UISplitViewControllerDelegate {
+@preconcurrency @MainActor public protocol UISplitViewControllerDelegate: AnyObject {
     func splitViewController(_ svc: UISplitViewController, willChangeTo displayMode: UISplitViewController.DisplayMode)
     func targetDisplayModeForAction(in svc: UISplitViewController) -> UISplitViewController.DisplayMode
     func splitViewController(_ splitViewController: UISplitViewController, show vc: UIViewController, sender: Any?) -> Bool
@@ -5758,7 +5834,7 @@ extension UITableViewRowAction: _StubMakeable {}
 @preconcurrency @MainActor open class UITableViewFocusUpdateContext: UIFocusUpdateContext {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewFocusUpdateContext() } }
 }
-@preconcurrency @MainActor public protocol UITableViewDelegate: UIScrollViewDelegate {
+@preconcurrency @MainActor public protocol UITableViewDelegate: AnyObject, UIScrollViewDelegate {
     func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
     func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int)
     func tableView(_ tableView: UITableView, willDisplayFooterView view: UIView, forSection section: Int)
@@ -6069,7 +6145,7 @@ extension UITableViewDropItem {
     public var sourceIndexPath: IndexPath? { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropItem.sourceIndexPath", [self]), "UIKit.UITableViewDropItem.sourceIndexPath") } }
     public var previewSize: CGSize { get { Stub.answer(Behaviour.value("UIKit.UITableViewDropItem.previewSize", [self]), "UIKit.UITableViewDropItem.previewSize") } }
 }
-@preconcurrency @MainActor public protocol UITableViewDropPlaceholderContext: UIDragAnimating {
+@preconcurrency @MainActor public protocol UITableViewDropPlaceholderContext: AnyObject, UIDragAnimating {
     var dragItem: UIDragItem { get }
     func commitInsertion(dataSourceUpdates: (IndexPath) -> Void) -> Bool
     func deletePlaceholder() -> Bool
@@ -6223,7 +6299,7 @@ extension UITargetedPreview: _StubMakeable {}
         case delegate = 1
     }
 }
-@preconcurrency @MainActor public protocol UITextDroppable: UITextInput, UITextPasteConfigurationSupporting {
+@preconcurrency @MainActor public protocol UITextDroppable: AnyObject, UITextInput, UITextPasteConfigurationSupporting {
     var textDropDelegate: (any UITextDropDelegate)? { get set }
     var textDropInteraction: UIDropInteraction? { get }
     var isTextDropActive: Bool { get }
@@ -6422,7 +6498,7 @@ extension UITextFieldDelegate {
 extension UITextFormattingViewController.ComponentGroup: _StubMakeable {}
 extension UITextFormattingViewController.Component: _StubMakeable {}
 extension UITextFormattingViewController.Configuration: _StubMakeable {}
-@preconcurrency @MainActor public protocol UIKeyInput: UITextInputTraits {
+@preconcurrency @MainActor public protocol UIKeyInput: AnyObject, UITextInputTraits {
     var hasText: Bool { get }
     func insertText(_ text: String)
     func deleteBackward()
@@ -6480,7 +6556,7 @@ public enum UITextAlternativeStyle: Int, @unchecked Sendable {
     case none = 0
     case lowConfidence = 1
 }
-@preconcurrency @MainActor public protocol UITextInput: UIKeyInput {
+@preconcurrency @MainActor public protocol UITextInput: AnyObject, UIKeyInput {
     func text(in range: UITextRange) -> String?
     func replace(_ range: UITextRange, withText text: String)
     var selectedTextRange: UITextRange? { get set }
@@ -6819,7 +6895,7 @@ public enum UITextItemInteraction: Int, @unchecked Sendable {
     case presentActions = 1
     case preview = 2
 }
-@preconcurrency @MainActor public protocol UITextPasteConfigurationSupporting: UIPasteConfigurationSupporting {
+@preconcurrency @MainActor public protocol UITextPasteConfigurationSupporting: AnyObject, UIPasteConfigurationSupporting {
     var pasteDelegate: (any UITextPasteDelegate)? { get set }
 }
 extension UITextPasteConfigurationSupporting {
@@ -6857,7 +6933,7 @@ extension UITextPasteItem {
     public func setNoResult() { Behaviour.call("UIKit.UITextPasteItem.setNoResult()", []) }
     public func setDefaultResult() { Behaviour.call("UIKit.UITextPasteItem.setDefaultResult()", []) }
 }
-@preconcurrency @MainActor public protocol UITextViewDelegate: UIScrollViewDelegate {
+@preconcurrency @MainActor public protocol UITextViewDelegate: AnyObject, UIScrollViewDelegate {
     func textViewShouldBeginEditing(_ textView: UITextView) -> Bool
     func textViewShouldEndEditing(_ textView: UITextView) -> Bool
     func textViewDidBeginEditing(_ textView: UITextView)
@@ -6952,7 +7028,7 @@ public enum UITimingCurveType: Int, @unchecked Sendable {
     case spring = 2
     case composed = 3
 }
-@preconcurrency @MainActor public protocol UITimingCurveProvider {
+@preconcurrency @MainActor public protocol UITimingCurveProvider: AnyObject {
     var timingCurveType: UITimingCurveType { get }
     var cubicTimingParameters: UICubicTimingParameters? { get }
     var springTimingParameters: UISpringTimingParameters? { get }
@@ -7003,7 +7079,7 @@ extension UISpringTimingParameters: _StubMakeable {}
     open var compactScrollEdgeAppearance: UIToolbarAppearance? { get { _stubValues.get("UIToolbar.compactScrollEdgeAppearance", "UIKit.UIToolbar.compactScrollEdgeAppearance", Behaviour.value("UIKit.UIToolbar.compactScrollEdgeAppearance", [self])) } set { _stubValues.set("UIToolbar.compactScrollEdgeAppearance", newValue); Behaviour.call("UIKit.UIToolbar.compactScrollEdgeAppearance=", [self, newValue]) } }
     open var delegate: (any UIToolbarDelegate)? { get { _stubValues.get("UIToolbar.delegate", "UIKit.UIToolbar.delegate", Behaviour.value("UIKit.UIToolbar.delegate", [self])) } set { _stubValues.set("UIToolbar.delegate", newValue); Behaviour.call("UIKit.UIToolbar.delegate=", [self, newValue]) } }
 }
-@preconcurrency @MainActor public protocol UIToolbarDelegate: UIBarPositioningDelegate {
+@preconcurrency @MainActor public protocol UIToolbarDelegate: AnyObject, UIBarPositioningDelegate {
 }
 @preconcurrency @MainActor open class UIToolbarAppearance: UIBarAppearance {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolbarAppearance() } }
@@ -7438,7 +7514,7 @@ extension UIViewAnimating {
     public func stopAnimation(_ withoutFinishing: Bool) { Behaviour.call("UIKit.UIViewAnimating.stopAnimation(_:)", [withoutFinishing]) }
     public func finishAnimation(at finalPosition: UIViewAnimatingPosition) { Behaviour.call("UIKit.UIViewAnimating.finishAnimation(at:)", [finalPosition]) }
 }
-@preconcurrency @MainActor public protocol UIViewImplicitlyAnimating: UIViewAnimating {
+@preconcurrency @MainActor public protocol UIViewImplicitlyAnimating: AnyObject, UIViewAnimating {
     func addAnimations(_ animation: @escaping () -> Void, delayFactor: CGFloat)
     func addAnimations(_ animation: @escaping () -> Void)
     func addCompletion(_ completion: @escaping (UIViewAnimatingPosition) -> Void)
@@ -7633,7 +7709,7 @@ extension UIViewControllerTransitionCoordinatorContext {
     public var containerView: UIView { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.containerView", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.containerView") } }
     public var targetTransform: CGAffineTransform { get { Stub.answer(Behaviour.value("UIKit.UIViewControllerTransitionCoordinatorContext.targetTransform", [self]), "UIKit.UIViewControllerTransitionCoordinatorContext.targetTransform") } }
 }
-@preconcurrency @MainActor public protocol UIViewControllerTransitionCoordinator: UIViewControllerTransitionCoordinatorContext {
+@preconcurrency @MainActor public protocol UIViewControllerTransitionCoordinator: AnyObject, UIViewControllerTransitionCoordinatorContext {
     func animate(alongsideTransition animation: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?, completion: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?) -> Bool
     func animateAlongsideTransition(in view: UIView?, animation: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?, completion: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?) -> Bool
     func notifyWhenInteractionEnds(_ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void)
@@ -7837,7 +7913,7 @@ extension UIWindowScene.ActivationConfiguration: _StubMakeable {}
 extension UIWindowScene.ActivationInteraction: _StubMakeable {}
 extension UIWindowScene.Geometry: _StubMakeable {}
 extension UIWindowScene.GeometryPreferences: _StubMakeable {}
-@preconcurrency @MainActor public protocol UIWindowSceneDelegate: UISceneDelegate {
+@preconcurrency @MainActor public protocol UIWindowSceneDelegate: AnyObject, UISceneDelegate {
     var window: UIWindow? { get set }
     func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: any UICoordinateSpace, interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation, traitCollection previousTraitCollection: UITraitCollection)
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void)
@@ -8176,19 +8252,6 @@ extension NSAttributedString {
     open func draw(with rect: CGRect, options: NSStringDrawingOptions = [], context: NSStringDrawingContext?) { Behaviour.call("UIKit.NSAttributedString.draw(with:options:context:)", [self, rect, options, context]) }
     open func boundingRect(with size: CGSize, options: NSStringDrawingOptions = [], context: NSStringDrawingContext?) -> CGRect { Stub.answer(Behaviour.value("UIKit.NSAttributedString.boundingRect(with:options:context:)", [self, size, options, context]), "UIKit.NSAttributedString.boundingRect(with:options:context:)") }
 }
-extension NSObject {
-    @preconcurrency @MainActor open var isAccessibilityElement: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.isAccessibilityElement", [self]), "UIKit.NSObject.isAccessibilityElement") } set { Behaviour.call("UIKit.NSObject.isAccessibilityElement=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityLabel: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityLabel", [self]), "UIKit.NSObject.accessibilityLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityLabel=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityAttributedLabel: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedLabel", [self]), "UIKit.NSObject.accessibilityAttributedLabel") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedLabel=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityHint: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityHint", [self]), "UIKit.NSObject.accessibilityHint") } set { Behaviour.call("UIKit.NSObject.accessibilityHint=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityValue: String? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityValue", [self]), "UIKit.NSObject.accessibilityValue") } set { Behaviour.call("UIKit.NSObject.accessibilityValue=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityAttributedValue: NSAttributedString? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityAttributedValue", [self]), "UIKit.NSObject.accessibilityAttributedValue") } set { Behaviour.call("UIKit.NSObject.accessibilityAttributedValue=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityTraits: UIAccessibilityTraits { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityTraits", [self]), "UIKit.NSObject.accessibilityTraits") } set { Behaviour.call("UIKit.NSObject.accessibilityTraits=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityFrame: CGRect { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityFrame", [self]), "UIKit.NSObject.accessibilityFrame") } set { Behaviour.call("UIKit.NSObject.accessibilityFrame=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityElementsHidden: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementsHidden", [self]), "UIKit.NSObject.accessibilityElementsHidden") } set { Behaviour.call("UIKit.NSObject.accessibilityElementsHidden=", [self, newValue]) } }
-    @preconcurrency @MainActor open var accessibilityViewIsModal: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityViewIsModal", [self]), "UIKit.NSObject.accessibilityViewIsModal") } set { Behaviour.call("UIKit.NSObject.accessibilityViewIsModal=", [self, newValue]) } }
-    @preconcurrency @MainActor open var shouldGroupAccessibilityChildren: Bool { get { Stub.answer(Behaviour.value("UIKit.NSObject.shouldGroupAccessibilityChildren", [self]), "UIKit.NSObject.shouldGroupAccessibilityChildren") } set { Behaviour.call("UIKit.NSObject.shouldGroupAccessibilityChildren=", [self, newValue]) } }
-}
 extension UIAccessibility {
     @preconcurrency @MainActor public static func convertToScreenCoordinates(_ rect: CGRect, in view: UIView) -> CGRect { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [rect, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
     @preconcurrency @MainActor public static func convertToScreenCoordinates(_ path: UIBezierPath, in view: UIView) -> UIBezierPath { Stub.answer(Behaviour.value("UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)", [path, view]), "UIKit.UIAccessibility.convertToScreenCoordinates(_:in:)") }
@@ -8201,18 +8264,6 @@ extension UIAccessibility {
     @preconcurrency @MainActor public static var isReduceMotionEnabled: Bool { get { Stub.statics.get("UIAccessibility.isReduceMotionEnabled", "UIKit.UIAccessibility.isReduceMotionEnabled", Behaviour.value("UIKit.UIAccessibility.isReduceMotionEnabled", [])) } }
     @preconcurrency @MainActor public static var isDarkerSystemColorsEnabled: Bool { get { Stub.statics.get("UIAccessibility.isDarkerSystemColorsEnabled", "UIKit.UIAccessibility.isDarkerSystemColorsEnabled", Behaviour.value("UIKit.UIAccessibility.isDarkerSystemColorsEnabled", [])) } }
     @preconcurrency @MainActor public static var shouldDifferentiateWithoutColor: Bool { get { Stub.statics.get("UIAccessibility.shouldDifferentiateWithoutColor", "UIKit.UIAccessibility.shouldDifferentiateWithoutColor", Behaviour.value("UIKit.UIAccessibility.shouldDifferentiateWithoutColor", [])) } }
-}
-extension NSObject {
-    @preconcurrency @MainActor open func accessibilityElementDidBecomeFocused() { Behaviour.call("UIKit.NSObject.accessibilityElementDidBecomeFocused()", [self]) }
-    @preconcurrency @MainActor open func accessibilityElementDidLoseFocus() { Behaviour.call("UIKit.NSObject.accessibilityElementDidLoseFocus()", [self]) }
-}
-extension NSObject {
-    @preconcurrency @MainActor open func accessibilityActivate() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityActivate()", [self]), "UIKit.NSObject.accessibilityActivate()") }
-    @preconcurrency @MainActor open func accessibilityIncrement() { Behaviour.call("UIKit.NSObject.accessibilityIncrement()", [self]) }
-    @preconcurrency @MainActor open func accessibilityDecrement() { Behaviour.call("UIKit.NSObject.accessibilityDecrement()", [self]) }
-    @preconcurrency @MainActor open func accessibilityPerformEscape() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformEscape()", [self]), "UIKit.NSObject.accessibilityPerformEscape()") }
-    @preconcurrency @MainActor open func accessibilityPerformMagicTap() -> Bool { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityPerformMagicTap()", [self]), "UIKit.NSObject.accessibilityPerformMagicTap()") }
-    @preconcurrency @MainActor open var accessibilityCustomActions: [UIAccessibilityCustomAction]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityCustomActions", [self]), "UIKit.NSObject.accessibilityCustomActions") } set { Behaviour.call("UIKit.NSObject.accessibilityCustomActions=", [self, newValue]) } }
 }
 extension UIAccessibilityTraits {
     nonisolated public static var none: UIAccessibilityTraits { UIAccessibilityTraits(rawValue: 1) }
@@ -8251,12 +8302,6 @@ extension UIAccessibility.AssistiveTechnologyIdentifier {
 extension NSAttributedString.Key {
     nonisolated public static var accessibilitySpeechPitch: NSAttributedString.Key { get { Stub.statics.get("NSAttributedString.Key.accessibilitySpeechPitch", "UIKit.NSAttributedString.Key.accessibilitySpeechPitch", Behaviour.value("UIKit.NSAttributedString.Key.accessibilitySpeechPitch", [])) } }
     nonisolated public static var accessibilitySpeechIPANotation: NSAttributedString.Key { get { Stub.statics.get("NSAttributedString.Key.accessibilitySpeechIPANotation", "UIKit.NSAttributedString.Key.accessibilitySpeechIPANotation", Behaviour.value("UIKit.NSAttributedString.Key.accessibilitySpeechIPANotation", [])) } }
-}
-extension NSObject {
-    @preconcurrency @MainActor open func accessibilityElementCount() -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElementCount()", [self]), "UIKit.NSObject.accessibilityElementCount()") }
-    @preconcurrency @MainActor open func accessibilityElement(at index: Int) -> Any? { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElement(at:)", [self, index]), "UIKit.NSObject.accessibilityElement(at:)") }
-    @preconcurrency @MainActor open func index(ofAccessibilityElement element: Any) -> Int { Stub.answer(Behaviour.value("UIKit.NSObject.index(ofAccessibilityElement:)", [self, element]), "UIKit.NSObject.index(ofAccessibilityElement:)") }
-    @preconcurrency @MainActor open var accessibilityElements: [Any]? { get { Stub.answer(Behaviour.value("UIKit.NSObject.accessibilityElements", [self]), "UIKit.NSObject.accessibilityElements") } set { Behaviour.call("UIKit.NSObject.accessibilityElements=", [self, newValue]) } }
 }
 extension UIAccessibilityCustomAction {
     public typealias Handler = (UIAccessibilityCustomAction) -> Bool
@@ -8554,9 +8599,6 @@ extension UINib.OptionsKey {
 }
 extension Bundle {
     open func loadNibNamed(_ name: String, owner: Any?, options: [UINib.OptionsKey : Any]? = nil) -> [Any]? { Stub.answer(Behaviour.value("UIKit.Bundle.loadNibNamed(_:owner:options:)", [self, name, owner, options]), "UIKit.Bundle.loadNibNamed(_:owner:options:)") }
-}
-extension NSObject {
-    open func awakeFromNib() { Behaviour.call("UIKit.NSObject.awakeFromNib()", [self]) }
 }
 extension UIDeviceOrientation {
     public var isLandscape: Bool { get { Stub.answer(Behaviour.value("UIKit.UIDeviceOrientation.isLandscape", [self]), "UIKit.UIDeviceOrientation.isLandscape") } }

@@ -256,6 +256,7 @@ extension Timer {
 public typealias CFIndex = Int
 public typealias CFTypeRef = AnyObject
 public typealias CFString = NSString
+public typealias CFAttributedString = NSAttributedString
 public typealias CFDictionary = NSDictionary
 public typealias CFMutableDictionary = NSMutableDictionary
 public typealias CFArray = NSArray

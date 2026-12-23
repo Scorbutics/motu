@@ -10,9 +10,13 @@
 //   a view controller makes its view the first time it is asked for, then says viewDidLoad(); a view
 //   keeps its superview and subviews, and its frame, bounds and centre agree; the screen is the
 //   device's (DeviceScreen, which the renderer sets);
+//   a view draws (Drawing.swift) and places its subviews by their constraints (Layout.swift), and says when
+//   its frame changed to who observes it;
+//   an app has a window, whose controllers present others (Presenting.swift);
 //   the general pasteboard holds the clipboard knob (Android's name; absent: empty, as a fresh Simulator's),
 //   and what the app copies, as a witness.
 import AppleStubs
+import AppleAdditions
 import Foundation
 
 /// An object kept without holding it: a superview, a parent, a view's controller.
@@ -58,10 +62,19 @@ enum Behaviour {
         child._stubValues.set("UIViewController.parent", Weak<UIViewController>(nil))
     }
 
+    /// Tells who observes the view's frame and bounds.
+    private static func moved(_ view: UIView) {
+        MainActor.assumeIsolated {
+            KeyPathObservers.changed(view, "frame", to: view.frame)
+            KeyPathObservers.changed(view, "bounds", to: view.bounds)
+        }
+    }
+
     private static func rect(_ view: UIView, _ key: String) -> CGRect? { view._stubValues.stored(key) as? CGRect }
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
+        case let key where key.hasPrefix("UIKit.NSAttributedString.Key."): return NSAttributedString.Key(rawValue: String(key.dropFirst("UIKit.NSAttributedString.Key.".count)))
         case "UIKit.UIView.alpha": return CGFloat(1)
         case "UIKit.UIView.superview": return Arguments.get(arguments, 0, UIView.self).flatMap(superview)
         case "UIKit.UIView.bounds":
@@ -84,6 +97,8 @@ enum Behaviour {
             return CGRect(x: 0, y: 0, width: DeviceScreen.size.width * DeviceScreen.scale, height: DeviceScreen.size.height * DeviceScreen.scale)
         case "UIKit.UIViewController.parent":
             return (Arguments.get(arguments, 0, UIViewController.self)?._stubValues.stored("UIViewController.parent") as? Weak<UIViewController>)?.object
+        case "UIKit.UIViewController.presentingViewController":
+            return Arguments.get(arguments, 0, UIViewController.self).flatMap { controller in MainActor.assumeIsolated { UIKitWindow.presenting(controller) } }
         case "UIKit.UIViewController.viewIfLoaded":
             return Arguments.get(arguments, 0, UIViewController.self)?._stubValues.stored("UIViewController.view") as? UIView
         case "UIKit.UIViewController.view":
@@ -101,6 +116,10 @@ enum Behaviour {
                 controller.viewDidLoad()
                 return controller._stubValues.stored("UIViewController.view") as? UIView
             }
+        case "UIKit.UIView.isUserInteractionEnabled": return true
+        case "UIKit.UIView.convert(_:to:)", "UIKit.UIView.convert(_:from:)", "UIKit.UIView.point(inside:with:)", "UIKit.UIView.hitTest(_:with:)", "UIKit.UIView.isDescendant(of:)", "UIKit.UIView.viewWithTag(_:)",
+             "UIKit.UIScreen.coordinateSpace", "UIKit.UIScreen.fixedCoordinateSpace", "UIKit.UIWindowScene.coordinateSpace":
+            return MainActor.assumeIsolated { UIKitGeometry.value(symbol.dropFirst("UIKit.".count), arguments) }
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
         case "UIKit.UIPasteboard.string":
             return Knobs.value("clipboard") as? String
@@ -113,6 +132,9 @@ enum Behaviour {
             color._stubValues.set("UIColor.alpha", Double(alpha))
             return color
         default:
+            let name = symbol.dropFirst("UIKit.".count)
+            if let value = UIKitDrawing.value(name, arguments) { return value }
+            if name.contains("Anchor") || name.hasPrefix("NSLayout") || name.hasSuffix("Guide"), let value = UIKitLayout.value(name, arguments) { return value }
             // A class colour (UIColor.systemBlue, .label…): one that knows its name.
             if symbol.hasPrefix("UIKit.UIColor."), arguments.isEmpty {
                 let color = UIColor()
@@ -145,11 +167,13 @@ enum Behaviour {
                 // About its centre, as UIKit resizes a view.
                 let old = rect(view, "UIView.frame") ?? .zero
                 view._stubValues.set("UIView.frame", CGRect(x: old.midX - bounds.width / 2, y: old.midY - bounds.height / 2, width: bounds.width, height: bounds.height))
+                moved(view)
             }
         case "UIKit.UIView.frame=":
             if let view = Arguments.get(arguments, 0, UIView.self), let frame = Arguments.get(arguments, 1, CGRect.self) {
                 if let bounds = rect(view, "UIView.bounds") { view._stubValues.set("UIView.bounds", CGRect(origin: bounds.origin, size: frame.size)) }
                 if view._stubValues.stored("UIView.center") != nil { view._stubValues.set("UIView.center", CGPoint(x: frame.midX, y: frame.midY)) }
+                moved(view)
             }
         case "UIKit.UIView.center=":
             if let view = Arguments.get(arguments, 0, UIView.self), let center = Arguments.get(arguments, 1, CGPoint.self) {
@@ -164,6 +188,25 @@ enum Behaviour {
                 let children = (parent._stubValues.stored("UIViewController.children") as? [UIViewController]) ?? []
                 parent._stubValues.set("UIViewController.children", children + [child])
                 child._stubValues.set("UIViewController.parent", Weak(parent))
+            }
+        case "UIKit.UIViewController.present(_:animated:completion:)":
+            if let controller = Arguments.get(arguments, 0, UIViewController.self), let shown = Arguments.get(arguments, 1, UIViewController.self) {
+                let done = arguments[3] as? () -> Void
+                MainActor.assumeIsolated { UIKitWindow.present(shown, over: controller, completion: done) }
+            }
+        case "UIKit.UIViewController.dismiss(animated:completion:)":
+            if let controller = Arguments.get(arguments, 0, UIViewController.self) {
+                let done = arguments[2] as? () -> Void
+                MainActor.assumeIsolated { UIKitWindow.dismiss(controller, completion: done) }
+            }
+        case "UIKit.UIAlertAction.init(title:style:handler:)":
+            if let action = Arguments.get(arguments, 0, UIAlertAction.self), let handler = arguments[3] as? (UIAlertAction) -> Void { action._stubValues.set("UIAlertAction.handler", handler) }
+        case "UIKit.UIAlertController.addAction(_:)":
+            if let alert = Arguments.get(arguments, 0, UIAlertController.self), let action = Arguments.get(arguments, 1, UIAlertAction.self) { MainActor.assumeIsolated { UIKitWindow.add(action, to: alert) } }
+        case "UIKit.UIAlertController.addTextField(configurationHandler:)":
+            if let alert = Arguments.get(arguments, 0, UIAlertController.self) {
+                let configure = arguments[1] as? (UITextField) -> Void
+                MainActor.assumeIsolated { UIKitWindow.addField(to: alert, configure) }
             }
         case "UIKit.UIViewController.removeFromParent()":
             if let child = Arguments.get(arguments, 0, UIViewController.self) { leave(child) }
@@ -215,7 +258,7 @@ enum Behaviour {
         case "UIKit.UIActivityIndicatorView.stopAnimating()":
             Arguments.get(arguments, 0, UIActivityIndicatorView.self)?._stubValues.set("UIActivityIndicatorView.isAnimating", false)
         default:
-            break
+            UIKitDrawing.call(symbol.dropFirst("UIKit.".count), arguments)
         }
     }
 }

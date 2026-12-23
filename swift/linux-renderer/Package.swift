@@ -168,6 +168,9 @@ package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditio
 // CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
 package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
 package.products.append(.library(name: "MotuCoreGraphics", targets: ["MotuCoreGraphics"]))
+// CoreText too: the engine asks `canImport(CoreText)`.
+package.targets.append(.target(name: "MotuCoreText", dependencies: ["AppleAdditions", "MotuCoreGraphics"], path: "Sources/Device/CoreText"))
+package.products.append(.library(name: "MotuCoreText", targets: ["MotuCoreText"]))
 // simd by another name too: Apple's is a C module other packages ask for (`canImport(simd)`).
 package.targets.append(.target(name: "MotuSimd", path: "Sources/Device/simd"))
 package.products.append(.library(name: "MotuSimd", targets: ["MotuSimd"]))

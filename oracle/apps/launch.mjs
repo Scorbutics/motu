@@ -5,8 +5,9 @@
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
 //       <out dir>/0.png, 1.png … and what each says (its readable nodes), one after each tap
+//       (`Title:=Lunch` types Lunch into the field that says Title)
 //   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
-//       every control it can reach tapped: a picture of each screen, what crashed, what did nothing (walk.json)
+//       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
 //
 // Nothing of an app is stored in the repository. An app's own sources are changed only as its Linux host
 // changes them (objc-free.mjs; `os(iOS)` read as true). What an app downloads arrives when this machine
@@ -142,7 +143,8 @@ async function start(work, app) {
   let log = ''; let gone = null; child.stdout.on('data', (d) => log += d); child.stderr.on('data', (d) => log += d);
   const exited = new Promise((ok) => child.on('exit', (code, signal) => { gone = signal ?? code; ok(); }));
   const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 20)); } return true; };
-  const stop = async () => { child.kill('SIGKILL'); await exited; rmSync(home, { recursive: true, force: true }); };
+  // (A crash's backtrace takes a while to write: it is waited for.)
+  const stop = async () => { if (/Backtracing from/.test(log)) await until(() => /Backtrace took/.test(log), 90000); child.kill('SIGKILL'); await exited; rmSync(home, { recursive: true, force: true }); };
   if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); await stop(); process.exit(2); }
   const ws = new WebSocket(`ws://127.0.0.1:${port}`); const answers = new Map(); let seq = 0;
   ws.onmessage = (m) => { const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
@@ -160,9 +162,9 @@ function readable(nodes) { return nodes.map((n) => `${n.clickable ? '[' + n.text
 async function shoot(work, app, out, taps) {
   const host = await start(work, app);
   mkdirSync(out, { recursive: true });
-  const end = async (rc) => { writeFileSync(join(out, 'log.txt'), host.log()); await host.stop(); process.exit(rc); };
+  const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0;
-  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => ({ action: 'tap', text }))]) {
+  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
@@ -186,20 +188,27 @@ async function walk(work, app, out, seconds) {
   // A control by its text and which of those with that text it is.
   const controls = (a) => { const count = new Map(); return a.semantics.nodes.filter((n) => n.clickable && !n.disabled).map((n) => {
     const nth = count.get(n.text) ?? 0; count.set(n.text, nth + 1); return { text: n.text, nth }; }); };
-  const tap = async (a, c, play) => { const n = a.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth];
+  // (`fill`: types the same into every field. A number: a title may be one, and an amount must be.)
+  const fill = { text: '(fills in the fields)', nth: 0, fill: true };
+  const fields = (a) => a.semantics.nodes.filter((n) => n.editable && !n.disabled);
+  const tap = async (a, c, play) => {
+    if (c.fill) { let last = { missing: true }; for (const { id } of fields(a)) { last = await host.ask({ action: 'type', node: id, text: '12', picture: true, play: 0.1 }, 30000); if (!last?.semantics) return last; } return last; }
+    const n = a.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth];
     return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 30000) : { missing: true }; };
   // From a fresh start each time: what an app keeps in its own globals outlives a relaunch in one process.
   let used = false;
   const go = async (path) => { if (used) { await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
     for (const c of path) { if (!a?.semantics) return a; a = await tap(a, c, 0.5); } return a; };
   const said = (path) => path.map((c) => c.text.replace(/\n/g, ' ').slice(0, 40) + (c.nth ? `#${c.nth + 1}` : '')).join(' > ');
-  const add = (a, path) => { const k = key(a); if (seen.has(k)) return; seen.set(k, true);
+  const add = (a, path) => { const filled = path.at(-1)?.fill; const k = (filled ? 'filled|' : '') + key(a); if (seen.has(k)) return; seen.set(k, true);
     const n = report.screens.length; writeFileSync(join(out, `${n}.png`), Buffer.from(a.png, 'base64'));
     report.screens.push({ n, path: said(path), says: readable(a.semantics.nodes).slice(0, 400) });
     // Of rows alike (a long list's), three stand for all.
     const alike = new Map(); const mine = controls(a).filter((c) => { const same = c.text.split(/[,\n]/).length > 1 ? 'row' + c.text.split(/[,\n]/).length : c.nth > 2 ? c.text : null;
       if (!same) return true; const m = alike.get(same) ?? 0; alike.set(same, m + 1); return m < 3; });
-    queue.push({ path, todo: mine }); };
+    // A form is filled in first, and explored as it then is; as it was, after.
+    if (fields(a).length && !path.some((c) => c.fill)) mine.unshift(fill);
+    queue[filled ? 'unshift' : 'push']({ path, todo: mine }); };
   const died = async (path) => { const why = host.why(); await host.stop(); host = await start(work, app); used = false;
     if (report.crashes.some((c) => c.why === why && why.includes('Fatal'))) return;
     const again = await go(path); const always = !again;
@@ -218,7 +227,7 @@ async function walk(work, app, out, seconds) {
       if (next.missing) { at = null; continue; }
       if (!next.png) { report.refused.push(`${said([...path, c])}: ${(next.message ?? next.error ?? '').slice(0, 160)}`); continue; }
       if (next.png === at.png) report.still.push(said([...path, c]));
-      if (key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
+      if (c.fill || key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
     }
     report.left += todo.length;
   }

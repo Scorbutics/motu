@@ -44,6 +44,10 @@ extension Renderer {
         case "tap":
             try tap(try running(key), node: msg["node"] as? Int, text: msg["text"] as? String)
             if let live, live.key == key { live.forceFrame(whole: false) }
+        case "type":
+            // A whole text at once, into the field `into` names (or `node`): what a keyboard would leave there.
+            try type(msg["text"] as? String ?? "", try running(key), node: msg["node"] as? Int, into: msg["into"] as? String)
+            if let live, live.key == key { live.forceFrame(whole: false) }
         case "device":
             _ = try running(key)
             if let set = msg["set"] as? [String: Any] { Knobs.set(set) }
@@ -59,9 +63,9 @@ extension Renderer {
                 return ["type": "settled", "seq": seq, "slot": Self.appSlot, "live": true, "phase": phase]
             }
         case "key", "text":
-            throw Contradicted("the Linux renderer sends no keyboard to an iOS app yet: the finger only")
+            throw Contradicted("the Linux renderer sends no key by key input to an iOS app: `type` puts a whole text in a field")
         default:
-            throw Contradicted("app action '\(action)': one of launch, tap, pointer, back, answer, device, state")
+            throw Contradicted("app action '\(action)': one of launch, tap, type, pointer, back, answer, device, state")
         }
         let slot = try running(key)
         // `play`: the app runs for that many seconds before it is answered for, as on a device (what it

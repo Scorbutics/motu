@@ -77,11 +77,36 @@ public struct NSKeyValueObservingOptions: OptionSet, Sendable {
     public init(rawValue: UInt) { self.rawValue = rawValue }
     public static let new = Self(rawValue: 1), old = Self(rawValue: 2), initial = Self(rawValue: 4), prior = Self(rawValue: 8)
 }
+/// An object whose class declares `observeValue(forKeyPath:of:change:context:)`: the source says so on Linux
+/// (oracle/apps/sources.mjs), where nothing finds a method by name.
+@MainActor public protocol KeyPathObserving: NSObject {
+    func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?)
+}
+/// Who observes what, by a property's name. Only what a stub says has changed is told (a view's frame and
+/// bounds): any other property changes unobserved.
+public enum KeyPathObservers {
+    private struct Entry { weak var observer: NSObject?; var key: String; var context: UnsafeMutableRawPointer? }
+    nonisolated(unsafe) private static var entries: [ObjectIdentifier: [Entry]] = [:]
+    private static let lock = NSLock()
+    static func add(_ observer: NSObject, to object: NSObject, _ key: String, _ context: UnsafeMutableRawPointer?) {
+        lock.withLock { entries[ObjectIdentifier(object), default: []].append(Entry(observer: observer, key: key, context: context)) }
+    }
+    static func remove(_ observer: NSObject, from object: NSObject, _ key: String) {
+        lock.withLock {
+            entries[ObjectIdentifier(object)]?.removeAll { $0.key == key && ($0.observer === observer || $0.observer == nil) }
+            if entries[ObjectIdentifier(object)]?.isEmpty == true { entries[ObjectIdentifier(object)] = nil }
+        }
+    }
+    @MainActor public static func changed(_ object: NSObject, _ key: String, to value: Any) {
+        for entry in lock.withLock({ entries[ObjectIdentifier(object)] ?? [] }) where entry.key == key {
+            (entry.observer as? any KeyPathObserving)?.observeValue(forKeyPath: key, of: object, change: [.newKey: value], context: entry.context)
+        }
+    }
+}
 extension NSObject {
-    /// Linux has no observing by a property's name: the observer is never called.
-    public func addObserver(_ observer: NSObject, forKeyPath keyPath: String, options: NSKeyValueObservingOptions = [], context: UnsafeMutableRawPointer?) {}
-    public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String) {}
-    public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String, context: UnsafeMutableRawPointer?) {}
+    public func addObserver(_ observer: NSObject, forKeyPath keyPath: String, options: NSKeyValueObservingOptions = [], context: UnsafeMutableRawPointer?) { KeyPathObservers.add(observer, to: self, keyPath, context) }
+    public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String) { KeyPathObservers.remove(observer, from: self, keyPath) }
+    public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String, context: UnsafeMutableRawPointer?) { KeyPathObservers.remove(observer, from: self, keyPath) }
 }
 
 // MARK: - What code asks of the runtime, libc and Foundation by Apple's names

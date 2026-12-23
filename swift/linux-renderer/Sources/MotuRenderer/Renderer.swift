@@ -4,6 +4,7 @@ import MotuLab
 import MotuProtocol
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
+import SwiftUI
 import UIKit
 
 /// The device the Linux frames are drawn for: the iOS oracle's (an iPhone 16 Pro in the Simulator, as
@@ -83,6 +84,7 @@ final class Renderer {
         // UIScreen, for the app: the device drawn.
         DeviceScreen.size = CGSize(width: Device.width, height: Device.height)
         DeviceScreen.scale = Device.scale
+        UIKitCanvas.start(nil)
         self.registry = registry
         self.roots = roots
         self.recorder = recorder
@@ -331,6 +333,20 @@ final class Renderer {
     /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
     /// answered, or by its text (exact first, then contained).
     func tap(_ slot: Slot, node: Int?, text: String?) throws {
+        let (target, renderer) = try find(slot, node: node, text: text, "tap")
+        guard renderer.performAccessibilityAction(on: target.engineID) else {
+            throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
+        }
+    }
+
+    /// Types into a field, named as a tap names a control, or into the only one there is.
+    func type(_ typed: String, _ slot: Slot, node: Int?, into: String?) throws {
+        let fields = slot.nodes.filter(\.editable)
+        let (target, renderer) = try find(slot, node: node ?? (into == nil && fields.count == 1 ? fields[0].id : nil), text: into, "type into")
+        guard renderer.type(typed, into: target.engineID) else { throw Contradicted("'\(target.text)' is not a field") }
+    }
+
+    private func find(_ slot: Slot, node: Int?, text: String?, _ what: String) throws -> (Semantics.Node, _HeadlessRenderer) {
         let nodes = slot.nodes
         let target: Semantics.Node?
         if let node {
@@ -338,16 +354,14 @@ final class Renderer {
         } else if let text {
             target = nodes.first { $0.text == text } ?? nodes.first { $0.text.contains(text) }
         } else {
-            throw Contradicted("a tap names a node or a text")
+            throw Contradicted("a \(what == "tap" ? "tap" : "text") names a node or a text")
         }
         guard let target else {
-            throw Contradicted("nothing to tap at \(node.map { "node \($0)" } ?? "'\(text ?? "")'") in \(slot.target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
+            throw Contradicted("nothing to \(what) at \(node.map { "node \($0)" } ?? "'\(text ?? "")'") in \(slot.target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
         }
         if target.disabled { throw Contradicted("'\(target.text)' is disabled") }
-        let renderer = slot.screen?.renderer ?? slot.renderer
-        guard let renderer, renderer.performAccessibilityAction(on: target.engineID) else {
-            throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
-        }
+        guard let renderer = slot.screen?.renderer ?? slot.renderer else { throw Contradicted("\(slot.target) is not drawn yet") }
+        return (target, renderer)
     }
 
     func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }

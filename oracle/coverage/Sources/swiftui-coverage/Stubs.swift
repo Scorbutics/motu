@@ -77,10 +77,13 @@ final class StubIndex {
 
     /// The files synthesized from Objective-C headers (`<F>.synthesized.swift`), by their tree's root.
     var objectiveC: Set<SyntaxIdentifier> = []
+    /// The types the framework's Swift interface declares (the synthesized one prints them again).
+    var swiftTypes: Set<String> = []
 
     func add(file: SourceFileSyntax, objectiveC fromHeaders: Bool = false) {
         if fromHeaders { objectiveC.insert(file.id) }
         for decl in flatten(file.statements.compactMap { $0.item.as(DeclSyntax.self) }) { add(decl, owner: nil) }
+        if !fromHeaders { swiftTypes.formUnion(types.keys) }
     }
 
     private func name(of decl: DeclSyntax) -> String? {
@@ -733,7 +736,8 @@ final class StubWriter {
 
     private func inheritanceText(_ node: DeclSyntax, scope: String?, typeID: String) -> String {
         // Objective-C's protocols are of classes only: a property set through one does not copy it.
-        let ofClasses = node.kind == .protocolDecl && index.objectiveC.contains(node.root.id)
+        // One that the Swift interface declares too is Swift's, which structures may conform to.
+        let ofClasses = node.kind == .protocolDecl && index.objectiveC.contains(node.root.id) && !index.swiftTypes.contains(typeID)
         guard let clause = inheritance(of: node).first else { return ofClasses ? ": AnyObject" : "" }
         var out: [String] = []
         for (i, inherited) in clause.inheritedTypes.enumerated() {
@@ -760,6 +764,7 @@ final class StubWriter {
     private func isCategory(_ ext: StubDecl) -> Bool {
         index.objectiveC.contains(ext.node.root.id) && ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause == nil
     }
+    private static let objectRoots: Set = ["UIResponder", "UIBarItem", "UIImage"]
     private func isCategoryMember(_ m: StubDecl) -> Bool { m.node.is(FunctionDeclSyntax.self) || m.node.is(VariableDeclSyntax.self) }
 
     private func writeType(_ id: String, depth: Int) {
@@ -824,6 +829,15 @@ final class StubWriter {
                 }
             }
         }
+        // What a category puts on every NSObject (UIKit's accessibility) is overridable too: written in the
+        // classes at the root of what UIKit shows, and nowhere else.
+        if keyword == "class", Self.objectRoots.contains(id) {
+            for ext in index.extensions where ext.extended == "NSObject" {
+                for m in ext.members where isCategoryMember(m) && hasModifier(m.node, "open") && kept.contains(m.id) && written.insert("\(id)|" + signatureKey(m)).inserted {
+                    write(member: m, depth: depth + 1, inProtocol: false, inExtension: false)
+                }
+            }
+        }
         // init?(coder:) is required (NSCoding's, on iOS): every class below one that declares it has it.
         if keyword == "class", !inheritsInits(id), !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), let coding = codingAncestor(of: id) {
             emit("public required init\(coding.optionalMark?.text ?? "")(coder: NSCoder) { \(superInit(id)) }", depth + 1)
@@ -881,7 +895,8 @@ final class StubWriter {
         }
         for ext in index.extensions {
             let constraint = ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause?.trimmedDescription ?? ""
-            let members = ext.members.filter { kept.contains($0.id) && !(dropped.contains("again: \($0.id)") && writtenIDs.contains($0.id)) && written.insert((constraint.isEmpty ? "" : constraint + "|") + signatureKey($0)).inserted }
+            let onRoots = ext.extended == "NSObject" && !Self.objectRoots.isDisjoint(with: keptTypes)
+            let members = ext.members.filter { kept.contains($0.id) && !(onRoots && isCategoryMember($0) && hasModifier($0.node, "open")) && !(dropped.contains("again: \($0.id)") && writtenIDs.contains($0.id)) && written.insert((constraint.isEmpty ? "" : constraint + "|") + signatureKey($0)).inserted }
             guard !members.isEmpty else { continue }
             if let extended = ext.extended {
                 if index.types[extended] != nil && !keptTypes.contains(extended) { continue }

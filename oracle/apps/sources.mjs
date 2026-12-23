@@ -2,16 +2,21 @@
 // survey.mjs and launch.mjs, so that what is surveyed is what is built.
 import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
 
-const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFPropertyList', 'CFUUID'].map((n) => ['typealias', n]), ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
+const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFPropertyList', 'CFUUID', 'CFAttributedString'].map((n) => ['typealias', n]), ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
 
 /** The source rewritten: no Objective-C names, submodules as their framework, `os(iOS)` read as true. */
 export function linuxSource(text) {
+  // An Objective-C protocol is a class's: what `@objc` said, said in Swift before it is taken out.
+  text = text.replace(/(@objc(?:\([^)]*\))?\s+(?:(?:public|internal|private|fileprivate|@\w+)\s+)*protocol\s+\w+)(\s*:\s*)?([^{]*)\{/g, (all, head, colon, bases) => (/\b(AnyObject|class)\b/.test(bases) ? all : `${head}: AnyObject${colon ? ', ' : ' '}${bases}{`));
   const free = stripped(text); const objc = free !== null; if (objc) text = free;
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
   // Progress() is NSObject's on iOS, and Linux's Progress has none (an app's own Progress is another).
   if (!/\b(?:class|struct|enum)\s+Progress\b/.test(text)) text = text.replace(/\bProgress\(\)/g, 'Progress(totalUnitCount: 0)').replace(/(:\s*Progress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)').replace(/(\bprogress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)');
-  text = plainInits(text);
+  // An Objective-C class's type arguments are not there as it runs: a cast from one to another is allowed.
+  text = text.replace(/(?<=[\w)])\s+as([!?])\s+(NSFetchRequest<[\w.]+>)(\??)/g, (_, how, type, optional) => `.retyped() as ${type}${how === '?' ? '?' : optional}`);
+  // Linux's CGFloat has a static abs, which hides Swift's in an extension of it.
+  if (/\bextension\s+CGFloat\b/.test(text)) text = text.replace(/(?<![\w.])abs\(/g, 'Swift.abs(');
   // A scoped import does not win over an overload: these are called by their module.
   text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname)(?=\s*\()/g, 'AppleAdditions.$1');
   // Declared by LinkPresentation, which UIKit is not made with here: only the share sheet calls it.
@@ -79,25 +84,146 @@ export function importsOf(text, conditions) {
   return out;
 }
 
+/** Where in a text its `#if`s hold: a function of a place. */
+function live(text) {
+  const conditions = { canImport: (m) => !['AppKit', 'Cocoa', 'WatchKit', 'TVUIKit'].includes(m) };
+  const dead = [], stack = []; let on = true, at = 0, from = 0;
+  const set = (v) => { if (on && !v) from = at; if (!on && v) dead.push([from, at]); on = v; };
+  for (const line of text.split('\n')) {
+    const d = /^\s*#(if|elseif|else|endif)\b(.*)$/.exec(line), top = stack.at(-1);
+    if (d?.[1] === 'if') { const v = on && holds(d[2], conditions); stack.push({ outer: on, taken: v }); set(v); }
+    else if (d?.[1] === 'elseif' && top) { const v = top.outer && !top.taken && holds(d[2], conditions); top.taken ||= v; set(v); }
+    else if (d?.[1] === 'else' && top) { const v = top.outer && !top.taken; top.taken = true; set(v); }
+    else if (d?.[1] === 'endif' && top) { set(top.outer); stack.pop(); }
+    at += line.length + 1;
+  }
+  return (i) => !dead.some(([x, y]) => i >= x && i < y);
+}
+
+const classDeclaration = /^([^\n/"]*)\bclass\s+(?!func\b|var\b|let\b)(\w+)(?:<[^{>]*>)?\s*(?::\s*([\w.]+))?[^{}\n]*(?:\n[^{}]*)?\{/gm;
+
+/** A module's sources, by file, with what the Objective-C runtime did across them written in Swift: its protocols'
+ *  optional methods, what an extension overrides or lets be overridden, and UIKit's own `init()`. */
+export function moduleSources(files) {
+  files = optionalMethods(files);
+  // Before Swift 5.7 a collection could leave this one out, and stopped where it was called.
+  files = files.map(([f, text]) => [f, /func\s+replaceSubrange\b/.test(text) ? text : text.replace(/^((public\s+)?extension\s+\w+\s*:\s*RangeReplaceableCollection\s*\{)/gm, '$1 public func replaceSubrange<Elements: Collection>(_ range: Swift.Range<Index>, with elements: Elements) where Elements.Element == Element { fatalError("replaceSubrange(_:with:) is not implemented") }')]);
+  files = layerProperties(files);
+  files = foldedExtensions(files);
+  files = plainInits(files);
+  files = observers(files);
+  return extensionOverrides(files);
+}
+
+/** A layer's own animatable property, whose accessors Core Animation makes as it runs: a stored one, which has the
+ *  layer drawn again when it says it needs to be. */
+function layerProperties(files) {
+  const bases = new Map();
+  for (const [, text] of files) for (const c of text.matchAll(classDeclaration)) if (c[3]) bases.set(c[2], c[3]);
+  const layer = (name) => { for (let n = 0; name && n < 50; name = bases.get(name), n++) if (/^CA\w*Layer$/.test(name)) return true; return false; };
+  return files.map(([f, text]) => {
+    if (!/@NSManaged\b/.test(text)) return [f, text];
+    const edits = [];
+    for (const c of text.matchAll(classDeclaration)) {
+      if (!layer(c[3])) continue;
+      const start = c.index + c[0].length, end = blockEnd(text, start);
+      edits.push([start, end, text.slice(start, end).replace(/@NSManaged\s+([^\n]*?\bvar\s+(\w+)\s*:\s*)([\w.]+)([?!]?)/g, (_, head, name, type, optional) => `${head}${type}${optional}${optional ? '' : ` = ${type}()`} { didSet { if Self.needsDisplay(forKey: "${name}") { setNeedsDisplay() } } }`)]);
+    }
+    return [f, edits.reverse().reduce((t, [a, b, code]) => t.slice(0, a) + code + t.slice(b), text)];
+  });
+}
+
+/** A class that observes by a property's name, below one of the module that does: it overrides that one's method. */
+function observers(files) {
+  const method = /\bfunc\s+observeValue\s*\(\s*forKeyPath\b/, bases = new Map(), observing = new Set();
+  const each = (text, on) => [...text.matchAll(classDeclaration)].map((c) => { const start = c.index + c[0].length; return on(c, start, method.exec(text.slice(start, blockEnd(text, start)))); });
+  for (const [, text] of files) if (/observeValue/.test(text)) each(text, (c, _, m) => m && observing.add(c[2]));
+  if (!observing.size) return files;
+  for (const [, text] of files) each(text, (c) => bases.set(c[2], c[3]));
+  const below = (name) => { for (let b = bases.get(name), n = 0; b && n < 50; b = bases.get(b), n++) if (observing.has(b)) return true; return false; };
+  return files.map(([f, text]) => {
+    if (!/observeValue/.test(text)) return [f, text];
+    const first = [];
+    text = each(text, (c, start, m) => { if (m && !below(c[2])) first.push(c[2]); return m && below(c[2]) ? start + m.index : -1; }).filter((i) => i >= 0).reverse().reduce((t, i) => `${t.slice(0, i)}override ${t.slice(i)}`, text);
+    // Said, so that what changes finds it (AppleAdditions' KeyPathObserving).
+    return [f, `${text}${first.map((name) => `\nextension ${name}: KeyPathObserving {}`).join('')}\n`];
+  });
+}
+
+/** `optional func f(…)` is a requirement with a default that does nothing. One that answers is left alone. */
+function optionalMethods(files) {
+  const names = new Set();
+  files = files.map(([f, text]) => {
+    const edits = [];
+    for (const p of text.matchAll(/\b(public\s+)?protocol\s+(\w+)[^{]*\{/g)) {
+      const start = p.index + p[0].length, end = blockEnd(text, start), body = text.slice(start, end - 1), defaults = [];
+      const required = body.replace(/\boptional\s+(func\s+(\w+)\s*\([^)]*\))(?!\s*(?:throws\s*)?->)/g, (_, declared, name) => { names.add(name); defaults.push(declared.replace(/\s*\n\s*/g, ' ')); return declared; });
+      if (defaults.length) edits.push([start, end, `${required}}; extension ${p[2]} { ${defaults.map((d) => `${p[1] ?? ''}${d} {}`).join('; ')} }`]);
+    }
+    return [f, edits.reverse().reduce((t, [a, b, code]) => t.slice(0, a) + code + t.slice(b), text)];
+  });
+  if (!names.size) return files;
+  const asked = new RegExp(`(\\.(?:${[...names].join('|')}))\\?(?=\\()`, 'g');
+  return files.map(([f, text]) => [f, text.replace(asked, '$1')]);
+}
+
+/** An extension's `override` and `open` members are the class's own on iOS; Swift alone has them only in the
+ *  class. The extension of a class the module declares goes into it, at its end. */
+function foldedExtensions(files) {
+  const homes = new Map(), added = new Map(), texts = new Map(files);
+  const at = new Map(files.map(([f, text]) => [f, live(text)]));
+  for (const [f, text] of files) for (const c of text.matchAll(classDeclaration)) if (at.get(f)(c.index) && !homes.has(c[2])) homes.set(c[2], f);
+  for (const [f, text] of files) {
+    const cuts = [];
+    for (const e of text.matchAll(/^[ \t]*((?:(?:public|open|internal|private|fileprivate|@\w+)\s+)*)extension\s+(\w+)\s*(?:\/\*(?:[^*]|\*(?!\/))*\*\/\s*)?\{/gm)) {
+      if (!homes.has(e[2]) || !at.get(f)(e.index)) continue;
+      const start = e.index + e[0].length, end = blockEnd(text, start), body = text.slice(start, end - 1);
+      if (!/^\s*(?:(?:public|internal|final|@\w+)\s+)*(?:override|open)\b/m.test(body)) continue;
+      // What only its own file sees stays with it.
+      if (homes.get(e[2]) !== f && [...text.matchAll(/^(?:private|fileprivate)\s+(?:final\s+)?(?:struct|class|enum|func|let|var|typealias)\s+(\w+)/gm)].some(([, name]) => new RegExp(`\\b${name}\\b`).test(body))) continue;
+      added.set(e[2], (added.get(e[2]) ?? '') + body + '\n'); cuts.push([e.index, end, body.replace(/[^\n]/g, '')]);
+    }
+    texts.set(f, cuts.reverse().reduce((t, [a, b, lines]) => t.slice(0, a) + lines + t.slice(b), text));
+  }
+  for (const [name, body] of added) {
+    const f = homes.get(name), text = texts.get(f), on = live(text);
+    const c = [...text.matchAll(classDeclaration)].find((m) => m[2] === name && on(m.index));
+    const end = blockEnd(text, c.index + c[0].length) - 1;
+    texts.set(f, `${text.slice(0, end)}${body}${text.slice(end)}`);
+  }
+  return files.map(([f]) => [f, texts.get(f)]);
+}
+
 /** UIKit's `init()` is a convenience, inherited by a subclass that overrides the designated initializers; the
- *  stand-in's is a designated one, which is not. A class that overrides one of UIKit's gets it back, on its own line. */
+ *  stand-in's is a designated one, which is not. A class that overrides one of UIKit's gets it back, on its own
+ *  line, unless a class above it in the module has; one that declares its own `init()` overrides the stand-in's. */
 const conveniences = [[/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*frame\b(?:\s+\w+)?\s*:\s*CGRect\s*\)/, 'frame: .zero'],
   [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*nibName\b/, 'nibName: nil, bundle: nil'],
   [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*style\b[^)]*\breuseIdentifier\b/, 'style: .default, reuseIdentifier: nil']];
-function plainInits(text) {
-  const edits = [];
-  for (const c of text.matchAll(/^([^\n/"]*)\bclass\s+(?!func\b|var\b|let\b)\w+[^{}\n]*:[^{}]*\{/gm)) {
+function plainInits(files) {
+  const classes = new Map();
+  for (const [f, text] of files) { const on = live(text); for (const c of text.matchAll(classDeclaration)) {
+    if (!c[3] || !on(c.index)) continue;
     const start = c.index + c[0].length;
     // The class's own members: what is in deeper blocks is left out.
     let own = '', depth = 0;
-    for (const ch of text.slice(start, blockEnd(text, start) - 1)) { if (ch === '{') depth++; if (!depth) own += ch; if (ch === '}') depth--; }
+    for (const ch of text.slice(start, blockEnd(text, start) - 1)) { if (ch === '{') depth++; own += depth ? (ch === '\n' ? ch : ' ') : ch; if (ch === '}') depth--; }
     // `public override init` as `override public init`.
     const flat = own.replace(/\b(public|open|internal)\s+override\b/g, 'override $1');
-    if (/(?<![.\w])init\s*\(\s*\)/.test(flat)) continue;
-    const args = conveniences.find(([r]) => r.test(flat))?.[1];
-    if (args) edits.push([start, ` ${/\b(public|open)\b/.test(c[1]) ? 'public ' : ''}override convenience init() { self.init(${args}) }; `]);
+    const plain = /^[^\n]*(?<![.\w])init\s*\(\s*\)/m.exec(own);
+    classes.set(c[2], { f, start, base: c[3], open: /\b(public|open)\b/.test(c[1]), plain, args: conveniences.find(([r]) => r.test(flat))?.[1] });
+  } }
+  const above = (c) => { const out = []; for (let b = classes.get(c.base); b && !out.includes(b); b = classes.get(b.base)) out.push(b); return out; };
+  const edits = new Map(); const edit = (f, ...e) => edits.set(f, [...(edits.get(f) ?? []), e]);
+  for (const c of classes.values()) {
+    const chain = above(c), root = (chain.at(-1) ?? c).base;
+    if (c.plain) {
+      // Its own designated `init()`, under UIKit's.
+      const word = /(?<![.\w])init\s*\(\s*\)$/.exec(c.plain[0]);
+      if (/^UI[A-Z]/.test(root) && !/\b(override|convenience)\b/.test(c.plain[0]) && !chain.some((b) => b.args && !b.plain)) edit(c.f, c.start + c.plain.index + word.index, 0, 'override ');
+    } else if (c.args && !chain.some((b) => b.plain || b.args)) edit(c.f, c.start, 0, ` ${c.open ? 'public ' : ''}override convenience init() { self.init(${c.args}) }; `);
   }
-  return edits.reverse().reduce((t, [at, code]) => t.slice(0, at) + code + t.slice(at), text);
+  return files.map(([f, text]) => [f, (edits.get(f) ?? []).sort((a, b) => b[0] - a[0]).reduce((t, [at, n, code]) => t.slice(0, at) + code + t.slice(at + n), text)]);
 }
 
 /** Where the block opened just before `at` ends. */
@@ -107,7 +233,7 @@ function blockEnd(text, at) { let depth = 1, i = at; while (i < text.length && d
  *  subclass's by name; Swift alone cannot. The subclass's goes by another name, and one without parameters is
  *  still found: the extension's asks first whether it is that subclass. Only a method the module declares once,
  *  in that extension: any other override is an ordinary one. */
-export function extensionOverrides(files) {
+function extensionOverrides(files) {
   const declarations = new Map(), found = new Map();
   for (const [f, text] of files) {
     for (const m of text.matchAll(/^(.*?)\bfunc\s+(\w+)\s*[(<]/gm)) if (!/\boverride\b|\/\//.test(m[1])) declarations.set(m[2], (declarations.get(m[2]) ?? 0) + 1);

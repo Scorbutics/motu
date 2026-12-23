@@ -290,5 +290,22 @@ seen. What was seen is the settings, the watchlist and its filters, the search p
 bar's icon follow the documentation; no recording shows them. cronica also puts a `List` in a `Form`, which is
 drawn here as a card in a card; what iOS makes of it is not known.
 
-Next, Expenso: its own code is clean, but its two pods draw by hand with Core Graphics and Core Animation,
-which nothing here draws. It could launch without its charts and animations.
+## Expenso, the twelfth (2026-12-23)
+
+**12 of 22 compile and launch.** sameersyd/Expenso-iOS keeps expenses in Core Data. Its own 29 files were clean
+already; its two pods, Charts (danielgindi) and Lottie, draw by hand with Core Graphics and Core Animation, which
+nothing here drew. Now they do: the pie chart on its screen is Charts' own code.
+
+| What was missing | What there is now, for any app |
+| --- | --- |
+| Drawing in a `UIView` | `draw(_:)` and layers record into a `CGContext` of ours, replayed into a SwiftUI `Canvas`: paths, clips, gradients, images, text (Core Text lines, `NSAttributedString`), the graphics state, `UIGraphicsImageRenderer` |
+| Auto Layout | Anchors and constraints are propagated (equal, by a constant or a multiplier); no solver: conflicting or unequal constraints are ignored |
+| UIKit's presenting | `present(_:animated:)` shows an alert, an action sheet or a controller in a sheet; the app's window has a root controller |
+| Typing | A text field, secure field or editor takes text (through its formatter), so an app's forms can be filled and saved; `walk` fills every form it meets |
+| `Canvas` | `GraphicsContext` draws text and images off iOS |
+
+19 screens walked, no crash; the other eleven apps were walked again with their forms filled, without one either. An expense typed in is saved, listed and in the chart.
+
+**Still wrong or missing.** Layers are not animated: Lottie shows its first frame. A compact date picker does not
+open. `Canvas` ignores blend modes and shadows. No field shows a caret or a focus. None of this section's drawing
+was compared with iOS: no recording has a `UIView` that draws itself.

@@ -1,8 +1,8 @@
 // `import CoreGraphics` (by alias, MotuCoreGraphics: a module named CoreGraphics would turn on the engine's
 // own `#if canImport(CoreGraphics)`): the engine's paths, colours and geometry, and the rest of what apps
 // name. A BITMAP IS NOT DRAWN HERE: no image is decoded into a CGImage and no context has pixels, so every
-// way to make one from pixels answers nil, as Core Graphics does when it cannot, and drawing into one does
-// nothing. Images shown by views do not come this way: UIImage keeps its file, and the CGImage it gives
+// way to make one from pixels answers nil, as Core Graphics does when it cannot. What a view draws in the
+// context UIKit hands it is recorded, and drawn with the view (Recording.swift); in any other it is lost. Images shown by views do not come this way: UIImage keeps its file, and the CGImage it gives
 // stands for that file, with the size its header says (BitmapFile).
 @_exported import OpenCoreGraphicsShims
 import AppleAdditions
@@ -130,13 +130,15 @@ public struct CGGradientDrawingOptions: OptionSet, Sendable {
 }
 
 public final class CGGradient: NSObject, @unchecked Sendable {
-    let colors: [CGFloat], locations: [CGFloat]
+    /// Red, green, blue and alpha of each colour.
+    public let colors: [CGFloat], locations: [CGFloat]
     public init?(colorSpace space: CGColorSpace, colorComponents components: UnsafePointer<CGFloat>, locations: UnsafePointer<CGFloat>?, count: Int) {
-        colors = Array(UnsafeBufferPointer(start: components, count: count * (space.numberOfComponents + 1)))
+        let n = space.numberOfComponents + 1
+        colors = (0 ..< count).flatMap { i in (n == 2 ? [0, 0, 0, 1] : [0, 1, 2, 3]).map { n == 2 || n == 4 ? components[i * n + $0] : 0 } }
         self.locations = locations.map { Array(UnsafeBufferPointer(start: $0, count: count)) } ?? []
     }
     public init?(colorsSpace space: CGColorSpace?, colors: CFArray, locations: UnsafePointer<CGFloat>?) {
-        self.colors = []; self.locations = locations.map { Array(UnsafeBufferPointer(start: $0, count: colors.count)) } ?? []
+        self.colors = (0 ..< colors.count).flatMap { (colors[$0] as? CGColor)?.motuComponents ?? [0, 0, 0, 0] }; self.locations = locations.map { Array(UnsafeBufferPointer(start: $0, count: colors.count)) } ?? []
     }
 }
 
@@ -171,94 +173,7 @@ extension CGContext {
     public var colorSpace: CGColorSpace? { nil }
     public var alphaInfo: CGImageAlphaInfo { .none }
     public var bitmapInfo: CGBitmapInfo { [] }
-    public var interpolationQuality: CGInterpolationQuality { get { .default } set {} }
-    public var textMatrix: CGAffineTransform { get { .identity } set {} }
-    public var textPosition: CGPoint { get { .zero } set {} }
-    public var path: CGPath? { nil }
-    public var isPathEmpty: Bool { true }
-    public var currentPointOfPath: CGPoint { .zero }
-    public var boundingBoxOfPath: CGRect { .null }
     public func makeImage() -> CGImage? { nil }
-
-    public func saveGState() {}
-    public func restoreGState() {}
-    public func scaleBy(x sx: CGFloat, y sy: CGFloat) {}
-    public func rotate(by angle: CGFloat) {}
-    public func concatenate(_ transform: CGAffineTransform) {}
-    public func beginTransparencyLayer(auxiliaryInfo: CFDictionary?) {}
-    public func beginTransparencyLayer(in rect: CGRect, auxiliaryInfo: CFDictionary?) {}
-    public func endTransparencyLayer() {}
-    public func flush() {}
-    public func synchronize() {}
-    public func beginPDFPage(_ pageInfo: CFDictionary?) {}
-    public func endPDFPage() {}
-    public func closePDF() {}
-
-    public func setLineWidth(_ width: CGFloat) {}
-    public func setLineCap(_ cap: CGLineCap) {}
-    public func setLineJoin(_ join: CGLineJoin) {}
-    public func setMiterLimit(_ limit: CGFloat) {}
-    public func setLineDash(phase: CGFloat, lengths: [CGFloat]) {}
-    public func setFlatness(_ flatness: CGFloat) {}
-    public func setAlpha(_ alpha: CGFloat) {}
-    public func setFillColor(_ color: CGColor) {}
-    public func setStrokeColor(_ color: CGColor) {}
-    public func setFillColor(_ components: UnsafePointer<CGFloat>) {}
-    public func setStrokeColor(_ components: UnsafePointer<CGFloat>) {}
-    public func setFillColor(gray: CGFloat, alpha: CGFloat) {}
-    public func setStrokeColor(gray: CGFloat, alpha: CGFloat) {}
-    public func setFillColor(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
-    public func setStrokeColor(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
-    public func setFillColorSpace(_ space: CGColorSpace) {}
-    public func setStrokeColorSpace(_ space: CGColorSpace) {}
-    public func setRenderingIntent(_ intent: CGColorRenderingIntent) {}
-    public func setShadow(offset: CGSize, blur: CGFloat) {}
-    public func setShadow(offset: CGSize, blur: CGFloat, color: CGColor?) {}
-    public func setShouldAntialias(_ shouldAntialias: Bool) {}
-    public func setAllowsAntialiasing(_ allowsAntialiasing: Bool) {}
-    public func setShouldSmoothFonts(_ shouldSmoothFonts: Bool) {}
-    public func setTextDrawingMode(_ mode: CGTextDrawingMode) {}
-    public func setCharacterSpacing(_ spacing: CGFloat) {}
-    public func setFont(_ font: CGFont) {}
-    public func setFontSize(_ size: CGFloat) {}
-    public func showGlyphs(_ glyphs: [CGGlyph], at positions: [CGPoint]) {}
-
-    public func beginPath() {}
-    public func closePath() {}
-    public func move(to point: CGPoint) {}
-    public func addLine(to point: CGPoint) {}
-    public func addCurve(to end: CGPoint, control1: CGPoint, control2: CGPoint) {}
-    public func addQuadCurve(to end: CGPoint, control: CGPoint) {}
-    public func addRect(_ rect: CGRect) {}
-    public func addRects(_ rects: [CGRect]) {}
-    public func addLines(between points: [CGPoint]) {}
-    public func addEllipse(in rect: CGRect) {}
-    public func addArc(center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) {}
-    public func addArc(tangent1End: CGPoint, tangent2End: CGPoint, radius: CGFloat) {}
-    public func addPath(_ path: CGPath) {}
-    public func replacePathWithStrokedPath() {}
-
-    public func drawPath(using mode: CGPathDrawingMode) {}
-    public func fillPath(using rule: CGPathFillRule = .winding) {}
-    public func strokePath() {}
-    public func fill(_ rect: CGRect) {}
-    public func fill(_ rects: [CGRect]) {}
-    public func stroke(_ rect: CGRect) {}
-    public func stroke(_ rect: CGRect, width: CGFloat) {}
-    public func clear(_ rect: CGRect) {}
-    public func fillEllipse(in rect: CGRect) {}
-    public func strokeEllipse(in rect: CGRect) {}
-    public func strokeLineSegments(between points: [CGPoint]) {}
-    public func clip(using rule: CGPathFillRule = .winding) {}
-    public func clip(to rect: CGRect) {}
-    public func clip(to rects: [CGRect]) {}
-    public func clip(to rect: CGRect, mask: CGImage) {}
-    public func resetClip() {}
-    public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool = false) {}
-    public func draw(_ layer: CGLayer, in rect: CGRect) {}
-    public func draw(_ layer: CGLayer, at point: CGPoint) {}
-    public func drawLinearGradient(_ gradient: CGGradient, start startPoint: CGPoint, end endPoint: CGPoint, options: CGGradientDrawingOptions) {}
-    public func drawRadialGradient(_ gradient: CGGradient, startCenter: CGPoint, startRadius: CGFloat, endCenter: CGPoint, endRadius: CGFloat, options: CGGradientDrawingOptions) {}
 }
 
 // MARK: - PDF

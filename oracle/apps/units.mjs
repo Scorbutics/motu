@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packageModules } from './packages.mjs';
-import { extensionOverrides, importsOf, linuxSource } from './sources.mjs';
+import { moduleSources, importsOf, linuxSource } from './sources.mjs';
 import { appTargets, walk } from './xcode.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -18,7 +18,7 @@ export const identifier = (s) => s.replace(/\W/g, '_').replace(/^(\d)/, '_$1');
 /** What every file of an app gets without asking (what Foundation, SwiftUI and UIKit bring on iOS), and the
  *  modules that go by another name on Linux. */
 export const implicitImports = ['Foundation', 'FoundationNetworking', 'FoundationXML', 'CoreData', 'Observation', 'AppleAdditions', 'MotuCombine'];
-export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', ImageIO: 'MotuImageIO', simd: 'MotuSimd', CommonCrypto: 'MotuCommonCrypto' };
+export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', CoreText: 'MotuCoreText', ImageIO: 'MotuImageIO', simd: 'MotuSimd', CommonCrypto: 'MotuCommonCrypto' };
 
 // The colours SwiftUI and UIKit name themselves: Xcode writes no extension over them.
 const systemColors = new Set(['red', 'orange', 'yellow', 'green', 'mint', 'teal', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'brown', 'white', 'gray', 'black', 'clear', 'primary', 'secondary', 'accentColor', 'magenta', 'darkGray', 'lightGray', 'link', 'label', 'separator', 'tintColor']);
@@ -71,7 +71,7 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   const copy = (files, dir) => {
     mkdirSync(dir, { recursive: true });
     const texts = files.map((f, i) => { const { text, objc, osIOS } = linuxSource(readFileSync(f, 'utf8')); if (objc) rewriting.objc++; if (osIOS) rewriting.osIOS++; return [join(dir, `${i}~${basename(f)}`), text]; });
-    for (const [to, text] of extensionOverrides(texts)) writeFileSync(to, text);
+    for (const [to, text] of moduleSources(texts)) writeFileSync(to, text);
     return texts.map(([to]) => to);
   };
   const add = (u, name, text) => { const f = join(work, u.name, name); writeFileSync(f, text); u.files.push(f); };

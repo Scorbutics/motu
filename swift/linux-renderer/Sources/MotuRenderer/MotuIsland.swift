@@ -26,10 +26,12 @@ public struct MotuIsland {
         outputs = []
         fillsScreen = true
         make = { _, _ in
+            // Its window is there when its content is made: UIKit code looks for it.
+            let root = MainActor.assumeIsolated { UIKitWindow.open() }
             guard let content = MotuApp.windowContent(of: app()) else {
                 throw MotuAppError(description: "\(A.self)'s body has no window whose content is a view")
             }
-            return content
+            return AnyView(UIKitPresenter(controller: root, content: content))
         }
     }
 
@@ -51,7 +53,9 @@ public struct MotuIsland {
                     throw MotuAppError(description: "\(type(of: delegate))'s window's root is \(window.rootViewController.map { "\(type(of: $0))" } ?? "none"), not a UIHostingController")
                 }
                 connected.append(delegate)
-                return root.motuHostedView
+                let controller = window.rootViewController!
+                UIKitWindow.open(root: controller, scene: scene, window: window)
+                return AnyView(UIKitPresenter(controller: controller, content: root.motuHostedView))
             }
         }
     }

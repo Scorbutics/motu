@@ -1,5 +1,5 @@
 {
-  "about": "Whole iOS apps, running in the viewer's browser: Wiggles, 2048, TimingCurves and HelloWorld, their own SwiftUI sources compiled to WebAssembly with OpenSwiftUI and drawn by Skia. No renderer process, no recording. publish.sh builds, stages and publishes it.",
+  "about": "Whole iOS apps, running in the viewer's browser: Wiggles, Skailer, Expenso, Go Cycling, 2048, TimingCurves and HelloWorld, their own SwiftUI sources compiled to WebAssembly with OpenSwiftUI and drawn by Skia. No renderer process, no recording. publish.sh builds, stages and publishes it.",
   "transport": "mock",
   "defaultTheme": "motu",
   "mount": "react",

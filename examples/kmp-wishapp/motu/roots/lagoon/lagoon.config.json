@@ -8,6 +8,6 @@
   "native": {
     "renderer": "../../android/run-renderer.sh",
     "gradle": "../../../upstream",
-    "web": "../../android/build/web"
+    "web": "../../android/build/lagoon-web"
   }
 }

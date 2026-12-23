@@ -1007,6 +1007,22 @@ local lagoon and 404 once hosted — are printed as findings (`:284`).
 motu lagoon publish --remote --json
 ```
 
+### `motu lagoon unpublish [<slug>]`
+
+Take a lagoon, or builds of it, off the lagoon host. It needs the host's admin token, as publishing does.
+Without `--yes` it removes nothing and says what would go.
+
+```console
+motu lagoon unpublish                                  # what is published
+motu lagoon unpublish wasm-side --repo Scorbutics/motu # the whole lagoon: every build, every URL (add --yes)
+motu lagoon unpublish all --old --yes                  # the builds neither `latest` nor a branch serves
+motu lagoon unpublish all --build 71690440cca6 --yes   # one build, by its commit or content hash
+```
+
+`--repo` defaults to this project's. A build that `latest` or a branch serves is refused on its own. The
+bytes freed are those no other lagoon uses: lagoons share chunks. A chunk sent in the last hours may stay
+until the host's next removal. **Exit** — `0` done or shown, `1` refused, `2` the host could not be asked.
+
 ### `motu lagoon serve [island]`
 
 Build the same artifact `publish` uploads and serve it over HTTP. With `--watch` it is the iteration

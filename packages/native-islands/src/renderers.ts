@@ -68,7 +68,7 @@ function hubApp(): string | undefined {
  * `ws:`/`wss:` address or a path on this page's own host). With neither, the server is port 8787 on the
  * host that served the page. `browserUnavailable` (`__MOTU_NATIVE_BROWSER_UNAVAILABLE__`, baked by a
  * publish whose app cannot run in a browser — it ships native libraries) says why there is no in-browser
- * renderer: the bezel shows it greyed out with that reason rather than leaving it unexplained.
+ * renderer: the strip above the phone shows it greyed out with that reason rather than leaving it unexplained.
  */
 export function renderers(): { server?: string; browser?: string; local?: string; browserUnavailable?: string } {
   const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; __MOTU_NATIVE_BROWSER_UNAVAILABLE__?: string; location?: Location };
@@ -141,9 +141,8 @@ export function forApp(url: string | undefined): string | undefined {
 }
 
 const CHOICE = 'motu.native.renderer';
-export const FELL_BACK = 'motu.native.renderer.fellBack';
 
-export function store(kind: 'localStorage' | 'sessionStorage'): Storage | undefined {
+function store(kind: 'localStorage'): Storage | undefined {
   try {
     return (globalThis as unknown as Record<string, Storage | undefined>)[kind];
   } catch {
@@ -153,7 +152,8 @@ export function store(kind: 'localStorage' | 'sessionStorage'): Storage | undefi
 
 /**
  * Which renderer runs this page's native islands, when both are on offer: the person's choice, kept per
- * browser; else the server, unless it could not be reached earlier in this tab or there is none.
+ * browser; else this browser (anyone's own phone, with no machine behind it), or the server when the
+ * lagoon carries no in-browser build.
  */
 export function renderer(): RendererKind {
   const chosen = store('localStorage')?.getItem(CHOICE);
@@ -162,14 +162,12 @@ export function renderer(): RendererKind {
   // A choice kept from another lagoon, for a renderer this one does not offer, falls back to the default.
   if (chosen === 'browser' && offered.browser) return chosen;
   if (chosen === 'local' && offered.local) return chosen;
-  if (!offered.server) return 'browser';
-  return offered.browser && store('sessionStorage')?.getItem(FELL_BACK) ? 'browser' : 'server';
+  return offered.browser ? 'browser' : 'server';
 }
 
 /** The person's choice: kept per browser, and taken by reloading (every island moves to it at once). */
 export function chooseRenderer(kind: RendererKind): void {
   store('localStorage')?.setItem(CHOICE, kind);
-  store('sessionStorage')?.removeItem(FELL_BACK);
   (globalThis as { location?: Location }).location?.reload();
 }
 
@@ -222,12 +220,6 @@ export function watchForLocal(url: string, app?: string): void {
     ws.onerror = () => setTimeout(look, 2000);
   };
   setTimeout(look, 2000);
-}
-
-/** True when the server is in use only because nobody chose it: a failure may then fall back. */
-export function serverByDefault(): boolean {
-  const r = renderers();
-  return !!(r.server && r.browser) && !store('localStorage')?.getItem(CHOICE) && renderer() === 'server';
 }
 
 /** The little of a WebSocket NrpClient uses: a renderer process, or a renderer running in a frame. */

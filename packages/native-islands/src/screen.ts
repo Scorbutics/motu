@@ -178,7 +178,12 @@ export interface NativeOutputDetail {
  */
 const lastFrames = new Map<string, { png: string | ImageBitmap; width: number; height: number; density: number }>();
 
-/** The sizes the bezel offers (portrait, dp); rotating swaps them. */
+/** How long the phone takes to turn. */
+const TURN_MS = 400;
+/** A turn under way: the bezel's animation, the picture it began with, and where the turn takes them. */
+interface Turn { anim: Animation; still: HTMLCanvasElement; land: boolean; deg: number; dx: number; dy: number; timer: number; done: () => void }
+
+/** The sizes offered (portrait, dp); rotating swaps them. */
 const DISPLAY_PRESETS: ReadonlyArray<readonly [string, number, number]> = [
   ['Phone', 360, 640],
   ['Small phone', 320, 568],
@@ -218,7 +223,8 @@ function defineScreen(): void {
       #refresh = new Map<string, (pictured?: boolean) => void>();
       #density = 1;
       #live = false;
-      #liveButton?: HTMLButtonElement;
+      /** Shown only while someone else holds the live phone: asks for it again (see #lostLive). */
+      #retakeButton?: HTMLButtonElement;
       #soundButton?: HTMLButtonElement;
       /** This page hears the app (see #setSound). */
       #sound?: { out: SoundOut; reopenOff: () => void };
@@ -360,6 +366,7 @@ function defineScreen(): void {
 
       disconnectedCallback() {
         if (this.#sound) void this.#setSound(false);
+        this.#endTurn(this.#turn, false);
         this.#appReopenOff?.();
         this.#appReopenOff = undefined;
         this.#healthOff?.();
@@ -388,10 +395,8 @@ function defineScreen(): void {
         // renderer process the live phone is one person's: when someone else holds it, this page says so
         // and stays settled — it never takes it from them.
         const client = clientFor(this.#rendererUrl());
-        if (!this.#liveChosen && !client.recorded && (!client.canStream || !automated())) this.#setLive(true);
+        if (!client.recorded && (!client.canStream || !automated())) this.#setLive(true);
       }
-      /** The person turned live on or off themselves: nothing turns it on for them after that. */
-      #liveChosen = false;
 
       get live() {
         return this.#live;
@@ -482,7 +487,7 @@ function defineScreen(): void {
 
       // ---- IMMERSIVE. On a small screen the phone IS the page: it fills the viewport, the app is given
       // exactly that display (no scaling, no letterbox), the page under it stops scrolling, and a thin bar
-      // on top keeps Back, Relaunch, live, what happened, and the way out. Entered by itself on a small
+      // on top keeps Back, sound, what happened (with the device's setup), and the way out. Entered by itself on a small
       // screen (never under a check), and from the bezel's ⛶ on a larger one.
       #immersive = false;
       #displayBefore?: NativeDisplay;
@@ -502,6 +507,8 @@ function defineScreen(): void {
         this.#immersive = on;
         this.toggleAttribute('data-motu-immersive', on);
         this.toggleAttribute('data-motu-sheet', false);
+        // The strip above the bezel has no room over a phone that fills the page: it goes in the sheet.
+        if (this.#setup) (on ? this.#eventsPanel : this.#phone)?.prepend(this.#setup);
         const html = document.documentElement;
         const vv = window.visualViewport;
         if (on) {
@@ -565,6 +572,10 @@ function defineScreen(): void {
         void this.display({ width, height });
       }
       #rotateButton?: HTMLButtonElement;
+      /** The strip above the bezel, and its two homes: the phone's column, or the bottom sheet (immersive). */
+      #setup?: HTMLElement;
+      #phone?: HTMLElement;
+      #eventsPanel?: HTMLElement;
       #sizeSelect?: HTMLSelectElement;
 
       get displayNow() {
@@ -592,7 +603,7 @@ function defineScreen(): void {
       }
 
       async display(size: NativeDisplayRequest): Promise<NativeDisplay | undefined> {
-        const r = await this.#send({ type: 'display', ...size });
+        const r = await this.#whileWorking(this.#send({ type: 'display', ...size }));
         if (!r || r.type !== 'settled') {
           console.error(`motu: display: ${(r as NrpError | null)?.message ?? 'no island is mounted on this screen'}`);
           return this.#displayNow;
@@ -603,9 +614,94 @@ function defineScreen(): void {
         return this.#displayNow;
       }
 
-      rotate() {
+      async rotate() {
         const d = this.#displayNow;
-        return d ? this.display({ width: d.height, height: d.width }) : Promise.resolve(undefined);
+        if (!d) return undefined;
+        if (this.#turn) return d; // turning already
+        const turn: Turn | undefined = this.#startTurn(d.width < d.height);
+        // The turn is the compositor's once it has begun: the app laid out again in this browser may then
+        // keep this thread busy without stopping it.
+        if (turn) await Promise.race([turn.anim.ready, new Promise((ok) => setTimeout(ok, 200))]);
+        const now = await this.display({ width: d.height, height: d.width });
+        if (turn && (this.#turn as Turn | undefined) === turn) {
+          // Refused, or a renderer that keeps its own display: the phone turns back.
+          if (now?.width === d.width && now.height === d.height) this.#turnBack(turn);
+          else turn.timer = window.setTimeout(() => this.#endTurn(turn), 15000);
+        }
+        return now;
+      }
+
+      // ---- THE TURN. An app takes its time to be laid out for the other orientation (seconds, in a
+      // browser). The phone turns at once, its picture with it, as one does in the hand; when the app's
+      // first picture of the new shape comes, it takes the old one's place, upright. Never under a check, whose
+      // pictures must not depend on time, nor for a person who asked for less motion.
+      #turn?: Turn;
+
+      #startTurn(land: boolean): Turn | undefined {
+        const screen = this.#screen, bezel = this.#bezel;
+        if (!screen || !bezel || this.#boot || this.#immersive || automated()) return undefined;
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const w = screen.offsetWidth, h = screen.offsetHeight;
+        // What the screen shows now, kept for when its canvases hold the next picture.
+        const still = document.createElement('canvas');
+        still.className = 'turned';
+        still.setAttribute('aria-hidden', 'true');
+        still.width = Math.round(w * this.#density);
+        still.height = Math.round(h * this.#density);
+        Object.assign(still.style, { width: `${w}px`, height: `${h}px` });
+        const g = still.getContext('2d')!;
+        g.scale(this.#density, this.#density);
+        for (const f of screen.querySelectorAll<HTMLImageElement | HTMLCanvasElement>('.frame')) {
+          if (f.hidden || !(f instanceof HTMLImageElement ? f.naturalWidth : f.width)) continue;
+          g.drawImage(f, f.offsetLeft, f.offsetTop, f.offsetWidth, f.offsetHeight);
+        }
+        // About the screen's centre, to where that centre is once the screen has its other shape.
+        const deg = land ? -90 : 90, dx = (h - w) / 2, dy = (w - h) / 2;
+        bezel.style.transformOrigin = `${screen.offsetLeft + w / 2}px ${screen.offsetTop + h / 2}px`;
+        const anim = bezel.animate(
+          [{ transform: 'translate(0, 0) rotate(0deg)' }, { transform: `translate(${dx}px, ${dy}px) rotate(${deg}deg)` }],
+          { duration: TURN_MS, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+        let done = () => {};
+        void this.#whileWorking(new Promise<void>((ok) => { done = ok; }));
+        this.toggleAttribute('data-motu-turning', true);
+        return (this.#turn = { anim, still, land, deg, dx, dy, timer: 0, done });
+      }
+
+      /** The screen has its new shape (or never will): the bezel stands as it is laid out, the old picture fades. */
+      #endTurn(turn = this.#turn, shown = true) {
+        if (!turn || turn !== this.#turn) return;
+        this.#turn = undefined;
+        clearTimeout(turn.timer);
+        turn.done();
+        const left = 1 - (turn.anim.effect?.getComputedTiming().progress ?? 1);
+        turn.anim.cancel();
+        this.toggleAttribute('data-motu-turning', false);
+        const screen = this.#screen, bezel = this.#bezel;
+        if (!shown || !screen || !bezel) return;
+        if (left > 0) {
+          // The app was quicker than the turn: what is left of it, from the new layout.
+          bezel.style.transformOrigin = `${screen.offsetLeft + screen.offsetWidth / 2}px ${screen.offsetTop + screen.offsetHeight / 2}px`;
+          bezel.animate(
+            [{ transform: `translate(${-turn.dx * left}px, ${-turn.dy * left}px) rotate(${-turn.deg * left}deg)` }, { transform: 'translate(0, 0) rotate(0deg)' }],
+            { duration: TURN_MS * left, easing: 'ease-out' });
+        }
+        turn.still.style.transform = `translate(-50%, -50%) rotate(${turn.deg}deg)`;
+        screen.append(turn.still);
+        const fade = turn.still.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
+        fade.onfinish = fade.oncancel = () => turn.still.remove();
+      }
+
+      #turnBack(turn: Turn) {
+        turn.anim.onfinish = () => this.#endTurn(turn, false);
+        turn.anim.reverse();
+      }
+
+      /** The screen's size in CSS pixels, from the picture just shown. */
+      #sized(width: number, height: number) {
+        this.#screen!.style.width = `${width}px`;
+        this.#screen!.style.height = `${height}px`;
+        this.#scaleToFit();
+        if (this.#turn && width > height === this.#turn.land) this.#endTurn();
       }
 
       register(slot: string, holder: HTMLElement | null, refresh?: () => void) {
@@ -615,9 +711,10 @@ function defineScreen(): void {
         else this.#refresh.delete(slot);
       }
 
-      // ---- LIVE. Off by default: the region's checks drive this screen through its readable nodes (a
-      // flow's `click` is a settled tap), and that stays deterministic. A person turns it on with the
-      // bezel's button. Then the pointer on the screen is the app's FINGER — touchscreen MotionEvents,
+      // ---- LIVE. On for a person from the first frame, with no switch: off, almost nothing of the app
+      // answers. Off for the region's checks, which drive this screen through its readable nodes (a flow's
+      // `click` is a settled tap), deterministic; and while someone else holds a renderer process's one
+      // live phone (#lostLive). Live, the pointer on the screen is the app's FINGER — touchscreen MotionEvents,
       // every finger in one stream (a press and its ripple, a scroll and its fling, a pinch), Ctrl+wheel a
       // pinch, the wheel a mouse wheel — and the renderer's frames are drawn as they happen, one `tick` per
       // animation frame, until nothing moves; it comes back when the app has a task due (`wakeInMs`).
@@ -722,14 +819,8 @@ function defineScreen(): void {
         this.#live = on;
         if (!on) this.#hideLayers();
         this.toggleAttribute('data-motu-live', on);
-        if (this.#liveButton) {
-          this.#liveButton.textContent = on ? '● live' : '○ live';
-          this.#liveButton.setAttribute('aria-pressed', String(on));
-          this.#liveButton.title = on
-            ? 'Live: your pointer is the app\'s finger. Click to go back to the settled frames the checks see.'
-            : 'Use the app live: touch, drag, scroll, pinch, with every frame drawn';
-        }
         if (on) {
+          if (this.#retakeButton) this.#retakeButton.hidden = true;
           this.#say('');
           this.#client ??= clientFor(this.#rendererUrl());
           if (this.#client.canStream) this.#startStream();
@@ -741,6 +832,13 @@ function defineScreen(): void {
           this.#showKeyboard(false);
           for (const refresh of this.#refresh.values()) refresh();
         }
+      }
+
+      /** Someone else has the renderer's one live phone: settled frames here, and a button to ask for it again. */
+      #lostLive(why: string) {
+        this.#setLive(false);
+        if (this.#retakeButton) this.#retakeButton.hidden = false;
+        this.#say(why, 'error');
       }
 
       #anySlot(): string | undefined {
@@ -834,7 +932,7 @@ function defineScreen(): void {
           el.textContent = 'Loading a part of the app this page did not have yet…';
         } else if (h.state === 'stuck') {
           el.textContent = `The renderer has been on “${h.busy}” for ${Math.round((h.ms ?? 0) / 1000)} s without answering: it is stuck. `
-            + (this.shadowRoot?.querySelector('.where') ? 'Restart it, or choose another renderer below.' : 'It needs restarting.');
+            + (this.shadowRoot?.querySelector('.where') ? 'Restart it, or choose another place for it to run.' : 'It needs restarting.');
           if (was !== 'stuck') this.#say(`The renderer is stuck on “${h.busy}”`, 'error');
         } else if (was !== 'ok' && was !== 'loading') {
           this.#say('The renderer answers again');
@@ -881,8 +979,7 @@ function defineScreen(): void {
             if (m.state === 'ended') {
               this.#streaming = false;
               client.onStream(null);
-              this.#setLive(false);
-              this.#say('Another page took the live phone after this one sat idle. Turn live on to take it back when it is free.', 'error');
+              this.#lostLive('Another page took the live phone after this one sat idle. “Take the phone back” asks for it again.');
               return;
             }
             if (m.state === 'app') {
@@ -907,11 +1004,10 @@ function defineScreen(): void {
             // One live phone per renderer process: someone else holds it.
             client.onStream(null);
             this.#streaming = false;
-            this.#setLive(false);
             const other = [renderers().local && '"This computer"', renderers().browser && '"In this browser"'].filter(Boolean);
-            this.#say(other.length
+            this.#lostLive(other.length
               ? `Someone else is using the live phone on the server, so this one shows settled frames (taps work, scrolling does not). Switch to ${other.join(' or ')} to use your own.`
-              : 'Someone else is using the live phone on this renderer, so this one shows settled frames (taps work, scrolling does not). Turn live on again in a moment.', 'error');
+              : 'Someone else is using the live phone on this renderer, so this one shows settled frames (taps work, scrolling does not). “Take the phone back” asks for it again.');
             return;
           }
           // This renderer does not push: tick it from here.
@@ -1032,9 +1128,7 @@ function defineScreen(): void {
           else canvas.getContext('2d')!.drawImage(bmp, f.x, f.y);
           bmp.close();
           if (this.#boot) this.#endBoot();
-          this.#screen!.style.width = `${f.width / this.#density}px`;
-          this.#screen!.style.height = `${f.height / this.#density}px`;
-          this.#scaleToFit();
+          this.#sized(f.width / this.#density, f.height / this.#density);
           canvas.hidden = false;
           if (f.keyboard != null && f.keyboard !== this.#keyboardWanted) this.#showKeyboard(f.keyboard);
           client.ack(f.frame);
@@ -1054,9 +1148,7 @@ function defineScreen(): void {
         const size = `${width}x${height}@${this.#density}`;
         if (size !== this.#pictureSize) {
           this.#pictureSize = size;
-          this.#screen!.style.width = `${width / this.#density}px`;
-          this.#screen!.style.height = `${height / this.#density}px`;
-          this.#scaleToFit();
+          this.#sized(width / this.#density, height / this.#density);
         }
         this.removeAttribute('data-motu-redrawing');
         canvas.hidden = false;
@@ -1302,9 +1394,22 @@ function defineScreen(): void {
 :host([data-motu-pending]) .frame { filter: brightness(.9); }
 :host([data-motu-redrawing]) img.frame { opacity: .45; filter: grayscale(.4); transition: opacity .2s; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
-.live, .rotate, .size, .where { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
+.live, .rotate, .size, .where, .again { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
   border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
 .size, .where { padding: 0 6px; }
+.live[hidden] { display: none; }
+.phone { width: min-content; }
+.setup { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 16px 16px 0; padding: 8px 12px;
+  border-radius: 14px; background: #161b22; color: #9aa4b2; font: 12px/1.6 system-ui, sans-serif; }
+.setup:empty { display: none; }
+.setup label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.setup .again { white-space: nowrap; margin-left: auto; }
+/* THE TURN (#startTurn): the phone lies over what is beside it while the app is laid out again. */
+:host([data-motu-turning]) .device { z-index: 5; will-change: transform; }
+:host([data-motu-turning]) .screen { pointer-events: none; }
+.bar { transition: opacity .15s; }
+:host([data-motu-turning]) .bar { opacity: 0; pointer-events: none; }
+.turned { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .size option, .where option { color: #111; }
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .stage { display: flex; flex-wrap: wrap; align-items: flex-start; line-height: normal; }
@@ -1340,7 +1445,8 @@ function defineScreen(): void {
   background: #1f2328; min-height: 32px; }
 :host([data-motu-immersive]) .bar > * { flex: none; white-space: nowrap; }
 :host([data-motu-immersive]) .screen { border-radius: 0; margin: 0 auto; flex: none; }
-:host([data-motu-immersive]) :is(.rotate, .size, .immersive-in, .credit) { display: none; }
+:host([data-motu-immersive]) .setup { margin: 0; padding: 0; }
+:host([data-motu-immersive]) :is(.rotate, .sized, .immersive-in, .credit) { display: none; }
 :host([data-motu-immersive]) :is(.immersive-out, .sheet-toggle) { display: inline-block; flex: none; }
 :host([data-motu-immersive]) .immersive-out { margin-left: auto; }
 :host([data-motu-immersive]) .events { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647; width: auto; max-height: 55vh;
@@ -1363,7 +1469,6 @@ function defineScreen(): void {
 .credit { margin-top: 6px; font: 11px/1.4 system-ui, sans-serif; text-align: center; color: #9aa4b2; }
 .credit:empty { display: none; }
 .credit a { color: inherit; }
-.live[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
 :host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
 .kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
 .boot { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center;
@@ -1453,15 +1558,15 @@ function defineScreen(): void {
           this.#paint(before);
           this.toggleAttribute('data-motu-redrawing', true);
         });
-        const live = document.createElement('button');
-        live.type = 'button';
-        live.className = 'live';
-        live.setAttribute('part', 'live');
-        live.addEventListener('click', () => {
-          this.#liveChosen = true;
-          this.#setLive(!this.#live);
-        });
-        this.#liveButton = live;
+        const retake = document.createElement('button');
+        retake.type = 'button';
+        retake.className = 'live retake';
+        retake.setAttribute('part', 'retake');
+        retake.textContent = 'Take the phone back';
+        retake.title = 'Someone else is using this renderer\'s live phone: ask for it again';
+        retake.hidden = true;
+        retake.addEventListener('click', () => this.#setLive(true));
+        this.#retakeButton = retake;
         const rotate = document.createElement('button');
         rotate.type = 'button';
         rotate.className = 'rotate';
@@ -1484,6 +1589,20 @@ function defineScreen(): void {
         this.#sizeSelect = size;
         const bar = document.createElement('div');
         bar.className = 'bar';
+        // What SETS UP the device — where it runs, its size, the app started again — is the lagoon's, not the
+        // phone's: a strip above the bezel, whose own buttons are what a phone has (Back, sound, turning it).
+        const setup = document.createElement('div');
+        setup.className = 'setup';
+        setup.setAttribute('part', 'setup');
+        setup.setAttribute('role', 'group');
+        setup.setAttribute('aria-label', 'Device setup');
+        this.#setup = setup;
+        const field = (label: string, control: HTMLElement) => {
+          const l = document.createElement('label');
+          l.append(label, control);
+          return l;
+        };
+        let relaunch: HTMLButtonElement | undefined;
         if (this.#isApp()) {
           // The app's own Back (the system's: the top Activity finishes, its result goes back), and a fresh
           // start in the running renderer — the app's data cleared, no new boot.
@@ -1496,13 +1615,14 @@ function defineScreen(): void {
           back.addEventListener('click', () => { if (!this.#system?.home) void this.#appRequest({ action: 'back' }).then(() => this.frames()); });
           const again = document.createElement('button');
           again.type = 'button';
-          again.className = 'live';
+          again.className = 'again';
           again.textContent = '↺ Relaunch';
           again.title = this.getAttribute('app-data') === 'kept'
             ? 'Start the app again: its Activities anew, its stored data kept'
             : 'Start the app again as on a fresh install: its stored data cleared';
           again.addEventListener('click', () => void this.#relaunch());
-          bar.append(back, again);
+          bar.append(back);
+          relaunch = again;
         }
         const sound = document.createElement('button');
         sound.type = 'button';
@@ -1513,7 +1633,12 @@ function defineScreen(): void {
         sound.addEventListener('click', () => void this.#setSound(!this.#sound));
         this.#soundButton = sound;
         // A recording has the frames a renderer answered: nothing live, no sound, no other display to turn to.
-        if (!clientFor(this.#rendererUrl()).recorded) bar.append(live, sound, rotate, size);
+        if (!clientFor(this.#rendererUrl()).recorded) {
+          bar.append(sound, rotate, retake);
+          const sized = field('Screen', size);
+          sized.className = 'sized';
+          setup.append(sized);
+        }
         // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
         // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
         // start). Kept per browser; taking it reloads the page.
@@ -1537,8 +1662,9 @@ function defineScreen(): void {
             + LOCAL_RENDERER_COMMAND + `). In this browser: ${this.#systemName()} runs here (the first start downloads it).`
             + (offered.browserUnavailable ? ` In this browser — not available: ${offered.browserUnavailable}.` : '');
           where.addEventListener('change', () => chooseRenderer(where.value as RendererKind));
-          bar.append(where);
+          setup.prepend(field('Runs', where));
         }
+        if (relaunch) setup.append(relaunch);
         // Immersive: in (⛶, on a smaller screen) and out (✕), and what happened, as a bottom sheet.
         const enter = document.createElement('button');
         enter.type = 'button';
@@ -1550,8 +1676,8 @@ function defineScreen(): void {
         const sheet = document.createElement('button');
         sheet.type = 'button';
         sheet.className = 'sheet-toggle';
-        sheet.setAttribute('aria-label', 'What happened');
-        sheet.title = 'What happened: toasts, shares, errors';
+        sheet.setAttribute('aria-label', 'What happened, and the device\'s setup');
+        sheet.title = 'What happened (toasts, shares, errors), and the device\'s setup';
         const count = document.createElement('span');
         count.className = 'count';
         sheet.append('☰', count);
@@ -1683,7 +1809,12 @@ function defineScreen(): void {
         this.#bootTimer = setInterval(() => this.#showBoot(client.boot), 500);
         const stage = document.createElement('div');
         stage.className = 'stage';
-        stage.append(device, events);
+        const phone = document.createElement('div');
+        phone.className = 'phone';
+        phone.append(setup, device);
+        this.#phone = phone;
+        this.#eventsPanel = events;
+        stage.append(phone, events);
         root.append(style, stage);
         this.#img = img;
         this.#screen = screen;
@@ -1972,9 +2103,7 @@ function defineScreen(): void {
         this.#hidePicture();
         this.#pictureSize = '';
         if (this.#boot) this.#endBoot();
-        this.#screen!.style.width = `${width / density}px`;
-        this.#screen!.style.height = `${height / density}px`;
-        this.#scaleToFit();
+        this.#sized(width / density, height / density);
         if (typeof png !== 'string') {
           // Decoded pixels: drawn on the canvas, over the last PNG, with nothing to decode.
           const canvas = (this.#canvas ??= this.#makeCanvas());

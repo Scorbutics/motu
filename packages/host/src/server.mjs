@@ -8,6 +8,7 @@
 //
 // ROUTES
 //   POST /api/publish?repo=&slug=&title=&sha=&branch=   body: the fragment (text/html, gzip ok)
+//   POST /api/unpublish?repo=&slug=&builds=all|old|<sha>[&dryRun=1]   take a lagoon, or builds of it, down
 //   GET  /                                              every repository
 //   GET  /<repo>/                                       one repo: latest per slug, plus history
 //   GET  /<repo>/<ref>/<slug>                           the lagoon: a shell, a rail, and the page framed
@@ -630,6 +631,21 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       const auth = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
       if (!tokenMatches(auth, token)) return json(res, 401, { error: 'bad or missing token' });
       if (path === '/api/publish') return void (await publish(req, res, url));
+      // TAKING DOWN takes the same admin token as publishing. `builds` has no default: a request that
+      // forgot to say how much must not mean everything.
+      if (path === '/api/unpublish') {
+        const repo = normalizeRepo(url.searchParams.get('repo'));
+        const slug = normalizeSegment(url.searchParams.get('slug'));
+        const builds = normalizeSegment(url.searchParams.get('builds'));
+        if (!repo || !slug || !builds) return json(res, 400, { error: 'repo, slug and builds (all, old, or a build\'s commit or hash) are required' });
+        if (builds !== 'all' && builds !== 'old' && builds.length < 7) return json(res, 400, { error: 'name a build by at least 7 characters' });
+        const dryRun = url.searchParams.get('dryRun') === '1';
+        const r = store.unpublish(repo, slug, { builds, dryRun });
+        if (r.error === 'missing') return json(res, 404, { error: `nothing published at ${repo} ${slug}${builds === 'all' || builds === 'old' ? '' : ` for ${builds}`}` });
+        if (r.error === 'ambiguous') return json(res, 409, { error: `${builds} names several builds: ${r.matches.join(', ')}` });
+        if (r.error === 'served') return json(res, 409, { error: `${builds} is what \`latest\` or a branch serves: publish another build first, or take the whole lagoon down` });
+        return json(res, 200, { ok: true, dryRun, repo, slug, ...r });
+      }
       // MINT AN INGEST TOKEN over the admin API, so `motu coverage init` needs no shell on this
       // machine. Same effect as `motu-host access --repo <r> --ingest`: the secret is returned once
       // and only its hash is kept. Minting again REPLACES the previous token for that repo.

@@ -7,14 +7,14 @@
 # starts no thread of its own: a snapshot cannot hold one, so whatever starts one runs after the restore, in the page.
 # LAUNCH=1: a lagoon of app screens (nativeApp), whose page launches the app after the restore: the replay launches it
 # too (its native threads run there, after the snapshot), so the files a launch reads are packed with the snapshot.
-# OUT: the staged directory (default WjASM's out/web-lagoon-<app folder>).
+# OUT: the staged directory (default the app's motu/android/build/lagoon-web, where lagoon.config.json's native.web looks).
 # SITE: the java.wasm site (default WjASM's out/nl-android-jit: ../test/site.sh with NAME=android-jit JIT=1). WJASM:
 # WjASM's checkout. Work files go to WjASM's build/nativelib/lagoon/<app folder>.
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd); P=$(cd "$H/../.." && pwd)  # packages/android-browser
 APP=$(cd "$1" && pwd); READY=$2; NAME=$(basename "$APP")
 S=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); SITE=$(cd "${SITE:-$S/out/nl-android-jit}" && pwd -P)
-OUT=$(realpath -m "${3:-$S/out/web-lagoon-$NAME}"); T=$S/build/nativelib/lagoon/$NAME; mkdir -p "$T"
+OUT=$(realpath -m "${3:-$APP/motu/android/build/lagoon-web}"); T=$S/build/nativelib/lagoon/$NAME; mkdir -p "$T"
 WEB=$APP/motu/android/build/web
 [[ -d $WEB/lib && -d $WEB/native ]] || { echo "stage.sh: $WEB has no lib/ or native/: MOTU_NATIVE_LIBS=translate node $P/stage.mjs first" >&2; exit 1; }
 ID=$(sed -n 's/.*applicationId *=\{0,1\} *["'"'"']\([^"'"'"']*\)["'"'"'].*/\1/p' "$APP"/app/build.gradle* 2>/dev/null | head -n 1)

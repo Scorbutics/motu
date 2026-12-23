@@ -184,3 +184,55 @@ white rows (3 levels of 255 off on average); the bars in dark are not measured.
 The five apps, launched again: all open. Wiggles draws on under the home indicator, and the tracker's
 text blurs behind its tab bar. PostDemo's rows are still cut on the left alone. None of this moves the
 coverage score: its cases hardly show whole screens.
+
+## Ten compile, ten launch (2026-12-23)
+
+**10 of 22 compile, and the same ten launch** (from 5 and 5): Pokemon-SwiftUI, GoCycling,
+github-contributions-ios, NYTimes-iOS and OpenScanner joined. The count now heads the fork's `PROGRESS.md`.
+
+What it took, none of it for one app:
+
+- **Third-party packages** are built for Linux with the app (`oracle/apps/packages.mjs`, `units.mjs`), their
+  sources adapted by general rules (`sources.mjs`) for spellings only Apple's SDK takes, never keyed on an
+  app or a package.
+- **AppIntents, Charts, MapKit's `Map`, CoreTransferable, VisionKit** by hand, where a generated stub cannot
+  do what the framework's generics ask. Charts draws nothing measured on iOS.
+- **The fork**: Markdown and styles in `AttributedString`, asset catalog resources by symbol, overlay and
+  background preference values, the navigation-link, wheel and inline pickers, `AsyncImage`. And one engine
+  fault under all of it: off Darwin the update lock never said a view was updating, so state read only
+  through a binding held as an optional (a `TabView`'s selection, a link's `isActive`) updated nothing.
+- **Stubs that answered nothing**: the network monitor and reachability now say the device is online (the knob
+  `network.status` turns it off).
+- **Stubs' equality**: two equal values of a generated type were unequal, so no comparison with a case was
+  ever true (`path.status == .satisfied`).
+
+`launch.mjs shoot` now lets an app play for two seconds before each picture. Before, nothing an app posts to
+the main queue had run: that hid the `AsyncImage` crash, and the tracker's and Pokemon's downloaded lists.
+
+**What this does not say.** No iOS picture of these apps exists, so "launches" means drawn without a crash
+and read by eye, not compared. Seen and not judged: an alert's text field is flush to the alert's left
+edge, PostDemo's rows are cut on the left, a wheel picker is drawn flat.
+
+### The other twelve
+
+1588 of 1969 files have no error (the count now includes each package app's generated file); 40 could not be
+checked. Errors include the packages' own.
+
+| App | Clean files | Errors | What stops it |
+| --- | --- | --- | --- |
+| sameersyd/Expenso-iOS | 29 / 29 | 193 | Its own code is clean; its Charts pod and Lottie are not (CoreText) |
+| eggerco/cronica | 267 / 273 | 215 | Mostly its packages: Nuke, Pow (`simd`), Sentry |
+| mouredev/Twitimer-iOS | 62 / 69 | 78 | Firebase |
+| mikaelacaron/Basic-Car-Maintenance | 10 / 48 | 239 | Firebase; 34 files unchecked without it |
+| leathalman/Jotify | 31 / 61 | 207 | Firebase, MessageUI |
+| tnantoka/edhita | 16 / 21 | 27 | Google's ads and consent SDKs, AppTrackingTransparency |
+| Dimillian/ACHNBrowserUI | 175 / 196 | 260 | RevenueCat, SDWebImage (Objective-C), JavaScriptCore, MediaPlayer |
+| ResistanceTo/MiniWatts | 33 / 42 | 82 | Private IOKit, the Objective-C runtime |
+| rafsoh/dimeApp | 95 / 125 | 267 | WidgetKit's configurations, WatchConnectivity, Sentry |
+| foqos-community/foqos | 138 / 196 | 293 | FamilyControls, ManagedSettings, DeviceActivity, CoreNFC |
+| aheze/OpenFind | 360 / 436 | 432 | Realm, storyboard outlets, RealityKit, SceneKit |
+| rrroyal/Harbour | 96 / 197 | 671 | Its PortainerKit package and many of its own files |
+
+NYTimes-iOS crashed in two launches of the first few. It publishes a download from a background thread, which iOS warns
+about and shows; off Darwin nothing kept that thread out of the view graph. The change now goes through the main
+thread.

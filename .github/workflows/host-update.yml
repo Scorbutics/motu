@@ -3,7 +3,7 @@
 # WHEN. By hand only (Actions → host-update → Run workflow). The host serves every published lagoon, and
 # an update restarts it, so a push never does it on its own.
 #
-# ONE-TIME SETUP, outside this file, in an ENVIRONMENT named `lagoon-host` (Settings → Environments) whose
+# ONE-TIME SETUP, outside this file, in an ENVIRONMENT named `motu-lagoon-host` (Settings → Environments) whose
 # deployment branches are limited to `main`. Kept there rather than as repository secrets, the key is out of
 # reach of a workflow edited on another branch:
 #   secret   MOTU_ORACLE_VM_SSH_PRIVATE_KEY   the key `ubuntu` accepts on the box
@@ -28,7 +28,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: lagoon-host
+    environment: motu-lagoon-host
     env:
       HOST: ${{ vars.MOTU_ORACLE_HOST || 'motu.bulgarelli.dev' }}
     steps:
@@ -38,7 +38,7 @@ jobs:
           KNOWN_HOSTS: ${{ vars.MOTU_ORACLE_KNOWN_HOSTS }}
         run: |
           if [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
-            echo "::error::Set the secret MOTU_ORACLE_VM_SSH_PRIVATE_KEY and the variable MOTU_ORACLE_KNOWN_HOSTS in the lagoon-host environment (see this workflow's header)."
+            echo "::error::Set the secret MOTU_ORACLE_VM_SSH_PRIVATE_KEY and the variable MOTU_ORACLE_KNOWN_HOSTS in the motu-lagoon-host environment (see this workflow's header)."
             exit 1
           fi
           umask 077

@@ -1,7 +1,7 @@
 # 17 — The lab
 
 A **lab** is how motu drives and judges a product that is not a motu web project: a game, a native
-app, a desktop tool. The product publishes what it can be put into (**states**), what it can be made
+app, a desktop tool, a backend. The product publishes what it can be put into (**states**), what it can be made
 to do (**actions**) and what it reports (**facts**). motu enters, fires, reads and judges evidence
 against them. The product's own code does the work and motu never restates it. The web lagoon is
 itself a lab (its region flows run through the protocol), and so is an Android app through its
@@ -40,9 +40,9 @@ the manifest is never a hand-kept list.
 
 | Runtime | Adapter | Loaded from |
 |---|---|---|
-| JS | `createLab` in `@motujs/lab` | the package |
+| JS | `createLab` in `@motujs/lab` | the package, or `$MOTU_LAB_ADAPTERS/js/motu_lab.mjs` |
 | Ruby | `packages/lab/adapters/ruby/motu_lab.rb` (stdlib only) | `ENV['MOTU_LAB_ADAPTERS']` |
-| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
+| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only; a backend: `motu_lab_backend.py`) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
 | Kotlin / JVM (Java too) | `packages/lab/adapters/kotlin/MotuLab.kt` | a source set at `$MOTU_LAB_ADAPTERS/kotlin` |
 
 motu sets `MOTU_LAB=1`, `MOTU_LAB_ADAPTERS` and the port variables when it starts the product, so a
@@ -72,6 +72,90 @@ lab.listen()                                     # 127.0.0.1, port announced in 
 These are **product adapters**, code inside the product being driven. The **framework adapters** of
 [12 — Hosts and adapters](12-hosts-and-adapters.md) (`@motujs/next`, `@motujs/angularjs`, under
 `packages/frameworks/`) are a different thing: they integrate motu into a web host.
+
+## A backend
+
+A backend has no screen and no loop. `createBackendLab` (`@motujs/lab/backend`) gives it the same two
+things anyway: a **state** is an environment the product opens (its real schema, its stand-ins for the
+outside), and a **frame** is one queued request delivered. The product writes the environment, its states
+and its own facts; everything generic is already there:
+
+| | |
+|---|---|
+| `fail {call, outcome, times}` | what a third party does next: `unreachable`, `reply-lost` (it took effect, we never heard), or a status |
+| `advance(n)`, `deliver {copies}`, `settle`, `settle-duplicated {copies}` | when queued requests arrive, and how often at once |
+| `tick {job}`, `elapse {minutes}` | a scheduled job; time passing, when the environment can move it |
+| `queue`, `deliveries`, `faults.unmet` | facts about the above |
+| `effects.writes`, `effects.calls` | what the operations touched since the state was entered |
+
+**The knobs come from assay.** `call` is an enum of the third-party calls `.assay/operations.json` declares
+for the operations named, so nobody keeps a list. The effects come from assay's seam, which the product
+passes in; motu depends on neither. With `corpus`, the lab also writes the ledger as an assay corpus, and
+`assay check <corpus> --require <operation>` judges the boundary, on failure paths too. The lab does not
+repeat that gate. A corpus of many flows exceeds the declared magnitudes: read its errors, not those.
+
+```js
+const { createBackendLab, listen } = await import(`${process.env.MOTU_LAB_ADAPTERS}/js/motu_lab.mjs`);
+const backend = createBackendLab({ product: 'shop', declaration, operations: ['checkout'], jobs: ['retry'], seam, corpus });
+backend
+  .state('ordered', { amount: 'int' }, ({ amount }) => openEnvironment({ amount }))
+  .fact('order.state', 'string?', (env) => env.orderState());
+await listen(backend.lab);   // TCP: a server's stdout is its logs
+```
+
+The environment is `BackendEnvironment` in `backend.d.ts`: `queued`, `deliver`, `fail`, `unmetFaults`,
+`close`, and optionally `undeclared`, `tick`, `elapse`. Four rules make it worth trusting:
+
+- **Hermetic, not stateless.** The database is real, freshly opened per state. A database read is not a
+  knob: enter a state whose rows make it answer that.
+- **Nothing runs until it is delivered.** A queue that drains by itself cannot be asked about duplicates.
+- **Install assay's seam once, over a stable `fetch`.** It wraps the first one it finds, so an environment
+  that replaces `globalThis.fetch` leaves every later call unrecorded. Keep one dispatcher, swap what is behind it.
+- **Give stand-ins ids shaped like the real ones.** assay reads `{id}` in a path from the shape: `invoice-1`
+  stays literal and matches no declared call.
+
+A call nothing answers fails the step, even when the operation swallows the error.
+
+**In Python**, `motu_lab_backend.BackendLab` (`$MOTU_LAB_ADAPTERS/python`, standard library only) is the
+same lab: same names, so the same sweep and evidence. assay has no Python seam, so there are no `effects.*`
+facts and no gate, and the declaration is one you write (`operations.<name>.calls`). Only `undeclared` keeps
+it honest. The environment is synchronous; its methods are listed at the top of the file.
+
+**A process that dies** is one more outcome, `killed`, which an environment opts into by passing
+`outcomes: [...OUTCOMES, KILLED]`. Nothing after the call may run, `finally` included, and open transactions
+roll back. Offer it when work outlives its request: that is what a redeploy does to it. In one process, stop
+driving the event loop the run lives in, keep a reference to it so nothing is finalised, and close its
+database connections.
+
+### The sweep
+
+`faultSweep` writes one flow per declared call and outcome: break exactly that, run the same steps, expect
+the same end. A lab's evidence may export `flows` as a function, which receives it:
+
+```js
+export const flows = ({ faultSweep, declaredCalls }) => faultSweep({
+  calls: declaredCalls(declaration, ['checkout']),
+  enter: { state: 'ordered', params: { amount: 12 } },
+  steps: [{ fire: { action: 'settle' } }, { fire: { action: 'tick', params: { job: 'retry' } } }, { fire: { action: 'settle' } }],
+  expect: { 'order.state': 'done', charges: [12] },
+  skip: { 'PATCH pay.test/customers/{id}': 'only for a returning customer' },
+  known: { 'POST mail.test/send · reply-lost': { why: 'no idempotency key', expect: { mails: 2 } } },
+});
+```
+
+Each flow also expects `faults.unmet: []`, so a call the scenario never makes fails until it is skipped
+with a reason. `known` pins an unfixed defect to what really happens; fixing it breaks the flow. Run a
+sweep with `--no-mutate`: it already varies the input.
+
+It breaks ONE call at a time and compares only the facts in `expect`. A failure the operation swallows
+holds unless a fact shows what was lost, so look at the flows that recovered with no retry.
+
+### Not an integration test, and when not to bother
+
+The environment is an integration test's, and a test may use it directly. The lab adds that states and
+faults are chosen from outside, one at a time, by an agent or a person who has not written the test yet.
+That pays for multi-step flows with money or mail at the end. For an operation that reads and answers,
+write the test.
 
 ## Transport
 
@@ -110,7 +194,7 @@ export const flows = {
 ```
 
 `expect` compares by equality. `{ $contains: … }` and `{ $notContains: … }` match part of a string,
-ignoring case. Give either one string or a list: `$contains` needs every item in the list, and
+ignoring case. `flows` may be a function: see [the sweep](#the-sweep). Give either one string or a list: `$contains` needs every item in the list, and
 `$notContains` needs none of them. `defineLabFlows` (from `@motujs/lab`) types the module.
 
 The evidence is checked against the manifest **statically** first. motu caches the last `describe`

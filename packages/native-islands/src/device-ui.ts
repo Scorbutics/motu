@@ -618,7 +618,8 @@ export class DevicePanel {
   #state: DeviceState = {};
   #inputs = new Map<string, HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>();
 
-  constructor(private set: Set, private tapNotification: (key: string) => void) {
+  /** [graphics]: how the in-browser renderer draws, and the person's choice. Absent: not a choice here. */
+  constructor(private set: Set, private tapNotification: (key: string) => void, graphics?: { gpu: boolean; choose(on: boolean): void }) {
     const root = el('div', 'dev');
     this.el = root;
     const section = (id: string, title: string) => {
@@ -638,6 +639,18 @@ export class DevicePanel {
     this.#clipboard(section('clipboard', 'Clipboard'));
     section('notifications', 'Notifications');
     section('apps', 'Other apps');
+    if (graphics) this.#graphics(section('graphics', 'Graphics'), graphics);
+  }
+
+  #graphics(b: HTMLElement, g: { gpu: boolean; choose(on: boolean): void }) {
+    const on = el('input') as HTMLInputElement;
+    on.type = 'checkbox';
+    on.checked = g.gpu;
+    on.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    on.addEventListener('change', () => g.choose(on.checked));
+    const l = el('label', 'dev-check');
+    l.append(on, ' Draw on the GPU');
+    b.append(l, el('p', 'dev-witness', 'Turn it off if the screen looks wrong: the processor draws instead, more slowly. Changing it restarts the app.'));
   }
 
   #input(key: string, e: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {

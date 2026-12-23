@@ -310,6 +310,9 @@ camera, a picker, "Open with") is drawn by the page, and the person's answer goe
 the system's answer. The implementation is `Device.kt` plus its parts: `DevicePermissions`,
 `DeviceApps`, `DeviceSensors`, `DeviceLocation`, `DevicePower`, `DeviceClipboard`, `DeviceWitnesses`.
 
+In the browser, Android draws on the GPU (WebGL2) when it can. The Phone panel's *Graphics* section turns
+that off: the processor then draws, more slowly. The choice is kept per browser and restarts the app.
+
 The messages themselves (`hello`, `mount`, `input`, `app`, `display`, `live`, `stream`, `audio`…) are
 defined in `packages/android/renderer/dev/motu/android/Protocol.kt`.
 

@@ -1435,7 +1435,8 @@ function defineScreen(): void {
           screen.append(system);
           this.#system = new SystemUi(system,
             (m, progress) => void this.#whileWorking(this.#answerWithFiles(m, progress)).then(() => this.frames()),
-            () => void this.#whileWorking(this.#appRequest({ action: 'back' })).then(() => this.frames()));
+            () => void this.#whileWorking(this.#appRequest({ action: 'back' })).then(() => this.frames()),
+            () => void this.#whileWorking(this.#launchApp(true)));
         }
         // Shown again (a remount for another state): the last frame until this state's own is drawn.
         const before = lastFrames.get(this.getAttribute('target') ?? '');
@@ -1483,7 +1484,8 @@ function defineScreen(): void {
           back.className = 'live';
           back.textContent = '◁ Back';
           back.title = 'The system Back: the app decides what it does';
-          back.addEventListener('click', () => void this.#appRequest({ action: 'back' }).then(() => this.frames()));
+          // On the home screen Back does nothing, as on a phone: there is no app to ask.
+          back.addEventListener('click', () => { if (!this.#system?.home) void this.#appRequest({ action: 'back' }).then(() => this.frames()); });
           const again = document.createElement('button');
           again.type = 'button';
           again.className = 'live';
@@ -1736,10 +1738,11 @@ function defineScreen(): void {
         return this.#launchApp();
       }
 
-      #launchApp() {
+      /** [reopen]: from the home screen, its data as it was left, whatever the page declares for a first launch. */
+      #launchApp(reopen = false) {
         this.#say('');
         const activity = this.getAttribute('app') || undefined;
-        const fresh = this.getAttribute('app-data') !== 'kept';
+        const fresh = !reopen && this.getAttribute('app-data') !== 'kept';
         return this.#appRequest({ action: 'launch', fresh, ...(activity ? { activity } : {}) }).then(() => this.frames());
       }
 
@@ -1887,7 +1890,7 @@ function defineScreen(): void {
         if (r.device) this.#devicePanel?.update(r.device);
         if (this.#screen) systemBars(this.#screen, r.bars ?? null, r.device ?? this.#devicePanel?.state ?? null, density);
         if (this.#system) {
-          this.#system.show(r.pending ?? null, r.outside ?? null, r.device?.app ?? this.#devicePanel?.state.app ?? '');
+          this.#system.show(r.pending ?? null, r.outside ?? null, r.device?.app ?? this.#devicePanel?.state.app ?? '', r.stack?.length === 0);
           // Under the system's UI the app's own nodes are out of reach, as they are for a finger.
           if (this.#appLayer?.parentElement) (this.#appLayer.parentElement as HTMLElement).inert = this.#system.covering;
         }

@@ -128,10 +128,17 @@ function sharingLabel(streams: ShareStream[]): string {
   return n === 1 ? 'Sharing file' : `Sharing ${n} files`;
 }
 
+/** What the system shows over the app, as one key: a request first, then another app, then the home screen. */
+export function systemKey(pending: DevicePending | null | undefined, outside: DeviceOutside | null | undefined, left: boolean): string {
+  if (pending) return `p${pending.id}`;
+  if (outside) return `o${outside.id}:${JSON.stringify(outside.intent).length}`;
+  return left ? 'home' : '';
+}
+
 export class SystemUi {
   #shown = '';
   #stop: (() => void) | null = null;
-  constructor(private layer: HTMLElement, private answer: DeviceAnswer, private back: () => void) {
+  constructor(private layer: HTMLElement, private answer: DeviceAnswer, private back: () => void, private open: () => void) {
     // The system's UI takes every touch: none reaches the app under it.
     for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'touchstart', 'contextmenu'] as const) {
       layer.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
@@ -142,8 +149,13 @@ export class SystemUi {
     return this.#shown !== '';
   }
 
-  show(pending: DevicePending | null | undefined, outside: DeviceOutside | null | undefined, appLabel: string) {
-    const key = pending ? `p${pending.id}` : outside ? `o${outside.id}:${JSON.stringify(outside.intent).length}` : '';
+  /** The person left the app (Back on its first screen): the phone's home screen is in front. */
+  get home(): boolean {
+    return this.#shown === 'home';
+  }
+
+  show(pending: DevicePending | null | undefined, outside: DeviceOutside | null | undefined, appLabel: string, left = false) {
+    const key = systemKey(pending, outside, left);
     if (key === this.#shown) return;
     this.#shown = key;
     this.#stop?.();
@@ -160,6 +172,7 @@ export class SystemUi {
       else if (pending.kind === 'pick') this.#pick(pending, a);
       else this.#unknown(pending, a);
     } else if (outside) this.#outside(outside, appLabel);
+    else this.#home(appLabel);
   }
 
   #scrim(dismiss: () => void) {
@@ -465,6 +478,20 @@ export class SystemUi {
   }
 
   // ---- another app, opened by the person: what it received, and the way back
+
+  // ---- no app in front: the home screen, with the app to open again (its data kept, as a phone does)
+
+  #home(appLabel: string) {
+    const name = appLabel || 'The app';
+    const h = el('section', 'sys-home');
+    h.setAttribute('role', 'region');
+    h.setAttribute('aria-label', 'Home screen');
+    const b = button('sys-target', name, () => { b.disabled = true; this.open(); });
+    b.setAttribute('aria-label', `Open ${name}`);
+    b.prepend(avatar(name, name));
+    h.append(el('p', 'sys-home-note', `${name} is closed. Tap it to open it again: its data is kept.`), b);
+    this.layer.append(h);
+  }
 
   #outside(o: DeviceOutside, appLabel: string) {
     const c = el('section', 'sys-other');
@@ -921,6 +948,11 @@ export class DevicePanel {
 export const DEVICE_CSS = `
 .system { position: absolute; inset: 0; z-index: 3; line-height: normal; font: 14px/1.4 system-ui, sans-serif; color: #1f1f1f; }
 .system[hidden] { display: none; }
+.sys-home { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px; padding: 24px 24px 56px;
+  background: linear-gradient(160deg, #24405e, #4a5d92 55%, #8a6f9e); color: #fff; }
+.sys-home .sys-target { color: #fff; }
+.sys-home .sys-target:disabled { opacity: .5; }
+.sys-home-note { margin: 0; text-align: center; font: 13px/1.4 system-ui, sans-serif; color: rgba(255,255,255,.85); }
 .sys-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.42); }
 .sys-dialog { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); padding: 24px 20px 18px;
   border-radius: 28px; background: #f3f1f8; display: grid; gap: 12px; justify-items: center; box-shadow: 0 8px 28px rgba(0,0,0,.3); }

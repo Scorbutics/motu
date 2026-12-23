@@ -383,7 +383,7 @@ public enum AVKeyValueStatus: Int, @unchecked Sendable {
     case failed = 3
     case cancelled = 4
 }
-public protocol AVAsynchronousKeyValueLoading {
+public protocol AVAsynchronousKeyValueLoading: AnyObject {
     func statusOfValue(forKey key: String, error outError: NSErrorPointer) -> AVKeyValueStatus
     func loadValuesAsynchronously(forKeys keys: [String], completionHandler handler: (@Sendable () -> Void)?)
     func loadValues(forKeys keys: [String]) async
@@ -875,7 +875,9 @@ open class AVDepthData: NSObject {
 }
 extension AVDepthData: _StubMakeable {}
 public struct AVError: Hashable, Swift.Error {
-    public init() {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
     public static var errorDomain: String { get { Stub.statics.get("AVError.errorDomain", "AVFoundation.AVError.errorDomain", Behaviour.value("AVFoundation.AVError.errorDomain", [])) } }
     public static var unknown: AVError.Code { get { Stub.statics.get("AVError.unknown", "AVFoundation.AVError.unknown", Behaviour.value("AVFoundation.AVError.unknown", [])) } }
     public static var exportFailed: AVError.Code { get { Stub.statics.get("AVError.exportFailed", "AVFoundation.AVError.exportFailed", Behaviour.value("AVFoundation.AVError.exportFailed", [])) } }

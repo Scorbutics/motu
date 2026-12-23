@@ -6,7 +6,6 @@ import SwiftUI
 #endif
 
 /// `View.containerRelativeFrame(_:count:span:spacing:alignment:)`
-#if !OpenSwiftUI
 struct Case_View_containerRelativeFrame_count_span_spacing_alignment: View {
     var body: some View {
         VStack(alignment: HorizontalAlignment.leading, spacing: 4) {
@@ -19,4 +18,3 @@ struct Case_View_containerRelativeFrame_count_span_spacing_alignment: View {
         .padding(8)
     }
 }
-#endif

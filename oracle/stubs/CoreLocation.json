@@ -10,16 +10,20 @@
  "interfaces": [
   "CoreLocation.synthesized.swift"
  ],
- "summary": "CoreLocation (whole): 46 types, 409 declarations written of 47 types",
+ "summary": "CoreLocation (whole): 44 types, 407 declarations written of 47 types",
  "whole": true,
  "used": 14,
  "dropped": {
+  "CLError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "CLGeocoder.geocodePostalAddress(_:)": "cannot find type 'CNPostalAddress' in scope",
   "CLGeocoder.geocodePostalAddress(_:completionHandler:)": "cannot find type 'CNPostalAddress' in scope",
   "CLGeocoder.geocodePostalAddress(_:preferredLocale:)": "cannot find type 'CNPostalAddress' in scope",
   "CLGeocoder.geocodePostalAddress(_:preferredLocale:completionHandler:)": "cannot find type 'CNPostalAddress' in scope",
   "CLLocationManager.rangedBeaconConstraints": "type 'CLBeaconIdentityConstraint' does not conform to protocol 'Hashable'",
+  "CLLocationPushServiceError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "CLMonitor": "property cannot be declared public because its type uses an internal type",
+  "CLMonitor.BeaconIdentityCondition": "non-class type 'CLMonitor.BeaconIdentityCondition' cannot conform to class protocol 'CLCondition'",
+  "CLMonitor.CircularGeographicCondition": "non-class type 'CLMonitor.CircularGeographicCondition' cannot conform to class protocol 'CLCondition'",
   "CLMonitor.Event.State": "cannot find type '__CLMonitoringState' in scope",
   "CLMonitor.init(_:)": "cannot assign to value: 'self' is immutable",
   "CLPlacemark.postalAddress": "cannot find type 'CNPostalAddress' in scope"

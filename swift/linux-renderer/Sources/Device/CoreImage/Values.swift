@@ -13,3 +13,7 @@ extension CIColor {
         self.init(red: r, green: g, blue: b, alpha: a)
     }
 }
+extension UIImage {
+    /// No image is made of a filter's here.
+    public var ciImage: CIImage? { nil }
+}

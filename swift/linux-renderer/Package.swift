@@ -107,6 +107,7 @@ let package = Package(
         .library(name: "SwiftUI", targets: ["SwiftUI"]),
         .library(name: "Combine", targets: ["MotuCombine"]),
         .library(name: "Observation", targets: ["Observation"]),
+        .library(name: "MotuOS", targets: ["MotuOS"]),
         .library(name: "MotuOSLog", targets: ["MotuOS", "MotuOSLog"]),
         .library(name: "MotuRenderer", targets: ["MotuRenderer"]),
     ],
@@ -134,7 +135,7 @@ let package = Package(
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
         // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
-        .target(name: "SwiftUI", dependencies: ["MotuCombine", "Observation", "UIKit", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "SwiftUI", dependencies: ["MotuCombine", "Observation", "UIKit", "MotuQuartzCore", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",
@@ -167,11 +168,14 @@ package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditio
 // CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
 package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
 package.products.append(.library(name: "MotuCoreGraphics", targets: ["MotuCoreGraphics"]))
+// simd by another name too: Apple's is a C module other packages ask for (`canImport(simd)`).
+package.targets.append(.target(name: "MotuSimd", path: "Sources/Device/simd"))
+package.products.append(.library(name: "MotuSimd", targets: ["MotuSimd"]))
 // CommonCrypto too: the engine and swift-crypto ask `canImport(CommonCrypto)`.
 package.targets.append(.target(name: "MotuCommonCrypto", path: "Sources/Device/CommonCrypto"))
 package.products.append(.library(name: "MotuCommonCrypto", targets: ["MotuCommonCrypto"]))
 // The small system frameworks apps and their packages reach, by hand (each says what it answers).
-for (name, dependencies) in [("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("HealthKit", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"])] as [(String, [String])] {
+for (name, dependencies) in [("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("HealthKit", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"]), ("NotificationCenter", ["AppleAdditions", "UIKit", "UserNotifications"])] as [(String, [String])] {
     package.targets.append(.target(name: name, dependencies: dependencies.map { .target(name: $0) }, path: "Sources/Device/\(name)"))
     package.products.append(.library(name: name, targets: [name]))
 }
@@ -191,6 +195,8 @@ for framework in stubbed {
 }
 // A picked photo is loaded as a Transferable; SwiftUI re-exports the module.
 for name in ["PhotosUI", "SwiftUI"] { package.targets.first { $0.name == name }?.dependencies.append("CoreTransferable") }
+// What a framework's hand-written part needs beyond its generated one: SwiftUI's `requestReview`, an audio session.
+for (name, other) in [("StoreKit", "SwiftUI"), ("CoreHaptics", "AVFAudio")] { package.targets.first { $0.name == name }?.dependencies.append(.target(name: other)) }
 // SwiftData, done for real (kind C: docs/proposals/ios-coredata-swiftdata.md): an in-memory store behind
 // SwiftData's API, its @Model a macro of its own, its views' parts (@Query, .modelContainer) over SwiftUI.
 package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
@@ -214,7 +220,7 @@ package.products.append(.plugin(name: "CoreDataModels", targets: ["CoreDataModel
 package.targets.append(.testTarget(name: "CoreDataTests", dependencies: ["CoreData"], resources: [.copy("Trips.xcdatamodeld")], plugins: ["CoreDataModels"]))
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
-    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "Network", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "Network", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio", "AppleAdditions", "CoreData", "MotuCoreGraphics", "MotuSimd"]))
 }
 
 if let skia {

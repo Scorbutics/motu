@@ -268,6 +268,27 @@ colours (the grays are the Human Interface Guidelines'): they follow the documen
 PostDemo's rows are cut at both sides because its cells are 402 points wide in rows of 370: iOS is expected to
 do the same, which was not checked.
 
-Of the apps that do not compile yet, cronica is the nearest worth having: 24 errors of its own, and its
-packages (Nuke, Pow's `simd`, Sentry). Expenso's own code is clean, but its two pods draw by hand with Core
-Graphics and Core Animation, which nothing here draws: it could launch without its charts and animations.
+## cronica, the eleventh (2026-12-23)
+
+**11 of 22 compile and launch.** eggerco/cronica, a film and series tracker, is the largest so far: 273 files,
+its own packages, Nuke, NukeUI, Pow and YouTubePlayerKit, all without an error (215 errors before). Sentry is Objective-C and
+C: `oracle/apps/standins/Sentry.swift` answers in its place and reports nothing. That is a stand-in for one
+package, not an engine feature.
+
+It opens on its welcome sheet, then its four tabs. 300 seconds of `walk`: 25 screens, no crash (one before the
+fixes), 162 controls left unpressed. **Its lists of films are empty here**: they come from The Movie Database,
+whose key is not in the repository, so the screens that show a film, a season or a person were compiled and never
+seen. What was seen is the settings, the watchlist and its filters, the search page and the error alerts.
+
+| Found by | Fixed, for any app |
+| --- | --- |
+| compiling | `containerRelativeFrame` (with a count it passes against iOS, capture 50570961671; its two other cases fail layout, where a text left no room is 0 points wide on iOS and a letter's here), `Tab(role:)`, `flipsForRightToLeftLayoutDirection`, `simd`, `DateComponentsFormatter`, KVO publishers, Core Data's history, and single names in a dozen frameworks |
+| the walk | A `Label` in a bar with no style stopped the app: it is now its icon, read by its title |
+| looking | A menu picker in a list's row had no label: it is now the row. A principal item was drawn over the inline title. A chart's axis said "-0" |
+
+**Not measured**: the picker's row (its value gray when the list chose the style, blue for `.menu`) and the
+bar's icon follow the documentation; no recording shows them. cronica also puts a `List` in a `Form`, which is
+drawn here as a card in a card; what iOS makes of it is not known.
+
+Next, Expenso: its own code is clean, but its two pods draw by hand with Core Graphics and Core Animation,
+which nothing here draws. It could launch without its charts and animations.

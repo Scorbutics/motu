@@ -4,14 +4,20 @@
 import AppleAdditions
 import Foundation
 
-public protocol TransferRepresentation: Sendable {
+public protocol TransferRepresentation<Item>: Sendable {
     associatedtype Item: Transferable
     func _export(_ item: Item) async throws -> Data?
     func _import(_ data: Data) async throws -> Item?
 }
 public protocol Transferable {
-    associatedtype Representation: TransferRepresentation where Representation.Item == Self
+    // Of this very type, though the protocol does not say so: `some TransferRepresentation` hides its Item.
+    associatedtype Representation: TransferRepresentation
     @TransferRepresentationBuilder<Self> static var transferRepresentation: Representation { get }
+}
+extension Transferable {
+    /// What the value is as data, by its first representation that says.
+    public static func _export(_ value: Self) async throws -> Data? { try await transferRepresentation._export(value as! Representation.Item) }
+    public static func _import(_ data: Data) async throws -> Self? { try await transferRepresentation._import(data) as! Self? }
 }
 @resultBuilder public struct TransferRepresentationBuilder<Item: Transferable> {
     public static func buildExpression<R: TransferRepresentation>(_ r: R) -> R where R.Item == Item { r }
@@ -53,8 +59,8 @@ public struct ProxyRepresentation<Item: Transferable, Proxy: Transferable>: Tran
     public init(exporting: @escaping @Sendable (Item) throws -> Proxy, importing: @escaping @Sendable (Proxy) throws -> Item) { out = exporting; into = importing }
     public init(exporting: @escaping @Sendable (Item) throws -> Proxy) { out = exporting; into = nil }
     public init(importing: @escaping @Sendable (Proxy) throws -> Item) { out = nil; into = importing }
-    public func _export(_ item: Item) async throws -> Data? { guard let out else { return nil }; return try await Proxy.transferRepresentation._export(out(item)) }
-    public func _import(_ data: Data) async throws -> Item? { guard let into, let p = try await Proxy.transferRepresentation._import(data) else { return nil }; return try into(p) }
+    public func _export(_ item: Item) async throws -> Data? { guard let out else { return nil }; return try await Proxy._export(out(item)) }
+    public func _import(_ data: Data) async throws -> Item? { guard let into, let p = try await Proxy._import(data) else { return nil }; return try into(p) }
 }
 extension TransferRepresentation {
     public func suggestedFileName(_ name: String) -> Self { self }

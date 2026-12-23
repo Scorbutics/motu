@@ -18,7 +18,7 @@ export const identifier = (s) => s.replace(/\W/g, '_').replace(/^(\d)/, '_$1');
 /** What every file of an app gets without asking (what Foundation, SwiftUI and UIKit bring on iOS), and the
  *  modules that go by another name on Linux. */
 export const implicitImports = ['Foundation', 'FoundationNetworking', 'FoundationXML', 'CoreData', 'Observation', 'AppleAdditions', 'MotuCombine'];
-export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', ImageIO: 'MotuImageIO', CommonCrypto: 'MotuCommonCrypto' };
+export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', ImageIO: 'MotuImageIO', simd: 'MotuSimd', CommonCrypto: 'MotuCommonCrypto' };
 
 // The colours SwiftUI and UIKit name themselves: Xcode writes no extension over them.
 const systemColors = new Set(['red', 'orange', 'yellow', 'green', 'mint', 'teal', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'brown', 'white', 'gray', 'black', 'clear', 'primary', 'secondary', 'accentColor', 'magenta', 'darkGray', 'lightGray', 'link', 'label', 'separator', 'tintColor']);
@@ -78,7 +78,7 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   // What SwiftPM and Xcode generate for a package's resources.
   const generated = (u) => {
     const symbols = assetSymbols(u.resources.filter((r) => r.endsWith('.xcassets')), 'Bundle.module', false);
-    if (symbols || u.files.some((f) => /\bBundle\.module\b|bundle: \.module/.test(readFileSync(f, 'utf8')))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
+    if (symbols || u.files.some((f) => /\bBundle\.module\b|bundle: \.module|\bBundle\s*=\s*\.module/.test(readFileSync(f, 'utf8')))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
     if (symbols) add(u, 'Asset~symbols.swift', symbols);
   };
 
@@ -103,7 +103,9 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   const imports = (u) => { const s = new Map(); for (const f of u.files) for (const m of importsOf(readFileSync(f, 'utf8'), { canImport: (m) => there.has(m), flags: new Set(u.defines) })) if (m !== u.name) s.set(m, (s.get(m) ?? 0) + 1); return s; };
   for (const u of units) u.imports = imports(u);
   for (let i = 0; i < units.length; i++) for (const name of units[i].imports.keys()) {
-    const m = third.modules.get(name); if (!m || (have.has(name) && !stubs.has(name)) || units.some((u) => u.name === name)) continue;
+    // One in C or Objective-C, or a binary, by what stands for it here (standins/): its names, and nothing it does.
+    const standin = join(here, 'standins', `${name}.swift`);
+    const m = third.modules.get(name) ?? (third.without.has(name) && existsSync(standin) ? { files: [standin], from: 'stand-in' } : null); if (!m || (have.has(name) && !stubs.has(name)) || units.some((u) => u.name === name)) continue;
     const u = { name, files: copy(m.files, join(work, name)), resources: m.resources ?? [], third: m.from, defines: [...new Set(['DEBUG', ...(m.defines ?? [])])] };
     generated(u); u.imports = imports(u); units.push(u);
   }

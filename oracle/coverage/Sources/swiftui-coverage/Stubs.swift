@@ -732,7 +732,9 @@ final class StubWriter {
     private static let swiftUIProtocols: Set<String> = ["View", "ViewModifier", "DynamicProperty", "ButtonStyle", "Shape", "ShapeStyle", "Scene", "App"]
 
     private func inheritanceText(_ node: DeclSyntax, scope: String?, typeID: String) -> String {
-        guard let clause = inheritance(of: node).first else { return "" }
+        // Objective-C's protocols are of classes only: a property set through one does not copy it.
+        let ofClasses = node.kind == .protocolDecl && index.objectiveC.contains(node.root.id)
+        guard let clause = inheritance(of: node).first else { return ofClasses ? ": AnyObject" : "" }
         var out: [String] = []
         for (i, inherited) in clause.inheritedTypes.enumerated() {
             let text = inherited.type.trimmedDescription.replacingOccurrences(of: "\(framework).", with: "")
@@ -742,11 +744,17 @@ final class StubWriter {
             if imports.contains("SwiftUI"), Self.swiftUIProtocols.contains(simpleName(text.replacingOccurrences(of: "SwiftUICore.", with: "SwiftUI."))) { out.append(text); continue }
             if let id = index.resolve(name, from: scope), keptTypes.contains(id), !dropped.contains(id) { out.append(text); continue }
             if name == "NSObject", node.kind == .classDecl, ownInit(typeID) { continue }
-            // Objective-C's protocols are of classes only: a property set through one does not copy it.
             if name == "NSObjectProtocol", node.kind == .protocolDecl { out.append("AnyObject"); continue }
             if portableInheritance.contains(name) || (i == 0 && node.kind == .enumDecl) { out.append(text) }
         }
+        if ofClasses, !out.contains("AnyObject") { out.insert("AnyObject", at: 0) }
         return out.isEmpty ? "" : ": " + out.joined(separator: ", ")
+    }
+
+    /// An Objective-C error (`AVError`), a struct over an NSError on iOS: the first of its codes, or nil.
+    private func errorCode(_ id: String, _ node: DeclSyntax) -> String? {
+        guard inheritance(of: node).first?.inheritedTypes.contains(where: { $0.type.trimmedDescription == "CustomNSError" }) == true, keptTypes.contains("\(id).Code"), !dropped.contains("\(id).Code") else { return nil }
+        return index.types["\(id).Code"]?.node.as(EnumDeclSyntax.self)?.memberBlock.members.lazy.compactMap { $0.decl.as(EnumCaseDeclSyntax.self)?.elements.first?.name.text }.first
     }
 
     private func isCategory(_ ext: StubDecl) -> Bool {
@@ -789,6 +797,12 @@ final class StubWriter {
             emit("public let rawValue: \(raw)", depth + 1)
             emit("public init(rawValue: \(raw)) { self.rawValue = rawValue }", depth + 1)
             skip = ["\(id).rawValue", "\(id).init(rawValue:)"]
+        } else if keyword == "struct", let first = errorCode(id, node) {
+            // An error is its code; what else an NSError carries (`userInfo`) is not kept.
+            emit("public let code: Code", depth + 1)
+            emit("public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }", depth + 1)
+            emit("public init() { code = .\(first) }", depth + 1)
+            skip = ["\(id).code", "\(id).init(_:userInfo:)", "\(id).init()"]
         } else if keyword == "struct" {
             // A C struct: all its fields, and its empty value (`init()`).
             for m in entry.members where isStoredField(m) { keep(m.id) }

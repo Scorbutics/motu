@@ -382,6 +382,8 @@ open class NSManagedObjectContext: NSObject, Observable {
     public func refresh(_ object: NSManagedObject, mergeChanges flag: Bool) {}
     public func refreshAllObjects() {}
     public func mergeChanges(fromContextDidSave notification: Notification) {}
+    /// One store in one process: the contexts have its changes already.
+    public class func mergeChanges(fromRemoteContextSave changeNotificationData: [AnyHashable: Any], into contexts: [NSManagedObjectContext]) {}
 
     public func perform(_ block: @escaping () -> Void) { block() }
     public func performAndWait(_ block: () -> Void) { block() }
@@ -413,6 +415,7 @@ open class NSManagedObjectContext: NSObject, Observable {
     /// context too (on iOS the context keeps its objects until it is told, or reset).
     @discardableResult
     public func execute(_ request: NSPersistentStoreRequest) throws -> NSPersistentStoreResult {
+        if let history = request as? NSPersistentHistoryChangeRequest { return NSPersistentHistoryResult(resultType: history.resultType) }
         guard let batch = request as? NSBatchDeleteRequest else { throw NSError(domain: NSCocoaErrorDomain, code: 134060) }
         let objects: [NSManagedObject] = try fetch(batch.fetchRequest.retyped())
         objects.forEach(delete)

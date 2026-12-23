@@ -46,6 +46,15 @@ extension NSSortDescriptor {
         }
     }
 
+    /// By a yes or no, which is no Swift Comparable: no first, as its number sorts.
+    public convenience init<Root>(keyPath: KeyPath<Root, Bool>, ascending: Bool) {
+        self.init(keyPath: \NSObject.hash, ascending: ascending)
+        SortKeys.comparators[ObjectIdentifier(self)] = { a, b in
+            let x = (a as? Root)?[keyPath: keyPath] ?? false, y = (b as? Root)?[keyPath: keyPath] ?? false
+            return x == y ? .orderedSame : y ? .orderedAscending : .orderedDescending
+        }
+    }
+
     public var motuKey: String? { SortKeys.keys[ObjectIdentifier(self)] }
 }
 

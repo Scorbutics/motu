@@ -1,0 +1,7 @@
+import AppleStubs
+
+extension WKPreferences {
+    /// By name, as key-value coding reaches them: kept, and nothing more (no page is shown).
+    public func setValue(_ value: Any?, forKey key: String) { _stubValues.set("key.\(key)", value as Any) }
+    public func value(forKey key: String) -> Any? { nil }
+}

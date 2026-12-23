@@ -594,7 +594,7 @@ struct PlotScale {
             var step = Self.niceStep(high - low, count); if case .step(let s) = values.kind, s > 0 { step = s }
             let first = (low / step - 1e-9).rounded(.up), last = (high / step + 1e-9).rounded(.down)
             guard first <= last, last - first < 400 else { return [] }
-            return Swift.stride(from: first, through: last, by: 1).map { isDate ? .date($0 * step) : .number($0 * step) }
+            return Swift.stride(from: first, through: last, by: 1).map { isDate ? .date($0 * step) : .number($0 * step + 0) }
         }
     }
 }

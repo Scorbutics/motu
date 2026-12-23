@@ -279,3 +279,41 @@ public final class CGPDFPage: NSObject, @unchecked Sendable {
     public func getBoxRect(_ box: CGPDFBox) -> CGRect { .zero }
 }
 extension CGContext { public func drawPDFPage(_ page: CGPDFPage) {} }
+
+// MARK: - Paths and transforms
+
+public func CGAffineTransformMake(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat, _ tx: CGFloat, _ ty: CGFloat) -> CGAffineTransform { CGAffineTransform(a: a, b: b, c: c, d: d, tx: tx, ty: ty) }
+public func CGAffineTransformMakeTranslation(_ tx: CGFloat, _ ty: CGFloat) -> CGAffineTransform { CGAffineTransform(translationX: tx, y: ty) }
+public func CGAffineTransformMakeScale(_ sx: CGFloat, _ sy: CGFloat) -> CGAffineTransform { CGAffineTransform(scaleX: sx, y: sy) }
+public func CGAffineTransformMakeRotation(_ angle: CGFloat) -> CGAffineTransform { CGAffineTransform(rotationAngle: angle) }
+
+extension CGPath {
+    /// Whether a point is inside, by the winding of the path's outline around it (curves as 32 lines each).
+    public func contains(_ point: CGPoint, using rule: CGPathFillRule = .winding, transform: CGAffineTransform = .identity) -> Bool {
+        var winding = 0, at = CGPoint.zero, start = CGPoint.zero
+        // An edge that crosses the half line to the point's right.
+        func line(to end: CGPoint) {
+            let a = at.applying(transform), b = end.applying(transform); at = end
+            guard (a.y <= point.y) != (b.y <= point.y), a.x + (point.y - a.y) / (b.y - a.y) * (b.x - a.x) > point.x else { return }
+            winding += b.y > a.y ? 1 : -1
+        }
+        func curve(_ place: (CGFloat) -> CGPoint) { for i in 1 ... 32 { line(to: place(CGFloat(i) / 32)) } }
+        for element in elements {
+            switch element {
+            case let .moveToPoint(p): line(to: start); at = p; start = p
+            case let .addLineToPoint(p): line(to: p)
+            case let .addQuadCurveToPoint(c, e):
+                let s = at
+                curve { t in let u = 1 - t; let a = u * u, b = 2 * u * t, d = t * t
+                    return CGPoint(x: a * s.x + b * c.x + d * e.x, y: a * s.y + b * c.y + d * e.y) }
+            case let .addCurveToPoint(c, k, e):
+                let s = at
+                curve { t in let u = 1 - t; let a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, f = t * t * t
+                    return CGPoint(x: a * s.x + b * c.x + d * k.x + f * e.x, y: a * s.y + b * c.y + d * k.y + f * e.y) }
+            case .closeSubpath: line(to: start)
+            }
+        }
+        line(to: start)
+        return rule == .evenOdd ? winding & 1 != 0 : winding != 0
+    }
+}

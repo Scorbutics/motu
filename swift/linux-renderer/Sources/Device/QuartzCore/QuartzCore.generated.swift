@@ -374,7 +374,7 @@ open class CALayer: NSObject, CAMediaTiming {
     }
 }
 extension CALayer: _StubMakeable {}
-public protocol CAAction {
+public protocol CAAction: AnyObject {
     func run(forKey event: String, object anObject: Any, arguments dict: [AnyHashable : Any]?)
 }
 extension CAAction {
@@ -398,7 +398,7 @@ public struct CAMediaTimingFillMode: Hashable, Equatable, RawRepresentable, @unc
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
 }
-public protocol CAMediaTiming {
+public protocol CAMediaTiming: AnyObject {
     var beginTime: CFTimeInterval { get set }
     var duration: CFTimeInterval { get set }
     var speed: Float { get set }
@@ -431,7 +431,7 @@ open class CAMediaTimingFunction: NSObject {
     open func getControlPoint(at idx: Int, values ptr: UnsafeMutablePointer<Float>) { Behaviour.call("QuartzCore.CAMediaTimingFunction.getControlPoint(at:values:)", [self, idx, ptr]) }
 }
 extension CAMediaTimingFunction: _StubMakeable {}
-public protocol CAMetalDisplayLinkDelegate {
+public protocol CAMetalDisplayLinkDelegate: AnyObject {
     func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update)
 }
 extension CAMetalDisplayLinkDelegate {
@@ -460,7 +460,7 @@ open class CAMetalDisplayLink: NSObject {
 }
 extension CAMetalDisplayLink.Update: _StubMakeable {}
 extension CAMetalDisplayLink: _StubMakeable {}
-public protocol CAMetalDrawable {
+public protocol CAMetalDrawable: AnyObject {
     var layer: CAMetalLayer { get }
 }
 extension CAMetalDrawable {

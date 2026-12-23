@@ -2,15 +2,15 @@
 // survey.mjs and launch.mjs, so that what is surveyed is what is built.
 import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
 
-const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFPropertyList', 'CFUUID'].map((n) => ['typealias', n]), ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n])];
+const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFPropertyList', 'CFUUID'].map((n) => ['typealias', n]), ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
 
 /** The source rewritten: no Objective-C names, submodules as their framework, `os(iOS)` read as true. */
 export function linuxSource(text) {
   const free = stripped(text); const objc = free !== null; if (objc) text = free;
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
-  // Progress() is NSObject's on iOS, and Linux's Progress has none.
-  text = text.replace(/\bProgress\(\)/g, 'Progress(totalUnitCount: 0)').replace(/(:\s*Progress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)').replace(/(\bprogress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)');
+  // Progress() is NSObject's on iOS, and Linux's Progress has none (an app's own Progress is another).
+  if (!/\b(?:class|struct|enum)\s+Progress\b/.test(text)) text = text.replace(/\bProgress\(\)/g, 'Progress(totalUnitCount: 0)').replace(/(:\s*Progress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)').replace(/(\bprogress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)');
   text = plainInits(text);
   // A scoped import does not win over an overload: these are called by their module.
   text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname)(?=\s*\()/g, 'AppleAdditions.$1');
@@ -18,11 +18,17 @@ export function linuxSource(text) {
   text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+activityViewControllerLinkMetadata\b)/g, '$1');
   // Foundation marks it unavailable on Linux: AppleAdditions' own.
   text = text.replace(/(\bprotectionSpace\s*\.\s*)serverTrust\b/g, '$1motuServerTrust');
+  // An Objective-C protocol's optional method, asked for as such (`delegate?.scene?(scene, openURLContexts: urls)`):
+  // the stand-ins give each a default. What is called with a label is a method, never an optional closure.
+  text = text.replace(/(\.\w+)\?(?=\((?:\w+:|[^()]*,\s*\w+:))/g, '$1');
   const ios = text.replace(/^(\s*#(?:else)?if\b.*)$/gm, (l) => l.replace(/\bos\(iOS\)/g, 'canImport(UIKit)').replace(/\btargetEnvironment\(simulator\)/g, 'canImport(UIKit)'));
   // Core Foundation's names as Foundation's classes (AppleAdditions says why), on the first line: lines keep
   // their numbers.
   const cf = coreFoundation.filter(([, n]) => new RegExp(`\\b${n}\\b`).test(ios)).map(([k, n]) => `import ${k} AppleAdditions.${n}; `).join('');
-  if (cf) return { text: cf + (/^\s*#/.test(ios) ? '\n' : '') + ios, objc, osIOS: ios !== text };
+  // UIKit brings CoreImage, ImageIO and Security on iOS; here CoreImage is made with UIKit.
+  const brought = /^\s*(?:@\w+\s+)*import\s+(?:SwiftUI|UIKit)\b/m.test(ios) ? [['CoreImage', /\bCI(?:Image|Filter|Context|Color|Vector)\b/], ['ImageIO', /\bk?CGImage(?:Source|Destination|Property)/], ['Security', /\bSec[A-Z]\w+\(|\bkSec[A-Z]/]].filter(([, r]) => r.test(ios)).map(([m]) => `import ${m}; `).join('') : '';
+  const head = brought + cf;
+  if (head) return { text: head + (/^\s*#/.test(ios) ? '\n' : '') + ios, objc, osIOS: ios !== text };
   return { text: ios, objc, osIOS: ios !== text };
 }
 
@@ -64,8 +70,11 @@ export function importsOf(text, conditions) {
       continue;
     }
     if (!live) continue;
-    const m = /^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|package)\s+)?import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(\w+)/.exec(line);
-    if (m) out.add(m[1]);
+    for (const part of line.split(';')) {
+      const m = /^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|package)\s+)?import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(\w+)/.exec(part);
+      if (!m) break;
+      out.add(m[1]);
+    }
   }
   return out;
 }

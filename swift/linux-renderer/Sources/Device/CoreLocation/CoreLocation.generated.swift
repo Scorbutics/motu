@@ -72,8 +72,9 @@ open class CLCircularRegion: CLRegion {
     open func contains(_ coordinate: CLLocationCoordinate2D) -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLCircularRegion.contains(_:)", [self, coordinate]), "CoreLocation.CLCircularRegion.contains(_:)") }
 }
 public struct CLError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .locationUnknown }
     public static var errorDomain: String { get { Stub.statics.get("CLError.errorDomain", "CoreLocation.CLError.errorDomain", Behaviour.value("CoreLocation.CLError.errorDomain", [])) } }
     public static var locationUnknown: CLError.Code { get { Stub.statics.get("CLError.locationUnknown", "CoreLocation.CLError.locationUnknown", Behaviour.value("CoreLocation.CLError.locationUnknown", [])) } }
     public static var denied: CLError.Code { get { Stub.statics.get("CLError.denied", "CoreLocation.CLError.denied", Behaviour.value("CoreLocation.CLError.denied", [])) } }
@@ -326,8 +327,9 @@ extension CLLocationManagerDelegate {
     public func locationManager(_ manager: CLLocationManager, didVisit visit: CLVisit) { Behaviour.call("CoreLocation.CLLocationManagerDelegate.locationManager(_:didVisit:)", [manager, visit]) }
 }
 public struct CLLocationPushServiceError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
     public static var errorDomain: String { get { Stub.statics.get("CLLocationPushServiceError.errorDomain", "CoreLocation.CLLocationPushServiceError.errorDomain", Behaviour.value("CoreLocation.CLLocationPushServiceError.errorDomain", [])) } }
     public static var unknown: CLLocationPushServiceError.Code { get { Stub.statics.get("CLLocationPushServiceError.unknown", "CoreLocation.CLLocationPushServiceError.unknown", Behaviour.value("CoreLocation.CLLocationPushServiceError.unknown", [])) } }
     public static var missingPushExtension: CLLocationPushServiceError.Code { get { Stub.statics.get("CLLocationPushServiceError.missingPushExtension", "CoreLocation.CLLocationPushServiceError.missingPushExtension", Behaviour.value("CoreLocation.CLLocationPushServiceError.missingPushExtension", [])) } }
@@ -440,7 +442,7 @@ extension CLBackgroundActivitySession.Diagnostic: StubDefault { public static va
 extension CLBackgroundActivitySession.Diagnostics.Iterator: StubDefault { public static var stubDefault: CLBackgroundActivitySession.Diagnostics.Iterator { CLBackgroundActivitySession.Diagnostics.Iterator() } }
 extension CLBackgroundActivitySession.Diagnostics: _StubMakeable {}
 extension CLBackgroundActivitySession: _StubMakeable {}
-public protocol CLCondition: Decodable, Encodable, Sendable {
+public protocol CLCondition: AnyObject, Decodable, Encodable, Sendable {
 }
 public struct CLLocationUpdate: Sendable {
     public init() {}

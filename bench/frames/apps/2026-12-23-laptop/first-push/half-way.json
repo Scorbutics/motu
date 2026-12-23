@@ -1,0 +1,3835 @@
+{
+ "whole": {
+  "busy": 1528.3,
+  "self": [
+   {
+    "ms": 38.2,
+    "share": 2.5,
+    "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSect"
+   },
+   {
+    "ms": 36.9,
+    "share": 2.4,
+    "f": "IAG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+   },
+   {
+    "ms": 34.7,
+    "share": 2.3,
+    "f": "swift_nonatomic_release"
+   },
+   {
+    "ms": 32.2,
+    "share": 2.1,
+    "f": "IAG::Graph::UpdateStack::update()"
+   },
+   {
+    "ms": 29,
+    "share": 1.9,
+    "f": "swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)"
+   },
+   {
+    "ms": 22.3,
+    "share": 1.5,
+    "f": "compare(_:against:)"
+   },
+   {
+    "ms": 21,
+    "share": 1.4,
+    "f": "IAG::Graph::UpdateStack::push_inputs(IAG::Graph::UpdateStack::Frame&, IAG::data::ptr<IAG::Node>)"
+   },
+   {
+    "ms": 19,
+    "share": 1.2,
+    "f": "specialized static HeadlessPathData.append(_:to:)"
+   },
+   {
+    "ms": 18.9,
+    "share": 1.2,
+    "f": "destroy for ModifiedContent"
+   },
+   {
+    "ms": 18.9,
+    "share": 1.2,
+    "f": "IAG::Graph::propagate_dirty(IAG::AttributeID)"
+   },
+   {
+    "ms": 17.3,
+    "share": 1.1,
+    "f": "request"
+   },
+   {
+    "ms": 16.9,
+    "share": 1.1,
+    "f": "std::__2::pair<swift::GenericCacheEntry*, bool> swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheK"
+   },
+   {
+    "ms": 16.3,
+    "share": 1.1,
+    "f": "swift_retain"
+   },
+   {
+    "ms": 14.8,
+    "share": 1,
+    "f": "_swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)"
+   },
+   {
+    "ms": 14.5,
+    "share": 0.9,
+    "f": "IAG::Graph::input_value_ref(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*)"
+   },
+   {
+    "ms": 13.4,
+    "share": 0.9,
+    "f": "initializeWithCopy for ModifiedContent"
+   },
+   {
+    "ms": 12.8,
+    "share": 0.8,
+    "f": "dlmalloc"
+   },
+   {
+    "ms": 11.7,
+    "share": 0.8,
+    "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+   },
+   {
+    "ms": 11.4,
+    "share": 0.7,
+    "f": "UnaryPositionAwareLayoutEngine.sizeThatFits(_:)"
+   },
+   {
+    "ms": 11.3,
+    "share": 0.7,
+    "f": "getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)"
+   },
+   {
+    "ms": 11.1,
+    "share": 0.7,
+    "f": "IAG::Graph::mark_changed(IAG::data::ptr<IAG::Node>, IAG::AttributeType*, void const*, void const*)"
+   },
+   {
+    "ms": 10,
+    "share": 0.7,
+    "f": "IAG::Graph::value_set_internal(IAG::data::ptr<IAG::Node>, IAG::Node&, void const*, IAG::swift::metadata const&)"
+   },
+   {
+    "ms": 9.8,
+    "share": 0.6,
+    "f": "_ContiguousArrayStorage.__deallocating_deinit"
+   },
+   {
+    "ms": 9.3,
+    "share": 0.6,
+    "f": "dlfree"
+   },
+   {
+    "ms": 9.2,
+    "share": 0.6,
+    "f": "protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>"
+   },
+   {
+    "ms": 9.1,
+    "share": 0.6,
+    "f": "StackLayout.UnmanagedImplementation.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 8.9,
+    "share": 0.6,
+    "f": "UnaryLayoutEngine.childPlacement(at:)"
+   },
+   {
+    "ms": 8.4,
+    "share": 0.6,
+    "f": "postMessage"
+   },
+   {
+    "ms": 8.2,
+    "share": 0.5,
+    "f": "IAG::Subgraph::update(unsigned char)"
+   },
+   {
+    "ms": 8.1,
+    "share": 0.5,
+    "f": "specialized find1<A>(_:key:filter:)"
+   },
+   {
+    "ms": 7.8,
+    "share": 0.5,
+    "f": "specialized _ORBPathRecord.init(element:points:userInfo:)"
+   },
+   {
+    "ms": 7.6,
+    "share": 0.5,
+    "f": "void tuple_destroy<false, false>(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)"
+   },
+   {
+    "ms": 7.5,
+    "share": 0.5,
+    "f": "PropertyList.Tracker.hasDifferentUsedValues(_:)"
+   },
+   {
+    "ms": 7.5,
+    "share": 0.5,
+    "f": "Hasher.combine(bytes:)"
+   },
+   {
+    "ms": 7.1,
+    "share": 0.5,
+    "f": "destroy for ClosedRange<>.Index"
+   },
+   {
+    "ms": 6.7,
+    "share": 0.4,
+    "f": "onmessage"
+   },
+   {
+    "ms": 6.6,
+    "share": 0.4,
+    "f": "swift_beginAccess"
+   },
+   {
+    "ms": 6.5,
+    "share": 0.4,
+    "f": "_swift_pod_copy"
+   },
+   {
+    "ms": 6.5,
+    "share": 0.4,
+    "f": "swift::OpaqueValue* tuple_initializeWithCopy<false, false>(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)"
+   },
+   {
+    "ms": 6.3,
+    "share": 0.4,
+    "f": "swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const"
+   }
+  ],
+  "inclusive": [
+   {
+    "ms": 1440.1,
+    "share": 94.2,
+    "f": "onmessage"
+   },
+   {
+    "ms": 1435,
+    "share": 93.9,
+    "f": "request"
+   },
+   {
+    "ms": 1404.2,
+    "share": 91.9,
+    "f": "js-to-wasm::"
+   },
+   {
+    "ms": 1402.7,
+    "share": 91.8,
+    "f": "motu_request"
+   },
+   {
+    "ms": 1402.3,
+    "share": 91.8,
+    "f": "motuRequest(_:_:)"
+   },
+   {
+    "ms": 1387.1,
+    "share": 90.8,
+    "f": "BrowserLagoon.request(_:)"
+   },
+   {
+    "ms": 1348,
+    "share": 88.2,
+    "f": "BrowserLagoon.answer(_:)"
+   },
+   {
+    "ms": 1256.3,
+    "share": 82.2,
+    "f": "BrowserLagoon.tick(_:)"
+   },
+   {
+    "ms": 1212,
+    "share": 79.3,
+    "f": "BrowserSlot.render(live:)"
+   },
+   {
+    "ms": 1211.1,
+    "share": 79.2,
+    "f": "_HeadlessRenderer.renderFrame(after:)"
+   },
+   {
+    "ms": 1210.8,
+    "share": 79.2,
+    "f": "HeadlessRendererHost.renderLiveFrame(after:)"
+   },
+   {
+    "ms": 1208.8,
+    "share": 79.1,
+    "f": "IAG::Graph::update_attribute(IAG::data::ptr<IAG::Node>, unsigned int)"
+   },
+   {
+    "ms": 1205.3,
+    "share": 78.9,
+    "f": "IAG::Graph::UpdateStack::update()"
+   },
+   {
+    "ms": 1154.7,
+    "share": 75.6,
+    "f": "specialized closure #1 in ViewRendererHost.render(interval:updateDisplayList:targetTimestamp:)"
+   },
+   {
+    "ms": 1154.7,
+    "share": 75.6,
+    "f": "specialized ViewRendererHost.render(interval:updateDisplayList:targetTimestamp:)"
+   },
+   {
+    "ms": 1077.4,
+    "share": 70.5,
+    "f": "IAGSubgraphUpdate"
+   },
+   {
+    "ms": 1077,
+    "share": 70.5,
+    "f": "IAG::Subgraph::update(unsigned char)"
+   },
+   {
+    "ms": 507.1,
+    "share": 33.2,
+    "f": "withUnsafePointer<A, B, C>(to:_:)"
+   },
+   {
+    "ms": 322,
+    "share": 21.1,
+    "f": "LayoutComputer.withMutableEngine<A, B>(type:do:)"
+   },
+   {
+    "ms": 321,
+    "share": 21,
+    "f": "LayoutEngineBox.mutateEngine<A, B>(as:do:)"
+   },
+   {
+    "ms": 318,
+    "share": 20.8,
+    "f": "partial apply for closure #1 in LayoutEngineBox.mutateEngine<A, B>(as:do:)"
+   },
+   {
+    "ms": 266.7,
+    "share": 17.4,
+    "f": "specialized GraphHost.runTransaction(_:do:id:)"
+   },
+   {
+    "ms": 256.1,
+    "share": 16.8,
+    "f": "DynamicBody.updateValue()"
+   },
+   {
+    "ms": 256.1,
+    "share": 16.8,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicBody<A, B>"
+   },
+   {
+    "ms": 255.7,
+    "share": 16.7,
+    "f": "UnaryChildGeometry.value.getter"
+   },
+   {
+    "ms": 255.7,
+    "share": 16.7,
+    "f": "protocol witness for Rule.value.getter in conformance UnaryChildGeometry<A>"
+   },
+   {
+    "ms": 246.9,
+    "share": 16.2,
+    "f": "partial apply for closure #1 in UnaryChildGeometry.value.getter"
+   },
+   {
+    "ms": 246.2,
+    "share": 16.1,
+    "f": "UnaryLayoutEngine.childPlacement(at:)"
+   },
+   {
+    "ms": 245.9,
+    "share": 16.1,
+    "f": "_FrameLayout.placement(of:in:)"
+   },
+   {
+    "ms": 245.5,
+    "share": 16.1,
+    "f": "specialized FrameLayoutCommon.commonPlacement(of:in:childProposal:)"
+   },
+   {
+    "ms": 234.9,
+    "share": 15.4,
+    "f": "(anonymous namespace)::get_value(IAG::AttributeID, unsigned int, unsigned int, IAG::swift::metadata const&)"
+   },
+   {
+    "ms": 223.3,
+    "share": 14.6,
+    "f": "closure #1 in DynamicBody.updateValue()"
+   },
+   {
+    "ms": 222,
+    "share": 14.5,
+    "f": "LayoutEngineBox.sizeThatFits(_:)"
+   },
+   {
+    "ms": 222,
+    "share": 14.5,
+    "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance ViewLayoutEngine<A>"
+   },
+   {
+    "ms": 221.6,
+    "share": 14.5,
+    "f": "ViewLayoutEngine.sizeThatFits(_:)"
+   },
+   {
+    "ms": 218.5,
+    "share": 14.3,
+    "f": "UnaryPositionAwareLayoutEngine.sizeThatFits(_:)"
+   },
+   {
+    "ms": 218.1,
+    "share": 14.3,
+    "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance UnaryLayoutEngine<A>"
+   },
+   {
+    "ms": 216.5,
+    "share": 14.2,
+    "f": "LayoutProxy.size(in:)"
+   },
+   {
+    "ms": 215.2,
+    "share": 14.1,
+    "f": "_PaddingLayout.sizeThatFits(in:context:child:)"
+   },
+   {
+    "ms": 215.2,
+    "share": 14.1,
+    "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout"
+   },
+   {
+    "ms": 213,
+    "share": 13.9,
+    "f": ".L__unnamed_8"
+   },
+   {
+    "ms": 210.7,
+    "share": 13.8,
+    "f": "specialized _ZStackLayout.sizeThatFits(proposal:subviews:cache:)"
+   },
+   {
+    "ms": 210.7,
+    "share": 13.8,
+    "f": "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)"
+   },
+   {
+    "ms": 210.7,
+    "share": 13.8,
+    "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _ZStackLayout"
+   },
+   {
+    "ms": 205,
+    "share": 13.4,
+    "f": "LayoutProxy.dimensions(in:)"
+   },
+   {
+    "ms": 202,
+    "share": 13.2,
+    "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _FlexFrameLayout"
+   },
+   {
+    "ms": 201.6,
+    "share": 13.2,
+    "f": "specialized _FlexFrameLayout.sizeThatFits(in:context:child:)"
+   },
+   {
+    "ms": 199.4,
+    "share": 13,
+    "f": "GraphHost.flushTransactions()"
+   },
+   {
+    "ms": 190.3,
+    "share": 12.5,
+    "f": "specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)"
+   },
+   {
+    "ms": 190.3,
+    "share": 12.5,
+    "f": "closure #1 in StackLayout.sizeThatFits(_:)"
+   },
+   {
+    "ms": 190.3,
+    "share": 12.5,
+    "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _HStackLayout"
+   },
+   {
+    "ms": 188.2,
+    "share": 12.3,
+    "f": "protocol witness for BodyAccessor.updateBody(of:changed:) in conformance ViewBodyAccessor<A>"
+   },
+   {
+    "ms": 187.9,
+    "share": 12.3,
+    "f": "specialized ViewBodyAccessor.updateBody(of:changed:)"
+   },
+   {
+    "ms": 185.4,
+    "share": 12.1,
+    "f": "LayoutSubview.sizeThatFits(_:)"
+   },
+   {
+    "ms": 182.1,
+    "share": 11.9,
+    "f": "specialized ScrollViewLayout.sizeThatFits(proposal:subviews:cache:)"
+   },
+   {
+    "ms": 182.1,
+    "share": 11.9,
+    "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance ScrollViewLayout"
+   },
+   {
+    "ms": 178.6,
+    "share": 11.7,
+    "f": "IAG::Graph::input_value_ref(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*)"
+   },
+   {
+    "ms": 173.4,
+    "share": 11.3,
+    "f": "Attribute.wrappedValue.unsafeAddressor"
+   },
+   {
+    "ms": 170.9,
+    "share": 11.2,
+    "f": "IAG::Graph::value_set_internal(IAG::data::ptr<IAG::Node>, IAG::Node&, void const*, IAG::swift::metadata const&)"
+   },
+   {
+    "ms": 168.1,
+    "share": 11,
+    "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _VStackLayout"
+   },
+   {
+    "ms": 167.2,
+    "share": 10.9,
+    "f": "specialized StackLayout.UnmanagedImplementation.sizeChildrenIdeally(in:minorProposalForChild:)"
+   },
+   {
+    "ms": 164.3,
+    "share": 10.8,
+    "f": "IAGGraphSetOutputValue"
+   },
+   {
+    "ms": 164.1,
+    "share": 10.7,
+    "f": "IAG::Graph::input_value_ref_slow(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*, unsigned int)"
+   },
+   {
+    "ms": 151,
+    "share": 9.9,
+    "f": "protocol witness for LayoutEngine.explicitAlignment(_:at:) in conformance ViewLayoutEngine<A>"
+   },
+   {
+    "ms": 150,
+    "share": 9.8,
+    "f": "ViewLayoutEngine.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 149.4,
+    "share": 9.8,
+    "f": "partial apply for closure #1 in ViewLayoutEngine.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 149,
+    "share": 9.8,
+    "f": "closure #1 in ViewLayoutEngine.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 148.2,
+    "share": 9.7,
+    "f": "specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)"
+   },
+   {
+    "ms": 147,
+    "share": 9.6,
+    "f": "closure #1 in closure #1 in ViewLayoutEngine.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 137.2,
+    "share": 9,
+    "f": "protocol witness for LayoutEngine.explicitAlignment(_:at:) in conformance UnaryLayoutEngine<A>"
+   },
+   {
+    "ms": 129.7,
+    "share": 8.5,
+    "f": "Attribute.value.unsafeAddressor"
+   },
+   {
+    "ms": 127.3,
+    "share": 8.3,
+    "f": "OptionalAttribute.value.getter"
+   },
+   {
+    "ms": 124.5,
+    "share": 8.1,
+    "f": "Attribute.changedValue(options:)"
+   },
+   {
+    "ms": 123.5,
+    "share": 8.1,
+    "f": "IAGGraphGetValue"
+   },
+   {
+    "ms": 123.3,
+    "share": 8.1,
+    "f": "OptionalAttribute.wrappedValue.getter"
+   },
+   {
+    "ms": 121.6,
+    "share": 8,
+    "f": "StatefulRule<>.update<A>(modify:create:)"
+   },
+   {
+    "ms": 116.7,
+    "share": 7.6,
+    "f": "StatefulRule<>.updateLayoutComputer<A>(layout:environment:attributes:)"
+   },
+   {
+    "ms": 116.4,
+    "share": 7.6,
+    "f": "Layout.updateLayoutComputer<A>(rule:layoutContext:children:)"
+   },
+   {
+    "ms": 116.2,
+    "share": 7.6,
+    "f": "protocol witness for Layout.explicitAlignment(of:in:proposal:subviews:cache:) in conformance _HStackLayout"
+   },
+   {
+    "ms": 114.5,
+    "share": 7.5,
+    "f": "StackLayout.UnmanagedImplementation.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 112.8,
+    "share": 7.4,
+    "f": "PropertyList.Tracker.hasDifferentUsedValues(_:)"
+   },
+   {
+    "ms": 112.8,
+    "share": 7.4,
+    "f": "static IAGGraphRef.withoutUpdate<A>(_:)"
+   },
+   {
+    "ms": 111.7,
+    "share": 7.3,
+    "f": "WeakAttribute.value.getter"
+   },
+   {
+    "ms": 110.7,
+    "share": 7.2,
+    "f": "IAGGraphGetWeakValue"
+   },
+   {
+    "ms": 109.9,
+    "share": 7.2,
+    "f": "ResolvedTextFilter.updateValue()"
+   },
+   {
+    "ms": 109.9,
+    "share": 7.2,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance ResolvedTextFilter"
+   },
+   {
+    "ms": 106.1,
+    "share": 6.9,
+    "f": "IAG::Graph::value_ref(IAG::AttributeID, unsigned int, IAG::swift::metadata const&, unsigned char*)"
+   },
+   {
+    "ms": 105,
+    "share": 6.9,
+    "f": "WeakAttribute.wrappedValue.getter"
+   },
+   {
+    "ms": 103.1,
+    "share": 6.7,
+    "f": "withUnsafeMutablePointer<A, B, C>(to:_:)"
+   },
+   {
+    "ms": 98.1,
+    "share": 6.4,
+    "f": "compare(_:against:)"
+   },
+   {
+    "ms": 97.8,
+    "share": 6.4,
+    "f": "partial apply for closure #1 in ViewBodyAccessor.updateBody(of:changed:)"
+   },
+   {
+    "ms": 91.9,
+    "share": 6,
+    "f": "partial apply for closure #2 in BodyAccessor.setBody(_:)"
+   },
+   {
+    "ms": 91.6,
+    "share": 6,
+    "f": "swift_nonatomic_release"
+   },
+   {
+    "ms": 90.9,
+    "share": 5.9,
+    "f": "closure #2 in BodyAccessor.setBody(_:)"
+   },
+   {
+    "ms": 90.7,
+    "share": 5.9,
+    "f": "StackLayout.makeChildren()"
+   },
+   {
+    "ms": 89.4,
+    "share": 5.8,
+    "f": "BrowserLagoon.app(_:)"
+   },
+   {
+    "ms": 89.1,
+    "share": 5.8,
+    "f": "specialized BrowserLagoon.pointer(_:slot:)"
+   },
+   {
+    "ms": 87.8,
+    "share": 5.7,
+    "f": "UnaryLayoutEngine.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 86.4,
+    "share": 5.7,
+    "f": "_HeadlessRenderer.touch(_:id:at:time:)"
+   },
+   {
+    "ms": 85.8,
+    "share": 5.6,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance StaticLayoutComputer<A>"
+   },
+   {
+    "ms": 85.7,
+    "share": 5.6,
+    "f": "EventBindingManager.send(_:)"
+   },
+   {
+    "ms": 85.1,
+    "share": 5.6,
+    "f": "StaticLayoutComputer.updateValue()"
+   },
+   {
+    "ms": 83.1,
+    "share": 5.4,
+    "f": "LayoutEngineBox.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 83,
+    "share": 5.4,
+    "f": "IAG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+   },
+   {
+    "ms": 82.5,
+    "share": 5.4,
+    "f": "DynamicContainerInfo.updateItems(disableTransitions:)"
+   },
+   {
+    "ms": 82.3,
+    "share": 5.4,
+    "f": "StackLayout.UnmanagedImplementation.prioritize(_:proposedSize:)"
+   },
+   {
+    "ms": 82.2,
+    "share": 5.4,
+    "f": "protocol witness for Rule.value.getter in conformance LayoutChildGeometries"
+   },
+   {
+    "ms": 81.9,
+    "share": 5.4,
+    "f": "EventBindingManager.sendDownstream(_:)"
+   },
+   {
+    "ms": 81.9,
+    "share": 5.4,
+    "f": "LayoutChildGeometries.value.getter"
+   },
+   {
+    "ms": 81.8,
+    "share": 5.4,
+    "f": "DynamicContainerInfo.updateValue()"
+   },
+   {
+    "ms": 81.8,
+    "share": 5.4,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicContainerInfo<A>"
+   },
+   {
+    "ms": 81.5,
+    "share": 5.3,
+    "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance UnaryPositionAwareLayoutEngine<A>"
+   },
+   {
+    "ms": 80.7,
+    "share": 5.3,
+    "f": "specialized areInDecreasingFittingPriority #1 (i0:i1:) in StackLayout.UnmanagedImplementation.prioritize(_:proposedSize:)"
+   },
+   {
+    "ms": 79.9,
+    "share": 5.2,
+    "f": "SafeAreaInsets.resolve(regions:in:)"
+   },
+   {
+    "ms": 79.8,
+    "share": 5.2,
+    "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _SafeAreaIgnoringLayout"
+   },
+   {
+    "ms": 74.1,
+    "share": 4.8,
+    "f": "ViewLayoutEngine.childGeometries(at:origin:)"
+   },
+   {
+    "ms": 73.1,
+    "share": 4.8,
+    "f": "LayoutProxy.explicitAlignment(_:at:)"
+   },
+   {
+    "ms": 70.5,
+    "share": 4.6,
+    "f": ".L__unnamed_1"
+   },
+   {
+    "ms": 69.8,
+    "share": 4.6,
+    "f": "swift_release"
+   },
+   {
+    "ms": 69.8,
+    "share": 4.6,
+    "f": "closure #1 in ViewLayoutEngine.childGeometries(at:origin:)"
+   },
+   {
+    "ms": 69.2,
+    "share": 4.5,
+    "f": "partial apply for thunk for @callee_guaranteed (@inout A1) -> ()"
+   },
+   {
+    "ms": 69.1,
+    "share": 4.5,
+    "f": "protocol witness for Rule.value.getter in conformance UnaryPositionAwareChildGeometry<A>"
+   },
+   {
+    "ms": 68.8,
+    "share": 4.5,
+    "f": "UnaryPositionAwareChildGeometry.value.getter"
+   },
+   {
+    "ms": 68.6,
+    "share": 4.5,
+    "f": "DynamicPreferenceCombiner.value.getter"
+   },
+   {
+    "ms": 68.1,
+    "share": 4.5,
+    "f": "protocol witness for Rule.value.getter in conformance DynamicPreferenceCombiner<A>"
+   },
+   {
+    "ms": 67.9,
+    "share": 4.4,
+    "f": "partial apply for closure #1 in Layout.updateLayoutComputer<A>(rule:layoutContext:children:)"
+   },
+   {
+    "ms": 67.8,
+    "share": 4.4,
+    "f": "AnyRuleContext.subscript.unsafeAddressor"
+   },
+   {
+    "ms": 67.4,
+    "share": 4.4,
+    "f": "IAGGraphGetInputValue"
+   },
+   {
+    "ms": 67.2,
+    "share": 4.4,
+    "f": "ViewLayoutEngine.update(layout:context:children:)"
+   },
+   {
+    "ms": 66.4,
+    "share": 4.3,
+    "f": "ViewDimensions.subscript.getter"
+   },
+   {
+    "ms": 66.2,
+    "share": 4.3,
+    "f": "PairPreferenceCombiner.value.getter"
+   },
+   {
+    "ms": 66.2,
+    "share": 4.3,
+    "f": "protocol witness for Rule.value.getter in conformance PairPreferenceCombiner<A>"
+   },
+   {
+    "ms": 63.7,
+    "share": 4.2,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicLayoutViewChildGeometry"
+   },
+   {
+    "ms": 63.4,
+    "share": 4.1,
+    "f": "DynamicLayoutViewChildGeometry.updateValue()"
+   },
+   {
+    "ms": 62.5,
+    "share": 4.1,
+    "f": "protocol witness for LayoutEngine.spacing() in conformance UnaryLayoutEngine<A>"
+   },
+   {
+    "ms": 62.1,
+    "share": 4.1,
+    "f": "UnaryLayoutEngine.spacing()"
+   },
+   {
+    "ms": 61,
+    "share": 4,
+    "f": "closure #1 in ViewLayoutEngine.sizeThatFits(_:)"
+   },
+   {
+    "ms": 59.8,
+    "share": 3.9,
+    "f": "protocol witness for DynamicContainerAdaptor.updatedItems() in conformance DynamicLayoutViewAdaptor"
+   },
+   {
+    "ms": 58.2,
+    "share": 3.8,
+    "f": "DynamicViewList.updateValue()"
+   },
+   {
+    "ms": 58.2,
+    "share": 3.8,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicViewList<A>"
+   },
+   {
+    "ms": 57.8,
+    "share": 3.8,
+    "f": "protocol witness for Layout.placeSubviews(in:proposal:subviews:cache:) in conformance _ZStackLayout"
+   },
+   {
+    "ms": 57.5,
+    "share": 3.8,
+    "f": "specialized _ZStackLayout.placeSubviews(in:proposal:subviews:cache:)"
+   },
+   {
+    "ms": 56.1,
+    "share": 3.7,
+    "f": "protocol witness for Layout.explicitAlignment(of:in:proposal:subviews:cache:) in conformance _ZStackLayout"
+   },
+   {
+    "ms": 56.1,
+    "share": 3.7,
+    "f": "HeadlessSnapshotVisitor.append(item:transform:opacity:)"
+   },
+   {
+    "ms": 56.1,
+    "share": 3.7,
+    "f": "snapshot #1 () in HeadlessRendererHost.handOff(printsTree:)"
+   },
+   {
+    "ms": 56,
+    "share": 3.7,
+    "f": "closure #1 in DynamicPreferenceCombiner.value.getter"
+   },
+   {
+    "ms": 56,
+    "share": 3.7,
+    "f": "partial apply for closure #1 in DynamicPreferenceCombiner.value.getter"
+   },
+   {
+    "ms": 55.7,
+    "share": 3.6,
+    "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicLayoutComputer<A>"
+   },
+   {
+    "ms": 55.6,
+    "share": 3.6,
+    "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+   },
+   {
+    "ms": 55.5,
+    "share": 3.6,
+    "f": "specialized HVStack.updateCache(_:subviews:)"
+   }
+  ]
+ },
+ "slowest": [
+  {
+   "ms": 205.4,
+   "busy": 205.4,
+   "self": [
+    {
+     "ms": 32.1,
+     "share": 15.6,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSect"
+    },
+    {
+     "ms": 7.5,
+     "share": 3.7,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+    },
+    {
+     "ms": 4.9,
+     "share": 2.4,
+     "f": "(anonymous namespace)::ConformanceCandidate::getMatchingType(swift::TargetMetadata<swift::InProcess> const*, bool) const"
+    },
+    {
+     "ms": 2.6,
+     "share": 1.3,
+     "f": "dlmalloc"
+    },
+    {
+     "ms": 2.3,
+     "share": 1.1,
+     "f": "std::__2::pair<swift::GenericCacheEntry*, bool> swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheK"
+    },
+    {
+     "ms": 2.3,
+     "share": 1.1,
+     "f": "_swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)"
+    },
+    {
+     "ms": 2.2,
+     "share": 1.1,
+     "f": "swift_nonatomic_release"
+    },
+    {
+     "ms": 1.8,
+     "share": 0.9,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 1.7,
+     "share": 0.8,
+     "f": "IAG::Graph::UpdateStack::push_inputs(IAG::Graph::UpdateStack::Frame&, IAG::data::ptr<IAG::Node>)"
+    },
+    {
+     "ms": 1.7,
+     "share": 0.8,
+     "f": "swift_retain"
+    },
+    {
+     "ms": 1.6,
+     "share": 0.8,
+     "f": "protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>"
+    },
+    {
+     "ms": 1.6,
+     "share": 0.8,
+     "f": "IAG::Graph::add_input(IAG::data::ptr<IAG::Node>, IAG::AttributeID, bool, unsigned char)"
+    },
+    {
+     "ms": 1.6,
+     "share": 0.8,
+     "f": "IAG::Subgraph::update(unsigned char)"
+    },
+    {
+     "ms": 1.6,
+     "share": 0.8,
+     "f": "specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)"
+    },
+    {
+     "ms": 1.5,
+     "share": 0.7,
+     "f": "Sequence._compactMap<A>(_:)"
+    },
+    {
+     "ms": 1.4,
+     "share": 0.7,
+     "f": "swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const"
+    },
+    {
+     "ms": 1.3,
+     "share": 0.6,
+     "f": "IAG::Graph::propagate_dirty(IAG::AttributeID)"
+    },
+    {
+     "ms": 1.3,
+     "share": 0.6,
+     "f": "protocol witness for _UnicodeParser.parseScalar<A>(from:) in conformance Unicode.UTF16.ForwardParser"
+    },
+    {
+     "ms": 1.3,
+     "share": 0.6,
+     "f": "swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)"
+    },
+    {
+     "ms": 1.3,
+     "share": 0.6,
+     "f": "Hasher.init(_seed:)"
+    },
+    {
+     "ms": 1.2,
+     "share": 0.6,
+     "f": "IAG::Graph::input_value_ref(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*)"
+    },
+    {
+     "ms": 1.2,
+     "share": 0.6,
+     "f": "getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)"
+    },
+    {
+     "ms": 1.2,
+     "share": 0.6,
+     "f": "specialized _NativeDictionary.setValue(_:forKey:isUnique:)"
+    },
+    {
+     "ms": 1.1,
+     "share": 0.6,
+     "f": "lazy protocol witness table accessor for type _ZStackLayout and conformance _ZStackLayout"
+    },
+    {
+     "ms": 1.1,
+     "share": 0.5,
+     "f": "specialized closure #1 in PropertyList.subscript.getter"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "IAG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "swift_release"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "destroy for ModifiedContent"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "instantiateWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, void const* const*, void**)"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "dispatch thunk of IteratorProtocol.next()"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "IAG::Graph::UpdateStack::update()"
+    },
+    {
+     "ms": 1,
+     "share": 0.5,
+     "f": "_swift_pod_copy"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.5,
+     "f": "swift_beginAccess"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.5,
+     "f": "__swift_instantiateGenericMetadata"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.5,
+     "f": "withUnsafePointer<A, B, C>(to:_:)"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.5,
+     "f": "swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.5,
+     "f": "swift::MetadataResponse performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.4,
+     "f": "swift::Demangle::__runtime::Demangler::demangleOperator()"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.4,
+     "f": "specialized Path.withMutableBuffer(do:)"
+    },
+    {
+     "ms": 0.9,
+     "share": 0.4,
+     "f": "specialized _ORBPathRecord.init(element:points:userInfo:)"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 180.5,
+     "share": 87.9,
+     "f": "IAG::Graph::UpdateStack::update()"
+    },
+    {
+     "ms": 180.5,
+     "share": 87.9,
+     "f": "IAG::Graph::update_attribute(IAG::data::ptr<IAG::Node>, unsigned int)"
+    },
+    {
+     "ms": 153.8,
+     "share": 74.8,
+     "f": "HeadlessRendererHost.renderLiveFrame(after:)"
+    },
+    {
+     "ms": 153.8,
+     "share": 74.8,
+     "f": "_HeadlessRenderer.renderFrame(after:)"
+    },
+    {
+     "ms": 153.7,
+     "share": 74.8,
+     "f": "specialized closure #1 in ViewRendererHost.render(interval:updateDisplayList:targetTimestamp:)"
+    },
+    {
+     "ms": 153.4,
+     "share": 74.7,
+     "f": "specialized ViewRendererHost.render(interval:updateDisplayList:targetTimestamp:)"
+    },
+    {
+     "ms": 153.3,
+     "share": 74.6,
+     "f": "motuRequest(_:_:)"
+    },
+    {
+     "ms": 153.3,
+     "share": 74.6,
+     "f": "motu_request"
+    },
+    {
+     "ms": 153,
+     "share": 74.5,
+     "f": "BrowserLagoon.tick(_:)"
+    },
+    {
+     "ms": 153,
+     "share": 74.5,
+     "f": "BrowserLagoon.answer(_:)"
+    },
+    {
+     "ms": 153,
+     "share": 74.5,
+     "f": "BrowserLagoon.request(_:)"
+    },
+    {
+     "ms": 152.8,
+     "share": 74.4,
+     "f": "js-to-wasm::"
+    },
+    {
+     "ms": 152.6,
+     "share": 74.3,
+     "f": "BrowserSlot.render(live:)"
+    },
+    {
+     "ms": 152.5,
+     "share": 74.2,
+     "f": "request"
+    },
+    {
+     "ms": 152.5,
+     "share": 74.2,
+     "f": "onmessage"
+    },
+    {
+     "ms": 151.2,
+     "share": 73.6,
+     "f": "IAG::Subgraph::update(unsigned char)"
+    },
+    {
+     "ms": 151.2,
+     "share": 73.6,
+     "f": "IAGSubgraphUpdate"
+    },
+    {
+     "ms": 148.1,
+     "share": 72.1,
+     "f": "specialized GraphHost.runTransaction(_:do:id:)"
+    },
+    {
+     "ms": 134.2,
+     "share": 65.3,
+     "f": "GraphHost.flushTransactions()"
+    },
+    {
+     "ms": 109,
+     "share": 53.1,
+     "f": "withUnsafePointer<A, B, C>(to:_:)"
+    },
+    {
+     "ms": 91.3,
+     "share": 44.5,
+     "f": "IAG::Graph::input_value_ref(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*)"
+    },
+    {
+     "ms": 91.1,
+     "share": 44.3,
+     "f": "(anonymous namespace)::get_value(IAG::AttributeID, unsigned int, unsigned int, IAG::swift::metadata const&)"
+    },
+    {
+     "ms": 90.7,
+     "share": 44.2,
+     "f": "IAGGraphGetValue"
+    },
+    {
+     "ms": 90.1,
+     "share": 43.9,
+     "f": "Attribute.wrappedValue.unsafeAddressor"
+    },
+    {
+     "ms": 90.1,
+     "share": 43.8,
+     "f": "IAG::Graph::input_value_ref_slow(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*, unsigned int)"
+    },
+    {
+     "ms": 77.9,
+     "share": 37.9,
+     "f": "Attribute.changedValue(options:)"
+    },
+    {
+     "ms": 67.2,
+     "share": 32.7,
+     "f": "Attribute.value.unsafeAddressor"
+    },
+    {
+     "ms": 65,
+     "share": 31.7,
+     "f": "OptionalAttribute.value.getter"
+    },
+    {
+     "ms": 64.2,
+     "share": 31.3,
+     "f": "OptionalAttribute.wrappedValue.getter"
+    },
+    {
+     "ms": 62.5,
+     "share": 30.4,
+     "f": "partial apply for closure #1 in LayoutEngineBox.mutateEngine<A, B>(as:do:)"
+    },
+    {
+     "ms": 62.5,
+     "share": 30.4,
+     "f": "LayoutEngineBox.mutateEngine<A, B>(as:do:)"
+    },
+    {
+     "ms": 62.5,
+     "share": 30.4,
+     "f": "LayoutComputer.withMutableEngine<A, B>(type:do:)"
+    },
+    {
+     "ms": 61.8,
+     "share": 30.1,
+     "f": "DynamicContainerInfo.updateItems(disableTransitions:)"
+    },
+    {
+     "ms": 61.3,
+     "share": 29.8,
+     "f": "DynamicContainerInfo.updateValue()"
+    },
+    {
+     "ms": 61.3,
+     "share": 29.8,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicContainerInfo<A>"
+    },
+    {
+     "ms": 59.4,
+     "share": 28.9,
+     "f": "DynamicBody.updateValue()"
+    },
+    {
+     "ms": 59.4,
+     "share": 28.9,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicBody<A, B>"
+    },
+    {
+     "ms": 57.9,
+     "share": 28.2,
+     "f": "UnaryChildGeometry.value.getter"
+    },
+    {
+     "ms": 57.9,
+     "share": 28.2,
+     "f": "protocol witness for Rule.value.getter in conformance UnaryChildGeometry<A>"
+    },
+    {
+     "ms": 57.2,
+     "share": 27.9,
+     "f": ".L__unnamed_8"
+    },
+    {
+     "ms": 57.2,
+     "share": 27.9,
+     "f": "specialized FrameLayoutCommon.commonPlacement(of:in:childProposal:)"
+    },
+    {
+     "ms": 57.2,
+     "share": 27.9,
+     "f": "_FrameLayout.placement(of:in:)"
+    },
+    {
+     "ms": 57.2,
+     "share": 27.9,
+     "f": "UnaryLayoutEngine.childPlacement(at:)"
+    },
+    {
+     "ms": 57.2,
+     "share": 27.9,
+     "f": "partial apply for closure #1 in UnaryChildGeometry.value.getter"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "closure #1 in ViewLayoutEngine.sizeThatFits(_:)"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "ViewLayoutEngine.sizeThatFits(_:)"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance ViewLayoutEngine<A>"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "LayoutEngineBox.sizeThatFits(_:)"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "specialized _ZStackLayout.sizeThatFits(proposal:subviews:cache:)"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)"
+    },
+    {
+     "ms": 56.7,
+     "share": 27.6,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _ZStackLayout"
+    },
+    {
+     "ms": 54.2,
+     "share": 26.4,
+     "f": "LayoutProxy.size(in:)"
+    },
+    {
+     "ms": 54.2,
+     "share": 26.4,
+     "f": "_PaddingLayout.sizeThatFits(in:context:child:)"
+    },
+    {
+     "ms": 54.2,
+     "share": 26.4,
+     "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout"
+    },
+    {
+     "ms": 54.2,
+     "share": 26.4,
+     "f": "UnaryPositionAwareLayoutEngine.sizeThatFits(_:)"
+    },
+    {
+     "ms": 54.2,
+     "share": 26.4,
+     "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance UnaryLayoutEngine<A>"
+    },
+    {
+     "ms": 54.2,
+     "share": 26.4,
+     "f": "LayoutProxy.dimensions(in:)"
+    },
+    {
+     "ms": 52.9,
+     "share": 25.8,
+     "f": "specialized _FlexFrameLayout.sizeThatFits(in:context:child:)"
+    },
+    {
+     "ms": 52.9,
+     "share": 25.8,
+     "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _FlexFrameLayout"
+    },
+    {
+     "ms": 52.5,
+     "share": 25.5,
+     "f": "protocol witness for UnaryLayout.placement(of:in:) in conformance _FrameLayout"
+    },
+    {
+     "ms": 51.9,
+     "share": 25.3,
+     "f": "protocol witness for DynamicContainerAdaptor.updatedItems() in conformance DynamicLayoutViewAdaptor"
+    },
+    {
+     "ms": 48.4,
+     "share": 23.5,
+     "f": "DynamicViewList.updateValue()"
+    },
+    {
+     "ms": 48.4,
+     "share": 23.5,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicViewList<A>"
+    },
+    {
+     "ms": 48,
+     "share": 23.4,
+     "f": "IAGGraphGetInputValue"
+    },
+    {
+     "ms": 47.7,
+     "share": 23.2,
+     "f": "AnyRuleContext.subscript.unsafeAddressor"
+    },
+    {
+     "ms": 45.2,
+     "share": 22,
+     "f": "LayoutChildGeometries.value.getter"
+    },
+    {
+     "ms": 45.2,
+     "share": 22,
+     "f": "protocol witness for Rule.value.getter in conformance LayoutChildGeometries"
+    },
+    {
+     "ms": 44.6,
+     "share": 21.7,
+     "f": "DynamicPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 44.4,
+     "share": 21.6,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+    },
+    {
+     "ms": 44.1,
+     "share": 21.5,
+     "f": "protocol witness for Rule.value.getter in conformance DynamicPreferenceCombiner<A>"
+    },
+    {
+     "ms": 43.9,
+     "share": 21.4,
+     "f": "DynamicLayoutViewChildGeometry.updateValue()"
+    },
+    {
+     "ms": 43.9,
+     "share": 21.4,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicLayoutViewChildGeometry"
+    },
+    {
+     "ms": 43.6,
+     "share": 21.2,
+     "f": "PairPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 43.6,
+     "share": 21.2,
+     "f": "protocol witness for Rule.value.getter in conformance PairPreferenceCombiner<A>"
+    },
+    {
+     "ms": 42.1,
+     "share": 20.5,
+     "f": "IAG::Graph::value_set_internal(IAG::data::ptr<IAG::Node>, IAG::Node&, void const*, IAG::swift::metadata const&)"
+    },
+    {
+     "ms": 42.1,
+     "share": 20.5,
+     "f": "IAGGraphSetOutputValue"
+    },
+    {
+     "ms": 41.8,
+     "share": 20.4,
+     "f": "withUnsafeMutablePointer<A, B, C>(to:_:)"
+    },
+    {
+     "ms": 41.8,
+     "share": 20.3,
+     "f": "SafeAreaInsets.resolve(regions:in:)"
+    },
+    {
+     "ms": 41.7,
+     "share": 20.3,
+     "f": "specialized ViewBodyAccessor.updateBody(of:changed:)"
+    },
+    {
+     "ms": 41.7,
+     "share": 20.3,
+     "f": "protocol witness for BodyAccessor.updateBody(of:changed:) in conformance ViewBodyAccessor<A>"
+    },
+    {
+     "ms": 41.5,
+     "share": 20.2,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSect"
+    },
+    {
+     "ms": 41.2,
+     "share": 20,
+     "f": "UnaryPositionAwareChildGeometry.value.getter"
+    },
+    {
+     "ms": 41.2,
+     "share": 20,
+     "f": "protocol witness for Rule.value.getter in conformance UnaryPositionAwareChildGeometry<A>"
+    },
+    {
+     "ms": 40.2,
+     "share": 19.6,
+     "f": "closure #1 in DynamicPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 40.2,
+     "share": 19.6,
+     "f": "partial apply for closure #1 in DynamicPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 40.2,
+     "share": 19.6,
+     "f": "closure #1 in DynamicBody.updateValue()"
+    },
+    {
+     "ms": 39.6,
+     "share": 19.3,
+     "f": "swift_conformsToProtocol"
+    },
+    {
+     "ms": 39.5,
+     "share": 19.2,
+     "f": "specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)"
+    },
+    {
+     "ms": 39.5,
+     "share": 19.2,
+     "f": "closure #1 in StackLayout.sizeThatFits(_:)"
+    },
+    {
+     "ms": 39.5,
+     "share": 19.2,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _HStackLayout"
+    },
+    {
+     "ms": 36.8,
+     "share": 17.9,
+     "f": "IAG::(anonymous namespace)::TypeDescriptorCache::fetch(IAG::swift::metadata const&, unsigned int, IAG::LayoutDescriptor::HeapMode, unsigned int)"
+    },
+    {
+     "ms": 36.5,
+     "share": 17.8,
+     "f": "IAG::LayoutDescriptor::make_layout(IAG::swift::metadata const&, IAGComparisonMode, IAG::LayoutDescriptor::HeapMode)"
+    },
+    {
+     "ms": 36.5,
+     "share": 17.7,
+     "f": "specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)"
+    },
+    {
+     "ms": 35.3,
+     "share": 17.2,
+     "f": "StatefulRule<>.update<A>(modify:create:)"
+    },
+    {
+     "ms": 35,
+     "share": 17.1,
+     "f": "Layout.updateLayoutComputer<A>(rule:layoutContext:children:)"
+    },
+    {
+     "ms": 35,
+     "share": 17.1,
+     "f": "StatefulRule<>.updateLayoutComputer<A>(layout:environment:attributes:)"
+    },
+    {
+     "ms": 34.7,
+     "share": 16.9,
+     "f": "protocol witness for static PreferenceKey.reduce(value:nextValue:) in conformance PresentedLayersKey"
+    },
+    {
+     "ms": 34.4,
+     "share": 16.8,
+     "f": "StackLayout.makeChildren()"
+    },
+    {
+     "ms": 34.2,
+     "share": 16.7,
+     "f": "IAG::LayoutDescriptor::fetch(IAG::swift::metadata const&, unsigned int, unsigned int)"
+    },
+    {
+     "ms": 33.9,
+     "share": 16.5,
+     "f": "IAG::swift::metadata::equatable() const"
+    },
+    {
+     "ms": 33.8,
+     "share": 16.5,
+     "f": "Image.ImageViewChild.updateValue()"
+    },
+    {
+     "ms": 33.8,
+     "share": 16.5,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance Image.ImageViewChild<A>"
+    },
+    {
+     "ms": 32.8,
+     "share": 15.9,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance StaticLayoutComputer<A>"
+    },
+    {
+     "ms": 32.4,
+     "share": 15.8,
+     "f": "StaticLayoutComputer.updateValue()"
+    },
+    {
+     "ms": 31.6,
+     "share": 15.4,
+     "f": "closure #2 in BodyAccessor.setBody(_:)"
+    },
+    {
+     "ms": 31.6,
+     "share": 15.4,
+     "f": "partial apply for closure #2 in BodyAccessor.setBody(_:)"
+    },
+    {
+     "ms": 29.9,
+     "share": 14.6,
+     "f": "Image.NamedImageProvider.resolve(in:)"
+    },
+    {
+     "ms": 29.9,
+     "share": 14.6,
+     "f": "protocol witness for ImageProvider.resolve(in:) in conformance Image.NamedImageProvider"
+    },
+    {
+     "ms": 29.9,
+     "share": 14.6,
+     "f": "ImageProviderBox.resolve(in:)"
+    },
+    {
+     "ms": 29.8,
+     "share": 14.5,
+     "f": "ViewLayoutEngine.init(layout:context:children:)"
+    },
+    {
+     "ms": 29.8,
+     "share": 14.5,
+     "f": "closure #2 in Layout.updateLayoutComputer<A>(rule:layoutContext:children:)"
+    },
+    {
+     "ms": 29.8,
+     "share": 14.5,
+     "f": "partial apply for closure #2 in Layout.updateLayoutComputer<A>(rule:layoutContext:children:)"
+    },
+    {
+     "ms": 29.5,
+     "share": 14.3,
+     "f": "protocol witness for Layout.makeCache(subviews:) in conformance _HStackLayout"
+    },
+    {
+     "ms": 29,
+     "share": 14.1,
+     "f": "LayoutSubview.sizeThatFits(_:)"
+    },
+    {
+     "ms": 29,
+     "share": 14.1,
+     "f": "specialized ScrollViewLayout.sizeThatFits(proposal:subviews:cache:)"
+    },
+    {
+     "ms": 29,
+     "share": 14.1,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance ScrollViewLayout"
+    },
+    {
+     "ms": 25.1,
+     "share": 12.2,
+     "f": "thunk for @callee_guaranteed (@guaranteed _ViewInputs, @guaranteed @escaping @callee_guaranteed (@guaranteed _ViewInputs) -> (@owned _ViewOutputs)) -> (@owned _ViewOutputs?)"
+    },
+    {
+     "ms": 25.1,
+     "share": 12.2,
+     "f": "partial apply for thunk for @callee_guaranteed (@guaranteed _ViewInputs, @guaranteed @escaping @callee_guaranteed (@guaranteed _ViewInputs) -> (@owned _ViewOutputs)) -> (@owned _ViewOutputs?)"
+    },
+    {
+     "ms": 25.1,
+     "share": 12.2,
+     "f": "closure #1 in closure #1 in _ViewList_Elements.makeAllElements(inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 25.1,
+     "share": 12.2,
+     "f": "partial apply for closure #1 in closure #1 in _ViewList_Elements.makeAllElements(inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 25.1,
+     "share": 12.2,
+     "f": "UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 25.1,
+     "share": 12.2,
+     "f": "protocol witness for _ViewList_Elements.makeElements(from:inputs:indirectMap:body:) in conformance UnaryElements<A>"
+    },
+    {
+     "ms": 25,
+     "share": 12.2,
+     "f": "partial apply for closure #1 in PairPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 24.6,
+     "share": 12,
+     "f": "partial apply for thunk for @callee_guaranteed (@guaranteed _ViewInputs, @guaranteed @escaping @callee_guaranteed (@guaranteed _ViewInputs) -> (@owned _ViewOutputs)) -> (@owned _ViewOutputs?, @unowned Bool)"
+    },
+    {
+     "ms": 24.6,
+     "share": 12,
+     "f": "closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 24.6,
+     "share": 12,
+     "f": "partial apply for closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 24.6,
+     "share": 12,
+     "f": "closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 24.6,
+     "share": 12,
+     "f": "ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 24.6,
+     "share": 12,
+     "f": "protocol witness for _ViewList_Elements.makeElements(from:inputs:indirectMap:body:) in conformance ModifiedElements<A>"
+    },
+    {
+     "ms": 24.4,
+     "share": 11.9,
+     "f": "Attribute.syncMainIfReferences<A>(do:)"
+    },
+    {
+     "ms": 24.3,
+     "share": 11.8,
+     "f": "swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llv"
+    },
+    {
+     "ms": 24.1,
+     "share": 11.7,
+     "f": "closure #1 in Attribute.syncMainIfReferences<A>(do:)"
+    },
+    {
+     "ms": 23.9,
+     "share": 11.6,
+     "f": "protocol witness for Rule.value.getter in conformance RoundedSize"
+    },
+    {
+     "ms": 23.3,
+     "share": 11.4,
+     "f": "IAG::swift::metadata::visit(IAG::swift::metadata_visitor&) const"
+    },
+    {
+     "ms": 23.3,
+     "share": 11.4,
+     "f": "closure #1 in closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 23.3,
+     "share": 11.4,
+     "f": "partial apply for closure #1 in closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 23.3,
+     "share": 11.4,
+     "f": "partial apply for closure #1 in closure #1 in closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 23,
+     "share": 11.2,
+     "f": "specialized _SafeAreaRegionsIgnoringLayout.placement(of:in:)"
+    },
+    {
+     "ms": 23,
+     "share": 11.2,
+     "f": "protocol witness for UnaryLayout.placement(of:in:) in conformance _SafeAreaRegionsIgnoringLayout"
+    },
+    {
+     "ms": 22.9,
+     "share": 11.1,
+     "f": "DynamicLayoutComputer.updateValue()"
+    },
+    {
+     "ms": 22.9,
+     "share": 11.1,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicLayoutComputer<A>"
+    },
+    {
+     "ms": 22.3,
+     "share": 10.8,
+     "f": "closure #1 in _withObservation<A>(do:)"
+    },
+    {
+     "ms": 22.2,
+     "share": 10.8,
+     "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _FrameLayout"
+    },
+    {
+     "ms": 21.9,
+     "share": 10.7,
+     "f": "closure #1 in GeometryReader.Child.updateValue()"
+    },
+    {
+     "ms": 21.8,
+     "share": 10.6,
+     "f": "GeometryProxy.size.getter"
+    },
+    {
+     "ms": 21.6,
+     "share": 10.5,
+     "f": "partial apply for closure #1 in _withObservation<A>(do:)"
+    },
+    {
+     "ms": 21.5,
+     "share": 10.5,
+     "f": "closure #1 in UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 21.5,
+     "share": 10.5,
+     "f": "partial apply for closure #1 in UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 21.3,
+     "share": 10.4,
+     "f": "GeometryReader.Child.updateValue()"
+    },
+    {
+     "ms": 21.3,
+     "share": 10.4,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance GeometryReader<A>.Child"
+    }
+   ]
+  },
+  {
+   "ms": 86.3,
+   "busy": 86.3,
+   "self": [
+    {
+     "ms": 2.3,
+     "share": 2.6,
+     "f": "PropertyList.merge(_:)"
+    },
+    {
+     "ms": 2.1,
+     "share": 2.4,
+     "f": "destroy for ModifiedContent"
+    },
+    {
+     "ms": 1.8,
+     "share": 2.1,
+     "f": "IAG::Graph::value_set_internal(IAG::data::ptr<IAG::Node>, IAG::Node&, void const*, IAG::swift::metadata const&)"
+    },
+    {
+     "ms": 1.6,
+     "share": 1.9,
+     "f": "_swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)"
+    },
+    {
+     "ms": 1.5,
+     "share": 1.8,
+     "f": "protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>"
+    },
+    {
+     "ms": 1.4,
+     "share": 1.6,
+     "f": "IAG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+    },
+    {
+     "ms": 1.4,
+     "share": 1.6,
+     "f": "swift_nonatomic_release"
+    },
+    {
+     "ms": 1.3,
+     "share": 1.5,
+     "f": "StackLayout.UnmanagedImplementation.explicitAlignment(_:at:)"
+    },
+    {
+     "ms": 1.3,
+     "share": 1.5,
+     "f": "IAG::Graph::UpdateStack::update()"
+    },
+    {
+     "ms": 1.2,
+     "share": 1.3,
+     "f": "swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)"
+    },
+    {
+     "ms": 1.1,
+     "share": 1.3,
+     "f": "IAG::data::zone::alloc_bytes_recycle(unsigned int, unsigned int)"
+    },
+    {
+     "ms": 1,
+     "share": 1.2,
+     "f": "type metadata accessor for StaticBody"
+    },
+    {
+     "ms": 1,
+     "share": 1.2,
+     "f": "void hb_ot_map_t::apply<GSUBProxy>(GSUBProxy const&, hb_ot_shape_plan_t const*, hb_font_t*, hb_buffer_t*) const"
+    },
+    {
+     "ms": 1,
+     "share": 1.1,
+     "f": "swift_retain"
+    },
+    {
+     "ms": 1,
+     "share": 1.1,
+     "f": "IAG::Graph::add_input(IAG::data::ptr<IAG::Node>, IAG::AttributeID, bool, unsigned char)"
+    },
+    {
+     "ms": 0.9,
+     "share": 1.1,
+     "f": "specialized static PlatformFontFace.face(weight:italic:familyName:)"
+    },
+    {
+     "ms": 0.9,
+     "share": 1.1,
+     "f": "static MultiViewModifier._makeViewList(modifier:inputs:body:)"
+    },
+    {
+     "ms": 0.9,
+     "share": 1,
+     "f": "std::__2::pair<swift::GenericCacheEntry*, bool> swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheK"
+    },
+    {
+     "ms": 0.8,
+     "share": 1,
+     "f": "swift::Demangle::__runtime::Demangler::demangleOperator()"
+    },
+    {
+     "ms": 0.8,
+     "share": 1,
+     "f": ".Lobjectdestroy"
+    },
+    {
+     "ms": 0.8,
+     "share": 0.9,
+     "f": "assignWithTake for ClosedRange<>.Index"
+    },
+    {
+     "ms": 0.8,
+     "share": 0.9,
+     "f": "swift_allocObject"
+    },
+    {
+     "ms": 0.8,
+     "share": 0.9,
+     "f": "specialized Attribute.init<A>(_:)"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.9,
+     "f": "specialized ViewBodyAccessor.updateBody(of:changed:)"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "static Transition.makeView(view:inputs:body:)"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementNonAtomicSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": ".L__unnamed_1"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "specialized find1<A>(_:key:filter:)"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "IAG::AttributeID::resolve_slow(IAG::TraversalOptions) const"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "destroy for ClosedRange<>.Index"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "IAG::Graph::propagate_dirty(IAG::AttributeID)"
+    },
+    {
+     "ms": 0.7,
+     "share": 0.8,
+     "f": "dispatch thunk of AnyKeyPath._storedInlineOffset.getter"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "_DynamicPropertyBuffer.update(container:phase:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "closure #1 in DynamicBody.updateValue()"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "UnaryPositionAwareLayoutEngine.sizeThatFits(_:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "closure #1 in ViewLayoutEngine.childGeometries(at:origin:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "protocol witness for Hashable._rawHashValue(seed:) in conformance Spacing.Key"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "find1<A>(_:key:filter:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.7,
+     "f": "apply_forward(OT::hb_ot_apply_context_t*, OT::hb_ot_layout_lookup_accelerator_t const&, unsigned int)"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 69.2,
+     "share": 80.2,
+     "f": "IAG::Graph::update_attribute(IAG::data::ptr<IAG::Node>, unsigned int)"
+    },
+    {
+     "ms": 68.9,
+     "share": 79.8,
+     "f": "IAG::Graph::UpdateStack::update()"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "BrowserLagoon.tick(_:)"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "BrowserLagoon.answer(_:)"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "BrowserLagoon.request(_:)"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "motuRequest(_:_:)"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "motu_request"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "js-to-wasm::"
+    },
+    {
+     "ms": 63.8,
+     "share": 74,
+     "f": "request"
+    },
+    {
+     "ms": 63.5,
+     "share": 73.6,
+     "f": "HeadlessRendererHost.renderLiveFrame(after:)"
+    },
+    {
+     "ms": 63.5,
+     "share": 73.6,
+     "f": "_HeadlessRenderer.renderFrame(after:)"
+    },
+    {
+     "ms": 63.5,
+     "share": 73.6,
+     "f": "BrowserSlot.render(live:)"
+    },
+    {
+     "ms": 63.4,
+     "share": 73.4,
+     "f": "onmessage"
+    },
+    {
+     "ms": 63.2,
+     "share": 73.2,
+     "f": "specialized closure #1 in ViewRendererHost.render(interval:updateDisplayList:targetTimestamp:)"
+    },
+    {
+     "ms": 63.2,
+     "share": 73.2,
+     "f": "specialized ViewRendererHost.render(interval:updateDisplayList:targetTimestamp:)"
+    },
+    {
+     "ms": 61.2,
+     "share": 70.9,
+     "f": "IAG::Subgraph::update(unsigned char)"
+    },
+    {
+     "ms": 61.2,
+     "share": 70.9,
+     "f": "IAGSubgraphUpdate"
+    },
+    {
+     "ms": 60,
+     "share": 69.5,
+     "f": "specialized GraphHost.runTransaction(_:do:id:)"
+    },
+    {
+     "ms": 51.2,
+     "share": 59.4,
+     "f": "GraphHost.flushTransactions()"
+    },
+    {
+     "ms": 37.3,
+     "share": 43.2,
+     "f": "withUnsafePointer<A, B, C>(to:_:)"
+    },
+    {
+     "ms": 33.9,
+     "share": 39.3,
+     "f": "IAG::Graph::input_value_ref(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*)"
+    },
+    {
+     "ms": 33.6,
+     "share": 38.9,
+     "f": "IAG::Graph::input_value_ref_slow(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*, unsigned int)"
+    },
+    {
+     "ms": 33.5,
+     "share": 38.8,
+     "f": "(anonymous namespace)::get_value(IAG::AttributeID, unsigned int, unsigned int, IAG::swift::metadata const&)"
+    },
+    {
+     "ms": 32.6,
+     "share": 37.8,
+     "f": "Attribute.wrappedValue.unsafeAddressor"
+    },
+    {
+     "ms": 28.3,
+     "share": 32.8,
+     "f": "LayoutEngineBox.mutateEngine<A, B>(as:do:)"
+    },
+    {
+     "ms": 28.3,
+     "share": 32.8,
+     "f": "LayoutComputer.withMutableEngine<A, B>(type:do:)"
+    },
+    {
+     "ms": 27.9,
+     "share": 32.3,
+     "f": "partial apply for closure #1 in LayoutEngineBox.mutateEngine<A, B>(as:do:)"
+    },
+    {
+     "ms": 25.9,
+     "share": 30,
+     "f": "UnaryChildGeometry.value.getter"
+    },
+    {
+     "ms": 25.9,
+     "share": 30,
+     "f": "protocol witness for Rule.value.getter in conformance UnaryChildGeometry<A>"
+    },
+    {
+     "ms": 25,
+     "share": 29,
+     "f": "_FrameLayout.placement(of:in:)"
+    },
+    {
+     "ms": 25,
+     "share": 29,
+     "f": "UnaryLayoutEngine.childPlacement(at:)"
+    },
+    {
+     "ms": 25,
+     "share": 29,
+     "f": "partial apply for closure #1 in UnaryChildGeometry.value.getter"
+    },
+    {
+     "ms": 24.6,
+     "share": 28.5,
+     "f": "specialized FrameLayoutCommon.commonPlacement(of:in:childProposal:)"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "ViewLayoutEngine.sizeThatFits(_:)"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance ViewLayoutEngine<A>"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "LayoutEngineBox.sizeThatFits(_:)"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "specialized _ZStackLayout.sizeThatFits(proposal:subviews:cache:)"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _ZStackLayout"
+    },
+    {
+     "ms": 23.6,
+     "share": 27.3,
+     "f": "LayoutProxy.size(in:)"
+    },
+    {
+     "ms": 23.3,
+     "share": 27,
+     "f": "UnaryPositionAwareLayoutEngine.sizeThatFits(_:)"
+    },
+    {
+     "ms": 23.3,
+     "share": 27,
+     "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance UnaryLayoutEngine<A>"
+    },
+    {
+     "ms": 23.3,
+     "share": 27,
+     "f": "_PaddingLayout.sizeThatFits(in:context:child:)"
+    },
+    {
+     "ms": 23.3,
+     "share": 27,
+     "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout"
+    },
+    {
+     "ms": 23.3,
+     "share": 27,
+     "f": "specialized _FlexFrameLayout.sizeThatFits(in:context:child:)"
+    },
+    {
+     "ms": 23.3,
+     "share": 27,
+     "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _FlexFrameLayout"
+    },
+    {
+     "ms": 23,
+     "share": 26.6,
+     "f": "LayoutProxy.dimensions(in:)"
+    },
+    {
+     "ms": 22.7,
+     "share": 26.3,
+     "f": "Attribute.changedValue(options:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "thunk for @callee_guaranteed (@guaranteed _ViewInputs, @guaranteed @escaping @callee_guaranteed (@guaranteed _ViewInputs) -> (@owned _ViewOutputs)) -> (@owned _ViewOutputs?)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "partial apply for thunk for @callee_guaranteed (@guaranteed _ViewInputs, @guaranteed @escaping @callee_guaranteed (@guaranteed _ViewInputs) -> (@owned _ViewOutputs)) -> (@owned _ViewOutputs?)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "closure #1 in closure #1 in _ViewList_Elements.makeAllElements(inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "partial apply for closure #1 in closure #1 in _ViewList_Elements.makeAllElements(inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "partial apply for thunk for @callee_guaranteed (@guaranteed _ViewInputs, @guaranteed @escaping @callee_guaranteed (@guaranteed _ViewInputs) -> (@owned _ViewOutputs)) -> (@owned _ViewOutputs?, @unowned Bool)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "partial apply for closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "protocol witness for _ViewList_Elements.makeElements(from:inputs:indirectMap:body:) in conformance UnaryElements<A>"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 20,
+     "share": 23.1,
+     "f": "protocol witness for _ViewList_Elements.makeElements(from:inputs:indirectMap:body:) in conformance ModifiedElements<A>"
+    },
+    {
+     "ms": 18.8,
+     "share": 21.7,
+     "f": "SafeAreaInsets.resolve(regions:in:)"
+    },
+    {
+     "ms": 18.7,
+     "share": 21.7,
+     "f": "LayoutSubview.sizeThatFits(_:)"
+    },
+    {
+     "ms": 18.6,
+     "share": 21.6,
+     "f": "LayoutChildGeometries.value.getter"
+    },
+    {
+     "ms": 18.6,
+     "share": 21.6,
+     "f": "protocol witness for Rule.value.getter in conformance LayoutChildGeometries"
+    },
+    {
+     "ms": 18.5,
+     "share": 21.4,
+     "f": "closure #1 in closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 18.5,
+     "share": 21.4,
+     "f": "partial apply for closure #1 in closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 18.5,
+     "share": 21.4,
+     "f": "partial apply for closure #1 in closure #1 in closure #1 in closure #1 in ModifiedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 18.5,
+     "share": 21.4,
+     "f": "Attribute.value.unsafeAddressor"
+    },
+    {
+     "ms": 18.4,
+     "share": 21.3,
+     "f": "UnaryPositionAwareChildGeometry.value.getter"
+    },
+    {
+     "ms": 18.4,
+     "share": 21.3,
+     "f": "protocol witness for Rule.value.getter in conformance UnaryPositionAwareChildGeometry<A>"
+    },
+    {
+     "ms": 18.4,
+     "share": 21.3,
+     "f": "specialized ScrollViewLayout.sizeThatFits(proposal:subviews:cache:)"
+    },
+    {
+     "ms": 18.4,
+     "share": 21.3,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance ScrollViewLayout"
+    },
+    {
+     "ms": 17.8,
+     "share": 20.7,
+     "f": "OptionalAttribute.value.getter"
+    },
+    {
+     "ms": 17.8,
+     "share": 20.6,
+     "f": "IAGGraphGetInputValue"
+    },
+    {
+     "ms": 17.8,
+     "share": 20.6,
+     "f": "AnyRuleContext.subscript.unsafeAddressor"
+    },
+    {
+     "ms": 16.9,
+     "share": 19.6,
+     "f": "closure #1 in UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 16.9,
+     "share": 19.6,
+     "f": "partial apply for closure #1 in UnaryElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 16.7,
+     "share": 19.4,
+     "f": "DynamicLayoutViewChildGeometry.updateValue()"
+    },
+    {
+     "ms": 16.7,
+     "share": 19.4,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicLayoutViewChildGeometry"
+    },
+    {
+     "ms": 16.6,
+     "share": 19.2,
+     "f": "specialized static UnaryLayout<>.makeViewImpl(modifier:inputs:body:)"
+    },
+    {
+     "ms": 16.6,
+     "share": 19.2,
+     "f": "OptionalAttribute.wrappedValue.getter"
+    },
+    {
+     "ms": 16.5,
+     "share": 19.1,
+     "f": "DynamicContainerInfo.updateItems(disableTransitions:)"
+    },
+    {
+     "ms": 16.2,
+     "share": 18.8,
+     "f": "DynamicContainerInfo.updateValue()"
+    },
+    {
+     "ms": 16.2,
+     "share": 18.8,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicContainerInfo<A>"
+    },
+    {
+     "ms": 15.7,
+     "share": 18.2,
+     "f": "specialized static AccessibilityViewModifier._makeView(modifier:inputs:body:)"
+    },
+    {
+     "ms": 15.5,
+     "share": 17.9,
+     "f": ".L__unnamed_8"
+    },
+    {
+     "ms": 15,
+     "share": 17.4,
+     "f": "TypedUnaryViewGenerator.makeView(inputs:indirectMap:)"
+    },
+    {
+     "ms": 15,
+     "share": 17.4,
+     "f": "protocol witness for UnaryViewGenerator.makeView(inputs:indirectMap:) in conformance TypedUnaryViewGenerator<A>"
+    },
+    {
+     "ms": 14.9,
+     "share": 17.2,
+     "f": "protocol witness for static ViewModifier._makeView(modifier:inputs:body:) in conformance _BackgroundModifier<A>"
+    },
+    {
+     "ms": 14.7,
+     "share": 17,
+     "f": "DynamicPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 14.7,
+     "share": 17,
+     "f": "protocol witness for Rule.value.getter in conformance DynamicPreferenceCombiner<A>"
+    },
+    {
+     "ms": 14.6,
+     "share": 17,
+     "f": "static Layout.makeLayoutView(root:inputs:body:)"
+    },
+    {
+     "ms": 14.6,
+     "share": 17,
+     "f": "OpenSwiftUIGlue.makeLayoutView<A>(root:inputs:body:)"
+    },
+    {
+     "ms": 14.6,
+     "share": 17,
+     "f": "static _VariadicView.Tree<>._makeView(view:inputs:)"
+    },
+    {
+     "ms": 14.4,
+     "share": 16.7,
+     "f": "static _RendererEffect._makeRendererEffect(effect:inputs:body:)"
+    },
+    {
+     "ms": 14.3,
+     "share": 16.6,
+     "f": "protocol witness for static ViewModifier._makeView(modifier:inputs:body:) in conformance _PaddingLayout"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "static _BackgroundStyleModifier.makeShapeView(modifier:inputs:shapeIsBackground:body:)"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "static _BackgroundStyleModifier._makeView(modifier:inputs:body:)"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "closure #1 in StackLayout.sizeThatFits(_:)"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _HStackLayout"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "PairPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 13.8,
+     "share": 16,
+     "f": "protocol witness for Rule.value.getter in conformance PairPreferenceCombiner<A>"
+    },
+    {
+     "ms": 13.7,
+     "share": 15.8,
+     "f": "DynamicBody.updateValue()"
+    },
+    {
+     "ms": 13.7,
+     "share": 15.8,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance DynamicBody<A, B>"
+    },
+    {
+     "ms": 13.7,
+     "share": 15.8,
+     "f": "closure #2 in DynamicLayoutViewAdaptor.makeItemLayout(item:uniqueId:inputs:containerInfo:containerInputs:)"
+    },
+    {
+     "ms": 13.7,
+     "share": 15.8,
+     "f": "partial apply for closure #2 in DynamicLayoutViewAdaptor.makeItemLayout(item:uniqueId:inputs:containerInfo:containerInputs:)"
+    },
+    {
+     "ms": 13.5,
+     "share": 15.6,
+     "f": "protocol witness for LayoutEngine.sizeThatFits(_:) in conformance UnaryPositionAwareLayoutEngine<A>"
+    },
+    {
+     "ms": 13.4,
+     "share": 15.6,
+     "f": "specialized _SafeAreaIgnoringLayout.placement(of:in:)"
+    },
+    {
+     "ms": 13.4,
+     "share": 15.6,
+     "f": "protocol witness for UnaryLayout.placement(of:in:) in conformance _SafeAreaIgnoringLayout"
+    },
+    {
+     "ms": 13.4,
+     "share": 15.5,
+     "f": "AnimatableFrameAttribute.updateValue()"
+    },
+    {
+     "ms": 13.4,
+     "share": 15.5,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance AnimatableFrameAttribute"
+    },
+    {
+     "ms": 13.2,
+     "share": 15.3,
+     "f": "protocol witness for static ViewModifier._makeView(modifier:inputs:body:) in conformance _BackgroundStyleModifier<A>"
+    },
+    {
+     "ms": 13.1,
+     "share": 15.2,
+     "f": "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _SafeAreaIgnoringLayout"
+    },
+    {
+     "ms": 13,
+     "share": 15.1,
+     "f": "closure #1 in DynamicPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 13,
+     "share": 15.1,
+     "f": "partial apply for closure #1 in DynamicPreferenceCombiner.value.getter"
+    },
+    {
+     "ms": 12.8,
+     "share": 14.8,
+     "f": "protocol witness for Rule.value.getter in conformance LayoutChildGeometry"
+    },
+    {
+     "ms": 12.7,
+     "share": 14.7,
+     "f": "StatefulRule<>.update<A>(modify:create:)"
+    },
+    {
+     "ms": 12.5,
+     "share": 14.4,
+     "f": "protocol witness for static _VariadicView_ViewRoot._makeView(root:inputs:body:) in conformance _HStackLayout"
+    },
+    {
+     "ms": 12.4,
+     "share": 14.3,
+     "f": "IAGSubgraphRef.apply<A>(_:)"
+    },
+    {
+     "ms": 12.3,
+     "share": 14.3,
+     "f": "Layout.updateLayoutComputer<A>(rule:layoutContext:children:)"
+    },
+    {
+     "ms": 12.3,
+     "share": 14.3,
+     "f": "StatefulRule<>.updateLayoutComputer<A>(layout:environment:attributes:)"
+    },
+    {
+     "ms": 12.2,
+     "share": 14.1,
+     "f": "protocol witness for static _VariadicView_ViewRoot._makeView(root:inputs:body:) in conformance _VStackLayout"
+    },
+    {
+     "ms": 12.2,
+     "share": 14.1,
+     "f": "static VStack._makeView(view:inputs:)"
+    },
+    {
+     "ms": 12.2,
+     "share": 14.1,
+     "f": "protocol witness for static View._makeView(view:inputs:) in conformance VStack<A>"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.8,
+     "f": "specialized StackLayout.UnmanagedImplementation.sizeChildrenIdeally(in:minorProposalForChild:)"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.8,
+     "f": "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _VStackLayout"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.7,
+     "f": "closure #2 in static Layout.makeStaticView(root:inputs:properties:list:)"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.7,
+     "f": "partial apply for closure #2 in static Layout.makeStaticView(root:inputs:properties:list:)"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.7,
+     "f": "specialized MergedElements.makeElements(from:inputs:indirectMap:body:)"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.7,
+     "f": "protocol witness for _ViewList_Elements.makeElements(from:inputs:indirectMap:body:) in conformance MergedElements"
+    },
+    {
+     "ms": 11.9,
+     "share": 13.7,
+     "f": "static Layout.makeStaticView(root:inputs:properties:list:)"
+    },
+    {
+     "ms": 11.5,
+     "share": 13.3,
+     "f": "specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)"
+    },
+    {
+     "ms": 11,
+     "share": 12.8,
+     "f": "static GestureViewModifier.makeView(modifier:inputs:body:)"
+    },
+    {
+     "ms": 10.9,
+     "share": 12.6,
+     "f": "static RendererEffect.makeRendererEffect(effect:inputs:body:)"
+    },
+    {
+     "ms": 10.9,
+     "share": 12.6,
+     "f": "static RendererEffect._makeView(modifier:inputs:body:)"
+    },
+    {
+     "ms": 10.4,
+     "share": 12.1,
+     "f": "specialized static _OffsetEffect._makeView(modifier:inputs:body:)"
+    },
+    {
+     "ms": 10.4,
+     "share": 12.1,
+     "f": "protocol witness for static ViewModifier._makeView(modifier:inputs:body:) in conformance _OffsetEffect"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.5,
+     "f": "protocol witness for static ViewModifier._makeView(modifier:inputs:body:) in conformance AccessibilityContainerModifier"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.5,
+     "f": "closure #2 in DynamicContainerInfo.makeItem(_:uniqueId:container:disableTransitions:)"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.5,
+     "f": "partial apply for closure #2 in DynamicContainerInfo.makeItem(_:uniqueId:container:disableTransitions:)"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.5,
+     "f": "DynamicContainerInfo.makeItem(_:uniqueId:container:disableTransitions:)"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.5,
+     "f": "closure #1 in DynamicContainerInfo.updateItems(disableTransitions:)"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.4,
+     "f": "_ViewList_Node.applySublists(from:style:transform:to:)"
+    },
+    {
+     "ms": 9.9,
+     "share": 11.4,
+     "f": "partial apply for closure #1 in _ViewList_Node.applySublists(from:style:transform:to:)"
+    },
+    {
+     "ms": 9.8,
+     "share": 11.4,
+     "f": "protocol witness for static PreferenceKey.reduce(value:nextValue:) in conformance PresentedLayersKey"
+    },
+    {
+     "ms": 9.8,
+     "share": 11.4,
+     "f": "protocol witness for static _VariadicView_ViewRoot._makeView(root:inputs:body:) in conformance _ZStackLayout"
+    },
+    {
+     "ms": 9.8,
+     "share": 11.4,
+     "f": "static ZStack._makeView(view:inputs:)"
+    },
+    {
+     "ms": 9.8,
+     "share": 11.4,
+     "f": "protocol witness for static View._makeView(view:inputs:) in conformance ZStack<A>"
+    },
+    {
+     "ms": 9.7,
+     "share": 11.3,
+     "f": "StaticLayoutComputer.updateValue()"
+    }
+   ]
+  },
+  {
+   "ms": 35.2,
+   "busy": 35.2,
+   "self": [
+    {
+     "ms": 3.5,
+     "share": 10,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSect"
+    },
+    {
+     "ms": 2.5,
+     "share": 7.1,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+    },
+    {
+     "ms": 1.3,
+     "share": 3.7,
+     "f": "closure #1 in static IAGGraphRef.typeIndex(ctx:body:valueType:flags:update:)"
+    },
+    {
+     "ms": 1,
+     "share": 2.9,
+     "f": "instantiateWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, void const* const*, void**)"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.9,
+     "f": "specialized Double.init<A>(exactly:)"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.9,
+     "f": "(anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) c"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.8,
+     "f": "swift_getAssociatedConformanceWitnessSlow"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.8,
+     "f": "UserDefaults.object(forKey:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.8,
+     "f": "IAG::Graph::update_main_refs(IAG::AttributeID)::$_0::operator()(IAG::AttributeID const&) const"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.8,
+     "f": "StyledTextResponder.containsGlobalPoints(_:cacheKey:options:)"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.8,
+     "f": "util::UntypedTable::lookup(void const*, void const**) const"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.8,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.7,
+     "f": "ResettableGestureRule.resetIfNeeded()"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.2,
+     "f": "memcmp"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.2,
+     "f": "closure #1 in _ButtonGesture.internalBody.getter"
+    },
+    {
+     "ms": 0.4,
+     "share": 1.1,
+     "f": "NSAttributedString.enumerateAttribute(_:in:options:using:)"
+    },
+    {
+     "ms": 0.4,
+     "share": 1,
+     "f": "SpatialDragGesture.phase(state:event:)"
+    },
+    {
+     "ms": 0.4,
+     "share": 1,
+     "f": "partial apply for closure #2 in SpatialDragGesture.body.getter"
+    },
+    {
+     "ms": 0.4,
+     "share": 1,
+     "f": "swift_getWitnessTable"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "MapPhase.updateValue()"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "IAG::Graph::add_attribute(IAG::Subgraph&, unsigned int, void const*, void const*)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "HeadlessRendererHost.eventBindingManager.getter"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "protocol witness for Collection.subscript.read in conformance Int.Words"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "partial apply for closure #1 in _GestureInputs.animatedPosition()"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "AnyGestureResponder.makeWrappedGesture(inputs:makeChild:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "closure #2 in static _MapGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "specialized LayoutGesture.phase(box:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "swift::MetadataPackOrValue* __swift::__runtime::llvm::SmallVectorImpl<swift::MetadataPackOrValue>::insert<swift::MetadataPackOrValue const*, void>(swift::MetadataPackOrValue*, swift::MetadataPackOrValue const*, swift::Me"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "specialized defaultConvertEventLocations<A>(_:converter:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": ".Lkeypath_get"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "SubviewsPhase.updateValue()"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "LeafResponderFilter.updateValue()"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "LeafViewResponder.containsGlobalPoints(_:cacheKey:options:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "specialized static LayoutGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "protocol witness for static GestureModifier._makeGesture(modifier:inputs:body:) in conformance CallbacksGesture<A>"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "static PointerOffset.offset(_:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "IAG::Graph::UpdateStack::update()"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "CoordinateSpaceGesture.CoordinateSpaceEvents.value.getter"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "StyledTextResponder.makeGesture(inputs:)"
+    },
+    {
+     "ms": 0.3,
+     "share": 1,
+     "f": "protocol witness for Rule.value.getter in conformance LayoutPhase<A>"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 34.6,
+     "share": 98.3,
+     "f": "BrowserLagoon.request(_:)"
+    },
+    {
+     "ms": 34.6,
+     "share": 98.3,
+     "f": "motuRequest(_:_:)"
+    },
+    {
+     "ms": 34.3,
+     "share": 97.4,
+     "f": "BrowserLagoon.app(_:)"
+    },
+    {
+     "ms": 34.3,
+     "share": 97.4,
+     "f": "BrowserLagoon.answer(_:)"
+    },
+    {
+     "ms": 34.3,
+     "share": 97.4,
+     "f": "specialized BrowserLagoon.pointer(_:slot:)"
+    },
+    {
+     "ms": 34.2,
+     "share": 97,
+     "f": "motu_request"
+    },
+    {
+     "ms": 33.8,
+     "share": 95.9,
+     "f": "js-to-wasm::"
+    },
+    {
+     "ms": 33.8,
+     "share": 95.9,
+     "f": "request"
+    },
+    {
+     "ms": 33.5,
+     "share": 95,
+     "f": "onmessage"
+    },
+    {
+     "ms": 32.3,
+     "share": 91.8,
+     "f": "_HeadlessRenderer.touch(_:id:at:time:)"
+    },
+    {
+     "ms": 31.7,
+     "share": 90,
+     "f": "EventBindingManager.sendDownstream(_:)"
+    },
+    {
+     "ms": 31.7,
+     "share": 90,
+     "f": "EventBindingManager.send(_:)"
+    },
+    {
+     "ms": 26.2,
+     "share": 74.4,
+     "f": "protocol witness for EventGraphHost.sendEvents(_:rootNode:at:) in conformance HeadlessRendererHost"
+    },
+    {
+     "ms": 25.9,
+     "share": 73.5,
+     "f": "ViewGraph.sendEvents(_:rootNode:at:)"
+    },
+    {
+     "ms": 24.3,
+     "share": 69,
+     "f": "IAG::Graph::UpdateStack::update()"
+    },
+    {
+     "ms": 24.3,
+     "share": 69,
+     "f": "IAG::Graph::update_attribute(IAG::data::ptr<IAG::Node>, unsigned int)"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "IAG::Graph::input_value_ref_slow(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*, unsigned int)"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "IAG::Graph::input_value_ref(IAG::data::ptr<IAG::Node>, IAG::AttributeID, unsigned int, unsigned char, IAG::swift::metadata const&, unsigned char*)"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "(anonymous namespace)::get_value(IAG::AttributeID, unsigned int, unsigned int, IAG::swift::metadata const&)"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "IAGGraphGetValue"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "Attribute.wrappedValue.unsafeAddressor"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "Attribute.value.unsafeAddressor"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "IAG::Graph::value_ref(IAG::AttributeID, unsigned int, IAG::swift::metadata const&, unsigned char*)"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "IAGGraphGetWeakValue"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "WeakAttribute.value.getter"
+    },
+    {
+     "ms": 21.8,
+     "share": 61.9,
+     "f": "WeakAttribute.wrappedValue.getter"
+    },
+    {
+     "ms": 21.5,
+     "share": 60.9,
+     "f": "protocol witness for Rule.value.getter in conformance LayoutPhase<A>"
+    },
+    {
+     "ms": 21.5,
+     "share": 60.9,
+     "f": "DefaultRule.value.getter"
+    },
+    {
+     "ms": 21.5,
+     "share": 60.9,
+     "f": "protocol witness for Rule.value.getter in conformance DefaultRule<A>"
+    },
+    {
+     "ms": 21.5,
+     "share": 60.9,
+     "f": "OptionalAttribute.value.getter"
+    },
+    {
+     "ms": 21.5,
+     "share": 60.9,
+     "f": "OptionalAttribute.wrappedValue.getter"
+    },
+    {
+     "ms": 21.1,
+     "share": 60,
+     "f": "LayoutPhase.value.getter"
+    },
+    {
+     "ms": 20.5,
+     "share": 58.1,
+     "f": "specialized LayoutGesture.phase(box:)"
+    },
+    {
+     "ms": 18.5,
+     "share": 52.4,
+     "f": "MapPhase.updateValue()"
+    },
+    {
+     "ms": 18.5,
+     "share": 52.4,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance MapPhase<A, B>"
+    },
+    {
+     "ms": 17.2,
+     "share": 48.8,
+     "f": "protocol witness for Rule.value.getter in conformance ExclusivePhase<A, B>"
+    },
+    {
+     "ms": 16.9,
+     "share": 47.9,
+     "f": "ExclusivePhase.value.getter"
+    },
+    {
+     "ms": 11.2,
+     "share": 31.9,
+     "f": "IAGSubgraphRef.apply<A>(_:)"
+    },
+    {
+     "ms": 9.6,
+     "share": 27.2,
+     "f": "ExclusivePhase.phase1.getter"
+    },
+    {
+     "ms": 8.7,
+     "share": 24.7,
+     "f": "ExclusivePhase.phase2.getter"
+    },
+    {
+     "ms": 8.4,
+     "share": 23.7,
+     "f": "SubviewsPhase.updateValue()"
+    },
+    {
+     "ms": 8.4,
+     "share": 23.7,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance SubviewsPhase"
+    },
+    {
+     "ms": 8.3,
+     "share": 23.6,
+     "f": "AnyGestureInfo.updateValue()"
+    },
+    {
+     "ms": 8.3,
+     "share": 23.6,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance AnyGestureInfo<A>"
+    },
+    {
+     "ms": 7.9,
+     "share": 22.5,
+     "f": "closure #1 in AnyGestureInfo.makeItem(_:uniqueId:)"
+    },
+    {
+     "ms": 7.9,
+     "share": 22.5,
+     "f": "partial apply for closure #1 in AnyGestureInfo.makeItem(_:uniqueId:)"
+    },
+    {
+     "ms": 7.9,
+     "share": 22.5,
+     "f": "AnyGestureInfo.makeItem(_:uniqueId:)"
+    },
+    {
+     "ms": 7.6,
+     "share": 21.5,
+     "f": "AnyGestureStorage.makeChild(uniqueId:container:inputs:)"
+    },
+    {
+     "ms": 7.4,
+     "share": 21.1,
+     "f": "swift_getTypeByMangledName"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "protocol witness for static GestureModifier._makeGesture(modifier:inputs:body:) in conformance CallbacksGesture<A>"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "static ModifierGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "closure #2 in static ModifierGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "partial apply for closure #2 in static ModifierGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "specialized static ContentGesture._makeGesture(modifier:inputs:body:)"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "protocol witness for static GestureModifier._makeGesture(modifier:inputs:body:) in conformance ContentGesture<A>"
+    },
+    {
+     "ms": 7.2,
+     "share": 20.6,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance ModifierGesture<A, B>"
+    },
+    {
+     "ms": 7.1,
+     "share": 20.2,
+     "f": "swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)"
+    },
+    {
+     "ms": 7.1,
+     "share": 20.2,
+     "f": "swift_getTypeByMangledNode"
+    },
+    {
+     "ms": 6.9,
+     "share": 19.6,
+     "f": "static PubliclyPrimitiveGesture.makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 6.9,
+     "share": 19.6,
+     "f": "static CallbacksGesture._makeGesture(modifier:inputs:body:)"
+    },
+    {
+     "ms": 6.9,
+     "share": 19.6,
+     "f": "CallbacksPhase.updateValue()"
+    },
+    {
+     "ms": 6.9,
+     "share": 19.6,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance CallbacksPhase<A>"
+    },
+    {
+     "ms": 6.6,
+     "share": 18.8,
+     "f": "Attribute.changedValue(options:)"
+    },
+    {
+     "ms": 6.6,
+     "share": 18.7,
+     "f": "ContentPhase.updateValue()"
+    },
+    {
+     "ms": 6.6,
+     "share": 18.7,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance ContentPhase<A>"
+    },
+    {
+     "ms": 6.4,
+     "share": 18.1,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+    },
+    {
+     "ms": 5.7,
+     "share": 16.1,
+     "f": "static Gesture<>._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 4.9,
+     "share": 13.9,
+     "f": "(anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) c"
+    },
+    {
+     "ms": 4.8,
+     "share": 13.5,
+     "f": "swift_getAssociatedTypeWitnessSlow"
+    },
+    {
+     "ms": 4.6,
+     "share": 13.1,
+     "f": "DependentPhase.value.getter"
+    },
+    {
+     "ms": 4.6,
+     "share": 13.1,
+     "f": "protocol witness for Rule.value.getter in conformance DependentPhase<A>"
+    },
+    {
+     "ms": 4.6,
+     "share": 13,
+     "f": "_gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::"
+    },
+    {
+     "ms": 4.6,
+     "share": 12.9,
+     "f": "swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llv"
+    },
+    {
+     "ms": 4.3,
+     "share": 12.2,
+     "f": "(anonymous namespace)::DecodedMetadataBuilder::createDependentMemberType(__swift::__runtime::llvm::StringRef, swift::MetadataPackOrValue, swift::TargetProtocolDescriptorRef<swift::InProcess>) const"
+    },
+    {
+     "ms": 4.2,
+     "share": 11.9,
+     "f": "withUnsafePointer<A, B, C>(to:_:)"
+    },
+    {
+     "ms": 4.1,
+     "share": 11.8,
+     "f": "swift_getAssociatedTypeWitness"
+    },
+    {
+     "ms": 3.9,
+     "share": 11,
+     "f": "static _EndedGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 3.9,
+     "share": 11,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance _EndedGesture<A>"
+    },
+    {
+     "ms": 3.7,
+     "share": 10.5,
+     "f": ".L__unnamed_1"
+    },
+    {
+     "ms": 3.7,
+     "share": 10.4,
+     "f": "StateContainerPhase.updateValue()"
+    },
+    {
+     "ms": 3.7,
+     "share": 10.4,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance StateContainerPhase<A, B, C>"
+    },
+    {
+     "ms": 3.5,
+     "share": 10.1,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance DragGesture"
+    },
+    {
+     "ms": 3.5,
+     "share": 10.1,
+     "f": "static _ChangedGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 3.5,
+     "share": 10.1,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance _ChangedGesture<A>"
+    },
+    {
+     "ms": 3.5,
+     "share": 10,
+     "f": "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSect"
+    },
+    {
+     "ms": 3.4,
+     "share": 9.6,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance _ButtonGesture"
+    },
+    {
+     "ms": 3.4,
+     "share": 9.6,
+     "f": "static GestureLabelModifier._makeGesture(modifier:inputs:body:)"
+    },
+    {
+     "ms": 3.4,
+     "share": 9.6,
+     "f": "protocol witness for static GestureModifier._makeGesture(modifier:inputs:body:) in conformance GestureLabelModifier<A>"
+    },
+    {
+     "ms": 3.3,
+     "share": 9.5,
+     "f": "swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeGenericArgs(swift::Demangle::__runtime::Node*, unsigned int, __swift::__runtime::llvm::SmallVectorImpl<swift::MetadataPackOrVa"
+    },
+    {
+     "ms": 3.3,
+     "share": 9.4,
+     "f": "UpdateLayoutGestureBox.value.getter"
+    },
+    {
+     "ms": 3.3,
+     "share": 9.4,
+     "f": "protocol witness for Rule.value.getter in conformance UpdateLayoutGestureBox<A>"
+    },
+    {
+     "ms": 3.2,
+     "share": 9.2,
+     "f": "EventFilterPhase.value.getter"
+    },
+    {
+     "ms": 3.2,
+     "share": 9.2,
+     "f": "protocol witness for Rule.value.getter in conformance EventFilterPhase<A>"
+    },
+    {
+     "ms": 3.1,
+     "share": 8.9,
+     "f": "IAG::Subgraph::update(unsigned char)"
+    },
+    {
+     "ms": 3.1,
+     "share": 8.9,
+     "f": "IAGSubgraphUpdate"
+    },
+    {
+     "ms": 3,
+     "share": 8.4,
+     "f": "LayoutGestureBox.willSendEvents<A>(_:gesture:boxValueAttribute:)"
+    },
+    {
+     "ms": 2.9,
+     "share": 8.3,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance SpatialDragGesture"
+    },
+    {
+     "ms": 2.9,
+     "share": 8.3,
+     "f": "static CategoryGesture._makeGesture(modifier:inputs:body:)"
+    },
+    {
+     "ms": 2.9,
+     "share": 8.3,
+     "f": "protocol witness for static GestureModifier._makeGesture(modifier:inputs:body:) in conformance CategoryGesture<A>"
+    },
+    {
+     "ms": 2.8,
+     "share": 7.8,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance _ButtonGesture.LegacyBody"
+    },
+    {
+     "ms": 2.8,
+     "share": 7.8,
+     "f": "static StaticIf<>._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 2.8,
+     "share": 7.8,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance <> StaticIf<A, B, C>"
+    },
+    {
+     "ms": 2.6,
+     "share": 7.4,
+     "f": "BodyAccessor.makeBody(container:inputs:fields:)"
+    },
+    {
+     "ms": 2.6,
+     "share": 7.4,
+     "f": "swift_once"
+    },
+    {
+     "ms": 2.6,
+     "share": 7.4,
+     "f": "one-time initialization function for _eventDebugTriggers"
+    },
+    {
+     "ms": 2.3,
+     "share": 6.6,
+     "f": "closure #1 in LayoutGestureBox.willSendEvents<A>(_:gesture:boxValueAttribute:)"
+    },
+    {
+     "ms": 2.3,
+     "share": 6.6,
+     "f": "partial apply for closure #1 in LayoutGestureBox.willSendEvents<A>(_:gesture:boxValueAttribute:)"
+    },
+    {
+     "ms": 2.3,
+     "share": 6.6,
+     "f": "Attribute.init<A>(body:value:flags:update:)"
+    },
+    {
+     "ms": 2.3,
+     "share": 6.6,
+     "f": "partial apply for closure #1 in Attribute.init<A>(_:)"
+    },
+    {
+     "ms": 2.3,
+     "share": 6.6,
+     "f": "Attribute.init<A>(_:)"
+    },
+    {
+     "ms": 2.2,
+     "share": 6.3,
+     "f": "IAG::swift::metadata::visit(IAG::swift::metadata_visitor&) const"
+    },
+    {
+     "ms": 2.2,
+     "share": 6.3,
+     "f": "HitTestBindingResponder.bindEvent(_:)"
+    },
+    {
+     "ms": 2.2,
+     "share": 6.2,
+     "f": "IAG::Graph::value_set_internal(IAG::data::ptr<IAG::Node>, IAG::Node&, void const*, IAG::swift::metadata const&)"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.9,
+     "f": "closure #2 in static _MapGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.9,
+     "f": "partial apply for closure #2 in static _MapGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.9,
+     "f": "static MapGesture._makeGesture(modifier:inputs:body:)"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.9,
+     "f": "static _MapGesture._makeGesture(gesture:inputs:)"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.9,
+     "f": "protocol witness for static Gesture._makeGesture(gesture:inputs:) in conformance _MapGesture<A, B>"
+    },
+    {
+     "ms": 2,
+     "share": 5.7,
+     "f": "tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swi"
+    },
+    {
+     "ms": 2,
+     "share": 5.7,
+     "f": "swift_dynamicCast"
+    },
+    {
+     "ms": 2,
+     "share": 5.6,
+     "f": "AnyGestureResponder.makeWrappedGesture(inputs:makeChild:)"
+    },
+    {
+     "ms": 2,
+     "share": 5.6,
+     "f": "GestureResponder.makeGesture(inputs:)"
+    },
+    {
+     "ms": 2,
+     "share": 5.6,
+     "f": "IAG::Graph::intern_type(IAG::swift::metadata const*, IAG::ClosureFunction<IAGAttributeType const*>)"
+    },
+    {
+     "ms": 2,
+     "share": 5.6,
+     "f": "IAGGraphInternAttributeType"
+    },
+    {
+     "ms": 1.9,
+     "share": 5.3,
+     "f": "EventListenerPhase.updateValue()"
+    },
+    {
+     "ms": 1.9,
+     "share": 5.3,
+     "f": "protocol witness for StatefulRule.updateValue() in conformance EventListenerPhase<A>"
+    },
+    {
+     "ms": 1.9,
+     "share": 5.3,
+     "f": "IAGGraphSetOutputValue"
+    },
+    {
+     "ms": 1.9,
+     "share": 5.3,
+     "f": "IAG::(anonymous namespace)::TypeDescriptorCache::fetch(IAG::swift::metadata const&, unsigned int, IAG::LayoutDescriptor::HeapMode, unsigned int)"
+    },
+    {
+     "ms": 1.9,
+     "share": 5.3,
+     "f": "IAG::LayoutDescriptor::fetch(IAG::swift::metadata const&, unsigned int, unsigned int)"
+    },
+    {
+     "ms": 1.7,
+     "share": 4.7,
+     "f": "specialized Double.init<A>(exactly:)"
+    },
+    {
+     "ms": 1.7,
+     "share": 4.7,
+     "f": "specialized Double.init(exactly:)"
+    },
+    {
+     "ms": 1.7,
+     "share": 4.7,
+     "f": "specialized static Double._conditionallyBridgeFromObjectiveC(_:result:)"
+    },
+    {
+     "ms": 1.7,
+     "share": 4.7,
+     "f": "protocol witness for static _ObjectiveCBridgeable._conditionallyBridgeFromObjectiveC(_:result:) in conformance Double"
+    },
+    {
+     "ms": 1.7,
+     "share": 4.7,
+     "f": "tryCastFromClassToObjCBridgeable(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, "
+    },
+    {
+     "ms": 1.6,
+     "share": 4.7,
+     "f": "closure #1 in closure #1 in GestureResponder.makeGesture(inputs:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.7,
+     "f": "closure #1 in GestureResponder.makeGesture(inputs:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.7,
+     "f": "partial apply for closure #1 in GestureResponder.makeGesture(inputs:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.7,
+     "f": "closure #1 in AnyGestureResponder.makeWrappedGesture(inputs:makeChild:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.7,
+     "f": "partial apply for closure #1 in AnyGestureResponder.makeWrappedGesture(inputs:makeChild:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "EventFilterEvents.value.getter"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "protocol witness for Rule.value.getter in conformance EventFilterEvents<A>"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "static DependentGesture._makeGesture(modifier:inputs:body:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "protocol witness for static GestureModifier._makeGesture(modifier:inputs:body:) in conformance DependentGesture<A>"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "UserDefaults.object(forKey:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "UserDefaults.string(forKey:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "MultiViewResponder.containsGlobalPoints(_:cacheKey:options:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.6,
+     "f": "ViewResponder.hitTest(globalPoints:weights:mask:cacheKey:options:)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.5,
+     "f": "swift_getTypeByMangledNameInContextImpl(char const*, unsigned long, swift::TargetContextDescriptor<swift::InProcess> const*, void const* const*)"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.5,
+     "f": "swift_conformsToProtocolCommon"
+    },
+    {
+     "ms": 1.6,
+     "share": 4.4,
+     "f": "partial apply for closure #1 in RuleContext.value.setter"
+    }
+   ]
+  }
+ ]
+}

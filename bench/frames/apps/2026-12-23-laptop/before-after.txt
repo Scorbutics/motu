@@ -1,0 +1,36 @@
+## old 1
+{"scenario":"wiggles-scroll","frames":280,"over33":5,"over16":71,"total":{"p50":12.7,"p95":26,"max":91.2},"engine":{"p50":5,"p95":11.8,"max":31.9},"paint":{"p50":6.3,"p95":10.6,"max":28.4},"kB":30.7}
+  slowest: 91.2 (engine 24.7, paint 21.9), 44 (engine 31.9, paint 11.7), 42.7 (engine 13.3, paint 28.4), 41.1 (engine 23.1, paint 17.5), 34.6 (engine 14.2, paint 19.8), 32.6 (engine 3.3, paint 8.2)
+{"scenario":"wiggles-push","frames":87,"over33":8,"over16":63,"total":{"p50":19,"p95":45.1,"max":325.2},"engine":{"p50":12.2,"p95":20.8,"max":26.9},"paint":{"p50":5.9,"p95":13.7,"max":40.6},"kB":40.1}
+  slowest: 325.2 (engine 8.1, paint 7.7), 133.5 (engine 5.2, paint 3.4), 70.3 (engine 6.2, paint 3.8), 58 (engine 16.7, paint 40.6), 45.1 (engine 20.6, paint 23.8), 41 (engine 26.9, paint 13.4)
+{"scenario":"2048-swipes","frames":276,"over33":2,"over16":17,"total":{"p50":8.2,"p95":22,"max":56.8},"engine":{"p50":3.9,"p95":6.7,"max":16.7},"paint":{"p50":3.4,"p95":6.7,"max":23.2},"kB":43.3}
+  slowest: 56.8 (engine 3.8, paint 2.4), 41.1 (engine 4.4, paint 2.3), 32.9 (engine 4.8, paint 3.7), 29.1 (engine 5.6, paint 23.2), 27.2 (engine 5.2, paint 3), 26.7 (engine 14.5, paint 11.2)
+{"scenario":"curves-play","frames":250,"over33":2,"over16":7,"total":{"p50":10.7,"p95":15.3,"max":74.9},"engine":{"p50":8.9,"p95":12.5,"max":64.6},"paint":{"p50":1.5,"p95":2.4,"max":19.8},"kB":61.1}
+  slowest: 74.9 (engine 64.6, paint 2.3), 60.2 (engine 6.3, paint 9.9), 32.5 (engine 27.1, paint 2.7), 30.2 (engine 10, paint 19.8), 29.1 (engine 26.8, paint 1.9), 28.3 (engine 5.1, paint 1)
+## new 1
+{"scenario":"wiggles-scroll","frames":313,"over33":3,"over16":31,"total":{"p50":9.9,"p95":19.2,"max":64.8},"engine":{"p50":3.1,"p95":8.4,"max":28.7},"paint":{"p50":5.7,"p95":10.1,"max":21.5},"kB":19.7}
+  slowest: 64.8 (engine 28.7, paint 17.3), 38.8 (engine 21.3, paint 13.9), 36.9 (engine 20.2, paint 12), 29.4 (engine 21, paint 5.5), 28.6 (engine 6.4, paint 21.5), 27.5 (engine 15.8, paint 9.7)
+{"scenario":"wiggles-push","frames":106,"over33":5,"over16":53,"total":{"p50":16.7,"p95":27.7,"max":230.4},"engine":{"p50":10.1,"p95":18.7,"max":176.6},"paint":{"p50":5.8,"p95":10.5,"max":27.4},"kB":28.1}
+  slowest: 230.4 (engine 176.6, paint 5.5), 80.5 (engine 76.8, paint 3.2), 55.3 (engine 29.7, paint 25.1), 41.7 (engine 13.8, paint 27.4), 34.3 (engine 7.4, paint 16.2), 27.7 (engine 5, paint 10.4)
+{"scenario":"2048-swipes","frames":275,"over33":4,"over16":11,"total":{"p50":6.1,"p95":15.1,"max":53.5},"engine":{"p50":1.7,"p95":4.5,"max":30.7},"paint":{"p50":3.7,"p95":8.1,"max":47.3},"kB":24.2}
+  slowest: 53.5 (engine 5.2, paint 47.3), 38.9 (engine 2.1, paint 36.4), 34.8 (engine 1.6, paint 32.4), 34.7 (engine 30.7, paint 2.1), 30.1 (engine 1.3, paint 2.3), 24.4 (engine 6.9, paint 16.7)
+{"scenario":"curves-play","frames":251,"over33":2,"over16":14,"total":{"p50":8.6,"p95":18.5,"max":101.3},"engine":{"p50":6.7,"p95":13.6,"max":57.7},"paint":{"p50":1.5,"p95":2.9,"max":7.7},"kB":31}
+  slowest: 101.3 (engine 57.7, paint 2.3), 35.3 (engine 18.8, paint 7.7), 27.8 (engine 22.4, paint 4.2), 26.7 (engine 19.6, paint 5.8), 24.5 (engine 22.3, paint 1.8), 23.4 (engine 19.9, paint 2.9)
+## old 2
+{"scenario":"wiggles-scroll","frames":296,"over33":4,"over16":49,"total":{"p50":11.8,"p95":23.1,"max":87.8},"engine":{"p50":4.8,"p95":11.7,"max":26.8},"paint":{"p50":5.6,"p95":10.7,"max":29.7},"kB":30.7}
+  slowest: 87.8 (engine 24.3, paint 22.9), 44.9 (engine 26.8, paint 15.8), 44.5 (engine 14, paint 29.7), 41.2 (engine 21.4, paint 15.4), 31.7 (engine 13.2, paint 16.6), 31.5 (engine 13.4, paint 17.8)
+{"scenario":"wiggles-push","frames":85,"over33":8,"over16":65,"total":{"p50":19.4,"p95":47.7,"max":327.6},"engine":{"p50":12.4,"p95":20.6,"max":27.5},"paint":{"p50":6.4,"p95":13.9,"max":34.7},"kB":38.9}
+  slowest: 327.6 (engine 10.1, paint 5.4), 149.3 (engine 5, paint 3.2), 64.9 (engine 6.2, paint 4.5), 57.3 (engine 22.2, paint 34.7), 47.7 (engine 20.4, paint 26.7), 35.9 (engine 20.6, paint 14.7)
+{"scenario":"2048-swipes","frames":273,"over33":4,"over16":21,"total":{"p50":9,"p95":24.3,"max":53.9},"engine":{"p50":4.4,"p95":7.8,"max":20.6},"paint":{"p50":3.7,"p95":7,"max":34.5},"kB":41.7}
+  slowest: 53.9 (engine 3.6, paint 2.9), 40.4 (engine 3.3, paint 1.9), 38.5 (engine 3.4, paint 34.5), 34.4 (engine 4.6, paint 3.5), 30.8 (engine 13.7, paint 16.3), 28.8 (engine 20.6, paint 7.9)
+{"scenario":"curves-play","frames":250,"over33":3,"over16":16,"total":{"p50":10.6,"p95":17.9,"max":122.3},"engine":{"p50":8.7,"p95":14.3,"max":90.5},"paint":{"p50":1.4,"p95":2.5,"max":19.3},"kB":61.1}
+  slowest: 122.3 (engine 90.5, paint 2.2), 60.3 (engine 8.7, paint 8.6), 35.8 (engine 29.8, paint 2.7), 30 (engine 26.7, paint 2.5), 29.8 (engine 20.8, paint 8.4), 29.1 (engine 9.4, paint 19.3)
+## new 2
+{"scenario":"wiggles-scroll","frames":322,"over33":1,"over16":25,"total":{"p50":10.9,"p95":20,"max":87},"engine":{"p50":3.5,"p95":8.3,"max":28.1},"paint":{"p50":5.8,"p95":11.4,"max":20},"kB":19.7}
+  slowest: 87 (engine 28.1, paint 20), 31.6 (engine 16.8, paint 14.2), 31.3 (engine 18, paint 12.8), 28.3 (engine 11.9, paint 15), 27.7 (engine 8.3, paint 18.7), 24.7 (engine 5.7, paint 18.3)
+{"scenario":"wiggles-push","frames":98,"over33":7,"over16":45,"total":{"p50":16.1,"p95":40.9,"max":236.4},"engine":{"p50":9.6,"p95":23.4,"max":180.3},"paint":{"p50":6,"p95":15.8,"max":26.1},"kB":28.1}
+  slowest: 236.4 (engine 180.3, paint 7.4), 62 (engine 58.5, paint 3.3), 41.9 (engine 19.4, paint 21.9), 41.4 (engine 34.9, paint 6.2), 40.9 (engine 14.1, paint 26.1), 37 (engine 28.7, paint 7.5)
+{"scenario":"2048-swipes","frames":278,"over33":3,"over16":8,"total":{"p50":5.7,"p95":11.3,"max":64.4},"engine":{"p50":1.5,"p95":3,"max":50.8},"paint":{"p50":3.4,"p95":7.4,"max":43.9},"kB":22.7}
+  slowest: 64.4 (engine 50.8, paint 2.1), 46.7 (engine 2.1, paint 43.9), 36.8 (engine 1.2, paint 2.4), 26.3 (engine 2.3, paint 23.4), 23.5 (engine 1.7, paint 21.2), 22.8 (engine 1.6, paint 20.8)
+{"scenario":"curves-play","frames":252,"over33":2,"over16":12,"total":{"p50":8.2,"p95":14.9,"max":94.2},"engine":{"p50":6.1,"p95":12.3,"max":59.8},"paint":{"p50":1.6,"p95":3.1,"max":8.4},"kB":31}
+  slowest: 94.2 (engine 59.8, paint 2.7), 34.1 (engine 20.7, paint 8.4), 30.4 (engine 24.9, paint 4.3), 28.6 (engine 26.4, paint 1.9), 28.4 (engine 20.8, paint 6.4), 27.3 (engine 23.5, paint 3.2)

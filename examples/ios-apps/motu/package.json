@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "The sample iOS apps (../../ios-samples) running in the viewer's browser: their Swift compiled to WebAssembly with OpenSwiftUI (../../ios-samples/motu/wasm), published with the lagoon.",
+  "description": "The sample iOS apps (../../ios-samples) running in the viewer's browser: their Swift compiled to WebAssembly with OpenSwiftUI (../../ios-samples/motu/linux), published with the lagoon.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {

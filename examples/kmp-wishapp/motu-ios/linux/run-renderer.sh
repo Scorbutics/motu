@@ -27,17 +27,7 @@ if [ "$config" = release ]; then testable=(-Xswiftc -enable-testing); fi
 # As the other hosts: the app's code inlines the engine's opaque types (examples/ios-scrumdinger/motu/linux).
 testable+=(-Xswiftc -disable-incremental-imports)
 
-"$here/../../upstream.sh"
-"$here/deps.sh"
-
-# The app's Kotlin. Its iOS side at this commit still calls TagEntity(id:title:) and a WishEntity without the
-# parameters its shared module has added since (each with a default): Kotlin's export has no default arguments,
-# so on a Mac those calls do not compile either. --default-arguments writes them.
-"$repo/packages/ios-kmp/build.sh" --project "$here/../../upstream" --out "$here/Generated" --linux-lib napier:2.7.1 --default-arguments
-
-# Its SwiftUI: links to its files (App/), less excluded.json, `@objc` and `#selector` rewritten where used.
-node "$repo/swift/linux-renderer/objc-free.mjs" "$app" "$here/App" > /dev/null
-node -e 'for (const f of Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).files)) require("fs").rmSync(`${process.argv[2]}/${f}`);' "$here/excluded.json" "$here/App"
+"$here/prepare.sh"
 
 say "registry: the islands' targets → Sources/MotuLagoonLinux/Registry.generated.swift"
 node "$here/../ios/targets.mjs" > "$build/targets.txt"

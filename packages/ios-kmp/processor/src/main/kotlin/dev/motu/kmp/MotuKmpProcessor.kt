@@ -49,6 +49,12 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
      */
     private val defaultArguments = env.options["motu.defaultArguments"] == "true"
 
+    /**
+     * The browser's bridge: Kotlin/Wasm's module beside the app's, in place of a library linked with it. Its
+     * exports take WebAssembly's own types, so a handle is a number (runtime-wasm/) and a small number an Int.
+     */
+    private val wasm = env.options["motu.wasm"] == "true"
+
     private val kt = StringBuilder()
     private val c = StringBuilder()
     private val swift = StringBuilder()
@@ -71,7 +77,7 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
         val dependencies = Dependencies(aggregating = true, *files.toTypedArray())
         fun write(name: String, ext: String, text: String) =
             env.codeGenerator.createNewFile(dependencies, "", name, ext).use { it.write(text.toByteArray()) }
-        write("MotuKmpBridge", "kt", KOTLIN_HEAD + kt)
+        write("MotuKmpBridge", "kt", (if (wasm) WASM_HEAD else KOTLIN_HEAD) + kt)
         write("motu_kmp", "h", C_HEAD + c + "\n#endif\n")
         write(module, "swift", SWIFT_HEAD + swift)
         write("$module.skipped", "txt", skipped.joinToString("") { it + "\n" })
@@ -143,7 +149,14 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
 
     // --- Types ------------------------------------------------------------------------------------
 
-    private class Primitive(val kotlin: String, val swift: String, val c: String, val boxed: String, val read: String)
+    private class Primitive(val kotlin: String, val swift: String, val c: String, val boxed: String, val read: String) {
+        /** The type of a WebAssembly export, and the value to and from it. */
+        val exported get() = when (kotlin) { "Long", "ULong" -> "Long"; "Float" -> "Float"; "Double" -> "Double"; else -> "Int" }
+        fun imported(v: String) = when (kotlin) { exported -> v; "Boolean" -> "($v != 0)"; "Char" -> "$v.toChar()"; else -> "$v.to$kotlin()" }
+        fun export(v: String) = when (kotlin) { exported -> v; "Boolean" -> "(if ($v) 1 else 0)"; "Char" -> "($v).code"; else -> "($v).to$exported()" }
+    }
+    private val handle get() = if (wasm) "Int" else "COpaquePointer?"
+    private fun exported(symbol: String) = if (wasm) "@WasmExport(\"$symbol\")" else "@CName(\"$symbol\")"
 
     private fun KSType.expanded(): KSType {
         var t = this
@@ -241,19 +254,22 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
         val symbol = "motu_${thunks++}_" + name.filter { it.isLetterOrDigit() || it == '_' }
         val ktParams = mutableListOf<String>()
         val cParams = mutableListOf<String>()
-        if (receiver?.type != null) { ktParams += "self: COpaquePointer?"; cParams += "void *_Nullable self" }
+        if (receiver?.type != null) { ktParams += "self: $handle"; cParams += "void *_Nullable self" }
         parameters.forEachIndexed { i, p ->
             val primitive = p.type.primitive()
-            ktParams += "a$i: ${primitive?.kotlin ?: "COpaquePointer?"}"
+            ktParams += "a$i: ${primitive?.let { if (wasm) it.exported else it.kotlin } ?: handle}"
             cParams += "${primitive?.c ?: "void *_Nullable"} a$i"
         }
         if (extra.isNotEmpty()) { ktParams += extra; cParams += extraC }
-        val result = if (void) "Unit" else returns?.kotlin ?: "COpaquePointer?"
-        val taken = parameters.mapIndexedNotNull { i, p -> if (p.type.primitive() != null) null else "    val v$i = motuTake(a$i) as ${kotlinType(p.type)}\n" }.joinToString("")
-        val names = parameters.mapIndexed { i, p -> if (p.type.primitive() != null) "a$i" else "v$i" }
+        val result = if (void) "Unit" else returns?.let { if (wasm) it.exported else it.kotlin } ?: handle
+        val taken = parameters.mapIndexedNotNull { i, p ->
+            val primitive = p.type.primitive()
+            if (primitive == null) "    val v$i = motuTake(a$i) as ${kotlinType(p.type)}\n" else if (wasm) "    val v$i = ${primitive.imported("a$i")}\n" else null
+        }.joinToString("")
+        val names = parameters.mapIndexed { i, p -> if (p.type.primitive() != null && !wasm) "a$i" else "v$i" }
         val it = if (receiver?.type != null) "    val it = motuPeek(self) as ${receiver.type}\n" else ""
-        kt.append("@CName(\"$symbol\")\nfun $symbol(${ktParams.joinToString()}): $result {\n$it$taken    ${body(names)}\n}\n\n")
-        c.append("${if (void) "void" else returns?.c ?: "void *_Nullable"} $symbol(${cParams.joinToString().ifEmpty { "void" }});\n")
+        kt.append("${exported(symbol)}\nfun $symbol(${ktParams.joinToString()}): $result {\n$it$taken    ${body(names)}\n}\n\n")
+        c.append("${if (void) "void" else returns?.c ?: "void *_Nullable"} $symbol(${cParams.joinToString().ifEmpty { "void" }}) MOTU_KMP($symbol);\n")
         return symbol
     }
 
@@ -270,7 +286,7 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
     private fun nativeFlow(item: String) =
         "(_ onItem: @escaping ($item, @escaping () -> KotlinUnit, KotlinUnit) -> KotlinUnit, _ onComplete: @escaping (Error?, KotlinUnit) -> KotlinUnit, _ onCancelled: @escaping (Error, KotlinUnit) -> KotlinUnit) -> () -> KotlinUnit"
 
-    private val coroutine = listOf("context: COpaquePointer?", "report: MotuReport").joinToString()
+    private val coroutine get() = "context: $handle, report: MotuReport"
     private val coroutineC = "void *_Nullable context, MotuReport report"
 
     /**
@@ -304,7 +320,7 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
             throws -> {
                 val from = if (returns.isUnit()) "" else unboxed(returns, fromKotlin(returns, if (returns.isMarkedNullable) "h" else "h!"))
                 arguments(receiver, parameters)
-                val symbol = thunk(name, receiver, parameters, null, false, "error: CPointer<COpaquePointerVar>?", "void *_Nullable *_Nonnull error") { a -> "return motuThrows(error) { motuGive(${call(a)}) }" }
+                val symbol = thunk(name, receiver, parameters, null, false, if (wasm) "error: Int" else "error: CPointer<COpaquePointerVar>?", "void *_Nullable *_Nonnull error") { a -> "return motuThrows(error) { motuGive(${call(a)}) }" }
                 val run = "try kThrows { error in $symbol(${arguments(receiver, parameters, listOf("error"))}) }"
                 if (returns.isUnit()) out.append("$head throws {\n$indent    $run.map(motu_kt_dispose)\n$indent}\n")
                 else out.append("$head throws -> ${swiftType(returns)} {\n$indent    let h = $run\n$indent    return $from\n$indent}\n")
@@ -314,7 +330,7 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
                 val type = swiftType(returns)
                 val from = if (primitive != null || returns.isUnit()) "" else fromKotlin(returns, if (returns.isMarkedNullable) "h" else "h!")
                 arguments(receiver, parameters)
-                val symbol = thunk(name, receiver, parameters, primitive, returns.isUnit(), "", "") { a -> if (returns.isUnit()) call(a) else if (primitive != null) "return ${call(a)}" else "return motuGive(${call(a)})" }
+                val symbol = thunk(name, receiver, parameters, primitive, returns.isUnit(), "", "") { a -> if (returns.isUnit()) call(a) else if (primitive != null) "return ${if (wasm) primitive.export(call(a)) else call(a)}" else "return motuGive(${call(a)})" }
                 val run = "$symbol(${arguments(receiver, parameters)})"
                 val shown = if (property) " $type" else if (returns.isUnit()) "" else " -> $type"
                 val body = if (primitive != null || returns.isUnit()) run else "let h = $run\n$indent    return $from"
@@ -534,10 +550,10 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
     private fun typeTable() {
         fun depth(d: KSClassDeclaration): Int = d.exportedSuper()?.let { depth(it) + 1 } ?: 0
         val concrete = classes.values.filter { it.classKind != ClassKind.INTERFACE }.sortedByDescending(::depth)
-        kt.append("@CName(\"motu_kt_type\")\nfun motu_kt_type(handle: COpaquePointer?): Int = when (motuPeek(handle)) {\n")
+        kt.append("${exported("motu_kt_type")}\nfun motu_kt_type(handle: $handle): Int = when (motuPeek(handle)) {\n")
         concrete.forEachIndexed { i, d -> kt.append("    is ${d.qualifiedName!!.asString()} -> $i\n") }
         kt.append("    is Throwable -> -2\n    else -> -1\n}\n")
-        c.append("int32_t motu_kt_type(void *_Nullable handle);\n")
+        c.append("int32_t motu_kt_type(void *_Nullable handle) MOTU_KMP(motu_kt_type);\n")
         swift.append("func kClass(_ type: Int32) -> KotlinBase.Type? {\n    switch type {\n")
         concrete.forEachIndexed { i, d -> swift.append("    case $i: return ${d.swiftName()}.self\n") }
         swift.append("    case -2: return KotlinThrowable.self\n    default: return nil\n    }\n}\n")
@@ -561,6 +577,23 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
         |import kotlinx.cinterop.COpaquePointerVar
         |import kotlinx.cinterop.CPointer
         |import kotlinx.cinterop.ExperimentalForeignApi
+        |${imports.joinToString("\n")}
+        |
+        |""".trimMargin()
+
+    private val WASM_HEAD get() = """
+        |// GENERATED by motu (packages/ios-kmp) from this module's own declarations: do not edit.
+        |@file:OptIn(kotlin.wasm.ExperimentalWasmInterop::class)
+        |@file:Suppress("UNCHECKED_CAST", "DEPRECATION", "OPT_IN_USAGE", "OPT_IN_USAGE_ERROR", "FunctionName", "unused", "USELESS_IS_CHECK")
+        |
+        |import dev.motu.kmp.MotuReport
+        |import dev.motu.kmp.motuFlow
+        |import dev.motu.kmp.motuGive
+        |import dev.motu.kmp.motuPeek
+        |import dev.motu.kmp.motuSuspend
+        |import dev.motu.kmp.motuTake
+        |import dev.motu.kmp.motuThrows
+        |import kotlin.wasm.WasmExport
         |${imports.joinToString("\n")}
         |
         |""".trimMargin()

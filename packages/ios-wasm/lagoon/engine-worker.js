@@ -1,5 +1,6 @@
-// The app: the module (examples/ios-samples/motu/wasm), alone on this thread. A request comes as text from
+// The app: the module (swift/linux-renderer/build-wasm.sh), alone on this thread. A request comes as text from
 // the page; its answers go back, and the frame that follows one goes to the painter on `port`.
+import { callsKotlin, loadKotlin } from './kotlin.js';
 import { Wasi, WasiExit } from './wasi.js';
 
 let x = null;
@@ -22,11 +23,16 @@ async function start(base) {
   postMessage({ type: 'progress', step: 'start' });
   const log = (line) => postMessage({ type: 'log', line });
   const wasi = new Wasi({
-    args: ['/app.wasm'], stdout: log, stderr: log,
-    env: { OPENSWIFTUI_FONT: '/fonts/Inter.ttf', OPENSWIFTUI_SYMBOLS: '/symbols.json', OPENSWIFTUI_ASSET_CATALOGS: '/catalogs' },
+    // The app's bundle (stage.mjs --file): Foundation finds it by the process's path.
+    args: ['/App.app/App'], stdout: log, stderr: log,
+    env: { CFProcessPath: '/App.app/App', OPENSWIFTUI_FONT: '/fonts/Inter.ttf', OPENSWIFTUI_SYMBOLS: '/symbols.json', OPENSWIFTUI_ASSET_CATALOGS: '/catalogs' },
   });
+  // The bundle is there even for an app that brings no file for it: without its folder, Bundle.main stops the app.
+  wasi.writeFile('/App.app/App', new Uint8Array());
   for (const [path, bytes] of all) wasi.writeFile(path, bytes);
-  const instance = await WebAssembly.instantiate(module, wasi.imports);
+  const kotlin = callsKotlin(module) ? await loadKotlin(base) : null;
+  const instance = await WebAssembly.instantiate(module, kotlin ? { ...wasi.imports, motu_kmp: kotlin.exports } : wasi.imports);
+  kotlin?.connect(instance);
   wasi.start(instance);
   x = instance.exports;
   x._initialize();
@@ -35,6 +41,7 @@ async function start(base) {
 }
 
 function request(id, text) {
+  const began = performance.now();
   const bytes = encoder.encode(text);
   const p = x.motu_alloc(bytes.length);
   new Uint8Array(x.memory.buffer, p, bytes.length).set(bytes);
@@ -46,7 +53,7 @@ function request(id, text) {
     const frame = new Uint8Array(x.memory.buffer, x.motu_frame_ptr(), x.motu_frame_len()).slice();
     port.postMessage({ id, frame }, [frame.buffer]);
   }
-  postMessage({ type: 'replies', id, replies, follows });
+  postMessage({ type: 'replies', id, replies, follows, ms: performance.now() - began });
 }
 
 onmessage = async ({ data: m }) => {

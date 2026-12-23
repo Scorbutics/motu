@@ -148,7 +148,7 @@ final class Renderer {
             guard action == "tap" else {
                 throw Contradicted("the Linux renderer answers taps and typing, not '\(action)', as the iOS renderer does")
             }
-            try tap(slot, node: msg["node"] as? Int, text: msg["text"] as? String)
+            try tap(slot, msg)
             return settled(slot, seq: seq)
         case "app":
             return try app(msg, conn: conn, seq: seq)
@@ -274,35 +274,13 @@ final class Renderer {
             out["at"] = rect(at)
             out["places"] = places.mapValues(rect)
         }
-        // What the app asked its device's services since the last answer, and the knobs they answered by
-        // (Android's `happened` device events and `device`): the What-happened panel's lines.
-        let happened = Witnesses.take()
-        if !happened.isEmpty { out["happened"] = happened }
-        let knobs = Knobs.state
-        if !knobs.isEmpty { out["device"] = knobs }
+        Phone.services(in: &out)
         return out
     }
 
-    /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
-    /// answered, or by its text (exact first, then contained).
-    func tap(_ slot: Slot, node: Int?, text: String?) throws {
-        let nodes = slot.nodes
-        let target: Semantics.Node?
-        if let node {
-            target = nodes.first { $0.id == node }
-        } else if let text {
-            target = nodes.first { $0.text == text } ?? nodes.first { $0.text.contains(text) }
-        } else {
-            throw Contradicted("a tap names a node or a text")
-        }
-        guard let target else {
-            throw Contradicted("nothing to tap at \(node.map { "node \($0)" } ?? "'\(text ?? "")'") in \(slot.target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
-        }
-        if target.disabled { throw Contradicted("'\(target.text)' is disabled") }
-        let renderer = slot.screen?.renderer ?? slot.renderer
-        guard let renderer, renderer.performAccessibilityAction(on: target.engineID) else {
-            throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
-        }
+    /// A tap on an island's node: its own action, in its region's arrangement when it is in one.
+    func tap(_ slot: Slot, _ msg: Nrp.Message) throws {
+        try _HeadlessRenderer.tap(msg, among: slot.nodes, of: slot.target, on: slot.screen?.renderer ?? slot.renderer)
     }
 
     func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
@@ -343,28 +321,8 @@ struct Frame {
     var places: [String: CGRect] = [:]
 }
 
-/// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
-/// `touches`: the finger reaches the view's gestures (the app on the phone screen, used live).
-private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets(), touches: Bool = false) -> _HeadlessRenderer {
-    let renderer = _HeadlessRenderer(rootView: onPhone(view), width: width, height: height, scale: Device.scale, safeArea: safeArea, touches: touches)
-    renderer.enableAccessibility()
-    return renderer
-}
-
-/// Renders until two passes draw the same thing (a state set while drawing, as a navigation title,
-/// takes a pass to show): five at most.
-private func settle(_ renderer: _HeadlessRenderer) -> _HeadlessSnapshot {
-    let encoder = JSONEncoder()
-    var last = renderer.render()
-    var lastData = try? encoder.encode(last)
-    for _ in 0..<4 {
-        let next = renderer.render()
-        let data = try? encoder.encode(next)
-        if data == lastData { return next }
-        (last, lastData) = (next, data)
-    }
-    return last
-}
+/// What two passes are compared by, until they draw the same.
+private func encoded(_ snapshot: _HeadlessSnapshot) -> Data? { try? JSONEncoder().encode(snapshot) }
 
 /// A region's root, composed for one page: the app's arrangement at the device's size, every placed
 /// island in its place.
@@ -393,7 +351,7 @@ final class Screen {
             return frame(renderer.renderFrame(after: live), places: places, nodes: [])
         }
         compose()
-        return frame(settle(renderer!), places: places, nodes: renderer!.accessibilityNodes())
+        return frame(renderer!.settle(encoded), places: places, nodes: renderer!.accessibilityNodes())
     }
 
     /// The arrangement as it is now, every island in its place, handed to the engine (made the first
@@ -413,7 +371,7 @@ final class Screen {
         if let renderer {
             renderer.update(rootView: onPhone(view))
         } else {
-            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
+            renderer = .onDevice(view, fillsScreen: true)
         }
     }
 
@@ -488,18 +446,16 @@ final class Slot {
             return fitted(snapshot, nodes: { [] })
         }
         compose()
-        return fitted(settle(renderer!), nodes: { self.renderer!.accessibilityNodes() })
+        return fitted(renderer!.settle(encoded), nodes: { self.renderer!.accessibilityNodes() })
     }
 
     /// The view as it is now, handed to the engine (made the first time): rendered by whoever renders next.
     func compose() {
         if let renderer {
             renderer.update(rootView: onPhone(view))
-        } else if island.fillsScreen {
-            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea, touches: touches)
         } else {
-            renderer = makeRenderer(view, width: Device.width)
-            renderer?.roundsFittingHeightUp = true
+            renderer = .onDevice(view, fillsScreen: island.fillsScreen, touches: touches)
+            renderer?.roundsFittingHeightUp = !island.fillsScreen
         }
     }
 

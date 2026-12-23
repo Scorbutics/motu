@@ -16,20 +16,26 @@ if (built) {
     // The name Swift imports: the module's own framework's.
     def framework = apple.collectMany { t -> t.binaries.findAll { it.class.simpleName.startsWith('Framework') }.collect { it.baseName } }.find() ?: project.name
 
-    kotlin.linuxX64 {
+    // -Pmotu.kmp.wasm: for the browser, a WebAssembly module (Kotlin/Native no longer makes one) that a page
+    // loads beside the app's.
+    def wasm = project.hasProperty('motu.kmp.wasm')
+    def target = wasm ? 'wasmJs' : 'linuxX64'
+    def Target = wasm ? 'WasmJs' : 'LinuxX64'
+
+    if (wasm) kotlin.wasmJs { binaries.executable() } else kotlin.linuxX64 {
         binaries.sharedLib { baseName = 'motu_kmp' }
         // The machine's own libraries that iOS has built in (SQLite: build.sh puts it there), whose C library
         // is newer than the one Kotlin/Native links against.
         binaries.configureEach { linkerOpts("-L${built}/system-libraries", '--allow-shlib-undefined') }
     }
-    kotlin.sourceSets.getByName('linuxX64Main') { set ->
+    kotlin.sourceSets.getByName("${target}Main") { set ->
         // What only iOS compiles, compiled here: Kotlin/Native's own API and any library with a Linux build
         // are there; Apple's frameworks (platform.UIKit…) are not, and the compiler says which.
         ['appleMain', 'iosMain'].each { name -> set.kotlin.srcDir("src/$name/kotlin") }
-        set.kotlin.srcDir(new File(here, 'runtime'))
-        set.dependencies { implementation(project.files(new File(built as String, 'libraries').listFiles()?.findAll { it.name.endsWith('.klib') } ?: [])) }
+        set.kotlin.srcDir(new File(here, wasm ? 'runtime-wasm' : 'runtime'))
+        if (!wasm) set.dependencies { implementation(project.files(new File(built as String, 'libraries').listFiles()?.findAll { it.name.endsWith('.klib') } ?: [])) }
     }
-    kotlin.sourceSets.getByName('linuxX64Test') { set -> ['appleTest', 'iosTest'].each { set.kotlin.srcDir("src/$it/kotlin") } }
+    if (!wasm) kotlin.sourceSets.getByName('linuxX64Test') { set -> ['appleTest', 'iosTest'].each { set.kotlin.srcDir("src/$it/kotlin") } }
     project.configurations.configureEach { c ->
         if (c.name.startsWith('linuxX64') || c.name.startsWith('kspLinuxX64') || c.name.startsWith('kotlinCompilerPluginClasspathLinuxX64')) {
             (project.findProperty('motu.kmp.libraries') ?: '').split(',').findAll { it }.each { l ->
@@ -39,8 +45,9 @@ if (built) {
         }
     }
 
-    // iosMain's dependencies, for its sources.
-    [Main: ['appleMain', 'iosMain'], Test: ['appleTest', 'iosTest']].each { kind, names ->
+    // iosMain's dependencies, for its sources. Not for the browser: they are iOS's own (SQLDelight's driver,
+    // which runtime-wasm/ stands in for); one more would be named there by the compiler.
+    if (!wasm) [Main: ['appleMain', 'iosMain'], Test: ['appleTest', 'iosTest']].each { kind, names ->
         names.each { n -> kotlin.sourceSets.matching { it.name == n }.configureEach { set ->
             project.configurations.getByName("linuxX64${kind}Implementation").extendsFrom(project.configurations.getByName(set.implementationConfigurationName))
             project.configurations.getByName("linuxX64${kind}Implementation").extendsFrom(project.configurations.getByName(set.apiConfigurationName))
@@ -48,10 +55,11 @@ if (built) {
     }
 
     if (!project.pluginManager.hasPlugin('com.google.devtools.ksp')) throw new GradleException("motu: ${project.path} needs the KSP plugin (com.google.devtools.ksp) for motu-kmp.gradle")
-    project.dependencies.add('kspLinuxX64', project.files(new File(built as String, 'motu-kmp-processor.jar')))
+    project.dependencies.add("ksp$Target", project.files(new File(built as String, 'motu-kmp-processor.jar')))
     project.extensions.getByName('ksp').with {
         arg('motu.module', framework)
         arg('motu.sources', new File(project.projectDir, 'src').path.replace('\\', '/') + '/')
+        arg('motu.wasm', wasm.toString())
         arg('motu.defaultArguments', project.hasProperty('motu.kmp.defaultArguments').toString())
     }
 }

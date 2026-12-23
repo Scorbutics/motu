@@ -13,6 +13,7 @@ const texts = new Map(); // the same|text → {glyphs, positions}
 const paths = new Map(); // evenOdd|SVG data → path
 const blurs = new Map(); // sigma → mask filter
 const images = new Map(); // file → image
+const recorded = []; // display lists to draw before the app does
 
 /** Caches of what frames draw, kept while small: an app that draws ever new text would fill them. */
 const cached = (map, key, make, limit = 4000) => {
@@ -61,6 +62,9 @@ async function start(base) {
   }));
   paint = new CK.Paint();
   paint.setAntiAlias(true);
+  for (const file of images.keys()) recorded.push({ scale: 1, items: [{ kind: 'image', opacity: 1, frame: [0, 0, 60, 40], image: file }] });
+  const frames = Object.keys(index).filter((p) => p.startsWith('/warm/'));
+  for (const path of frames) recorded.push(decodeDisplayList(new Uint8Array(bytes.slice(index[path][0], index[path][0] + index[path][1]))));
 }
 
 function sized(width, height) {
@@ -79,11 +83,67 @@ function sized(width, height) {
 // ---- Drawing one item
 
 const color = (c, alpha = 1) => CK.Color4f(c.red, c.green, c.blue, c.alpha * alpha);
+let verbs = new Uint8Array(64), numbers = new Float32Array(256);
+const grown = (a) => { const more = new a.constructor(a.length * 2); more.set(a); return more; };
+/** The path of SVG data as the engine writes it (absolute M L Q C Z, plain numbers), without Skia's reader of
+ * SVG text: what moves is new data every frame. Anything else: null, and Skia reads it. */
+function plain(svg) {
+  let v = 0, n = 0, at = 0, due = 0;
+  const end = svg.length;
+  while (at < end) {
+    let c = svg.charCodeAt(at);
+    if (c === 32) { at++; continue; }
+    if (c >= 65) {
+      if (due) return null;
+      if (v === verbs.length) verbs = grown(verbs);
+      if (c === 77) { verbs[v++] = CK.MOVE_VERB; due = 2; }
+      else if (c === 76) { verbs[v++] = CK.LINE_VERB; due = 2; }
+      else if (c === 81) { verbs[v++] = CK.QUAD_VERB; due = 4; }
+      else if (c === 67) { verbs[v++] = CK.CUBIC_VERB; due = 6; }
+      else if (c === 90) verbs[v++] = CK.CLOSE_VERB;
+      else return null;
+      at++;
+      continue;
+    }
+    if (!due) return null;
+    let sign = 1, value = 0, unit = 0;
+    if (c === 45) { sign = -1; c = svg.charCodeAt(++at); }
+    const from = at;
+    while (at < end) {
+      if (c === 46 && !unit) unit = 1;
+      else if (c >= 48 && c <= 57) { value = value * 10 + (c - 48); unit *= 10; }
+      else if (c === 32 || c >= 65 && c !== 69 && c !== 101) break;
+      else return null;
+      c = svg.charCodeAt(++at);
+    }
+    if (at === from) return null;
+    if (n === numbers.length) numbers = grown(numbers);
+    numbers[n++] = (sign * value) / (unit || 1);
+    due--;
+  }
+  return v && !due ? CK.Path.MakeFromVerbsPointsWeights(verbs.subarray(0, v), numbers.subarray(0, n)) : null;
+}
 const path = (svg, evenOdd) => cached(paths, (evenOdd ? 'E' : 'N') + svg, () => {
-  const p = CK.Path.MakeFromSVGString(svg) ?? new CK.Path();
+  const p = plain(svg) ?? CK.Path.MakeFromSVGString(svg) ?? new CK.Path();
   p.setFillType(evenOdd ? CK.FillType.EvenOdd : CK.FillType.Winding);
   return p;
 });
+
+/** A clip that is an upright rectangle (a scroll view's) as one, or null: it moves with every frame of a
+ * scroll, and Skia clips to a rectangle without reading a path. */
+const RECT = /^M(\S+) (\S+) L(\S+) (\S+) L(\S+) (\S+) L(\S+) (\S+) Z$/;
+function rectangle(svg) {
+  const m = RECT.exec(svg);
+  if (!m || m[2] !== m[4] || m[3] !== m[5] || m[6] !== m[8] || m[7] !== m[1]) return null;
+  const [l, t, r, b] = [+m[1], +m[2], +m[3], +m[6]];
+  return l <= r && t <= b ? CK.LTRBRect(l, t, r, b) : null;
+}
+
+function clip(sk, c) {
+  const rect = rectangle(c.path);
+  if (rect) sk.clipRect(rect, CK.ClipOp.Intersect, true);
+  else sk.clipPath(path(c.path, c.evenOdd ?? false), CK.ClipOp.Intersect, true);
+}
 
 /** The CSS weight of a Font.Weight value, as the engine reads it (PlatformFontFace.cssWeight), to the nearest face. */
 const STOPS = [[-0.8, 100], [-0.6, 200], [-0.4, 300], [0, 400], [0.23, 500], [0.3, 600], [0.4, 700], [0.56, 800], [0.62, 900]];
@@ -116,7 +176,18 @@ function shaped(text, weight, size) {
   return runs;
 }
 
+/** The words waiting to be drawn together: a call into Skia costs more than the glyphs of a word do. */
+const batch = { font: null, tint: null, glyphs: new Uint16Array(512), at: new Float32Array(1024), n: 0 };
+function flushText(sk) {
+  if (batch.n) sk.drawGlyphs(batch.glyphs.subarray(0, batch.n), batch.at.subarray(0, batch.n * 2), 0, 0, batch.font, paint);
+  batch.n = 0;
+}
+
+const sameColor = (a, b) => a === b || (!!a && !!b && a.red === b.red && a.green === b.green && a.blue === b.blue && a.alpha === b.alpha);
+const BLACK = { red: 0, green: 0, blue: 0, alpha: 1 };
+
 function text(sk, item, dx, dy, tint) {
+  batch.font = batch.tint = null;
   for (const run of item.glyphs ?? []) {
     if (!run.text) continue;
     const weight = face(run.weight), key = `${weight}|${run.pointSize}|${run.italic ? 1 : 0}`;
@@ -128,11 +199,29 @@ function text(sk, item, dx, dy, tint) {
       if (run.italic) f.setSkewX(-0.2);
       return f;
     });
-    if (!tint) paint.setColor(color(run.color ?? item.color ?? { red: 0, green: 0, blue: 0, alpha: 1 }, item.opacity));
+    const ink = run.color ?? item.color ?? BLACK;
+    if (font !== batch.font || (!tint && !sameColor(ink, batch.tint))) {
+      flushText(sk);
+      batch.font = font;
+      batch.tint = ink;
+      if (!tint) paint.setColor(color(ink, item.opacity));
+    }
+    const x = dx + run.x, y = dy + run.baseline;
     for (const r of cached(texts, `${key}|${run.text}`, () => shaped(run.text, weight, run.pointSize))) {
-      sk.drawGlyphs(r.glyphs, r.positions, dx + run.x, dy + run.baseline, font, paint);
+      const count = r.glyphs.length;
+      if (batch.n + count > batch.glyphs.length) {
+        flushText(sk);
+        if (count > batch.glyphs.length) { batch.glyphs = new Uint16Array(count); batch.at = new Float32Array(count * 2); }
+      }
+      batch.glyphs.set(r.glyphs, batch.n);
+      for (let i = 0; i < count; i++) {
+        batch.at[2 * (batch.n + i)] = x + r.positions[2 * i];
+        batch.at[2 * (batch.n + i) + 1] = y + r.positions[2 * i + 1];
+      }
+      batch.n += count;
     }
   }
+  flushText(sk);
 }
 
 function shape(sk, item) {
@@ -167,7 +256,23 @@ function image(sk, item) {
   if (filter) { paint.setColorFilter(null); filter.delete(); }
 }
 
+/** A caster that is no single shape (a picture, or one its own clips cut): drawn on a layer of its own, which
+ * leaves its shadow alone. */
+function castByLayer(sk, item) {
+  const { color: c, radius, offset, clips } = item.shadow;
+  const filter = CK.ImageFilter.MakeDropShadowOnly(offset[0] ?? 0, offset[1] ?? 0, radius, radius, color(c, item.opacity * (item.color?.alpha ?? 1)), null);
+  const layer = new CK.Paint();
+  layer.setImageFilter(filter);
+  sk.saveLayer(layer);
+  for (const each of clips ?? []) clip(sk, each);
+  draw(sk, { ...item, shadow: undefined, gradient: undefined, opacity: 1, color: item.kind === 'image' ? undefined : BLACK, glyphs: item.glyphs?.map((run) => ({ ...run, color: { ...BLACK, alpha: run.color?.alpha ?? 1 } })) });
+  sk.restore();
+  layer.delete();
+  filter.delete();
+}
+
 function draw(sk, item) {
+  if (item.shadow && (item.kind === 'image' || item.shadow.clips?.length)) return castByLayer(sk, item);
   if (item.shadow) {
     const { color: c, radius, offset } = item.shadow;
     paint.setColor(color(c, item.opacity * (item.color?.alpha ?? 1)));
@@ -196,6 +301,14 @@ function draw(sk, item) {
   }
 }
 
+function drawClipped(sk, item) {
+  const clips = item.clips ?? [];
+  if (clips.length) sk.save();
+  for (const c of clips) clip(sk, c);
+  draw(sk, item);
+  if (clips.length) sk.restore();
+}
+
 function frame(bytes) {
   const list = decodeDisplayList(bytes);
   sized(Math.max(1, Math.round(list.width * list.scale)), Math.max(1, Math.round(list.height * list.scale)));
@@ -203,30 +316,44 @@ function frame(bytes) {
   sk.clear(CK.WHITE);
   sk.save();
   sk.scale(list.scale, list.scale);
-  for (const item of list.items) {
-    const clips = item.clips ?? [];
-    if (clips.length) sk.save();
-    for (const c of clips) sk.clipPath(path(c.path, c.evenOdd ?? false), CK.ClipOp.Intersect, true);
-    draw(sk, item);
-    if (clips.length) sk.restore();
-  }
+  for (const item of list.items) drawClipped(sk, item);
   sk.restore();
   surface.flush();
   return canvas.transferToImageBitmap();
+}
+
+/** What frames would otherwise wait for the first time they draw it, drawn once unseen while the engine
+ * loads: every picture (it goes to the GPU), and the frames recorded of these apps that made Skia build a
+ * program (record-warm.mjs). One a step: a frame that comes in between is drawn at once. */
+function warm(lists) {
+  if (!gr || globalThis.motuCold || !lists.length) return;
+  const { items, scale } = lists.shift();
+  const sk = surface.getCanvas();
+  sk.save();
+  try {
+    sk.scale(scale, scale);
+    for (const item of items) drawClipped(sk, item);
+  } catch (e) { console.warn(`motu ios-wasm: not warmed: ${e.message}`); }
+  sk.restore();
+  surface.flush();
+  setTimeout(warm, 0, lists);
 }
 
 onmessage = async ({ data: m }) => {
   if (m.type !== 'start') return;
   try {
     await start(m.base);
+    sized(1206, 2622);
   } catch (e) {
     postMessage({ type: 'failed', message: `the painter did not start: ${e?.stack ?? e}` });
     return;
   }
   m.port.onmessage = ({ data }) => {
     let bitmap = null;
+    const began = performance.now();
     try { bitmap = frame(data.frame); } catch (e) { console.error('motu ios-wasm: a frame was not drawn:', e); }
-    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height }, bitmap ? [bitmap] : []);
+    postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height, ms: performance.now() - began, bytes: data.frame?.length }, bitmap ? [bitmap] : []);
   };
   postMessage({ type: 'ready' });
+  warm(recorded);
 };

@@ -1,4 +1,7 @@
 import Foundation
+#if os(WASI)
+import MotuCombine // posting by name
+#endif
 import MotuProtocol
 @_spi(Headless) import OpenSwiftUI
 import SwiftUI

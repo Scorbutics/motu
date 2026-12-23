@@ -136,3 +136,107 @@ browser_wasi_shim (`ENGINE_WASM=<module> node spike/serve.mjs …`). Engine + en
 - Not measured yet: the phone.
 
 Raw: `engine/2026-12-22-native.jsonl`, `engine/2026-12-22-node.jsonl`, `engine/2026-12-22-chrome-laptop.json`.
+
+## 2026-12-23, the published apps in Chrome on the laptop: profiled, then optimised
+
+`apps/profile.mjs` drives the apps of `examples/ios-apps/motu` and times engine and painter apart; the same
+scenarios again under the CPU profiler of both workers say where the time goes. Old and new build alternated,
+two runs each, ms (the range is the two runs):
+
+| Scenario | Engine p50 | Frame p50 | Frame p95 | Frames over 33 ms |
+| --- | --- | --- | --- | --- |
+| Wiggles scroll | 4.8–5.0 → 3.1–3.5 | 11.8–12.7 → 9.9–10.9 | 23.1–26.0 → 19.2–20.0 | 4–5 → 1–3 |
+| Wiggles push | 12.2–12.4 → 9.6–10.1 | 19.0–19.4 → 16.1–16.7 | 45.1–47.7 → 27.7–40.9 | 8 → 5–7 |
+| 2048 swipes | 3.9–4.4 → 1.5–1.7 | 8.2–9.0 → 5.7–6.1 | 22.0–24.3 → 11.3–15.1 | 2–4 → 3–4 |
+| TimingCurves play | 8.7–8.9 → 6.1–6.7 | 10.6–10.7 → 8.2–8.6 | 15.3–17.9 → 14.9–18.5 | 2–3 → 2 |
+
+- The longest frame, the first push of a detail screen: 325–328 ms → 230–236 ms. Later pushes: 134–149 → 62–81.
+- What changed: outlines kept between frames and their numbers written directly, unchanged text recognised by
+  its object, a shape's bounds measured once (the engine); a lift answered without reading the whole screen's
+  text, replies written directly (the lagoon); words drawn together, rectangular clips, shapes and pictures
+  prepared before the app opens (the painter).
+- That preparation costs: a local open takes about 1.45 s, 1.25 s before.
+- The pictures: 109 recorded frames drawn by both painters are identical (`apps/same-pictures.mjs`); at rest
+  the old and new builds differ by at most 16 pixels a screen, by 2 of 255 at most.
+- What remains: of the first push's engine time, about a third is Swift looking up type conformances for the
+  first time (Compute asks whether each new type is Equatable); 2048 still has paint frames of 30–47 ms.
+- Not measured: the phone.
+
+Raw: `apps/2026-12-23-laptop/`.
+
+### The same day, a second round: the first push, 2048's paint spikes, the download
+
+Against the round above, alternated, two runs each, ms:
+
+| | Before | After |
+| --- | --- | --- |
+| Wiggles, first push of a detail screen: longest frame | 234–254 | 152–162 |
+| of which the engine's requests | 176–189 | 111–132 |
+| 2048: longest paint | 31–68 | 19–20 |
+| TimingCurves: longest frame | 80–103 | 54–67 |
+| Download: engine / painter / files, MB | 21.2 / 2.6 / 8.3 | 7.7 / 2.3 / 6.9 |
+
+Typical frames did not change beyond the noise (Wiggles push p50 16.3–16.6 → 15.1–15.9), nor did a local open (1.3–1.4 s).
+
+- **The first push**: Compute asked Swift whether each new type is Equatable, about 1 ms each to hear no. It now
+  knows (the fork's `Docs/Wasm.md`); the four apps' 1,650 types were checked against Swift's own answers.
+  The asset catalogs are walked once, not once a name (30 ms of it).
+- **2048**: Skia builds a program for each new kind of drawing, 15–40 ms in the middle of a move. The frames
+  that make it do so are recorded (`packages/ios-wasm/record-warm.mjs`, 14 frames, 56 kB) and drawn unseen while
+  the engine loads. Record them again when the apps' looks change.
+- **The download**: ICU's data for English only (`--locales`), binaryen's `-O2` and no function names, brotli
+  at 11, and no HEIC photo (nothing reads it).
+- The pictures: the screens at rest are identical; of 775 million pixels in motion 181 differ, by 1 of 255.
+- What remains of the first push is the engine building the screen itself, spread over many small costs.
+
+Raw: `apps/2026-12-23-laptop/before-after-2.txt`, `first-push/`.
+
+### The same day, on a phone: the second round against the first
+
+Samsung Galaxy S21 (SM-G991U1, Snapdragon 888), Android 15, Chrome 159, over USB. **Its heat limit caps the fast
+cores** (hardware 2.42 and 2.84 GHz): 1.9 GHz during the push runs, 1.56 GHz during the others. So the change
+is what counts here, not the times. Builds run old, new, new, old; mean of two runs each, ms:
+
+| Scenario | Frame p50 | Frame p95 | Longest frame | Longest paint | Frames over 33 ms |
+| --- | --- | --- | --- | --- | --- |
+| Wiggles push | 41 → 33 (−20%) | 132 → 92 (−30%) | 326 → 203 (−38%) | 73 → 29 (−60%) | 69% → 48% |
+| Wiggles scroll | 22.6 → 21.8 (noise) | 46 → 39 (−15%) | 157 → 102 (−35%) | 40 → 26 (−34%) | 18% → 12% |
+| 2048 swipes | 13.4 → 13.1 (noise) | 22.6 → 20.9 (−8%) | 96 → 70 (−27%) | 30 → 15 (−51%) | 2.1% → 1.6% |
+| TimingCurves play | 23.6 → 19.8 (−16%) | 37 → 31 (−18%) | 204 → 98 (−52%) | 26 → 14 (−48%) | 8% → 4% |
+
+- The cap fell from 1.9 to 1.56 GHz during the first four scroll runs: they are in the raw file (runs 1 and 2),
+  not in the table, which has the four made again under the steady cap (3 and 4).
+- Where the painter's time goes in a scroll: **31% is clipping** to rounded shapes, whose path moves with every
+  frame and is read again each time. The engine's is spread out; handling the finger is 17% of it.
+- The published page opened in 5.8 s on this phone (Wiggles, first), then 2.8–3.4 s for the other apps.
+- At this phone's 360-point width the "Female" label of Wiggles wraps.
+
+Raw: `apps/2026-12-23-phone/`.
+
+### The same day, a third round: rounded clips, the frames of a push
+
+On the laptop, alternated, ms:
+
+| | Before | After |
+| --- | --- | --- |
+| Wiggles scroll: painting, p50 (2 runs each) | 5.7–6.0 | 4.7–4.9 |
+| Wiggles push and pop: the engine, p50 (3 runs each) | 9.1–10.1 | 5.9–6.8 |
+| Wiggles push and pop: whole frame, p50 | 14.0–14.7 | 10.8–12.3 |
+| Wiggles push and pop: frames over 16 ms | 37–41 of 110–114 | 34–48 of 217–233 |
+| Wiggles push and pop: longest frame | 171–184 | 192–245 |
+
+There are twice the frames because the build before lost about half the taps: its pop, or its next push, drew one
+frame and nothing moved. All six move now.
+
+- **Rounded clips**: a shape that moves is a new path every frame, and it went through Skia's SVG reader. The
+  painter now builds it from its numbers. Moving one kept path instead was tried and rejected: Skia smooths its
+  edges differently (up to 65 of 255 on an avatar's rim).
+- **A push**: the slide's position went down both screens through the environment, so every text and view on
+  them was asked again each frame. Only what moves reads it now (the fork's `NavigationStack.swift`).
+- The pictures: 16 pixels of 901 million differ by 1 of 255 (the painter); the engine's 125 frames of two
+  pushes, a pop, a back swipe let go early and one completed were byte for byte the same when the change was made,
+  before the engine took the bar's cross-fade.
+- **Symbols**: the table had grown from 11 to over a thousand, decoded whole (1.1 MB) at the first symbol: 100 ms in
+  the first push. The engine decodes only the symbols it draws now.
+- Tried, no gain: Swift without its exclusivity checks.
+- What remains of a push is its first frame, the new screen being built.

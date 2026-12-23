@@ -12,3 +12,7 @@ motu-ios/linux/Sources/deps/
 motu-ios/linux/Package.resolved
 .build/
 .swiftpm/
+# The same in a browser (MOTU_WASM: motu-ios/publish.sh).
+motu-ios/linux/GeneratedWasm/
+motu-ios/linux/Packages/
+motu-ios/.web/

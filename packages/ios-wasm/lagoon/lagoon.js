@@ -109,7 +109,7 @@ if (BRIDGE) addEventListener('message', (e) => {
 
 // ---- On its own page: one app, live, with what its frames cost on `window.motuIos`.
 async function alone() {
-  const state = (window.motuIos = { launched: null, frames: [], error: null });
+  const state = (window.motuIos = { launched: null, frames: [], error: null, animating: false });
   const canvas = document.createElement('canvas');
   document.body.prepend(canvas);
   const g = canvas.getContext('bitmaprenderer');
@@ -122,12 +122,16 @@ async function alone() {
     }
     g.transferFromImageBitmap(p.bitmap);
   };
-  const send = async (m) => {
+  const send = async (m, cost = {}) => {
     const { answered, picture } = ask({ slot: 'app', seq: ++seq, ...m });
     const a = await answered;
+    cost.engine = a.ms;
     const r = a.replies?.at(-1) ?? { type: 'error', message: a.failed };
     if (r.type === 'error') { state.error = r.message; status.textContent = r.message; }
-    show(await picture);
+    const p = await picture;
+    cost.paint = p?.ms;
+    cost.bytes = p?.bytes;
+    show(p);
     return r;
   };
   window.motuIos.send = send;
@@ -145,8 +149,10 @@ async function alone() {
   for (;;) {
     await new Promise(requestAnimationFrame);
     const now = performance.now();
-    const r = await send({ type: 'tick', dtMs: Math.min(100, Math.round(now - last)) });
-    if (r.frame) state.frames.push({ ms: performance.now() - now, interval: now - last });
+    const cost = {};
+    const r = await send({ type: 'tick', dtMs: Math.min(100, Math.round(now - last)) }, cost);
+    state.animating = r.animating === true;
+    if (r.frame) state.frames.push({ ...cost, at: now, ms: performance.now() - now, interval: now - last });
     last = now;
   }
 }

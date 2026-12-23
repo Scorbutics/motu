@@ -24,6 +24,24 @@ packages/ios-kmp/build.sh --project <the Gradle root> --module :shared --out <di
 
 Example: `examples/kmp-wishapp/motu-ios`, the only app it has been tried on.
 
+## In a browser (`--wasm`)
+
+Kotlin/Native has no WebAssembly target any more, so for the browser the same sources are compiled by
+**Kotlin/Wasm**, as a module of its own beside the app's Swift one (`packages/ios-wasm`):
+
+```
+the page's worker ─┬─ app.wasm (Swift)   imports the Kotlin's exports (`motu_kmp`), exports SQLite and its table
+                   └─ kotlin/ (Kotlin)   calls SQLite and the Swift callbacks through `globalThis.motuKmp`
+```
+
+- `runtime-wasm/` stands for what Kotlin/Native brings: handles as numbers, strings in the Swift module's
+  memory, and SQLDelight's native driver over SQLite compiled into the Swift module
+  (`runtime-wasm/sqlite`, and SQLite's own source, fetched). Databases are in memory: a reload starts again.
+- `wasm-module.mjs` shrinks the module and leaves out what the page cannot resolve (js-joda, which
+  kotlinx-datetime names and an app without time zones never calls: it refuses an app that does).
+- It needs a browser with WebAssembly GC: Chrome 119, Firefox 120, Safari 18.2, or later.
+- The two modules' garbage is not collected across: a cycle through both stays until the page goes.
+
 ## What it needs of an app
 
 - KSP applied in the shared module (its version is read from `gradle/libs.versions.toml`).

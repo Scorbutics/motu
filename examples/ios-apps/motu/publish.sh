@@ -11,7 +11,8 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
 samples="$repo/examples/ios-samples"
-module="$("$samples/motu/wasm/build.sh" | tail -1)"
+"$samples/upstream.sh" >&2
+module="$("$repo/swift/linux-renderer/build-wasm.sh" "$samples/motu/linux" | tail -1)"
 node "$repo/packages/ios-wasm/stage.mjs" --module "$module" --font "${MOTU_INTER:?InterVariable.ttf}" --out "$here/.web" \
   --warm "$here/warm" --locales en --quality 11 \
   --symbols "$samples/symbols/symbols.json" --catalog "Wiggles=$samples/upstream-wiggles/Wiggles-iOS/Assets.xcassets"

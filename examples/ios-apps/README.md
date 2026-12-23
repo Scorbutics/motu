@@ -8,7 +8,8 @@ with OpenSwiftUI, runs in the page.
 MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<python3 with fonttools> motu/publish.sh
 ```
 
-- The module: `../ios-samples/motu/wasm` (its `build.sh`, on the fork's `Scripts/build_wasm.sh`).
+- The module: `../ios-samples/motu/linux`, the package the Linux renderer is built from, with `MOTU_WASM=1`
+  (`swift/linux-renderer/build-wasm.sh`, on the fork's `Scripts/build_wasm.sh`).
 - The page around it: `packages/ios-wasm` (`lagoon/`, packed by `stage.mjs`).
 - `STAGE_ONLY=1 motu/publish.sh`, then `node packages/ios-wasm/stage.mjs --serve examples/ios-apps/motu/.web`,
   runs one app on a page of its own: `?app=Game2048.Game`.
@@ -16,7 +17,7 @@ MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<p
 On a small screen the app is laid out at the size the page has for it, as an iPhone with a home button; on a
 larger one it is the iPhone 16 Pro of the oracle.
 
-Not here yet: the keyboard (no text entry), HEIC pictures (one owner's photo in Wiggles), Wiggles' own font
+Not here yet: HEIC pictures (one owner's photo in Wiggles), Wiggles' own font
 (commercial: Inter stands in), and the lab's probe islands (the Linux renderer has them).
 
 Sudoku and Scrumdinger (`../ios-sudoku`, `../ios-scrumdinger`) are not here: their main screens do not compile

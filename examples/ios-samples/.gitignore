@@ -11,3 +11,5 @@ motu/linux/Package.resolved
 Package.resolved
 # Targets rewritten without Objective-C attributes for Linux (swift/linux-renderer/objc-free.mjs).
 ObjCFree/
+# The engine's Compute, patched for WebAssembly: a link into its checkout (swift/linux-renderer/build-wasm.sh).
+motu/linux/Packages/

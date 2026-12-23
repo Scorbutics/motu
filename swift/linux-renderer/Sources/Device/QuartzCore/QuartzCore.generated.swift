@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 public struct CAAnimationCalculationMode: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
@@ -61,6 +76,7 @@ open class CABasicAnimation: CAPropertyAnimation {
 open class CAKeyframeAnimation: CAPropertyAnimation {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAKeyframeAnimation() } }
     open var values: [Any]? { get { _stubValues.get("CAKeyframeAnimation.values", "QuartzCore.CAKeyframeAnimation.values", Behaviour.value("QuartzCore.CAKeyframeAnimation.values", [self])) } set { _stubValues.set("CAKeyframeAnimation.values", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.values=", [self, newValue]) } }
+    open var path: CGPath? { get { _stubValues.get("CAKeyframeAnimation.path", "QuartzCore.CAKeyframeAnimation.path", Behaviour.value("QuartzCore.CAKeyframeAnimation.path", [self])) } set { _stubValues.set("CAKeyframeAnimation.path", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.path=", [self, newValue]) } }
     open var keyTimes: [NSNumber]? { get { _stubValues.get("CAKeyframeAnimation.keyTimes", "QuartzCore.CAKeyframeAnimation.keyTimes", Behaviour.value("QuartzCore.CAKeyframeAnimation.keyTimes", [self])) } set { _stubValues.set("CAKeyframeAnimation.keyTimes", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.keyTimes=", [self, newValue]) } }
     open var timingFunctions: [CAMediaTimingFunction]? { get { _stubValues.get("CAKeyframeAnimation.timingFunctions", "QuartzCore.CAKeyframeAnimation.timingFunctions", Behaviour.value("QuartzCore.CAKeyframeAnimation.timingFunctions", [self])) } set { _stubValues.set("CAKeyframeAnimation.timingFunctions", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.timingFunctions=", [self, newValue]) } }
     open var calculationMode: CAAnimationCalculationMode { get { _stubValues.get("CAKeyframeAnimation.calculationMode", "QuartzCore.CAKeyframeAnimation.calculationMode", Behaviour.value("QuartzCore.CAKeyframeAnimation.calculationMode", [self])) } set { _stubValues.set("CAKeyframeAnimation.calculationMode", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.calculationMode=", [self, newValue]) } }
@@ -149,6 +165,7 @@ open class CAEmitterCell: NSObject, CAMediaTiming {
     open var scaleSpeed: CGFloat { get { _stubValues.get("CAEmitterCell.scaleSpeed", "QuartzCore.CAEmitterCell.scaleSpeed", Behaviour.value("QuartzCore.CAEmitterCell.scaleSpeed", [self])) } set { _stubValues.set("CAEmitterCell.scaleSpeed", newValue); Behaviour.call("QuartzCore.CAEmitterCell.scaleSpeed=", [self, newValue]) } }
     open var spin: CGFloat { get { _stubValues.get("CAEmitterCell.spin", "QuartzCore.CAEmitterCell.spin", Behaviour.value("QuartzCore.CAEmitterCell.spin", [self])) } set { _stubValues.set("CAEmitterCell.spin", newValue); Behaviour.call("QuartzCore.CAEmitterCell.spin=", [self, newValue]) } }
     open var spinRange: CGFloat { get { _stubValues.get("CAEmitterCell.spinRange", "QuartzCore.CAEmitterCell.spinRange", Behaviour.value("QuartzCore.CAEmitterCell.spinRange", [self])) } set { _stubValues.set("CAEmitterCell.spinRange", newValue); Behaviour.call("QuartzCore.CAEmitterCell.spinRange=", [self, newValue]) } }
+    open var color: CGColor? { get { _stubValues.get("CAEmitterCell.color", "QuartzCore.CAEmitterCell.color", Behaviour.value("QuartzCore.CAEmitterCell.color", [self])) } set { _stubValues.set("CAEmitterCell.color", newValue); Behaviour.call("QuartzCore.CAEmitterCell.color=", [self, newValue]) } }
     open var redRange: Float { get { _stubValues.get("CAEmitterCell.redRange", "QuartzCore.CAEmitterCell.redRange", Behaviour.value("QuartzCore.CAEmitterCell.redRange", [self])) } set { _stubValues.set("CAEmitterCell.redRange", newValue); Behaviour.call("QuartzCore.CAEmitterCell.redRange=", [self, newValue]) } }
     open var greenRange: Float { get { _stubValues.get("CAEmitterCell.greenRange", "QuartzCore.CAEmitterCell.greenRange", Behaviour.value("QuartzCore.CAEmitterCell.greenRange", [self])) } set { _stubValues.set("CAEmitterCell.greenRange", newValue); Behaviour.call("QuartzCore.CAEmitterCell.greenRange=", [self, newValue]) } }
     open var blueRange: Float { get { _stubValues.get("CAEmitterCell.blueRange", "QuartzCore.CAEmitterCell.blueRange", Behaviour.value("QuartzCore.CAEmitterCell.blueRange", [self])) } set { _stubValues.set("CAEmitterCell.blueRange", newValue); Behaviour.call("QuartzCore.CAEmitterCell.blueRange=", [self, newValue]) } }
@@ -264,6 +281,8 @@ open class CALayer: NSObject, CAMediaTiming {
     open var anchorPoint: CGPoint { get { _stubValues.get("CALayer.anchorPoint", "QuartzCore.CALayer.anchorPoint", Behaviour.value("QuartzCore.CALayer.anchorPoint", [self])) } set { _stubValues.set("CALayer.anchorPoint", newValue); Behaviour.call("QuartzCore.CALayer.anchorPoint=", [self, newValue]) } }
     open var anchorPointZ: CGFloat { get { _stubValues.get("CALayer.anchorPointZ", "QuartzCore.CALayer.anchorPointZ", Behaviour.value("QuartzCore.CALayer.anchorPointZ", [self])) } set { _stubValues.set("CALayer.anchorPointZ", newValue); Behaviour.call("QuartzCore.CALayer.anchorPointZ=", [self, newValue]) } }
     open var transform: CATransform3D { get { _stubValues.get("CALayer.transform", "QuartzCore.CALayer.transform", Behaviour.value("QuartzCore.CALayer.transform", [self])) } set { _stubValues.set("CALayer.transform", newValue); Behaviour.call("QuartzCore.CALayer.transform=", [self, newValue]) } }
+    open func affineTransform() -> CGAffineTransform { Stub.answer(Behaviour.value("QuartzCore.CALayer.affineTransform()", [self]), "QuartzCore.CALayer.affineTransform()") }
+    open func setAffineTransform(_ m: CGAffineTransform) { Behaviour.call("QuartzCore.CALayer.setAffineTransform(_:)", [self, m]) }
     open var frame: CGRect { get { _stubValues.get("CALayer.frame", "QuartzCore.CALayer.frame", Behaviour.value("QuartzCore.CALayer.frame", [self])) } set { _stubValues.set("CALayer.frame", newValue); Behaviour.call("QuartzCore.CALayer.frame=", [self, newValue]) } }
     open var isHidden: Bool { get { _stubValues.get("CALayer.isHidden", "QuartzCore.CALayer.isHidden", Behaviour.value("QuartzCore.CALayer.isHidden", [self])) } set { _stubValues.set("CALayer.isHidden", newValue); Behaviour.call("QuartzCore.CALayer.isHidden=", [self, newValue]) } }
     open var isDoubleSided: Bool { get { _stubValues.get("CALayer.isDoubleSided", "QuartzCore.CALayer.isDoubleSided", Behaviour.value("QuartzCore.CALayer.isDoubleSided", [self])) } set { _stubValues.set("CALayer.isDoubleSided", newValue); Behaviour.call("QuartzCore.CALayer.isDoubleSided=", [self, newValue]) } }
@@ -307,13 +326,17 @@ open class CALayer: NSObject, CAMediaTiming {
     open func displayIfNeeded() { Behaviour.call("QuartzCore.CALayer.displayIfNeeded()", [self]) }
     open var needsDisplayOnBoundsChange: Bool { get { _stubValues.get("CALayer.needsDisplayOnBoundsChange", "QuartzCore.CALayer.needsDisplayOnBoundsChange", Behaviour.value("QuartzCore.CALayer.needsDisplayOnBoundsChange", [self])) } set { _stubValues.set("CALayer.needsDisplayOnBoundsChange", newValue); Behaviour.call("QuartzCore.CALayer.needsDisplayOnBoundsChange=", [self, newValue]) } }
     open var drawsAsynchronously: Bool { get { _stubValues.get("CALayer.drawsAsynchronously", "QuartzCore.CALayer.drawsAsynchronously", Behaviour.value("QuartzCore.CALayer.drawsAsynchronously", [self])) } set { _stubValues.set("CALayer.drawsAsynchronously", newValue); Behaviour.call("QuartzCore.CALayer.drawsAsynchronously=", [self, newValue]) } }
+    open func draw(in ctx: CGContext) { Behaviour.call("QuartzCore.CALayer.draw(in:)", [self, ctx]) }
+    open func render(in ctx: CGContext) { Behaviour.call("QuartzCore.CALayer.render(in:)", [self, ctx]) }
     open var edgeAntialiasingMask: CAEdgeAntialiasingMask { get { _stubValues.get("CALayer.edgeAntialiasingMask", "QuartzCore.CALayer.edgeAntialiasingMask", Behaviour.value("QuartzCore.CALayer.edgeAntialiasingMask", [self])) } set { _stubValues.set("CALayer.edgeAntialiasingMask", newValue); Behaviour.call("QuartzCore.CALayer.edgeAntialiasingMask=", [self, newValue]) } }
     open var allowsEdgeAntialiasing: Bool { get { _stubValues.get("CALayer.allowsEdgeAntialiasing", "QuartzCore.CALayer.allowsEdgeAntialiasing", Behaviour.value("QuartzCore.CALayer.allowsEdgeAntialiasing", [self])) } set { _stubValues.set("CALayer.allowsEdgeAntialiasing", newValue); Behaviour.call("QuartzCore.CALayer.allowsEdgeAntialiasing=", [self, newValue]) } }
+    open var backgroundColor: CGColor? { get { _stubValues.get("CALayer.backgroundColor", "QuartzCore.CALayer.backgroundColor", Behaviour.value("QuartzCore.CALayer.backgroundColor", [self])) } set { _stubValues.set("CALayer.backgroundColor", newValue); Behaviour.call("QuartzCore.CALayer.backgroundColor=", [self, newValue]) } }
     open var cornerRadius: CGFloat { get { _stubValues.get("CALayer.cornerRadius", "QuartzCore.CALayer.cornerRadius", Behaviour.value("QuartzCore.CALayer.cornerRadius", [self])) } set { _stubValues.set("CALayer.cornerRadius", newValue); Behaviour.call("QuartzCore.CALayer.cornerRadius=", [self, newValue]) } }
     open var maskedCorners: CACornerMask { get { _stubValues.get("CALayer.maskedCorners", "QuartzCore.CALayer.maskedCorners", Behaviour.value("QuartzCore.CALayer.maskedCorners", [self])) } set { _stubValues.set("CALayer.maskedCorners", newValue); Behaviour.call("QuartzCore.CALayer.maskedCorners=", [self, newValue]) } }
     open var cornerCurve: CALayerCornerCurve { get { _stubValues.get("CALayer.cornerCurve", "QuartzCore.CALayer.cornerCurve", Behaviour.value("QuartzCore.CALayer.cornerCurve", [self])) } set { _stubValues.set("CALayer.cornerCurve", newValue); Behaviour.call("QuartzCore.CALayer.cornerCurve=", [self, newValue]) } }
     open class func cornerCurveExpansionFactor(_ curve: CALayerCornerCurve) -> CGFloat { Stub.answer(Behaviour.value("QuartzCore.CALayer.cornerCurveExpansionFactor(_:)", [curve]), "QuartzCore.CALayer.cornerCurveExpansionFactor(_:)") }
     open var borderWidth: CGFloat { get { _stubValues.get("CALayer.borderWidth", "QuartzCore.CALayer.borderWidth", Behaviour.value("QuartzCore.CALayer.borderWidth", [self])) } set { _stubValues.set("CALayer.borderWidth", newValue); Behaviour.call("QuartzCore.CALayer.borderWidth=", [self, newValue]) } }
+    open var borderColor: CGColor? { get { _stubValues.get("CALayer.borderColor", "QuartzCore.CALayer.borderColor", Behaviour.value("QuartzCore.CALayer.borderColor", [self])) } set { _stubValues.set("CALayer.borderColor", newValue); Behaviour.call("QuartzCore.CALayer.borderColor=", [self, newValue]) } }
     open var opacity: Float { get { _stubValues.get("CALayer.opacity", "QuartzCore.CALayer.opacity", Behaviour.value("QuartzCore.CALayer.opacity", [self])) } set { _stubValues.set("CALayer.opacity", newValue); Behaviour.call("QuartzCore.CALayer.opacity=", [self, newValue]) } }
     open var allowsGroupOpacity: Bool { get { _stubValues.get("CALayer.allowsGroupOpacity", "QuartzCore.CALayer.allowsGroupOpacity", Behaviour.value("QuartzCore.CALayer.allowsGroupOpacity", [self])) } set { _stubValues.set("CALayer.allowsGroupOpacity", newValue); Behaviour.call("QuartzCore.CALayer.allowsGroupOpacity=", [self, newValue]) } }
     open var compositingFilter: Any? { get { _stubValues.get("CALayer.compositingFilter", "QuartzCore.CALayer.compositingFilter", Behaviour.value("QuartzCore.CALayer.compositingFilter", [self])) } set { _stubValues.set("CALayer.compositingFilter", newValue); Behaviour.call("QuartzCore.CALayer.compositingFilter=", [self, newValue]) } }
@@ -321,9 +344,11 @@ open class CALayer: NSObject, CAMediaTiming {
     open var backgroundFilters: [Any]? { get { _stubValues.get("CALayer.backgroundFilters", "QuartzCore.CALayer.backgroundFilters", Behaviour.value("QuartzCore.CALayer.backgroundFilters", [self])) } set { _stubValues.set("CALayer.backgroundFilters", newValue); Behaviour.call("QuartzCore.CALayer.backgroundFilters=", [self, newValue]) } }
     open var shouldRasterize: Bool { get { _stubValues.get("CALayer.shouldRasterize", "QuartzCore.CALayer.shouldRasterize", Behaviour.value("QuartzCore.CALayer.shouldRasterize", [self])) } set { _stubValues.set("CALayer.shouldRasterize", newValue); Behaviour.call("QuartzCore.CALayer.shouldRasterize=", [self, newValue]) } }
     open var rasterizationScale: CGFloat { get { _stubValues.get("CALayer.rasterizationScale", "QuartzCore.CALayer.rasterizationScale", Behaviour.value("QuartzCore.CALayer.rasterizationScale", [self])) } set { _stubValues.set("CALayer.rasterizationScale", newValue); Behaviour.call("QuartzCore.CALayer.rasterizationScale=", [self, newValue]) } }
+    open var shadowColor: CGColor? { get { _stubValues.get("CALayer.shadowColor", "QuartzCore.CALayer.shadowColor", Behaviour.value("QuartzCore.CALayer.shadowColor", [self])) } set { _stubValues.set("CALayer.shadowColor", newValue); Behaviour.call("QuartzCore.CALayer.shadowColor=", [self, newValue]) } }
     open var shadowOpacity: Float { get { _stubValues.get("CALayer.shadowOpacity", "QuartzCore.CALayer.shadowOpacity", Behaviour.value("QuartzCore.CALayer.shadowOpacity", [self])) } set { _stubValues.set("CALayer.shadowOpacity", newValue); Behaviour.call("QuartzCore.CALayer.shadowOpacity=", [self, newValue]) } }
     open var shadowOffset: CGSize { get { _stubValues.get("CALayer.shadowOffset", "QuartzCore.CALayer.shadowOffset", Behaviour.value("QuartzCore.CALayer.shadowOffset", [self])) } set { _stubValues.set("CALayer.shadowOffset", newValue); Behaviour.call("QuartzCore.CALayer.shadowOffset=", [self, newValue]) } }
     open var shadowRadius: CGFloat { get { _stubValues.get("CALayer.shadowRadius", "QuartzCore.CALayer.shadowRadius", Behaviour.value("QuartzCore.CALayer.shadowRadius", [self])) } set { _stubValues.set("CALayer.shadowRadius", newValue); Behaviour.call("QuartzCore.CALayer.shadowRadius=", [self, newValue]) } }
+    open var shadowPath: CGPath? { get { _stubValues.get("CALayer.shadowPath", "QuartzCore.CALayer.shadowPath", Behaviour.value("QuartzCore.CALayer.shadowPath", [self])) } set { _stubValues.set("CALayer.shadowPath", newValue); Behaviour.call("QuartzCore.CALayer.shadowPath=", [self, newValue]) } }
     open func preferredFrameSize() -> CGSize { Stub.answer(Behaviour.value("QuartzCore.CALayer.preferredFrameSize()", [self]), "QuartzCore.CALayer.preferredFrameSize()") }
     open func setNeedsLayout() { Behaviour.call("QuartzCore.CALayer.setNeedsLayout()", [self]) }
     open func needsLayout() -> Bool { Stub.answer(Behaviour.value("QuartzCore.CALayer.needsLayout()", [self]), "QuartzCore.CALayer.needsLayout()") }
@@ -349,7 +374,7 @@ open class CALayer: NSObject, CAMediaTiming {
     }
 }
 extension CALayer: _StubMakeable {}
-public protocol CAAction {
+public protocol CAAction: AnyObject {
     func run(forKey event: String, object anObject: Any, arguments dict: [AnyHashable : Any]?)
 }
 extension CAAction {
@@ -357,12 +382,14 @@ extension CAAction {
 }
 public protocol CALayerDelegate: AnyObject {
     func display(_ layer: CALayer)
+    func draw(_ layer: CALayer, in ctx: CGContext)
     func layerWillDraw(_ layer: CALayer)
     func layoutSublayers(of layer: CALayer)
     func action(for layer: CALayer, forKey event: String) -> (any CAAction)?
 }
 extension CALayerDelegate {
     public func display(_ layer: CALayer) { Behaviour.call("QuartzCore.CALayerDelegate.display(_:)", [layer]) }
+    public func draw(_ layer: CALayer, in ctx: CGContext) { Behaviour.call("QuartzCore.CALayerDelegate.draw(_:in:)", [layer, ctx]) }
     public func layerWillDraw(_ layer: CALayer) { Behaviour.call("QuartzCore.CALayerDelegate.layerWillDraw(_:)", [layer]) }
     public func layoutSublayers(of layer: CALayer) { Behaviour.call("QuartzCore.CALayerDelegate.layoutSublayers(of:)", [layer]) }
     public func action(for layer: CALayer, forKey event: String) -> (any CAAction)? { Stub.answer(Behaviour.value("QuartzCore.CALayerDelegate.action(for:forKey:)", [layer, event]), "QuartzCore.CALayerDelegate.action(for:forKey:)") }
@@ -371,7 +398,7 @@ public struct CAMediaTimingFillMode: Hashable, Equatable, RawRepresentable, @unc
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
 }
-public protocol CAMediaTiming {
+public protocol CAMediaTiming: AnyObject {
     var beginTime: CFTimeInterval { get set }
     var duration: CFTimeInterval { get set }
     var speed: Float { get set }
@@ -404,7 +431,7 @@ open class CAMediaTimingFunction: NSObject {
     open func getControlPoint(at idx: Int, values ptr: UnsafeMutablePointer<Float>) { Behaviour.call("QuartzCore.CAMediaTimingFunction.getControlPoint(at:values:)", [self, idx, ptr]) }
 }
 extension CAMediaTimingFunction: _StubMakeable {}
-public protocol CAMetalDisplayLinkDelegate {
+public protocol CAMetalDisplayLinkDelegate: AnyObject {
     func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update)
 }
 extension CAMetalDisplayLinkDelegate {
@@ -433,7 +460,7 @@ open class CAMetalDisplayLink: NSObject {
 }
 extension CAMetalDisplayLink.Update: _StubMakeable {}
 extension CAMetalDisplayLink: _StubMakeable {}
-public protocol CAMetalDrawable {
+public protocol CAMetalDrawable: AnyObject {
     var layer: CAMetalLayer { get }
 }
 extension CAMetalDrawable {
@@ -446,6 +473,7 @@ open class CAMetalLayer: CALayer {
     open func nextDrawable() -> (any CAMetalDrawable)? { Stub.answer(Behaviour.value("QuartzCore.CAMetalLayer.nextDrawable()", [self]), "QuartzCore.CAMetalLayer.nextDrawable()") }
     open var maximumDrawableCount: Int { get { _stubValues.get("CAMetalLayer.maximumDrawableCount", "QuartzCore.CAMetalLayer.maximumDrawableCount", Behaviour.value("QuartzCore.CAMetalLayer.maximumDrawableCount", [self])) } set { _stubValues.set("CAMetalLayer.maximumDrawableCount", newValue); Behaviour.call("QuartzCore.CAMetalLayer.maximumDrawableCount=", [self, newValue]) } }
     open var presentsWithTransaction: Bool { get { _stubValues.get("CAMetalLayer.presentsWithTransaction", "QuartzCore.CAMetalLayer.presentsWithTransaction", Behaviour.value("QuartzCore.CAMetalLayer.presentsWithTransaction", [self])) } set { _stubValues.set("CAMetalLayer.presentsWithTransaction", newValue); Behaviour.call("QuartzCore.CAMetalLayer.presentsWithTransaction=", [self, newValue]) } }
+    open var colorspace: CGColorSpace? { get { _stubValues.get("CAMetalLayer.colorspace", "QuartzCore.CAMetalLayer.colorspace", Behaviour.value("QuartzCore.CAMetalLayer.colorspace", [self])) } set { _stubValues.set("CAMetalLayer.colorspace", newValue); Behaviour.call("QuartzCore.CAMetalLayer.colorspace=", [self, newValue]) } }
     open override var wantsExtendedDynamicRangeContent: Bool { get { _stubValues.get("CAMetalLayer.wantsExtendedDynamicRangeContent", "QuartzCore.CAMetalLayer.wantsExtendedDynamicRangeContent", Behaviour.value("QuartzCore.CAMetalLayer.wantsExtendedDynamicRangeContent", [self])) } set { _stubValues.set("CAMetalLayer.wantsExtendedDynamicRangeContent", newValue); Behaviour.call("QuartzCore.CAMetalLayer.wantsExtendedDynamicRangeContent=", [self, newValue]) } }
     open var edrMetadata: CAEDRMetadata? { get { _stubValues.get("CAMetalLayer.edrMetadata", "QuartzCore.CAMetalLayer.edrMetadata", Behaviour.value("QuartzCore.CAMetalLayer.edrMetadata", [self])) } set { _stubValues.set("CAMetalLayer.edrMetadata", newValue); Behaviour.call("QuartzCore.CAMetalLayer.edrMetadata=", [self, newValue]) } }
     open var allowsNextDrawableTimeout: Bool { get { _stubValues.get("CAMetalLayer.allowsNextDrawableTimeout", "QuartzCore.CAMetalLayer.allowsNextDrawableTimeout", Behaviour.value("QuartzCore.CAMetalLayer.allowsNextDrawableTimeout", [self])) } set { _stubValues.set("CAMetalLayer.allowsNextDrawableTimeout", newValue); Behaviour.call("QuartzCore.CAMetalLayer.allowsNextDrawableTimeout=", [self, newValue]) } }
@@ -470,6 +498,7 @@ open class CAReplicatorLayer: CALayer {
     open var preservesDepth: Bool { get { _stubValues.get("CAReplicatorLayer.preservesDepth", "QuartzCore.CAReplicatorLayer.preservesDepth", Behaviour.value("QuartzCore.CAReplicatorLayer.preservesDepth", [self])) } set { _stubValues.set("CAReplicatorLayer.preservesDepth", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.preservesDepth=", [self, newValue]) } }
     open var instanceDelay: CFTimeInterval { get { _stubValues.get("CAReplicatorLayer.instanceDelay", "QuartzCore.CAReplicatorLayer.instanceDelay", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceDelay", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceDelay", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceDelay=", [self, newValue]) } }
     open var instanceTransform: CATransform3D { get { _stubValues.get("CAReplicatorLayer.instanceTransform", "QuartzCore.CAReplicatorLayer.instanceTransform", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceTransform", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceTransform", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceTransform=", [self, newValue]) } }
+    open var instanceColor: CGColor? { get { _stubValues.get("CAReplicatorLayer.instanceColor", "QuartzCore.CAReplicatorLayer.instanceColor", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceColor", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceColor", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceColor=", [self, newValue]) } }
     open var instanceRedOffset: Float { get { _stubValues.get("CAReplicatorLayer.instanceRedOffset", "QuartzCore.CAReplicatorLayer.instanceRedOffset", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceRedOffset", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceRedOffset", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceRedOffset=", [self, newValue]) } }
     open var instanceGreenOffset: Float { get { _stubValues.get("CAReplicatorLayer.instanceGreenOffset", "QuartzCore.CAReplicatorLayer.instanceGreenOffset", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceGreenOffset", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceGreenOffset", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceGreenOffset=", [self, newValue]) } }
     open var instanceBlueOffset: Float { get { _stubValues.get("CAReplicatorLayer.instanceBlueOffset", "QuartzCore.CAReplicatorLayer.instanceBlueOffset", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceBlueOffset", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceBlueOffset", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceBlueOffset=", [self, newValue]) } }
@@ -499,7 +528,10 @@ public struct CAShapeLayerLineCap: Hashable, Equatable, RawRepresentable, @unche
 }
 open class CAShapeLayer: CALayer {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAShapeLayer() } }
+    open var path: CGPath? { get { _stubValues.get("CAShapeLayer.path", "QuartzCore.CAShapeLayer.path", Behaviour.value("QuartzCore.CAShapeLayer.path", [self])) } set { _stubValues.set("CAShapeLayer.path", newValue); Behaviour.call("QuartzCore.CAShapeLayer.path=", [self, newValue]) } }
+    open var fillColor: CGColor? { get { _stubValues.get("CAShapeLayer.fillColor", "QuartzCore.CAShapeLayer.fillColor", Behaviour.value("QuartzCore.CAShapeLayer.fillColor", [self])) } set { _stubValues.set("CAShapeLayer.fillColor", newValue); Behaviour.call("QuartzCore.CAShapeLayer.fillColor=", [self, newValue]) } }
     open var fillRule: CAShapeLayerFillRule { get { _stubValues.get("CAShapeLayer.fillRule", "QuartzCore.CAShapeLayer.fillRule", Behaviour.value("QuartzCore.CAShapeLayer.fillRule", [self])) } set { _stubValues.set("CAShapeLayer.fillRule", newValue); Behaviour.call("QuartzCore.CAShapeLayer.fillRule=", [self, newValue]) } }
+    open var strokeColor: CGColor? { get { _stubValues.get("CAShapeLayer.strokeColor", "QuartzCore.CAShapeLayer.strokeColor", Behaviour.value("QuartzCore.CAShapeLayer.strokeColor", [self])) } set { _stubValues.set("CAShapeLayer.strokeColor", newValue); Behaviour.call("QuartzCore.CAShapeLayer.strokeColor=", [self, newValue]) } }
     open var strokeStart: CGFloat { get { _stubValues.get("CAShapeLayer.strokeStart", "QuartzCore.CAShapeLayer.strokeStart", Behaviour.value("QuartzCore.CAShapeLayer.strokeStart", [self])) } set { _stubValues.set("CAShapeLayer.strokeStart", newValue); Behaviour.call("QuartzCore.CAShapeLayer.strokeStart=", [self, newValue]) } }
     open var strokeEnd: CGFloat { get { _stubValues.get("CAShapeLayer.strokeEnd", "QuartzCore.CAShapeLayer.strokeEnd", Behaviour.value("QuartzCore.CAShapeLayer.strokeEnd", [self])) } set { _stubValues.set("CAShapeLayer.strokeEnd", newValue); Behaviour.call("QuartzCore.CAShapeLayer.strokeEnd=", [self, newValue]) } }
     open var lineWidth: CGFloat { get { _stubValues.get("CAShapeLayer.lineWidth", "QuartzCore.CAShapeLayer.lineWidth", Behaviour.value("QuartzCore.CAShapeLayer.lineWidth", [self])) } set { _stubValues.set("CAShapeLayer.lineWidth", newValue); Behaviour.call("QuartzCore.CAShapeLayer.lineWidth=", [self, newValue]) } }
@@ -522,6 +554,7 @@ open class CATextLayer: CALayer {
     open var string: Any? { get { _stubValues.get("CATextLayer.string", "QuartzCore.CATextLayer.string", Behaviour.value("QuartzCore.CATextLayer.string", [self])) } set { _stubValues.set("CATextLayer.string", newValue); Behaviour.call("QuartzCore.CATextLayer.string=", [self, newValue]) } }
     open var font: CFTypeRef? { get { _stubValues.get("CATextLayer.font", "QuartzCore.CATextLayer.font", Behaviour.value("QuartzCore.CATextLayer.font", [self])) } set { _stubValues.set("CATextLayer.font", newValue); Behaviour.call("QuartzCore.CATextLayer.font=", [self, newValue]) } }
     open var fontSize: CGFloat { get { _stubValues.get("CATextLayer.fontSize", "QuartzCore.CATextLayer.fontSize", Behaviour.value("QuartzCore.CATextLayer.fontSize", [self])) } set { _stubValues.set("CATextLayer.fontSize", newValue); Behaviour.call("QuartzCore.CATextLayer.fontSize=", [self, newValue]) } }
+    open var foregroundColor: CGColor? { get { _stubValues.get("CATextLayer.foregroundColor", "QuartzCore.CATextLayer.foregroundColor", Behaviour.value("QuartzCore.CATextLayer.foregroundColor", [self])) } set { _stubValues.set("CATextLayer.foregroundColor", newValue); Behaviour.call("QuartzCore.CATextLayer.foregroundColor=", [self, newValue]) } }
     open var isWrapped: Bool { get { _stubValues.get("CATextLayer.isWrapped", "QuartzCore.CATextLayer.isWrapped", Behaviour.value("QuartzCore.CATextLayer.isWrapped", [self])) } set { _stubValues.set("CATextLayer.isWrapped", newValue); Behaviour.call("QuartzCore.CATextLayer.isWrapped=", [self, newValue]) } }
     open var truncationMode: CATextLayerTruncationMode { get { _stubValues.get("CATextLayer.truncationMode", "QuartzCore.CATextLayer.truncationMode", Behaviour.value("QuartzCore.CATextLayer.truncationMode", [self])) } set { _stubValues.set("CATextLayer.truncationMode", newValue); Behaviour.call("QuartzCore.CATextLayer.truncationMode=", [self, newValue]) } }
     open var alignmentMode: CATextLayerAlignmentMode { get { _stubValues.get("CATextLayer.alignmentMode", "QuartzCore.CATextLayer.alignmentMode", Behaviour.value("QuartzCore.CATextLayer.alignmentMode", [self])) } set { _stubValues.set("CATextLayer.alignmentMode", newValue); Behaviour.call("QuartzCore.CATextLayer.alignmentMode=", [self, newValue]) } }
@@ -642,7 +675,7 @@ extension CAFrameRateRange {
     public var preferred: Float? { get { Stub.answer(Behaviour.value("QuartzCore.CAFrameRateRange.preferred", [self]), "QuartzCore.CAFrameRateRange.preferred") } set { Behaviour.call("QuartzCore.CAFrameRateRange.preferred=", [self, newValue]) } }
 }
 extension CAFrameRateRange {
-    public static func ==(lhs: CAFrameRateRange, rhs: CAFrameRateRange) -> Bool { Stub.answer(Behaviour.value("QuartzCore.CAFrameRateRange.==(lhs:rhs:)", [lhs, rhs]), "QuartzCore.CAFrameRateRange.==(lhs:rhs:)") }
+    public static func ==(lhs: CAFrameRateRange, rhs: CAFrameRateRange) -> Bool { Stub.equal(Behaviour.value("QuartzCore.CAFrameRateRange.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension CAFrameRateRange {
     public static var `default`: CAFrameRateRange { get { Stub.statics.get("CAFrameRateRange.`default`", "QuartzCore.CAFrameRateRange.`default`", Behaviour.value("QuartzCore.CAFrameRateRange.`default`", [])) } }
@@ -751,7 +784,9 @@ public func CATransform3DScale(_ t: CATransform3D, _ sx: CGFloat, _ sy: CGFloat,
 public func CATransform3DRotate(_ t: CATransform3D, _ angle: CGFloat, _ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CATransform3D { Stub.answer(Behaviour.value("QuartzCore.CATransform3DRotate(_:_:_:_:_:)", [t, angle, x, y, z]), "QuartzCore.CATransform3DRotate(_:_:_:_:_:)") }
 public func CATransform3DConcat(_ a: CATransform3D, _ b: CATransform3D) -> CATransform3D { Stub.answer(Behaviour.value("QuartzCore.CATransform3DConcat(_:_:)", [a, b]), "QuartzCore.CATransform3DConcat(_:_:)") }
 public func CATransform3DInvert(_ t: CATransform3D) -> CATransform3D { Stub.answer(Behaviour.value("QuartzCore.CATransform3DInvert(_:)", [t]), "QuartzCore.CATransform3DInvert(_:)") }
+public func CATransform3DMakeAffineTransform(_ m: CGAffineTransform) -> CATransform3D { Stub.answer(Behaviour.value("QuartzCore.CATransform3DMakeAffineTransform(_:)", [m]), "QuartzCore.CATransform3DMakeAffineTransform(_:)") }
 public func CATransform3DIsAffine(_ t: CATransform3D) -> Bool { Stub.answer(Behaviour.value("QuartzCore.CATransform3DIsAffine(_:)", [t]), "QuartzCore.CATransform3DIsAffine(_:)") }
+public func CATransform3DGetAffineTransform(_ t: CATransform3D) -> CGAffineTransform { Stub.answer(Behaviour.value("QuartzCore.CATransform3DGetAffineTransform(_:)", [t]), "QuartzCore.CATransform3DGetAffineTransform(_:)") }
 extension NSValue {
     public convenience init(caTransform3D t: CATransform3D) { self.init(); Behaviour.call("QuartzCore.NSValue.init(caTransform3D:)", [self, t]) }
     open var caTransform3DValue: CATransform3D { get { Stub.answer(Behaviour.value("QuartzCore.NSValue.caTransform3DValue", [self]), "QuartzCore.NSValue.caTransform3DValue") } }

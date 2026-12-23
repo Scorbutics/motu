@@ -126,6 +126,12 @@ let motuRegistry: [String: MotuIsland] = [
     "LabProbes.RedactionProbe": MotuIsland(inputs: [], outputs: []) { seed, emit in
         AnyView(RedactionProbe())
     },
+    "LabProbes.RowHeightProbe": MotuIsland(inputs: ["rows", "plain"], outputs: []) { seed, emit in
+        AnyView(RowHeightProbe(
+            rows: try seed.value("rows", or: "shapes" as String),
+            plain: try seed.value("plain", or: false as Bool)
+        ))
+    },
     "LabProbes.ScrollEdgeProbe": MotuIsland(inputs: ["scrolled"], outputs: []) { seed, emit in
         AnyView(ScrollEdgeProbe(
             scrolled: try seed.value("scrolled", or: false as Bool)

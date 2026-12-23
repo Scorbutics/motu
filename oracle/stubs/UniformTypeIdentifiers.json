@@ -10,7 +10,7 @@
  "interfaces": [
   "UniformTypeIdentifiers.synthesized.swift"
  ],
- "summary": "UniformTypeIdentifiers (whole): 3 types, 239 declarations written of 3 types",
+ "summary": "UniformTypeIdentifiers (whole): 3 types, 238 declarations written of 3 types",
  "whole": true,
  "used": 12,
  "dropped": {

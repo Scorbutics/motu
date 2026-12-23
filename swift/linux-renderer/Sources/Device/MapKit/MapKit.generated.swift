@@ -3,6 +3,20 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -11,6 +25,7 @@ import SwiftUI
 @_exported import CoreLocation
 @_exported import UIKit
 @_exported import UniformTypeIdentifiers
+@_exported import MotuCoreGraphics
 
 public protocol MKAnnotation: AnyObject {
     var coordinate: CLLocationCoordinate2D { get }
@@ -135,6 +150,8 @@ open class MKMapSnapshotter: NSObject {
     public init(options: MKMapSnapshotter.Options) { super.init(); Behaviour.call("MapKit.MKMapSnapshotter.init(options:)", [self, options]) }
     open func start(completionHandler: @escaping @MainActor @Sendable (MKMapSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapSnapshotter.start(completionHandler:)", [self, completionHandler]) }
     open func start() async throws -> MKMapSnapshotter.Snapshot { Stub.answer(Behaviour.value("MapKit.MKMapSnapshotter.start()", [self]), "MapKit.MKMapSnapshotter.start()") }
+    open func start(with queue: dispatch_queue_t, completionHandler: @escaping MKMapSnapshotter.CompletionHandler) { Behaviour.call("MapKit.MKMapSnapshotter.start(with:completionHandler:)", [self, queue, completionHandler]) }
+    open func start(with queue: dispatch_queue_t) async throws -> MKMapSnapshotter.Snapshot { Stub.answer(Behaviour.value("MapKit.MKMapSnapshotter.start(with:)", [self, queue]), "MapKit.MKMapSnapshotter.start(with:)") }
     open func cancel() { Behaviour.call("MapKit.MKMapSnapshotter.cancel()", [self]) }
     open var isLoading: Bool { get { _stubValues.get("MKMapSnapshotter.isLoading", "MapKit.MKMapSnapshotter.isLoading", Behaviour.value("MapKit.MKMapSnapshotter.isLoading", [self])) } }
     open class Snapshot: NSObject {
@@ -194,6 +211,7 @@ open class MKMapView: UIView {
     open func view(for annotation: any MKAnnotation) -> MKAnnotationView? { Stub.answer(Behaviour.value("MapKit.MKMapView.view(for:)", [self, annotation]), "MapKit.MKMapView.view(for:)") }
     open func dequeueReusableAnnotationView(withIdentifier identifier: String) -> MKAnnotationView? { Stub.answer(Behaviour.value("MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:)", [self, identifier]), "MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:)") }
     open func dequeueReusableAnnotationView(withIdentifier identifier: String, for annotation: any MKAnnotation) -> MKAnnotationView { Stub.answer(Behaviour.value("MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:for:)", [self, identifier, annotation]), "MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:for:)") }
+    open func showAnnotations(_ annotations: [any MKAnnotation], animated: Bool) { Behaviour.call("MapKit.MKMapView.showAnnotations(_:animated:)", [self, annotations, animated]) }
     open func addOverlay(_ overlay: any MKOverlay, level: MKOverlayLevel) { Behaviour.call("MapKit.MKMapView.addOverlay(_:level:)", [self, overlay, level]) }
     open func removeOverlay(_ overlay: any MKOverlay) { Behaviour.call("MapKit.MKMapView.removeOverlay(_:)", [self, overlay]) }
     open func removeOverlays(_ overlays: [any MKOverlay]) { Behaviour.call("MapKit.MKMapView.removeOverlays(_:)", [self, overlays]) }
@@ -391,10 +409,6 @@ extension MKUserLocation: _StubMakeable {}
     public typealias Body = Never
 }
 extension EmptyMapContent: StubDefault { public static var stubDefault: EmptyMapContent { EmptyMapContent() } }
-public struct MapAnnotation<Content>: MapAnnotationProtocol where Content : View {
-    public init() {}
-    public init(coordinate: CLLocationCoordinate2D, anchorPoint: CGPoint = CGPoint(x: 0.5, y: 0.5), @ViewBuilder content: () -> Content) {}
-}
 public protocol MapAnnotationProtocol {
 }
 public struct MapCamera: Equatable {
@@ -403,7 +417,7 @@ public struct MapCamera: Equatable {
     public var distance: Double = Stub.value("MapKit.MapCamera.distance")
     public var heading: Double = Stub.value("MapKit.MapCamera.heading")
     public var pitch: Double = Stub.value("MapKit.MapCamera.pitch")
-    public static func ==(lhs: MapCamera, rhs: MapCamera) -> Bool { Stub.answer(Behaviour.value("MapKit.MapCamera.==(lhs:rhs:)", [lhs, rhs]), "MapKit.MapCamera.==(lhs:rhs:)") }
+    public static func ==(lhs: MapCamera, rhs: MapCamera) -> Bool { Stub.equal(Behaviour.value("MapKit.MapCamera.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public init(_ camera: MKMapCamera) {}
 }
 extension MapCamera: StubDefault { public static var stubDefault: MapCamera { MapCamera() } }
@@ -422,7 +436,7 @@ public struct MapCameraPosition: Equatable {
     public var region: MKCoordinateRegion? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.region", [self]), "MapKit.MapCameraPosition.region") } }
     public var rect: MKMapRect? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.rect", [self]), "MapKit.MapCameraPosition.rect") } }
     public var item: MKMapItem? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.item", [self]), "MapKit.MapCameraPosition.item") } }
-    public static func ==(a: MapCameraPosition, b: MapCameraPosition) -> Bool { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.==(a:b:)", [a, b]), "MapKit.MapCameraPosition.==(a:b:)") }
+    public static func ==(a: MapCameraPosition, b: MapCameraPosition) -> Bool { Stub.equal(Behaviour.value("MapKit.MapCameraPosition.==(a:b:)", [a, b]), [a, b]) }
 }
 extension MapCameraPosition: StubDefault { public static var stubDefault: MapCameraPosition { MapCameraPosition() } }
 @MainActor @preconcurrency public protocol MapContent {
@@ -475,7 +489,7 @@ public enum MapUserTrackingMode {
     case none
     case follow
     case followWithHeading
-    public static func ==(a: MapUserTrackingMode, b: MapUserTrackingMode) -> Bool { Stub.answer(Behaviour.value("MapKit.MapUserTrackingMode.==(a:b:)", [a, b]), "MapKit.MapUserTrackingMode.==(a:b:)") }
+    public static func ==(a: MapUserTrackingMode, b: MapUserTrackingMode) -> Bool { Stub.equal(Behaviour.value("MapKit.MapUserTrackingMode.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("MapKit.MapUserTrackingMode.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("MapKit.MapUserTrackingMode.hashValue", [self]), "MapKit.MapUserTrackingMode.hashValue") } }
 }
@@ -503,6 +517,7 @@ extension MKMapRect {
     public var maxY: Double { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.maxY", [self]), "MapKit.MKMapRect.maxY") } }
     public var width: Double { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.width", [self]), "MapKit.MKMapRect.width") } }
     public var height: Double { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.height", [self]), "MapKit.MKMapRect.height") } }
+    public var isNull: Bool { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.isNull", [self]), "MapKit.MKMapRect.isNull") } }
     public var isEmpty: Bool { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.isEmpty", [self]), "MapKit.MKMapRect.isEmpty") } }
     public func union(_ rect2: MKMapRect) -> MKMapRect { Stub.answer(Behaviour.value("MapKit.MKMapRect.union(_:)", [self, rect2]), "MapKit.MKMapRect.union(_:)") }
     public func intersection(_ rect2: MKMapRect) -> MKMapRect { Stub.answer(Behaviour.value("MapKit.MKMapRect.intersection(_:)", [self, rect2]), "MapKit.MKMapRect.intersection(_:)") }
@@ -519,6 +534,9 @@ extension MKMapPoint {
     public func distance(to b: MKMapPoint) -> CLLocationDistance { Stub.answer(Behaviour.value("MapKit.MKMapPoint.distance(to:)", [self, b]), "MapKit.MKMapPoint.distance(to:)") }
 }
 public func MKMapPointsPerMeterAtLatitude(_ latitude: CLLocationDegrees) -> Double { Stub.answer(Behaviour.value("MapKit.MKMapPointsPerMeterAtLatitude(_:)", [latitude]), "MapKit.MKMapPointsPerMeterAtLatitude(_:)") }
+extension MKMapSnapshotter {
+    public typealias CompletionHandler = (MKMapSnapshotter.Snapshot?, (any Error)?) -> Void
+}
 extension MKPointOfInterestCategory {
     public static var animalService: MKPointOfInterestCategory { MKPointOfInterestCategory(rawValue: "animalService") }
     public static var airport: MKPointOfInterestCategory { MKPointOfInterestCategory(rawValue: "airport") }
@@ -598,14 +616,14 @@ extension MKMapItem.Identifier {
     public typealias RawValue = String
 }
 extension MapFeature {
-    public static func ==(lhs: MapFeature, rhs: MapFeature) -> Bool { Stub.answer(Behaviour.value("MapKit.MapFeature.==(lhs:rhs:)", [lhs, rhs]), "MapKit.MapFeature.==(lhs:rhs:)") }
+    public static func ==(lhs: MapFeature, rhs: MapFeature) -> Bool { Stub.equal(Behaviour.value("MapKit.MapFeature.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension MapFeature {
     public func hash(into hasher: inout Hasher) { Behaviour.call("MapKit.MapFeature.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("MapKit.MapFeature.hashValue", [self]), "MapKit.MapFeature.hashValue") } }
 }
 extension MapFeature.FeatureKind {
-    public static func ==(lhs: MapFeature.FeatureKind, rhs: MapFeature.FeatureKind) -> Bool { Stub.answer(Behaviour.value("MapKit.MapFeature.FeatureKind.==(lhs:rhs:)", [lhs, rhs]), "MapKit.MapFeature.FeatureKind.==(lhs:rhs:)") }
+    public static func ==(lhs: MapFeature.FeatureKind, rhs: MapFeature.FeatureKind) -> Bool { Stub.equal(Behaviour.value("MapKit.MapFeature.FeatureKind.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
 }
 extension MapInteractionModes {
     public static var rotate: MapInteractionModes { MapInteractionModes(rawValue: 1 << 3) }
@@ -631,4 +649,5 @@ extension Never {
 }
 extension CLLocationCoordinate2D {
     public var animatableData: AnimatablePair<CLLocationDegrees, CLLocationDegrees> { get { Stub.answer(Behaviour.value("MapKit.CLLocationCoordinate2D.animatableData", [self]), "MapKit.CLLocationCoordinate2D.animatableData") } set { Behaviour.call("MapKit.CLLocationCoordinate2D.animatableData=", [self, newValue]) } }
+    public typealias AnimatableData = AnimatablePair<CLLocationDegrees, CLLocationDegrees>
 }

@@ -77,10 +77,13 @@ final class StubIndex {
 
     /// The files synthesized from Objective-C headers (`<F>.synthesized.swift`), by their tree's root.
     var objectiveC: Set<SyntaxIdentifier> = []
+    /// The types the framework's Swift interface declares (the synthesized one prints them again).
+    var swiftTypes: Set<String> = []
 
     func add(file: SourceFileSyntax, objectiveC fromHeaders: Bool = false) {
         if fromHeaders { objectiveC.insert(file.id) }
         for decl in flatten(file.statements.compactMap { $0.item.as(DeclSyntax.self) }) { add(decl, owner: nil) }
+        if !fromHeaders { swiftTypes.formUnion(types.keys) }
     }
 
     private func name(of decl: DeclSyntax) -> String? {
@@ -404,6 +407,8 @@ final class StubWriter {
     /// The modifiers kept, `drop` left out (`optional`, `dynamic`, `@objc`'s kin always are).
     /// Writing a protocol's default implementation: it is public, as the protocol is.
     private var publicDefault = false
+    /// Writing a protocol's requirement as a class's own method.
+    private var openRequirement = false
     private var inRequirement = false
 
     /// Writing a member that overrides one of a superclass's: it says so.
@@ -412,6 +417,7 @@ final class StubWriter {
     private func modifierText(_ list: DeclModifierListSyntax?, drop: Set<String> = [], add: [String] = []) -> String {
         var add = add
         if addOverride, !add.contains("override") { add.append("override") }
+        if openRequirement { add.insert("open", at: 0) }
         if publicDefault, !(list ?? []).contains(where: { ["public", "open"].contains($0.name.text) }) { add.insert("public", at: 0) }
         let always: Set<String> = ["optional", "dynamic", "required" /* re-added where it must */]
         // A protocol's property is not weak.
@@ -489,6 +495,9 @@ final class StubWriter {
                 case "Never": body = "{ Stub.unanswered(\(symbol)) }"
                 // A view modifier of the framework's leaves its view as it is; any other view is empty.
                 case let some? where some.hasPrefix("some ") && some.hasSuffix("View"): body = m.owner == "View" ? "{ self }" : "{ EmptyView() }"
+                case _ where f.name.text == "==":
+                    // Two values are equal as what they hold: an empty answer would make any two differ.
+                    body = "{ Stub.equal(Behaviour.value(\(symbol), \(args)), \(args)) }"
                 default: body = "{ Stub.answer(Behaviour.value(\(symbol), \(args)), \(symbol)) }"
                 }
                 emit("\(header) \(body)", depth)
@@ -729,7 +738,10 @@ final class StubWriter {
     private static let swiftUIProtocols: Set<String> = ["View", "ViewModifier", "DynamicProperty", "ButtonStyle", "Shape", "ShapeStyle", "Scene", "App"]
 
     private func inheritanceText(_ node: DeclSyntax, scope: String?, typeID: String) -> String {
-        guard let clause = inheritance(of: node).first else { return "" }
+        // Objective-C's protocols are of classes only: a property set through one does not copy it.
+        // One that the Swift interface declares too is Swift's, which structures may conform to.
+        let ofClasses = node.kind == .protocolDecl && index.objectiveC.contains(node.root.id) && !index.swiftTypes.contains(typeID)
+        guard let clause = inheritance(of: node).first else { return ofClasses ? ": AnyObject" : "" }
         var out: [String] = []
         for (i, inherited) in clause.inheritedTypes.enumerated() {
             let text = inherited.type.trimmedDescription.replacingOccurrences(of: "\(framework).", with: "")
@@ -739,16 +751,24 @@ final class StubWriter {
             if imports.contains("SwiftUI"), Self.swiftUIProtocols.contains(simpleName(text.replacingOccurrences(of: "SwiftUICore.", with: "SwiftUI."))) { out.append(text); continue }
             if let id = index.resolve(name, from: scope), keptTypes.contains(id), !dropped.contains(id) { out.append(text); continue }
             if name == "NSObject", node.kind == .classDecl, ownInit(typeID) { continue }
-            // Objective-C's protocols are of classes only: a property set through one does not copy it.
             if name == "NSObjectProtocol", node.kind == .protocolDecl { out.append("AnyObject"); continue }
             if portableInheritance.contains(name) || (i == 0 && node.kind == .enumDecl) { out.append(text) }
         }
+        if ofClasses, !out.contains("AnyObject") { out.insert("AnyObject", at: 0) }
         return out.isEmpty ? "" : ": " + out.joined(separator: ", ")
+    }
+
+    /// An Objective-C error (`AVError`), a struct over an NSError on iOS: the first of its codes, or nil.
+    private func errorCode(_ id: String, _ node: DeclSyntax) -> String? {
+        guard inheritance(of: node).first?.inheritedTypes.contains(where: { $0.type.trimmedDescription == "CustomNSError" }) == true, keptTypes.contains("\(id).Code"), !dropped.contains("\(id).Code") else { return nil }
+        return index.types["\(id).Code"]?.node.as(EnumDeclSyntax.self)?.memberBlock.members.lazy.compactMap { $0.decl.as(EnumCaseDeclSyntax.self)?.elements.first?.name.text }.first
     }
 
     private func isCategory(_ ext: StubDecl) -> Bool {
         index.objectiveC.contains(ext.node.root.id) && ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause == nil
     }
+    private static let textProtocols: Set = ["UITextInput", "UIKeyInput"]
+    private static let objectRoots: Set = ["UIResponder", "UIBarItem", "UIImage"]
     private func isCategoryMember(_ m: StubDecl) -> Bool { m.node.is(FunctionDeclSyntax.self) || m.node.is(VariableDeclSyntax.self) }
 
     private func writeType(_ id: String, depth: Int) {
@@ -786,6 +806,12 @@ final class StubWriter {
             emit("public let rawValue: \(raw)", depth + 1)
             emit("public init(rawValue: \(raw)) { self.rawValue = rawValue }", depth + 1)
             skip = ["\(id).rawValue", "\(id).init(rawValue:)"]
+        } else if keyword == "struct", let first = errorCode(id, node) {
+            // An error is its code; what else an NSError carries (`userInfo`) is not kept.
+            emit("public let code: Code", depth + 1)
+            emit("public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }", depth + 1)
+            emit("public init() { code = .\(first) }", depth + 1)
+            skip = ["\(id).code", "\(id).init(_:userInfo:)", "\(id).init()"]
         } else if keyword == "struct" {
             // A C struct: all its fields, and its empty value (`init()`).
             for m in entry.members where isStoredField(m) { keep(m.id) }
@@ -806,6 +832,32 @@ final class StubWriter {
                     write(member: m, depth: depth + 1, inProtocol: false, inExtension: false)
                 }
             }
+        }
+        // What a category puts on every NSObject (UIKit's accessibility) is overridable too: written in the
+        // classes at the root of what UIKit shows, and nowhere else.
+        if keyword == "class", Self.objectRoots.contains(id) {
+            for ext in index.extensions where ext.extended == "NSObject" {
+                for m in ext.members where isCategoryMember(m) && hasModifier(m.node, "open") && kept.contains(m.id) && written.insert("\(id)|" + signatureKey(m)).inserted {
+                    write(member: m, depth: depth + 1, inProtocol: false, inExtension: false)
+                }
+            }
+        }
+        // UITextField and UITextView do what UITextInput asks in methods of their own, which their interface does
+        // not print and a subclass overrides (caretRect(for:), deleteBackward()).
+        if keyword == "class", index.objectiveC.contains(node.root.id), let clause = inheritance(of: node).first {
+            var asked = clause.inheritedTypes.map { simpleName($0.type.trimmedDescription) }.filter { Self.textProtocols.contains($0) }, seen = Set<String>()
+            openRequirement = true
+            while let p = asked.popLast() {
+                guard seen.insert(p).inserted, let protocolNode = index.types[p]?.node else { continue }
+                asked += inheritance(of: protocolNode).first?.inheritedTypes.map { simpleName($0.type.trimmedDescription) }.filter { Self.textProtocols.contains($0) } ?? []
+                for m in members(of: p) where m.node.is(FunctionDeclSyntax.self) && kept.contains(m.id) {
+                    let suffix = String(m.id.dropFirst(p.count))
+                    var s: String? = id, has = false
+                    while let cur = s, !has { has = members(of: cur).contains { $0.id == cur + suffix && kept.contains($0.id) }; s = superclass(of: cur) }
+                    if !has { write(member: m, depth: depth + 1, inProtocol: false, inExtension: false) }
+                }
+            }
+            openRequirement = false
         }
         // init?(coder:) is required (NSCoding's, on iOS): every class below one that declares it has it.
         if keyword == "class", !inheritsInits(id), !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), let coding = codingAncestor(of: id) {
@@ -840,6 +892,8 @@ final class StubWriter {
         emit("// Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).", 0)
         emit("import AppleStubs", 0)
         emit("import AppleAdditions", 0)
+        // Its Core Foundation names, before the engine's CoreGraphics brings Linux's own.
+        for name in ["CFTypeRef", "CFString", "CFDictionary", "CFMutableDictionary", "CFArray", "CFMutableArray", "CFData", "CFMutableData", "CFURL", "CFNumber", "CFBoolean", "CFError", "CFPropertyList", "CFUUID"] { emit("import typealias AppleAdditions.\(name)", 0) }
         emit("import Foundation", 0)
         // URLRequest and URLResponse are Foundation's own on iOS.
         emit("#if canImport(FoundationNetworking)", 0)
@@ -862,7 +916,8 @@ final class StubWriter {
         }
         for ext in index.extensions {
             let constraint = ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause?.trimmedDescription ?? ""
-            let members = ext.members.filter { kept.contains($0.id) && !(dropped.contains("again: \($0.id)") && writtenIDs.contains($0.id)) && written.insert((constraint.isEmpty ? "" : constraint + "|") + signatureKey($0)).inserted }
+            let onRoots = ext.extended == "NSObject" && !Self.objectRoots.isDisjoint(with: keptTypes)
+            let members = ext.members.filter { kept.contains($0.id) && !(onRoots && isCategoryMember($0) && hasModifier($0.node, "open")) && !(dropped.contains("again: \($0.id)") && writtenIDs.contains($0.id)) && written.insert((constraint.isEmpty ? "" : constraint + "|") + signatureKey($0)).inserted }
             guard !members.isEmpty else { continue }
             if let extended = ext.extended {
                 if index.types[extended] != nil && !keptTypes.contains(extended) { continue }

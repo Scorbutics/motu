@@ -3172,15 +3172,9 @@ enum ApiCatalog {
         case "View.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:message:)": AnyView(Case_View_confirmationDialog_isPresented_titleVisibility_presenting_actions_message())
         case "View.containerBackground(_:for:)": AnyView(Case_View_containerBackground_for())
         case "View.containerBackground(for:alignment:content:)": AnyView(Case_View_containerBackground_for_alignment_content())
-        #if !OpenSwiftUI
         case "View.containerRelativeFrame(_:alignment:_:)": AnyView(Case_View_containerRelativeFrame_alignment())
-        #endif
-        #if !OpenSwiftUI
         case "View.containerRelativeFrame(_:alignment:)": AnyView(Case_View_containerRelativeFrame_alignment_())
-        #endif
-        #if !OpenSwiftUI
         case "View.containerRelativeFrame(_:count:span:spacing:alignment:)": AnyView(Case_View_containerRelativeFrame_count_span_spacing_alignment())
-        #endif
         case "View.containerShape(_:)": AnyView(Case_View_containerShape())
         #if !OpenSwiftUI
         case "View.contentMargins(_:for:)": AnyView(Case_View_contentMargins_for())
@@ -3270,9 +3264,7 @@ enum ApiCatalog {
         #endif
         case "View.fixedSize()": AnyView(Case_View_fixedSize())
         case "View.fixedSize(horizontal:vertical:)": AnyView(Case_View_fixedSize_horizontal_vertical())
-        #if !OpenSwiftUI
         case "View.flipsForRightToLeftLayoutDirection(_:)": AnyView(Case_View_flipsForRightToLeftLayoutDirection())
-        #endif
         case "View.focusEffectDisabled(_:)": AnyView(Case_View_focusEffectDisabled())
         case "View.focusable(_:)": AnyView(Case_View_focusable())
         case "View.focusable(_:interactions:)": AnyView(Case_View_focusable_interactions())

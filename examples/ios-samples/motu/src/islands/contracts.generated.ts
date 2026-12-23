@@ -156,6 +156,11 @@ export const CONTRACTS = {
     output: {  },
     effects: [],
   },
+  'x-row-height-probe': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-scroll-edge-probe': {
     input: [],
     output: {  },

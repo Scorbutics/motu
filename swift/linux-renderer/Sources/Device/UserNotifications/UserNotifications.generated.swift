@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 public struct UNError: Hashable, Swift.Error {
     public init() {}
@@ -68,7 +83,6 @@ open class UNNotificationAction: NSObject {
 }
 extension UNNotificationAction: _StubMakeable {}
 open class UNTextInputNotificationAction: UNNotificationAction {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNTextInputNotificationAction() } }
     public convenience init(identifier: String, title: String, options: UNNotificationActionOptions = [], textInputButtonTitle: String, textInputPlaceholder: String) { self.init(); _stubValues.set("UNNotificationAction.identifier", identifier as String); _stubValues.set("UNNotificationAction.title", title as String); _stubValues.set("UNNotificationAction.options", options as UNNotificationActionOptions); _stubValues.set("UNTextInputNotificationAction.textInputButtonTitle", textInputButtonTitle as String); _stubValues.set("UNTextInputNotificationAction.textInputPlaceholder", textInputPlaceholder as String); Behaviour.call("UserNotifications.UNTextInputNotificationAction.init(identifier:title:options:textInputButtonTitle:textInputPlaceholder:)", [self, identifier, title, options, textInputButtonTitle, textInputPlaceholder]) }
     public convenience init(identifier: String, title: String, options: UNNotificationActionOptions = [], icon: UNNotificationActionIcon?, textInputButtonTitle: String, textInputPlaceholder: String) { self.init(); _stubValues.set("UNNotificationAction.identifier", identifier as String); _stubValues.set("UNNotificationAction.title", title as String); _stubValues.set("UNNotificationAction.options", options as UNNotificationActionOptions); _stubValues.set("UNNotificationAction.icon", icon as UNNotificationActionIcon?); _stubValues.set("UNTextInputNotificationAction.textInputButtonTitle", textInputButtonTitle as String); _stubValues.set("UNTextInputNotificationAction.textInputPlaceholder", textInputPlaceholder as String); Behaviour.call("UserNotifications.UNTextInputNotificationAction.init(identifier:title:options:icon:textInputButtonTitle:textInputPlaceholder:)", [self, identifier, title, options, icon, textInputButtonTitle, textInputPlaceholder]) }
@@ -155,7 +169,6 @@ open class UNNotificationContent: NSObject {
 }
 extension UNNotificationContent: _StubMakeable {}
 open class UNMutableNotificationContent: UNNotificationContent {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNMutableNotificationContent() } }
     open override var attachments: [UNNotificationAttachment] { get { _stubValues.get("UNMutableNotificationContent.attachments", "UserNotifications.UNMutableNotificationContent.attachments", Behaviour.value("UserNotifications.UNMutableNotificationContent.attachments", [self])) } set { _stubValues.set("UNMutableNotificationContent.attachments", newValue); Behaviour.call("UserNotifications.UNMutableNotificationContent.attachments=", [self, newValue]) } }
     open override var badge: NSNumber? { get { _stubValues.get("UNMutableNotificationContent.badge", "UserNotifications.UNMutableNotificationContent.badge", Behaviour.value("UserNotifications.UNMutableNotificationContent.badge", [self])) } set { _stubValues.set("UNMutableNotificationContent.badge", newValue); Behaviour.call("UserNotifications.UNMutableNotificationContent.badge=", [self, newValue]) } }
@@ -193,7 +206,6 @@ open class UNNotificationResponse: NSObject {
 }
 extension UNNotificationResponse: _StubMakeable {}
 open class UNTextInputNotificationResponse: UNNotificationResponse {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNTextInputNotificationResponse() } }
     open var userText: String { get { _stubValues.get("UNTextInputNotificationResponse.userText", "UserNotifications.UNTextInputNotificationResponse.userText", Behaviour.value("UserNotifications.UNTextInputNotificationResponse.userText", [self])) } }
 }
@@ -275,25 +287,21 @@ open class UNNotificationTrigger: NSObject {
 }
 extension UNNotificationTrigger: _StubMakeable {}
 open class UNPushNotificationTrigger: UNNotificationTrigger {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNPushNotificationTrigger() } }
 }
 open class UNTimeIntervalNotificationTrigger: UNNotificationTrigger {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNTimeIntervalNotificationTrigger() } }
     open var timeInterval: TimeInterval { get { _stubValues.get("UNTimeIntervalNotificationTrigger.timeInterval", "UserNotifications.UNTimeIntervalNotificationTrigger.timeInterval", Behaviour.value("UserNotifications.UNTimeIntervalNotificationTrigger.timeInterval", [self])) } }
     public convenience init(timeInterval: TimeInterval, repeats: Bool) { self.init(); _stubValues.set("UNTimeIntervalNotificationTrigger.timeInterval", timeInterval as TimeInterval); _stubValues.set("UNNotificationTrigger.repeats", repeats as Bool); Behaviour.call("UserNotifications.UNTimeIntervalNotificationTrigger.init(timeInterval:repeats:)", [self, timeInterval, repeats]) }
     open func nextTriggerDate() -> Date? { Stub.answer(Behaviour.value("UserNotifications.UNTimeIntervalNotificationTrigger.nextTriggerDate()", [self]), "UserNotifications.UNTimeIntervalNotificationTrigger.nextTriggerDate()") }
 }
 open class UNCalendarNotificationTrigger: UNNotificationTrigger {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNCalendarNotificationTrigger() } }
     open var dateComponents: DateComponents { get { _stubValues.get("UNCalendarNotificationTrigger.dateComponents", "UserNotifications.UNCalendarNotificationTrigger.dateComponents", Behaviour.value("UserNotifications.UNCalendarNotificationTrigger.dateComponents", [self])) } }
     public convenience init(dateMatching dateComponents: DateComponents, repeats: Bool) { self.init(); _stubValues.set("UNNotificationTrigger.repeats", repeats as Bool); Behaviour.call("UserNotifications.UNCalendarNotificationTrigger.init(dateMatching:repeats:)", [self, dateComponents, repeats]) }
     open func nextTriggerDate() -> Date? { Stub.answer(Behaviour.value("UserNotifications.UNCalendarNotificationTrigger.nextTriggerDate()", [self]), "UserNotifications.UNCalendarNotificationTrigger.nextTriggerDate()") }
 }
 open class UNLocationNotificationTrigger: UNNotificationTrigger {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNLocationNotificationTrigger() } }
 }
 public struct UNAuthorizationOptions: OptionSet, @unchecked Sendable {

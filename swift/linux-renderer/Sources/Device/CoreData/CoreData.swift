@@ -44,7 +44,7 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
     }
 
     /// An object of this class's entity in the context's model, inserted into the context.
-    public convenience init(context: NSManagedObjectContext) {
+    public required convenience init(context: NSManagedObjectContext) {
         guard let entity = context.model?.entity(for: Self.self) else {
             fatalError("No NSEntityDescription in the context's model for class \(Self.self)")
         }
@@ -59,7 +59,8 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
         return entity
     }
 
-    open class func fetchRequest() -> NSFetchRequest<NSFetchRequestResult> {
+    /// An entity's own `fetchRequest()`, which returns its type, is preferred, as it is over Objective-C's.
+    @_disfavoredOverload open class func fetchRequest() -> NSFetchRequest<NSFetchRequestResult> {
         NSFetchRequest(entityName: entity().name ?? String(describing: self))
     }
 
@@ -267,6 +268,7 @@ open class NSManagedObjectContext: NSObject, Observable {
     public var mergePolicy: Any = NSMergePolicy.error
     public var shouldDeleteInaccessibleFaults = true
     public var stalenessInterval: TimeInterval = -1
+    public let userInfo = NSMutableDictionary()
     public var retainsRegisteredObjects = false
     public internal(set) var insertedObjects: Set<NSManagedObject> = []
     public internal(set) var deletedObjects: Set<NSManagedObject> = []
@@ -381,6 +383,8 @@ open class NSManagedObjectContext: NSObject, Observable {
     public func refresh(_ object: NSManagedObject, mergeChanges flag: Bool) {}
     public func refreshAllObjects() {}
     public func mergeChanges(fromContextDidSave notification: Notification) {}
+    /// One store in one process: the contexts have its changes already.
+    public class func mergeChanges(fromRemoteContextSave changeNotificationData: [AnyHashable: Any], into contexts: [NSManagedObjectContext]) {}
 
     public func perform(_ block: @escaping () -> Void) { block() }
     public func performAndWait(_ block: () -> Void) { block() }
@@ -412,6 +416,7 @@ open class NSManagedObjectContext: NSObject, Observable {
     /// context too (on iOS the context keeps its objects until it is told, or reset).
     @discardableResult
     public func execute(_ request: NSPersistentStoreRequest) throws -> NSPersistentStoreResult {
+        if let history = request as? NSPersistentHistoryChangeRequest { return NSPersistentHistoryResult(resultType: history.resultType) }
         guard let batch = request as? NSBatchDeleteRequest else { throw NSError(domain: NSCocoaErrorDomain, code: 134060) }
         let objects: [NSManagedObject] = try fetch(batch.fetchRequest.retyped())
         objects.forEach(delete)
@@ -482,6 +487,8 @@ open class NSFetchRequest<ResultType>: NSObject, NSCopying {
     public var fetchOffset = 0
     public var fetchBatchSize = 0
     public var returnsObjectsAsFaults = true
+    public var includesPropertyValues = true
+    public var shouldRefreshRefetchedObjects = false
     public var includesPendingChanges = true
     public var includesSubentities = true
     public var relationshipKeyPathsForPrefetching: [String]?
@@ -551,6 +558,8 @@ final class Storage {
 open class NSPersistentStoreCoordinator: NSObject {
     public let managedObjectModel: NSManagedObjectModel
     let storage = Storage()
+    /// The stores added, and the one a container loads (Coordinator.swift).
+    public internal(set) var persistentStores: [NSPersistentStore] = []
     public init(managedObjectModel model: NSManagedObjectModel) {
         managedObjectModel = model
         super.init()
@@ -616,7 +625,12 @@ open class NSPersistentContainer: NSObject {
 
     /// In memory, at once: the completion handler is called before this returns, once per description.
     open func loadPersistentStores(completionHandler block: @escaping (NSPersistentStoreDescription, (any Error)?) -> Void) {
-        for description in persistentStoreDescriptions { block(description, nil) }
+        for description in persistentStoreDescriptions {
+            if !persistentStoreCoordinator.persistentStores.contains(where: { $0.url == description.url }) {
+                _ = try? persistentStoreCoordinator.addPersistentStore(ofType: description.type, configurationName: description.configuration, at: description.url, options: description.options)
+            }
+            block(description, nil)
+        }
     }
 
     open func newBackgroundContext() -> NSManagedObjectContext {
@@ -657,4 +671,15 @@ open class NSPersistentCloudKitContainer: NSPersistentContainer {
         public let error: (any Error)? = nil
     }
     public func initializeCloudKitSchema(options: Any? = nil) throws {}
+}
+
+/// Core Data's bridge to the system's search, which there is none of here: it indexes nothing.
+open class NSCoreDataCoreSpotlightDelegate: NSObject {
+    public static let indexDidUpdateNotification = Notification.Name("NSCoreDataCoreSpotlightDelegateIndexDidUpdateNotification")
+    public private(set) var isIndexingEnabled = false
+    public init(forStoreWith description: NSPersistentStoreDescription, coordinator: NSPersistentStoreCoordinator) {}
+    open func domainIdentifier() -> String { "" }
+    open func indexName() -> String? { nil }
+    public func startSpotlightIndexing() { isIndexingEnabled = true }
+    public func stopSpotlightIndexing() { isIndexingEnabled = false }
 }

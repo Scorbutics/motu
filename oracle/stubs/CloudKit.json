@@ -11,9 +11,9 @@
   "CloudKit.swiftinterface",
   "CloudKit.synthesized.swift"
  ],
- "summary": "CloudKit: 54 types, 388 declarations written of 125 types",
+ "summary": "CloudKit: 54 types, 392 declarations written of 125 types",
  "whole": false,
- "used": 311,
+ "used": 315,
  "dropped": {
   "CKDatabase.fetch(withCursor:desiredKeys:resultsLimit:completionHandler:)": "type 'CKQueryOperation' has no member 'maximumResults'",
   "CKDatabase.fetch(withQuery:inZoneWith:desiredKeys:resultsLimit:completionHandler:)": "type 'CKQueryOperation' has no member 'maximumResults'",

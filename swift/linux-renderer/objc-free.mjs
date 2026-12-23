@@ -78,6 +78,15 @@ export function stripped(text) {
         out += JSON.stringify(parts.join('.')); i += path[0].length; changed = true; continue;
       }
     }
+    // Observing by a property's name (Foundation's, on NSObject): on Linux the method is the class's own.
+    if (text.startsWith('override', i) && !/\w/.test(text[i - 1] ?? '')) {
+      const observes = /^override(?=\s+(?:(?:public|open)\s+)?func\s+observeValue\s*\(\s*forKeyPath\b)/.exec(text.slice(i, i + 200));
+      if (observes) { i += observes[0].length; while (text[i] === ' ') i++; changed = true; continue; }
+    }
+    if (text.startsWith('super.observeValue', i)) {
+      const call = /^super\.observeValue\s*\([^()]*\)/.exec(text.slice(i, i + 400));
+      if (call) { out += `()${'\n'.repeat((call[0].match(/\n/g) ?? []).length)}`; i += call[0].length; changed = true; continue; }
+    }
     // Every error is an NSError: `catch let e as NSError {` catches what `catch let caught {` does.
     if (text.startsWith('catch', i) && !/\w/.test(text[i - 1] ?? '')) {
       const caught = /^catch\s*(\(?)\s*let\s+(\w+)\s+as\s+NSError\s*(\)?)(\s*(?:where\b[^{]*)?)\{/.exec(text.slice(i, i + 400));
@@ -87,6 +96,11 @@ export function stripped(text) {
         out += '\n'.repeat((all.match(/\n/g) ?? []).length - (where.match(/\n/g) ?? []).length);
         i += all.length; changed = true; continue;
       }
+    }
+    // A scene's delegate, which UIKit makes from its class.
+    if (text[i] === '.') {
+      const scene = /^\.delegateClass(\s*=\s*)([\w.]+)\.self\b/.exec(text.slice(i, i + 300));
+      if (scene) { out += `.motuDelegate${scene[1]}(${scene[2]}.self, { ${scene[2]}() })`; i += scene[0].length; changed = true; continue; }
     }
     // The app's delegate, by its type: on iOS the runtime makes one. Here the source says how.
     if (text[i] === '@') {

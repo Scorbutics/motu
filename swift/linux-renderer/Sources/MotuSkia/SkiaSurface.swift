@@ -146,6 +146,14 @@ public final class SkiaSurface: Surface {
         motu_sk_restore(surface)
     }
 
+    public func placed(by matrix: [Double], _ draw: () -> Void) {
+        guard matrix.count == 6, measured == nil else { return draw() }
+        motu_sk_save(surface)
+        motu_sk_concat(surface, matrix.map { Float($0) })
+        draw()
+        motu_sk_restore(surface)
+    }
+
     /// The path's curves flattened as MotuRaster flattens them (by bend, for this scale): the
     /// flattening is part of what was measured against the oracle, so Skia is handed the same edges.
     private func vector(_ svg: String) -> VectorPath {
@@ -262,6 +270,16 @@ public final class SkiaSurface: Surface {
         motu_sk_begin_shadow(surface, &c, Float(max(0, radius)), Float(dx), Float(dy), Float(bounds.x), Float(bounds.y), Float(bounds.width), Float(bounds.height))
         caster(self)
         motu_sk_end_shadow(surface)
+    }
+
+    public func backdrop(x: Double, y: Double, width w: Double, height h: Double, blur: Double, saturation: Double, opacity: Double) {
+        guard opacity > 0, let r = pixelRect(x: x, y: y, width: w, height: h) else { return }
+        var under = [UInt8](repeating: 255, count: r.width * r.height * 4)
+        motu_sk_surface_read_rgba(surface, Int32(r.x), Int32(r.y), Int32(r.width), Int32(r.height), &under)
+        var shown = Backdrop.blurred(under, width: r.width, height: r.height, deviation: blur * scale, saturation: saturation)
+        // The composited pixels are premultiplied.
+        if opacity < 1 { for i in shown.indices { shown[i] = UInt8((Double(shown[i]) * opacity).rounded()) } }
+        motu_sk_composite(surface, Int32(r.x), Int32(r.y), Int32(r.width), Int32(r.height), shown)
     }
 
     public func rgb() -> [UInt8] {

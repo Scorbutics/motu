@@ -74,7 +74,9 @@ export function appTargets(projectDir) {
     for (const g of t.fileSystemSynchronizedGroups ?? []) {
       const dir = paths.get(g); if (!dir || !existsSync(dir)) continue;
       // Files of a synchronized folder that this target leaves out.
-      const out = new Set((O[g].exceptions ?? []).map((e) => O[e]).filter((e) => e?.target && O[e.target] === t).flatMap((e) => e.membershipExceptions ?? []));
+      const out = new Set((O[g].exceptions ?? []).map((e) => O[e]).filter((e) => e?.target && O[e.target] === t).flatMap((e) => [...e.membershipExceptions ?? [],
+        // Files of another platform's.
+        ...Object.entries(e.platformFiltersByRelativePath ?? {}).filter(([, only]) => !only.includes('ios')).map(([p]) => p)]));
       walk(dir, (p, isDir) => { if (out.has(relative(dir, p))) return false; if (isDir && /\.(xcassets|xcdatamodeld)$/.test(p)) { files.push(p); return false; } if (!isDir) files.push(p); });
     }
     const present = [...new Set(files)].filter((p) => existsSync(p));
@@ -82,6 +84,8 @@ export function appTargets(projectDir) {
       name: t.name, sdk: setting('SDKROOT'), platforms: setting('SUPPORTED_PLATFORMS'), swift: setting('SWIFT_VERSION'),
       bareSlashRegex: setting('SWIFT_ENABLE_BARE_SLASH_REGEX') === 'YES' || parseFloat(setting('SWIFT_VERSION')) >= 6,
       bridging: setting('SWIFT_OBJC_BRIDGING_HEADER') ?? null, conditions: setting('SWIFT_ACTIVE_COMPILATION_CONDITIONS') ?? '',
+      assetExtensions: setting('ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS') === 'YES',
+      info: { file: setting('INFOPLIST_FILE') && resolve(root, setting('INFOPLIST_FILE').replace(/\$\((?:SRCROOT|PROJECT_DIR)\)\/?/g, '')), setting },
       swiftFiles: present.filter((p) => p.endsWith('.swift')), objc: present.filter((p) => /\.(m|mm|c|cpp)$/.test(p)),
       missing: files.length - files.filter((p) => existsSync(p)).length,
       assets: present.filter((p) => p.endsWith('.xcassets') && statSync(p).isDirectory()), models: present.filter((p) => p.endsWith('.xcdatamodeld')),

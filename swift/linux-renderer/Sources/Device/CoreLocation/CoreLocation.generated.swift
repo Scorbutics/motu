@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 open class CLBeaconIdentityConstraint {
     public let _stubValues = StubValues()
@@ -57,8 +72,9 @@ open class CLCircularRegion: CLRegion {
     open func contains(_ coordinate: CLLocationCoordinate2D) -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLCircularRegion.contains(_:)", [self, coordinate]), "CoreLocation.CLCircularRegion.contains(_:)") }
 }
 public struct CLError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .locationUnknown }
     public static var errorDomain: String { get { Stub.statics.get("CLError.errorDomain", "CoreLocation.CLError.errorDomain", Behaviour.value("CoreLocation.CLError.errorDomain", [])) } }
     public static var locationUnknown: CLError.Code { get { Stub.statics.get("CLError.locationUnknown", "CoreLocation.CLError.locationUnknown", Behaviour.value("CoreLocation.CLError.locationUnknown", [])) } }
     public static var denied: CLError.Code { get { Stub.statics.get("CLError.denied", "CoreLocation.CLError.denied", Behaviour.value("CoreLocation.CLError.denied", [])) } }
@@ -311,8 +327,9 @@ extension CLLocationManagerDelegate {
     public func locationManager(_ manager: CLLocationManager, didVisit visit: CLVisit) { Behaviour.call("CoreLocation.CLLocationManagerDelegate.locationManager(_:didVisit:)", [manager, visit]) }
 }
 public struct CLLocationPushServiceError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
     public static var errorDomain: String { get { Stub.statics.get("CLLocationPushServiceError.errorDomain", "CoreLocation.CLLocationPushServiceError.errorDomain", Behaviour.value("CoreLocation.CLLocationPushServiceError.errorDomain", [])) } }
     public static var unknown: CLLocationPushServiceError.Code { get { Stub.statics.get("CLLocationPushServiceError.unknown", "CoreLocation.CLLocationPushServiceError.unknown", Behaviour.value("CoreLocation.CLLocationPushServiceError.unknown", [])) } }
     public static var missingPushExtension: CLLocationPushServiceError.Code { get { Stub.statics.get("CLLocationPushServiceError.missingPushExtension", "CoreLocation.CLLocationPushServiceError.missingPushExtension", Behaviour.value("CoreLocation.CLLocationPushServiceError.missingPushExtension", [])) } }
@@ -425,7 +442,7 @@ extension CLBackgroundActivitySession.Diagnostic: StubDefault { public static va
 extension CLBackgroundActivitySession.Diagnostics.Iterator: StubDefault { public static var stubDefault: CLBackgroundActivitySession.Diagnostics.Iterator { CLBackgroundActivitySession.Diagnostics.Iterator() } }
 extension CLBackgroundActivitySession.Diagnostics: _StubMakeable {}
 extension CLBackgroundActivitySession: _StubMakeable {}
-public protocol CLCondition: Decodable, Encodable, Sendable {
+public protocol CLCondition: AnyObject, Decodable, Encodable, Sendable {
 }
 public struct CLLocationUpdate: Sendable {
     public init() {}
@@ -447,7 +464,7 @@ public struct CLLocationUpdate: Sendable {
         case otherNavigation
         case fitness
         case airborne
-        public static func ==(a: CLLocationUpdate.LiveConfiguration, b: CLLocationUpdate.LiveConfiguration) -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLLocationUpdate.LiveConfiguration.==(a:b:)", [a, b]), "CoreLocation.CLLocationUpdate.LiveConfiguration.==(a:b:)") }
+        public static func ==(a: CLLocationUpdate.LiveConfiguration, b: CLLocationUpdate.LiveConfiguration) -> Bool { Stub.equal(Behaviour.value("CoreLocation.CLLocationUpdate.LiveConfiguration.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreLocation.CLLocationUpdate.LiveConfiguration.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreLocation.CLLocationUpdate.LiveConfiguration.hashValue", [self]), "CoreLocation.CLLocationUpdate.LiveConfiguration.hashValue") } }
     }
@@ -502,7 +519,7 @@ final public class CLServiceSession: Sendable {
         case none
         case whenInUse
         case always
-        public static func ==(a: CLServiceSession.AuthorizationRequirement, b: CLServiceSession.AuthorizationRequirement) -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLServiceSession.AuthorizationRequirement.==(a:b:)", [a, b]), "CoreLocation.CLServiceSession.AuthorizationRequirement.==(a:b:)") }
+        public static func ==(a: CLServiceSession.AuthorizationRequirement, b: CLServiceSession.AuthorizationRequirement) -> Bool { Stub.equal(Behaviour.value("CoreLocation.CLServiceSession.AuthorizationRequirement.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreLocation.CLServiceSession.AuthorizationRequirement.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreLocation.CLServiceSession.AuthorizationRequirement.hashValue", [self]), "CoreLocation.CLServiceSession.AuthorizationRequirement.hashValue") } }
     }

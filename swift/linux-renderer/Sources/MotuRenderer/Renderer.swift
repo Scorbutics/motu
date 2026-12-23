@@ -4,6 +4,7 @@ import MotuLab
 import MotuProtocol
 import MotuRaster
 @_spi(Headless) import OpenSwiftUI
+import SwiftUI
 import UIKit
 
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
@@ -30,6 +31,7 @@ final class Renderer {
         // UIScreen, for the app: the device drawn.
         DeviceScreen.size = CGSize(width: Device.width, height: Device.height)
         DeviceScreen.scale = Device.scale
+        UIKitCanvas.start(nil)
         self.registry = registry
         self.roots = roots
         self.recorder = recorder
@@ -280,7 +282,32 @@ final class Renderer {
 
     /// A tap on an island's node: its own action, in its region's arrangement when it is in one.
     func tap(_ slot: Slot, _ msg: Nrp.Message) throws {
-        try _HeadlessRenderer.tap(msg, among: slot.nodes, of: slot.target, on: slot.screen?.renderer ?? slot.renderer)
+        try _HeadlessRenderer.tap(msg, among: slot.nodes, of: slot.target, on: slot.screen?.renderer ?? slot.renderer, touches: slot.touches)
+    }
+
+    /// A finger that goes down most of the screen in half a second.
+    func swipeDown(_ slot: Slot) throws {
+        guard let renderer = slot.screen?.renderer ?? slot.renderer else { throw Contradicted("\(slot.target) is not drawn yet") }
+        let size = CGSize(width: Device.width, height: Device.height), top: CGFloat = 80, steps = 10
+        func at(_ step: Int) -> CGPoint { CGPoint(x: size.width / 2, y: top + (size.height - 2 * top) * CGFloat(step) / CGFloat(steps)) }
+        var time = renderer.currentTime
+        renderer.touch(.began, id: 0, at: at(0), time: time)
+        for step in 1 ... steps {
+            time += 0.05
+            _ = renderer.renderFrame(after: 0.05)
+            renderer.touch(.moved, id: 0, at: at(step), time: time)
+        }
+        renderer.touch(.ended, id: 0, at: at(steps), time: time + 0.02)
+    }
+
+    /// Types into a field, named as a tap names a control, or into the only one there is.
+    func type(_ typed: String, _ slot: Slot, node: Int?, into: String?) throws {
+        let fields = slot.nodes.filter(\.editable)
+        let (target, renderer) = try _HeadlessRenderer.find(
+            node ?? (into == nil && fields.count == 1 ? fields[0].id : nil), into, "type into",
+            among: slot.nodes, of: slot.target, on: slot.screen?.renderer ?? slot.renderer
+        )
+        guard renderer.type(typed, into: target.engineID) else { throw Contradicted("'\(target.text)' is not a field") }
     }
 
     func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
@@ -446,7 +473,7 @@ final class Slot {
             return fitted(snapshot, nodes: { [] })
         }
         compose()
-        return fitted(renderer!.settle(encoded), nodes: { self.renderer!.accessibilityNodes() })
+        return fitted(renderer!.settle(app: island.fillsScreen, encoded), nodes: { self.renderer!.accessibilityNodes() })
     }
 
     /// The view as it is now, handed to the engine (made the first time): rendered by whoever renders next.

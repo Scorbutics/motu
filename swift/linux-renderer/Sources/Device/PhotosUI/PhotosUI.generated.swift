@@ -16,7 +16,7 @@ public struct PHPickerMode: Equatable, Hashable, Sendable {
     public init() {}
     public static var `default`: PHPickerMode { get { Stub.statics.get("PHPickerMode.`default`", "PhotosUI.PHPickerMode.`default`", Behaviour.value("PhotosUI.PHPickerMode.`default`", [])) } }
     public static var compact: PHPickerMode { get { Stub.statics.get("PHPickerMode.compact", "PhotosUI.PHPickerMode.compact", Behaviour.value("PhotosUI.PHPickerMode.compact", [])) } set { Stub.statics.set("PHPickerMode.compact", newValue); Behaviour.call("PhotosUI.PHPickerMode.compact=", [newValue]) } }
-    public static func ==(a: PHPickerMode, b: PHPickerMode) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerMode.==(a:b:)", [a, b]), "PhotosUI.PHPickerMode.==(a:b:)") }
+    public static func ==(a: PHPickerMode, b: PHPickerMode) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerMode.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerMode.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerMode.hashValue", [self]), "PhotosUI.PHPickerMode.hashValue") } }
 }
@@ -39,7 +39,7 @@ public struct PHPickerFilter: Equatable, Hashable, @unchecked Sendable {
     public static func any(of subfilters: [PHPickerFilter]) -> PHPickerFilter { Stub.answer(Behaviour.value("PhotosUI.PHPickerFilter.any(of:)", [subfilters]), "PhotosUI.PHPickerFilter.any(of:)") }
     public static func all(of subfilters: [PHPickerFilter]) -> PHPickerFilter { Stub.answer(Behaviour.value("PhotosUI.PHPickerFilter.all(of:)", [subfilters]), "PhotosUI.PHPickerFilter.all(of:)") }
     public static func not(_ filter: PHPickerFilter) -> PHPickerFilter { Stub.answer(Behaviour.value("PhotosUI.PHPickerFilter.not(_:)", [filter]), "PhotosUI.PHPickerFilter.not(_:)") }
-    public static func ==(a: PHPickerFilter, b: PHPickerFilter) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerFilter.==(a:b:)", [a, b]), "PhotosUI.PHPickerFilter.==(a:b:)") }
+    public static func ==(a: PHPickerFilter, b: PHPickerFilter) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerFilter.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerFilter.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerFilter.hashValue", [self]), "PhotosUI.PHPickerFilter.hashValue") } }
 }
@@ -55,14 +55,14 @@ public struct PHPickerConfiguration: Equatable, Hashable, @unchecked Sendable {
     public var disabledCapabilities: PHPickerCapabilities = Stub.value("PhotosUI.PHPickerConfiguration.disabledCapabilities")
     public init() {}
     public init(photoLibrary: PHPhotoLibrary) {}
-    public static func ==(a: PHPickerConfiguration, b: PHPickerConfiguration) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.==(a:b:)", [a, b]), "PhotosUI.PHPickerConfiguration.==(a:b:)") }
+    public static func ==(a: PHPickerConfiguration, b: PHPickerConfiguration) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerConfiguration.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerConfiguration.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.hashValue", [self]), "PhotosUI.PHPickerConfiguration.hashValue") } }
     public enum AssetRepresentationMode: Sendable {
         case automatic
         case current
         case compatible
-        public static func ==(a: PHPickerConfiguration.AssetRepresentationMode, b: PHPickerConfiguration.AssetRepresentationMode) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.AssetRepresentationMode.==(a:b:)", [a, b]), "PhotosUI.PHPickerConfiguration.AssetRepresentationMode.==(a:b:)") }
+        public static func ==(a: PHPickerConfiguration.AssetRepresentationMode, b: PHPickerConfiguration.AssetRepresentationMode) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerConfiguration.AssetRepresentationMode.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerConfiguration.AssetRepresentationMode.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.AssetRepresentationMode.hashValue", [self]), "PhotosUI.PHPickerConfiguration.AssetRepresentationMode.hashValue") } }
     }
@@ -71,7 +71,7 @@ public struct PHPickerConfiguration: Equatable, Hashable, @unchecked Sendable {
         case ordered
         case continuous
         case continuousAndOrdered
-        public static func ==(a: PHPickerConfiguration.Selection, b: PHPickerConfiguration.Selection) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.Selection.==(a:b:)", [a, b]), "PhotosUI.PHPickerConfiguration.Selection.==(a:b:)") }
+        public static func ==(a: PHPickerConfiguration.Selection, b: PHPickerConfiguration.Selection) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerConfiguration.Selection.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerConfiguration.Selection.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.Selection.hashValue", [self]), "PhotosUI.PHPickerConfiguration.Selection.hashValue") } }
     }
@@ -80,7 +80,7 @@ public struct PHPickerConfiguration: Equatable, Hashable, @unchecked Sendable {
         public var edgesWithoutContentMargins: NSDirectionalRectEdge? = Stub.value("PhotosUI.PHPickerConfiguration.Update.edgesWithoutContentMargins")
         public init() {}
         public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerConfiguration.Update.hash(into:)", [self, hasher]) }
-        public static func ==(a: PHPickerConfiguration.Update, b: PHPickerConfiguration.Update) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.Update.==(a:b:)", [a, b]), "PhotosUI.PHPickerConfiguration.Update.==(a:b:)") }
+        public static func ==(a: PHPickerConfiguration.Update, b: PHPickerConfiguration.Update) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerConfiguration.Update.==(a:b:)", [a, b]), [a, b]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.Update.hashValue", [self]), "PhotosUI.PHPickerConfiguration.Update.hashValue") } }
     }
 }
@@ -90,7 +90,7 @@ public struct PHPickerResult: Equatable, Hashable {
     public init() {}
     public var itemProvider: NSItemProvider = Stub.value("PhotosUI.PHPickerResult.itemProvider")
     public var assetIdentifier: String? { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerResult.assetIdentifier", [self]), "PhotosUI.PHPickerResult.assetIdentifier") } }
-    public static func ==(a: PHPickerResult, b: PHPickerResult) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PHPickerResult.==(a:b:)", [a, b]), "PhotosUI.PHPickerResult.==(a:b:)") }
+    public static func ==(a: PHPickerResult, b: PHPickerResult) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerResult.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerResult.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerResult.hashValue", [self]), "PhotosUI.PHPickerResult.hashValue") } }
 }
@@ -187,7 +187,7 @@ public struct PhotosPickerItem: Equatable, Hashable, @unchecked Sendable {
     public var itemIdentifier: String? { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.itemIdentifier", [self]), "PhotosUI.PhotosPickerItem.itemIdentifier") } }
     public var supportedContentTypes: [UTType] { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.supportedContentTypes", [self]), "PhotosUI.PhotosPickerItem.supportedContentTypes") } }
     public init(itemIdentifier: String) {}
-    public static func ==(a: PhotosPickerItem, b: PhotosPickerItem) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.==(a:b:)", [a, b]), "PhotosUI.PhotosPickerItem.==(a:b:)") }
+    public static func ==(a: PhotosPickerItem, b: PhotosPickerItem) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PhotosPickerItem.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PhotosPickerItem.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.hashValue", [self]), "PhotosUI.PhotosPickerItem.hashValue") } }
     public struct EncodingDisambiguationPolicy: Equatable, Hashable, Sendable {
@@ -195,7 +195,7 @@ public struct PhotosPickerItem: Equatable, Hashable, @unchecked Sendable {
         public static var automatic: PhotosPickerItem.EncodingDisambiguationPolicy { get { Stub.statics.get("PhotosPickerItem.EncodingDisambiguationPolicy.automatic", "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.automatic", Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.automatic", [])) } }
         public static var current: PhotosPickerItem.EncodingDisambiguationPolicy { get { Stub.statics.get("PhotosPickerItem.EncodingDisambiguationPolicy.current", "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.current", Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.current", [])) } }
         public static var compatible: PhotosPickerItem.EncodingDisambiguationPolicy { get { Stub.statics.get("PhotosPickerItem.EncodingDisambiguationPolicy.compatible", "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.compatible", Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.compatible", [])) } }
-        public static func ==(a: PhotosPickerItem.EncodingDisambiguationPolicy, b: PhotosPickerItem.EncodingDisambiguationPolicy) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.==(a:b:)", [a, b]), "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.==(a:b:)") }
+        public static func ==(a: PhotosPickerItem.EncodingDisambiguationPolicy, b: PhotosPickerItem.EncodingDisambiguationPolicy) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.hashValue", [self]), "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.hashValue") } }
     }
@@ -208,7 +208,7 @@ public struct PhotosPickerSelectionBehavior: Equatable, Hashable, Sendable {
     public static var ordered: PhotosPickerSelectionBehavior { get { Stub.statics.get("PhotosPickerSelectionBehavior.ordered", "PhotosUI.PhotosPickerSelectionBehavior.ordered", Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.ordered", [])) } }
     public static var continuous: PhotosPickerSelectionBehavior { get { Stub.statics.get("PhotosPickerSelectionBehavior.continuous", "PhotosUI.PhotosPickerSelectionBehavior.continuous", Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.continuous", [])) } }
     public static var continuousAndOrdered: PhotosPickerSelectionBehavior { get { Stub.statics.get("PhotosPickerSelectionBehavior.continuousAndOrdered", "PhotosUI.PhotosPickerSelectionBehavior.continuousAndOrdered", Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.continuousAndOrdered", [])) } }
-    public static func ==(a: PhotosPickerSelectionBehavior, b: PhotosPickerSelectionBehavior) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.==(a:b:)", [a, b]), "PhotosUI.PhotosPickerSelectionBehavior.==(a:b:)") }
+    public static func ==(a: PhotosPickerSelectionBehavior, b: PhotosPickerSelectionBehavior) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PhotosPickerSelectionBehavior.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.hashValue", [self]), "PhotosUI.PhotosPickerSelectionBehavior.hashValue") } }
 }
@@ -218,7 +218,7 @@ public struct PhotosPickerStyle: Equatable, Hashable, Sendable {
     public static var presentation: PhotosPickerStyle { get { Stub.statics.get("PhotosPickerStyle.presentation", "PhotosUI.PhotosPickerStyle.presentation", Behaviour.value("PhotosUI.PhotosPickerStyle.presentation", [])) } }
     public static var inline: PhotosPickerStyle { get { Stub.statics.get("PhotosPickerStyle.inline", "PhotosUI.PhotosPickerStyle.inline", Behaviour.value("PhotosUI.PhotosPickerStyle.inline", [])) } }
     public static var compact: PhotosPickerStyle { get { Stub.statics.get("PhotosPickerStyle.compact", "PhotosUI.PhotosPickerStyle.compact", Behaviour.value("PhotosUI.PhotosPickerStyle.compact", [])) } }
-    public static func ==(a: PhotosPickerStyle, b: PhotosPickerStyle) -> Bool { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerStyle.==(a:b:)", [a, b]), "PhotosUI.PhotosPickerStyle.==(a:b:)") }
+    public static func ==(a: PhotosPickerStyle, b: PhotosPickerStyle) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PhotosPickerStyle.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PhotosPickerStyle.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerStyle.hashValue", [self]), "PhotosUI.PhotosPickerStyle.hashValue") } }
 }

@@ -33,6 +33,7 @@ import { element as objectsProbeElement } from './objects-probe.island';
 import { element as phaseAnimatorAppearProbeElement } from './phase-animator-appear-probe.island';
 import { element as phaseAnimatorProbeElement } from './phase-animator-probe.island';
 import { element as redactionProbeElement } from './redaction-probe.island';
+import { element as rowHeightProbeElement } from './row-height-probe.island';
 import { element as scrollEdgeProbeElement } from './scroll-edge-probe.island';
 import { element as scrollMotionProbeElement } from './scroll-motion-probe.island';
 import { element as sectionProbeElement } from './section-probe.island';
@@ -63,7 +64,7 @@ import { element as wigglesAppElement } from './wiggles-app.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [animationCurvesProbeElement, apiCaseElement, assetColorProbeElement, backSwipeProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, listStyleProbeElement, navigationMotionProbeElement, navigationProbeElement, objectsProbeElement, phaseAnimatorAppearProbeElement, phaseAnimatorProbeElement, redactionProbeElement, scrollEdgeProbeElement, scrollMotionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, sheetMotionProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, symbolSizeProbeElement, tabBarProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement, wigglesAppElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [animationCurvesProbeElement, apiCaseElement, assetColorProbeElement, backSwipeProbeElement, boardElement, canvasGradientProbeElement, canvasProbeElement, colorNameProbeElement, contentUnavailableProbeElement, controlsProbeElement, coreDataProbeElement, cornerProbeElement, curvePlotElement, deviceProbeElement, fontFallbackProbeElement, gameAppElement, helloWorldElement, helloWorldAppElement, keyframeAnimatorProbeElement, keyframeCurvesProbeElement, layoutProbeElement, listFormatterProbeElement, listStyleProbeElement, navigationMotionProbeElement, navigationProbeElement, objectsProbeElement, phaseAnimatorAppearProbeElement, phaseAnimatorProbeElement, redactionProbeElement, rowHeightProbeElement, scrollEdgeProbeElement, scrollMotionProbeElement, sectionProbeElement, segmentProbeElement, shapesProbeElement, sheetMotionProbeElement, styleProbeElement, swiftDataProbeElement, symbolPhaseProbeElement, symbolProbeElement, symbolSizeProbeElement, tabBarProbeElement, tileElement, timingCurvesAppElement, uikitProbeElement, weightProbeElement, wigglesAppElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -100,6 +101,7 @@ export interface ElementTypes {
   'x-phase-animator-appear-probe': typeof phaseAnimatorAppearProbeElement;
   'x-phase-animator-probe': typeof phaseAnimatorProbeElement;
   'x-redaction-probe': typeof redactionProbeElement;
+  'x-row-height-probe': typeof rowHeightProbeElement;
   'x-scroll-edge-probe': typeof scrollEdgeProbeElement;
   'x-scroll-motion-probe': typeof scrollMotionProbeElement;
   'x-section-probe': typeof sectionProbeElement;

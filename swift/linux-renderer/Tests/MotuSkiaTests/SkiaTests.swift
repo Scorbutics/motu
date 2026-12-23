@@ -225,4 +225,68 @@ final class SkiaTests: XCTestCase {
         XCTAssertFalse(skia.image(file: "/nonexistent.png", x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
         XCTAssertFalse(Canvas(width: 60, height: 30, scale: 3).image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
     }
+
+    /// What is placed by a matrix is turned and scaled with it, text included; what follows is not.
+    func testWhatIsPlacedIsTurnedAndScaled() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("skia-placed-\(getpid()).png")
+        try PNG.encode(rgb: [255, 0, 0, 0, 0, 255], width: 2, height: 1).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let skia = try XCTUnwrap(SkiaSurface(width: 60, height: 30, scale: 3, mode: .native, typefaces: typefaces))
+        skia.placed(by: [-1, 0, 0, -1, 20, 10]) {
+            skia.image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1)
+        }
+        let px = skia.rgb()
+        XCTAssertEqual(Array(px[(15 * 60 + 5) * 3 ..< (15 * 60 + 5) * 3 + 3]), [0, 0, 255])
+        XCTAssertEqual(Array(px[(15 * 60 + 55) * 3 ..< (15 * 60 + 55) * 3 + 3]), [255, 0, 0])
+
+        /// The columns and the rows a letter covers.
+        func ink(_ matrix: [Double]?) throws -> (width: Int, height: Int) {
+            let s = try XCTUnwrap(SkiaSurface(width: 300, height: 300, scale: 3, mode: .native, typefaces: typefaces))
+            let draw = { s.text(TextRun(x: 20, baseline: 40, text: "l", pointSize: 20, weight: 0, italic: false, color: .black, file: nil), font: self.fonts, opacity: 1) }
+            if let matrix { s.placed(by: matrix, draw) } else { draw() }
+            let rgb = s.rgb()
+            let dark = (0 ..< 300 * 300).filter { rgb[$0 * 3] < 128 }
+            let (x, y) = (dark.map { $0 % 300 }, dark.map { $0 / 300 })
+            return (try XCTUnwrap(x.max()) - x.min()! + 1, try XCTUnwrap(y.max()) - y.min()! + 1)
+        }
+        let upright = try ink(nil)
+        let turned = try ink([0, 1, -1, 0, 80, 20])
+        let doubled = try ink([2, 0, 0, 2, 0, 0])
+        XCTAssertGreaterThan(upright.height, 3 * upright.width)
+        XCTAssertLessThanOrEqual(abs(turned.width - upright.height) + abs(turned.height - upright.width), 3)
+        XCTAssertLessThanOrEqual(abs(doubled.height - 2 * upright.height), 3)
+    }
+
+    /// A bar's backdrop is the same picture on Skia as on MotuRaster's canvas, clipped as it asks.
+    func testABackdropIsTheSameOnBothSurfaces() throws {
+        let skia = try XCTUnwrap(SkiaSurface(width: 60, height: 90, scale: 3, mode: .draw, typefaces: typefaces))
+        let canvas = Canvas(width: 60, height: 90, scale: 3)
+        for surface in [skia, canvas] as [any Surface] {
+            surface.fill(.rect, x: 0, y: 10, width: 20, height: 10, shading: .solid(RGBA(red: 1, green: 0.8, blue: 0)), opacity: 1)
+            surface.clipped(to: [(svg: "M0 5L10 5L10 30L0 30Z", evenOdd: false)]) {
+                surface.backdrop(x: 0, y: 5, width: 20, height: 25, blur: 4, saturation: 1.6, opacity: 1)
+            }
+        }
+        let (a, b) = (skia.rgb(), canvas.rgb())
+        XCTAssertLessThanOrEqual(zip(a, b).map { abs(Int($0) - Int($1)) }.max() ?? 255, 2)
+        XCTAssertEqual(Array(a[(45 * 60 + 50) * 3 ..< (45 * 60 + 50) * 3 + 3]), [255, 204, 0], "outside the clip")
+        XCTAssertNotEqual(Array(a[(45 * 60 + 5) * 3 ..< (45 * 60 + 5) * 3 + 3]), [255, 204, 0])
+    }
+
+    /// An SVG file (an asset catalog's icon) is drawn at the size asked, not at its own: a 10 by 10 circle at 40.
+    func testAnSVGFileIsDrawnAtTheSizeAsked() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).svg")
+        try #"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg>"#
+            .write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let skia = try XCTUnwrap(SkiaSurface(width: 40, height: 40, scale: 1, mode: .native, typefaces: typefaces))
+        guard skia.image(file: file.path, x: 0, y: 0, width: 40, height: 40, tint: nil, opacity: 1) else {
+            throw XCTSkip("this build's Skia has no SVG module")
+        }
+        let rgb = skia.rgb()
+        func pixel(_ x: Int, _ y: Int) -> [UInt8] { Array(rgb[(y * 40 + x) * 3..<(y * 40 + x) * 3 + 3]) }
+        XCTAssertEqual(pixel(20, 20), [255, 0, 0])
+        XCTAssertEqual(pixel(37, 20), [255, 0, 0])
+        XCTAssertNotEqual(pixel(1, 1), [255, 0, 0])
+    }
 }

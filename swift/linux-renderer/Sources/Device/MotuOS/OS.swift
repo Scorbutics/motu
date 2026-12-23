@@ -74,6 +74,47 @@ public func os_log(_ message: StaticString, dso: UnsafeRawPointer? = nil, log: O
 }
 public func os_log(_ type: OSLogType, dso: UnsafeRawPointer? = nil, log: OSLog = .default, _ message: OSLogMessage) { Logger(log).log(level: type, message) }
 
+// MARK: - Signposts
+// Marks for Instruments, which is not here: they compile and go nowhere.
+
+public struct OSSignpostType: RawRepresentable, Equatable, Sendable {
+    public let rawValue: UInt8
+    public init(rawValue: UInt8) { self.rawValue = rawValue }
+    public static let event = OSSignpostType(rawValue: 0), begin = OSSignpostType(rawValue: 1), end = OSSignpostType(rawValue: 2)
+}
+public struct OSSignpostID: RawRepresentable, Hashable, Sendable {
+    public let rawValue: UInt64
+    public init(rawValue: UInt64) { self.rawValue = rawValue }
+    public init(_ value: UInt64) { rawValue = value }
+    /// One not given before.
+    public init(log: OSLog) { rawValue = .random(in: 1 ..< 0xEEEE_B0B5_B2B2_EEEE) }
+    /// The same for the same object.
+    public init(log: OSLog, object: AnyObject) { rawValue = UInt64(UInt(bitPattern: ObjectIdentifier(object).hashValue)) }
+    public static let exclusive = OSSignpostID(0xEEEE_B0B5_B2B2_EEEE), invalid = OSSignpostID(.max), null = OSSignpostID(0)
+}
+public func os_signpost(_ type: OSSignpostType, dso: UnsafeRawPointer? = nil, log: OSLog, name: StaticString, signpostID: OSSignpostID = .exclusive) {}
+public func os_signpost(_ type: OSSignpostType, dso: UnsafeRawPointer? = nil, log: OSLog, name: StaticString, signpostID: OSSignpostID = .exclusive, _ format: StaticString, _ arguments: CVarArg...) {}
+
+public struct OSSignpostIntervalState: Sendable { public let signpostID: OSSignpostID }
+public struct OSSignposter: Sendable {
+    let log: OSLog
+    public init() { log = .default }
+    public init(logHandle: OSLog) { log = logHandle }
+    public init(logger: Logger) { log = logger.log }
+    public init(subsystem: String, category: String) { log = OSLog(subsystem: subsystem, category: category) }
+    public static let disabled = OSSignposter(logHandle: .disabled)
+    public var isEnabled: Bool { false }
+    public func makeSignpostID() -> OSSignpostID { OSSignpostID(log: log) }
+    public func makeSignpostID(from object: AnyObject) -> OSSignpostID { OSSignpostID(log: log, object: object) }
+    public func beginInterval(_ name: StaticString, id: OSSignpostID = .exclusive) -> OSSignpostIntervalState { OSSignpostIntervalState(signpostID: id) }
+    public func beginInterval(_ name: StaticString, id: OSSignpostID = .exclusive, _ message: OSLogMessage) -> OSSignpostIntervalState { OSSignpostIntervalState(signpostID: id) }
+    public func endInterval(_ name: StaticString, _ state: OSSignpostIntervalState) {}
+    public func endInterval(_ name: StaticString, _ state: OSSignpostIntervalState, _ message: OSLogMessage) {}
+    public func emitEvent(_ name: StaticString, id: OSSignpostID = .exclusive) {}
+    public func emitEvent(_ name: StaticString, id: OSSignpostID = .exclusive, _ message: OSLogMessage) {}
+    public func withIntervalSignpost<T>(_ name: StaticString, id: OSSignpostID = .exclusive, around task: () throws -> T) rethrows -> T { try task() }
+}
+
 /// A lock around a value, as os's.
 public struct OSAllocatedUnfairLock<State>: @unchecked Sendable {
     private final class Box { let lock = NSLock(); var state: State; init(_ s: State) { state = s } }

@@ -4,18 +4,21 @@
 //
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
-//       <out dir>/0.png, 1.png … and what each says (its readable nodes), one after each tap
+//       <out dir>/0.png, 1.png … and what each says (its readable nodes, 0.json …), one after each tap
+//       (`Title:=Lunch` types Lunch into the field that says Title)
+//   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
+//       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
 //
 // Nothing of an app is stored in the repository. An app's own sources are changed only as its Linux host
-// changes them (objc-free.mjs; `os(iOS)` read as true). There is no network: what an app downloads is
-// missing, as on a phone in flight mode. Exits 0, 1 when the app contradicted (no window, nothing to
+// changes them (objc-free.mjs; `os(iOS)` read as true). What an app downloads arrives when this machine
+// reaches it. Exits 0, 1 when the app contradicted (no window, nothing to
 // tap), 2 when it could not run. Held-out apps are refused.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
-import { appTargets, walk } from './xcode.mjs';
+import { compileCatalogs, infoPlist } from './bundle.mjs';
+import { aliases, appUnits, implicitImports } from './units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -23,48 +26,66 @@ const held = JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8')).apps;
 const module = (app) => app.split('/')[1].replace(/\W/g, '_');
 const refuse = (apps) => { for (const a of apps) if (held.includes(a)) { console.error(`${a} is held out`); process.exit(2); } };
 const [command, ...rest] = process.argv.slice(2);
-if (command === 'build' && rest.length >= 3) build(...[resolve(rest[0]), resolve(rest[1])], rest.slice(2));
+if (command === 'build' && rest.length >= 3) await build(...[resolve(rest[0]), resolve(rest[1])], rest.slice(2));
 else if (command === 'shoot' && rest.length >= 3) await shoot(resolve(rest[0]), rest[1], resolve(rest[2]), rest.slice(3));
-else { console.error('usage: launch.mjs build <apps dir> <work dir> owner/name … | shoot <work dir> owner/name <out dir> [tap …]'); process.exit(2); }
+else if (command === 'walk' && rest.length >= 3) await walk(resolve(rest[0]), rest[1], resolve(rest[2]), Number(rest[3] ?? 60));
+else { console.error('usage: launch.mjs build <apps dir> <work dir> owner/name … | shoot <work dir> owner/name <out dir> [tap …] | walk <work dir> owner/name <out dir> [seconds]'); process.exit(2); }
 
-function build(appsDir, work, apps) {
+async function build(appsDir, work, apps) {
   refuse(apps);
-  const renderer = join(repo, 'swift/linux-renderer');
-  const products = new Set([...readFileSync(join(renderer, 'Package.swift'), 'utf8').matchAll(/name: "(\w+)"/g)].map((m) => m[1]));
-  const alias = { Combine: 'Combine', os: 'MotuOS', OSLog: 'MotuOSLog', QuartzCore: 'MotuQuartzCore', ImageIO: 'MotuImageIO' };
+  const renderer = join(repo, 'swift/linux-renderer'), host = join(repo, 'examples/ios-samples/motu/linux/.build/host/debug');
+  const products = new Set([...readFileSync(join(renderer, 'Package.swift'), 'utf8').matchAll(/(?:name: |^for \(name.*|\(|\), \()"(\w+)"/gm)].flatMap((m) => [...m[0].matchAll(/"(\w+)"/g)].map((x) => x[1])));
+  for (const m of ['MotuQuartzCore', 'MotuImageIO']) products.add(m); // named by Package.swift's module()
+  const by = { ...aliases, Combine: 'Combine' };
+  // The modules an app finds without bringing them: motu's, the toolchain's.
+  const swiftc = realpathSync(spawnSync('sh', ['-c', 'command -v swiftc'], { encoding: 'utf8' }).stdout.trim());
+  const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...[join(dirname(swiftc), '../lib/swift/linux'), join(host, 'Modules')].flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
   rmSync(join(work, 'Sources'), { recursive: true, force: true });
-  const targets = [], entries = [];
+  const targets = [], entries = [], models = [], hostUses = [];
   for (const app of apps) {
-    const root = join(appsDir, app.replace('/', '__')); const projects = [];
-    walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { projects.push(p); return false; } });
-    const t = projects.flatMap(appTargets).sort((a, b) => b.swiftFiles.length - a.swiftFiles.length)[0];
-    if (!t) { console.error(`${app}: no iOS application target`); process.exit(2); }
-    if (t.models.length) { console.error(`${app}: its Core Data model is not built here yet`); process.exit(2); }
-    const name = module(app), dir = join(work, 'Sources', name); mkdirSync(dir, { recursive: true });
-    const uses = new Set(['SwiftUI', 'UIKit', 'CoreData', 'Observation', 'AppleAdditions', 'Combine']); let main = null, scene = null;
-    t.swiftFiles.forEach((f, i) => {
-      let text = readFileSync(f, 'utf8'); text = stripped(text) ?? text;
-      text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.\w+[ \t]*$/gm, '$1');
-      text = text.replace(/^(\s*#(?:else)?if\b.*)$/gm, (l) => l.replace(/\bos\(iOS\)/g, 'canImport(UIKit)').replace(/\btargetEnvironment\(simulator\)/g, 'canImport(UIKit)'));
-      for (const m of text.matchAll(/^\s*(?:@\w+\s+)*import\s+(\w+)/gm)) { const p = alias[m[1]] ?? m[1]; if (products.has(p)) uses.add(p); }
-      // The host's main is the process's: the app's own entry becomes a name.
-      text = text.replace(/^\s*@(?:UIApplicationMain|NSApplicationMain)\b/gm, '');
-      main ??= /@main\s+(?:struct|class|enum)\s+(\w+)[^{]*\bApp\b/.exec(text)?.[1] ?? null;
-      text = text.replace(/@main\b(\s+class)/g, '$1');
-      scene ??= /class\s+(\w+)\s*:[^{]*\bUIWindowSceneDelegate\b/.exec(text)?.[1] ?? null;
-      writeFileSync(join(dir, `${i}~${basename(f)}`), text);
-    });
-    if (!main && !scene) { console.error(`${app}: neither an App nor a scene delegate`); process.exit(2); }
-    // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
-    writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : `MotuIsland(sceneDelegate: { ${scene}() })`}\n`);
-    entries.push(`    "${name}": ${name}_motuEntry,`);
-    targets.push(`app("${name}", uses: [${[...uses].map((u) => `"${u}"`).join(', ')}])`);
-    // Its bundle: on iOS every resource is at the top of the app's folder.
+    const name = module(app), scratch = join(work, 'units', name); rmSync(scratch, { recursive: true, force: true }); mkdirSync(scratch, { recursive: true });
+    const { target: t, units, missing, error } = await appUnits(app, { appsDir, work: scratch, have, codegen: join(host, 'motu-coredata-codegen-tool') });
+    if (error) { console.error(`${app}: ${error}`); process.exit(2); }
+    // Each module under a name of its own (`<App>_<Module>`): two apps bring two versions of one package, and
+    // an app's Charts is not motu's. Its sources find it by alias.
+    const linked = new Map(units.filter((u) => !u.app).map((u) => [u.name, `${name}_${u.name}`]));
     const bundle = join(work, 'bundles', name); rmSync(bundle, { recursive: true, force: true }); mkdirSync(bundle, { recursive: true });
-    for (const r of t.resources) if (statSync(r).isDirectory() ? r.endsWith('.xcassets') : true) cpSync(r, join(bundle, /\/(\w[\w-]*\.lproj)\//.test(r) ? join(/\/(\w[\w-]*\.lproj)\//.exec(r)[1], basename(r)) : basename(r)), { recursive: true });
+    const catalogs = [];
+    for (const u of units) {
+      const as = u.app ? name : linked.get(u.name), dir = join(work, 'Sources', as); mkdirSync(dir, { recursive: true });
+      const uses = new Set(['SwiftUI', 'UIKit', 'CoreData', 'Observation', 'AppleAdditions', 'Combine', 'MotuCoreGraphics']); let main = null, scene = null;
+      for (const f of u.files) {
+        let text = readFileSync(f, 'utf8');
+        if (u.app) {
+          // The host's main is the process's: the app's own entry becomes a name.
+          text = text.replace(/^\s*@(?:UIApplicationMain|NSApplicationMain)\b/gm, '');
+          main ??= /@main\s+(?:struct|class|enum)\s+(\w+)[^{]*\bApp\b/.exec(text)?.[1] ?? null;
+          text = text.replace(/@main\b(\s+class)/g, '$1');
+          scene ??= /class\s+(\w+)\s*:[^{]*\bUIWindowSceneDelegate\b/.exec(text)?.[1] ?? null;
+        }
+        writeFileSync(join(dir, basename(f)), text);
+      }
+      const own = [];
+      for (const m of u.imports.keys()) { if (linked.has(m)) own.push(linked.get(m)); else if (products.has(by[m] ?? m)) uses.add(by[m] ?? m); else if (missing[m]) { console.error(`${app}: ${m} is not there (${missing[m].why ?? 'nothing gives it'})`); process.exit(2); } }
+      if (u.app) {
+        if (!main && !scene) { console.error(`${app}: neither an App nor a scene delegate`); process.exit(2); }
+        // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
+        writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : `MotuIsland(sceneDelegate: { ${scene}() })`}\n`);
+        entries.push(`    "${name}": ${name}_motuEntry,`);
+      }
+      const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
+      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')})`);
+      // Its bundle: on iOS every resource is at the top of the app's folder.
+      for (const r of u.resources) { if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
+    }
+    compileCatalogs(catalogs, bundle);
+    writeFileSync(join(bundle, 'Info.plist'), infoPlist(t.info, t.name));
+    // The accessors Core Data gives the app's @NSManaged properties at run time (managed-accessors.mjs).
+    for (const m of t.models) cpSync(m, join(bundle, basename(m)), { recursive: true });
+    if (t.models.length) { models.push(name); const dir = join(work, 'Sources', `${name}_Accessors`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'Accessors.swift'), ''); targets.push(`.target(name: "${name}_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")])`); hostUses.push(`${name}_Accessors`); }
   }
-  const host = join(work, 'Sources/AppsHost'); mkdirSync(host, { recursive: true });
-  writeFileSync(join(host, 'main.swift'), `import MotuRenderer\nimport SwiftUI\n${apps.map((a) => `import ${module(a)}`).join('\n')}\n\nMotuLagoon(registry: [\n${entries.join('\n')}\n]).run()\n`);
+  const host_ = join(work, 'Sources/AppsHost'); mkdirSync(host_, { recursive: true });
+  writeFileSync(join(host_, 'main.swift'), `import MotuRenderer\nimport SwiftUI\n${apps.map((a) => `import ${module(a)}`).join('\n')}\n\nMotuLagoon(registry: [\n${entries.join('\n')}\n]).run()\n`);
   writeFileSync(join(work, 'Package.swift'), `// swift-tools-version:6.0
 // Generated by oracle/apps/launch.mjs.
 import Foundation
@@ -72,61 +93,153 @@ import PackageDescription
 
 let engine: Package.Dependency = ProcessInfo.processInfo.environment["MOTU_OPENSWIFTUI"].flatMap { $0.isEmpty ? nil : Package.Dependency.package(path: $0) }
     ?? .package(url: "https://github.com/Scorbutics/OpenSwiftUI.git", branch: "linux/text")
-let aliases = ["-module-alias", "Combine=MotuCombine", "-module-alias", "os=MotuOS", "-module-alias", "OSLog=MotuOSLog", "-module-alias", "QuartzCore=MotuQuartzCore", "-module-alias", "ImageIO=MotuImageIO"]
-// What Foundation and SwiftUI bring on iOS (survey.mjs).
-let implicit = ["Foundation", "FoundationNetworking", "CoreData", "Observation", "AppleAdditions", "MotuCombine"].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] }
-func app(_ name: String, uses: [String]) -> Target {
-    .target(name: name, dependencies: (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") }, swiftSettings: [
-        .swiftLanguageMode(.v5), .unsafeFlags(aliases + implicit + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
+let aliases = [${Object.entries(aliases).map(([k, v]) => `"${k}=${v}"`).join(', ')}].flatMap { ["-module-alias", $0] }
+// What Foundation and SwiftUI bring on iOS (units.mjs).
+let implicit = [${implicitImports.map((m) => `"${m}"`).join(', ')}].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] }
+func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool) -> Target {
+    .target(name: name, dependencies: own.map { .target(name: $0) } + (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") } + (crypto ? [.product(name: "Crypto", package: "swift-crypto")] : []), swiftSettings: [
+        .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
     ])
 }
 let package = Package(
     name: "AppsOnLinux",
-    dependencies: [.package(path: "${renderer}"), engine],
+    dependencies: [.package(path: "${renderer}"), engine, .package(url: "https://github.com/apple/swift-crypto.git", from: "3.8.0")],
     targets: [
         ${targets.join(',\n        ')},
-        .executableTarget(name: "AppsHost", dependencies: [${apps.map((a) => `"${module(a)}"`).join(', ')}, .product(name: "SwiftUI", package: "linux-renderer"), .product(name: "MotuRenderer", package: "linux-renderer")], swiftSettings: [.unsafeFlags(aliases)]),
+        .executableTarget(name: "AppsHost", dependencies: [${[...apps.map(module), ...hostUses].map((a) => `"${a}"`).join(', ')}, .product(name: "SwiftUI", package: "linux-renderer"), .product(name: "MotuRenderer", package: "linux-renderer")], swiftSettings: [.unsafeFlags(aliases)]),
     ],
     swiftLanguageModes: [.v5]
 )
 `);
-  const r = spawnSync('swift', ['build', '--package-path', work, '--manifest-cache', 'local', '--product', 'AppsHost', '-Xswiftc', '-disable-incremental-imports'], { encoding: 'utf8', maxBuffer: 1 << 30, env: process.env });
-  writeFileSync(join(work, 'build.log'), r.stdout + r.stderr);
-  const errors = [...new Set((r.stdout + r.stderr).split('\n').filter((l) => /^\S+:\d+:\d+: error:|^error:|undefined reference/.test(l)))];
-  if (r.status !== 0) { console.error(errors.slice(0, 30).join('\n') || r.stderr.slice(-2000)); process.exit(1); }
+  let log = '';
+  const swift = (...a) => { const r = spawnSync('swift', ['build', '--package-path', work, '--manifest-cache', 'local', ...a, '-Xswiftc', '-disable-incremental-imports'], { encoding: 'utf8', maxBuffer: 1 << 30, env: process.env }); log += r.stdout + r.stderr; writeFileSync(join(work, 'build.log'), log);
+    if (r.status === 0) return;
+    const errors = [...new Set((r.stdout + r.stderr).split('\n').filter((l) => /^\S+:\d+:\d+: error:|^error:|undefined reference/.test(l)))];
+    console.error(errors.slice(0, 30).join('\n') || r.stderr.slice(-2000)); process.exit(1); };
+  for (const name of models) {
+    swift('--target', name);
+    const r = spawnSync('node', [join(renderer, 'managed-accessors.mjs'), join(work, 'Sources', `${name}_Accessors`, 'Accessors.swift'), join(work, '.build/debug', `${name}.build`)], { encoding: 'utf8' });
+    if (r.status !== 0) { console.error(`${name}: ${r.stderr}`); process.exit(2); }
+  }
+  swift('--product', 'AppsHost');
   console.log(`built: ${apps.map(module).join(', ')}`);
 }
 
-async function shoot(work, app, out, taps) {
+/** The app's host, started beside its resources: `ask` answers a message, or null once the host has died or hung. */
+async function start(work, app) {
   refuse([app]);
   const name = module(app), bundle = join(work, 'bundles', name), exe = join(bundle, 'AppsHost');
   // Beside its resources, as in an iOS bundle: Bundle.main is the executable's folder. A link of its
   // own, so that the process's path is there.
   rmSync(exe, { force: true });
   const built = join(work, '.build/debug/AppsHost'); try { linkSync(built, exe); } catch { copyFileSync(built, exe); }
-  mkdirSync(out, { recursive: true });
   const catalogs = readdirSync(bundle).filter((f) => f.endsWith('.xcassets')).map((f) => join(bundle, f)).join(':');
   // The app's own fonts, by the names inside them (iOS: UIAppFonts).
   const fonts = readdirSync(bundle).filter((f) => /\.(ttf|otf)$/i.test(f)).map((f) => join(bundle, f)).join(':');
   const port = 19100 + (process.pid % 800);
-  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json') } });
+  // A home of its own, empty: a fresh install, whose defaults and documents no other app's host shares.
+  const home = join(work, 'homes', `${name}-${process.pid}`); rmSync(home, { recursive: true, force: true }); mkdirSync(home, { recursive: true });
+  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json') } });
   let log = ''; let gone = null; child.stdout.on('data', (d) => log += d); child.stderr.on('data', (d) => log += d);
-  child.on('exit', (code, signal) => { gone = signal ?? code; });
-  const end = (rc) => { writeFileSync(join(out, 'log.txt'), log); child.kill(); process.exit(rc); };
-  const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 50)); } return true; };
-  if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); end(2); }
+  const exited = new Promise((ok) => child.on('exit', (code, signal) => { gone = signal ?? code; ok(); }));
+  const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 20)); } return true; };
+  // (A crash's backtrace takes a while to write: it is waited for.)
+  const stop = async () => { if (/Backtracing from/.test(log)) await until(() => /Backtrace took/.test(log), 90000); child.kill('SIGKILL'); await exited; rmSync(home, { recursive: true, force: true }); };
+  if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); await stop(); process.exit(2); }
   const ws = new WebSocket(`ws://127.0.0.1:${port}`); const answers = new Map(); let seq = 0;
   ws.onmessage = (m) => { const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
   await new Promise((ok) => { ws.onopen = ok; ws.onerror = ok; });
-  const ask = async (msg) => { const s = ++seq; ws.send(JSON.stringify({ ...msg, seq: s }));
-    if (!await until(() => answers.has(s), 90000)) { console.error(`${app}: ${gone !== null ? `CRASHED (${gone})` : 'no answer in 90 s'} at ${msg.action} ${msg.text ?? ''}\n${log.slice(-1500)}`); end(1); }
-    return answers.get(s); };
+  // A crash is said by the first line the runtime prints; the host then takes its time to write the backtrace.
+  const crash = () => log.match(/^.*Fatal error.*$|^.*(?:Program crashed|Signal \d+).*$/m)?.[0]?.trim() ?? null;
+  const ask = async (msg, ms = 90000) => { const s = ++seq; ws.send(JSON.stringify({ type: 'app', ...msg, seq: s }));
+    await until(() => answers.has(s) || crash(), ms);
+    return answers.get(s) ?? null; };
+  return { name, ask, stop, log: () => log, why: () => crash() ?? (gone !== null ? `exited (${gone})` : 'no answer') };
+}
+
+function readable(nodes) { return nodes.map((n) => `${n.clickable ? '[' + n.text + ']' : n.text}`).join(' | ').replace(/\n/g, ' '); }
+
+async function shoot(work, app, out, taps) {
+  const host = await start(work, app);
+  mkdirSync(out, { recursive: true });
+  const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0;
-  for (const msg of [{ action: 'launch', activity: name }, ...taps.map((text) => ({ action: 'tap', text }))]) {
-    const a = await ask({ type: 'app', picture: true, ...msg });
-    if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); end(1); }
+  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+    const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
+    if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
+    if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
     writeFileSync(join(out, `${shot}.png`), Buffer.from(a.png, 'base64'));
-    console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${a.semantics.nodes.map((n) => `${n.clickable ? '[' + n.text + ']' : n.text}`).join(' | ').replace(/\n/g, ' ')}`);
+    writeFileSync(join(out, `${shot}.json`), JSON.stringify(a.semantics.nodes, null, 1));
+    console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${readable(a.semantics.nodes)}`);
   }
-  end(0);
+  await end(0);
+}
+
+/** Taps everything it can reach, breadth first, for `seconds`: each screen is known by its controls, and pictured
+ *  once. Says what stopped the app (each again from a fresh start, to say whether it always does), what did
+ *  nothing, and what time did not allow. */
+async function walk(work, app, out, seconds) {
+  rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+  const deadline = Date.now() + seconds * 1000;
+  let host = await start(work, app);
+  const report = { app, screens: [], crashes: [], still: [], refused: [], left: 0 };
+  const seen = new Map(); const queue = [];
+  const plain = (t) => (t ?? '').replace(/\d+/g, '0').replace(/\s+/g, ' ').slice(0, 60);
+  const key = (a) => [...new Set(a.semantics.nodes.filter((n) => n.clickable || n.role === 'heading').map((n) => plain(n.text)))].sort().join('|') || plain(a.semantics.nodes.map((n) => n.text).join('|'));
+  // A control by its text and which of those with that text it is.
+  const controls = (a) => { const count = new Map(); return a.semantics.nodes.filter((n) => n.clickable && !n.disabled).map((n) => {
+    const nth = count.get(n.text) ?? 0; count.set(n.text, nth + 1); return { text: n.text, nth }; }); };
+  // (`fill`: types the same into every field. A number: a title may be one, and an amount must be.)
+  const fill = { text: '(fills in the fields)', nth: 0, fill: true };
+  // A finger down the screen puts a sheet away: what is behind one (an app's first steps) is a screen too.
+  const swipe = { text: '(swipes down)', nth: 0, swipe: true };
+  const fields = (a) => a.semantics.nodes.filter((n) => n.editable && !n.disabled);
+  const tap = async (a, c, play) => {
+    if (c.fill) { let last = { missing: true }; for (const { id } of fields(a)) { last = await host.ask({ action: 'type', node: id, text: '12', picture: true, play: 0.1 }, 60000); if (!last?.semantics) return last; } return last; }
+    if (c.swipe) return await host.ask({ action: 'swipe', picture: true, play }, 60000);
+    const n = a.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth];
+    return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 60000) : { missing: true }; };
+  // From a fresh start each time: what an app keeps in its own globals outlives a relaunch in one process.
+  let used = false;
+  const go = async (path) => { if (used) { await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
+    for (const c of path) { if (!a?.semantics) return a; a = await tap(a, c, 0.5); } return a; };
+  const said = (path) => path.map((c) => c.text.replace(/\n/g, ' ').slice(0, 40) + (c.nth ? `#${c.nth + 1}` : '')).join(' > ');
+  const add = (a, path) => { const filled = path.at(-1)?.fill; const k = (filled ? 'filled|' : '') + key(a); if (seen.has(k)) return; seen.set(k, true);
+    const n = report.screens.length; writeFileSync(join(out, `${n}.png`), Buffer.from(a.png, 'base64'));
+    report.screens.push({ n, path: said(path), says: readable(a.semantics.nodes).slice(0, 400) });
+    // Of rows alike (a long list's), three stand for all.
+    const alike = new Map(); const mine = controls(a).filter((c) => { const same = c.text.split(/[,\n]/).length > 1 ? 'row' + c.text.split(/[,\n]/).length : c.nth > 2 ? c.text : null;
+      if (!same) return true; const m = alike.get(same) ?? 0; alike.set(same, m + 1); return m < 3; });
+    // A form is filled in first, and explored as it then is; as it was, after.
+    if (fields(a).length && !path.some((c) => c.fill)) mine.unshift(fill);
+    mine.push(swipe);
+    queue[filled ? 'unshift' : 'push']({ path, todo: mine }); };
+  const died = async (path) => { const why = host.why(); await host.stop(); host = await start(work, app); used = false;
+    if (report.crashes.some((c) => c.why === why && why.includes('Fatal'))) return;
+    const again = await go(path); const always = !again;
+    report.crashes.push({ path: said(path), why: why.slice(0, 300), always });
+    if (always) { writeFileSync(join(out, `crash-${report.crashes.length}.txt`), host.log()); await host.stop(); host = await start(work, app); used = false; } };
+  const first = await go([]);
+  if (!first?.png) { report.crashes.push({ path: '(launch)', why: host.why(), always: true }); } else add(first, []);
+  while (queue.length && Date.now() < deadline) {
+    const { path, todo } = queue.shift();
+    let at = null, here = null;
+    while (todo.length && Date.now() < deadline) {
+      const c = todo.shift();
+      if (!at) { at = await go(path); if (!at) { await died(path); break; } if (!at.png) { report.refused.push(`${said(path)}: back again: ${(at.message ?? at.error ?? (at.missing ? 'not there' : JSON.stringify(at))).slice(0, 200)}`); todo.unshift(c); break; } here = key(at); }
+      const next = await tap(at, c, 0.5);
+      if (next === null) { await died([...path, c]); at = null; continue; }
+      if (next.missing) { at = null; continue; }
+      if (!next.png) { report.refused.push(`${said([...path, c])}: ${(next.message ?? next.error ?? '').slice(0, 160)}`); continue; }
+      if (next.png === at.png && !c.swipe) report.still.push(said([...path, c]));
+      if (c.fill || key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
+    }
+    report.left += todo.length;
+  }
+  report.left += queue.reduce((n, q) => n + q.todo.length, 0);
+  await host.stop();
+  writeFileSync(join(out, 'walk.json'), JSON.stringify(report, null, 1));
+  console.log(`${app}: ${report.screens.length} screens, ${report.crashes.length} crashes, ${report.still.length} taps that changed nothing, ${report.refused.length} refused, ${report.left} controls not tapped`);
+  for (const c of report.crashes) console.log(`  CRASH ${c.path}${c.always ? '' : ' (not again)'}: ${c.why}`);
+  process.exit(report.crashes.length ? 1 : 0);
 }

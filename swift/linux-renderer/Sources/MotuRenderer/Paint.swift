@@ -48,6 +48,13 @@ enum Paint {
             }
             return
         }
+        if let placement = item.placement {
+            // Turned or scaled: drawn in its own box, which the surface takes to its place.
+            var upright = item
+            upright.placement = nil
+            upright.frame = [0, 0] + placement.size
+            return canvas.placed(by: placement.matrix.map { Double($0) }) { draw(upright, on: canvas, fonts: fonts) }
+        }
         switch item.kind {
         case .fill:
             guard let shading = shading(item) else { return }
@@ -82,6 +89,12 @@ enum Paint {
             canvas.image(
                 file: file, x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
                 tint: item.color.map(rgba), opacity: Double(item.opacity)
+            )
+        case .backdrop:
+            guard let backdrop = item.backdrop else { return }
+            canvas.backdrop(
+                x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
+                blur: Double(backdrop.blur), saturation: Double(backdrop.saturation), opacity: Double(item.opacity)
             )
         case .other:
             return

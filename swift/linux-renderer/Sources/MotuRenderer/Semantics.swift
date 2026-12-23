@@ -18,11 +18,14 @@ enum Semantics {
         let disabled: Bool
         let selected: Bool?
         let bounds: [Int]
+        /// A field, which text can be typed into.
+        var editable = false
 
         var json: [String: Any] {
             var j: [String: Any] = ["id": id, "text": text, "role": role ?? NSNull(), "clickable": clickable,
                                     "disabled": disabled, "bounds": bounds]
             if let selected { j["selected"] = selected }
+            if editable { j["editable"] = true }
             return j
         }
     }
@@ -43,7 +46,8 @@ enum Semantics {
                 clickable: traits.contains("button") || traits.contains("link"),
                 disabled: traits.contains("notEnabled"),
                 selected: traits.contains("selected") ? true : (traits.contains("button") ? false : nil),
-                bounds: [px(r.minX - place.minX), px(r.minY - place.minY), px(r.width), px(r.height)]
+                bounds: [px(r.minX - place.minX), px(r.minY - place.minY), px(r.width), px(r.height)],
+                editable: element.editable ?? false
             ))
         }
         let text = nodes.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n")

@@ -1,0 +1,80 @@
+// Opens the app MOTU_BUNDLE, already installed, and goes through MOTU_SCREENS (screens.json's `screens`): for
+// each, a tap on the first of its texts that is there, a wait, then a picture and the tree XCTest reads (its
+// documented snapshot: label, value, type and frame in points). Outputs only. Both are written to MOTU_OUT
+// (a Simulator's process writes to the Mac's disk) and attached to the test's result, should that be refused.
+// A text that is not there is said, and the next screen tried from where the app is.
+import XCTest
+
+final class AppShots: XCTestCase {
+    struct Screen: Decodable {
+        var name: String
+        var ios: [String]?
+    }
+
+    func testScreens() throws {
+        let env = ProcessInfo.processInfo.environment
+        let app = XCUIApplication(bundleIdentifier: try XCTUnwrap(env["MOTU_BUNDLE"]))
+        let screens = try JSONDecoder().decode([Screen].self, from: Data(try XCTUnwrap(env["MOTU_SCREENS"]).utf8))
+        let out = env["MOTU_OUT"].map { URL(fileURLWithPath: $0) }
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 60))
+        Thread.sleep(forTimeInterval: 5)
+        for (index, screen) in screens.enumerated() {
+            var tapped = screen.ios == nil ? "launch" : nil
+            for text in screen.ios ?? [] where tapped == nil {
+                if tap(text, in: app) { tapped = text }
+            }
+            Thread.sleep(forTimeInterval: 2.5)
+            guard app.state == .runningForeground else {
+                print("MOTU_SHOT \(index) \(screen.name): the app is not running")
+                XCTFail("\(screen.name): the app is not running")
+                return
+            }
+            print("MOTU_SHOT \(index) \(screen.name): \(tapped.map { "tapped \($0)" } ?? "NOTHING TO TAP")")
+            let picture = XCUIScreen.main.screenshot().pngRepresentation
+            var record: [String: Any] = ["name": screen.name, "tapped": tapped ?? NSNull()]
+            if let tree = try? app.snapshot() { record["tree"] = Self.describe(tree) }
+            let json = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
+            for (data, kind, type) in [(picture, "png", "public.png"), (json, "json", "public.json")] {
+                let name = "\(index).\(kind)"
+                if let out { try? data.write(to: out.appendingPathComponent(name)) }
+                let attachment = XCTAttachment(data: data, uniformTypeIdentifier: type)
+                attachment.name = name
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+        }
+    }
+
+    /// A finger on what says `text` (a button first, then anything), or at `@x,y` points.
+    private func tap(_ text: String, in app: XCUIApplication) -> Bool {
+        if text.hasPrefix("@") {
+            let parts = text.dropFirst().split(separator: ",").compactMap { Double($0) }
+            guard parts.count == 2 else { return false }
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: parts[0], dy: parts[1])).tap()
+            return true
+        }
+        let exact = NSPredicate(format: "label == %@", text), says = NSPredicate(format: "label CONTAINS %@", text)
+        for query in [app.buttons.matching(exact), app.buttons.matching(says), app.descendants(matching: .any).matching(exact),
+                      app.descendants(matching: .any).matching(says)] {
+            let element = query.firstMatch
+            guard element.waitForExistence(timeout: 3) else { continue }
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            return true
+        }
+        return false
+    }
+
+    private static func describe(_ element: any XCUIElementSnapshot) -> [String: Any] {
+        let f = element.frame
+        func number(_ v: CGFloat) -> Double { v.isFinite ? Double(v) : 0 }
+        var node: [String: Any] = [
+            "type": element.elementType.rawValue, "label": element.label,
+            "frame": [number(f.minX), number(f.minY), number(f.width), number(f.height)],
+        ]
+        if let value = element.value { node["value"] = "\(value)" }
+        if !element.isEnabled { node["disabled"] = true }
+        if !element.children.isEmpty { node["children"] = element.children.map(describe) }
+        return node
+    }
+}

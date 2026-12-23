@@ -1,0 +1,121 @@
+// A real app as modules Linux compiles: its own files, its local packages, the packages and pods they
+// import, each rewritten as sources.mjs says and given what Xcode generates for it (its Core Data classes,
+// its asset catalogs' names, Bundle.module). Shared by survey.mjs and launch.mjs: what is surveyed is what
+// is built.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { intentClasses } from './intents.mjs';
+import { packageModules } from './packages.mjs';
+import { moduleSources, importsOf, linuxSource } from './sources.mjs';
+import { appTargets, walk } from './xcode.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+// The frameworks motu stubs: an app's own library of the same name (the Charts pod) is what it imports.
+const stubs = new Set(JSON.parse(readFileSync(join(here, '../stubs/frameworks.json'), 'utf8')).frameworks.map((f) => f.name));
+export const identifier = (s) => s.replace(/\W/g, '_').replace(/^(\d)/, '_$1');
+
+/** What every file of an app gets without asking (what Foundation, SwiftUI and UIKit bring on iOS), and the
+ *  modules that go by another name on Linux. */
+export const implicitImports = ['Foundation', 'FoundationNetworking', 'FoundationXML', 'CoreData', 'Observation', 'AppleAdditions', 'MotuCombine'];
+export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', CoreText: 'MotuCoreText', ImageIO: 'MotuImageIO', simd: 'MotuSimd', CommonCrypto: 'MotuCommonCrypto' };
+
+// The colours SwiftUI and UIKit name themselves: Xcode writes no extension over them.
+const systemColors = new Set(['red', 'orange', 'yellow', 'green', 'mint', 'teal', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'brown', 'white', 'gray', 'black', 'clear', 'primary', 'secondary', 'accentColor', 'magenta', 'darkGray', 'lightGray', 'link', 'label', 'separator', 'tintColor']);
+
+/** The names Xcode generates for asset catalogs (GeneratedAssetSymbols.swift): their Swift source, or null. */
+export function assetSymbols(catalogs, bundle, extensions) {
+  const words = (n) => n.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const safe = (s) => (/^\d/.test(s) ? '_' + s : ['default', 'in', 'is', 'as', 'for', 'if', 'case', 'class', 'import', 'return', 'switch', 'where', 'repeat', 'public', 'private', 'internal', 'self', 'super', 'true', 'false', 'nil', 'var', 'let', 'func', 'enum', 'struct', 'init', 'protocol', 'extension', 'static', 'operator', 'break', 'continue', 'do', 'else', 'while', 'guard', 'defer', 'throw', 'try', 'catch'].includes(s) ? `\`${s}\`` : s);
+  // `AccentColor` is `.accent`, `gitHubMark` stays, `github_mark` is `.githubMark`, `URL icon` `.urlIcon`.
+  const member = (n, kind) => {
+    const w = words(n); if (!w.length) return null;
+    let s = w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x.replace(/^[A-Z]+(?=[A-Z][a-z])|^[A-Z]+$|^[A-Z]/, (h) => h.toLowerCase()))).join('');
+    const cut = s.replace(kind === 'colorset' ? /Color$/ : /Image$/, ''); if (cut) s = cut;
+    return safe(s);
+  };
+  const type = (n) => safe(words(n).map((x) => x[0].toUpperCase() + x.slice(1)).join(''));
+  const tree = () => ({ names: new Map(), under: new Map() });
+  const found = { colorset: tree(), imageset: tree() };
+  const spaced = (dir) => { try { return JSON.parse(readFileSync(join(dir, 'Contents.json'), 'utf8')).properties?.['provides-namespace'] === true; } catch { return false; } };
+  const visit = (dir, path) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const m = /^(.+)\.(colorset|imageset)$/.exec(e.name);
+    if (m) { const name = member(m[1], m[2]); if (!name) continue; let t = found[m[2]]; for (const p of path) { if (!t.under.has(type(p))) t.under.set(type(p), tree()); t = t.under.get(type(p)); } if (!t.names.has(name)) t.names.set(name, [...path, m[1]].join('/')); }
+    else if (!/\.\w+$/.test(e.name)) visit(join(dir, e.name), spaced(join(dir, e.name)) ? [...path, e.name] : path);
+  } };
+  for (const c of catalogs) visit(c, []);
+  const write = (t, line, at = '    ') => [...[...t.names].map(([n, asset]) => line(n, asset)).filter(Boolean).map((l) => at + l), ...[...t.under].map(([n, u]) => { const inner = write(u, line, at + '    '); return inner && `${at}enum ${n} {\n${inner}\n${at}}`; }).filter(Boolean)].join('\n');
+  let out = '';
+  const block = (head, t, line) => { const b = write(t, line); if (b) out += `extension ${head} {\n${b}\n}\n`; };
+  for (const [kind, resource] of [['colorset', 'ColorResource'], ['imageset', 'ImageResource']]) block(resource, found[kind], (n, asset) => `static let ${n} = ${resource}(name: ${JSON.stringify(asset)}, bundle: ${bundle})`);
+  if (!out) return null;
+  if (extensions) {
+    // (At the top only: a namespaced colour is reached by its resource.)
+    const top = (t) => ({ names: new Map([...t.names].filter(([n]) => !systemColors.has(n))), under: new Map() });
+    for (const head of ['Color', 'ShapeStyle where Self == Color']) block(head, top(found.colorset), (n) => `static var ${n}: Color { Color(ColorResource.${n}) }`);
+    block('UIColor', top(found.colorset), (n) => `static var ${n}: UIColor { UIColor(resource: ColorResource.${n}) }`);
+    block('UIImage', top(found.imageset), (n) => `static var ${n}: UIImage { UIImage(resource: ImageResource.${n}) }`);
+  }
+  return `import Foundation\nimport SwiftUI\nimport UIKit\n\n${out}`;
+}
+
+/** Every module of the app, written into <work>/<module>: `units`, the app's own the one with `app`, in the
+ *  order they are compiled. `have`: the modules there already. `codegen`: motu-coredata-codegen. */
+export async function appUnits(app, { appsDir, work, have, codegen }) {
+  const root = join(appsDir, app.replace('/', '__'));
+  const projects = []; walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { projects.push(p); return false; } });
+  const target = projects.flatMap(appTargets).sort((a, b) => b.swiftFiles.length - a.swiftFiles.length)[0];
+  if (!target) return { error: 'no iOS application target' };
+  const rewriting = { objc: 0, osIOS: 0 };
+  const copy = (files, dir) => {
+    mkdirSync(dir, { recursive: true });
+    const texts = files.map((f, i) => { const { text, objc, osIOS } = linuxSource(readFileSync(f, 'utf8')); if (objc) rewriting.objc++; if (osIOS) rewriting.osIOS++; return [join(dir, `${i}~${basename(f)}`), text]; });
+    for (const [to, text] of moduleSources(texts)) writeFileSync(to, text);
+    return texts.map(([to]) => to);
+  };
+  const add = (u, name, text) => { const f = join(work, u.name, name); writeFileSync(f, text); u.files.push(f); };
+  // What SwiftPM and Xcode generate for a package's resources.
+  const generated = (u) => {
+    const symbols = assetSymbols(u.resources.filter((r) => r.endsWith('.xcassets')), 'Bundle.module', false);
+    if (symbols || u.files.some((f) => /\bBundle\.module\b|bundle: \.module|\bBundle\s*=\s*\.module/.test(readFileSync(f, 'utf8')))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
+    if (symbols) add(u, 'Asset~symbols.swift', symbols);
+  };
+
+  // The app's local packages: each Sources/<Module>.
+  const units = [];
+  walk(root, (p, dir) => { if (dir) return !/\/(Pods|Carthage)$/.test(p); if (basename(p) !== 'Package.swift') return; const src = join(dirname(p), 'Sources'); if (!existsSync(src)) return;
+    for (const m of readdirSync(src, { withFileTypes: true })) if (m.isDirectory() && !units.some((u) => u.name === m.name)) {
+      const files = [], resources = []; walk(join(src, m.name), (f, d) => { if (d) { if (f.endsWith('.xcassets')) { resources.push(f); return false; } return !f.endsWith('.docc'); } (f.endsWith('.swift') ? files : resources).push(f); });
+      if (files.length) { const u = { name: m.name, files: copy(files, join(work, m.name)), resources }; generated(u); units.push(u); }
+    } });
+  const main = { name: identifier(target.name), files: copy(target.swiftFiles, join(work, identifier(target.name))), resources: target.resources, app: true };
+  units.push(main);
+  for (const m of target.models) { const name = `${basename(m, '.xcdatamodeld')}~CoreData.swift`, out = join(work, main.name, name); try { execFileSync(codegen, [m, out], { stdio: 'ignore' }); if (existsSync(out)) main.files.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }
+  for (const d of target.resources.filter((r) => r.endsWith('.intentdefinition'))) add(main, `${basename(d, '.intentdefinition')}~Intents.swift`, intentClasses(d));
+  const symbols = assetSymbols(target.assets, 'Bundle.main', target.assetExtensions); if (symbols) add(main, 'Asset~symbols.swift', symbols);
+
+  // The packages' modules it reaches, each after what imports it.
+  const third = await packageModules(root, projects, resolve(appsDir, '../packages'));
+  // What a file imports where its `#if`s hold: what only the Mac's or the watch's branch imports is not missing
+  // (an empty AppKit would turn that branch on).
+  const there = new Set([...have, ...units.map((u) => u.name), ...third.modules.keys(), ...third.without.keys()]);
+  for (const u of units) u.defines = [...new Set(['DEBUG', ...target.conditions.split(/\s+/).filter((c) => /^\w+$/.test(c))])];
+  const imports = (u) => { const s = new Map(); for (const f of u.files) for (const m of importsOf(readFileSync(f, 'utf8'), { canImport: (m) => there.has(m), flags: new Set(u.defines) })) if (m !== u.name) s.set(m, (s.get(m) ?? 0) + 1); return s; };
+  for (const u of units) u.imports = imports(u);
+  for (let i = 0; i < units.length; i++) for (const name of units[i].imports.keys()) {
+    // One in C or Objective-C, or a binary, by what stands for it here (standins/): its names, and nothing it does.
+    const standin = join(here, 'standins', `${name}.swift`);
+    const m = third.modules.get(name) ?? (third.without.has(name) && existsSync(standin) ? { files: [standin], from: 'stand-in' } : null); if (!m || (have.has(name) && !stubs.has(name)) || units.some((u) => u.name === name)) continue;
+    const u = { name, files: copy(m.files, join(work, name)), resources: m.resources ?? [], third: m.from, defines: [...new Set(['DEBUG', ...(m.defines ?? [])])] };
+    generated(u); u.imports = imports(u); units.push(u);
+  }
+
+  // Imported modules first.
+  const order = []; const visit = (u, seen = new Set()) => { if (order.includes(u) || seen.has(u)) return; seen.add(u); for (const m of u.imports.keys()) { const d = units.find((x) => x.name === m && x !== u); if (d) visit(d, seen); } if (!order.includes(u)) order.push(u); };
+  visit(main);
+  const names = new Set(order.map((u) => u.name)), missing = {};
+  for (const u of order) for (const [m, n] of u.imports) if (!have.has(m) && !names.has(m)) { (missing[m] ??= { files: 0, why: third.without.get(m) }).files += n; if (!u.third) missing[m].app = true; }
+  return { target, units: order, missing, rewriting };
+}

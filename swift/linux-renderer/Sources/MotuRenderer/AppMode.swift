@@ -44,6 +44,14 @@ extension Renderer {
         case "tap":
             try tap(try running(key), msg)
             if let live, live.key == key { live.forceFrame(whole: false) }
+        case "type":
+            // A whole text at once, into the field `into` names (or `node`): what a keyboard would leave there.
+            try type(msg["text"] as? String ?? "", try running(key), node: msg["node"] as? Int, into: msg["into"] as? String)
+            if let live, live.key == key { live.forceFrame(whole: false) }
+        case "swipe":
+            // A finger down the middle of the screen, from its top: what puts a sheet away.
+            try swipeDown(try running(key))
+            if let live, live.key == key { live.forceFrame(whole: false) }
         case "device":
             _ = try running(key)
             if let set = msg["set"] as? [String: Any] { Knobs.set(set) }
@@ -64,10 +72,14 @@ extension Renderer {
             try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
             if let live, live.key == key { live.forceFrame(whole: false) }
         default:
-            throw Contradicted("app action '\(action)': one of launch, tap, pointer, key, text, back, answer, device, state")
+            throw Contradicted("app action '\(action)': one of launch, tap, type, swipe, pointer, key, text, back, answer, device, state")
         }
         let slot = try running(key)
-        if live?.key != key { quiesce(slot) }
+        // `play`: the app runs for that many seconds before it is answered for, as on a device (what it
+        // posts to the main queue, a `.task`, a timer). Without it, until it is quiet.
+        if live?.key != key {
+            if let seconds = msg["play"] as? Double { play(slot, seconds: min(seconds, 10)) } else { quiesce(slot) }
+        }
         // `picture`: the screen as it is, in the reply (a page not live, or one that wants it now).
         // Live (the stream on this app): the state as it is, what the action set in motion (a lifted
         // finger's push, the phone's Back) left to the stream's frames rather than run to its end here.
@@ -94,6 +106,18 @@ extension Renderer {
             last = now
             if now.timeIntervalSince(moved) > calm || now.timeIntervalSince(started) > longest { return }
             Thread.sleep(forTimeInterval: 0.002)
+        }
+    }
+
+    private func play(_ slot: Slot, seconds: Double) {
+        slot.compose()
+        var last = Date()
+        let end = last.addingTimeInterval(seconds)
+        while last < end {
+            _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 1.0 / 60))
+            let now = Date()
+            _ = slot.render(live: now.timeIntervalSince(last))
+            last = now
         }
     }
 

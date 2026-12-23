@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 public class UTTypeReference: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
@@ -26,6 +41,11 @@ public class UTTypeReference: NSObject, @unchecked Sendable {
     open var isDynamic: Bool { get { _stubValues.get("UTTypeReference.isDynamic", "UniformTypeIdentifiers.UTTypeReference.isDynamic", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isDynamic", [self])) } }
     open var isDeclared: Bool { get { _stubValues.get("UTTypeReference.isDeclared", "UniformTypeIdentifiers.UTTypeReference.isDeclared", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isDeclared", [self])) } }
     open var isPublic: Bool { get { _stubValues.get("UTTypeReference.isPublic", "UniformTypeIdentifiers.UTTypeReference.isPublic", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isPublic", [self])) } }
+    open func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.conforms(to:)") }
+    open func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)") }
+    open func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)") }
+    open class func types(tag: String, tagClass: String, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)") }
+    open var tags: [String : [String]] { get { _stubValues.get("UTTypeReference.tags", "UniformTypeIdentifiers.UTTypeReference.tags", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.tags", [self])) } }
 }
 extension UTTypeReference: _StubMakeable {}
 public struct UTTagClass: RawRepresentable {
@@ -51,14 +71,7 @@ extension NSURL {
     open func appendingPathExtension(for contentType: UTType) -> URL { Stub.answer(Behaviour.value("UniformTypeIdentifiers.NSURL.appendingPathExtension(for:)", [self, contentType]), "UniformTypeIdentifiers.NSURL.appendingPathExtension(for:)") }
 }
 extension UTTypeReference {
-    open func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.conforms(to:)") }
-    open func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)") }
-    open func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)") }
-}
-extension UTTypeReference {
     public convenience init?(tag: String, tagClass: String, conformingTo supertype: UTType?) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(tag:tagClass:conformingTo:)", [self, tag, tagClass, supertype]) }
-    open class func types(tag: String, tagClass: String, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)") }
-    open var tags: [String : [String]] { get { _stubValues.get("UTTypeReference.tags", "UniformTypeIdentifiers.UTTypeReference.tags", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.tags", [self])) } }
 }
 extension UTTypeReference {
     public convenience init(exportedAs identifier: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(exportedAs:)", [self, identifier]) }
@@ -71,7 +84,7 @@ extension UTTagClass {
     public static var mimeType: UTTagClass { UTTagClass(rawValue: "mimeType") }
 }
 extension UTTagClass {
-    public static func ==(lhs: UTTagClass, rhs: UTTagClass) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTagClass.==(lhs:rhs:)", [lhs, rhs]), "UniformTypeIdentifiers.UTTagClass.==(lhs:rhs:)") }
+    public static func ==(lhs: UTTagClass, rhs: UTTagClass) -> Bool { Stub.equal(Behaviour.value("UniformTypeIdentifiers.UTTagClass.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UniformTypeIdentifiers.UTTagClass.hash(into:)", [self, hasher]) }
 }
 extension UTTagClass {
@@ -110,7 +123,7 @@ extension UTType {
     public init(importedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.value("UniformTypeIdentifiers.UTType.init(importedAs:conformingTo:)") }
 }
 extension UTType {
-    public static func ==(lhs: UTType, rhs: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.==(lhs:rhs:)", [lhs, rhs]), "UniformTypeIdentifiers.UTType.==(lhs:rhs:)") }
+    public static func ==(lhs: UTType, rhs: UTType) -> Bool { Stub.equal(Behaviour.value("UniformTypeIdentifiers.UTType.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("UniformTypeIdentifiers.UTType.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.hashValue", [self]), "UniformTypeIdentifiers.UTType.hashValue") } }
 }

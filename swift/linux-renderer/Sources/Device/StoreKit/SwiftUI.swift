@@ -4,5 +4,5 @@ import AppleStubs
 import SwiftUI
 
 extension EnvironmentValues {
-    public var requestReview: RequestReviewAction { RequestReviewAction() }
+    @MainActor public var requestReview: RequestReviewAction { RequestReviewAction() }
 }

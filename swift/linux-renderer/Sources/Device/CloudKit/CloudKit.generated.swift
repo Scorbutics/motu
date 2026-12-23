@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 public protocol CKRecordValueProtocol {
 }
@@ -107,7 +122,7 @@ open class CKDatabase: NSObject, @unchecked Sendable {
                 case deleted
                 case purged
                 case encryptedDataReset
-                public static func ==(a: CKDatabase.DatabaseChange.Deletion.Reason, b: CKDatabase.DatabaseChange.Deletion.Reason) -> Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.==(a:b:)", [a, b]), "CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.==(a:b:)") }
+                public static func ==(a: CKDatabase.DatabaseChange.Deletion.Reason, b: CKDatabase.DatabaseChange.Deletion.Reason) -> Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.==(a:b:)", [a, b]), [a, b]) }
                 public func hash(into hasher: inout Hasher) { Behaviour.call("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.hash(into:)", [self, hasher]) }
                 public var hashValue: Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.hashValue", [self]), "CloudKit.CKDatabase.DatabaseChange.Deletion.Reason.hashValue") } }
             }
@@ -140,7 +155,9 @@ open class CKDatabaseOperation: CKOperation {
     open var database: CKDatabase? { get { _stubValues.get("CKDatabaseOperation.database", "CloudKit.CKDatabaseOperation.database", Behaviour.value("CloudKit.CKDatabaseOperation.database", [self])) } set { _stubValues.set("CKDatabaseOperation.database", newValue); Behaviour.call("CloudKit.CKDatabaseOperation.database=", [self, newValue]) } }
 }
 public struct CKError: Hashable, Swift.Error {
-    public init() {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .internalError }
     public static var errorDomain: String { get { Stub.statics.get("CKError.errorDomain", "CloudKit.CKError.errorDomain", Behaviour.value("CloudKit.CKError.errorDomain", [])) } }
     public static var internalError: CKError.Code { get { Stub.statics.get("CKError.internalError", "CloudKit.CKError.internalError", Behaviour.value("CloudKit.CKError.internalError", [])) } }
     public static var partialFailure: CKError.Code { get { Stub.statics.get("CKError.partialFailure", "CloudKit.CKError.partialFailure", Behaviour.value("CloudKit.CKError.partialFailure", [])) } }
@@ -272,6 +289,7 @@ open class CKOperation {
     open var group: CKOperationGroup? { get { _stubValues.get("CKOperation.group", "CloudKit.CKOperation.group", Behaviour.value("CloudKit.CKOperation.group", [self])) } set { _stubValues.set("CKOperation.group", newValue); Behaviour.call("CloudKit.CKOperation.group=", [self, newValue]) } }
     @available(swift 4.2) public var operationID: CKOperation.ID { get { _stubValues.get("CKOperation.operationID", "CloudKit.CKOperation.operationID", Behaviour.value("CloudKit.CKOperation.operationID", [self])) } }
     open var container: CKContainer? { get { _stubValues.get("CKOperation.container", "CloudKit.CKOperation.container", Behaviour.value("CloudKit.CKOperation.container", [self])) } set { _stubValues.set("CKOperation.container", newValue); Behaviour.call("CloudKit.CKOperation.container=", [self, newValue]) } }
+    open var allowsCellularAccess: Bool { get { _stubValues.get("CKOperation.allowsCellularAccess", "CloudKit.CKOperation.allowsCellularAccess", Behaviour.value("CloudKit.CKOperation.allowsCellularAccess", [self])) } set { _stubValues.set("CKOperation.allowsCellularAccess", newValue); Behaviour.call("CloudKit.CKOperation.allowsCellularAccess=", [self, newValue]) } }
     open var timeoutIntervalForRequest: TimeInterval { get { _stubValues.get("CKOperation.timeoutIntervalForRequest", "CloudKit.CKOperation.timeoutIntervalForRequest", Behaviour.value("CloudKit.CKOperation.timeoutIntervalForRequest", [self])) } set { _stubValues.set("CKOperation.timeoutIntervalForRequest", newValue); Behaviour.call("CloudKit.CKOperation.timeoutIntervalForRequest=", [self, newValue]) } }
     open var timeoutIntervalForResource: TimeInterval { get { _stubValues.get("CKOperation.timeoutIntervalForResource", "CloudKit.CKOperation.timeoutIntervalForResource", Behaviour.value("CloudKit.CKOperation.timeoutIntervalForResource", [self])) } set { _stubValues.set("CKOperation.timeoutIntervalForResource", newValue); Behaviour.call("CloudKit.CKOperation.timeoutIntervalForResource=", [self, newValue]) } }
     open class Configuration: NSObject {
@@ -280,6 +298,7 @@ open class CKOperation {
         nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
         open var container: CKContainer? { get { _stubValues.get("CKOperation.Configuration.container", "CloudKit.CKOperation.Configuration.container", Behaviour.value("CloudKit.CKOperation.Configuration.container", [self])) } set { _stubValues.set("CKOperation.Configuration.container", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.container=", [self, newValue]) } }
         open var qualityOfService: QualityOfService { get { _stubValues.get("CKOperation.Configuration.qualityOfService", "CloudKit.CKOperation.Configuration.qualityOfService", Behaviour.value("CloudKit.CKOperation.Configuration.qualityOfService", [self])) } set { _stubValues.set("CKOperation.Configuration.qualityOfService", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.qualityOfService=", [self, newValue]) } }
+        open var allowsCellularAccess: Bool { get { _stubValues.get("CKOperation.Configuration.allowsCellularAccess", "CloudKit.CKOperation.Configuration.allowsCellularAccess", Behaviour.value("CloudKit.CKOperation.Configuration.allowsCellularAccess", [self])) } set { _stubValues.set("CKOperation.Configuration.allowsCellularAccess", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.allowsCellularAccess=", [self, newValue]) } }
         open var timeoutIntervalForRequest: TimeInterval { get { _stubValues.get("CKOperation.Configuration.timeoutIntervalForRequest", "CloudKit.CKOperation.Configuration.timeoutIntervalForRequest", Behaviour.value("CloudKit.CKOperation.Configuration.timeoutIntervalForRequest", [self])) } set { _stubValues.set("CKOperation.Configuration.timeoutIntervalForRequest", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.timeoutIntervalForRequest=", [self, newValue]) } }
         open var timeoutIntervalForResource: TimeInterval { get { _stubValues.get("CKOperation.Configuration.timeoutIntervalForResource", "CloudKit.CKOperation.Configuration.timeoutIntervalForResource", Behaviour.value("CloudKit.CKOperation.Configuration.timeoutIntervalForResource", [self])) } set { _stubValues.set("CKOperation.Configuration.timeoutIntervalForResource", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.timeoutIntervalForResource=", [self, newValue]) } }
     }
@@ -507,22 +526,22 @@ extension CKRecord.Reference {
     @available(swift 4.2) public typealias Action = CloudKit.CKRecord.ReferenceAction
 }
 extension CKDatabase.DatabaseChange.Modification {
-    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Modification, b: CloudKit.CKDatabase.DatabaseChange.Modification) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)", [a, b]), "CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Modification, b: CloudKit.CKDatabase.DatabaseChange.Modification) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.DatabaseChange.Modification.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.hashValue", [self]), "CloudKit.CKDatabase.DatabaseChange.Modification.hashValue") } }
 }
 extension CKDatabase.DatabaseChange.Deletion {
-    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Deletion, b: CloudKit.CKDatabase.DatabaseChange.Deletion) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.==(a:b:)", [a, b]), "CloudKit.CKDatabase.DatabaseChange.Deletion.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Deletion, b: CloudKit.CKDatabase.DatabaseChange.Deletion) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.DatabaseChange.Deletion.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Deletion.hashValue", [self]), "CloudKit.CKDatabase.DatabaseChange.Deletion.hashValue") } }
 }
 extension CKDatabase.RecordZoneChange.Modification {
-    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Modification, b: CloudKit.CKDatabase.RecordZoneChange.Modification) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Modification.==(a:b:)", [a, b]), "CloudKit.CKDatabase.RecordZoneChange.Modification.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Modification, b: CloudKit.CKDatabase.RecordZoneChange.Modification) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Modification.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.RecordZoneChange.Modification.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Modification.hashValue", [self]), "CloudKit.CKDatabase.RecordZoneChange.Modification.hashValue") } }
 }
 extension CKDatabase.RecordZoneChange.Deletion {
-    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Deletion, b: CloudKit.CKDatabase.RecordZoneChange.Deletion) -> Swift.Bool { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Deletion.==(a:b:)", [a, b]), "CloudKit.CKDatabase.RecordZoneChange.Deletion.==(a:b:)") }
+    public static func ==(a: CloudKit.CKDatabase.RecordZoneChange.Deletion, b: CloudKit.CKDatabase.RecordZoneChange.Deletion) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Deletion.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKDatabase.RecordZoneChange.Deletion.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKDatabase.RecordZoneChange.Deletion.hashValue", [self]), "CloudKit.CKDatabase.RecordZoneChange.Deletion.hashValue") } }
 }
@@ -572,3 +591,5 @@ extension CKOperation {
 extension NSNotification.Name {
     public static var CKAccountChanged: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.CKAccountChanged", "CloudKit.NSNotification.Name.CKAccountChanged", Behaviour.value("CloudKit.NSNotification.Name.CKAccountChanged", [])) } }
 }
+public var CKErrorDomain: String { get { Stub.answer(Behaviour.value("CloudKit.CKErrorDomain", []), "CloudKit.CKErrorDomain") } }
+public var CKPartialErrorsByItemIDKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKPartialErrorsByItemIDKey", []), "CloudKit.CKPartialErrorsByItemIDKey") } }

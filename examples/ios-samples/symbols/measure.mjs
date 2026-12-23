@@ -16,12 +16,20 @@
 // point more or less by where it lands (a row's play.fill boxes: 17.33 and 17.67 tall). Every instance
 // is measured (the row's three boxes, in each recording given: a capture with other rows lands them at
 // other phases) and the mean kept, which approaches the size before snapping.
+//
+// node measure.mjs --sizes <ios-lab-recording.jsonl> adds to metrics.json the symbols it does not have, from
+// LabProbes.SymbolSizeProbe (body, regular, medium scale: per symbol, a marker, its box, its glyph). Its cap
+// height is not measured there: the star's, at the same font.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
+if (args[0] === '--sizes') {
+  addSizes(args[1]);
+  process.exit(0);
+}
 const fontPath = args.pop();
 const recordings = args;
 if (!recordings.length || !fontPath) {
@@ -140,3 +148,33 @@ writeFileSync(join(here, 'metrics.json'), JSON.stringify({
   labels,
 }, null, 1) + '\n');
 console.error(`measure: ${Object.keys(symbols).length} cases, ${recordings.length} recordings → metrics.json`);
+
+function addSizes(recording) {
+  const metrics = JSON.parse(readFileSync(join(here, 'metrics.json'), 'utf8'));
+  const probe = readFileSync(join(here, '..', 'LabProbes', 'Sources', 'SymbolSizeProbe.swift'), 'utf8');
+  const names = [...probe.matchAll(/^ {8}"([^"]+)",$/gm)].map((m) => m[1]);
+  const reply = readFileSync(recording, 'utf8').split('\n').filter((l) => l.includes('LabProbes.SymbolSizeProbe')).map((l) => JSON.parse(l))
+    .filter((l) => l.request?.target === 'LabProbes.SymbolSizeProbe').flatMap((l) => l.replies ?? []).find((r) => r.inspect?.views);
+  const layers = reply?.inspect.views.children ?? [];
+  if (layers.length !== 3 * names.length) {
+    console.error(`measure: ${layers.length} layers for ${names.length} symbols in ${recording}`);
+    process.exit(2);
+  }
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const { capHeight } = metrics.symbols.star.find((s) => s.pointSize === 17 && s.weight === 0 && s.scale === 'medium');
+  const images = reply.semantics.nodes.filter((n) => n.role === 'image');
+  let added = 0;
+  names.forEach((name, i) => {
+    if (metrics.symbols[name]?.some((s) => s.pointSize === 17 && s.weight === 0 && s.scale === 'medium')) return;
+    const [marker, box, glyph] = layers.slice(3 * i, 3 * i + 3).map((l) => l.frame);
+    (metrics.symbols[name] ??= []).push({
+      pointSize: 17, weight: 0, scale: 'medium', width: r2(box[2]), height: r2(box[3]), baseline: r2(marker[1] + marker[3] - box[1]),
+      capHeight, drawn: [glyph[0] - box[0], glyph[1] - box[1], glyph[2], glyph[3]].map(r2), observed: 1,
+    });
+    if (images.length === names.length) metrics.labels[name] ??= images[i].text;
+    added++;
+  });
+  metrics.sizes = `${added} symbols from LabProbes.SymbolSizeProbe (${recording.split('/').slice(-3).join('/')}).`;
+  writeFileSync(join(here, 'metrics.json'), JSON.stringify(metrics, null, 1) + '\n');
+  console.error(`measure: ${added} symbols added → metrics.json`);
+}

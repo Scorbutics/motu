@@ -9,3 +9,4 @@
 // Here UIKit is the generated stub (../Device/UIKit). LabProbes/Sources/UIKitThroughSwiftUI.swift is the
 // oracle's evidence.
 @_exported import UIKit
+@_exported import CoreTransferable

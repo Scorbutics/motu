@@ -278,7 +278,7 @@ final class FetchedResultsCore {
 protocol RetypedRequest { func retyped<R>() -> NSFetchRequest<R> }
 
 extension NSFetchRequest: RetypedRequest {
-    func retyped<R>() -> NSFetchRequest<R> {
+    public func retyped<R>() -> NSFetchRequest<R> {
         let copy = NSFetchRequest<R>()
         copy.entityName = entityName
         copy.entity = entity

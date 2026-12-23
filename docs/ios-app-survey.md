@@ -173,3 +173,212 @@ the headers' cases, the grouped styles' first row.
 
 Not settled: PostDemo's rows cut on the left alone (iOS cuts both ends, in this probe's rows). And
 `NavigationProbe` does not show what it was written for: at rest iOS shows its root, not the pushed level.
+
+### After the fixes (the same day)
+
+Every row of the table above now follows iOS, checked against the same recording. Pixels that differ from
+iOS's picture: the six lists 0.007 to 0.010 %, the scroll view in a stack 0.002 and 0.003 %, the tab view
+0.15 and 0.16 % (its symbols are our own drawings). The bars' blur is fitted to their colours over yellow and
+white rows (3 levels of 255 off on average); the bars in dark are not measured.
+
+The five apps, launched again: all open. Wiggles draws on under the home indicator, and the tracker's
+text blurs behind its tab bar. PostDemo's rows are still cut on the left alone. None of this moves the
+coverage score: its cases hardly show whole screens.
+
+## Ten compile, ten launch (2026-12-23)
+
+**10 of 22 compile, and the same ten launch** (from 5 and 5): Pokemon-SwiftUI, GoCycling,
+github-contributions-ios, NYTimes-iOS and OpenScanner joined. The count now heads the fork's `PROGRESS.md`.
+
+What it took, none of it for one app:
+
+- **Third-party packages** are built for Linux with the app (`oracle/apps/packages.mjs`, `units.mjs`), their
+  sources adapted by general rules (`sources.mjs`) for spellings only Apple's SDK takes, never keyed on an
+  app or a package.
+- **AppIntents, Charts, MapKit's `Map`, CoreTransferable, VisionKit** by hand, where a generated stub cannot
+  do what the framework's generics ask. Charts draws nothing measured on iOS.
+- **The fork**: Markdown and styles in `AttributedString`, asset catalog resources by symbol, overlay and
+  background preference values, the navigation-link, wheel and inline pickers, `AsyncImage`. And one engine
+  fault under all of it: off Darwin the update lock never said a view was updating, so state read only
+  through a binding held as an optional (a `TabView`'s selection, a link's `isActive`) updated nothing.
+- **Stubs that answered nothing**: the network monitor and reachability now say the device is online (the knob
+  `network.status` turns it off).
+- **Stubs' equality**: two equal values of a generated type were unequal, so no comparison with a case was
+  ever true (`path.status == .satisfied`).
+
+`launch.mjs shoot` now lets an app play for two seconds before each picture. Before, nothing an app posts to
+the main queue had run: that hid the `AsyncImage` crash, and the tracker's and Pokemon's downloaded lists.
+
+**What this does not say.** No iOS picture of these apps exists, so "launches" means drawn without a crash
+and read by eye, not compared. Seen and not judged: an alert's text field is flush to the alert's left
+edge, PostDemo's rows are cut on the left, a wheel picker is drawn flat.
+
+### The other twelve
+
+1588 of 1969 files have no error (the count now includes each package app's generated file); 40 could not be
+checked. Errors include the packages' own.
+
+| App | Clean files | Errors | What stops it |
+| --- | --- | --- | --- |
+| sameersyd/Expenso-iOS | 29 / 29 | 193 | Its own code is clean; its Charts pod and Lottie are not (CoreText) |
+| eggerco/cronica | 267 / 273 | 215 | Mostly its packages: Nuke, Pow (`simd`), Sentry |
+| mouredev/Twitimer-iOS | 62 / 69 | 78 | Firebase |
+| mikaelacaron/Basic-Car-Maintenance | 10 / 48 | 239 | Firebase; 34 files unchecked without it |
+| leathalman/Jotify | 31 / 61 | 207 | Firebase, MessageUI |
+| tnantoka/edhita | 16 / 21 | 27 | Google's ads and consent SDKs, AppTrackingTransparency |
+| Dimillian/ACHNBrowserUI | 175 / 196 | 260 | RevenueCat, SDWebImage (Objective-C), JavaScriptCore, MediaPlayer |
+| ResistanceTo/MiniWatts | 33 / 42 | 82 | Private IOKit, the Objective-C runtime |
+| rafsoh/dimeApp | 95 / 125 | 267 | WidgetKit's configurations, WatchConnectivity, Sentry |
+| foqos-community/foqos | 138 / 196 | 293 | FamilyControls, ManagedSettings, DeviceActivity, CoreNFC |
+| aheze/OpenFind | 360 / 436 | 432 | Realm, storyboard outlets, RealityKit, SceneKit |
+| rrroyal/Harbour | 96 / 197 | 671 | Its PortainerKit package and many of its own files |
+
+NYTimes-iOS crashed in two launches of the first few. It publishes a download from a background thread, which iOS warns
+about and shows; off Darwin nothing kept that thread out of the view graph. The change now goes through the main
+thread.
+
+## Every screen of the ten (2026-12-23)
+
+`oracle/apps/launch.mjs walk` opens an app, presses every control it can reach from a fresh start and an
+empty home, and keeps a picture of each new screen, breadth first, for a given time. Over the ten apps, 200
+seconds each: **no crash** (two before the fixes: Kingfisher took a nil `cgImage`, and the settings link was no
+URL), 54 screens. Long apps were not finished: 92 controls of GoCycling, 16 of the tracker's, 13 of Skailer's
+and 4 of PostDemo's were left unpressed.
+
+What the walk found and is now fixed, all generic:
+
+| Seen in | Fault |
+| --- | --- |
+| GoCycling's alert, which nothing closed | A `@StateObject` read only by a `GeometryReader`'s content (or any view it is handed to unread) never updated the screen |
+| PostDemo's empty home | An app opened live drew its first frame for a window of no size; a bar item as wide as the screen widened the page |
+| Weather, NYTimes | `EditButton` and `onDelete` did nothing; a hidden `NavigationLink` in a row was not followed |
+| GoCycling, NYTimes | `Menu` and menu pickers did not open; `NavigationLink(tag:selection:)` and `actionSheet` did nothing |
+| Skailer, Weather | A sheet did not close through `presentationMode`, nor inherit its presenter's environment; the first touch after one was lost |
+| Every two-button alert | As tall as the window |
+| GoCycling's charts and heatmap | `Path(ellipseIn:)` as a view filled its frame; `UIColor.systemGray5` and 22 other system colours were clear |
+| github-contributions' guide | A paged `TabView` did not turn, had no index, and went under the navigation bar |
+| GoCycling's charts | A back button ran into the title |
+
+**Still wrong or missing.** Rows are not moved by a drag, nor swiped (`swipeActions`, swipe to delete); a `Map`
+draws an empty page; the share sheet, a file import and the Health permission show nothing. Pressing a control
+is the accessibility action, not a finger. An alert's text field is flush to its left edge, a wheel is flat.
+
+**Not measured.** No iOS recording shows the open menu, the editing controls, the page index or the system
+colours (the grays are the Human Interface Guidelines'): they follow the documentation, and were read by eye.
+PostDemo's rows are cut at both sides because its cells are 402 points wide in rows of 370: iOS is expected to
+do the same, which was not checked.
+
+## cronica, the eleventh (2026-12-23)
+
+**11 of 22 compile and launch.** eggerco/cronica, a film and series tracker, is the largest so far: 273 files,
+its own packages, Nuke, NukeUI, Pow and YouTubePlayerKit, all without an error (215 errors before). Sentry is Objective-C and
+C: `oracle/apps/standins/Sentry.swift` answers in its place and reports nothing. That is a stand-in for one
+package, not an engine feature.
+
+It opens on its welcome sheet, then its four tabs. 300 seconds of `walk`: 25 screens, no crash (one before the
+fixes), 162 controls left unpressed. **Its lists of films are empty here**: they come from The Movie Database,
+whose key is not in the repository, so the screens that show a film, a season or a person were compiled and never
+seen. What was seen is the settings, the watchlist and its filters, the search page and the error alerts.
+
+| Found by | Fixed, for any app |
+| --- | --- |
+| compiling | `containerRelativeFrame` (with a count it passes against iOS, capture 50570961671; its two other cases fail layout, where a text left no room is 0 points wide on iOS and a letter's here), `Tab(role:)`, `flipsForRightToLeftLayoutDirection`, `simd`, `DateComponentsFormatter`, KVO publishers, Core Data's history, and single names in a dozen frameworks |
+| the walk | A `Label` in a bar with no style stopped the app: it is now its icon, read by its title |
+| looking | A menu picker in a list's row had no label: it is now the row. A principal item was drawn over the inline title. A chart's axis said "-0" |
+
+**Not measured**: the picker's row (its value gray when the list chose the style, blue for `.menu`) and the
+bar's icon follow the documentation; no recording shows them. cronica also puts a `List` in a `Form`, which is
+drawn here as a card in a card; what iOS makes of it is not known.
+
+## Expenso, the twelfth (2026-12-23)
+
+**12 of 22 compile and launch.** sameersyd/Expenso-iOS keeps expenses in Core Data. Its own 29 files were clean
+already; its two pods, Charts (danielgindi) and Lottie, draw by hand with Core Graphics and Core Animation, which
+nothing here drew. Now they do: the pie chart on its screen is Charts' own code.
+
+| What was missing | What there is now, for any app |
+| --- | --- |
+| Drawing in a `UIView` | `draw(_:)` and layers record into a `CGContext` of ours, replayed into a SwiftUI `Canvas`: paths, clips, gradients, images, text (Core Text lines, `NSAttributedString`), the graphics state, `UIGraphicsImageRenderer` |
+| Auto Layout | Anchors and constraints are propagated (equal, by a constant or a multiplier); no solver: conflicting or unequal constraints are ignored |
+| UIKit's presenting | `present(_:animated:)` shows an alert, an action sheet or a controller in a sheet; the app's window has a root controller |
+| Typing | A text field, secure field or editor takes text (through its formatter), so an app's forms can be filled and saved; `walk` fills every form it meets |
+| `Canvas` | `GraphicsContext` draws text and images off iOS |
+
+19 screens walked, no crash; the other eleven apps were walked again with their forms filled, without one either. An expense typed in is saved, listed and in the chart.
+
+**Still wrong or missing.** Layers are not animated: Lottie shows its first frame. A compact date picker does not
+open. `Canvas` ignores blend modes and shadows. No field shows a caret or a focus. None of this section's drawing
+was compared with iOS: no recording has a `UIView` that draws itself.
+
+## dime and Harbour, the thirteenth and the fourteenth (2026-12-23)
+
+**14 of 22 compile and launch.** rafsoh/dimeApp (126 files) keeps expenses in Core Data under a tab bar of its own;
+rrroyal/Harbour (249 files) drives a Portainer server. The eight others are not worth what
+each would cost, for the reasons in the table above: Firebase (Twitimer, Basic-Car, Jotify), Google's ads (edhita),
+Screen Time (foqos), private IOKit (MiniWatts), RevenueCat and JavaScriptCore (ACHNBrowserUI), Realm and
+storyboards (OpenFind).
+
+| What was missing | What there is now, for any app |
+| --- | --- |
+| What an app writes on its scene | `.environment`, `.onChange`, `.modelContainer` on a `WindowGroup` reach what the window shows; they were ignored |
+| The scene's delegate | The app delegate is asked for the scene's configuration; the delegate it names is made, connected, and in the environment when it is observable, as documented |
+| `onSubmit`, `searchable` | A typed text submits (`onSubmit`, `submitScope`); a stack's search field can be typed in |
+| Sheets and menus | A sheet pulled down goes (`interactiveDismissDisabled` keeps it); a menu closes though its action presents something |
+| An app's own symbols | A `.symbolset` is drawn from its template |
+| `@AppStorage` | A write updates every view that reads the key |
+| Images | SVG images of a catalog are drawn (Skia); a colour's light variant is read |
+| A field's style | An app's own `TextFieldStyle` draws around the field |
+| Names | TipKit (no tip is ever shown), `OSLogStore`, `ShareLink` with a preview, symbol effects, navigation transitions, background tasks, command menus, CloudKit without an account, WatchConnectivity, SQLite3, iOS 26's glass button styles |
+
+`launch.mjs walk` now also swipes each screen down, which is how the screens behind an app's first sheet are reached.
+
+**Still wrong or missing.** Harbour has no server to talk to: its lists are empty, and only its first steps, tabs,
+menus, search and settings were seen. A sheet does not follow the finger. A plain label in a menu has no margins.
+`ScrollViewReader.scrollTo` and `scrollPosition` do nothing. Text renderers are not called.
+
+## Beside the apps' own iPhone screenshots (2026-12-23)
+
+Most authors publish screenshots taken on an iPhone. They are not oracle recordings (other iOS versions, other data,
+often an older version of the app), so nothing is counted from them; looked at beside what Linux draws, they show
+what no test case has.
+
+| App | Beside its screenshots |
+| --- | --- |
+| Wiggles, Skailer | The same screens, fonts, colours and shadows; a few points apart in places |
+| Expenso | The form and the bars are the same; the dashboard and the pie are only compared by eye with other data |
+| Weather | The same structure; its screenshots are iOS 13's lists, square and with grey headers. No weather here: it needs a key |
+| Pokemon | The same list, rows 65 points high where the screenshot (iOS 16) has 82 |
+| NYTimes | Bars and titles the same; its articles need a key, so its rows were not compared |
+| CoronaVirusTracker | The same table and tabs, other icons; its map is blank here |
+| dime | The keypad, the settings, the tab bar and the insights are its newer version of the same screens. Past its first steps (by hand, `shoot`; the walk stops in them), an expense typed in is saved, listed, totalled and charted. Its amounts say US$ where the iPhone's say $ |
+| cronica, github-contributions | Marketing pictures, of screens that need the network: not compared |
+| GoCycling, OpenScanner, PostDemo, Harbour | No screenshot of a screen in the repository |
+
+Two faults found this way, in all apps, are fixed: **nothing was turned** by `rotationEffect` (and a scaled text kept
+its size), and **a square rounded into a circle had eight dents** (a round button, an avatar). No case had
+failed for either. No case rounds a square that far; one does turn a text (`View.rotationEffect`), and passed with it
+upright: **the pixel stage does not look inside a text's box**, so a text drawn in the wrong place, colour or angle
+within it passes. Fixed, that case and `scaleEffect`'s look as their iOS recordings do (capture 50570961671).
+
+One question is left for a probe on iOS: a row's margins. They are 4 points here, from a recording where a row of
+34-point text is 44 high; Pokemon's 60-point pictures have 11 above and below on iOS 16. Either the version or the
+kind of content decides; one list with a tall picture, recorded, would tell.
+
+An app is in the wrong English: Foundation on Linux answers `Locale.current` with `en_001` whatever the settings, so
+an app that writes its own dates and amounts has "23 December" and "US$5" where an American iPhone has "December 23"
+and "$5".
+
+## The held-out apps, tried once (2026-12-23)
+
+Picked before any app was compiled, never read nor fixed for; tried at the end, counts only (`survey.mjs …
+--held-out`), and left as they came out.
+
+| App | Its own files without an error | Errors | Third-party packages clean | Compiles | Launches |
+| --- | --- | --- | --- | --- | --- |
+| oblador/hush | 7 / 7 | 0 | none used | yes | yes: 1 screen walked, no crash |
+| Dimillian/MovieSwiftUI | 97 / 100 | 5 | 1 / 1 | no | - |
+| Dimillian/IceCubesApp | 323 / 379 | 124 | 4 / 15 | no | - |
+
+**1 of 3**, and hush is the smallest app of all. An app never seen before mostly compiles (427 of 486 files), but one
+missing thing stops it: a middle-sized app may need a few fixes, a large one with many packages many more.
+The apps tuned on stand at 14 of 22, 101 screens walked, no crash.

@@ -88,7 +88,7 @@ open class CSSearchQuery: NSObject {
             public var item: CSSearchableItem = Stub.value("CoreSpotlight.CSSearchQuery.Results.Item.item")
             public static func <(lhs: CSSearchQuery.Results.Item, rhs: CSSearchQuery.Results.Item) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Item.<(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSSearchQuery.Results.Item.<(lhs:rhs:)") }
             public static func >(lhs: CSSearchQuery.Results.Item, rhs: CSSearchQuery.Results.Item) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Item.>(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSSearchQuery.Results.Item.>(lhs:rhs:)") }
-            public static func ==(lhs: CSSearchQuery.Results.Item, rhs: CSSearchQuery.Results.Item) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Item.==(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSSearchQuery.Results.Item.==(lhs:rhs:)") }
+            public static func ==(lhs: CSSearchQuery.Results.Item, rhs: CSSearchQuery.Results.Item) -> Bool { Stub.equal(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Item.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
             public func hash(into hasher: inout Hasher) { Behaviour.call("CoreSpotlight.CSSearchQuery.Results.Item.hash(into:)", [self, hasher]) }
             public typealias ID = String
             public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Item.hashValue", [self]), "CoreSpotlight.CSSearchQuery.Results.Item.hashValue") } }
@@ -459,7 +459,7 @@ open class CSUserQuery: CSSearchQuery {
         public var item: CSSearchableItem = Stub.value("CoreSpotlight.CSUserQuery.Item.item")
         public static func <(lhs: CSUserQuery.Item, rhs: CSUserQuery.Item) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Item.<(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSUserQuery.Item.<(lhs:rhs:)") }
         public static func >(lhs: CSUserQuery.Item, rhs: CSUserQuery.Item) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Item.>(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSUserQuery.Item.>(lhs:rhs:)") }
-        public static func ==(lhs: CSUserQuery.Item, rhs: CSUserQuery.Item) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Item.==(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSUserQuery.Item.==(lhs:rhs:)") }
+        public static func ==(lhs: CSUserQuery.Item, rhs: CSUserQuery.Item) -> Bool { Stub.equal(Behaviour.value("CoreSpotlight.CSUserQuery.Item.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreSpotlight.CSUserQuery.Item.hash(into:)", [self, hasher]) }
         public typealias ID = String
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Item.hashValue", [self]), "CoreSpotlight.CSUserQuery.Item.hashValue") } }
@@ -470,7 +470,7 @@ open class CSUserQuery: CSSearchQuery {
         public var suggestion: CSSuggestion = Stub.value("CoreSpotlight.CSUserQuery.Suggestion.suggestion")
         public static func <(lhs: CSUserQuery.Suggestion, rhs: CSUserQuery.Suggestion) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestion.<(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSUserQuery.Suggestion.<(lhs:rhs:)") }
         public static func >(lhs: CSUserQuery.Suggestion, rhs: CSUserQuery.Suggestion) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestion.>(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSUserQuery.Suggestion.>(lhs:rhs:)") }
-        public static func ==(lhs: CSUserQuery.Suggestion, rhs: CSUserQuery.Suggestion) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestion.==(lhs:rhs:)", [lhs, rhs]), "CoreSpotlight.CSUserQuery.Suggestion.==(lhs:rhs:)") }
+        public static func ==(lhs: CSUserQuery.Suggestion, rhs: CSUserQuery.Suggestion) -> Bool { Stub.equal(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestion.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("CoreSpotlight.CSUserQuery.Suggestion.hash(into:)", [self, hasher]) }
         public typealias ID = String
         public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestion.hashValue", [self]), "CoreSpotlight.CSUserQuery.Suggestion.hashValue") } }
@@ -484,7 +484,7 @@ open class CSUserQuery: CSSearchQuery {
             case item(CSUserQuery.Item)
             case suggestion(CSUserQuery.Suggestion)
             public var id: String { get { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Responses.Response.id", [self]), "CoreSpotlight.CSUserQuery.Responses.Response.id") } }
-            public static func ==(a: CSUserQuery.Responses.Response, b: CSUserQuery.Responses.Response) -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Responses.Response.==(a:b:)", [a, b]), "CoreSpotlight.CSUserQuery.Responses.Response.==(a:b:)") }
+            public static func ==(a: CSUserQuery.Responses.Response, b: CSUserQuery.Responses.Response) -> Bool { Stub.equal(Behaviour.value("CoreSpotlight.CSUserQuery.Responses.Response.==(a:b:)", [a, b]), [a, b]) }
             public typealias ID = String
             public func hash(into hasher: inout Hasher) { Behaviour.call("CoreSpotlight.CSUserQuery.Responses.Response.hash(into:)", [self, hasher]) }
             public var hashValue: Int { get { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Responses.Response.hashValue", [self]), "CoreSpotlight.CSUserQuery.Responses.Response.hashValue") } }

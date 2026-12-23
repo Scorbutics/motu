@@ -61,24 +61,24 @@ struct Stubbed { var name: String; var dependencies: [String] }
 let stubbed: [Stubbed] = [
 // BEGIN generated stubs
     Stubbed(name: "ActivityKit", dependencies: []),
-    Stubbed(name: "AppIntents", dependencies: ["CoreLocation", "CoreSpotlight", "UIKit", "UniformTypeIdentifiers"]),
+    Stubbed(name: "AppIntents", dependencies: ["CoreLocation", "CoreSpotlight", "UIKit", "UniformTypeIdentifiers", "SwiftUI"]),
     Stubbed(name: "AudioToolbox", dependencies: []),
     Stubbed(name: "AuthenticationServices", dependencies: ["LocalAuthentication", "UIKit", "SwiftUI"]),
     Stubbed(name: "AVFAudio", dependencies: []),
-    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio", "CoreMedia"]),
+    Stubbed(name: "AVFoundation", dependencies: ["AVFAudio", "CoreMedia", "ImageIO", "QuartzCore"]),
     Stubbed(name: "AVKit", dependencies: ["AVFoundation", "TipKit", "UIKit", "SwiftUI"]),
     Stubbed(name: "BackgroundTasks", dependencies: []),
     Stubbed(name: "Charts", dependencies: ["SwiftUI"]),
     Stubbed(name: "CloudKit", dependencies: []),
     Stubbed(name: "CoreHaptics", dependencies: []),
-    Stubbed(name: "CoreImage", dependencies: []),
+    Stubbed(name: "CoreImage", dependencies: ["UIKit"]),
     Stubbed(name: "CoreLocation", dependencies: []),
     Stubbed(name: "CoreMedia", dependencies: []),
     Stubbed(name: "CoreMotion", dependencies: []),
     Stubbed(name: "CoreSpotlight", dependencies: []),
     Stubbed(name: "GameKit", dependencies: ["UIKit"]),
     Stubbed(name: "ImageIO", dependencies: []),
-    Stubbed(name: "Intents", dependencies: ["TipKit"]),
+    Stubbed(name: "Intents", dependencies: ["TipKit", "UserNotifications"]),
     Stubbed(name: "LinkPresentation", dependencies: ["UIKit", "Vision"]),
     Stubbed(name: "LocalAuthentication", dependencies: []),
     Stubbed(name: "MapKit", dependencies: ["CoreLocation", "UIKit", "UniformTypeIdentifiers", "SwiftUI"]),
@@ -112,6 +112,7 @@ let package = Package(
         .library(name: "Combine", targets: ["MotuCombine"]),
         .library(name: "Dispatch", targets: ["MotuDispatch"]),
         .library(name: "Observation", targets: ["Observation"]),
+        .library(name: "MotuOS", targets: ["MotuOS"]),
         .library(name: "MotuOSLog", targets: ["MotuOS", "MotuOSLog"]),
         .library(name: "MotuRenderer", targets: ["MotuRenderer"]),
     ],
@@ -142,7 +143,7 @@ let package = Package(
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
         // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
         .target(name: "CMotuInit"),
-        .target(name: "SwiftUI", dependencies: ["CMotuInit", "MotuCombine", "Observation", "UIKit", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "SwiftUI", dependencies: ["CMotuInit", "MotuCombine", "Observation", "UIKit", "MotuQuartzCore", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",
@@ -186,6 +187,28 @@ package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleSt
 // implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
 package.targets.append(.target(name: "AppleAdditions", path: "Sources/Device/AppleAdditions"))
 package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
+// CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
+package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
+package.products.append(.library(name: "MotuCoreGraphics", targets: ["MotuCoreGraphics"]))
+// CoreText too: the engine asks `canImport(CoreText)`.
+package.targets.append(.target(name: "MotuCoreText", dependencies: ["AppleAdditions", "MotuCoreGraphics"], path: "Sources/Device/CoreText"))
+package.products.append(.library(name: "MotuCoreText", targets: ["MotuCoreText"]))
+// simd by another name too: Apple's is a C module other packages ask for (`canImport(simd)`).
+package.targets.append(.target(name: "MotuSimd", path: "Sources/Device/simd"))
+package.products.append(.library(name: "MotuSimd", targets: ["MotuSimd"]))
+// CommonCrypto too: the engine and swift-crypto ask `canImport(CommonCrypto)`.
+package.targets.append(.target(name: "MotuCommonCrypto", path: "Sources/Device/CommonCrypto"))
+package.products.append(.library(name: "MotuCommonCrypto", targets: ["MotuCommonCrypto"]))
+// WatchConnectivity (no watch) and SQLite's names (no database file): hand-written, standing on Foundation.
+package.targets.append(.target(name: "WatchConnectivity", path: "Sources/Device/WatchConnectivity"))
+package.products.append(.library(name: "WatchConnectivity", targets: ["WatchConnectivity"]))
+package.targets.append(.target(name: "SQLite3", path: "Sources/Device/SQLite3"))
+package.products.append(.library(name: "SQLite3", targets: ["SQLite3"]))
+// The small system frameworks apps and their packages reach, by hand (each says what it answers).
+for (name, dependencies) in [("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("HealthKit", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"]), ("NotificationCenter", ["AppleAdditions", "UIKit", "UserNotifications"])] as [(String, [String])] {
+    package.targets.append(.target(name: name, dependencies: dependencies.map { .target(name: $0) }, path: "Sources/Device/\(name)"))
+    package.products.append(.library(name: name, targets: [name]))
+}
 /// QuartzCore and ImageIO by another name, as Combine is: the engine's own `#if canImport(QuartzCore)`
 /// would turn on beside a module of that name. An app's import finds them by alias
 /// (`-module-alias QuartzCore=MotuQuartzCore`); generate.mjs writes the stubs' own imports so.
@@ -194,20 +217,23 @@ for framework in stubbed {
     package.targets.append(.target(
         name: module(framework.name),
         // AppleAdditions: what iOS's Foundation has (Selector, NSUserActivity, NSItemProvider), which the
-        // interfaces name. CoreGraphics: UIKit re-exports it on iOS; here it is the engine's. StoreKit
-        // extends SwiftUI's environment (Device/StoreKit/SwiftUI.swift).
-        dependencies: ["AppleStubs", "AppleAdditions"] + (framework.name == "UIKit" ? [.product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")] : []) + framework.dependencies.map { .target(name: module($0)) } + (framework.name == "StoreKit" ? ["SwiftUI"] : []),
+        // interfaces name. CoreGraphics: most name its types.
+        dependencies: ["AppleStubs", "AppleAdditions", "MotuCoreGraphics"] + framework.dependencies.map { .target(name: module($0)) },
         path: "Sources/Device/\(framework.name)"
     ))
     package.products.append(.library(name: module(framework.name), targets: [module(framework.name)]))
 }
+// A picked photo is loaded as a Transferable; SwiftUI re-exports the module.
+for name in ["PhotosUI", "SwiftUI"] { package.targets.first { $0.name == name }?.dependencies.append("CoreTransferable") }
+// What a framework's hand-written part needs beyond its generated one: SwiftUI's `requestReview`, an audio session.
+for (name, other) in [("StoreKit", "SwiftUI"), ("CoreHaptics", "AVFAudio")] { package.targets.first { $0.name == name }?.dependencies.append(.target(name: other)) }
 // SwiftData, done for real (kind C: docs/proposals/ios-coredata-swiftdata.md): an in-memory store behind
 // SwiftData's API, its @Model a macro of its own, its views' parts (@Query, .modelContainer) over SwiftUI.
 package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
     .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
     .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
 ], path: "Sources/Device/SwiftDataMacros"))
-package.targets.append(.target(name: "SwiftData", dependencies: ["SwiftDataMacros", "SwiftUI", "Observation"], path: "Sources/Device/SwiftData"))
+package.targets.append(.target(name: "SwiftData", dependencies: ["SwiftDataMacros", "SwiftUI", "Observation", "AppleStubs"], path: "Sources/Device/SwiftData"))
 package.products.append(.library(name: "SwiftData", targets: ["SwiftData"]))
 package.targets.append(.testTarget(name: "SwiftDataTests", dependencies: ["SwiftData"]))
 // The keychain, in memory, and the system's random bytes (Sources/Device/Security).
@@ -224,16 +250,19 @@ package.products.append(.plugin(name: "CoreDataModels", targets: ["CoreDataModel
 package.targets.append(.testTarget(name: "CoreDataTests", dependencies: ["CoreData"], resources: [.copy("Trips.xcdatamodeld")], plugins: ["CoreDataModels"]))
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
-    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio"]))
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "GameKit", "Network", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio", "AppleAdditions", "CoreData", "CloudKit", "MotuCoreGraphics", "MotuSimd"]))
 }
 
 if let skia {
+    // SVG files (an asset catalog's) are drawn when the build has Skia's module for them (fetch-skia.sh unpacks it).
+    let skiaDrawsSVG = FileManager.default.fileExists(atPath: skia.lib + "/libsvg.a")
     package.targets.append(contentsOf: [
         .target(
             name: "CMotuSkia",
-            cxxSettings: [.unsafeFlags(["-I", skia.include])],
+            cxxSettings: [.unsafeFlags(["-I", skia.include])] + (skiaDrawsSVG ? [.define("MOTU_SKIA_SVG")] : []),
             linkerSettings: [
                 .unsafeFlags(["-L", skia.lib]),
+            ] + (skiaDrawsSVG ? ["svg", "skshaper", "skresources"].map { .linkedLibrary($0) } : []) + [
                 .linkedLibrary("skia"),
                 // Skia's FreeType scaler on the system's FreeType, the one MotuRaster's text uses.
                 .linkedLibrary("freetype"),

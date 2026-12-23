@@ -11,9 +11,9 @@
   "Network.swiftinterface",
   "Network.synthesized.swift"
  ],
- "summary": "Network: 54 types, 405 declarations written of 166 types",
+ "summary": "Network: 56 types, 421 declarations written of 166 types",
  "whole": false,
- "used": 265,
+ "used": 276,
  "dropped": {
   "NWError.dns": "cannot find type 'DNSServiceErrorType' in scope",
   "NWProtocolTLS.Options.securityProtocolOptions": "cannot find type 'sec_protocol_options_t' in scope",

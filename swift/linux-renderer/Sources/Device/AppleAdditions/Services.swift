@@ -83,6 +83,16 @@ open class NSItemProvider: NSObject, @unchecked Sendable {
 
     private func missing(_ type: String) -> any Error { NSError(domain: ErrorCode.domain, code: -1000, userInfo: [NSLocalizedDescriptionKey: "Cannot load representation of type \(type)"]) }
 
+    /// The representation in a file: the item itself when it is one, else its bytes in a new one.
+    @discardableResult open func loadInPlaceFileRepresentation(forTypeIdentifier typeIdentifier: String, completionHandler: @escaping @Sendable (URL?, Bool, (any Error)?) -> Void) -> Progress {
+        loadItem(forTypeIdentifier: typeIdentifier) { item, error in
+            if let url = item as? URL { return completionHandler(url, true, nil) }
+            guard let data = item as? Data ?? (item as? String).map({ Data($0.utf8) }) else { return completionHandler(nil, false, error) }
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            do { try data.write(to: file); completionHandler(file, false, nil) } catch { completionHandler(nil, false, error) }
+        }
+        return Progress(totalUnitCount: 1)
+    }
     open func hasItemConformingToTypeIdentifier(_ typeIdentifier: String) -> Bool { registeredTypeIdentifiers.contains(typeIdentifier) }
     open func loadItem(forTypeIdentifier typeIdentifier: String, options: [AnyHashable: Any]? = nil, completionHandler: (@Sendable (Any?, (any Error)?) -> Void)? = nil) {
         guard let item = items.first(where: { $0.type == typeIdentifier }) else { completionHandler?(nil, missing(typeIdentifier)); return }
@@ -202,6 +212,14 @@ extension URL {
     /// Every file is the app's own here.
     public func startAccessingSecurityScopedResource() -> Bool { true }
     public func stopAccessingSecurityScopedResource() {}
+
+    /// As `URL.FormatStyle` writes it by default: the scheme, the host, a port that is not HTTP's own, the path.
+    public func formatted() -> String {
+        guard var parts = URLComponents(url: self, resolvingAgainstBaseURL: true) else { return absoluteString }
+        (parts.user, parts.password, parts.query, parts.fragment) = (nil, nil, nil, nil)
+        if ["http": 80, "https": 443][parts.scheme?.lowercased() ?? ""] == parts.port { parts.port = nil }
+        return parts.string ?? absoluteString
+    }
 }
 
 extension UserDefaults {
@@ -251,20 +269,29 @@ extension Timer {
 #endif
 
 // MARK: - Core Foundation's names
+// Foundation's classes, so that `string as CFString` and back is written as on iOS (Linux's own CFString is
+// another type, with no such cast). Where the two are both seen, a file imports these by name
+// (`import typealias AppleAdditions.CFString`): oracle/apps/sources.mjs and the generated stubs do.
 
 public typealias CFIndex = Int
 public typealias CFTypeRef = AnyObject
 public typealias CFString = NSString
+public typealias CFAttributedString = NSAttributedString
 public typealias CFDictionary = NSDictionary
 public typealias CFMutableDictionary = NSMutableDictionary
 public typealias CFArray = NSArray
+public typealias CFMutableArray = NSMutableArray
 public typealias CFData = NSData
+public typealias CFMutableData = NSMutableData
+public typealias CFUUID = NSUUID
 public typealias CFURL = NSURL
 public typealias CFNumber = NSNumber
 public typealias CFBoolean = NSNumber
 public typealias CFError = NSError
 public typealias CFTimeInterval = Double
 public typealias CFPropertyList = AnyObject
+nonisolated(unsafe) public let kCFBundleVersionKey: CFString! = "CFBundleVersion", kCFBundleNameKey: CFString! = "CFBundleName", kCFBundleIdentifierKey: CFString! = "CFBundleIdentifier", kCFBundleExecutableKey: CFString! = "CFBundleExecutable"
+nonisolated(unsafe) public let kCFBooleanTrue: CFBoolean! = NSNumber(value: true), kCFBooleanFalse: CFBoolean! = NSNumber(value: false)
 public typealias OSStatus = Int32
 /// Where a method leaves its error (`&error`).
 public typealias NSErrorPointer = UnsafeMutablePointer<NSError?>?

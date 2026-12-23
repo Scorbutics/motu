@@ -8,18 +8,22 @@ extension String {
     public struct LocalizationValue: Equatable, Sendable, ExpressibleByStringInterpolation {
         public var key: String
         var arguments: [String]
+        /// The arguments that keep their attributes, by place.
+        var attributed: [Int: AttributedString] = [:]
 
         public init(_ value: String) { key = value; arguments = [] }
         public init(stringLiteral value: String) { self.init(value) }
-        public init(stringInterpolation: StringInterpolation) { key = stringInterpolation.key; arguments = stringInterpolation.arguments }
+        public init(stringInterpolation: StringInterpolation) { key = stringInterpolation.key; arguments = stringInterpolation.arguments; attributed = stringInterpolation.attributed }
 
         public struct StringInterpolation: StringInterpolationProtocol, Sendable {
             var key = ""
             var arguments: [String] = []
+            var attributed: [Int: AttributedString] = [:]
             public init(literalCapacity: Int, interpolationCount: Int) {}
             public mutating func appendLiteral(_ literal: String) { key += literal.replacingOccurrences(of: "%", with: "%%") }
             private mutating func append(_ specifier: String, _ text: String) { key += specifier; arguments.append(text) }
             public mutating func appendInterpolation(_ value: String) { append("%@", value) }
+            public mutating func appendInterpolation(_ value: AttributedString) { attributed[arguments.count] = value; append("%@", String(value.characters)) }
             public mutating func appendInterpolation(_ value: Substring) { append("%@", String(value)) }
             public mutating func appendInterpolation(_ value: Int) { append("%lld", String(value)) }
             public mutating func appendInterpolation(_ value: Double) { append("%lf", String(format: "%f", value)) }
@@ -29,7 +33,15 @@ extension String {
         }
 
         /// The value's text for a translated format: each specifier (`%@`, `%lld`, `%2$@`) its argument.
-        func text(_ format: String) -> String {
+        func text(_ format: String) -> String { String(pieces(format).map { piece in piece.argument.map { arguments[$0] } ?? piece.text }.joined()) }
+        func attributedText(_ format: String) -> AttributedString {
+            pieces(format).reduce(into: AttributedString()) { out, piece in
+                out += piece.argument.map { attributed[$0] ?? AttributedString(arguments[$0]) } ?? AttributedString(piece.text)
+            }
+        }
+        /// A format as its literal texts and its arguments' places.
+        private func pieces(_ format: String) -> [(text: String, argument: Int?)] {
+            var pieces: [(text: String, argument: Int?)] = []
             // A key without arguments is written as it is, its literal percents doubled.
             var out = "", next = 0, i = format.startIndex
             while i < format.endIndex {
@@ -39,12 +51,12 @@ extension String {
                 guard j < format.endIndex else { out += format[i...]; break }
                 if format[j] == "%" { out.append("%") } else {
                     let at = spec.contains("$") ? (Int(spec.prefix { $0.isNumber }) ?? 1) - 1 : next
-                    if arguments.indices.contains(at) { out += arguments[at] }
+                    if arguments.indices.contains(at) { pieces.append((out, nil)); pieces.append(("", at)); out = "" }
                     next += 1
                 }
                 i = format.index(after: j)
             }
-            return out
+            return pieces + [(out, nil)]
         }
     }
 
@@ -105,3 +117,14 @@ public struct LocalizedStringResource: Equatable, Sendable, ExpressibleByStringI
 public protocol CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource { get }
 }
+
+extension AttributedString {
+    /// The translation with its arguments' attributes kept. (Its Markdown is not read here.)
+    public init(localized key: String.LocalizationValue, options: String.LocalizationOptions? = nil, table: String? = nil, bundle: Bundle? = nil, locale: Locale? = nil, comment: StaticString? = nil) {
+        self = key.attributedText((bundle ?? .main).localizedString(forKey: key.key, value: key.key, table: table))
+    }
+    public init(localized resource: LocalizedStringResource) {
+        self = resource.defaultValue.attributedText(resource.bundle.bundle.localizedString(forKey: resource.key, value: resource.defaultValue.key, table: resource.table))
+    }
+}
+extension String { public struct LocalizationOptions: Sendable { public init() {} } }

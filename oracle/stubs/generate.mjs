@@ -3,7 +3,7 @@
 // frameworks.json, from the pinned SDK's interface (a capture's sdk-frameworks; never committed), a
 // Linux module named as the framework, holding the declarations the mined apps reach.
 //
-//   node oracle/stubs/generate.mjs --interfaces <sdk-frameworks dir> --apps <mined apps dir> [--only UIKit,GameKit]
+//   node oracle/stubs/generate.mjs --interfaces <sdk-frameworks dir> --apps <mined apps dir>[,<dir of the packages they use>] [--only UIKit,GameKit]
 //   node oracle/stubs/generate.mjs --check --interfaces oracle/stubs/test --used oracle/stubs/test/used.json --only Gadget
 //     (--check: the generator's own test, on a made-up framework; leaves nothing behind)
 //
@@ -27,7 +27,7 @@ const renderer = join(repo, 'swift/linux-renderer');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const interfaces = resolve(opt('--interfaces') ?? '');
-const appsDir = opt('--apps') && resolve(opt('--apps'));
+const appsDir = opt('--apps')?.split(',').map((d) => resolve(d));
 const usedOverride = opt('--used') && resolve(opt('--used'));
 const only = opt('--only')?.split(',');
 const scratch = resolve(opt('--scratch') ?? join(repo, '.scratch-logs/stubs'));
@@ -44,7 +44,7 @@ const tool = join(execFileSync('swift', ['build', '-c', 'release', '--package-pa
 if (!existsSync(tool)) { console.error(`build the coverage tool first: swift build -c release --package-path oracle/coverage`); process.exit(2); }
 
 const catalog = JSON.parse(readFileSync(join(here, 'frameworks.json'), 'utf8')).frameworks;
-const names = only ?? catalog.filter((f) => !f.equivalent).map((f) => f.name);
+const names = only ?? catalog.filter((f) => !f.equivalent && !f.hand).map((f) => f.name);
 // The list of generated modules lives in the manifest itself, between markers (SwiftPM caches a
 // manifest by its text).
 const manifest = join(renderer, 'Package.swift');
@@ -61,7 +61,7 @@ const writeList = () => {
 
 // The held-out apps are never mined.
 const heldOut = new Set(JSON.parse(readFileSync(join(repo, 'oracle/apps/held-out.json'), 'utf8')).apps.map((a) => a.replace('/', '__')));
-const minedApps = appsDir ? readdirSync(appsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && !heldOut.has(d.name)).map((d) => join(appsDir, d.name)) : [];
+const minedApps = (appsDir ?? []).flatMap((dir) => readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !heldOut.has(d.name)).map((d) => join(dir, d.name)));
 // The words, and the argument labels, the apps' Swift files write.
 const words = new Set(), labels = new Set();
 const read = (dir) => {
@@ -77,10 +77,12 @@ const read = (dir) => {
 if (!usedOverride) minedApps.forEach(read);
 
 // The module a framework is on Linux (Package.swift, `module`).
+const byHand = (f) => !!catalog.find((c) => c.name === f)?.hand;
 const moduleOf = (f) => (['QuartzCore', 'ImageIO'].includes(f) ? `Motu${f}` : f);
 const run = (cmd, argv, extra = {}) => spawnSync(cmd, argv, { encoding: 'utf8', maxBuffer: 1 << 28, ...extra });
 
 for (const name of names) {
+  if (byHand(name)) { console.error(`${name}: written by hand (frameworks.json hand)`); process.exit(2); }
   const files = [`${name}.swiftinterface`, `${name}.synthesized.swift`].map((f) => join(interfaces, f)).filter(existsSync);
   if (!files.length) { console.error(`${name}: no interface in ${interfaces}`); continue; }
   const work = join(scratch, name); mkdirSync(work, { recursive: true });
@@ -149,8 +151,11 @@ for (const name of names) {
   const generate = () => {
     writeFileSync(join(work, 'used.json'), JSON.stringify(used));
     writeFileSync(join(work, 'drop.json'), JSON.stringify([...dropped.keys()]));
-    return run(tool, ['--framework', name, 'stubs', '--whole-under', String(WHOLE), ...(swiftUI ? ['--import', 'SwiftUI'] : []), ...reachable(entry.dependencies.filter((d) => d !== 'SwiftUI')).flatMap((d) => ['--external', join(renderer, 'Sources/Device', d, `${d}.generated.swift`)]), ...entry.dependencies.filter((d) => d !== 'SwiftUI').flatMap((d) => [exports.includes(d) || reexported.has(d) ? '--export' : '--import', moduleOf(d)]), ...(catalog.find((f) => f.name === name)?.engineExports ?? []).flatMap((m) => ['--export', m]), '--used', join(work, 'used.json'), '--drop', join(work, 'drop.json'), '--map', join(work, 'map.json'), ...files]);
+    return run(tool, ['--framework', name, 'stubs', '--whole-under', String(WHOLE), ...(swiftUI ? ['--import', 'SwiftUI'] : []), ...reachable(entry.dependencies.filter((d) => d !== 'SwiftUI')).flatMap((d) => ['--external', join(renderer, 'Sources/Device', d, byHand(d) ? `${d}.swift` : `${d}.generated.swift`)]), ...entry.dependencies.filter((d) => d !== 'SwiftUI').flatMap((d) => [exports.includes(d) || reexported.has(d) ? '--export' : '--import', moduleOf(d)]), reexported.size || files.some((f) => f.endsWith('.synthesized.swift')) ? '--export' : '--import', 'MotuCoreGraphics', '--used', join(work, 'used.json'), '--drop', join(work, 'drop.json'), '--map', join(work, 'map.json'), ...files]);
   };
+  // `members` (frameworks.json): what motu adds inside a class, where a subclass can override it; written on
+  // the class's own line, so the map's lines hold.
+  const withMembers = (text) => Object.entries(catalog.find((f) => f.name === name)?.members ?? {}).reduce((t, [type, own]) => t.replace(new RegExp(`^(.*\\bclass ${type}\\b[^{\\n]*\\{)$`, 'm'), (l) => `${l} ${own.join('; ')}`), text);
   // The members kept by name bring the types they name, whose own members are then kept by name.
   for (let pass = 1; pass <= 4; pass++) {
     const gen = generate();
@@ -164,7 +169,7 @@ for (const name of names) {
   for (let round = 1; round <= rounds; round++) {
     const gen = generate();
     if (gen.status !== 0) { console.error(`${name}: stubs failed\n${gen.stderr}`); process.exit(2); }
-    writeFileSync(generated, gen.stdout);
+    writeFileSync(generated, withMembers(gen.stdout));
     summary = gen.stderr.trim();
     // Its own manifest cache: Compute's manifest names its headers by absolute path, and the shared cache
     // would hand this checkout's path to every other build of the engine.

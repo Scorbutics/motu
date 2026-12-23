@@ -2,6 +2,7 @@
 // View.modelContainer, View.modelContext, EnvironmentValues.modelContext): a view's environment holds a
 // context, and @Query fetches from it in the view's body, so the view redraws when the context changes
 // or a model it shows does.
+import AppleStubs
 import SwiftUI
 
 extension EnvironmentValues {
@@ -81,6 +82,31 @@ extension View {
     /// A context for this view and those it contains.
     public func modelContext(_ modelContext: ModelContext) -> some View {
         environment(\.modelContext, modelContext)
+    }
+}
+
+extension Scene {
+    /// The container's main context, for the scene's views.
+    @MainActor public func modelContainer(_ container: ModelContainer) -> some Scene {
+        environment(\.modelContext, container.mainContext)
+    }
+
+    /// A container for the model types, made the first time the app's body asks for it and kept while it runs.
+    @MainActor public func modelContainer(
+        for modelType: any PersistentModel.Type, inMemory: Bool = false, isAutosaveEnabled: Bool = true,
+        isUndoEnabled: Bool = false, onSetup: @escaping (Swift.Result<ModelContainer, any Error>) -> Void = { _ in }
+    ) -> some Scene {
+        modelContainer(for: [modelType], inMemory: inMemory, isAutosaveEnabled: isAutosaveEnabled, isUndoEnabled: isUndoEnabled, onSetup: onSetup)
+    }
+
+    @MainActor public func modelContainer(
+        for modelTypes: [any PersistentModel.Type], inMemory: Bool = false, isAutosaveEnabled: Bool = true,
+        isUndoEnabled: Bool = false, onSetup: @escaping (Swift.Result<ModelContainer, any Error>) -> Void = { _ in }
+    ) -> some Scene {
+        let key = "SwiftData.Scene.modelContainer(\(modelTypes.map { "\($0)" }))"
+        let made = Stub.statics.get(key, key, MadeContainer.Made(types: modelTypes, autosave: isAutosaveEnabled, onSetup: onSetup)) as MadeContainer.Made
+        Stub.statics.set(key, made)
+        return modelContainer(made.container)
     }
 }
 

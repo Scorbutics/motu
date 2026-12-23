@@ -96,10 +96,12 @@ extension _HeadlessRenderer {
     }
 
     /// Renders until two passes draw the same thing, as `encoded` says it (a state set while drawing, as a
-    /// navigation title, takes a pass to show): five at most.
-    func settle<Encoded: Equatable>(_ encoded: (_HeadlessSnapshot) -> Encoded) -> _HeadlessSnapshot {
+    /// navigation title, takes a pass to show): five at most. An app's animation that never ends draws something else at each
+    /// pass: `app` stops where it is after the pass that has been through ten seconds of it.
+    func settle<Encoded: Equatable>(app: Bool = false, _ encoded: (_HeadlessSnapshot) -> Encoded) -> _HeadlessSnapshot {
         var last = render(), was = encoded(last)
         for _ in 0 ..< 4 {
+            if app, isEndless { return last }
             let next = render(), now = encoded(next)
             if now == was { return next }
             (last, was) = (next, now)
@@ -108,19 +110,34 @@ extension _HeadlessRenderer {
     }
 
     /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
-    /// answered, or by its text (exact first, then contained).
-    static func tap(_ msg: Nrp.Message, among nodes: [Semantics.Node], of target: String, on renderer: _HeadlessRenderer?) throws {
-        let id = msg["node"] as? Int, text = msg["text"] as? String
-        guard id != nil || text != nil else { throw Contradicted("a tap names a node or a text") }
+    /// answered, or by its text (exact first, then contained). `touches`: the finger reaches the view's gestures.
+    static func tap(_ msg: Nrp.Message, among nodes: [Semantics.Node], of target: String, on renderer: _HeadlessRenderer?, touches: Bool = false) throws {
+        let (node, renderer) = try find(msg["node"] as? Int, msg["text"] as? String, "tap", among: nodes, of: target, on: renderer)
+        if renderer.performAccessibilityAction(on: node.engineID) { return }
+        // An element with no action of its own: VoiceOver touches the screen at its middle, which an app
+        // that takes the finger has gestures for (a row with `onTapGesture`).
+        guard touches, node.bounds.count == 4 else {
+            throw Contradicted("'\(node.text)' did not act when activated: it is not a control VoiceOver could use either")
+        }
+        let b = node.bounds.map { CGFloat($0) / Device.scale }
+        let middle = CGPoint(x: b[0] + b[2] / 2, y: b[1] + b[3] / 2)
+        let taken = renderer.touch(.began, id: 0, at: middle)
+        _ = renderer.renderFrame(after: 0.05)
+        renderer.touch(.ended, id: 0, at: middle)
+        guard taken else { throw Contradicted("'\(node.text)' has no action, and nothing takes a touch at its middle") }
+    }
+
+    /// The node a message names, by its index or by its text, and the renderer it is drawn by.
+    static func find(_ id: Int?, _ text: String?, _ what: String, among nodes: [Semantics.Node], of target: String, on renderer: _HeadlessRenderer?) throws -> (Semantics.Node, _HeadlessRenderer) {
+        guard id != nil || text != nil else { throw Contradicted("a \(what == "tap" ? "tap" : "text") names a node or a text") }
         let node = id.map { id in nodes.first { $0.id == id } }
             ?? text.flatMap { text in nodes.first { $0.text == text } ?? nodes.first { $0.text.contains(text) } }
         guard let node else {
-            throw Contradicted("nothing to tap at \(id.map { "node \($0)" } ?? "'\(text ?? "")'") in \(target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
+            throw Contradicted("nothing to \(what) at \(id.map { "node \($0)" } ?? "'\(text ?? "")'") in \(target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
         }
         if node.disabled { throw Contradicted("'\(node.text)' is disabled") }
-        guard let renderer, renderer.performAccessibilityAction(on: node.engineID) else {
-            throw Contradicted("'\(node.text)' did not act when activated: it is not a control VoiceOver could use either")
-        }
+        guard let renderer else { throw Contradicted("\(target) is not drawn yet") }
+        return (node, renderer)
     }
 
     /// One phase of the finger as touches: `down` and `up` (and `cancel`) carry the finger, `move` every finger

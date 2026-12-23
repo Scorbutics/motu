@@ -4,9 +4,12 @@
 // - the most used views, drawn by what they hold (step 5): a UILabel its text, a UIImageView its image,
 //   a UIActivityIndicatorView a spinner;
 // - any other, a box of the size it asks for (sizeThatFits, its intrinsic size), else the size
-//   proposed: its place in the layout is right, its content is not drawn.
+//   proposed: its place in the layout is right;
+// - what a view of the app's own draws in draw(_:), and the layers of any, over its background: recorded
+//   and drawn in a Canvas (UIKitCanvas.swift).
 import Foundation
 @_spi(Headless) import OpenSwiftUI
+@_spi(Headless) import OpenSwiftUICore
 import UIKit
 
 // MARK: - UIViewRepresentable
@@ -103,11 +106,19 @@ public protocol MotuViewHosting: AnyObject {
 }
 
 /// A UIKit view controller that holds a SwiftUI view: the view is drawn where the controller is.
-@MainActor
+@preconcurrency @MainActor
+public struct UIHostingControllerSizingOptions: OptionSet, Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let preferredContentSize = Self(rawValue: 1), intrinsicContentSize = Self(rawValue: 2)
+}
 open class UIHostingController<Content: View>: UIViewController, MotuViewHosting {
     public var rootView: Content
     public var motuHostedView: AnyView { AnyView(rootView) }
-    public init(rootView: Content) {
+    /// Kept, and not applied: a hosted view keeps the whole safe area.
+    public var safeAreaRegions: SafeAreaRegions = .all
+    public var sizingOptions: UIHostingControllerSizingOptions = []
+    @preconcurrency public init(rootView: Content) {
         self.rootView = rootView
         super.init()
     }
@@ -131,6 +142,7 @@ struct UIKitHost: View {
     @Environment(\.self) private var environment
 
     var body: some View {
+        UIKitCanvas.start(environment)
         if made.object == nil {
             let (object, coordinator) = make(environment)
             made.object = object
@@ -185,8 +197,9 @@ struct UIKitDrawn: View {
             }
         } else if let view = object as? UIView ?? (object as? UIViewController)?.view, UIKitTree.draws(view) {
             // The size it asks for, else the size proposed, as any other view below.
+            let own = view.intrinsicContentSize
             UIKitTree(view: view, updates: updates)
-                .frame(minWidth: 0, maxWidth: fits?.width ?? .infinity, minHeight: 0, maxHeight: fits?.height ?? .infinity, alignment: .topLeading)
+                .frame(minWidth: 0, maxWidth: fits?.width ?? (own.width > 0 ? own.width : .infinity), minHeight: 0, maxHeight: fits?.height ?? (own.height > 0 ? own.height : .infinity), alignment: .topLeading)
         } else if let fits {
             Color.clear.frame(width: fits.width, height: fits.height)
         } else if let view = object as? UIView, view.intrinsicContentSize.width > 0, view.intrinsicContentSize.height > 0 {
@@ -197,22 +210,37 @@ struct UIKitDrawn: View {
     }
 }
 
-/// A UIKit view drawn by what it holds: its background, the SwiftUI view a hosting controller put in it,
-/// its subviews where their frames place them. A scroll view shows its content at its offset; a finger
-/// does not move it. Views laid out by constraints have no frame, and are not drawn.
+/// A UIKit view drawn by what it holds: its background, what it and its layers draw, the SwiftUI view a
+/// hosting controller put in it, its subviews where their frames or constraints place them. A scroll view
+/// shows its content at its offset; a finger does not move it.
 struct UIKitTree: View {
     let view: UIView
     let updates: Int
 
     static func draws(_ view: UIView) -> Bool {
-        view.backgroundColor != nil || view.motuController is any MotuViewHosting || !view.subviews.isEmpty
+        view.backgroundColor != nil || view.motuController is any MotuViewHosting || !view.subviews.isEmpty || UIKitCanvas.draws(view)
     }
 
     var body: some View {
+        // Laid out by itself in the size it is given, when it is of the app's own class or its constraints place
+        // what is in it.
+        if UIKitCanvas.draws(view) || view.subviews.contains(where: { $0._stubValues.stored("layoutRules") != nil || UIKitCanvas.draws($0) }) {
+            GeometryReader { geometry in tree(laidOutIn: geometry.size) }
+        } else {
+            tree(laidOutIn: nil)
+        }
+    }
+
+    private func tree(laidOutIn size: CGSize?) -> some View {
+        if let size, size.width > 0, size.height > 0 {
+            if view.frame.size != size { view.frame = CGRect(origin: view.frame.origin, size: size) }
+            UIKitLayout.layOut(view)
+        }
         let offset = (view as? UIScrollView)?.contentOffset ?? .zero
         let clips = view.clipsToBounds || view is UIScrollView
-        ZStack(alignment: .topLeading) {
+        return ZStack(alignment: .topLeading) {
             view.backgroundColor.map { Color(uiColor: $0) } ?? Color.clear
+            if size != nil, UIKitCanvas.draws(view) { UIKitCanvas(view: view, updates: updates) }
             if let hosted = (view.motuController as? any MotuViewHosting)?.motuHostedView { hosted }
             ForEach(Array(view.subviews.enumerated()), id: \.offset) { _, child in
                 if !child.isHidden, child.frame.width > 0, child.frame.height > 0 {
@@ -278,7 +306,7 @@ enum UIKitColors {
         } else if let name = values.stored("UIColor.system") as? String {
             if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }
             // The engine's own, by UIKit's name for it (SwiftUI's `.red` is UIKit's `systemRed`).
-            else { color = name == "tintColor" ? .accentColor : Color(_headlessSystem: name) ?? .clear }
+            else { color = name == "tintColor" ? .accentColor : Color(_headlessSystem: name) ?? Color(platformSystemName: name) ?? .clear }
         } else {
             color = .clear
         }
@@ -287,11 +315,31 @@ enum UIKitColors {
     }
 }
 
+// The names Xcode generates for an asset catalog, as UIKit takes them.
 extension UIColor {
-    /// SwiftUI's bridge the other way (its interface: UIColor.init(_: Color)): the colour's components, as it
-    /// resolves with no view around it (a colour of the scheme's, in the light one).
+    /// A SwiftUI colour's components, as it is in the light.
     public convenience init(_ color: Color) {
-        let c = color._headlessComponents
-        self.init(red: CGFloat(c.red), green: CGFloat(c.green), blue: CGFloat(c.blue), alpha: CGFloat(c.alpha))
+        let c = color.resolve(in: EnvironmentValues())
+        self.init(red: CGFloat(c.red), green: CGFloat(c.green), blue: CGFloat(c.blue), alpha: CGFloat(c.opacity))
+    }
+    public convenience init(resource: ColorResource) { self.init(named: resource._name, in: resource._bundle, compatibleWith: nil)! }
+}
+extension UIImage {
+    public convenience init(resource: ImageResource) { self.init(named: resource._name, in: resource._bundle, compatibleWith: nil)! }
+}
+
+// MARK: - Attributes
+
+extension AttributeScopes { public typealias SwiftUIAttributes = OpenSwiftUIAttributes }
+
+extension AttributeContainer {
+    /// UIKit's attributes as SwiftUI's: the colours, the lines and the spacing (a font of UIKit's is not).
+    public init(_ dictionary: [NSAttributedString.Key: Any]) {
+        self.init()
+        if let color = dictionary[.foregroundColor] as? UIColor { self[AttributeScopes.OpenSwiftUIAttributes.ForegroundColorAttribute.self] = Color(uiColor: color) }
+        if let color = dictionary[.backgroundColor] as? UIColor { self[AttributeScopes.OpenSwiftUIAttributes.BackgroundColorAttribute.self] = Color(uiColor: color) }
+        if dictionary[.underlineStyle] != nil { self[AttributeScopes.OpenSwiftUIAttributes.UnderlineStyleAttribute.self] = .single }
+        if dictionary[.strikethroughStyle] != nil { self[AttributeScopes.OpenSwiftUIAttributes.StrikethroughStyleAttribute.self] = .single }
+        if let kern = dictionary[.kern] as? CGFloat { self[AttributeScopes.OpenSwiftUIAttributes.KerningAttribute.self] = kern }
     }
 }

@@ -531,3 +531,13 @@ accessibility accessibility
 translate translate
 character.book.closed dictionary
 infinity all_inclusive
+at alternate_email
+arrow.up.to.line vertical_align_top
+command keyboard_command_key
+rectangle.compress.vertical compress
+rectangle.expand.vertical expand
+sparkles.square.filled.on.square auto_awesome_motion
+apps.iphone mobile
+dollarsign.arrow.circlepath currency_exchange
+hand.draw stylus
+plusminus exposure

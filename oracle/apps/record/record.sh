@@ -38,6 +38,10 @@ find "$src" -name 'upload-dsyms*' -type f -exec sh -c 'printf "exit 0\n" > "$1"'
   grep -q 'func replaceSubrange' "$f" || perl -pi -e 's/^(extension\s+\w+\s*:\s*RangeReplaceableCollection\s*\{)/$1 public func replaceSubrange<E: Collection>(_ range: Swift.Range<Index>, with elements: E) where E.Element == Element { fatalError() }/' "$f"
 done
 
+# What the app names of an SDK newer than the image's, declared with nothing behind it (screens.json,
+# `declares`): it is only named behind `#available` for an iOS the pin is not.
+node -e 'const d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).declares ?? {}; for (const [f, lines] of Object.entries(d)) require("fs").appendFileSync(process.argv[3] + "/" + f, "\n" + lines.join("\n") + "\n")' "$here/screens.json" "$app" "$src"
+
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac
 # Older pods ask for an iOS this Xcode no longer builds for: raised to 15 for all. Signed to run locally. A
 # runner is slow: the compiler is given longer for one expression (Charts' easing curves).

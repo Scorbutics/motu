@@ -25,6 +25,10 @@ extension Renderer {
             let start = try Phone.start(msg, of: entry, island)
             if let old = slots.removeValue(forKey: key) { remove(old) }
             Phone.reset()
+            // A fresh install has no settings kept, as where the app was when it was left.
+            if msg["fresh"] as? Bool == true {
+                for key in UserDefaults.standard.dictionaryRepresentation().keys { UserDefaults.standard.removeObject(forKey: key) }
+            }
             // The lab's random stream from its seed.
             motu_lab_random_reset()
             let slot = Slot(name: Phone.appSlot, target: entry, island: island, seed: [:])

@@ -1,6 +1,7 @@
 // What a loader of files and images asks of iOS's Foundation and Dispatch, and Linux's have not.
-import Dispatch
 import Foundation
+#if !os(WASI)
+import Dispatch
 import FoundationNetworking
 
 extension URLSessionTask {
@@ -34,6 +35,8 @@ extension DispatchSource: DispatchSourceMemoryPressure {
     public var data: MemoryPressureEvent { [] }
     public var mask: MemoryPressureEvent { .all }
 }
+
+#endif
 
 // MARK: - Compression
 

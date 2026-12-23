@@ -6,7 +6,7 @@ import OpenCombine
 // `publisher(for:object:)` over them, as OpenCombineFoundation has it. A page's module is one thread.
 extension NotificationCenter {
     private final class Observers {
-        struct Entry { var name: Notification.Name; weak var object: AnyObject?; var isForAnObject: Bool; var receive: (Notification) -> Void }
+        struct Entry { var name: Notification.Name?; weak var object: AnyObject?; var isForAnObject: Bool; var receive: (Notification) -> Void }
         var entries: [Int: Entry] = [:]
         var last = 0
     }
@@ -22,7 +22,7 @@ extension NotificationCenter {
         let object = notification.object as AnyObject?
         // In the order they came; one that an earlier one removes is not told.
         for (id, entry) in observers.entries.sorted(by: { $0.key < $1.key })
-        where entry.name == notification.name && (!entry.isForAnObject || (entry.object != nil && entry.object === object)) && observers.entries[id] != nil {
+        where (entry.name ?? notification.name) == notification.name && (!entry.isForAnObject || (entry.object != nil && entry.object === object)) && observers.entries[id] != nil {
             entry.receive(notification)
         }
     }
@@ -30,13 +30,13 @@ extension NotificationCenter {
         post(Notification(name: name, object: object, userInfo: userInfo))
     }
 
-    fileprivate func observe(_ name: Notification.Name, _ object: AnyObject?, _ receive: @escaping (Notification) -> Void) -> Int {
+    package func observe(_ name: Notification.Name?, _ object: AnyObject?, _ receive: @escaping (Notification) -> Void) -> Int {
         let observers = observers
         observers.last += 1
         observers.entries[observers.last] = .init(name: name, object: object, isForAnObject: object != nil, receive: receive)
         return observers.last
     }
-    fileprivate func forget(_ id: Int) { observers.entries[id] = nil }
+    package func forget(_ id: Int) { observers.entries[id] = nil }
 
     public struct Publisher: OpenCombine.Publisher {
         public typealias Output = Notification

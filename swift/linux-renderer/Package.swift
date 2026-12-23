@@ -185,10 +185,11 @@ let package = Package(
 package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleStubs"))
 // What iOS's Foundation has and Linux's does not (ListFormatter…), done for real: app files import it
 // implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
-package.targets.append(.target(name: "AppleAdditions", path: "Sources/Device/AppleAdditions"))
+// (With MotuCombine for a page: the queues its timers and operations run on.)
+package.targets.append(.target(name: "AppleAdditions", dependencies: wasm ? ["MotuCombine"] : [], path: "Sources/Device/AppleAdditions"))
 package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
 // CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
-package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
+package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", "CMotuInit", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
 package.products.append(.library(name: "MotuCoreGraphics", targets: ["MotuCoreGraphics"]))
 // CoreText too: the engine asks `canImport(CoreText)`.
 package.targets.append(.target(name: "MotuCoreText", dependencies: ["AppleAdditions", "MotuCoreGraphics"], path: "Sources/Device/CoreText"))

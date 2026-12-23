@@ -6,6 +6,7 @@
 // stands for that file, with the size its header says (BitmapFile).
 @_exported import OpenCoreGraphicsShims
 import AppleAdditions
+import CMotuInit
 import typealias AppleAdditions.CFString
 import typealias AppleAdditions.CFDictionary
 import typealias AppleAdditions.CFArray
@@ -85,20 +86,16 @@ public struct BitmapFile: Sendable {
     public static func of(_ image: CGImage) -> BitmapFile? { lock.withLock { files[ObjectIdentifier(image)] } }
 
     public static func image(named name: String) -> CGImage {
-        lock.withLock {
-            if let image = images[name] { return image }
-            // The engine's CGImage is an empty class that only its own module can make.
-            let image = Unmanaged<CGImage>.fromOpaque(allocateObject(unsafeBitCast(CGImage.self, to: UnsafeRawPointer.self), headerSize, 15)).takeRetainedValue()
-            let size = name.hasPrefix("/") ? size(FileManager.default.contents(atPath: name) ?? Data()) : nil
-            images[name] = image
-            files[ObjectIdentifier(image)] = BitmapFile(name: name, width: size?.0 ?? 0, height: size?.1 ?? 0)
-            return image
-        }
+        lock.lock()
+        defer { lock.unlock() }
+        if let image = images[name] { return image }
+        // The engine's CGImage is an empty class that only its own module can make.
+        let image = Unmanaged<CGImage>.fromOpaque(motu_empty_object_make(unsafeBitCast(CGImage.self, to: UnsafeRawPointer.self))).takeRetainedValue()
+        let size = name.hasPrefix("/") ? size(FileManager.default.contents(atPath: name) ?? Data()) : nil
+        images[name] = image
+        files[ObjectIdentifier(image)] = BitmapFile(name: name, width: size?.0 ?? 0, height: size?.1 ?? 0)
+        return image
     }
-
-    /// An object with no stored properties: its header alone.
-    private static let headerSize = 16
-
     /// The size a PNG's IHDR or a JPEG's frame header says.
     static func size(_ data: Data) -> (Int, Int)? {
         let b = [UInt8](data)
@@ -114,9 +111,6 @@ public struct BitmapFile: Sendable {
         return nil
     }
 }
-
-@_silgen_name("swift_allocObject")
-private func allocateObject(_ type: UnsafeRawPointer, _ size: Int, _ alignmentMask: Int) -> UnsafeRawPointer
 
 // MARK: - Colours
 

@@ -11,12 +11,27 @@ import { islandElement } from '@motujs/react';
 
 
 export const CONTRACTS = {
+  'x-expenso-app': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-game-app': {
     input: [],
     output: {  },
     effects: [],
   },
+  'x-go-cycling-app': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
   'x-hello-world-app': {
+    input: [],
+    output: {  },
+    effects: [],
+  },
+  'x-skailer-app': {
     input: [],
     output: {  },
     effects: [],

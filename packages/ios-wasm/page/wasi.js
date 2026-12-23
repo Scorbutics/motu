@@ -165,6 +165,8 @@ export class Wasi {
       },
       proc_exit: (code) => { throw new WasiExit(code); },
       poll_oneoff: (_in, _out, _n, eventsPtr) => { mem().setUint32(eventsPtr, 0, true); return E.SUCCESS; },
+      // One thread: there is no other to let run.
+      sched_yield: () => E.SUCCESS,
       fd_close: (fd) => { if (!this.fds.has(fd)) return E.BADF; if (fd > 3) this.fds.delete(fd); return E.SUCCESS; },
       fd_fdstat_get: (fd, ptr) => {
         const entry = fdOf(fd);

@@ -23,3 +23,6 @@ fetch "$url" "$pin" "$dir" OpenSwiftUI-Samples
 # ./upstream-wiggles; nothing of it is copied into motu. Its font (Sailec, commercial) is not used on
 # either side: both draw the system font in its place.
 fetch https://github.com/sameersyd/Wiggles-iOS.git 351cdd2030296ba731a7d94a81a022b891e8ea6f "$here/upstream-wiggles" Wiggles
+# Skailer (Apache-2.0, https://github.com/sameersyd/Skailer): a music player's screens, for the browser
+# (../ios-apps). Its own sources, unchanged; its font is Lato (OFL), its pictures are Unsplash's.
+fetch https://github.com/sameersyd/Skailer.git 4620b28d17ac53506e09cefd7dced8fc32b6105d "$here/upstream-skailer" Skailer

@@ -14,6 +14,27 @@ export const SCREENS: ScreenConfig[] = [
     layout: nativeApp({ platform: 'ios', activity: 'Wiggles.Wiggles_iOSApp' }),
     slots: {},
   }),
+  // A music player: its home opens the player over it.
+  screen({
+    id: 'skailer',
+    path: '/skailer',
+    layout: nativeApp({ platform: 'ios', activity: 'Skailer.SkailerApp' }),
+    slots: {},
+  }),
+  // A book of expenses: empty, then what is added in its form.
+  screen({
+    id: 'expenso',
+    path: '/expenso',
+    layout: nativeApp({ platform: 'ios', activity: 'Expenso_iOS.App' }),
+    slots: {},
+  }),
+  // Four tabs over a store of rides: charts, records, settings.
+  screen({
+    id: 'go-cycling',
+    path: '/go-cycling',
+    layout: nativeApp({ platform: 'ios', activity: 'GoCycling.App' }),
+    slots: {},
+  }),
   screen({
     id: 'game-2048',
     path: '/game-2048',

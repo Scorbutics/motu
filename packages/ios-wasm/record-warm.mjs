@@ -16,6 +16,9 @@ const APPS = {
   'Wiggles.Wiggles_iOSApp': async (p) => { await drag(p, 230, 700, 230, 200, 20); await p.waitForTimeout(500); await drag(p, 230, 200, 230, 700, 20); for (const y of [300, 440]) { await p.waitForTimeout(500); await p.mouse.click(230, y); await p.waitForTimeout(1200); await drag(p, 230, 700, 230, 400, 15); await p.waitForTimeout(400); await p.mouse.click(71, 79); await p.waitForTimeout(700); } },
   'Game2048.Game': async (p) => { for (let k = 0; k < 40; k++) { const [dx, dy] = [[150, 0], [0, 150], [-150, 0], [0, -150]][k % 4]; await drag(p, 230, 480, 230 + dx, 480 + dy, 6); await p.waitForTimeout(260); } },
   'TimingCurves.TimingCurves': async (p) => { for (const x of [110, 190, 290, 370]) { await p.mouse.click(x, 170); await p.waitForTimeout(400); } await p.mouse.click(95, 727); await p.waitForTimeout(2500); await drag(p, 270, 727, 215, 727, 8); await p.waitForTimeout(400); },
+  'Skailer.SkailerApp': async (p) => { await drag(p, 230, 700, 230, 300, 20); await p.waitForTimeout(500); await drag(p, 230, 300, 230, 700, 20); await p.waitForTimeout(500); await p.mouse.click(120, 250); await p.waitForTimeout(3000); },
+  'Expenso_iOS.App': async (p) => { await p.mouse.click(383, 808); await p.waitForTimeout(1200); await p.mouse.click(200, 268); await p.waitForTimeout(800); await p.mouse.click(200, 268); await p.waitForTimeout(800); await p.mouse.click(230, 819); await p.waitForTimeout(800); },
+  'GoCycling.App': async (p) => { for (const x of [151, 250, 349, 51]) { await p.mouse.click(x, 834); await p.waitForTimeout(1200); } },
 };
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
 const recorded = await Promise.all(Object.entries(APPS).map(async ([app, act]) => {
@@ -23,7 +26,7 @@ const recorded = await Promise.all(Object.entries(APPS).map(async ([app, act]) =
   // Nothing drawn ahead, and each frame's programs counted.
   await page.route(`${base}paint-worker.js`, async (r) => r.fulfill({ contentType: 'text/javascript', body: `{ const P = WebGL2RenderingContext.prototype, link = P.linkProgram; globalThis.motuLinked = 0; P.linkProgram = function (...a) { globalThis.motuLinked++; return link.apply(this, a); }; globalThis.motuCold = true; }
 ${await (await r.fetch()).text()}
-{ const own = onmessage; onmessage = async (e) => { await own(e); const port = e.data.port; if (!port) return; const drawn = port.onmessage; port.onmessage = (f) => { const copy = f.data.frame.slice(), before = globalThis.motuLinked; drawn(f); if (globalThis.motuLinked > before) postMessage({ type: 'kept', frame: copy }); }; }; }` }));
+{ const own = onmessage; onmessage = async (e) => { await own(e); const port = e.data.port; if (!port) return; const drawn = port.onmessage; port.onmessage = async (f) => { const copy = f.data.frame.slice(), before = globalThis.motuLinked; await drawn(f); if (globalThis.motuLinked > before) postMessage({ type: 'kept', frame: copy }); }; }; }` }));
   await page.addInitScript(() => { window.kept = []; const Own = window.Worker; window.Worker = class extends Own { constructor(...a) { super(...a); this.addEventListener('message', (e) => { if (e.data?.type === 'kept') window.kept.push(e.data.frame); }); } }; });
   await page.goto(`${base}?app=${app}`);
   await page.waitForFunction(() => window.motuIos?.launched, null, { timeout: 45000 });

@@ -13,3 +13,6 @@ Package.resolved
 ObjCFree/
 # The engine's Compute, patched for WebAssembly: a link into its checkout (swift/linux-renderer/build-wasm.sh).
 motu/linux/Packages/
+upstream-skailer/
+# Apps laid out for the page (oracle/apps/launch.mjs page).
+motu/linux/PageApps/

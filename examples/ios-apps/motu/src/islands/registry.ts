@@ -4,8 +4,11 @@
 // application imports through its own bundler, and `import.meta.glob` is Vite-only.
 import type { ElementSpec } from '@motujs/react';
 import { setDefaultIsolation } from '@motujs/core';
+import { element as expensoAppElement } from './expenso-app.island';
 import { element as gameAppElement } from './game-app.island';
+import { element as goCyclingAppElement } from './go-cycling-app.island';
 import { element as helloWorldAppElement } from './hello-world-app.island';
+import { element as skailerAppElement } from './skailer-app.island';
 import { element as timingCurvesAppElement } from './timing-curves-app.island';
 import { element as wigglesAppElement } from './wiggles-app.island';
 
@@ -21,7 +24,7 @@ import { element as wigglesAppElement } from './wiggles-app.island';
 // no host can disagree with the config: importing the registry is already what a host does, and this
 // file is generated, so a stale copy is caught the same way every other drift in it is.
 setDefaultIsolation('light');
-export const ELEMENT_REGISTRY: ElementSpec[] = [gameAppElement, helloWorldAppElement, timingCurvesAppElement, wigglesAppElement];
+export const ELEMENT_REGISTRY: ElementSpec[] = [expensoAppElement, gameAppElement, goCyclingAppElement, helloWorldAppElement, skailerAppElement, timingCurvesAppElement, wigglesAppElement];
 
 /**
  * Tag -> element spec, as a TYPE. Lets an archipelago check its wiring against the islands it names
@@ -29,8 +32,11 @@ export const ELEMENT_REGISTRY: ElementSpec[] = [gameAppElement, helloWorldAppEle
  * the same information in a form the compiler can look up by tag.
  */
 export interface ElementTypes {
+  'x-expenso-app': typeof expensoAppElement;
   'x-game-app': typeof gameAppElement;
+  'x-go-cycling-app': typeof goCyclingAppElement;
   'x-hello-world-app': typeof helloWorldAppElement;
+  'x-skailer-app': typeof skailerAppElement;
   'x-timing-curves-app': typeof timingCurvesAppElement;
   'x-wiggles-app': typeof wigglesAppElement;
 }

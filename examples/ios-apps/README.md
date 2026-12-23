@@ -1,11 +1,13 @@
 # iOS apps in the viewer's browser
 
-The sample apps of [`../ios-samples`](../ios-samples) (Wiggles, 2048, TimingCurves, HelloWorld) as a published
-lagoon with no renderer process and no recording: each app's own Swift, compiled ahead of time to WebAssembly
-with OpenSwiftUI, runs in the page.
+Seven iOS apps as a published lagoon with no renderer process and no recording: each app's own Swift, compiled
+ahead of time to WebAssembly with OpenSwiftUI, runs in the page. Four small ones and Skailer come from
+[`../ios-samples`](../ios-samples) (Wiggles, 2048, TimingCurves, HelloWorld); two larger ones, Expenso and Go Cycling, are
+laid out by `oracle/apps/launch.mjs page` (`motu/apps.sh`: their commits and licences), third-party packages, Core Data
+models and all. No app's source is changed, and none is stored here.
 
 ```sh
-MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<python3 with fonttools> motu/publish.sh
+MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> MOTU_EMOJI=<NotoColorEmoji.ttf> PYTHON=<python3 with fonttools> motu/publish.sh
 ```
 
 - The module: `../ios-samples/motu/linux`, the package the Linux renderer is built from, with `MOTU_WASM=1`
@@ -16,6 +18,10 @@ MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<p
 
 On a small screen the app is laid out at the size the page has for it, as an iPhone with a home button; on a
 larger one it is the iPhone 16 Pro of the oracle.
+
+What a real app misses in the browser: there is no network (every request fails as if offline), no camera and no
+location, so Go Cycling has no map, and a ride recorded in it goes nowhere. Its rides are the two years its own screenshot tests generate, in memory. What an app stores lasts
+as long as the page.
 
 Not here yet: HEIC pictures (one owner's photo in Wiggles), Wiggles' own font
 (commercial: Inter stands in), and the lab's probe islands (the Linux renderer has them).

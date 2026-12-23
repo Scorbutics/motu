@@ -12,5 +12,17 @@ package="$(cd "$1" && pwd)"
 MOTU_OPENSWIFTUI="$(cd "${MOTU_OPENSWIFTUI:?a checkout of the fork, linux/wasm branch}" && pwd)"
 export MOTU_OPENSWIFTUI MOTU_WASM=1
 export WASM_PACKAGE_DIR="$package" WASM_SCRATCH="${MOTU_WASM_BUILD:-$package/.build/wasm}"
-"$MOTU_OPENSWIFTUI/Scripts/build_wasm.sh" --product motu-lagoon-wasm -c release >&2
-echo "$WASM_SCRATCH/wasm32-unknown-wasip1/release/motu-lagoon-wasm.wasm"
+build="$MOTU_OPENSWIFTUI/Scripts/build_wasm.sh"
+release="$WASM_SCRATCH/wasm32-unknown-wasip1/release"
+# The larger apps laid out for the page (oracle/apps/launch.mjs page): what Core Data gives one's @NSManaged
+# properties is written from the app's own object files, so those are built first.
+if [ -f "$package/PageApps/page-apps.json" ]; then
+  for app in $(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).filter((m) => m.coreData).map((m) => m.name).join(" ")' "$package/PageApps/page-apps.json"); do
+    "$build" --target "$app" -c release >&2
+    accessors="$package/PageApps/Sources/${app}_Accessors/Accessors.swift"
+    node "$(dirname "${BASH_SOURCE[0]}")/managed-accessors.mjs" "$accessors.new" "$release/$app.build" >&2
+    if cmp -s "$accessors.new" "$accessors"; then rm "$accessors.new"; else mv "$accessors.new" "$accessors"; fi
+  done
+fi
+"$build" --product motu-lagoon-wasm -c release >&2
+echo "$release/motu-lagoon-wasm.wasm"

@@ -14,7 +14,9 @@ devices. The canvas path is a simple CPU one (Canvas 2D), and it is not tuned.
   goes to the lagoon as an `ImageBitmap`, so there is no SharedArrayBuffer and no cross-origin isolation.
   The module's C ABI is `motu_start`, `motu_request` and the frame buffer
   (`swift/linux-renderer/Sources/MotuRenderer/Browser`); the lagoon asks for each live frame (`tick`).
-  `stage.mjs` packs it.
+  `stage.mjs` packs it. `--catalog <Module>=<xcassets>` gives one app's pictures; `--bundle <Module>=<folder>` gives an
+  app its whole main bundle (what it reads by name, and its own fonts), put at `/App.app` when it is the one launched.
+  `--apart yes` keeps each app's files in a pack of its own, sent when that app is launched.
 - `page/`: the test page around the fork's `HeadlessWasmBrowser`, described below.
 
 ## How it fits together

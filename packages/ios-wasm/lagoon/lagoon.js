@@ -99,6 +99,8 @@ function ask(message) {
     renewing = turn;
     void turn.then(() => { if (renewing === turn) renewing = null; });
   }
+  // Its pictures come while the engine opens it.
+  if (launch) painter.postMessage({ type: 'app', app: (message.activity ?? '').split('.')[0] });
   if (launch || message.type === 'mount') ran = true;
   if (message.type === 'display') display = message;
   const post = () => { if (!failed) engine.postMessage({ type: 'request', id, text: JSON.stringify(message) }); };
@@ -195,6 +197,10 @@ async function alone() {
     if (type === 'pointerdown') canvas.setPointerCapture(e.pointerId);
     const b = canvas.getBoundingClientRect();
     void send({ type: 'app', action: 'pointer', phase, id: 0, x: Math.round((e.clientX - b.left) * 3), y: Math.round((e.clientY - b.top) * 3) });
+  });
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    void send(e.key.length === 1 ? { type: 'app', action: 'text', text: e.key } : { type: 'app', action: 'key', key: e.code });
   });
   let last = performance.now();
   for (;;) {

@@ -260,13 +260,11 @@ extension NSObject {
 extension NotificationCenter {
     public func addObserver(_ observer: Any, selector: Selector, name: Notification.Name?, object: Any?) {}
 }
-#if !os(WASI) // no run loop to fire one
 extension Timer {
     @discardableResult
     public class func scheduledTimer(timeInterval: TimeInterval, target: Any, selector: Selector, userInfo: Any?, repeats: Bool) -> Timer { Timer(timeInterval: timeInterval, repeats: repeats) { _ in } }
     public convenience init(timeInterval: TimeInterval, target: Any, selector: Selector, userInfo: Any?, repeats: Bool) { self.init(timeInterval: timeInterval, repeats: repeats) { _ in } }
 }
-#endif
 
 // MARK: - Core Foundation's names
 // Foundation's classes, so that `string as CFString` and back is written as on iOS (Linux's own CFString is

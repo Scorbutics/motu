@@ -18,7 +18,9 @@ final class Weak<Object: AnyObject> {
 /// "No animation", as an app writes it in a layer's actions.
 extension NSNull: CAAction {}
 /// The largest value: "for ever", of a repeat count.
+#if !os(WASI) // Its C library has it.
 public let HUGE: Float = .greatestFiniteMagnitude
+#endif
 
 enum Behaviour {
     nonisolated(unsafe) private static var transactions: [(() -> Void)?] = []

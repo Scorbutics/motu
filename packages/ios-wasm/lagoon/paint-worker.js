@@ -7,12 +7,14 @@ import { decodeDisplayList } from './display-list.js';
 
 let CK, gr, surface, canvas, provider, paint;
 const WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
-const typefaces = new Map(); // weight → typeface
+const typefaces = new Map(); // weight → typeface, and an app's own font by its file's path
 const fonts = new Map(); // weight|size|italic → font
 const texts = new Map(); // the same|text → {glyphs, positions}
 const paths = new Map(); // evenOdd|SVG data → path
 const blurs = new Map(); // sigma → mask filter
 const images = new Map(); // file → image
+let app = null; // whose bundle the frame's pictures are in, of the module's apps
+const packs = new Map(); // module → its files, not here yet
 const recorded = []; // display lists to draw before the app does
 
 /** Caches of what frames draw, kept while small: an app that draws ever new text would fill them. */
@@ -27,12 +29,13 @@ const cached = (map, key, make, limit = 4000) => {
 
 async function start(base) {
   const at = (f) => new URL(f, base);
-  const [kit, index, bytes] = await Promise.all([
+  const [kit, all, bytes] = await Promise.all([
     CanvasKitInit({ locateFile: (f) => at(f).href }),
     fetch(at('files.json')).then((r) => r.json()),
     fetch(at('files.bin')).then((r) => r.arrayBuffer()),
   ]);
   CK = kit;
+  const index = all.files;
   canvas = new OffscreenCanvas(1, 1);
   provider = CK.TypefaceFontProvider.Make();
   for (const w of WEIGHTS) {
@@ -40,6 +43,31 @@ async function start(base) {
     const data = bytes.slice(from, from + length);
     typefaces.set(w, CK.Typeface.MakeTypefaceFromData(data));
     provider.registerFont(data, `Inter${w}`);
+  }
+  // The apps' own fonts and the emoji (stage.mjs --fonts, --emoji): the engine names a run's by its file.
+  paint = new CK.Paint();
+  paint.setAntiAlias(true);
+  await unpack(index, bytes);
+  for (const [name, its] of Object.entries(all.apps)) packs.set(name, { its, get: () => fetch(at(`${name}.bin`)).then((r) => r.arrayBuffer()) });
+}
+
+/** The files of a launched app that were kept apart (stage.mjs --apart): null when they are here, or the wait for them.
+ * An island's frame names no app: all of them. */
+function bring(name) {
+  if (!name) return packs.size ? Promise.all([...packs.keys()].map(bring)) : null;
+  const pack = packs.get(name);
+  if (!pack) return null;
+  return (pack.wait ??= pack.get().then((bytes) => unpack(pack.its, bytes)).catch((e) => console.error(`motu ios-wasm: ${name}'s files:`, e)).then(() => {
+    packs.delete(name);
+    setTimeout(warm, 0, recorded);
+  }));
+}
+
+/** A pack's fonts, pictures and recorded frames, made ready to draw. */
+async function unpack(index, bytes) {
+  for (const [path, [from, length]] of Object.entries(index)) if (path.startsWith('/app-fonts/') || path === '/fonts/Emoji.ttf') {
+    const data = bytes.slice(from, from + length), typeface = CK.Typeface.MakeTypefaceFromData(data);
+    if (typeface) { typefaces.set(path, typeface); provider.registerFont(data, path); }
   }
   // Every picture of the apps, decoded before the first frame: none pops in late.
   await Promise.all(Object.entries(index).filter(([p]) => /\.(png|jpe?g|webp|gif)$/i.test(p)).map(async ([path, [from, length]]) => {
@@ -60,9 +88,7 @@ async function start(base) {
       images.set(path, CK.MakeImage({ width, height, colorType: CK.ColorType.RGBA_8888, alphaType: CK.AlphaType.Unpremul, colorSpace: CK.ColorSpace.SRGB }, g.getImageData(0, 0, width, height).data, 4 * width));
     } catch (e) { console.warn(`motu ios-wasm: ${path}: ${e.message}`); }
   }));
-  paint = new CK.Paint();
-  paint.setAntiAlias(true);
-  for (const file of images.keys()) recorded.push({ scale: 1, items: [{ kind: 'image', opacity: 1, frame: [0, 0, 60, 40], image: file }] });
+  for (const file of Object.keys(index).filter((p) => images.has(p))) recorded.push({ scale: 1, items: [{ kind: 'image', opacity: 1, frame: [0, 0, 60, 40], image: file }] });
   const frames = Object.keys(index).filter((p) => p.startsWith('/warm/'));
   for (const path of frames) recorded.push(decodeDisplayList(new Uint8Array(bytes.slice(index[path][0], index[path][0] + index[path][1]))));
 }
@@ -126,6 +152,7 @@ function plain(svg) {
 const path = (svg, evenOdd) => cached(paths, (evenOdd ? 'E' : 'N') + svg, () => {
   const p = plain(svg) ?? CK.Path.MakeFromSVGString(svg) ?? new CK.Path();
   p.setFillType(evenOdd ? CK.FillType.EvenOdd : CK.FillType.Winding);
+  p.box = p.getBounds().slice();
   return p;
 });
 
@@ -158,8 +185,8 @@ function face(weight) {
   return Math.min(900, Math.max(300, Math.round(css / 100) * 100));
 }
 
-function shaped(text, weight, size) {
-  const style = new CK.ParagraphStyle({ textStyle: { fontFamilies: [`Inter${weight}`], fontSize: size, color: CK.BLACK } });
+function shaped(text, family, size) {
+  const style = new CK.ParagraphStyle({ textStyle: { fontFamilies: [family], fontSize: size, color: CK.BLACK } });
   const builder = CK.ParagraphBuilder.MakeFromFontProvider(style, provider);
   builder.addText(text);
   const p = builder.build();
@@ -190,7 +217,7 @@ function text(sk, item, dx, dy, tint) {
   batch.font = batch.tint = null;
   for (const run of item.glyphs ?? []) {
     if (!run.text) continue;
-    const weight = face(run.weight), key = `${weight}|${run.pointSize}|${run.italic ? 1 : 0}`;
+    const own = typefaces.has(run.font) ? run.font : null, weight = own ?? face(run.weight), key = `${weight}|${run.pointSize}|${run.italic ? 1 : 0}`;
     const font = cached(fonts, key, () => {
       const f = new CK.Font(typefaces.get(weight), run.pointSize);
       f.setSubpixel(true);
@@ -207,7 +234,7 @@ function text(sk, item, dx, dy, tint) {
       if (!tint) paint.setColor(color(ink, item.opacity));
     }
     const x = dx + run.x, y = dy + run.baseline;
-    for (const r of cached(texts, `${key}|${run.text}`, () => shaped(run.text, weight, run.pointSize))) {
+    for (const r of cached(texts, `${key}|${run.text}`, () => shaped(run.text, own ?? `Inter${weight}`, run.pointSize))) {
       const count = r.glyphs.length;
       if (batch.n + count > batch.glyphs.length) {
         flushText(sk);
@@ -245,7 +272,7 @@ function shader(g, opacity) {
 }
 
 function image(sk, item) {
-  const picture = images.get(item.image);
+  const picture = images.get(item.image) ?? images.get(item.image.replace('/App.app/', `/bundles/${app}/`));
   if (!picture) return;
   const [x, y, w, h] = item.frame;
   paint.setColor(CK.Color4f(0, 0, 0, item.opacity));
@@ -256,14 +283,42 @@ function image(sk, item) {
   if (filter) { paint.setColorFilter(null); filter.delete(); }
 }
 
+/** What a shadow's caster covers at most, its own clips counted: [left, top, right, bottom], or null for nothing. */
+function covered(item) {
+  let [l, t, w, h] = item.frame;
+  let r = l + w, b = t + h;
+  if (item.kind === 'text') {
+    // A letter can reach out of its text's frame.
+    const out = Math.max(8, ...(item.glyphs ?? []).map((run) => run.pointSize));
+    l -= out; t -= out; r += out; b += out;
+  } else if (item.outline === 'path' && item.path) {
+    [l, t, r, b] = path(item.path, item.evenOdd).box;
+  }
+  for (const c of item.shadow.clips ?? []) {
+    const box = path(c.path, c.evenOdd ?? false).box;
+    l = Math.max(l, box[0]); t = Math.max(t, box[1]); r = Math.min(r, box[2]); b = Math.min(b, box[3]);
+  }
+  return l < r && t < b ? [l, t, r, b] : null;
+}
+
+/** Whether a shadow falls where nothing shows it: outside the page, or outside one of its item's clips. */
+function unseen(item, [l, t, r, b], page) {
+  const { radius, offset } = item.shadow, reach = 3 * radius + 1, x = offset[0] ?? 0, y = offset[1] ?? 0;
+  const out = (box) => l + x - reach >= box[2] || r + x + reach <= box[0] || t + y - reach >= box[3] || b + y + reach <= box[1];
+  return (page && out(page)) || (item.clips ?? []).some((c) => out(path(c.path, c.evenOdd ?? false).box));
+}
+
 /** A caster that is no single shape (a picture, or one its own clips cut): drawn on a layer of its own, which
- * leaves its shadow alone. */
+ * leaves its shadow alone. The layer is as large as the caster, not as the screen: a card whose every piece
+ * casts four shadows is a hundred layers, each blurred. */
 function castByLayer(sk, item) {
+  const box = covered(item);
+  if (!box || unseen(item, box, page)) return;
   const { color: c, radius, offset, clips } = item.shadow;
   const filter = CK.ImageFilter.MakeDropShadowOnly(offset[0] ?? 0, offset[1] ?? 0, radius, radius, color(c, item.opacity * (item.color?.alpha ?? 1)), null);
   const layer = new CK.Paint();
   layer.setImageFilter(filter);
-  sk.saveLayer(layer);
+  sk.saveLayer(layer, CK.LTRBRect(...box));
   for (const each of clips ?? []) clip(sk, each);
   draw(sk, { ...item, shadow: undefined, gradient: undefined, opacity: 1, color: item.kind === 'image' ? undefined : BLACK, glyphs: item.glyphs?.map((run) => ({ ...run, color: { ...BLACK, alpha: run.color?.alpha ?? 1 } })) });
   sk.restore();
@@ -271,8 +326,38 @@ function castByLayer(sk, item) {
   filter.delete();
 }
 
+/** What is drawn so far where the item is, blurred by what is there alone (mirrored at its edges): a bar's
+ * background, over what scrolls under it. */
+function backdrop(sk, item) {
+  const [x, y, w, h] = item.frame, { blur, saturation } = item.backdrop, k = drawnScale;
+  const l = Math.max(0, Math.floor(x * k)), t = Math.max(0, Math.floor(y * k));
+  const r = Math.min(canvas.width, Math.ceil((x + w) * k)), b = Math.min(canvas.height, Math.ceil((y + h) * k));
+  if (r <= l || b <= t || !(item.opacity > 0)) return;
+  const under = surface.makeImageSnapshot([l, t, r, b]);
+  if (!under) return;
+  const { Mirror, Decal } = CK.TileMode, reach = 3 * blur;
+  const seen = under.makeShaderOptions(Mirror, Mirror, CK.FilterMode.Linear, CK.MipmapMode.None, [1 / k, 0, l / k, 0, 1 / k, t / k, 0, 0, 1]);
+  // Colours `saturation` times as far from their grey.
+  const [R, G, B] = [0.213, 0.715, 0.072].map((v) => v * (1 - saturation));
+  const vivid = CK.ColorFilter.MakeMatrix([R + saturation, G, B, 0, 0, R, G + saturation, B, 0, 0, R, G, B + saturation, 0, 0, 0, 0, 0, 1, 0]);
+  const soft = CK.ImageFilter.MakeBlur(blur, blur, Decal, null);
+  const layer = new CK.Paint(), fill = new CK.Paint();
+  layer.setImageFilter(soft);
+  layer.setColorFilter(vivid);
+  layer.setAlphaf(item.opacity);
+  fill.setShader(seen);
+  sk.save();
+  sk.clipRect(CK.XYWHRect(x, y, w, h), CK.ClipOp.Intersect, true);
+  const all = CK.LTRBRect(x - reach, y - reach, x + w + reach, y + h + reach);
+  sk.saveLayer(layer, all);
+  sk.drawRect(all, fill);
+  sk.restore();
+  sk.restore();
+  for (const made of [fill, layer, soft, vivid, seen, under]) made.delete();
+}
+
 function draw(sk, item) {
-  if (item.shadow && (item.kind === 'image' || item.shadow.clips?.length)) return castByLayer(sk, item);
+  if (item.shadow && (item.placement || item.kind === 'image' || item.shadow.clips?.length)) return castByLayer(sk, item);
   if (item.shadow) {
     const { color: c, radius, offset } = item.shadow;
     paint.setColor(color(c, item.opacity * (item.color?.alpha ?? 1)));
@@ -285,7 +370,17 @@ function draw(sk, item) {
     paint.setMaskFilter(null);
     return;
   }
+  if (item.placement) {
+    // Turned or scaled: drawn in its own box, taken to its place.
+    const { matrix: [a, b, c, d, x, y], size } = item.placement;
+    sk.save();
+    sk.concat([a, c, x, b, d, y, 0, 0, 1]);
+    draw(sk, { ...item, placement: undefined, frame: [0, 0, ...size] });
+    sk.restore();
+    return;
+  }
   if (item.kind === 'text') return text(sk, item, item.frame[0], item.frame[1], false);
+  if (item.kind === 'backdrop') return item.backdrop && backdrop(sk, item);
   if (item.kind === 'image') return image(sk, item);
   if (item.kind !== 'fill') return;
   if (item.gradient) {
@@ -309,8 +404,13 @@ function drawClipped(sk, item) {
   if (clips.length) sk.restore();
 }
 
+let page = null; // the frame's own size, in points
+let drawnScale = 1; // its pixels a point
+
 function frame(bytes) {
   const list = decodeDisplayList(bytes);
+  page = [0, 0, list.width, list.height];
+  drawnScale = list.scale;
   sized(Math.max(1, Math.round(list.width * list.scale)), Math.max(1, Math.round(list.height * list.scale)));
   const sk = surface.getCanvas();
   sk.clear(CK.WHITE);
@@ -342,8 +442,13 @@ function warm(lists) {
 /** The frames an engine sends on [port], drawn. */
 const paints = (port) => {
   port.onmessage = ({ data }) => {
+    const wait = bring(data.app);
+    return wait ? wait.then(() => draw(data)) : draw(data);
+  };
+  const draw = (data) => {
     let bitmap = null;
     const began = performance.now();
+    app = data.app;
     try { bitmap = frame(data.frame); } catch (e) { console.error('motu ios-wasm: a frame was not drawn:', e); }
     postMessage({ type: 'picture', id: data.id, bitmap, width: bitmap?.width, height: bitmap?.height, ms: performance.now() - began, bytes: data.frame?.length }, bitmap ? [bitmap] : []);
   };
@@ -351,6 +456,7 @@ const paints = (port) => {
 
 onmessage = async ({ data: m }) => {
   if (m.type === 'engine') return paints(m.port);
+  if (m.type === 'app') return void bring(m.app);
   if (m.type !== 'start') return;
   try {
     await start(m.base);

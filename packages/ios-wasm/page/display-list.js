@@ -1,17 +1,19 @@
 // The binary display list of OpenSwiftUI's headless renderer (the fork's Docs/BinaryDisplayList.md),
 // read into plain objects: the same fields as _HeadlessSnapshot's JSON.
 const MAGIC = [0x4f, 0x53, 0x44, 0x4c]; // "OSDL"
-// Version 2 added a glyph run's font (64-byte runs) and a shadow's own clips (40-byte shadows).
+// Version 2 added a glyph run's font (64-byte runs) and a shadow's own clips (40-byte shadows);
+// version 3 a turned or scaled item's placement, and what is seen, blurred, through one (a bar's background).
 const SIZES_BY_VERSION = {
   1: { header: 72, item: 96, glyph: 56, gradient: 80, stop: 24, shadow: 32, clip: 8 },
   2: { header: 72, item: 96, glyph: 64, gradient: 80, stop: 24, shadow: 40, clip: 8 },
+  3: { header: 72, item: 96, glyph: 64, gradient: 80, stop: 24, shadow: 40, clip: 8 },
 };
-const KINDS = ['fill', 'text', 'image', 'other'];
+const KINDS = ['fill', 'text', 'image', 'other', 'backdrop'];
 const OUTLINES = ['rect', 'roundedRect', 'ellipse', 'path'];
 const GRADIENTS = ['linear', 'radial', 'angular'];
 const NONE = 0xffffffff;
 const F = { color: 1, cornerRadius: 2, text: 4, glyphs: 8, path: 16, hasEvenOdd: 32, evenOdd: 64, gradient: 128,
-  clips: 256, shadow: 512, symbol: 1024, image: 2048, outline: 4096 };
+  clips: 256, shadow: 512, symbol: 1024, image: 2048, outline: 4096, placement: 8192, backdrop: 16384 };
 const G = { start: 1, end: 2, center: 4, startRadius: 8, endRadius: 16, aspect: 32, startAngle: 64, endAngle: 128 };
 
 /** @param {Uint8Array} bytes one frame's buffer */
@@ -99,6 +101,11 @@ export function decodeDisplayList(bytes) {
       item.shadow = { color: rgba(sh), radius: f64(sh + 16), offset: list(sh + 24) };
       // The clips that shape the caster, not the shadow (version 2).
       if (version >= 2 && u32(sh + 32) !== NONE) item.shadow.clips = clipList(u32(sh + 32), u32(sh + 36));
+    }
+    if (version >= 3 && (has(F.placement) || has(F.backdrop))) {
+      const values = list(o + 88);
+      if (has(F.placement)) item.placement = { matrix: values.slice(0, 6), size: values.slice(6, 8) };
+      if (has(F.backdrop)) { const [blur, saturation] = values.slice(-2); item.backdrop = { blur, saturation }; }
     }
     out.items.push(item);
   }

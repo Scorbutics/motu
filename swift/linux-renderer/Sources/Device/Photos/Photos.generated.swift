@@ -587,7 +587,11 @@ public enum PHCollectionListSubtype: Int, @unchecked Sendable {
     case regularFolder = 100
     case smartFolderEvents = 200
     case smartFolderFaces = 201
+    #if _pointerBitWidth(_32)
+    case any = 2147483647
+    #else
     case any = 9223372036854775807
+    #endif
 }
 public enum PHCollectionEditOperation: Int, @unchecked Sendable {
     case deleteContent = 1
@@ -631,7 +635,11 @@ public enum PHAssetCollectionSubtype: Int, @unchecked Sendable {
     case smartAlbumRAW = 217
     case smartAlbumCinematic = 218
     case smartAlbumSpatial = 219
+    #if _pointerBitWidth(_32)
+    case any = 2147483647
+    #else
     case any = 9223372036854775807
+    #endif
 }
 public enum PHAssetEditOperation: Int, @unchecked Sendable {
     case delete = 1

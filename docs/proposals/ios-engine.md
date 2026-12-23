@@ -61,8 +61,7 @@ The islands now render in the lagoon on Linux, from the app's own sources, with 
   app's `SettleKit` linked, not copied. `ios/run-renderer.sh` hands over to it on any machine that is
   not a Mac (or with `MOTU_IOS_ENGINE=openswiftui`).
 
-Recorded lagoon: https://motu.bulgarelli.dev/Scorbutics/motu/latest/ios-hello-linux. All 17 states
-replay, next to the oracle's at `…/latest/ios-hello`.
+The recorded lagoon (all 17 states replayed, next to the oracle's) is no longer on the host: CI builds it as a file.
 
 Where the screen's places land, against the oracle (device pixels, @3x):
 
@@ -88,7 +87,7 @@ Not yet:
 oracle's by what it shows (the island, its place, its seed after `keys`) and compares sizes, place
 offsets and text nodes. `motu/linux/record.sh <dir> <oracle.jsonl>` records the Linux lagoon and
 scores it. CI's `engine` job does the same after the oracle, writes the score in the run's summary,
-and publishes `ios-hello-linux` from `main`.
+and builds its recorded lagoon as a file.
 
 First score (22 frames matched):
 

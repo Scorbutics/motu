@@ -191,10 +191,11 @@ public enum UIKitLayout {
 }
 
 extension UIView {
-    public func convert(_ point: CGPoint, to space: any UICoordinateSpace) -> CGPoint { convert(point, to: space as? UIView) }
-    public func convert(_ point: CGPoint, from space: any UICoordinateSpace) -> CGPoint { convert(point, from: space as? UIView) }
-    public func convert(_ rect: CGRect, to space: any UICoordinateSpace) -> CGRect { convert(rect, to: space as? UIView) }
-    public func convert(_ rect: CGRect, from space: any UICoordinateSpace) -> CGRect { convert(rect, from: space as? UIView) }
+    // (Not optimized: Swift 6.3.3 stops specializing the `any` for WebAssembly, "found verification error".)
+    @_optimize(none) public func convert(_ point: CGPoint, to space: any UICoordinateSpace) -> CGPoint { convert(point, to: space as? UIView) }
+    @_optimize(none) public func convert(_ point: CGPoint, from space: any UICoordinateSpace) -> CGPoint { convert(point, from: space as? UIView) }
+    @_optimize(none) public func convert(_ rect: CGRect, to space: any UICoordinateSpace) -> CGRect { convert(rect, to: space as? UIView) }
+    @_optimize(none) public func convert(_ rect: CGRect, from space: any UICoordinateSpace) -> CGRect { convert(rect, from: space as? UIView) }
 }
 
 /// Where views are in each other. (Where SwiftUI put the topmost one is not known here: it is at the screen's corner.)

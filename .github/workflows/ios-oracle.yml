@@ -277,12 +277,9 @@ jobs:
           fi
           node ../../../oracle/motion/run.mjs 8787 "$RUNNER_TEMP/motion"
 
-      - name: Publish the recorded lagoon
+      - name: Build the recorded lagoon
         if: ${{ always() && !matrix.device }}
         working-directory: examples/${{ matrix.example }}/motu
-        env:
-          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
-          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
         run: |
           RECORD="$RUNNER_TEMP/ios-recording.jsonl"
           OUT="$RUNNER_TEMP/ios-lagoon"
@@ -290,9 +287,6 @@ jobs:
           echo "$(wc -l < "$RECORD") answer(s) recorded"
           mkdir -p "$OUT"
           node ../../../packages/cli/src/cli.mjs lagoon publish --native-recorded "$RECORD" --out "$OUT/index.html"
-          if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --native-recorded "$RECORD"
-          fi
 
       - name: The renderer's log
         if: always()

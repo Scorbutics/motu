@@ -17,11 +17,6 @@ extension NSDictionary {
     public func fileSize() -> UInt64 { (object(forKey: FileAttributeKey.size) as? NSNumber ?? object(forKey: FileAttributeKey.size.rawValue) as? NSNumber)?.uint64Value ?? 0 }
 }
 
-extension ProcessInfo {
-    public var isiOSAppOnMac: Bool { false }
-    public var isMacCatalystApp: Bool { false }
-}
-
 /// `nsurl as URL`, for the compiler's bridging. Linux's Foundation traps on an NSURL made of an empty string,
 /// which iOS bridges to an empty URL (an empty text field checked with `canOpenURL`, say). The app's binary
 /// has this one, by the same symbol, and Foundation's is not called; any other URL is bridged as it does.

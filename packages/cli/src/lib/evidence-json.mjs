@@ -64,6 +64,15 @@ export function stringifyEvidence(value) {
   return JSON.stringify(value, markEvidence);
 }
 
+/**
+ * The same marks on a value that goes on to be serialized by someone else: the lab client writes its
+ * own JSON line, so a flow's Dates have to be marked BEFORE it does. The page's half is `reviveDates`
+ * in `packages/react/src/lagoon-lab.ts`.
+ */
+export function wireEvidence(value) {
+  return value === undefined ? undefined : JSON.parse(stringifyEvidence(value));
+}
+
 /** Evidence in. Returns undefined on malformed input, so callers keep their existing fallbacks. */
 export function parseEvidence(text) {
   try {

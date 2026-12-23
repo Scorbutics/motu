@@ -41,14 +41,14 @@ let host: [Target] = wasm ? [
     .target(name: "CMotuSqlite", path: "\(kotlin)/CMotuSqlite", exclude: ["sqlite3.c"], cSettings: [.unsafeFlags(["-w"])]),
     .executableTarget(
         name: "motu-lagoon-wasm",
-        dependencies: ["WishApp", "CMotuSqlite"] + engine("SwiftUI", "MotuRenderer"),
+        dependencies: ["WishApp", "WishAppStates", "CMotuSqlite"] + engine("SwiftUI", "MotuRenderer"),
         path: "Sources/MotuLagoonWasm",
         swiftSettings: v5 + combine
     ),
 ] : [
     .executableTarget(
         name: "motu-lagoon-linux",
-        dependencies: ["WishApp"] + engine("SwiftUI", "MotuRenderer"),
+        dependencies: ["WishApp", "WishAppStates"] + engine("SwiftUI", "MotuRenderer"),
         path: "Sources/MotuLagoonLinux",
         swiftSettings: v5 + combine
     ),
@@ -71,6 +71,8 @@ let package = Package(
         standin("Amplitude"), standin("DeviceKit"),
         standin("SwiftUIIntrospect", engine("SwiftUI", "Combine")),
         standin("MessageUI", engine("UIKit")), standin("WebKit", engine("UIKit"), as: "WishAppWebKit"),
+        // The states the lagoon can start the app in, for both hosts.
+        .target(name: "WishAppStates", dependencies: ["shared", "KMPNativeCoroutinesCore"], path: "Sources/WishAppStates", swiftSettings: v5),
         // The app. App/ is its sources as Linux can compile them (swift/linux-renderer/objc-free.mjs): links to
         // the app's files, `@objc` and `#selector` rewritten in the one that has them. Its `@main` is renamed,
         // so the lagoon host's main is the process's.

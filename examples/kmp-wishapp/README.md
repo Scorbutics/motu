@@ -94,7 +94,11 @@ MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<p
 ```
 
 The same package (`linux/Package.swift`, with `MOTU_WASM=1`) compiled to WebAssembly, and the Kotlin beside it as a module
-of its own (`packages/ios-kmp`, "In a browser"): no renderer process. The database is in memory: a reload starts empty.
+of its own (`packages/ios-kmp`, "In a browser"): no renderer process. The database is in memory: a reload starts it over.
+
+The lagoon opens on the app **with wishes** (`/?screen=app`: the app's own English sample, written through its own
+repository by `linux/Sources/WishAppStates`, labelled as on the author's screenshots) or as a **fresh install**
+(`/?screen=fresh-install`). Going from one to the other starts the app again, with nothing of the one before.
 
 ### How far this is from an iPhone
 

@@ -128,5 +128,24 @@ await act('state');
 shows('a tag made for it has a row of its own', 'Tools');
 await tap('Settings');
 shows('the settings open over it', 'Settings', 'Privacy Policy', 'Backup and restore');
+
+// The states it starts in, one after the other: what the journey above stored is in neither.
+await act('launch', { fresh: true, activity: 'WishApp.WishApp', state: 'sample-wishes' });
+await act('state');
+shows('opens with the sample wishes, counted by label', '5', 'Birthday', '3', 'Technics', '2');
+if (screen.includes('Tools')) { failed++; console.log('✗ but the journey\'s tag is still there'); }
+await tap('All');
+shows('and lists them', 'Macbook Pro 14″', 'Garmin Forerunner 955', 'Robotic Vacuum', 'LEATHERMAN Multitool', 'Scarf');
+// A renderer process keeps its data: there, a fresh install is a new process (MOTU_APP_HOME).
+if (url.startsWith('http')) {
+  await act('launch', { fresh: true, activity: 'WishApp.WishApp' });
+  await act('state');
+  shows('and a fresh install after them has none', 'Wishapp', '0', '0');
+  if (screen.includes('Birthday')) { failed++; console.log('✗ but a sample tag is still there'); }
+}
+const unknown = await send({ type: 'app', action: 'launch', fresh: true, activity: 'WishApp.WishApp', state: 'nope' });
+const refused = unknown.type === 'error' && unknown.message.includes('sample-wishes');
+if (!refused) failed++;
+console.log(`${refused ? '✓' : '✗'} a state it does not have is refused, naming those it has`);
 await target.close();
 process.exit(failed ? 1 : 0);

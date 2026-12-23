@@ -18,6 +18,6 @@
   "VNImageRequestHandler.init(cvPixelBuffer:depthData:orientation:options:)": "cannot find type 'CVPixelBuffer' in scope",
   "VNImageRequestHandler.init(cvPixelBuffer:options:)": "cannot find type 'CVPixelBuffer' in scope",
   "VNImageRequestHandler.init(cvPixelBuffer:orientation:options:)": "cannot find type 'CVPixelBuffer' in scope",
-  "VNRecognizeTextRequest.results": "property 'results' with type '[VNRecognizedTextObservation]?' cannot override a property with type '[VNObservation]?'"
+  "VNRequest.results": "motu declares it (frameworks.json leave)"
  }
 }

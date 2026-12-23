@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { intentClasses } from './intents.mjs';
 import { packageModules } from './packages.mjs';
 import { moduleSources, importsOf, linuxSource } from './sources.mjs';
 import { appTargets, walk } from './xcode.mjs';
@@ -92,6 +93,7 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   const main = { name: identifier(target.name), files: copy(target.swiftFiles, join(work, identifier(target.name))), resources: target.resources, app: true };
   units.push(main);
   for (const m of target.models) { const name = `${basename(m, '.xcdatamodeld')}~CoreData.swift`, out = join(work, main.name, name); try { execFileSync(codegen, [m, out], { stdio: 'ignore' }); if (existsSync(out)) main.files.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }
+  for (const d of target.resources.filter((r) => r.endsWith('.intentdefinition'))) add(main, `${basename(d, '.intentdefinition')}~Intents.swift`, intentClasses(d));
   const symbols = assetSymbols(target.assets, 'Bundle.main', target.assetExtensions); if (symbols) add(main, 'Asset~symbols.swift', symbols);
 
   // The packages' modules it reaches, each after what imports it.

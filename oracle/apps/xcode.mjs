@@ -74,7 +74,9 @@ export function appTargets(projectDir) {
     for (const g of t.fileSystemSynchronizedGroups ?? []) {
       const dir = paths.get(g); if (!dir || !existsSync(dir)) continue;
       // Files of a synchronized folder that this target leaves out.
-      const out = new Set((O[g].exceptions ?? []).map((e) => O[e]).filter((e) => e?.target && O[e.target] === t).flatMap((e) => e.membershipExceptions ?? []));
+      const out = new Set((O[g].exceptions ?? []).map((e) => O[e]).filter((e) => e?.target && O[e.target] === t).flatMap((e) => [...e.membershipExceptions ?? [],
+        // Files of another platform's.
+        ...Object.entries(e.platformFiltersByRelativePath ?? {}).filter(([, only]) => !only.includes('ios')).map(([p]) => p)]));
       walk(dir, (p, isDir) => { if (out.has(relative(dir, p))) return false; if (isDir && /\.(xcassets|xcdatamodeld)$/.test(p)) { files.push(p); return false; } if (!isDir) files.push(p); });
     }
     const present = [...new Set(files)].filter((p) => existsSync(p));

@@ -164,7 +164,7 @@ async function shoot(work, app, out, taps) {
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0;
-  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
@@ -190,11 +190,14 @@ async function walk(work, app, out, seconds) {
     const nth = count.get(n.text) ?? 0; count.set(n.text, nth + 1); return { text: n.text, nth }; }); };
   // (`fill`: types the same into every field. A number: a title may be one, and an amount must be.)
   const fill = { text: '(fills in the fields)', nth: 0, fill: true };
+  // A finger down the screen puts a sheet away: what is behind one (an app's first steps) is a screen too.
+  const swipe = { text: '(swipes down)', nth: 0, swipe: true };
   const fields = (a) => a.semantics.nodes.filter((n) => n.editable && !n.disabled);
   const tap = async (a, c, play) => {
-    if (c.fill) { let last = { missing: true }; for (const { id } of fields(a)) { last = await host.ask({ action: 'type', node: id, text: '12', picture: true, play: 0.1 }, 30000); if (!last?.semantics) return last; } return last; }
+    if (c.fill) { let last = { missing: true }; for (const { id } of fields(a)) { last = await host.ask({ action: 'type', node: id, text: '12', picture: true, play: 0.1 }, 60000); if (!last?.semantics) return last; } return last; }
+    if (c.swipe) return await host.ask({ action: 'swipe', picture: true, play }, 60000);
     const n = a.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth];
-    return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 30000) : { missing: true }; };
+    return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 60000) : { missing: true }; };
   // From a fresh start each time: what an app keeps in its own globals outlives a relaunch in one process.
   let used = false;
   const go = async (path) => { if (used) { await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
@@ -208,6 +211,7 @@ async function walk(work, app, out, seconds) {
       if (!same) return true; const m = alike.get(same) ?? 0; alike.set(same, m + 1); return m < 3; });
     // A form is filled in first, and explored as it then is; as it was, after.
     if (fields(a).length && !path.some((c) => c.fill)) mine.unshift(fill);
+    mine.push(swipe);
     queue[filled ? 'unshift' : 'push']({ path, todo: mine }); };
   const died = async (path) => { const why = host.why(); await host.stop(); host = await start(work, app); used = false;
     if (report.crashes.some((c) => c.why === why && why.includes('Fatal'))) return;
@@ -226,7 +230,7 @@ async function walk(work, app, out, seconds) {
       if (next === null) { await died([...path, c]); at = null; continue; }
       if (next.missing) { at = null; continue; }
       if (!next.png) { report.refused.push(`${said([...path, c])}: ${(next.message ?? next.error ?? '').slice(0, 160)}`); continue; }
-      if (next.png === at.png) report.still.push(said([...path, c]));
+      if (next.png === at.png && !c.swipe) report.still.push(said([...path, c]));
       if (c.fill || key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
     }
     report.left += todo.length;

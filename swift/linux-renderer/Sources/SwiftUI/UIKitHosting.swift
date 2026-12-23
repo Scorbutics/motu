@@ -107,9 +107,17 @@ public protocol MotuViewHosting: AnyObject {
 
 /// A UIKit view controller that holds a SwiftUI view: the view is drawn where the controller is.
 @preconcurrency @MainActor
+public struct UIHostingControllerSizingOptions: OptionSet, Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let preferredContentSize = Self(rawValue: 1), intrinsicContentSize = Self(rawValue: 2)
+}
 open class UIHostingController<Content: View>: UIViewController, MotuViewHosting {
     public var rootView: Content
     public var motuHostedView: AnyView { AnyView(rootView) }
+    /// Kept, and not applied: a hosted view keeps the whole safe area.
+    public var safeAreaRegions: SafeAreaRegions = .all
+    public var sizingOptions: UIHostingControllerSizingOptions = []
     @preconcurrency public init(rootView: Content) {
         self.rootView = rootView
         super.init()
@@ -325,4 +333,20 @@ extension UIColor {
 }
 extension UIImage {
     public convenience init(resource: ImageResource) { self.init(named: resource._name, in: resource._bundle, compatibleWith: nil)! }
+}
+
+// MARK: - Attributes
+
+extension AttributeScopes { public typealias SwiftUIAttributes = OpenSwiftUIAttributes }
+
+extension AttributeContainer {
+    /// UIKit's attributes as SwiftUI's: the colours, the lines and the spacing (a font of UIKit's is not).
+    public init(_ dictionary: [NSAttributedString.Key: Any]) {
+        self.init()
+        if let color = dictionary[.foregroundColor] as? UIColor { self[AttributeScopes.OpenSwiftUIAttributes.ForegroundColorAttribute.self] = Color(uiColor: color) }
+        if let color = dictionary[.backgroundColor] as? UIColor { self[AttributeScopes.OpenSwiftUIAttributes.BackgroundColorAttribute.self] = Color(uiColor: color) }
+        if dictionary[.underlineStyle] != nil { self[AttributeScopes.OpenSwiftUIAttributes.UnderlineStyleAttribute.self] = .single }
+        if dictionary[.strikethroughStyle] != nil { self[AttributeScopes.OpenSwiftUIAttributes.StrikethroughStyleAttribute.self] = .single }
+        if let kern = dictionary[.kern] as? CGFloat { self[AttributeScopes.OpenSwiftUIAttributes.KerningAttribute.self] = kern }
+    }
 }

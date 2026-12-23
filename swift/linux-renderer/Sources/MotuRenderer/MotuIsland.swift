@@ -1,4 +1,6 @@
+import Foundation
 import MotuProtocol
+@_spi(Headless) import OpenSwiftUI
 import SwiftUI
 import UIKit
 
@@ -27,11 +29,17 @@ public struct MotuIsland {
         fillsScreen = true
         make = { _, _ in
             // Its window is there when its content is made: UIKit code looks for it.
-            let root = MainActor.assumeIsolated { UIKitWindow.open() }
-            guard let content = MotuApp.windowContent(of: app()) else {
-                throw MotuAppError(description: "\(A.self)'s body has no window whose content is a view")
+            let root = MainActor.assumeIsolated {
+                _HeadlessTabBar.isHiddenByDefault = { UITabBar.motuIsHidden }
+                return UIKitWindow.open()
             }
-            return AnyView(UIKitPresenter(controller: root, content: content))
+            let delegates = AppDelegates()
+            let content = _HeadlessAppRoot(app: app()) { scenes in
+                if let window = MotuApp.windowContent(of: scenes) { return delegates.around(window) }
+                FileHandle.standardError.write(Data("\(A.self)'s body has no window whose content is a view\n".utf8))
+                return AnyView(EmptyView())
+            }
+            return AnyView(UIKitPresenter(controller: root, content: AnyView(content)))
         }
     }
 
@@ -61,6 +69,25 @@ public struct MotuIsland {
     }
 }
 
+/// The app's delegate and its scene's, in the environment of what the window shows where they are observable
+/// (Apple's documentation: UIApplicationDelegateAdaptor). The scene is connected when it first has a window.
+private final class AppDelegates {
+    private lazy var delegates: [Any] = MainActor.assumeIsolated {
+        [UIApplication.shared.delegate as Any?, UIKitWindow.connect() as Any?].compactMap { $0 }
+    }
+
+    func around(_ window: AnyView) -> AnyView {
+        delegates.reduce(window) { view, delegate in
+            if let object = delegate as? any (AnyObject & Observable) { return Self.observed(object, by: view) }
+            if let object = delegate as? any ObservableObject { return Self.object(object, of: view) }
+            return view
+        }
+    }
+
+    private static func observed<T: AnyObject & Observable>(_ object: T, by view: AnyView) -> AnyView { AnyView(view.environment(object)) }
+    private static func object(_ object: some ObservableObject, of view: AnyView) -> AnyView { AnyView(view.environmentObject(object)) }
+}
+
 /// The connected scene delegates, which own their windows (the scene's `delegate`, on iOS).
 @MainActor private var connected: [any UIWindowSceneDelegate] = []
 
@@ -71,15 +98,17 @@ struct MotuAppError: Error, CustomStringConvertible {
 /// What an app shows, read from the app itself. SwiftUI hosts an app's scenes and gives no API for
 /// the view in a window, so its `body` is read as data: the scene (a `WindowGroup`, wrapped in the
 /// modifiers the app put on it), then the window's content. That view is the one the app's own `body`
-/// built, its state and environment included.
+/// built, its state and environment included. (The engine evaluates that body, so the app's own state
+/// objects are kept and a change to one updates the window: _HeadlessAppRoot.)
 enum MotuApp {
-    static func windowContent<A: App>(of app: A) -> AnyView? {
-        find(app.body, depth: 0)
+    static func windowContent(of scenes: some Scene) -> AnyView? {
+        find(scenes, depth: 0)
     }
 
     private static func find(_ value: Any, depth: Int) -> AnyView? {
         guard depth < 24 else { return nil }
         if let window = value as? MotuWindow { return window.motuContent() }
+        if let modified = value as? MotuModifiedScene { return find(modified.motuScene, depth: depth + 1).map(modified.motuApply) }
         for child in Mirror(reflecting: value).children {
             if let found = find(child.value, depth: depth + 1) { return found }
         }
@@ -102,6 +131,22 @@ enum MotuApp {
 /// A scene whose content `MotuApp` can read: inside the window's own type its content's type is known.
 private protocol MotuWindow {
     func motuContent() -> AnyView?
+}
+
+/// A modifier on a scene that is one of views too (`.environment`, `.onChange`): what it does, it does to the
+/// window's content.
+private protocol MotuModifiedScene {
+    var motuScene: Any { get }
+    func motuApply(_ content: AnyView) -> AnyView
+}
+
+extension ModifiedContent: MotuModifiedScene {
+    fileprivate var motuScene: Any { content }
+    fileprivate func motuApply(_ view: AnyView) -> AnyView {
+        guard content is any Scene, let modifier = modifier as? any ViewModifier else { return view }
+        func applied(_ modifier: some ViewModifier) -> AnyView { AnyView(view.modifier(modifier)) }
+        return applied(modifier)
+    }
 }
 
 extension WindowGroup: MotuWindow {

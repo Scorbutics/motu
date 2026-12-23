@@ -70,6 +70,9 @@ enum Behaviour {
         }
     }
 
+    /// Tells who observes the view, with a value of its own set.
+    private static func scrolled(_ view: UIScrollView, _ key: String, _ value: Any) { MainActor.assumeIsolated { KeyPathObservers.changed(view, key, to: value) } }
+
     private static func rect(_ view: UIView, _ key: String) -> CGRect? { view._stubValues.stored(key) as? CGRect }
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
@@ -169,6 +172,8 @@ enum Behaviour {
                 view._stubValues.set("UIView.frame", CGRect(x: old.midX - bounds.width / 2, y: old.midY - bounds.height / 2, width: bounds.width, height: bounds.height))
                 moved(view)
             }
+        case "UIKit.UIScrollView.contentOffset=", "UIKit.UIScrollView.contentSize=", "UIKit.UIScrollView.contentInset=":
+            if let view = Arguments.get(arguments, 0, UIScrollView.self), arguments.count > 1 { scrolled(view, String(symbol.dropFirst("UIKit.UIScrollView.".count).dropLast()), arguments[1]) }
         case "UIKit.UIView.frame=":
             if let view = Arguments.get(arguments, 0, UIView.self), let frame = Arguments.get(arguments, 1, CGRect.self) {
                 if let bounds = rect(view, "UIView.bounds") { view._stubValues.set("UIView.bounds", CGRect(origin: bounds.origin, size: frame.size)) }

@@ -9,6 +9,24 @@ export function linuxSource(text) {
   // An Objective-C protocol is a class's: what `@objc` said, said in Swift before it is taken out.
   text = text.replace(/(@objc(?:\([^)]*\))?\s+(?:(?:public|internal|private|fileprivate|@\w+)\s+)*protocol\s+\w+)(\s*:\s*)?([^{]*)\{/g, (all, head, colon, bases) => (/\b(AnyObject|class)\b/.test(bases) ? all : `${head}: AnyObject${colon ? ', ' : ' '}${bases}{`));
   const free = stripped(text); const objc = free !== null; if (objc) text = free;
+  text = olderSystem(text);
+  // Darwin's own names are AppleAdditions' (Darwin.swift); the rest of its C library is Linux's.
+  text = text.replace(/^(\s*import\s+)Darwin(?:\.[\w.]+)?[ \t]*$/gm, '$1Glibc');
+  // Linux's ProcessInfo has the one process's, and its DateFormatter's names are never nil.
+  text = text.replace(/\bProcessInfo\(\)/g, 'ProcessInfo.processInfo').replace(/\b(\w+(?:\.\w+)*\.\w+Symbols)\?(?=\[)/g, 'Optional($1)?');
+  // An Objective-C protocol conforms to itself, which Swift's do not: what is fetched is asked for nothing.
+  text = text.replace(/<(\w+)\s*:\s*NSFetchRequestResult>/g, '<$1>');
+  // An extension of UIKit's class overrides nothing in Swift, as Objective-C let it: the method goes unasked.
+  text = text.replace(/^([ \t]*(?:public\s+)?extension\s+UI\w+[^{\n]*\{)/gm, '$1\u0001');
+  for (let at; (at = text.indexOf('\u0001')) >= 0;) { const end = blockEnd(text, at + 1); text = text.slice(0, at) + text.slice(at + 1, end).replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+)(\w+)|\b((?:public|open)\s+)override\s+(func\s+)(\w+)/g, (_, a, n, b, c, m) => `${(a ?? b + c).replace('open', 'public')}_motu_${n ?? m}`) + text.slice(end); }
+  // The compiler finds a Core Foundation class's members in another module only in some files: by name.
+  text = text.replace(/^.*\bCFRunLoop\w+\(.*$/gm, (l) => l.replace(/([(,]\s*)(?:CFRunLoopMode)?\.(common|default)Modes?\b/g, (_, before, m) => `${before}kCFRunLoop${m === 'common' ? 'CommonModes' : 'DefaultMode'}`).replace(/\$0\.rawValue\b/g, 'AppleAdditions.runLoopModeName($0)'));
+  // Nothing asks an object for a method by its name here: what answers for one goes by another name, and
+  // who asks one of a protocol's asks the object.
+  text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+)(responds|forwardingTarget|forwardInvocation|methodSignature)(?=\((?:to|for)\b)/g, '$1_motu_$2');
+  text = text.replace(/(?<![\w.?!)\]])([a-z]\w*)\?\.responds\(to:/g, '($1 as? NSObject)?.responds(to:');
+  // TipKit's macros, as a property wrapper and a call: `@Parameter static var x = false`, `#Rule(Self.$x) { $0 }`.
+  if (/^\s*import\s+TipKit\b/m.test(text)) text = text.replace(/@Parameter\b/g, '@Tips.Parameter').replace(/#Rule\(/g, 'Tips.Rule(');
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
   // Progress() is NSObject's on iOS, and Linux's Progress has none (an app's own Progress is another).
@@ -21,6 +39,8 @@ export function linuxSource(text) {
   text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname)(?=\s*\()/g, 'AppleAdditions.$1');
   // Declared by LinkPresentation, which UIKit is not made with here: only the share sheet calls it.
   text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+activityViewControllerLinkMetadata\b)/g, '$1');
+  // Foundation's networking is a module of its own on Linux.
+  text = text.replace(/(?<![\w.])Foundation\.(?=(?:URLSession\w*|URLRequest|HTTPURLResponse|URLCredential|URLAuthenticationChallenge|URLProtectionSpace|URLCache)\b)/g, 'FoundationNetworking.');
   // Foundation marks it unavailable on Linux: AppleAdditions' own.
   text = text.replace(/(\bprotectionSpace\s*\.\s*)serverTrust\b/g, '$1motuServerTrust');
   // An Objective-C protocol's optional method, asked for as such (`delegate?.scene?(scene, openURLContexts: urls)`):
@@ -31,7 +51,10 @@ export function linuxSource(text) {
   // their numbers.
   const cf = coreFoundation.filter(([, n]) => new RegExp(`\\b${n}\\b`).test(ios)).map(([k, n]) => `import ${k} AppleAdditions.${n}; `).join('');
   // UIKit brings CoreImage, ImageIO and Security on iOS; here CoreImage is made with UIKit.
-  const brought = /^\s*(?:@\w+\s+)*import\s+(?:SwiftUI|UIKit)\b/m.test(ios) ? [['CoreImage', /\bCI(?:Image|Filter|Context|Color|Vector)\b/], ['ImageIO', /\bk?CGImage(?:Source|Destination|Property)/], ['Security', /\bSec[A-Z]\w+\(|\bkSec[A-Z]/]].filter(([, r]) => r.test(ios)).map(([m]) => `import ${m}; `).join('') : '';
+  // (UserNotifications too; CoreSpotlight brings UniformTypeIdentifiers, and TipKit SwiftUI.)
+  const imports = (names) => new RegExp(`^\\s*(?:@\\w+\\s+)*import\\s+(?:${names})\\b`, 'm').test(ios);
+  const also = [['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation', /\bSec[A-Z]\w+\(/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
+  const brought = also + (imports('SwiftUI|UIKit') ? [['CoreImage', /\bCI(?:Image|Filter|Context|Color|Vector)\b/], ['ImageIO', /\bk?CGImage(?:Source|Destination|Property)/], ['Security', /\bSec[A-Z]\w+\(|\bkSec[A-Z]/]].filter(([m]) => !also.includes(`import ${m};`)).filter(([, r]) => r.test(ios)).map(([m]) => `import ${m}; `).join('') : '');
   const head = brought + cf;
   if (head) return { text: head + (/^\s*#/.test(ios) ? '\n' : '') + ios, objc, osIOS: ios !== text };
   return { text: ios, objc, osIOS: ios !== text };
@@ -228,6 +251,48 @@ function plainInits(files) {
 
 /** Where the block opened just before `at` ends. */
 function blockEnd(text, at) { let depth = 1, i = at; while (i < text.length && depth) { if (text[i] === '{') depth++; else if (text[i] === '}') depth--; i++; } return i; }
+
+/** The iOS the oracle's pictures are of: what an app keeps for a newer one is not reached here. */
+const system = 18.5;
+
+/** A source as a device of that iOS runs it: a branch for a newer iOS is empty, and a type of its own is not there
+ *  (its API is in no interface this port is made from). */
+function olderSystem(text) {
+  const newer = (list) => { const v = /\biOS(?:ApplicationExtension)?\s+([\d.]+)/.exec(list); return v && parseFloat(v[1]) > system; };
+  for (let from = 0; ;) {
+    const m = /#(un)?available\s*\(([^)]*)\)/g; m.lastIndex = from; const at = m.exec(text); if (!at) break;
+    from = at.index + 1; if (!newer(at[2])) continue;
+    const head = text.lastIndexOf('\n', at.index) + 1, before = text.slice(head, at.index), open = text.indexOf('{', at.index);
+    const statement = /\b(if|guard)\b(?!.*\b(?:if|guard)\b)/.exec(before); if (!statement || open < 0) continue;
+    const start = head + statement.index, close = blockEnd(text, open + 1);
+    if (statement[1] === 'if') {
+      if (at[1]) { text = `${text.slice(0, at.index)}true${text.slice(at.index + at[0].length)}`; continue; }
+      // What the block gives is asked by its type: a toolbar's content, or a plain value, is the other branch's, and an optional of
+      // some type keeps the branch that names the type, though it is never taken.
+      const type = /^[^]*\bsome\s+(\w+)(\)\?)?/.exec(text.slice(0, start)), other = /^\s*else\s*\{/.exec(text.slice(close));
+      if (type?.[2] && /^\s*\w+\(\)\s*$/.test(text.slice(open + 1, close - 1))) { text = `${text.slice(0, start)}if false ${text.slice(open)}`; continue; }
+      if (other && (/ToolbarContent$/.test(type?.[1] ?? '') || /(?::|->)\s*(?!some\b|Void\b)[\w.<>?\[\]]+\s*\{\s*$/.test(text.slice(0, start)))) {
+        const then = close + other[0].length, end = blockEnd(text, then);
+        text = `${text.slice(0, start)}${'\n'.repeat(text.slice(open, then).split('\n').length - 1)}${text.slice(then, end - 1)}${text.slice(end)}`; continue;
+      }
+      text = `${text.slice(0, start)}if false {${'\n'.repeat(text.slice(open, close).split('\n').length - 1)}}${text.slice(close)}`;
+    } else if (!at[1]) {
+      // Never past the guard: the rest of its block goes.
+      const end = blockEnd(text, close) - 1;
+      text = `${text.slice(0, start)}do ${text.slice(open, close)}${'\n'.repeat(text.slice(close, end).split('\n').length - 1)}${text.slice(end)}`;
+    }
+  }
+  for (let from = 0; ;) {
+    const m = /^[ \t]*@available\s*\(([^)]*)\)/gm; m.lastIndex = from; const at = m.exec(text); if (!at) break;
+    from = at.index + 1; if (!newer(at[1])) continue;
+    const d = /^(?:\s|\/\/.*|@\w+(?:\([^)]*\))?)*(?:(?:public|private|fileprivate|internal|open|final|static|override|nonisolated|mutating|class(?=\s+(?:func|var)))\s+)*(struct|class|enum|actor|extension|protocol|func|init|var|subscript|let|typealias)\b/.exec(text.slice(at.index + at[0].length));
+    if (!d) continue;
+    const after = at.index + at[0].length + d[0].length, open = text.indexOf('{', after), line = text.indexOf('\n', after);
+    const end = open >= 0 && (!['var', 'let', 'typealias'].includes(d[1]) || open < line) ? blockEnd(text, open + 1) : line;
+    text = text.slice(0, at.index) + '\n'.repeat(text.slice(at.index, end).split('\n').length - 1) + text.slice(end);
+  }
+  return text;
+}
 
 /** A module's sources, by file: `@objc` methods of an extension can be overridden on iOS, where a call finds the
  *  subclass's by name; Swift alone cannot. The subclass's goes by another name, and one without parameters is

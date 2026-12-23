@@ -268,6 +268,7 @@ open class NSManagedObjectContext: NSObject, Observable {
     public var mergePolicy: Any = NSMergePolicy.error
     public var shouldDeleteInaccessibleFaults = true
     public var stalenessInterval: TimeInterval = -1
+    public let userInfo = NSMutableDictionary()
     public var retainsRegisteredObjects = false
     public internal(set) var insertedObjects: Set<NSManagedObject> = []
     public internal(set) var deletedObjects: Set<NSManagedObject> = []
@@ -486,6 +487,8 @@ open class NSFetchRequest<ResultType>: NSObject, NSCopying {
     public var fetchOffset = 0
     public var fetchBatchSize = 0
     public var returnsObjectsAsFaults = true
+    public var includesPropertyValues = true
+    public var shouldRefreshRefetchedObjects = false
     public var includesPendingChanges = true
     public var includesSubentities = true
     public var relationshipKeyPathsForPrefetching: [String]?
@@ -555,6 +558,8 @@ final class Storage {
 open class NSPersistentStoreCoordinator: NSObject {
     public let managedObjectModel: NSManagedObjectModel
     let storage = Storage()
+    /// The stores added, and the one a container loads (Coordinator.swift).
+    public internal(set) var persistentStores: [NSPersistentStore] = []
     public init(managedObjectModel model: NSManagedObjectModel) {
         managedObjectModel = model
         super.init()
@@ -620,7 +625,12 @@ open class NSPersistentContainer: NSObject {
 
     /// In memory, at once: the completion handler is called before this returns, once per description.
     open func loadPersistentStores(completionHandler block: @escaping (NSPersistentStoreDescription, (any Error)?) -> Void) {
-        for description in persistentStoreDescriptions { block(description, nil) }
+        for description in persistentStoreDescriptions {
+            if !persistentStoreCoordinator.persistentStores.contains(where: { $0.url == description.url }) {
+                _ = try? persistentStoreCoordinator.addPersistentStore(ofType: description.type, configurationName: description.configuration, at: description.url, options: description.options)
+            }
+            block(description, nil)
+        }
     }
 
     open func newBackgroundContext() -> NSManagedObjectContext {

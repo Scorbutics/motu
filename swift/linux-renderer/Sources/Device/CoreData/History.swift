@@ -30,6 +30,7 @@ open class NSPersistentHistoryTransaction: NSObject {
 open class NSPersistentHistoryChangeRequest: NSPersistentStoreRequest {
     open var resultType: NSPersistentHistoryResultType = .transactionsAndChanges
     public private(set) var token: NSPersistentHistoryToken?
+    open var fetchRequest: NSFetchRequest<NSFetchRequestResult>?
     open class func fetchHistory(after token: NSPersistentHistoryToken?) -> Self { made(token) }
     open class func fetchHistory(after date: Date) -> Self { made(nil) }
     open class func fetchHistory(after transaction: NSPersistentHistoryTransaction?) -> Self { made(transaction?.token) }

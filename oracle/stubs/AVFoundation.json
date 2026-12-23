@@ -10,7 +10,7 @@
  "interfaces": [
   "AVFoundation.synthesized.swift"
  ],
- "summary": "AVFoundation: 147 types, 1446 declarations written of 413 types",
+ "summary": "AVFoundation: 147 types, 1448 declarations written of 413 types",
  "whole": false,
  "used": 805,
  "dropped": {
@@ -20,8 +20,6 @@
   "AVAssetWriterInputPixelBufferAdaptor.pixelBufferPool": "cannot find type 'CVPixelBufferPool' in scope",
   "AVAsynchronousVideoCompositionRequest.finish(withComposedVideoFrame:)": "cannot find type 'CVPixelBuffer' in scope",
   "AVAsynchronousVideoCompositionRequest.sourceFrame(byTrackID:)": "cannot find type 'CVPixelBuffer' in scope",
-  "AVCaptureDevice.RotationCoordinator.init(device:previewLayer:)": "cannot find type 'CALayer' in scope",
-  "AVCaptureDevice.RotationCoordinator.previewLayer": "cannot find type 'CALayer' in scope",
   "AVCapturePhoto.fileDataRepresentation(withReplacementMetadata:replacementEmbeddedThumbnailPhotoFormat:replacementEmbeddedThumbnailPixelBuffer:replacementDepthData:)": "cannot find type 'CVPixelBuffer' in scope",
   "AVCapturePhoto.pixelBuffer": "cannot find type 'CVPixelBuffer' in scope",
   "AVCapturePhotoFileDataRepresentationCustomizer.replacementEmbeddedThumbnailPixelBuffer(withPhotoFormat:for:)": "cannot find type 'CVPixelBuffer' in scope",

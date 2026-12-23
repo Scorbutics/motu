@@ -66,6 +66,10 @@ public struct IntentDialog: ExpressibleByStringInterpolation, Sendable {
     public let full: LocalizedStringResource, supporting: LocalizedStringResource?
     public init(_ dialog: LocalizedStringResource) { full = dialog; supporting = nil }
     public init(full: LocalizedStringResource, supporting: LocalizedStringResource) { self.full = full; self.supporting = supporting }
+    // With a symbol beside it, on iOS.
+    public init(_ dialog: LocalizedStringResource, systemImageName: String) { self.init(dialog) }
+    public init(full: LocalizedStringResource, systemImageName: String) { self.init(full) }
+    public init(full: LocalizedStringResource, supporting: LocalizedStringResource, systemImageName: String) { self.init(full: full, supporting: supporting) }
     public init(stringLiteral value: String) { self.init(LocalizedStringResource(stringLiteral: value)) }
     public init(stringInterpolation: String.LocalizationValue.StringInterpolation) { self.init(LocalizedStringResource(stringInterpolation: stringInterpolation)) }
 }
@@ -439,13 +443,13 @@ extension String { public struct IntentInputOptions: Sendable {
     // Asked of the person, on iOS: no one is asked here.
     public func needsValueError(_ dialog: IntentDialog? = nil) -> AppIntentError { AppIntentError(dialog) }
     public func needsDisambiguationError(among items: [Value.UnwrappedType], dialog: IntentDialog? = nil) -> AppIntentError { AppIntentError(dialog) }
-    public func requestValue(_ dialog: IntentDialog? = nil) async throws -> Value { throw AppIntentError.Unrecoverable.refused }
+    public func requestValue(_ dialog: IntentDialog? = nil) async throws -> Value.UnwrappedType { throw AppIntentError.Unrecoverable.refused }
     public func requestConfirmation(for item: Value.UnwrappedType, dialog: IntentDialog? = nil) async throws -> Bool { throw AppIntentError.Unrecoverable.refused }
     public func requestDisambiguation(among items: [Value.UnwrappedType], dialog: IntentDialog? = nil) async throws -> Value.UnwrappedType { throw AppIntentError.Unrecoverable.refused }
 }
 
 @propertyWrapper public final class IntentParameterDependency<Intent: AppIntent>: @unchecked Sendable {
-    public init<V>(_ keyPaths: KeyPath<Intent, IntentParameter<V>>...) {}
+    public init<each V>(_ keyPaths: repeat KeyPath<Intent, IntentParameter<each V>>) {}
     public var wrappedValue: IntentProjection<Intent>? { nil }
 }
 @dynamicMemberLookup public final class IntentProjection<Intent: AppIntent> {

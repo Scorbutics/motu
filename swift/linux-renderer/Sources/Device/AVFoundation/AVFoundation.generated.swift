@@ -24,6 +24,7 @@ import FoundationNetworking
 @_exported import AVFAudio
 @_exported import CoreMedia
 @_exported import MotuImageIO
+@_exported import MotuQuartzCore
 @_exported import MotuCoreGraphics
 
 public struct AVLayerVideoGravity: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -400,7 +401,7 @@ open class AVCaptureControl: NSObject {
     open var isEnabled: Bool { get { _stubValues.get("AVCaptureControl.isEnabled", "AVFoundation.AVCaptureControl.isEnabled", Behaviour.value("AVFoundation.AVCaptureControl.isEnabled", [self])) } set { _stubValues.set("AVCaptureControl.isEnabled", newValue); Behaviour.call("AVFoundation.AVCaptureControl.isEnabled=", [self, newValue]) } }
 }
 extension AVCaptureControl: _StubMakeable {}
-open class AVCaptureDevice: NSObject {
+open class AVCaptureDevice: NSObject { open class func `default`(for mediaType: AVMediaType) -> AVCaptureDevice? { nil }; open class func `default`(_ deviceType: AVCaptureDevice.DeviceType, for mediaType: AVMediaType?, position: AVCaptureDevice.Position) -> AVCaptureDevice? { nil }
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDevice() } }
@@ -528,7 +529,9 @@ open class AVCaptureDevice: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { RotationCoordinator() } }
+        public init(device: AVCaptureDevice, previewLayer: CALayer?) { super.init(); _stubValues.set("AVCaptureDevice.RotationCoordinator.device", device as AVCaptureDevice?); _stubValues.set("AVCaptureDevice.RotationCoordinator.previewLayer", previewLayer as CALayer?); Behaviour.call("AVFoundation.AVCaptureDevice.RotationCoordinator.init(device:previewLayer:)", [self, device, previewLayer]) }
         open var device: AVCaptureDevice? { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.device", "AVFoundation.AVCaptureDevice.RotationCoordinator.device", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.device", [self])) } }
+        open var previewLayer: CALayer? { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.previewLayer", "AVFoundation.AVCaptureDevice.RotationCoordinator.previewLayer", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.previewLayer", [self])) } }
         open var videoRotationAngleForHorizonLevelPreview: CGFloat { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelPreview", "AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelPreview", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelPreview", [self])) } }
         open var videoRotationAngleForHorizonLevelCapture: CGFloat { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture", "AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture", [self])) } }
     }
@@ -796,17 +799,15 @@ extension AVCaptureVideoDataOutputSampleBufferDelegate {
     public func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) { Behaviour.call("AVFoundation.AVCaptureVideoDataOutputSampleBufferDelegate.captureOutput(_:didOutput:from:)", [output, sampleBuffer, connection]) }
     public func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) { Behaviour.call("AVFoundation.AVCaptureVideoDataOutputSampleBufferDelegate.captureOutput(_:didDrop:from:)", [output, sampleBuffer, connection]) }
 }
-open class AVCaptureVideoPreviewLayer {
-    public let _stubValues = StubValues()
-    public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoPreviewLayer() } }
-    public init(session: AVCaptureSession) { _stubValues.set("AVCaptureVideoPreviewLayer.session", session as AVCaptureSession?); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.init(session:)", [self, session]) }
+open class AVCaptureVideoPreviewLayer: CALayer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoPreviewLayer() } }
+    public init(session: AVCaptureSession) { super.init(); _stubValues.set("AVCaptureVideoPreviewLayer.session", session as AVCaptureSession?); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.init(session:)", [self, session]) }
     open var session: AVCaptureSession? { get { _stubValues.get("AVCaptureVideoPreviewLayer.session", "AVFoundation.AVCaptureVideoPreviewLayer.session", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.session", [self])) } set { _stubValues.set("AVCaptureVideoPreviewLayer.session", newValue); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.session=", [self, newValue]) } }
     open var connection: AVCaptureConnection? { get { _stubValues.get("AVCaptureVideoPreviewLayer.connection", "AVFoundation.AVCaptureVideoPreviewLayer.connection", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.connection", [self])) } }
     open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVCaptureVideoPreviewLayer.videoGravity", "AVFoundation.AVCaptureVideoPreviewLayer.videoGravity", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.videoGravity", [self])) } set { _stubValues.set("AVCaptureVideoPreviewLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.videoGravity=", [self, newValue]) } }
     open func captureDevicePointConverted(fromLayerPoint pointInLayer: CGPoint) -> CGPoint { Stub.answer(Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)", [self, pointInLayer]), "AVFoundation.AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)") }
 }
-extension AVCaptureVideoPreviewLayer: _StubMakeable {}
 open class AVComposition: AVAsset {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVComposition() } }
     open var naturalSize: CGSize { get { _stubValues.get("AVComposition.naturalSize", "AVFoundation.AVComposition.naturalSize", Behaviour.value("AVFoundation.AVComposition.naturalSize", [self])) } }
@@ -1209,18 +1210,16 @@ extension AVPlayerItemOutput: _StubMakeable {}
     nonisolated open var isEnabled: Bool { get { _stubValues.get("AVPlayerItemTrack.isEnabled", "AVFoundation.AVPlayerItemTrack.isEnabled", Behaviour.value("AVFoundation.AVPlayerItemTrack.isEnabled", [self])) } set { _stubValues.set("AVPlayerItemTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVPlayerItemTrack.isEnabled=", [self, newValue]) } }
 }
 extension AVPlayerItemTrack: _StubMakeable {}
-open class AVPlayerLayer {
-    public let _stubValues = StubValues()
-    public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerLayer() } }
-    public init(player: AVPlayer?) { _stubValues.set("AVPlayerLayer.player", player as AVPlayer?); Behaviour.call("AVFoundation.AVPlayerLayer.init(player:)", [self, player]) }
+open class AVPlayerLayer: CALayer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerLayer() } }
+    public init(player: AVPlayer?) { super.init(); _stubValues.set("AVPlayerLayer.player", player as AVPlayer?); Behaviour.call("AVFoundation.AVPlayerLayer.init(player:)", [self, player]) }
     open var player: AVPlayer? { get { _stubValues.get("AVPlayerLayer.player", "AVFoundation.AVPlayerLayer.player", Behaviour.value("AVFoundation.AVPlayerLayer.player", [self])) } set { _stubValues.set("AVPlayerLayer.player", newValue); Behaviour.call("AVFoundation.AVPlayerLayer.player=", [self, newValue]) } }
     open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVPlayerLayer.videoGravity", "AVFoundation.AVPlayerLayer.videoGravity", Behaviour.value("AVFoundation.AVPlayerLayer.videoGravity", [self])) } set { _stubValues.set("AVPlayerLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVPlayerLayer.videoGravity=", [self, newValue]) } }
     open var isReadyForDisplay: Bool { get { _stubValues.get("AVPlayerLayer.isReadyForDisplay", "AVFoundation.AVPlayerLayer.isReadyForDisplay", Behaviour.value("AVFoundation.AVPlayerLayer.isReadyForDisplay", [self])) } }
     open var videoRect: CGRect { get { _stubValues.get("AVPlayerLayer.videoRect", "AVFoundation.AVPlayerLayer.videoRect", Behaviour.value("AVFoundation.AVPlayerLayer.videoRect", [self])) } }
     open var pixelBufferAttributes: [String : Any]? { get { _stubValues.get("AVPlayerLayer.pixelBufferAttributes", "AVFoundation.AVPlayerLayer.pixelBufferAttributes", Behaviour.value("AVFoundation.AVPlayerLayer.pixelBufferAttributes", [self])) } set { _stubValues.set("AVPlayerLayer.pixelBufferAttributes", newValue); Behaviour.call("AVFoundation.AVPlayerLayer.pixelBufferAttributes=", [self, newValue]) } }
 }
-extension AVPlayerLayer: _StubMakeable {}
 open class AVPortraitEffectsMatte: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -1251,10 +1250,8 @@ extension AVQueuedSampleBufferRendering {
     public func stopRequestingMediaData() { Behaviour.call("AVFoundation.AVQueuedSampleBufferRendering.stopRequestingMediaData()", []) }
     public var hasSufficientMediaDataForReliablePlaybackStart: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart", [self]), "AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart") } }
 }
-open class AVSampleBufferDisplayLayer {
-    public let _stubValues = StubValues()
-    public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferDisplayLayer() } }
+open class AVSampleBufferDisplayLayer: CALayer {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferDisplayLayer() } }
     open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVSampleBufferDisplayLayer.videoGravity", "AVFoundation.AVSampleBufferDisplayLayer.videoGravity", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.videoGravity", [self])) } set { _stubValues.set("AVSampleBufferDisplayLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVSampleBufferDisplayLayer.videoGravity=", [self, newValue]) } }
     open var isReadyForDisplay: Bool { get { _stubValues.get("AVSampleBufferDisplayLayer.isReadyForDisplay", "AVFoundation.AVSampleBufferDisplayLayer.isReadyForDisplay", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.isReadyForDisplay", [self])) } }
     open var timebase: CMTimebase { get { _stubValues.get("AVSampleBufferDisplayLayer.timebase", "AVFoundation.AVSampleBufferDisplayLayer.timebase", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.timebase", [self])) } }
@@ -1266,7 +1263,6 @@ open class AVSampleBufferDisplayLayer {
     open var preventsDisplaySleepDuringVideoPlayback: Bool { get { _stubValues.get("AVSampleBufferDisplayLayer.preventsDisplaySleepDuringVideoPlayback", "AVFoundation.AVSampleBufferDisplayLayer.preventsDisplaySleepDuringVideoPlayback", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.preventsDisplaySleepDuringVideoPlayback", [self])) } set { _stubValues.set("AVSampleBufferDisplayLayer.preventsDisplaySleepDuringVideoPlayback", newValue); Behaviour.call("AVFoundation.AVSampleBufferDisplayLayer.preventsDisplaySleepDuringVideoPlayback=", [self, newValue]) } }
     open var sampleBufferRenderer: AVSampleBufferVideoRenderer { get { _stubValues.get("AVSampleBufferDisplayLayer.sampleBufferRenderer", "AVFoundation.AVSampleBufferDisplayLayer.sampleBufferRenderer", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.sampleBufferRenderer", [self])) } }
 }
-extension AVSampleBufferDisplayLayer: _StubMakeable {}
 open class AVSampleBufferVideoRenderer: NSObject, AVQueuedSampleBufferRendering {
     public let _stubValues = StubValues()
     public override init() { super.init() }

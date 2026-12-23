@@ -87,7 +87,12 @@ public struct NSKeyValueObservingOptions: OptionSet, Sendable {
 public enum KeyPathObservers {
     private struct Entry { weak var observer: NSObject?; var key: String; var context: UnsafeMutableRawPointer? }
     nonisolated(unsafe) private static var entries: [ObjectIdentifier: [Entry]] = [:]
+    nonisolated(unsafe) private static var typed: [ObjectIdentifier: [ObjectIdentifier: () -> Void]] = [:]
     private static let lock = NSLock()
+    static func watch(_ object: NSObject, by observation: NSKeyValueObservation, _ told: @escaping () -> Void) { lock.withLock { typed[ObjectIdentifier(object), default: [:]][ObjectIdentifier(observation)] = told } }
+    static func unwatch(_ object: ObjectIdentifier, by observation: ObjectIdentifier) {
+        lock.withLock { typed[object]?[observation] = nil; if typed[object]?.isEmpty == true { typed[object] = nil } }
+    }
     static func add(_ observer: NSObject, to object: NSObject, _ key: String, _ context: UnsafeMutableRawPointer?) {
         lock.withLock { entries[ObjectIdentifier(object), default: []].append(Entry(observer: observer, key: key, context: context)) }
     }
@@ -101,6 +106,7 @@ public enum KeyPathObservers {
         for entry in lock.withLock({ entries[ObjectIdentifier(object)] ?? [] }) where entry.key == key {
             (entry.observer as? any KeyPathObserving)?.observeValue(forKeyPath: key, of: object, change: [.newKey: value], context: entry.context)
         }
+        for told in lock.withLock({ typed[ObjectIdentifier(object)].map { Array($0.values) } ?? [] }) { told() }
     }
 }
 extension NSObject {
@@ -108,6 +114,38 @@ extension NSObject {
     public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String) { KeyPathObservers.remove(observer, from: self, keyPath) }
     public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String, context: UnsafeMutableRawPointer?) { KeyPathObservers.remove(observer, from: self, keyPath) }
 }
+
+public enum NSKeyValueChange: UInt, Sendable { case setting = 1, insertion, removal, replacement }
+public struct NSKeyValueObservedChange<Value> {
+    public typealias Kind = NSKeyValueChange
+    public let kind: Kind, newValue: Value?, oldValue: Value?, indexes: IndexSet?, isPrior: Bool
+}
+/// One property's observation, until it is invalidated or let go.
+public final class NSKeyValueObservation: NSObject, @unchecked Sendable {
+    fileprivate var object: ObjectIdentifier?
+    public func invalidate() { if let object { KeyPathObservers.unwatch(object, by: ObjectIdentifier(self)) }; object = nil }
+    deinit { invalidate() }
+}
+public protocol _KeyValueCodingAndObserving {}
+extension NSObject: _KeyValueCodingAndObserving {}
+extension _KeyValueCodingAndObserving where Self: NSObject {
+    /// Told when what is observed says it changed (KeyPathObservers) and the value there differs from the last.
+    public func observe<Value>(_ keyPath: KeyPath<Self, Value>, options: NSKeyValueObservingOptions = [], changeHandler: @escaping (Self, NSKeyValueObservedChange<Value>) -> Void) -> NSKeyValueObservation {
+        let observation = NSKeyValueObservation()
+        observation.object = ObjectIdentifier(self)
+        var last = self[keyPath: keyPath]
+        KeyPathObservers.watch(self, by: observation) { [weak self] in
+            guard let self else { return }
+            let value = self[keyPath: keyPath], old = last
+            if let a = value as? any Equatable, same(a, old) { return }
+            last = value
+            changeHandler(self, NSKeyValueObservedChange(kind: .setting, newValue: options.contains(.new) ? value : nil, oldValue: options.contains(.old) ? old : nil, indexes: nil, isPrior: false))
+        }
+        if options.contains(.initial) { changeHandler(self, NSKeyValueObservedChange(kind: .setting, newValue: options.contains(.new) ? last : nil, oldValue: nil, indexes: nil, isPrior: false)) }
+        return observation
+    }
+}
+private func same<T: Equatable>(_ a: T, _ b: Any) -> Bool { (b as? T) == a }
 
 // MARK: - What code asks of the runtime, libc and Foundation by Apple's names
 

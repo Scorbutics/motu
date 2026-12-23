@@ -407,6 +407,8 @@ final class StubWriter {
     /// The modifiers kept, `drop` left out (`optional`, `dynamic`, `@objc`'s kin always are).
     /// Writing a protocol's default implementation: it is public, as the protocol is.
     private var publicDefault = false
+    /// Writing a protocol's requirement as a class's own method.
+    private var openRequirement = false
     private var inRequirement = false
 
     /// Writing a member that overrides one of a superclass's: it says so.
@@ -415,6 +417,7 @@ final class StubWriter {
     private func modifierText(_ list: DeclModifierListSyntax?, drop: Set<String> = [], add: [String] = []) -> String {
         var add = add
         if addOverride, !add.contains("override") { add.append("override") }
+        if openRequirement { add.insert("open", at: 0) }
         if publicDefault, !(list ?? []).contains(where: { ["public", "open"].contains($0.name.text) }) { add.insert("public", at: 0) }
         let always: Set<String> = ["optional", "dynamic", "required" /* re-added where it must */]
         // A protocol's property is not weak.
@@ -764,6 +767,7 @@ final class StubWriter {
     private func isCategory(_ ext: StubDecl) -> Bool {
         index.objectiveC.contains(ext.node.root.id) && ext.node.as(ExtensionDeclSyntax.self)?.genericWhereClause == nil
     }
+    private static let textProtocols: Set = ["UITextInput", "UIKeyInput"]
     private static let objectRoots: Set = ["UIResponder", "UIBarItem", "UIImage"]
     private func isCategoryMember(_ m: StubDecl) -> Bool { m.node.is(FunctionDeclSyntax.self) || m.node.is(VariableDeclSyntax.self) }
 
@@ -837,6 +841,23 @@ final class StubWriter {
                     write(member: m, depth: depth + 1, inProtocol: false, inExtension: false)
                 }
             }
+        }
+        // UITextField and UITextView do what UITextInput asks in methods of their own, which their interface does
+        // not print and a subclass overrides (caretRect(for:), deleteBackward()).
+        if keyword == "class", index.objectiveC.contains(node.root.id), let clause = inheritance(of: node).first {
+            var asked = clause.inheritedTypes.map { simpleName($0.type.trimmedDescription) }.filter { Self.textProtocols.contains($0) }, seen = Set<String>()
+            openRequirement = true
+            while let p = asked.popLast() {
+                guard seen.insert(p).inserted, let protocolNode = index.types[p]?.node else { continue }
+                asked += inheritance(of: protocolNode).first?.inheritedTypes.map { simpleName($0.type.trimmedDescription) }.filter { Self.textProtocols.contains($0) } ?? []
+                for m in members(of: p) where m.node.is(FunctionDeclSyntax.self) && kept.contains(m.id) {
+                    let suffix = String(m.id.dropFirst(p.count))
+                    var s: String? = id, has = false
+                    while let cur = s, !has { has = members(of: cur).contains { $0.id == cur + suffix && kept.contains($0.id) }; s = superclass(of: cur) }
+                    if !has { write(member: m, depth: depth + 1, inProtocol: false, inExtension: false) }
+                }
+            }
+            openRequirement = false
         }
         // init?(coder:) is required (NSCoding's, on iOS): every class below one that declares it has it.
         if keyword == "class", !inheritsInits(id), !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), let coding = codingAncestor(of: id) {

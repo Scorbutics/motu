@@ -334,9 +334,33 @@ final class Renderer {
     /// answered, or by its text (exact first, then contained).
     func tap(_ slot: Slot, node: Int?, text: String?) throws {
         let (target, renderer) = try find(slot, node: node, text: text, "tap")
-        guard renderer.performAccessibilityAction(on: target.engineID) else {
+        if renderer.performAccessibilityAction(on: target.engineID) { return }
+        // An element with no action of its own: VoiceOver touches the screen at its middle, which an app
+        // that takes the finger has gestures for (a row with `onTapGesture`).
+        guard slot.touches, target.bounds.count == 4 else {
             throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
         }
+        let b = target.bounds.map { CGFloat($0) / Device.scale }
+        let middle = CGPoint(x: b[0] + b[2] / 2, y: b[1] + b[3] / 2)
+        let taken = renderer.touch(.began, id: 0, at: middle)
+        _ = renderer.renderFrame(after: 0.05)
+        renderer.touch(.ended, id: 0, at: middle)
+        guard taken else { throw Contradicted("'\(target.text)' has no action, and nothing takes a touch at its middle") }
+    }
+
+    /// A finger that goes down most of the screen in half a second.
+    func swipeDown(_ slot: Slot) throws {
+        guard let renderer = slot.screen?.renderer ?? slot.renderer else { throw Contradicted("\(slot.target) is not drawn yet") }
+        let size = CGSize(width: Device.width, height: Device.height), top: CGFloat = 80, steps = 10
+        func at(_ step: Int) -> CGPoint { CGPoint(x: size.width / 2, y: top + (size.height - 2 * top) * CGFloat(step) / CGFloat(steps)) }
+        var time = renderer.currentTime
+        renderer.touch(.began, id: 0, at: at(0), time: time)
+        for step in 1 ... steps {
+            time += 0.05
+            _ = renderer.renderFrame(after: 0.05)
+            renderer.touch(.moved, id: 0, at: at(step), time: time)
+        }
+        renderer.touch(.ended, id: 0, at: at(steps), time: time + 0.02)
     }
 
     /// Types into a field, named as a tap names a control, or into the only one there is.
@@ -421,12 +445,14 @@ private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = ni
 }
 
 /// Renders until two passes draw the same thing (a state set while drawing, as a navigation title,
-/// takes a pass to show): five at most.
-private func settle(_ renderer: _HeadlessRenderer) -> _HeadlessSnapshot {
+/// takes a pass to show): five at most. An app's animation that never ends draws something else at each
+/// pass: `app` stops where it is after the pass that has been through ten seconds of it.
+private func settle(_ renderer: _HeadlessRenderer, app: Bool = false) -> _HeadlessSnapshot {
     let encoder = JSONEncoder()
     var last = renderer.render()
     var lastData = try? encoder.encode(last)
     for _ in 0..<4 {
+        if app, renderer.isEndless { return last }
         let next = renderer.render()
         let data = try? encoder.encode(next)
         if data == lastData { return next }
@@ -557,7 +583,7 @@ final class Slot {
             return fitted(snapshot, nodes: { [] })
         }
         compose()
-        return fitted(settle(renderer!), nodes: { self.renderer!.accessibilityNodes() })
+        return fitted(settle(renderer!, app: island.fillsScreen), nodes: { self.renderer!.accessibilityNodes() })
     }
 
     /// The view as it is now, handed to the engine (made the first time): rendered by whoever renders next.

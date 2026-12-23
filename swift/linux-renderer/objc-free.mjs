@@ -93,6 +93,11 @@ export function stripped(text) {
         i += all.length; changed = true; continue;
       }
     }
+    // A scene's delegate, which UIKit makes from its class.
+    if (text[i] === '.') {
+      const scene = /^\.delegateClass(\s*=\s*)([\w.]+)\.self\b/.exec(text.slice(i, i + 300));
+      if (scene) { out += `.motuDelegate${scene[1]}(${scene[2]}.self, { ${scene[2]}() })`; i += scene[0].length; changed = true; continue; }
+    }
     // The app's delegate, by its type: on iOS the runtime makes one. Here the source says how.
     if (text[i] === '@') {
       const adaptor = /^@UIApplicationDelegateAdaptor\b(?:\s*\(\s*([\w.]+)\.self\s*\)|(?=\s+(?:(?:private|fileprivate|internal|public|static)(?:\(set\))?\s+)*var\s+\w+\s*:\s*([\w.]+)))/.exec(text.slice(i, i + 300));

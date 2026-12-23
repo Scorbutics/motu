@@ -83,6 +83,16 @@ open class NSItemProvider: NSObject, @unchecked Sendable {
 
     private func missing(_ type: String) -> any Error { NSError(domain: ErrorCode.domain, code: -1000, userInfo: [NSLocalizedDescriptionKey: "Cannot load representation of type \(type)"]) }
 
+    /// The representation in a file: the item itself when it is one, else its bytes in a new one.
+    @discardableResult open func loadInPlaceFileRepresentation(forTypeIdentifier typeIdentifier: String, completionHandler: @escaping @Sendable (URL?, Bool, (any Error)?) -> Void) -> Progress {
+        loadItem(forTypeIdentifier: typeIdentifier) { item, error in
+            if let url = item as? URL { return completionHandler(url, true, nil) }
+            guard let data = item as? Data ?? (item as? String).map({ Data($0.utf8) }) else { return completionHandler(nil, false, error) }
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            do { try data.write(to: file); completionHandler(file, false, nil) } catch { completionHandler(nil, false, error) }
+        }
+        return Progress(totalUnitCount: 1)
+    }
     open func hasItemConformingToTypeIdentifier(_ typeIdentifier: String) -> Bool { registeredTypeIdentifiers.contains(typeIdentifier) }
     open func loadItem(forTypeIdentifier typeIdentifier: String, options: [AnyHashable: Any]? = nil, completionHandler: (@Sendable (Any?, (any Error)?) -> Void)? = nil) {
         guard let item = items.first(where: { $0.type == typeIdentifier }) else { completionHandler?(nil, missing(typeIdentifier)); return }
@@ -202,6 +212,14 @@ extension URL {
     /// Every file is the app's own here.
     public func startAccessingSecurityScopedResource() -> Bool { true }
     public func stopAccessingSecurityScopedResource() {}
+
+    /// As `URL.FormatStyle` writes it by default: the scheme, the host, a port that is not HTTP's own, the path.
+    public func formatted() -> String {
+        guard var parts = URLComponents(url: self, resolvingAgainstBaseURL: true) else { return absoluteString }
+        (parts.user, parts.password, parts.query, parts.fragment) = (nil, nil, nil, nil)
+        if ["http": 80, "https": 443][parts.scheme?.lowercased() ?? ""] == parts.port { parts.port = nil }
+        return parts.string ?? absoluteString
+    }
 }
 
 extension UserDefaults {

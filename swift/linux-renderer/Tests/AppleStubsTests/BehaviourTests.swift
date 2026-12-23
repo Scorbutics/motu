@@ -1,7 +1,10 @@
 // The kind-B stubs as an app uses them: defaults (the Simulator's own answers), knobs, witnesses, and
 // callbacks delivered later on the main queue (docs/proposals/ios-apple-stubs.md).
 import AVFAudio
+import AppleAdditions
 import AppleStubs
+import CloudKit
+import CoreData
 import CoreHaptics
 import Foundation
 import GameKit
@@ -182,7 +185,72 @@ final class BehaviourTests: XCTestCase {
         XCTAssertEqual(UIImage(cgImage: bitmap).size, CGSize(width: 1, height: 1))
     }
 
+    /// A device nobody is signed in to iCloud on answers, and refuses.
+    func testCloudKitAnswersThatThereIsNoAccount() { MainActor.assumeIsolated {
+        let answers = Answers()
+        CKContainer.default().accountStatus { status, error in answers.add("\(status == .noAccount) \(error == nil)") }
+        CKContainer.default().privateCloudDatabase.fetch(withRecordID: CKRecord.ID(recordName: "a")) { record, error in
+            answers.add("\(record == nil) \((error as? CKError)?.code == .notAuthenticated)")
+        }
+        drain { answers.all.count == 2 }
+        XCTAssertEqual(answers.all, ["true true", "true true"])
+    } }
+
+    func testACoordinatorKeepsTheStoresItIsGiven() throws {
+        let coordinator = NSPersistentStoreCoordinator(managedObjectModel: NSManagedObjectModel()), url = URL(fileURLWithPath: "/nowhere/a.sqlite")
+        let store = try coordinator.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: url, options: [NSReadOnlyPersistentStoreOption: true])
+        XCTAssertTrue(coordinator.persistentStore(for: url) === store && store.isReadOnly)
+        XCTAssertThrowsError(try coordinator.replacePersistentStore(at: url, withPersistentStoreFrom: url, ofType: NSSQLiteStoreType))
+        try coordinator.remove(store)
+        XCTAssertNil(coordinator.persistentStore(for: url))
+    }
+
+    /// The bar's proxy is one object, and what is set on it holds until the next launch.
+    func testAnAppearanceIsKept() { MainActor.assumeIsolated {
+        XCTAssertFalse(UITabBar.motuIsHidden)
+        UITabBar.appearance().isHidden = true
+        XCTAssertTrue(UITabBar.motuIsHidden && UITabBar.appearance() === UITabBar.appearance())
+        Knobs.reset()
+        XCTAssertFalse(UITabBar.motuIsHidden)
+    } }
+
+    /// The app delegate names the scene's delegate, which is made once, given the scene and told.
+    func testTheAppsSceneIsConnectedToTheDelegateItNames() { MainActor.assumeIsolated {
+        final class Scene: NSObject, UIWindowSceneDelegate {
+            var told: [String] = []
+            func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) { told.append("connect") }
+            func sceneDidBecomeActive(_ scene: UIScene) { told.append("active") }
+        }
+        final class Delegate: NSObject, UIApplicationDelegate {
+            func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+                let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+                configuration.motuDelegate = (Scene.self, { Scene() })
+                return configuration
+            }
+        }
+        let delegate = Delegate()
+        UIApplication.shared.delegate = delegate
+        defer { UIApplication.shared.delegate = nil }
+        UIKitWindow.open()
+        let made = UIKitWindow.connect() as? Scene
+        XCTAssertEqual(made?.told, ["connect", "active"])
+        XCTAssertTrue(UIApplication.shared.connectedScenes.first?.delegate === made)
+    } }
+
+    func testAURLIsWrittenWithoutItsQueryNorHTTPsOwnPort() {
+        XCTAssertEqual(URL(string: "https://me:pw@example.com:443/a/b?q=1#f")?.formatted(), "https://example.com/a/b")
+        XCTAssertEqual(URL(string: "http://example.com:8080/a")?.formatted(), "http://example.com:8080/a")
+    }
+
     @MainActor func testTheSettingsLinkIsAURL() {
         XCTAssertNotNil(URL(string: UIApplication.openSettingsURLString))
     }
+}
+
+/// What callbacks said, from whichever thread.
+private final class Answers: @unchecked Sendable {
+    private let lock = NSLock()
+    private var said: [String] = []
+    var all: [String] { lock.withLock { said } }
+    func add(_ text: String) { lock.withLock { said.append(text) } }
 }

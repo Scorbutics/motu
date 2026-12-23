@@ -101,13 +101,13 @@ open class VNRecognizeTextRequest: VNImageBasedRequest, VNRequestProgressProvidi
     open var recognitionLevel: VNRequestTextRecognitionLevel { get { _stubValues.get("VNRecognizeTextRequest.recognitionLevel", "Vision.VNRecognizeTextRequest.recognitionLevel", Behaviour.value("Vision.VNRecognizeTextRequest.recognitionLevel", [self])) } set { _stubValues.set("VNRecognizeTextRequest.recognitionLevel", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.recognitionLevel=", [self, newValue]) } }
     open var usesLanguageCorrection: Bool { get { _stubValues.get("VNRecognizeTextRequest.usesLanguageCorrection", "Vision.VNRecognizeTextRequest.usesLanguageCorrection", Behaviour.value("Vision.VNRecognizeTextRequest.usesLanguageCorrection", [self])) } set { _stubValues.set("VNRecognizeTextRequest.usesLanguageCorrection", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.usesLanguageCorrection=", [self, newValue]) } }
     open var automaticallyDetectsLanguage: Bool { get { _stubValues.get("VNRecognizeTextRequest.automaticallyDetectsLanguage", "Vision.VNRecognizeTextRequest.automaticallyDetectsLanguage", Behaviour.value("Vision.VNRecognizeTextRequest.automaticallyDetectsLanguage", [self])) } set { _stubValues.set("VNRecognizeTextRequest.automaticallyDetectsLanguage", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.automaticallyDetectsLanguage=", [self, newValue]) } }
+    open var results: [VNRecognizedTextObservation]? { get { _stubValues.get("VNRecognizeTextRequest.results", "Vision.VNRecognizeTextRequest.results", Behaviour.value("Vision.VNRecognizeTextRequest.results", [self])) } }
 }
 open class VNRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNRequest() } }
     public init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNRequest.init(completionHandler:)", [self, completionHandler]) }
-    open var results: [VNObservation]? { get { _stubValues.get("VNRequest.results", "Vision.VNRequest.results", Behaviour.value("Vision.VNRequest.results", [self])) } }
     open var completionHandler: VNRequestCompletionHandler? { get { _stubValues.get("VNRequest.completionHandler", "Vision.VNRequest.completionHandler", Behaviour.value("Vision.VNRequest.completionHandler", [self])) } }
     open var revision: Int { get { _stubValues.get("VNRequest.revision", "Vision.VNRequest.revision", Behaviour.value("Vision.VNRequest.revision", [self])) } set { _stubValues.set("VNRequest.revision", newValue); Behaviour.call("Vision.VNRequest.revision=", [self, newValue]) } }
     open func cancel() { Behaviour.call("Vision.VNRequest.cancel()", [self]) }
@@ -143,7 +143,7 @@ open class VNImageRequestHandler: NSObject {
     open func perform(_ requests: [VNRequest]) throws { Behaviour.call("Vision.VNImageRequestHandler.perform(_:)", [self, requests]) }
 }
 extension VNImageRequestHandler: _StubMakeable {}
-public protocol VNRequestRevisionProviding {
+public protocol VNRequestRevisionProviding: AnyObject {
     var requestRevision: Int { get }
 }
 extension VNRequestRevisionProviding {

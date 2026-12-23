@@ -22,3 +22,7 @@ test('its where clause reads the error it bound', () => {
 test('a catch of any other type is left alone', () => {
   assert.equal(flat('} catch let e as MyError {'), '} catch let e as MyError {');
 });
+
+test("a scene's delegate is given with how to make it", () => {
+  assert.equal(flat('config.delegateClass = SceneDelegate.self'), 'config.motuDelegate = (SceneDelegate.self, { SceneDelegate() })');
+});

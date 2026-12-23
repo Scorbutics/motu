@@ -25,11 +25,15 @@ import { aliases, appUnits, implicitImports } from './units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
-const [appsDir, capture, outFile, ...only] = process.argv.slice(2);
+// `--held-out` in place of the names: the held-out apps, once, at the end. Counts only: no file is written,
+// no error, name or cause is shown, so that nothing can be fixed from it.
+const [appsDir, capture, outFile, ...asked] = process.argv.slice(2);
+const final = asked.length === 1 && asked[0] === '--held-out';
 if (!outFile) { console.error('usage: node survey.mjs <apps dir> <capture dir> <out.json> [owner/name …]'); process.exit(2); }
 const held = JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8'));
-const skip = new Set([...held.apps, ...held.notIOS]);
-for (const a of only) if (held.apps.includes(a)) { console.error(`${a} is held out`); process.exit(2); }
+const only = final ? held.apps : asked;
+const skip = new Set([...(final ? [] : held.apps), ...held.notIOS]);
+if (!final) for (const a of only) if (held.apps.includes(a)) { console.error(`${a} is held out`); process.exit(2); }
 const apps = readFileSync(join(here, '../coverage/apps.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).filter((a) => !skip.has(a) && (!only.length || only.includes(a)));
 
 // The samples host's build: its flags for a real app (Wiggles), its modules, its macros.
@@ -144,10 +148,14 @@ async function survey(app) {
 }
 
 const queue = [...apps]; const results = [];
-const save = () => writeFileSync(outFile, JSON.stringify([...results].sort((a, b) => a.app.localeCompare(b.app)), null, 1));
+const save = () => final || writeFileSync(outFile, JSON.stringify([...results].sort((a, b) => a.app.localeCompare(b.app)), null, 1));
 await Promise.all([0, 1, 2].map(async () => {
   for (let a; (a = queue.shift());) {
     const r = await survey(a).catch((e) => ({ app: a, error: String(e.stack ?? e) })); results.push(r); save();
+    if (final) {
+      console.log(r.error ? `${a.padEnd(28)} could not be checked` : `${a.padEnd(28)} files ${r.clean}/${r.files} clean · errors ${r.errors.filter((e) => !e.third).length} · packages ${Object.values(r.packages).filter((p) => !p.errors).length}/${Object.keys(r.packages).length} clean · unchecked files ${r.unchecked.length} · modules missing ${Object.keys(r.missing).length}${r.crashed ? ' · a module did not compile' : ''}`);
+      continue;
+    }
     console.log(`${r.app.padEnd(42)} ${r.error ? 'ERROR ' + r.error.split('\n')[0] : `files ${String(r.clean).padStart(3)}/${String(r.files).padEnd(3)} clean · errors ${String(r.errors.filter((e) => !e.third).length).padStart(4)}${Object.keys(r.packages).length ? ` + packages ${Object.entries(r.packages).map(([k, p]) => `${k} ${p.errors}`).join(', ')}` : ''} · ${r.seconds}s${r.unchecked.length ? ` · UNCHECKED ${r.unchecked.length}` : ''} · missing ${Object.keys(r.missing).join(', ') || '-'}${r.crashed ? ` · CRASH ${r.crashed}` : ''}`}`);
   }
 }));

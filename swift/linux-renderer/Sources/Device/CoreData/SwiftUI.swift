@@ -62,7 +62,8 @@ extension FetchRequest where Result: NSManagedObject {
         entityOf = { $0.model?.entity(for: Result.self)?.name }
     }
 
-    public init(sortDescriptors: [SortDescriptor<Result>], predicate: NSPredicate? = nil, animation: Animation? = nil) {
+    /// (No descriptors at all are NSSortDescriptors.)
+    @_disfavoredOverload public init(sortDescriptors: [SortDescriptor<Result>], predicate: NSPredicate? = nil, animation: Animation? = nil) {
         self.init(sortDescriptors: sortDescriptors.map { descriptor in
             let sort = NSSortDescriptor(key: nil, ascending: descriptor.order == .forward)
             SortKeys.comparators[ObjectIdentifier(sort)] = { a, b in

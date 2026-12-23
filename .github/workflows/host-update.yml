@@ -6,7 +6,7 @@
 # ONE-TIME SETUP, outside this file, in an ENVIRONMENT named `motu-lagoon-host` (Settings → Environments) whose
 # deployment branches are limited to `main`. Kept there rather than as repository secrets, the key is out of
 # reach of a workflow edited on another branch:
-#   secret   MOTU_ORACLE_VM_SSH_PRIVATE_KEY   the key `ubuntu` accepts on the box
+#   secret   MOTU_ORACLE_VM_SSH_PRIVATE_KEY   the key `ubuntu` accepts on the box (the file, or base64 of it)
 #   variable MOTU_ORACLE_KNOWN_HOSTS          the box's own key, from a computer that already trusts it:
 #                                             ssh-keygen -F motu.bulgarelli.dev
 #   variable MOTU_ORACLE_HOST                 optional: another name for the box (default motu.bulgarelli.dev)
@@ -43,7 +43,15 @@ jobs:
           fi
           umask 077
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/motu
+          # The key file as it is, or base64 of it (one line, as other places keep it).
+          case "$SSH_KEY" in
+            *"-----BEGIN "*) printf '%s\n' "$SSH_KEY" > ~/.ssh/motu ;;
+            *) printf '%s' "$SSH_KEY" | base64 -di > ~/.ssh/motu || true ;;
+          esac
+          if ! grep -q -- '-----BEGIN .*PRIVATE KEY-----' ~/.ssh/motu; then
+            echo "::error::MOTU_ORACLE_VM_SSH_PRIVATE_KEY is neither a private key file nor base64 of one."
+            exit 1
+          fi
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       - name: Pull, rebuild, restart

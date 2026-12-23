@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Panel, PanelHead } from "@motu/chrome/react"
+import { Panel, PanelHead } from "@motujs/chrome/react"
 
 /**
  * WHERE THE SHARE-LINKS PAGE'S PARTS SIT — once, for the page and the lagoon (the archipelago's root).

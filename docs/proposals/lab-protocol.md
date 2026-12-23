@@ -499,6 +499,24 @@ passes `lab check --spawn "./motu/android/run-renderer.sh --no-daemon" --tcp --t
 `MOTU_RENDERER_PORT=0`, ~30 s), and tapping Dev's "Mark paid" where Ben's was asserted is exit 1. A
 tap by text now matches a node's content description as well as its text — what TalkBack names it by.
 
+### Backends, on assay (`packages/lab/src/backend.mjs`)
+
+A backend became a product adapter over `createLab`, not a protocol change and not a second framework. The
+frame is a delivery, `advance` delivers, and the only new vocabulary (`fail`, `settle`, `tick`, `elapse`) is
+ordinary declared actions. Decided on the way:
+
+- **assay's declaration is the source of the knobs, its corpus the exit.** The first idea was
+  `.assay/nodes.json`, whose nodes say how to intercept a call. `operations.json` is better: it is per
+  operation, and a gate already keeps it true. The faults themselves stay with the product's stand-ins,
+  because assay's interception answers statically and "it took effect and we never heard" cannot be said.
+- **No dependency either way.** The product passes the seam and the declaration in.
+- **`flows` may be a function**, because evidence lives where `@motujs/lab` does not resolve.
+- **JS got `listen()` and `adapters/js`**: a server's stdout is its logs, so stdio was not usable.
+
+First product: a payment pipeline of four chained requests, on its real schema. The sweep of its declared
+calls reached a failure its tests had not, swallowed with no retry, and the ledger of one state showed a
+write its assay declaration was missing.
+
 ## Open questions
 
 - **Params beyond scalars.** A party is a list of `{species, level, moves}`. Does the manifest's type

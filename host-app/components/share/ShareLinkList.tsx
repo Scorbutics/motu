@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
-import { Button, Empty, Grow, List, ListItem, Pill, Row, Sub, Trail } from "@motu/chrome/react"
-import type { MotuTone } from "@motu/chrome/react"
+import { Button, Empty, Grow, List, ListItem, Pill, Row, Sub, Trail } from "@motujs/chrome/react"
+import type { MotuTone } from "@motujs/chrome/react"
 import { isLive } from "@/src/auth/share-link-rules"
 import type { ShareLinkRow } from "@/src/share/share-links-source"
 

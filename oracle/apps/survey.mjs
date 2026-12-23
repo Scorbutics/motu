@@ -6,7 +6,10 @@
 // samples host built (examples/ios-samples/motu/linux/.build). It gets what an app gets on iOS or in our
 // hosts: Combine, Observation and AppleAdditions with Foundation, no Objective-C names (objc-free.mjs),
 // `os(iOS)` true, the classes Xcode generates for its Core Data models and the names for its asset
-// catalogs, and its own local packages as modules (compiled even with errors).
+// catalogs, and its own local packages as modules (compiled even with errors). So are the third-party
+// packages and pods it imports, from their own sources at the versions it asks for (packages.mjs; cloned
+// into <apps dir>/../packages, none of their code or manifests run): their errors count as the app's, for
+// it does not compile without them.
 //
 // A module that is not there is replaced by an empty one, so the rest of the app is still checked: what
 // it was used for comes out as unknown names. Each error is then given a cause:
@@ -14,12 +17,11 @@
 //   sdk-frameworks), a third-party module, Foundation or the language on Linux, or `cascade`: an error
 //   on a line, or about a type, that another cause already explains.
 // ERROR COUNTS ARE A LOWER BOUND: the compiler stops looking inside an expression it cannot type.
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
-import { appTargets, walk } from './xcode.mjs';
+import { aliases, appUnits, implicitImports } from './units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -49,11 +51,12 @@ shared.push('-I', modules, '-Xfrontend', '-load-plugin-executable', '-Xfrontend'
 // Foundation (SwiftUI, UIKit and Combine re-export it), URLSession (Foundation's own on iOS, in
 // FoundationNetworking on Linux), @FetchRequest (SwiftUI's on iOS, in motu's CoreData module). OUR HOSTS
 // DO NOT GIVE THE LAST TWO: each is an implicit import to add there.
-for (const m of ['Foundation', 'FoundationNetworking', 'CoreData', 'Observation', 'AppleAdditions', 'MotuCombine']) shared.push('-Xfrontend', '-import-module', '-Xfrontend', m);
-shared.push('-module-alias', 'Combine=MotuCombine', '-module-alias', 'os=MotuOS', '-module-alias', 'OSLog=MotuOSLog', '-module-alias', 'CryptoKit=Crypto', '-module-alias', 'QuartzCore=MotuQuartzCore', '-module-alias', 'ImageIO=MotuImageIO', '-parse-as-library', '-DDEBUG', '-suppress-warnings');
+for (const m of implicitImports) shared.push('-Xfrontend', '-import-module', '-Xfrontend', m);
+for (const [name, module] of Object.entries(aliases)) shared.push('-module-alias', `${name}=${module}`);
+shared.push('-parse-as-library', '-suppress-warnings');
 
 const toolchain = resolve(dirname(swiftc), '../lib/swift/linux');
-const have = new Set(['Combine', 'CryptoKit', 'os', 'OSLog', 'QuartzCore', 'ImageIO', 'Swift', 'Glibc', 'CoreFoundation', ...readdirSync(modules).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12)),
+const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...readdirSync(modules).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12)),
   ...readdirSync(toolchain).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
 
 // Which frameworks declare a name publicly.
@@ -66,19 +69,9 @@ for (const dir of ['sdk-interfaces', 'sdk-frameworks']) for (const f of readdirS
   }
 }
 
-const importLine = /^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:public\s+|internal\s+|private\s+|fileprivate\s+|package\s+)?import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(\w+)/gm;
 const run = (cmd, a, options) => new Promise((done) => execFile(cmd, a, { maxBuffer: 1 << 28, ...options }, (error, stdout, stderr) => done({ code: error ? error.code ?? 1 : 0, signal: error?.signal, stdout, stderr })));
 // The driver's flags as its frontend takes them (what -Xfrontend carries, and -Xcc, which both take).
 const frontend = (flags) => { const out = []; for (let i = 0; i < flags.length; i++) { if (flags[i] === '-Xfrontend') continue; out.push(flags[i]); } return [...out, '-target', 'x86_64-unknown-linux-gnu']; };
-const id = (s) => s.replace(/\W/g, '_').replace(/^(\d)/, '_$1');
-
-/** The names Xcode generates for an asset catalog's colours and images (Xcode 15). */
-function assetNames(catalogs) {
-  const names = { colorset: new Set(), imageset: new Set() };
-  for (const c of catalogs) walk(c, (p, dir) => { const m = dir && /([^/]+)\.(colorset|imageset)$/.exec(p); if (m) names[m[2]].add(m[1]); });
-  const symbol = (n) => { const w = n.split(/[^A-Za-z0-9]+/).filter(Boolean); if (!w.length) return null; const s = w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join(''); return /^\d/.test(s) ? '_' + s : s; };
-  return { colors: [...new Set([...names.colorset].map(symbol))].filter(Boolean), images: [...new Set([...names.imageset].map(symbol))].filter(Boolean) };
-}
 
 const missingName = [
   /cannot find (?:type |operator )?'([^']+)' in scope/, /has no member '([^']+)'/, /unknown attribute '([^']+)'/,
@@ -86,48 +79,17 @@ const missingName = [
 ];
 
 async function survey(app) {
-  const root = join(appsDir, app.replace('/', '__'));
-  const projects = []; walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { projects.push(p); return false; } });
-  const target = projects.flatMap(appTargets).sort((a, b) => b.swiftFiles.length - a.swiftFiles.length)[0];
-  if (!target) return { app, error: 'no iOS application target' };
   const work = join(appsDir, '../survey', app.replace('/', '__')); rmSync(work, { recursive: true, force: true }); mkdirSync(join(work, 'modules'), { recursive: true });
-  const rewriting = { objc: 0, osIOS: 0 };
-  const copy = (files, dir) => files.map((f, i) => {
-    let text = readFileSync(f, 'utf8');
-    const free = stripped(text); if (free !== null) { rewriting.objc++; text = free; }
-    // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
-    text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.\w+[ \t]*$/gm, '$1');
-    const ios = text.replace(/^(\s*#(?:else)?if\b.*)$/gm, (l) => l.replace(/\bos\(iOS\)/g, 'canImport(UIKit)').replace(/\btargetEnvironment\(simulator\)/g, 'canImport(UIKit)')); if (ios !== text) { rewriting.osIOS++; text = ios; }
-    mkdirSync(dir, { recursive: true }); const to = join(dir, `${i}~${basename(f)}`); writeFileSync(to, text); return to;
-  });
-  const imports = (files) => { const s = new Map(); for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(importLine)) s.set(m[1], (s.get(m[1]) ?? 0) + 1); return s; };
-
-  // The app's local packages: each Sources/<Module>.
-  const local = new Map();
-  walk(root, (p, dir) => { if (!dir) { if (basename(p) !== 'Package.swift') return; const src = join(dirname(p), 'Sources'); if (!existsSync(src)) return;
-    for (const m of readdirSync(src, { withFileTypes: true })) if (m.isDirectory()) { const files = []; walk(join(src, m.name), (f, d) => { if (!d && f.endsWith('.swift')) files.push(f); }); if (files.length) local.set(m.name, files); } } });
-  const units = [...local].map(([name, files]) => ({ name, files: copy(files, join(work, name)) }));
-  // What SwiftPM generates for a package's resources.
-  for (const u of units) if (u.files.some((f) => /\bBundle\.module\b|bundle: \.module/.test(readFileSync(f, 'utf8')))) { const f = join(work, u.name, 'Bundle~module.swift'); writeFileSync(f, 'import Foundation\nextension Bundle { static let module = Bundle.main }\n'); u.files.push(f); }
-  const main = { name: id(target.name), files: copy(target.swiftFiles, join(work, id(target.name))), app: true };
-  units.push(main);
-  for (const m of target.models) { const out = join(main.files.length ? dirname(main.files[0]) : work, `${basename(m, '.xcdatamodeld')}~CoreData.swift`); try { execFileSync(join(build, 'debug/motu-coredata-codegen-tool'), [m, out], { stdio: 'ignore' }); if (existsSync(out)) main.files.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }
-  for (const u of units) u.imports = imports(u.files);
-
-  const localNames = new Set(units.map((u) => u.name)); const missing = {};
-  for (const u of units) for (const [m, n] of u.imports) if (!have.has(m) && !localNames.has(m)) (missing[m] ??= { files: 0, apple: appleModules.has(m) }).files += n;
+  const { target, units: order, missing, rewriting, error } = await appUnits(app, { appsDir, work, have, codegen: join(build, 'debug/motu-coredata-codegen-tool') });
+  if (error) return { app, error };
+  for (const m of Object.keys(missing)) missing[m].apple = appleModules.has(m);
   writeFileSync(join(work, 'empty.swift'), '');
   for (const m of Object.keys(missing)) await run(swiftc, ['-emit-module', '-parse-as-library', '-module-name', m, '-emit-module-path', join(work, 'modules', `${m}.swiftmodule`), join(work, 'empty.swift')]);
-
-  // Imported modules first.
-  const order = []; const visit = (u, seen = new Set()) => { if (order.includes(u) || seen.has(u)) return; seen.add(u); for (const m of u.imports.keys()) { const d = units.find((x) => x.name === m && x !== u); if (d) visit(d, seen); } if (!order.includes(u)) order.push(u); };
-  visit(main);
-  const assets = assetNames(target.assets);
   const own = new Set(); for (const u of order) for (const f of u.files) for (const d of readFileSync(f, 'utf8').matchAll(/\b(?:class|struct|enum|protocol|typealias|func|var|let|case|actor)\s+`?(\w+)/g)) own.add(d[1]);
   const errors = []; const unchecked = []; let crashed = null; const t0 = Date.now();
   for (const u of order) {
     // Swift 6 apps too are read as Swift 5: concurrency checks are not what stops them on Linux.
-    const flags = [...shared, '-swift-version', '5', '-I', join(work, 'modules'), '-module-name', u.name, ...target.conditions.split(/\s+/).filter((c) => /^\w+$/.test(c)).map((c) => `-D${c}`)];
+    const flags = ['-I', join(work, 'modules'), ...shared, '-swift-version', '5', '-module-name', u.name, ...u.defines.map((c) => `-D${c}`)];
     if (target.bareSlashRegex) flags.push('-enable-bare-slash-regex');
     // One unit, going on after errors: in batches the compiler stops at the first file that fails, and
     // the rest reads as clean.
@@ -148,7 +110,7 @@ async function survey(app) {
     }
     writeFileSync(join(work, `${u.name}.log`), r.stderr + r.stdout);
     const seen = new Set();
-    for (const m of (r.stderr + r.stdout).matchAll(/^(\/[^\n:]+|<unknown>):(\d+):(\d+): error: (.*)$/gm)) { const k = m[0]; if (seen.has(k)) continue; seen.add(k); errors.push({ unit: u.name, file: m[1].replace(work + '/', ''), line: +m[2], message: m[4] }); }
+    for (const m of (r.stderr + r.stdout).matchAll(/^(\/[^\n:]+|<unknown>):(\d+):(\d+): error: (.*)$/gm)) { const k = m[0]; if (seen.has(k)) continue; seen.add(k); errors.push({ unit: u.name, ...(u.third && { third: true }), file: m[1].replace(work + '/', ''), line: +m[2], message: m[4] }); }
     if (!u.app && !existsSync(join(work, 'modules', `${u.name}.swiftmodule`))) crashed ??= `${u.name}: no module emitted`;
     // It failed and said nothing of a file: nothing was checked, so nothing is clean.
     if (r.code && !seen.size && !unchecked.length) unchecked.push(...u.files.map((f) => f.replace(work + '/', '')));
@@ -163,7 +125,6 @@ async function survey(app) {
     if (!name) { e.cause = 'other'; continue; }
     e.name = name;
     const type = /(?:value of )?type '([^']+)' has no/.exec(e.message)?.[1]?.replace(/<.*/, '').split('.').pop();
-    if (type && assets.colors.includes(name) | assets.images.includes(name) && /Color|Image|ShapeStyle|View/.test(type)) { e.cause = 'asset symbol'; continue; }
     if (own.has(name) && !type) { e.cause = 'cascade'; continue; }
     // A member is its type's framework's; `os` is OSLog's other name.
     const typed = type && !own.has(type) ? [...(declares.get(type) ?? [])].filter((f) => /^(UI|NS)[A-Z]/.test(type) ? f !== 'SwiftUI' : true) : [];
@@ -175,10 +136,11 @@ async function survey(app) {
   }
   const named = new Set(errors.filter((e) => !['other', 'cascade'].includes(e.cause)).map((e) => `${e.file}:${e.line}`));
   for (const e of errors) if (e.cause === 'other' && [-2, -1, 0, 1, 2].some((d) => named.has(`${e.file}:${e.line + d}`))) e.cause = 'cascade';
-  const files = order.reduce((a, u) => a + u.files.length, 0);
-  const bad = new Set(errors.map((e) => e.file));
-  return { app, target: target.name, swift: target.swift, files, filesWithErrors: bad.size, clean: files - new Set([...bad, ...unchecked]).size, lines: order.reduce((a, u) => a + u.files.reduce((b, f) => b + readFileSync(f, 'utf8').split('\n').length, 0), 0),
-    localModules: order.filter((u) => !u.app).map((u) => u.name), missing, rewriting, bridging: !!target.bridging, objc: target.objc.length, seconds: Math.round((Date.now() - t0) / 1000), crashed, unchecked, errors };
+  // The app's own files; its packages' are counted apart.
+  const mine = order.filter((u) => !u.third); const files = mine.reduce((a, u) => a + u.files.length, 0);
+  const bad = new Set(errors.filter((e) => !e.third).map((e) => e.file));
+  return { app, target: target.name, swift: target.swift, files, filesWithErrors: bad.size, clean: files - new Set([...bad, ...unchecked.filter((f) => mine.some((u) => f.startsWith(`${u.name}/`)))]).size, lines: order.reduce((a, u) => a + u.files.reduce((b, f) => b + readFileSync(f, 'utf8').split('\n').length, 0), 0),
+    localModules: order.filter((u) => !u.app && !u.third).map((u) => u.name), packages: Object.fromEntries(order.filter((u) => u.third).map((u) => [u.name, { from: u.third, files: u.files.length, errors: errors.filter((e) => e.unit === u.name).length }])), missing, rewriting, bridging: !!target.bridging, objc: target.objc.length, seconds: Math.round((Date.now() - t0) / 1000), crashed, unchecked, errors };
 }
 
 const queue = [...apps]; const results = [];
@@ -186,6 +148,6 @@ const save = () => writeFileSync(outFile, JSON.stringify([...results].sort((a, b
 await Promise.all([0, 1, 2].map(async () => {
   for (let a; (a = queue.shift());) {
     const r = await survey(a).catch((e) => ({ app: a, error: String(e.stack ?? e) })); results.push(r); save();
-    console.log(`${r.app.padEnd(42)} ${r.error ? 'ERROR ' + r.error.split('\n')[0] : `files ${String(r.clean).padStart(3)}/${String(r.files).padEnd(3)} clean · errors ${String(r.errors.length).padStart(4)} · ${r.seconds}s${r.unchecked.length ? ` · UNCHECKED ${r.unchecked.length}` : ''} · missing ${Object.keys(r.missing).join(', ') || '-'}${r.crashed ? ` · CRASH ${r.crashed}` : ''}`}`);
+    console.log(`${r.app.padEnd(42)} ${r.error ? 'ERROR ' + r.error.split('\n')[0] : `files ${String(r.clean).padStart(3)}/${String(r.files).padEnd(3)} clean · errors ${String(r.errors.filter((e) => !e.third).length).padStart(4)}${Object.keys(r.packages).length ? ` + packages ${Object.entries(r.packages).map(([k, p]) => `${k} ${p.errors}`).join(', ')}` : ''} · ${r.seconds}s${r.unchecked.length ? ` · UNCHECKED ${r.unchecked.length}` : ''} · missing ${Object.keys(r.missing).join(', ') || '-'}${r.crashed ? ` · CRASH ${r.crashed}` : ''}`}`);
   }
 }));

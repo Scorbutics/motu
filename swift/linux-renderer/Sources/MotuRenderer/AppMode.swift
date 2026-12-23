@@ -64,6 +64,9 @@ extension Renderer {
             throw Contradicted("app action '\(action)': one of launch, tap, pointer, back, answer, device, state")
         }
         let slot = try running(key)
+        // `play`: the app runs for that many seconds before it is answered for, as on a device (what it
+        // posts to the main queue, a `.task`, a timer): a page not live would never run any of it.
+        if let seconds = msg["play"] as? Double, live?.key != key { play(slot, seconds: min(seconds, 10)) }
         // `picture`: the screen as it is, in the reply (a page not live, or one that wants it now).
         // Live (the stream on this app): the state as it is, what the action set in motion (a lifted
         // finger's push, the phone's Back) left to the stream's frames rather than run to its end here.
@@ -74,6 +77,18 @@ extension Renderer {
         out["stack"] = [slot.target]
         if out["happened"] == nil { out["happened"] = [[String: Any]]() }
         return out
+    }
+
+    private func play(_ slot: Slot, seconds: Double) {
+        slot.compose()
+        var last = Date()
+        let end = last.addingTimeInterval(seconds)
+        while last < end {
+            _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 1.0 / 60))
+            let now = Date()
+            _ = slot.render(live: now.timeIntervalSince(last))
+            last = now
+        }
     }
 
     private func running(_ key: String) throws -> Slot {

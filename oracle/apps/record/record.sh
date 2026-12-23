@@ -13,6 +13,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 work="${RUNNER_TEMP:-$(mktemp -d)}/app-record"; rm -rf "$work"; mkdir -p "$work"
 get() { node -e 'const a = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]); if (!a) process.exit(2); const v = a[process.argv[3]] ?? ""; console.log(typeof v === "string" ? v : JSON.stringify(v))' "$here/screens.json" "$app" "$1"; }
 pin="$(get pin)"; project="$(get project)"; scheme="$(get scheme)"; bundle="$(get bundle)"; xcode="$(get xcode)"
+target="$(get ios)"
 
 # The pinned Xcode, or the newest of the major version an app needs (the iOS it runs on stays the pin).
 if [ -n "$xcode" ]; then
@@ -29,7 +30,9 @@ git -C "$src" fetch -q --depth 1 "https://github.com/$app.git" "$pin"
 git -C "$src" -c advice.detachedHead=false checkout -q FETCH_HEAD
 
 # An app's reports to its author: ours are not theirs to receive. Its symbols are not uploaded either.
+# (`silent` names the hosts of those that are no address in the sources.)
 hosts="$(grep -rhoE 'https://[0-9a-f]+@[A-Za-z0-9.-]+' "$src" --include='*.swift' --include='*.plist' | sed 's/.*@//' | sort -u || true)"
+hosts="$hosts $(get silent | tr -d '[]"' | tr ',' ' ')"
 for h in $hosts; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts > /dev/null; echo "blocked: $h"; done
 find "$src" -name 'upload-dsyms*' -type f -exec sh -c 'printf "exit 0\n" > "$1"' _ {} \;
 # Before Swift 5.7 a collection could leave `replaceSubrange` out (the Charts pod); the same is done on Linux
@@ -44,12 +47,16 @@ node -e 'const d = require(process.argv[1]).apps.find((a) => a.app === process.a
 # What the image's compiler gives up on, said with its type (`respells`: file, what, how): the same arithmetic.
 node -e 'const fs = require("fs"); for (const [f, a, b] of require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).respells ?? []) { const p = process.argv[3] + "/" + f, t = fs.readFileSync(p, "utf8"); if (!t.includes(a)) throw new Error(f + ": no " + a); fs.chmodSync(p, 0o644); fs.writeFileSync(p, t.replaceAll(a, b)); }' "$here/screens.json" "$app" "$src"
 
+# A file the app keeps out of its repository, as its own example of it (`copies`: file, from what).
+node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).copies ?? {}; for (const [to, from] of Object.entries(d)) fs.copyFileSync(process.argv[3] + "/" + from, process.argv[3] + "/" + to)' "$here/screens.json" "$app" "$src"
+
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac
-# Older pods ask for an iOS this Xcode no longer builds for: raised to 15 for all. Signed to run locally. A
+# Older pods ask for an iOS this Xcode no longer builds for: raised to 15, or to the app's own
+# (`ios`), for all. The SDK follows the destination: an app may hold a watch's. Signed to run locally. A
 # runner is slow: the compiler is given longer for one expression.
-if ! xcodebuild "$kind" "$src/$project" -scheme "$scheme" -configuration Debug -sdk iphonesimulator \
+if ! xcodebuild "$kind" "$src/$project" -scheme "$scheme" -configuration Debug \
   -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/dd" -skipPackagePluginValidation -skipMacroValidation \
-  IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+  IPHONEOS_DEPLOYMENT_TARGET="${target:-15.0}" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
   OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=1200' \
   build > "$out/build.log" 2>&1; then
   echo "::error::$app does not build"; grep -E 'error:' "$out/build.log" | sort -u | head -20; tail -5 "$out/build.log"; exit 2
@@ -61,6 +68,8 @@ product="$(for a in "$work"/dd/Build/Products/Debug-iphonesimulator/*.app; do
 xcrun simctl bootstatus "$device" -b > /dev/null
 xcrun simctl ui "$device" appearance light
 xcrun simctl install "$device" "$product"
+# What a person would refuse, refused beforehand (`denies`), as on Linux: no question of the system over the app.
+for service in $(get denies | tr -d '[]"' | tr ',' ' '); do xcrun simctl privacy "$device" revoke "$service" "$bundle"; done
 
 (cd "$here" && xcodegen generate --quiet --project "$work")
 cp -R "$here/Host" "$here/Shots" "$work/"

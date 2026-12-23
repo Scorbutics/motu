@@ -163,13 +163,16 @@ async function shoot(work, app, out, taps) {
   const host = await start(work, app);
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
-  let shot = 0;
-  for (const msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  let shot = 0, last = [];
+  for (let msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+    // `[n]`: the n-th control of the last screen, for one that says nothing.
+    const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
+    if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
     writeFileSync(join(out, `${shot}.png`), Buffer.from(a.png, 'base64'));
-    writeFileSync(join(out, `${shot}.json`), JSON.stringify(a.semantics.nodes, null, 1));
+    writeFileSync(join(out, `${shot}.json`), JSON.stringify(last = a.semantics.nodes, null, 1));
     console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${readable(a.semantics.nodes)}`);
   }
   await end(0);

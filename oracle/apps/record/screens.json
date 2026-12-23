@@ -1,5 +1,5 @@
 {
-  "why": "Real apps' main screens on iOS (record.sh, .github/workflows/ios-apps.yml), and the same ones on Linux (../launch.mjs shoot): compare.mjs sets them side by side. Each app is fetched at its pin and built by its own project; none of its code is kept here. A step taps the first of its texts that is there; `@x,y` is a point.",
+  "why": "Real apps' main screens on iOS (record.sh, .github/workflows/ios-apps.yml), and the same ones on Linux (../launch.mjs shoot): compare.mjs sets them side by side. Each app is fetched at its pin and built by its own project; none of its code is kept here. A step taps the first of its texts that is there; `@x,y` is a point, `(swipe)` a finger down from the top (it puts a sheet away), `[n]` on Linux the n-th control.",
   "apps": [
     {
       "app": "sameersyd/Wiggles-iOS",
@@ -66,6 +66,124 @@
         { "name": "insights", "ios": ["Insights tab"], "linux": "Insights tab" },
         { "name": "plan", "ios": ["Plan tab"], "linux": "Plan tab" },
         { "name": "new transaction", "ios": ["Add New Transaction"], "linux": "Add New Transaction" }
+      ]
+    },
+    {
+      "app": "bpisano/Weather",
+      "pin": "d43e6545491a16d893942971d7826f017ef6a902",
+      "project": "Weather.xcodeproj", "scheme": "Weather", "bundle": "net.snopia.Weather",
+      "screens": [
+        { "name": "cities" },
+        { "name": "a city", "ios": ["Chambéry"], "linux": "Chambéry" },
+        { "name": "cities again", "ios": ["Weather"], "linux": "Weather" },
+        { "name": "editing", "ios": ["Edit"], "linux": "Edit" },
+        { "name": "add a city", "ios": ["Add", "@369,78"], "linux": "Add" }
+      ]
+    },
+    {
+      "app": "alfianlosari/CoronaVirusTrackerSwiftUI",
+      "pin": "ed5e688aff6e23f182470709b2e4204d7f3dc396",
+      "project": "CoronaVirusTracker.xcodeproj", "scheme": "CoronaVirusTracker", "bundle": "com.alfianlosari.CoronaVirusTracker",
+      "screens": [
+        { "name": "countries" },
+        { "name": "a country", "ios": ["France"], "linux": "France" },
+        { "name": "advices", "ios": ["Advices"], "linux": "Advices" },
+        { "name": "about", "ios": ["About"], "linux": "About" }
+      ]
+    },
+    {
+      "app": "mouredev/Pokemon-SwiftUI",
+      "pin": "87a28481659f207be42828756c884f4b1b9942a0",
+      "ios": "16.0",
+      "project": "PokemonSwiftUI.xcodeproj", "scheme": "PokemonSwiftUI", "bundle": "com.mouredev.PokemonSwiftUI",
+      "screens": [
+        { "name": "list" }
+      ]
+    },
+    {
+      "app": "xiaoyouxinqing/PostDemo",
+      "pin": "392dc6e0c7b5d54a7432bf49e9458c58fbc9f547",
+      "project": "PostDemo.xcodeproj", "scheme": "PostDemo", "bundle": "com.xiaoyouxinqing.PostDemo",
+      "screens": [
+        { "name": "posts" },
+        { "name": "a post", "ios": ["@200,250"], "linux": "娄艺潇" }
+      ]
+    },
+    {
+      "app": "AnthonyH93/GoCycling",
+      "pin": "afab26fa50227d75b883fce90df30fc24db2c279",
+      "xcode": "26", "ios": "16.0",
+      "silent": ["nom.telemetrydeck.com"], "denies": ["location"],
+      "project": "Go Cycling.xcodeproj", "scheme": "Go Cycling", "bundle": "com.hopkins.GoCycling",
+      "screens": [
+        { "name": "cycle" },
+        { "name": "history", "ios": ["History"], "linux": "History" },
+        { "name": "statistics", "ios": ["Statistics"], "linux": "Statistics" },
+        { "name": "settings", "ios": ["Settings"], "linux": "Settings" },
+        { "name": "cycle again", "ios": ["Cycle"], "linux": "Cycle" },
+        { "name": "location refused", "ios": ["Start"], "linux": "Start" }
+      ]
+    },
+    {
+      "app": "latelunchapps/github-contributions-ios",
+      "pin": "2d80e9485ffbf359d13d8678b7cacf5e4d6d3605",
+      "xcode": "26", "ios": "17.0",
+      "project": "Contributions.xcodeproj", "scheme": "App", "bundle": "com.andergoig.GitHubContributions",
+      "screens": [
+        { "name": "contributions" },
+        { "name": "add", "ios": ["Add"], "linux": "Add" },
+        { "name": "contributions again", "ios": ["Cancel"], "linux": "Cancel" },
+        { "name": "settings", "ios": ["Settings"], "linux": "Settings" },
+        { "name": "widget setup", "ios": ["Widget Setup"], "linux": "Widget Setup" }
+      ]
+    },
+    {
+      "app": "TheCodeMonks/NYTimes-iOS",
+      "pin": "7a60237c47a744133b28a225c53b66cff37952fa",
+      "project": "NYTimes.xcodeproj", "scheme": "NYTimes", "bundle": "com.waseem.NYTimes.example",
+      "screens": [
+        { "name": "news" },
+        { "name": "bookmarks", "ios": ["@30,78"], "linux": "[0]" },
+        { "name": "news again", "ios": ["NYTimes"], "linux": "NYTimes" },
+        { "name": "categories", "ios": ["@370,78"], "linux": "[1]" },
+        { "name": "editing", "ios": ["Edit"], "linux": "Edit" }
+      ]
+    },
+    {
+      "app": "pencilresearch/OpenScanner",
+      "pin": "6336c2cba1cac759f3f14bc306b4569ac6bfe494",
+      "ios": "16.0", "denies": ["location"],
+      "project": "openscanner.xcodeproj", "scheme": "scanner", "bundle": "camp.user.openscanner",
+      "screens": [
+        { "name": "scans" }
+      ]
+    },
+    {
+      "app": "eggerco/cronica",
+      "pin": "e6ec943383c7e1d41567eff03f4a960cc12b0990",
+      "xcode": "26", "ios": "17.0",
+      "copies": { "Config/Secrets.xcconfig": "Config/Secrets.xcconfig.example" },
+      "project": "Cronica.xcodeproj", "scheme": "Cronica (EN-US)", "bundle": "dev.alexandremadeira.Story",
+      "screens": [
+        { "name": "welcome" },
+        { "name": "home", "ios": ["Continue"], "linux": "Continue" },
+        { "name": "watchlist", "ios": ["Watchlist"], "linux": "Watchlist" },
+        { "name": "search", "ios": ["Search"], "linux": "Search" },
+        { "name": "home again", "ios": ["Home"], "linux": "Home" },
+        { "name": "settings", "ios": ["Settings"], "linux": "Settings" }
+      ]
+    },
+    {
+      "app": "rrroyal/Harbour",
+      "pin": "e56c10cb376baaa3ada49b29b8396e1ab9293942",
+      "xcode": "26", "ios": "18.0",
+      "project": "Harbour.xcodeproj", "scheme": "Harbour", "bundle": "xyz.shameful.Harbour",
+      "screens": [
+        { "name": "welcome" },
+        { "name": "setup", "ios": ["Continue"], "linux": "Continue" },
+        { "name": "containers", "ios": ["(swipe)"], "linux": "(swipe)" },
+        { "name": "stacks", "ios": ["Stacks"], "linux": "Stacks" },
+        { "name": "more", "ios": ["More"], "linux": "More" }
       ]
     }
   ]

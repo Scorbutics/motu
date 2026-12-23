@@ -46,8 +46,14 @@ final class AppShots: XCTestCase {
         }
     }
 
-    /// A finger on what says `text` (a button first, then anything), or at `@x,y` points.
+    /// A finger on what says `text` (a button first, then anything), or at `@x,y` points; `(swipe)`: down the
+    /// screen's middle from its top, which puts a sheet away.
     private func tap(_ text: String, in app: XCUIApplication) -> Bool {
+        if text == "(swipe)" {
+            let middle = app.coordinate(withNormalizedOffset: .zero)
+            middle.withOffset(CGVector(dx: 201, dy: 80)).press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 201, dy: 794)))
+            return true
+        }
         if text.hasPrefix("@") {
             let parts = text.dropFirst().split(separator: ",").compactMap { Double($0) }
             guard parts.count == 2 else { return false }

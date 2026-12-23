@@ -27,6 +27,8 @@ async function start(base) {
     args: ['/App.app/App'], stdout: log, stderr: log,
     env: { CFProcessPath: '/App.app/App', OPENSWIFTUI_FONT: '/fonts/Inter.ttf', OPENSWIFTUI_SYMBOLS: '/symbols.json', OPENSWIFTUI_ASSET_CATALOGS: '/catalogs' },
   });
+  // The bundle is there even for an app that brings no file for it: without its folder, Bundle.main stops the app.
+  wasi.writeFile('/App.app/App', new Uint8Array());
   for (const [path, bytes] of all) wasi.writeFile(path, bytes);
   const kotlin = callsKotlin(module) ? await loadKotlin(base) : null;
   const instance = await WebAssembly.instantiate(module, kotlin ? { ...wasi.imports, motu_kmp: kotlin.exports } : wasi.imports);

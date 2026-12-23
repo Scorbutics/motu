@@ -58,7 +58,14 @@ async function inChrome() {
     async send(body) {
       const answer = await ask(body);
       if (answer.type === 'error' || body.type !== 'app') return answer;
-      await page.waitForTimeout(700);
+      // At rest: what the app does a little later (its own delays) has begun, and nothing has moved for a while.
+      await page.waitForTimeout(400);
+      await page.evaluate(async () => {
+        for (let still = 0, left = 200; still < 6 && left > 0; left--) {
+          await new Promise((next) => setTimeout(next, 50));
+          still = window.motuIos.animating ? 0 : still + 1;
+        }
+      });
       if (shots) await page.screenshot({ path: join(shots, `${String(++shot).padStart(2, '0')}-${body.action}.png`) });
       return ask({ type: 'app', action: 'state', picture: false });
     },

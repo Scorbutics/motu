@@ -1,0 +1,100 @@
+## old 1 before: max_kHz 1804800 2150400 2150400 batt temperature: 342 Thermal Status: 0
+{"scenario":"wiggles-push","frames":54,"over33":36,"over16":51,"total":{"p50":42,"p95":131.4,"max":312.4},"engine":{"p50":24.9,"p95":110.2,"max":299.5},"paint":{"p50":13.9,"p95":48.3,"max":76.4},"kB":28.1}
+  slowest: 312.4 (engine 299.5, paint 12), 141.3 (engine 110.2, paint 20.1), 131.4 (engine 33.8, paint 48.3), 130.1 (engine 114.3, paint 15.1), 109.6 (engine 31.9, paint 76.4), 83.5 (engine 26.5, paint 56.4)
+caps during: 2150400 2150400 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 
+after: max_kHz 1804800 1900800 1900800 batt temperature: 342 Thermal Status: 0
+## new 1 before: max_kHz 1804800 1900800 1900800 batt temperature: 342 Thermal Status: 0
+{"scenario":"wiggles-push","frames":64,"over33":31,"over16":58,"total":{"p50":33.3,"p95":93.7,"max":207.7},"engine":{"p50":19,"p95":59.7,"max":195.8},"paint":{"p50":12.7,"p95":23.2,"max":30.9},"kB":28.1}
+  slowest: 207.7 (engine 195.8, paint 10.9), 129.6 (engine 104.7, paint 11.9), 115.9 (engine 106.5, paint 8.8), 93.7 (engine 19.2, paint 15.5), 77.6 (engine 59.7, paint 17.1), 55.6 (engine 24.9, paint 29.5)
+caps during: 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 
+after: max_kHz 1804800 1900800 1900800 batt temperature: 343 Thermal Status: 0
+## new 2 before: max_kHz 1804800 1900800 1900800 batt temperature: 343 Thermal Status: 0
+{"scenario":"wiggles-push","frames":63,"over33":30,"over16":57,"total":{"p50":32.9,"p95":90,"max":198.8},"engine":{"p50":19.2,"p95":49.6,"max":186.7},"paint":{"p50":12.3,"p95":18.6,"max":27.9},"kB":28.1}
+  slowest: 198.8 (engine 186.7, paint 11.2), 121.7 (engine 104.3, paint 16.8), 121.6 (engine 111, paint 9.6), 90 (engine 19.2, paint 14.7), 63.5 (engine 49.6, paint 13), 61.8 (engine 43.2, paint 18)
+caps during: 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 
+after: max_kHz 1804800 1900800 1900800 batt temperature: 343 Thermal Status: 0
+## old 2 before: max_kHz 1804800 1900800 1900800 batt temperature: 343 Thermal Status: 0
+{"scenario":"wiggles-push","frames":51,"over33":36,"over16":46,"total":{"p50":40.6,"p95":131.8,"max":340.3},"engine":{"p50":25.4,"p95":106.6,"max":320.2},"paint":{"p50":15.2,"p95":36.8,"max":70.1},"kB":28.1}
+  slowest: 340.3 (engine 320.2, paint 19.3), 137.2 (engine 34.5, paint 36.8), 131.8 (engine 106.6, paint 23), 128.7 (engine 116.2, paint 11.8), 107.9 (engine 35.5, paint 70.1), 97.2 (engine 65, paint 31.5)
+caps during: 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 
+after: max_kHz 1804800 1900800 1900800 batt temperature: 347 Thermal Status: 0
+## old 1 before: max_kHz 1804800 1900800 1900800 batt temperature: 347 Thermal Status: 0
+{"scenario":"wiggles-scroll","frames":262,"over33":13,"over16":150,"total":{"p50":17.6,"p95":32.5,"max":152.9},"engine":{"p50":5.1,"p95":17.1,"max":40.6},"paint":{"p50":10,"p95":16.1,"max":39.5},"kB":19.7}
+  slowest: 152.9 (engine 40.6, paint 39.5), 62.1 (engine 30.1, paint 28.9), 45.9 (engine 27.1, paint 14.9), 42.1 (engine 28, paint 13.7), 40.6 (engine 9.8, paint 29.5), 38.9 (engine 12.1, paint 25.5)
+caps during: 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 
+after: max_kHz 1804800 1900800 1900800 batt temperature: 347 Thermal Status: 0
+## new 1 before: max_kHz 1804800 1900800 1900800 batt temperature: 347 Thermal Status: 0
+{"scenario":"wiggles-scroll","frames":277,"over33":10,"over16":151,"total":{"p50":17,"p95":30.8,"max":94},"engine":{"p50":4.7,"p95":16.7,"max":28.6},"paint":{"p50":10.4,"p95":15.7,"max":22.5},"kB":19.7}
+  slowest: 94 (engine 20.3, paint 15.1), 47.4 (engine 28.6, paint 17.9), 43.9 (engine 22.6, paint 15.6), 39.9 (engine 17.4, paint 13.5), 39.6 (engine 17, paint 22.5), 36.5 (engine 18.3, paint 17.4)
+caps during: 1900800 1900800 1900800 1900800 1900800 1900800 1900800 1900800 
+after: max_kHz 1804800 1900800 1900800 batt temperature: 351 Thermal Status: 0
+## new 2 before: max_kHz 1804800 1900800 1900800 batt temperature: 351 Thermal Status: 0
+{"scenario":"wiggles-scroll","frames":247,"over33":11,"over16":172,"total":{"p50":19.1,"p95":32.3,"max":107.1},"engine":{"p50":5.7,"p95":17.7,"max":30.8},"paint":{"p50":11.5,"p95":17.2,"max":24.5},"kB":19.7}
+  slowest: 107.1 (engine 30.4, paint 19.6), 51.3 (engine 25.6, paint 24.5), 45.8 (engine 22.4, paint 22.5), 45.5 (engine 17.7, paint 19.9), 44.4 (engine 19.7, paint 16.4), 42.4 (engine 30.8, paint 10.8)
+caps during: 1900800 1900800 1900800 1900800 1900800 1900800 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 351 Thermal Status: 0
+## old 2 before: max_kHz 1804800 1555200 1555200 batt temperature: 351 Thermal Status: 0
+{"scenario":"wiggles-scroll","frames":189,"over33":37,"over16":171,"total":{"p50":25.5,"p95":42.4,"max":186},"engine":{"p50":8.8,"p95":25.5,"max":56.3},"paint":{"p50":13.4,"p95":23,"max":44},"kB":19.7}
+  slowest: 186 (engine 56.3, paint 44), 59.4 (engine 24.5, paint 33.5), 58 (engine 35.6, paint 21.8), 52.6 (engine 21.4, paint 30.2), 48.1 (engine 36.5, paint 11), 47.9 (engine 32.1, paint 15.2)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 351 Thermal Status: 1
+## old 1 before: max_kHz 1804800 1555200 1555200 batt temperature: 351 Thermal Status: 1
+{"scenario":"2048-swipes","frames":264,"over33":6,"over16":40,"total":{"p50":13.5,"p95":22.5,"max":99.6},"engine":{"p50":4.2,"p95":9.5,"max":68.4},"paint":{"p50":8.1,"p95":10.7,"max":34.8},"kB":22.7}
+  slowest: 99.6 (engine 1.9, paint 11.2), 76.9 (engine 68.4, paint 7.6), 61.8 (engine 44.7, paint 16.2), 40 (engine 4.6, paint 34.8), 37.3 (engine 27.1, paint 9.8), 36.6 (engine 8.1, paint 13.4)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 357 Thermal Status: 1
+## new 1 before: max_kHz 1804800 1555200 1555200 batt temperature: 357 Thermal Status: 1
+{"scenario":"2048-swipes","frames":276,"over33":4,"over16":28,"total":{"p50":13.2,"p95":20.5,"max":68.6},"engine":{"p50":3.8,"p95":8.6,"max":36.1},"paint":{"p50":8.2,"p95":11.2,"max":15.3},"kB":22.8}
+  slowest: 68.6 (engine 1.9, paint 7.3), 49.8 (engine 36.1, paint 11.6), 44 (engine 35.8, paint 7.2), 33.5 (engine 22.5, paint 8.4), 32.1 (engine 21.1, paint 10.4), 30.3 (engine 20.6, paint 9.2)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 357 Thermal Status: 1
+## new 2 before: max_kHz 1804800 1555200 1555200 batt temperature: 357 Thermal Status: 1
+{"scenario":"2048-swipes","frames":274,"over33":5,"over16":26,"total":{"p50":12.9,"p95":21.3,"max":72.3},"engine":{"p50":3.7,"p95":8.5,"max":39},"paint":{"p50":8,"p95":10.7,"max":14.1},"kB":21.7}
+  slowest: 72.3 (engine 2.8, paint 7), 51.6 (engine 39, paint 11.8), 38 (engine 28.5, paint 8.9), 37.1 (engine 31.5, paint 4.9), 33.4 (engine 23.6, paint 8.2), 32.5 (engine 22.4, paint 7.5)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 360 Thermal Status: 1
+## old 2 before: max_kHz 1804800 1555200 1555200 batt temperature: 360 Thermal Status: 1
+{"scenario":"2048-swipes","frames":271,"over33":5,"over16":31,"total":{"p50":13.4,"p95":22.7,"max":92.2},"engine":{"p50":4.1,"p95":9.1,"max":68.9},"paint":{"p50":8.2,"p95":10.3,"max":25.4},"kB":22.8}
+  slowest: 92.2 (engine 1.9, paint 10.6), 77.9 (engine 68.9, paint 8.2), 58.4 (engine 46.1, paint 11.8), 39.6 (engine 27.2, paint 9.8), 39 (engine 31.2, paint 7), 31.4 (engine 22.6, paint 8.2)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 360 Thermal Status: 1
+## old 1 before: max_kHz 1804800 1555200 1555200 batt temperature: 360 Thermal Status: 1
+{"scenario":"curves-play","frames":150,"over33":16,"over16":146,"total":{"p50":23.8,"p95":38.3,"max":208.8},"engine":{"p50":17.1,"p95":30.7,"max":131.3},"paint":{"p50":5,"p95":9.7,"max":28.6},"kB":31}
+  slowest: 208.8 (engine 131.3, paint 16.2), 77.2 (engine 61.1, paint 15), 75.8 (engine 40.5, paint 24.8), 54.4 (engine 24.2, paint 28.6), 41.5 (engine 36.4, paint 4.2), 41.3 (engine 34.4, paint 5.7)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 360 Thermal Status: 1
+## new 1 before: max_kHz 1804800 1555200 1555200 batt temperature: 360 Thermal Status: 1
+{"scenario":"curves-play","frames":195,"over33":8,"over16":169,"total":{"p50":20.3,"p95":31.8,"max":97},"engine":{"p50":14.3,"p95":24.1,"max":43.6},"paint":{"p50":4.6,"p95":6.8,"max":13},"kB":31.1}
+  slowest: 97 (engine 43.6, paint 8.9), 48.6 (engine 31.8, paint 5.1), 37.5 (engine 29, paint 6.5), 36 (engine 29.6, paint 5.7), 35.2 (engine 29.6, paint 4.8), 34.1 (engine 20.3, paint 13)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 363 Thermal Status: 1
+## new 2 before: max_kHz 1804800 1555200 1555200 batt temperature: 363 Thermal Status: 1
+{"scenario":"curves-play","frames":201,"over33":7,"over16":177,"total":{"p50":19.2,"p95":29.2,"max":99.7},"engine":{"p50":14,"p95":22.3,"max":47.4},"paint":{"p50":4.4,"p95":7,"max":14},"kB":31.1}
+  slowest: 99.7 (engine 40.9, paint 8), 56 (engine 47.4, paint 7.9), 45.2 (engine 30.2, paint 4.6), 37 (engine 22.3, paint 14), 35.7 (engine 27.4, paint 7.3), 33.8 (engine 26.6, paint 6.2)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 363 Thermal Status: 1
+## old 2 before: max_kHz 1804800 1555200 1555200 batt temperature: 363 Thermal Status: 1
+{"scenario":"curves-play","frames":154,"over33":9,"over16":149,"total":{"p50":23.4,"p95":35.9,"max":198.8},"engine":{"p50":16.7,"p95":25.5,"max":120.4},"paint":{"p50":5,"p95":9.7,"max":23.2},"kB":31}
+  slowest: 198.8 (engine 120.4, paint 11.1), 88.4 (engine 42.3, paint 19.7), 56.2 (engine 47.6, paint 7.7), 55.6 (engine 39.3, paint 8.7), 40.4 (engine 16.5, paint 23.2), 39.5 (engine 23.3, paint 5.4)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 365 Thermal Status: 1
+## old 3 before: max_kHz 1804800 1555200 1555200 batt temperature: 365 Thermal Status: 1
+{"scenario":"wiggles-scroll","frames":196,"over33":40,"over16":162,"total":{"p50":23.5,"p95":48.6,"max":150.4},"engine":{"p50":7.2,"p95":30.2,"max":50.6},"paint":{"p50":12.7,"p95":21.3,"max":38.9},"kB":19.7}
+  slowest: 150.4 (engine 35.2, paint 38.9), 71 (engine 47.3, paint 22.4), 69.9 (engine 50.6, paint 17.8), 63.5 (engine 33.3, paint 29.1), 60.3 (engine 23.8, paint 35.2), 57.5 (engine 36.5, paint 19)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 365 Thermal Status: 1
+## new 3 before: max_kHz 1804800 1555200 1555200 batt temperature: 365 Thermal Status: 1
+{"scenario":"wiggles-scroll","frames":223,"over33":27,"over16":180,"total":{"p50":21.5,"p95":38.4,"max":105.2},"engine":{"p50":5.9,"p95":20.6,"max":32.7},"paint":{"p50":12.9,"p95":18.9,"max":25.2},"kB":19.7}
+  slowest: 105.2 (engine 22.8, paint 21.6), 50.7 (engine 30.4, paint 19.3), 49.7 (engine 23.5, paint 25.2), 49.4 (engine 32.7, paint 15.8), 46.9 (engine 29.7, paint 16.6), 46.1 (engine 28.3, paint 16.2)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 367 Thermal Status: 1
+## new 4 before: max_kHz 1804800 1555200 1555200 batt temperature: 367 Thermal Status: 1
+{"scenario":"wiggles-scroll","frames":218,"over33":27,"over16":174,"total":{"p50":22,"p95":40.2,"max":98.3},"engine":{"p50":6.3,"p95":22.7,"max":57.1},"paint":{"p50":13,"p95":19.5,"max":27.7},"kB":19.7}
+  slowest: 98.3 (engine 22.7, paint 19.8), 72.5 (engine 57.1, paint 17.7), 58.4 (engine 29.3, paint 27.7), 54.7 (engine 34.5, paint 19.5), 47.5 (engine 33.7, paint 12.8), 46.4 (engine 29.5, paint 16)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 367 Thermal Status: 1
+## old 4 before: max_kHz 1804800 1555200 1555200 batt temperature: 367 Thermal Status: 1
+{"scenario":"wiggles-scroll","frames":209,"over33":32,"over16":170,"total":{"p50":21.7,"p95":44,"max":163.1},"engine":{"p50":7.2,"p95":25.4,"max":42.8},"paint":{"p50":12.6,"p95":21.4,"max":40.8},"kB":19.7}
+  slowest: 163.1 (engine 42.8, paint 33.4), 62.4 (engine 30.4, paint 31.3), 57.4 (engine 15.8, paint 40.8), 55.1 (engine 34.6, paint 16.4), 53.9 (engine 19.3, paint 34), 51.6 (engine 30.3, paint 15.5)
+caps during: 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 1555200 
+after: max_kHz 1804800 1555200 1555200 batt temperature: 367 Thermal Status: 1

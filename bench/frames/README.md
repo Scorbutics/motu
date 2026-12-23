@@ -190,3 +190,25 @@ Typical frames did not change beyond the noise (Wiggles push p50 16.3–16.6 →
 - What remains of the first push is the engine building the screen itself, spread over many small costs.
 
 Raw: `apps/2026-12-23-laptop/before-after-2.txt`, `first-push/`.
+
+### The same day, on a phone: the second round against the first
+
+Samsung Galaxy S21 (SM-G991U1, Snapdragon 888), Android 15, Chrome 159, over USB. **Its heat limit caps the fast
+cores** (hardware 2.42 and 2.84 GHz): 1.9 GHz during the push runs, 1.56 GHz during the others. So the change
+is what counts here, not the times. Builds run old, new, new, old; mean of two runs each, ms:
+
+| Scenario | Frame p50 | Frame p95 | Longest frame | Longest paint | Frames over 33 ms |
+| --- | --- | --- | --- | --- | --- |
+| Wiggles push | 41 → 33 (−20%) | 132 → 92 (−30%) | 326 → 203 (−38%) | 73 → 29 (−60%) | 69% → 48% |
+| Wiggles scroll | 22.6 → 21.8 (noise) | 46 → 39 (−15%) | 157 → 102 (−35%) | 40 → 26 (−34%) | 18% → 12% |
+| 2048 swipes | 13.4 → 13.1 (noise) | 22.6 → 20.9 (−8%) | 96 → 70 (−27%) | 30 → 15 (−51%) | 2.1% → 1.6% |
+| TimingCurves play | 23.6 → 19.8 (−16%) | 37 → 31 (−18%) | 204 → 98 (−52%) | 26 → 14 (−48%) | 8% → 4% |
+
+- The cap fell from 1.9 to 1.56 GHz during the first four scroll runs: they are in the raw file (runs 1 and 2),
+  not in the table, which has the four made again under the steady cap (3 and 4).
+- Where the painter's time goes in a scroll: **31% is clipping** to rounded shapes, whose path moves with every
+  frame and is read again each time. The engine's is spread out; handling the finger is 17% of it.
+- The published page opened in 5.8 s on this phone (Wiggles, first), then 2.8–3.4 s for the other apps.
+- At this phone's 360-point width the "Female" label of Wiggles wraps.
+
+Raw: `apps/2026-12-23-phone/`.

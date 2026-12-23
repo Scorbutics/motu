@@ -1,5 +1,6 @@
-// The app: the module (examples/ios-samples/motu/wasm), alone on this thread. A request comes as text from
+// The app: the module (swift/linux-renderer/build-wasm.sh), alone on this thread. A request comes as text from
 // the page; its answers go back, and the frame that follows one goes to the painter on `port`.
+import { callsKotlin, loadKotlin } from './kotlin.js';
 import { Wasi, WasiExit } from './wasi.js';
 
 let x = null;
@@ -22,11 +23,14 @@ async function start(base) {
   postMessage({ type: 'progress', step: 'start' });
   const log = (line) => postMessage({ type: 'log', line });
   const wasi = new Wasi({
-    args: ['/app.wasm'], stdout: log, stderr: log,
-    env: { OPENSWIFTUI_FONT: '/fonts/Inter.ttf', OPENSWIFTUI_SYMBOLS: '/symbols.json', OPENSWIFTUI_ASSET_CATALOGS: '/catalogs' },
+    // The app's bundle (stage.mjs --file): Foundation finds it by the process's path.
+    args: ['/App.app/App'], stdout: log, stderr: log,
+    env: { CFProcessPath: '/App.app/App', OPENSWIFTUI_FONT: '/fonts/Inter.ttf', OPENSWIFTUI_SYMBOLS: '/symbols.json', OPENSWIFTUI_ASSET_CATALOGS: '/catalogs' },
   });
   for (const [path, bytes] of all) wasi.writeFile(path, bytes);
-  const instance = await WebAssembly.instantiate(module, wasi.imports);
+  const kotlin = callsKotlin(module) ? await loadKotlin(base) : null;
+  const instance = await WebAssembly.instantiate(module, kotlin ? { ...wasi.imports, motu_kmp: kotlin.exports } : wasi.imports);
+  kotlin?.connect(instance);
   wasi.start(instance);
   x = instance.exports;
   x._initialize();

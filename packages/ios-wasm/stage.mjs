@@ -5,10 +5,13 @@
 //
 //   node stage.mjs --module <app.wasm> --font <InterVariable.ttf> --out <dir>
 //                  [--catalog <name>=<Assets.xcassets>]… [--symbols <symbols.json>]
+//                  [--kotlin <dir>] [--file </path>=<file or folder>]…
 //                  [--warm <frames>] [--locales en,fr] [--optimize no] [--quality 9]
 //
 // --locales keeps ICU's data for these languages only (shrink.mjs); without it, every language stays. The
 // module is optimised (wasm-opt on the PATH, or WASM_OPT) and loses its function names; `--optimize no` leaves it as built, for a profile.
+// --kotlin is the app's Kotlin, a module of its own (packages/ios-kmp's build.sh --wasm). --file puts a file, or a
+// folder's, where the app looks for it: its bundle is /App.app (/App.app/Info.plist, /App.app/en.lproj).
 // --warm ships the frames record-warm.mjs kept, which the painter draws before the app opens.
 //
 // PYTHON names a python3 with fonttools (fonts.py). The app's files (fonts, catalogs, the symbol table) are
@@ -25,10 +28,10 @@ import { brotliCompress, constants } from 'node:zlib';
 import { optimize, trimLocales } from './shrink.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const args = { catalog: [] };
+const args = { catalog: [], file: [] };
 for (let i = 2; i < process.argv.length; i += 2) {
   const [k, v] = [process.argv[i].replace(/^--/, ''), process.argv[i + 1]];
-  if (k === 'catalog') args.catalog.push(v); else args[k] = v;
+  if (k === 'catalog' || k === 'file') args[k].push(v); else args[k] = v;
 }
 
 if (args.serve) {
@@ -49,7 +52,7 @@ async function stage() {
   const out = resolve(args.out);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const f of ['index.html', 'lagoon.js', 'engine-worker.js', 'paint-worker.js']) cpSync(join(here, 'lagoon', f), join(out, f));
+  for (const f of ['index.html', 'lagoon.js', 'engine-worker.js', 'kotlin.js', 'paint-worker.js']) cpSync(join(here, 'lagoon', f), join(out, f));
   for (const f of ['wasi.js', 'display-list.js']) cpSync(join(here, 'page', f), join(out, f));
 
   // CanvasKit's script is not an ES module, which is what a module worker loads.
@@ -81,6 +84,11 @@ async function stage() {
       packed.push([`/catalogs/${name}.xcassets/${f}`, readFileSync(join(dir, f))]);
     }
   }
+  for (const each of args.file) {
+    const [path, source] = each.split(/=(.*)/s);
+    if (!statSync(source).isDirectory()) { packed.push([path, readFileSync(source)]); continue; }
+    for (const f of readdirSync(source, { recursive: true }).map(String).sort()) if (statSync(join(source, f)).isFile()) packed.push([`${path}/${f}`, readFileSync(join(source, f))]);
+  }
   const index = {};
   let at = 0;
   for (const [path, bytes] of packed) { index[path] = [at, bytes.length]; at += bytes.length; }
@@ -88,6 +96,10 @@ async function stage() {
   writeFileSync(join(out, 'files.bin'), Buffer.concat(packed.map(([, b]) => b)));
 
   const encoded = ['app.wasm', 'canvaskit.wasm', 'files.bin'];
+  if (args.kotlin) {
+    cpSync(args.kotlin, join(out, 'kotlin'), { recursive: true });
+    encoded.push(...readdirSync(join(out, 'kotlin')).filter((f) => f.endsWith('.wasm')).map((f) => `kotlin/${f}`));
+  }
   await Promise.all(encoded.map(async (f) => {
     const bytes = readFileSync(join(out, f));
     const br = await promisify(brotliCompress)(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: Number(args.quality ?? 9), [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } });

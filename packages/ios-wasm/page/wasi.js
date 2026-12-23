@@ -64,6 +64,16 @@ export class Wasi {
     return node && !node.isDir ? node.bytes().slice() : null;
   }
 
+  /** Foundation 6.3 on WASI names a localized resource one letter short (`en.lproj/Localizable.string`: the buffer
+   * CFFileUtilities.c, `_CFIterateDirectory`, builds the path in leaves no room for the slash). The file it means,
+   * when only one can be. */
+  localized(base, path) {
+    const [, folder, name] = path.match(/^(.*\.lproj)\/([^/]+)$/) ?? [];
+    const files = folder && this.lookup(base, folder)?.dir;
+    const meant = files ? [...files.keys()].filter((f) => f.length === name.length + 1 && f.startsWith(name)) : [];
+    return meant.length === 1 ? files.get(meant[0]) : undefined;
+  }
+
   lookup(base, path) {
     let node = base;
     const stack = [];
@@ -281,7 +291,7 @@ export class Wasi {
         const base = fdOf(fd)?.node;
         if (!base) return E.BADF;
         const path = str(ptr, len);
-        let node = this.lookup(base, path);
+        let node = this.lookup(base, path) ?? this.localized(base, path);
         if (node && (oflags & O.EXCL) && (oflags & O.CREAT)) return E.EXIST;
         if (!node) {
           if (!(oflags & O.CREAT)) return E.NOENT;

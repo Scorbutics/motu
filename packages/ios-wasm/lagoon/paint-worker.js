@@ -83,8 +83,48 @@ function sized(width, height) {
 // ---- Drawing one item
 
 const color = (c, alpha = 1) => CK.Color4f(c.red, c.green, c.blue, c.alpha * alpha);
+let verbs = new Uint8Array(64), numbers = new Float32Array(256);
+const grown = (a) => { const more = new a.constructor(a.length * 2); more.set(a); return more; };
+/** The path of SVG data as the engine writes it (absolute M L Q C Z, plain numbers), without Skia's reader of
+ * SVG text: what moves is new data every frame. Anything else: null, and Skia reads it. */
+function plain(svg) {
+  let v = 0, n = 0, at = 0, due = 0;
+  const end = svg.length;
+  while (at < end) {
+    let c = svg.charCodeAt(at);
+    if (c === 32) { at++; continue; }
+    if (c >= 65) {
+      if (due) return null;
+      if (v === verbs.length) verbs = grown(verbs);
+      if (c === 77) { verbs[v++] = CK.MOVE_VERB; due = 2; }
+      else if (c === 76) { verbs[v++] = CK.LINE_VERB; due = 2; }
+      else if (c === 81) { verbs[v++] = CK.QUAD_VERB; due = 4; }
+      else if (c === 67) { verbs[v++] = CK.CUBIC_VERB; due = 6; }
+      else if (c === 90) verbs[v++] = CK.CLOSE_VERB;
+      else return null;
+      at++;
+      continue;
+    }
+    if (!due) return null;
+    let sign = 1, value = 0, unit = 0;
+    if (c === 45) { sign = -1; c = svg.charCodeAt(++at); }
+    const from = at;
+    while (at < end) {
+      if (c === 46 && !unit) unit = 1;
+      else if (c >= 48 && c <= 57) { value = value * 10 + (c - 48); unit *= 10; }
+      else if (c === 32 || c >= 65 && c !== 69 && c !== 101) break;
+      else return null;
+      c = svg.charCodeAt(++at);
+    }
+    if (at === from) return null;
+    if (n === numbers.length) numbers = grown(numbers);
+    numbers[n++] = (sign * value) / (unit || 1);
+    due--;
+  }
+  return v && !due ? CK.Path.MakeFromVerbsPointsWeights(verbs.subarray(0, v), numbers.subarray(0, n)) : null;
+}
 const path = (svg, evenOdd) => cached(paths, (evenOdd ? 'E' : 'N') + svg, () => {
-  const p = CK.Path.MakeFromSVGString(svg) ?? new CK.Path();
+  const p = plain(svg) ?? CK.Path.MakeFromSVGString(svg) ?? new CK.Path();
   p.setFillType(evenOdd ? CK.FillType.EvenOdd : CK.FillType.Winding);
   return p;
 });
@@ -216,7 +256,23 @@ function image(sk, item) {
   if (filter) { paint.setColorFilter(null); filter.delete(); }
 }
 
+/** A caster that is no single shape (a picture, or one its own clips cut): drawn on a layer of its own, which
+ * leaves its shadow alone. */
+function castByLayer(sk, item) {
+  const { color: c, radius, offset, clips } = item.shadow;
+  const filter = CK.ImageFilter.MakeDropShadowOnly(offset[0] ?? 0, offset[1] ?? 0, radius, radius, color(c, item.opacity * (item.color?.alpha ?? 1)), null);
+  const layer = new CK.Paint();
+  layer.setImageFilter(filter);
+  sk.saveLayer(layer);
+  for (const each of clips ?? []) clip(sk, each);
+  draw(sk, { ...item, shadow: undefined, gradient: undefined, opacity: 1, color: item.kind === 'image' ? undefined : BLACK, glyphs: item.glyphs?.map((run) => ({ ...run, color: { ...BLACK, alpha: run.color?.alpha ?? 1 } })) });
+  sk.restore();
+  layer.delete();
+  filter.delete();
+}
+
 function draw(sk, item) {
+  if (item.shadow && (item.kind === 'image' || item.shadow.clips?.length)) return castByLayer(sk, item);
   if (item.shadow) {
     const { color: c, radius, offset } = item.shadow;
     paint.setColor(color(c, item.opacity * (item.color?.alpha ?? 1)));

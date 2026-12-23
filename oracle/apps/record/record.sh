@@ -41,10 +41,12 @@ done
 # What the app names of an SDK newer than the image's, declared with nothing behind it (screens.json,
 # `declares`): it is only named behind `#available` for an iOS the pin is not.
 node -e 'const d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).declares ?? {}; for (const [f, lines] of Object.entries(d)) require("fs").appendFileSync(process.argv[3] + "/" + f, "\n" + lines.join("\n") + "\n")' "$here/screens.json" "$app" "$src"
+# What the image's compiler gives up on, said with its type (`respells`: file, what, how): the same arithmetic.
+node -e 'const fs = require("fs"); for (const [f, a, b] of require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).respells ?? []) { const p = process.argv[3] + "/" + f, t = fs.readFileSync(p, "utf8"); if (!t.includes(a)) throw new Error(f + ": no " + a); fs.chmodSync(p, 0o644); fs.writeFileSync(p, t.replaceAll(a, b)); }' "$here/screens.json" "$app" "$src"
 
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac
 # Older pods ask for an iOS this Xcode no longer builds for: raised to 15 for all. Signed to run locally. A
-# runner is slow: the compiler is given longer for one expression (Charts' easing curves).
+# runner is slow: the compiler is given longer for one expression.
 if ! xcodebuild "$kind" "$src/$project" -scheme "$scheme" -configuration Debug -sdk iphonesimulator \
   -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/dd" -skipPackagePluginValidation -skipMacroValidation \
   IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
@@ -74,5 +76,5 @@ fi
 node -e 'console.log(JSON.stringify({ app: process.argv[1], pin: process.argv[2], xcode: process.argv[3], runtime: process.env.MOTU_IOS_RUNTIME, deviceType: process.env.MOTU_IOS_DEVICE_TYPE, imageVersion: process.env.ImageVersion }, null, 2))' \
   "$app" "$pin" "$(xcodebuild -version | tr '\n' ' ')" > "$out/record.json"
 ls "$out"/screens "$out"/attachments 2>/dev/null || true
-if ! ls "$out"/screens/*.png "$out"/attachments/*.png > /dev/null 2>&1; then echo "::error::nothing was recorded"; tail -40 "$out/shots.log"; exit 2; fi
+if [ -z "$(find "$out" -name '*.png')" ]; then echo "::error::nothing was recorded"; tail -40 "$out/shots.log"; exit 2; fi
 exit $status

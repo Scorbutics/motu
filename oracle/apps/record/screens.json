@@ -20,6 +20,10 @@
     {
       "app": "sameersyd/Expenso-iOS", "pin": "3117e0457355ee18f5ec1ccec8f22760b29e144b", "xcode": "26",
       "project": "Expenso.xcworkspace", "scheme": "Expenso", "bundle": "com.expenso.Expenso",
+      "respells": [
+        ["Pods/Charts/Source/Charts/Animation/ChartAnimationEasing.swift", "position * position * (", "((position * position) as TimeInterval) * ("],
+        ["Pods/Charts/Source/Charts/Animation/ChartAnimationEasing.swift", "(s + 1.0) * position", "((s + 1.0) as TimeInterval) * position"]
+      ],
       "screens": [
         { "name": "dashboard" },
         { "name": "options", "ios": ["settings_icon", "settings icon", "@351,59"], "linux": "settings_icon" },
@@ -33,7 +37,7 @@
       "declares": {
         "app/dime/Utilities/TabBarHiding.swift": [
           "enum MotuVerticalBarEdge { case leading, trailing, unspecified }",
-          "extension UITraitCollection {",
+          "@available(iOS 17, *) extension UITraitCollection {",
           "    var verticalBarEdge: MotuVerticalBarEdge { .unspecified }",
           "    static var systemTraitsAffectingVerticalBarEdge: [UITrait] { [] }",
           "}",

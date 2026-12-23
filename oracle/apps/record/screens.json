@@ -1,0 +1,48 @@
+{
+  "why": "Real apps' main screens on iOS (record.sh, .github/workflows/ios-apps.yml), and the same ones on Linux (../launch.mjs shoot): compare.mjs sets them side by side. Each app is fetched at its pin and built by its own project; none of its code is kept here. A step taps the first of its texts that is there; `@x,y` is a point.",
+  "apps": [
+    {
+      "app": "sameersyd/Wiggles-iOS", "pin": "351cdd2030296ba731a7d94a81a022b891e8ea6f",
+      "project": "Wiggles-iOS.xcodeproj", "scheme": "Wiggles-iOS", "bundle": "com.femargent.Wiggles-iOS",
+      "screens": [
+        { "name": "home" },
+        { "name": "details", "ios": ["Parkinson"], "linux": "dog_blue, Parkinson, 2 yrs | Playful, loc_icon, 341m away, Male, 12 min ago" }
+      ]
+    },
+    {
+      "app": "sameersyd/Skailer", "pin": "4620b28d17ac53506e09cefd7dced8fc32b6105d",
+      "project": "Skailer.xcodeproj", "scheme": "Skailer", "bundle": "com.femargent.Skailer",
+      "screens": [
+        { "name": "home" },
+        { "name": "player", "ios": ["You & Me"], "linux": "cover5, You & Me, Imagine Dragons" }
+      ]
+    },
+    {
+      "app": "sameersyd/Expenso-iOS", "pin": "3117e0457355ee18f5ec1ccec8f22760b29e144b",
+      "project": "Expenso.xcworkspace", "scheme": "Expenso", "bundle": "com.expenso.Expenso",
+      "screens": [
+        { "name": "dashboard" },
+        { "name": "options", "ios": ["settings_icon", "settings icon", "@351,59"], "linux": "settings_icon" },
+        { "name": "about", "ios": ["About"], "linux": "About" },
+        { "name": "dashboard again", "ios": ["back_arrow", "back arrow", "@30,62"], "linux": "back_arrow" },
+        { "name": "add a transaction", "ios": ["plus_icon", "plus icon", "@350,790"], "linux": "plus_icon" }
+      ]
+    },
+    {
+      "app": "rafsoh/dimeApp", "pin": "b0dbd38ec6f2736ecc831b64bfa25bafd274920b", "xcode": "26",
+      "project": "app/dime.xcodeproj", "scheme": "dime", "bundle": "com.rafaelsoh.dime",
+      "screens": [
+        { "name": "welcome" },
+        { "name": "categories", "ios": ["Get Started"], "linux": "Get Started" },
+        { "name": "a category added", "ios": ["Food"], "linux": "🍔, Food, Add" },
+        { "name": "accounts", "ios": ["Continue"], "linux": "Continue" },
+        { "name": "the notice", "ios": ["Done"], "linux": "Done" },
+        { "name": "log", "ios": ["OK"], "linux": "OK" },
+        { "name": "settings", "ios": ["Settings tab"], "linux": "Settings tab" },
+        { "name": "insights", "ios": ["Insights tab"], "linux": "Insights tab" },
+        { "name": "plan", "ios": ["Plan tab"], "linux": "Plan tab" },
+        { "name": "new transaction", "ios": ["Add New Transaction"], "linux": "Add New Transaction" }
+      ]
+    }
+  ]
+}

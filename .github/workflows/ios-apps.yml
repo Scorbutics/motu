@@ -1,0 +1,51 @@
+# Real apps' MAIN SCREENS on iOS: each app of oracle/apps/record/screens.json built by its own Xcode project
+# and gone through in the pinned Simulator (the pin is ios-oracle.yml's), a picture and XCTest's reading of
+# each screen kept as an artifact. The same screens on Linux are compared with them (oracle/apps/record).
+# Apart from the oracle's capture: it scores nothing, and no app's failure fails another. The apps' code is
+# others': the job has no secret, reads this repository only, and keeps none of their sources.
+name: ios-apps
+
+on:
+  push:
+    branches: [ios-oracle]
+    paths:
+      - 'oracle/apps/record/**'
+      - '.github/workflows/ios-apps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      MOTU_IOS_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+      MOTU_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: sameersyd/Wiggles-iOS, name: wiggles }
+          - { app: sameersyd/Skailer, name: skailer }
+          - { app: sameersyd/Expenso-iOS, name: expenso }
+          - { app: rafsoh/dimeApp, name: dime }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: xcrun simctl create motu-apps "$MOTU_IOS_DEVICE_TYPE" "$MOTU_IOS_RUNTIME"
+      - run: oracle/apps/record/record.sh "${{ matrix.app }}" motu-apps "$RUNNER_TEMP/recorded"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-app-${{ matrix.name }}
+          path: ${{ runner.temp }}/recorded
+          if-no-files-found: warn

@@ -1,0 +1,43 @@
+# The app recorder (XcodeGen; AppShots.xcodeproj is written on the runner, not committed): a UI test that
+# opens an app already installed in the Simulator, goes through its screens (screens.json) and keeps a
+# picture of each and what XCTest reads on it. The Host only exists because a UI test target needs one.
+name: AppShots
+options:
+  bundleIdPrefix: dev.motu
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    SWIFT_VERSION: "5.0"
+targets:
+  ShotsHost:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.motu.shots.host
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  AppShots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Shots]
+    dependencies:
+      - target: ShotsHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.motu.shots.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ShotsHost
+schemes:
+  AppShots:
+    build:
+      targets:
+        ShotsHost: all
+        AppShots: [test]
+    test:
+      targets: [AppShots]

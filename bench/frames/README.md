@@ -240,3 +240,15 @@ frame and nothing moved. All six move now.
   the first push. The engine decodes only the symbols it draws now.
 - Tried, no gain: Swift without its exclusivity checks.
 - What remains of a push is its first frame, the new screen being built.
+
+On the phone, the build published before against this one, both optimised, alternated. Its fast cores fell from 1.9
+to 1.56 GHz in the first minute, so what counts is the ratio within a pair:
+
+| | Pairs | After / before |
+| --- | --- | --- |
+| Wiggles push and pop: whole frame, p50 | 3 | 0.66, 0.59, 0.75 |
+| Wiggles push and pop: the engine, p50 | 3 | 0.56, 0.50, 0.65 |
+| Wiggles push and pop: longest frame | 3 | 1.08, 0.95, 1.12 |
+| Wiggles scroll: whole frame, p50 | 2 | 0.98, 1.02 |
+
+A push's typical frame is 23 to 30 ms there (35 to 41 before), its first one still 226 to 258.

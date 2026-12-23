@@ -1291,7 +1291,8 @@ function defineScreen(): void {
 .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
-:host([data-motu-pending]) .frame { opacity: .9; }
+/* Darker, not see-through: the pictures are stacked, and an older one under the live one would show. */
+:host([data-motu-pending]) .frame { filter: brightness(.9); }
 :host([data-motu-redrawing]) img.frame { opacity: .45; filter: grayscale(.4); transition: opacity .2s; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
 .live, .rotate, .size, .where { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;

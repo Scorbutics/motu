@@ -104,6 +104,26 @@ object Windows {
         return null to watchers
     }
 
+    /**
+     * Back offered to what [activity]'s window shows, before the Activity: true when a view took it. A field with
+     * text selected only lets go of the selection, as on a device; the screen is left by the next Back. The
+     * views see the key before the keyboard does, then as any key — which an app that opted into the predictive
+     * back gesture does not get on a device either.
+     */
+    fun backInViews(activity: android.app.Activity): Boolean {
+        val root = activity.window.decorView.rootView
+        val t = android.os.SystemClock.uptimeMillis()
+        val keys = listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)
+            .map { android.view.KeyEvent(t, t, it, android.view.KeyEvent.KEYCODE_BACK, 0) }
+        if (keys.map { root.dispatchKeyEventPreIme(it) }.any { it }) return true
+        val gesture = runCatching {
+            Class.forName("android.window.WindowOnBackInvokedDispatcher")
+                .getMethod("isOnBackInvokedCallbackEnabled", android.content.Context::class.java).invoke(null, activity) == true
+        }.getOrDefault(false)
+        // The views alone (superDispatch): the Activity's own answer to Back is the caller's.
+        return !gesture && keys.map { activity.window.superDispatchKeyEvent(it) }.any { it }
+    }
+
     /** The window keys go to: the top focusable one over [base], else the base. */
     fun focused(base: View): View = above(base).lastOrNull { it.focusable }?.root ?: base.rootView
 

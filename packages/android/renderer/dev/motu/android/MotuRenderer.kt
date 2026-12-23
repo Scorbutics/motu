@@ -1019,8 +1019,8 @@ class MotuRenderer {
         }
     }
 
-    /** Something composed waits for Compose's next frame: the test environment's frame clock has awaiters. */
-    private fun composeFrameAwaited(): Boolean = frameClock?.let { it.javaClass.getMethod("getHasAwaiters").invoke(it) as Boolean } ?: false
+    /** Something composed waits for Compose's next frame, to change with it (see [ComposeRest]). */
+    private fun composeFrameAwaited(): Boolean = frameClock?.let(ComposeRest::moving) ?: false
 
     /** The rule's TestMonotonicFrameClock (AndroidComposeTestRule.environment.frameClock), the clock every composed animation waits on. */
     private val frameClock: Any? by lazy {

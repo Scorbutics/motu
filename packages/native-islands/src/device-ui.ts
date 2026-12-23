@@ -184,7 +184,7 @@ export class SystemUi {
   // ---- a runtime permission: Android's dialog, one group at a time
 
   #permission(p: DevicePending, answer: DeviceAnswer) {
-    this.#scrim(() => answer({ choice: 'dismiss' }));
+    this.#scrim(() => {}); // a touch beside the dialog is no answer, as on a device
     const d = el('section', 'sys-dialog');
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
@@ -624,7 +624,7 @@ export function headsUp(screen: HTMLElement, n: DeviceNotification, app: string,
 /** Android 13+'s clipboard confirmation, bottom-left. */
 export function copied(screen: HTMLElement, text: string | null) {
   screen.querySelector('.sys-copied')?.remove();
-  const c = el('div', 'sys-copied', text == null ? 'Copied' : `Copied: ${text.slice(0, 60)}`);
+  const c = el('div', 'sys-copied', text == null ? 'Copied' : `Copied: ${text.replace(/^Copied to the clipboard: /, '').slice(0, 60)}`);
   c.setAttribute('aria-hidden', 'true');
   screen.append(c);
   setTimeout(() => c.remove(), 2500);

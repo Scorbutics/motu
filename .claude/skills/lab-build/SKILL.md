@@ -35,9 +35,9 @@ report: the runtime, the frame loop where `lab.frame` would go, the levers with 
 transport it could use (`--tcp`, or an existing channel such as a renderer's socket), and how its code
 could load motu's adapter without a vendored copy. That report is what the adapter is built from.
 
-**A backend** (JS/TS) starts from `createBackendLab`, not `createLab`: read "A backend" in
+**A backend** starts from `createBackendLab` (JS/TS) or `BackendLab` (Python), not `createLab`: read "A backend" in
 `docs/17-lab.md` first. Its knobs are the calls assay declares, so check `.assay/operations.json` exists
-and is current. Find out whether the project has a hermetic environment (its real schema, nothing
+and is current (Python has no assay: you write the list). Find out whether the project has a hermetic environment (its real schema, nothing
 delivered by itself, stand-ins that can fail); without one, building it IS most of the work, and is worth
 saying before you start. Explore each failure with `lab try` before writing a sweep, and add a fact
 for whatever a swallowed failure would lose.

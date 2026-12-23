@@ -42,7 +42,7 @@ the manifest is never a hand-kept list.
 |---|---|---|
 | JS | `createLab` in `@motujs/lab` | the package, or `$MOTU_LAB_ADAPTERS/js/motu_lab.mjs` |
 | Ruby | `packages/lab/adapters/ruby/motu_lab.rb` (stdlib only) | `ENV['MOTU_LAB_ADAPTERS']` |
-| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
+| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only; a backend: `motu_lab_backend.py`) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
 | Kotlin / JVM (Java too) | `packages/lab/adapters/kotlin/MotuLab.kt` | a source set at `$MOTU_LAB_ADAPTERS/kotlin` |
 
 motu sets `MOTU_LAB=1`, `MOTU_LAB_ADAPTERS` and the port variables when it starts the product, so a
@@ -115,6 +115,17 @@ The environment is `BackendEnvironment` in `backend.d.ts`: `queued`, `deliver`, 
   stays literal and matches no declared call.
 
 A call nothing answers fails the step, even when the operation swallows the error.
+
+**In Python**, `motu_lab_backend.BackendLab` (`$MOTU_LAB_ADAPTERS/python`, standard library only) is the
+same lab: same names, so the same sweep and evidence. assay has no Python seam, so there are no `effects.*`
+facts and no gate, and the declaration is one you write (`operations.<name>.calls`). Only `undeclared` keeps
+it honest. The environment is synchronous; its methods are listed at the top of the file.
+
+**A process that dies** is one more outcome, `killed`, which an environment opts into by passing
+`outcomes: [...OUTCOMES, KILLED]`. Nothing after the call may run, `finally` included, and open transactions
+roll back. Offer it when work outlives its request: that is what a redeploy does to it. In one process, stop
+driving the event loop the run lives in, keep a reference to it so nothing is finalised, and close its
+database connections.
 
 ### The sweep
 

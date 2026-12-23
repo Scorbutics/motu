@@ -138,6 +138,40 @@ test('a Python product refuses as the protocol says: bad params, its own refusal
   assert.match(r.out, /player\.position = \{"x":1,"y":3\}/);
 });
 
+// ── A Python BACKEND (packages/lab/adapters/python/motu_lab_backend.py), judged by the same sweep ─────
+const PYTHON_SHOP = `python3 ${join(FIXTURES, 'shop.py')}`;
+const shopSweep = (known = {}) => scratchEvidence(`export const flows = ({ faultSweep }) => faultSweep({
+  calls: ['POST mail.test/send', 'POST pay.test/charges/{id}'],
+  outcomes: ['unreachable', 'reply-lost', '503', 'killed'],
+  enter: { state: 'ordered', params: { amount: 12 } },
+  steps: [{ fire: { action: 'settle' } }, { fire: { action: 'tick', params: { job: 'retry' } } }, { fire: { action: 'settle' } }],
+  expect: { 'order.state': 'done', charges: [12] }, known: ${JSON.stringify(known)},
+});\n`);
+
+test('a Python backend answers the JS sweep, a killed process included', { skip: PYTHON_SKIP }, () => {
+  const r = motu('check', shopSweep(), '--spawn', PYTHON_SHOP, '--tcp', '--no-mutate');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /✓ POST pay\.test\/charges\/\{id\} · killed/);
+});
+
+test('a Python backend that charges twice is caught, on the lost reply only', { skip: PYTHON_SKIP }, () => {
+  const r = motu('check', shopSweep(), '--spawn', `${PYTHON_SHOP} --forgetful`, '--tcp', '--no-mutate');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /charges is \[12,12\], expected \[12\]/);
+  assert.equal(r.out.match(/charges is/g).length, 1, r.out);
+});
+
+test('a Python backend: knobs, refusals, an unanswered call, and nothing before a state', { skip: PYTHON_SKIP }, () => {
+  const r = motu('try', '--spawn', `${PYTHON_SHOP} --reaches`, '--tcp',
+    'fire settle', 'enter ordered {"amount":3}', 'fire fail {"call":"GET unrelated.test/x","outcome":"503","times":1}',
+    'fire fail {"call":"POST mail.test/send","outcome":"503","times":0}', 'fire settle', 'fire deliver {"copies":1}');
+  assert.match(r.out, /enter a state first/);
+  assert.match(r.out, /bad-params/);
+  assert.match(r.out, /times wants at least 1/);
+  assert.match(r.out, /nothing in this environment answers GET nobody\.test\/secret/);
+  assert.match(r.out, /nothing is queued/);
+});
+
 test('a Python product without reset, driven over --connect: a second flow could not run (exit 2)', { skip: PYTHON_SKIP }, async () => {
   const { spawn } = await import('node:child_process');
   const dir = mkdtempSync(join(tmpdir(), 'motu-py-'));

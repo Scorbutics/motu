@@ -28,6 +28,12 @@ import { createLab, Refuse } from './adapter.mjs';
  */
 export const OUTCOMES = ['unreachable', 'reply-lost', '404', '429', '500', '503'];
 
+/**
+ * Opt-in, for an environment that can do it: the process dies while it waits for this call's answer. No
+ * `catch`, no `finally`, and its open transactions are rolled back: what a redeploy does to a run.
+ */
+export const KILLED = 'killed';
+
 /** Far above any legitimate chain; reaching it means the operations feed themselves. */
 const MAX_DELIVERIES = 200;
 
@@ -57,11 +63,12 @@ export function callPattern(call) {
  * @param {string[]} [o.operations]  the operations this lab is about: their calls are its knobs
  * @param {string[]} [o.jobs]        scheduled jobs `tick` may run
  * @param {boolean} [o.clock]        the environments can move time (`elapse`)
+ * @param {string[]} [o.outcomes]    `OUTCOMES`, plus any the environments add (`KILLED`)
  * @param {object} [o.seam]          `@scorbutics/assay-seam`; without it there are no `effects.*` facts
  * @param {object} [o.rpcWrites]     `.assay/rpc-writes.json`'s `writes`: what each database function writes
  * @param {string} [o.corpus]        file to write the ledger to, for `assay check`
  */
-export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs }) {
+export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, outcomes = OUTCOMES, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs }) {
   const calls = declaredCalls(declaration, operations);
   if (corpus && !seam) throw new Error('a corpus is the seam\'s ledger: pass `seam` too');
   let env = null;
@@ -129,7 +136,7 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
   };
 
   if (calls.length) {
-    backend.action('fail', { call: calls, outcome: OUTCOMES, times: 'int' }, ({ call, outcome, times }, e) => {
+    backend.action('fail', { call: calls, outcome: outcomes, times: 'int' }, ({ call, outcome, times }, e) => {
       positive(times, 'times');
       return e.fail(callPattern(call), /^\d+$/.test(outcome) ? { status: Number(outcome) } : outcome, times);
     });

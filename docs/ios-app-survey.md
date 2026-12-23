@@ -242,8 +242,8 @@ thread.
 `oracle/apps/launch.mjs walk` opens an app, presses every control it can reach from a fresh start and an
 empty home, and keeps a picture of each new screen, breadth first, for a given time. Over the ten apps, 200
 seconds each: **no crash** (two before the fixes: Kingfisher took a nil `cgImage`, and the settings link was no
-URL), 48 screens. Long apps were not finished: 80 controls of GoCycling, 20 of the tracker's, 8 of Skailer's
-and 3 of PostDemo's were left unpressed.
+URL), 54 screens. Long apps were not finished: 92 controls of GoCycling, 16 of the tracker's, 13 of Skailer's
+and 4 of PostDemo's were left unpressed.
 
 What the walk found and is now fixed, all generic:
 
@@ -267,3 +267,7 @@ is the accessibility action, not a finger. An alert's text field is flush to its
 colours (the grays are the Human Interface Guidelines'): they follow the documentation, and were read by eye.
 PostDemo's rows are cut at both sides because its cells are 402 points wide in rows of 370: iOS is expected to
 do the same, which was not checked.
+
+Of the apps that do not compile yet, cronica is the nearest worth having: 24 errors of its own, and its
+packages (Nuke, Pow's `simd`, Sentry). Expenso's own code is clean, but its two pods draw by hand with Core
+Graphics and Core Animation, which nothing here draws: it could launch without its charts and animations.

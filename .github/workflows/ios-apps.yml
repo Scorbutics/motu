@@ -40,10 +40,11 @@ jobs:
           persist-credentials: false
       - run: brew install xcodegen
       - run: xcrun simctl create motu-apps "$MOTU_IOS_DEVICE_TYPE" "$MOTU_IOS_RUNTIME"
-      - name: Each app, whatever became of the others
+      # `recorded` names the run that has an app at its pin: take it out to record the app again.
+      - name: Each app not recorded yet, whatever became of the others
         run: |
           status=0
-          for app in $(node -p 'require("./oracle/apps/record/screens.json").apps.map((a) => a.app).join(" ")'); do
+          for app in $(node -p 'require("./oracle/apps/record/screens.json").apps.filter((a) => !a.recorded).map((a) => a.app).join(" ")'); do
             echo "::group::$app"
             rc=0; oracle/apps/record/record.sh "$app" motu-apps "$RUNNER_TEMP/recorded/${app#*/}" || rc=$?
             echo "::endgroup::"

@@ -2,7 +2,8 @@
   "why": "Real apps' main screens on iOS (record.sh, .github/workflows/ios-apps.yml), and the same ones on Linux (../launch.mjs shoot): compare.mjs sets them side by side. Each app is fetched at its pin and built by its own project; none of its code is kept here. A step taps the first of its texts that is there; `@x,y` is a point.",
   "apps": [
     {
-      "app": "sameersyd/Wiggles-iOS", "pin": "351cdd2030296ba731a7d94a81a022b891e8ea6f",
+      "app": "sameersyd/Wiggles-iOS",
+      "recorded": "51371440023", "pin": "351cdd2030296ba731a7d94a81a022b891e8ea6f",
       "project": "Wiggles-iOS.xcodeproj", "scheme": "Wiggles-iOS", "bundle": "com.femargent.Wiggles-iOS",
       "screens": [
         { "name": "home" },
@@ -10,7 +11,8 @@
       ]
     },
     {
-      "app": "sameersyd/Skailer", "pin": "4620b28d17ac53506e09cefd7dced8fc32b6105d",
+      "app": "sameersyd/Skailer",
+      "recorded": "51371440023", "pin": "4620b28d17ac53506e09cefd7dced8fc32b6105d",
       "project": "Skailer.xcodeproj", "scheme": "Skailer", "bundle": "com.femargent.Skailer",
       "screens": [
         { "name": "home" },
@@ -18,7 +20,8 @@
       ]
     },
     {
-      "app": "sameersyd/Expenso-iOS", "pin": "3117e0457355ee18f5ec1ccec8f22760b29e144b", "xcode": "26",
+      "app": "sameersyd/Expenso-iOS",
+      "recorded": "51371440023", "pin": "3117e0457355ee18f5ec1ccec8f22760b29e144b", "xcode": "26",
       "project": "Expenso.xcworkspace", "scheme": "Expenso", "bundle": "com.expenso.Expenso",
       "respells": [
         ["Pods/Charts/Source/Charts/Animation/ChartAnimationEasing.swift", "position * position * (", "((position * position) as TimeInterval) * ("],
@@ -34,6 +37,10 @@
     },
     {
       "app": "rafsoh/dimeApp", "pin": "b0dbd38ec6f2736ecc831b64bfa25bafd274920b", "xcode": "26",
+      "respells": [
+        ["app/dime/Utilities/CSVImport.swift", "return order.map { (name: spellings[$0] ?? $0, count: counts[$0] ?? 0) }.enumerated().sorted {", "let counted: [(name: String, count: Int)] = order.map { (name: spellings[$0] ?? $0, count: counts[$0] ?? 0) }\n        return counted.enumerated().sorted {"],
+        ["app/dime/Utilities/CSVImport.swift", "return order.map { ($0, counts[$0]!) }.enumerated().sorted {", "let counted: [(key: ImportCategoryKey, count: Int)] = order.map { ($0, counts[$0]!) }\n        return counted.enumerated().sorted {"]
+      ],
       "declares": {
         "app/dime/Utilities/TabBarHiding.swift": [
           "enum MotuVerticalBarEdge { case leading, trailing, unspecified }",

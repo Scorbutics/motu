@@ -10,7 +10,7 @@
 set -euo pipefail
 app="$1"; device="$2"; out="$(mkdir -p "$3/screens" && cd "$3" && pwd)"
 here="$(cd "$(dirname "$0")" && pwd)"
-work="${RUNNER_TEMP:-$(mktemp -d)}/app-record"; mkdir -p "$work"
+work="${RUNNER_TEMP:-$(mktemp -d)}/app-record"; rm -rf "$work"; mkdir -p "$work"
 get() { node -e 'const a = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]); if (!a) process.exit(2); const v = a[process.argv[3]] ?? ""; console.log(typeof v === "string" ? v : JSON.stringify(v))' "$here/screens.json" "$app" "$1"; }
 pin="$(get pin)"; project="$(get project)"; scheme="$(get scheme)"; bundle="$(get bundle)"; xcode="$(get xcode)"
 
@@ -52,7 +52,7 @@ product="$(for a in "$work"/dd/Build/Products/Debug-iphonesimulator/*.app; do
   [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$a/Info.plist")" = "$bundle" ] && echo "$a"; done | head -1)"
 [ -n "$product" ] || { echo "::error::no app $bundle was built"; ls "$work/dd/Build/Products/Debug-iphonesimulator"; exit 2; }
 
-xcrun simctl bootstatus "$device" -b
+xcrun simctl bootstatus "$device" -b > /dev/null
 xcrun simctl ui "$device" appearance light
 xcrun simctl install "$device" "$product"
 

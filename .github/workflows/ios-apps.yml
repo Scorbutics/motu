@@ -18,34 +18,36 @@ permissions:
 
 concurrency:
   group: ios-apps-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  app:
+  # One job for all of them: four asked for four Macs, and three were never given one (run 51340965863).
+  apps:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       MOTU_IOS_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-18-5
       MOTU_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { app: sameersyd/Wiggles-iOS, name: wiggles }
-          - { app: sameersyd/Skailer, name: skailer }
-          - { app: sameersyd/Expenso-iOS, name: expenso }
-          - { app: rafsoh/dimeApp, name: dime }
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: brew install xcodegen
       - run: xcrun simctl create motu-apps "$MOTU_IOS_DEVICE_TYPE" "$MOTU_IOS_RUNTIME"
-      - run: oracle/apps/record/record.sh "${{ matrix.app }}" motu-apps "$RUNNER_TEMP/recorded"
+      - name: Each app, whatever became of the others
+        run: |
+          status=0
+          for app in $(node -p 'require("./oracle/apps/record/screens.json").apps.map((a) => a.app).join(" ")'); do
+            echo "::group::$app"
+            rc=0; oracle/apps/record/record.sh "$app" motu-apps "$RUNNER_TEMP/recorded/${app#*/}" || rc=$?
+            echo "::endgroup::"
+            echo "$app: exit $rc"; [ "$rc" = 0 ] || status=1
+          done
+          exit $status
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-app-${{ matrix.name }}
+          name: ios-apps
           path: ${{ runner.temp }}/recorded
           if-no-files-found: warn

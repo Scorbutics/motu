@@ -29,7 +29,8 @@
       ]
     },
     {
-      "app": "rafsoh/dimeApp", "pin": "b0dbd38ec6f2736ecc831b64bfa25bafd274920b", "xcode": "26",
+      "app": "rafsoh/dimeApp", "pin": "fc8a6b0d4785c371ab474d25aede40953ee41bf4", "xcode": "26",
+      "note": "3.0: what follows needs the SDK of iOS 27.1, which the image with the pinned iOS does not have.",
       "project": "app/dime.xcodeproj", "scheme": "dime", "bundle": "com.rafaelsoh.dime",
       "screens": [
         { "name": "welcome" },

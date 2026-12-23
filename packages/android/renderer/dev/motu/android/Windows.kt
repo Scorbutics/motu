@@ -1,6 +1,8 @@
 package dev.motu.android
 
+import android.graphics.Region
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 
 /**
@@ -18,14 +20,43 @@ object Windows {
         val width get() = root.width
         val height get() = root.height
         private val flags get() = params.flags
-        /** Takes every touch, inside or not (a dialog): what is under it is not reachable. */
+        /**
+         * Takes every touch, inside or not (a dialog): what is under it is not reachable. A window that takes no
+         * focus (a text selection's toolbar and handles) is never modal, whatever its other flags (LayoutParams.isModal).
+         */
         val touchModal get() = flags and WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL == 0 &&
+            flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0 &&
             flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0
         val watchesOutside get() = flags and WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH != 0
         val focusable get() = flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0
         val dim: Float get() = if (flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0) params.dimAmount else 0f
-        fun contains(px: Float, py: Float) = px >= x && py >= y && px < x + width && py < y + height
+        /**
+         * Is px,py on the window, where it takes touches: a window larger than what it shows (the selection
+         * toolbar, sized for its overflow menu too) says which part that is, and the rest lets them through.
+         */
+        fun contains(px: Float, py: Float): Boolean {
+            if (px < x || py < y || px >= x + width || py >= y + height) return false
+            return touchable(root)?.contains((px - x).toInt(), (py - y).toInt()) ?: true
+        }
     }
+
+    private val insetsInfo by lazy { Class.forName("android.view.ViewTreeObserver\$InternalInsetsInfo") }
+    private val hasInsets by lazy { ViewTreeObserver::class.java.getDeclaredMethod("hasComputeInternalInsetsListeners").apply { isAccessible = true } }
+    private val computeInsets by lazy {
+        ViewTreeObserver::class.java.getDeclaredMethod("dispatchOnComputeInternalInsets", insetsInfo).apply { isAccessible = true }
+    }
+
+    /** The region [root]'s window declared touchable (its OnComputeInternalInsetsListener), or null: all of it. */
+    private fun touchable(root: View): Region? {
+        val observer = root.viewTreeObserver
+        if (hasInsets.invoke(observer) != true) return null
+        val info = insetsInfo.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
+        computeInsets.invoke(observer, info)
+        val kind = insetsInfo.getDeclaredField("mTouchableInsets").apply { isAccessible = true }.getInt(info)
+        if (kind != TOUCHABLE_INSETS_REGION) return null
+        return insetsInfo.getDeclaredField("touchableRegion").apply { isAccessible = true }.get(info) as Region
+    }
+    private const val TOUCHABLE_INSETS_REGION = 3
 
     private val global by lazy {
         Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)

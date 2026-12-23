@@ -152,6 +152,28 @@ struct UIKitHost: View {
         let fits = update(object, made.coordinator as Any, environment)
         made.updates += 1
         return UIKitDrawn(object: object, fits: fits, updates: made.updates)
+            .onAppear {
+                guard let controller = object as? UIViewController else { return }
+                tabs(of: controller, environment._headlessTabBar) { controller.viewWillAppear(false); controller.viewDidAppear(false) }
+            }
+            .onDisappear {
+                guard let controller = object as? UIViewController else { return }
+                tabs(of: controller, environment._headlessTabBar) { controller.viewWillDisappear(false); controller.viewDidDisappear(false) }
+            }
+    }
+
+    /// What a controller says as it comes and goes, with the tab bar it is over: hidden there, SwiftUI's is.
+    private func tabs(of controller: UIViewController, _ bar: _HeadlessTabBarHold?, _ say: () -> Void) {
+        guard let bar else { return say() }
+        let tabs = controller.tabBarController ?? {
+            let made = UITabBarController()
+            made._stubValues.set("UITabBarController.tabBar", UITabBar())
+            controller._stubValues.set("UIViewController.tabBarController", made as UITabBarController?)
+            return made
+        }()
+        tabs.tabBar.isHidden = bar.isHidden
+        say()
+        bar.isHidden = tabs.tabBar.isHidden
     }
 }
 

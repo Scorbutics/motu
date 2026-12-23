@@ -272,6 +272,7 @@ function shader(g, opacity) {
 }
 
 function image(sk, item) {
+  if (!item.image) return; // One the engine has no file for.
   const picture = images.get(item.image) ?? images.get(item.image.replace('/App.app/', `/bundles/${app}/`));
   if (!picture) return;
   const [x, y, w, h] = item.frame;

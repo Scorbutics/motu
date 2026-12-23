@@ -4,7 +4,7 @@
 //
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
-//       <out dir>/0.png, 1.png … and what each says (its readable nodes), one after each tap
+//       <out dir>/0.png, 1.png … and what each says (its readable nodes, 0.json …), one after each tap
 //       (`Title:=Lunch` types Lunch into the field that says Title)
 //   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
 //       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
@@ -169,6 +169,7 @@ async function shoot(work, app, out, taps) {
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
     writeFileSync(join(out, `${shot}.png`), Buffer.from(a.png, 'base64'));
+    writeFileSync(join(out, `${shot}.json`), JSON.stringify(a.semantics.nodes, null, 1));
     console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${readable(a.semantics.nodes)}`);
   }
   await end(0);

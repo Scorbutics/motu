@@ -18,7 +18,7 @@
       ]
     },
     {
-      "app": "sameersyd/Expenso-iOS", "pin": "3117e0457355ee18f5ec1ccec8f22760b29e144b",
+      "app": "sameersyd/Expenso-iOS", "pin": "3117e0457355ee18f5ec1ccec8f22760b29e144b", "xcode": "26",
       "project": "Expenso.xcworkspace", "scheme": "Expenso", "bundle": "com.expenso.Expenso",
       "screens": [
         { "name": "dashboard" },

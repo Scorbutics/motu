@@ -36,7 +36,8 @@
       ]
     },
     {
-      "app": "rafsoh/dimeApp", "pin": "b0dbd38ec6f2736ecc831b64bfa25bafd274920b", "xcode": "26",
+      "app": "rafsoh/dimeApp",
+      "recorded": "51396649769", "pin": "b0dbd38ec6f2736ecc831b64bfa25bafd274920b", "xcode": "26",
       "respells": [
         ["app/dime/Utilities/CSVImport.swift", "return order.map { (name: spellings[$0] ?? $0, count: counts[$0] ?? 0) }.enumerated().sorted {", "let counted: [(name: String, count: Int)] = order.map { (name: spellings[$0] ?? $0, count: counts[$0] ?? 0) }\n        return counted.enumerated().sorted {"],
         ["app/dime/Utilities/CSVImport.swift", "return order.map { ($0, counts[$0]!) }.enumerated().sorted {", "let counted: [(key: ImportCategoryKey, count: Int)] = order.map { ($0, counts[$0]!) }\n        return counted.enumerated().sorted {"]
@@ -57,7 +58,7 @@
       "screens": [
         { "name": "welcome" },
         { "name": "categories", "ios": ["Get Started"], "linux": "Get Started" },
-        { "name": "a category added", "ios": ["Food"], "linux": "🍔, Food, Add" },
+        { "name": "a category added", "ios": ["Food"], "linux": "Food" },
         { "name": "accounts", "ios": ["Continue"], "linux": "Continue" },
         { "name": "the notice", "ios": ["Done"], "linux": "Done" },
         { "name": "log", "ios": ["OK"], "linux": "OK" },

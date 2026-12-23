@@ -340,7 +340,7 @@ menus, search and settings were seen. A sheet does not follow the finger. A plai
 
 Most authors publish screenshots taken on an iPhone. They are not oracle recordings (other iOS versions, other data,
 often an older version of the app), so nothing is counted from them; looked at beside what Linux draws, they show
-what no test case has.
+what no test case has. Four apps are recorded on iOS instead: the next section.
 
 | App | Beside its screenshots |
 | --- | --- |
@@ -384,3 +384,34 @@ Picked before any app was compiled, never read nor fixed for; tried at the end, 
 **1 of 3**, and hush is the smallest app of all. An app never seen before mostly compiles (427 of 486 files), but one
 missing thing stops it: a middle-sized app may need a few fixes, a large one with many packages many more.
 The apps tuned on stand at 14 of 22, 101 screens walked, no crash.
+
+## Beside iOS recordings of the same apps (2026-12-23)
+
+`oracle/apps/record/` builds an app from its pinned repository on a GitHub Mac, opens the same screens with the same
+taps in the iOS 18.5 Simulator, and keeps a picture and the accessibility tree of each (`ios-apps.yml`, on `ios-oracle`).
+`compare.mjs` pairs the texts and controls of the same name on both sides and compares where they are. No app's code is
+kept here. An app is built unchanged but for what the runner's Xcode refuses (`screens.json` lists it: names from a newer
+SDK, a few expressions given their type).
+
+| App | Screens | Paired | Within 1.5 points | What is left |
+| --- | --- | --- | --- | --- |
+| Wiggles | 2 | 26 | 26 | |
+| Skailer | 2 | 22 | 22 | The progress slider is not paired: iOS gives it no name |
+| Expenso | 5 | 32 | 30 | A date button 5 points wider, a button's frame 2 lower: the system's own font and symbol, which are open substitutes here. A field's placeholder is read as a text |
+| dime | 5 | 66 | 53 | The amount reads US$ where iOS says $ (Linux's locale is not US English), which moves its row; a tip is over the amount, not under it, for want of half a point; labels in the system's font are up to 4 points wider; two buttons named Close are paired crosswise |
+
+(Wiggles, Skailer and Expenso from run 51371440023, dime from 51396649769; Wiggles and Expenso recorded twice, with the
+same result.) dime opened on its log on iOS, without the welcome it shows here at a first launch: why is not known, so
+its first five screens are not compared. Before the comparison Wiggles
+had every text under its first one lower than on iOS, by up to some tens of points. The first
+three showed three faults no case had:
+**a font's line gap was added to every line** (Wiggles' font has one of a quarter of its size), **an image's own name was
+read with a button's text**, and an action sheet's title alone was too heavy and 11 points too tall. The second also
+gained three held-out cases that nobody had looked at.
+
+dime showed three more, also without a case: **`proxy[anchor]` was off by twice the view's origin**, so a highlight or a
+tip placed by an anchor was misplaced or out of sight; **an image reset an app's preference** set beside it; and the page
+behind a sheet had no background of its own.
+
+What this does not say: pixels are compared by eye only; the screens are the first ones of each app, with little data;
+dime's older 3.0 does not compile, for want of `SectionedFetchRequest`; the ten other apps that launch have no iOS recording.

@@ -185,6 +185,16 @@ ssh ubuntu@<ip> sudo /tmp/provision.sh lagoon.example.com    # plus any other na
 To change the password, edit `/etc/motu-stats.env` and re-run `provision.sh`. To reset the
 counts: `sudo rm -rf /var/lib/motu-stats/db/*`.
 
+## Updating the host
+
+`update.sh` pulls `main`, rebuilds and restarts the host; the store is not touched. From GitHub, run the
+`host-update` workflow (Actions → host-update → Run workflow); its header lists the one-time setup. Or
+from a computer with the key:
+
+```bash
+ssh ubuntu@<ip> sudo bash /opt/motu/deploy/oracle/update.sh
+```
+
 ## A renderer for the lagoon
 
 A published lagoon's native islands can run in the viewer's browser (`--native-web`), which is slow to

@@ -1,0 +1,61 @@
+# The lagoon host, brought to `main`: deploy/oracle/update.sh run on the box, over SSH.
+#
+# WHEN. By hand only (Actions → host-update → Run workflow). The host serves every published lagoon, and
+# an update restarts it, so a push never does it on its own.
+#
+# ONE-TIME SETUP, outside this file, in an ENVIRONMENT named `lagoon-host` (Settings → Environments) whose
+# deployment branches are limited to `main`. Kept there rather than as repository secrets, the key is out of
+# reach of a workflow edited on another branch:
+#   secret   MOTU_ORACLE_VM_SSH_PRIVATE_KEY   the key `ubuntu` accepts on the box
+#   variable MOTU_ORACLE_KNOWN_HOSTS          the box's own key, from a computer that already trusts it:
+#                                             ssh-keygen -F motu.bulgarelli.dev
+#   variable MOTU_ORACLE_HOST                 optional: another name for the box (default motu.bulgarelli.dev)
+# The box's key is given, never scanned at run time: a scan would trust whoever answers.
+name: host-update
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# Two updates would reset and rebuild the same checkout under each other; one that has begun is let finish.
+concurrency:
+  group: host-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: lagoon-host
+    env:
+      HOST: ${{ vars.MOTU_ORACLE_HOST || 'motu.bulgarelli.dev' }}
+    steps:
+      - name: SSH key and the box's own key
+        env:
+          SSH_KEY: ${{ secrets.MOTU_ORACLE_VM_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MOTU_ORACLE_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Set the secret MOTU_ORACLE_VM_SSH_PRIVATE_KEY and the variable MOTU_ORACLE_KNOWN_HOSTS in the lagoon-host environment (see this workflow's header)."
+            exit 1
+          fi
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/motu
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Pull, rebuild, restart
+        run: |
+          ssh -i ~/.ssh/motu -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 "ubuntu@$HOST" \
+            'sudo bash /opt/motu/deploy/oracle/update.sh && echo "now at $(sudo -u motu git -C /opt/motu log -1 --oneline)"'
+
+      # systemd says "active" before the process has opened its store: the host answering is the proof.
+      - name: The host answers
+        run: curl -fsS --retry 10 --retry-delay 3 --retry-all-errors --max-time 10 "https://$HOST/api/health"
+
+      - name: Forget the key
+        if: always()
+        run: rm -f ~/.ssh/motu

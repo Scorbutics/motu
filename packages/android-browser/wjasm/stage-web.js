@@ -16,8 +16,10 @@
 //                          what they point at); the page reads the 4 KB pages its pack lacks from
 //                          here, by byte range, as it reads them from serve.js's /host/
 //
-// AHEAD=<file,...>: sessions, each a JSON list of [path, page] in the order they were read: what the page's own
-// `window.__spike.missed` holds after somebody has used the app in it. A page in several is taken once.
+// AHEAD=<reads.json,...>: what longer sessions of the same snapshot read (JVM_READS, as robo/pack-reads.js takes it);
+// robo/tour.js makes them from steps. What only happens in a page (a permission, the camera, a share) is not in
+// those: there, a renderer opened with &misskb=4 lists each page it lacked in `window.__spike.missed` ([path, page]).
+// The first sessions come first; a page in several is taken once.
 //
 // Files are hard links into out/ where they can be (same disk), copies otherwise.
 "use strict";
@@ -192,7 +194,8 @@ for (const f of fs.readdirSync(path.join(out, "snap"))) if (/^ahead\./.test(f)) 
 if (process.env.AHEAD) {
   const PG = 4096, PART = 256, inPack = new Map(packed.map((f) => [f.path, new Set(f.pages)])), files = [], at = new Map(), pages = [], taken = new Set();
   for (const f of loose) inPack.set(f.path, null); // whole
-  for (const list of process.env.AHEAD.split(",").filter(Boolean)) for (const [p, page] of JSON.parse(fs.readFileSync(list, "utf8"))) {
+  for (const list of process.env.AHEAD.split(",").filter(Boolean)) for (const f of JSON.parse(fs.readFileSync(list, "utf8"))) for (const page of f.pages) {
+    const p = f.path;
     const key = `${p}\n${page}`;
     if (taken.has(key) || inPack.get(p) === null || inPack.get(p)?.has(page)) continue;
     taken.add(key);

@@ -1,10 +1,12 @@
 {
-  "about": "WishApp's iOS app: its own SwiftUI over its own Kotlin, drawn by OpenSwiftUI on Linux (motu-ios/linux).",
+  "title": "WishApp (KMP), iOS",
+  "about": "WishApp's iOS app: its own SwiftUI over its own Kotlin, drawn by OpenSwiftUI. On Linux (motu-ios/linux); published, both compiled to WebAssembly and run in the viewer's browser (motu-ios/publish.sh).",
   "transport": "mock",
   "defaultTheme": "motu",
   "mount": "react",
   "stations": {},
   "native": {
-    "renderer": "../../ios/run-renderer.sh"
+    "renderer": "../../ios/run-renderer.sh",
+    "web": "../../.web"
   }
 }

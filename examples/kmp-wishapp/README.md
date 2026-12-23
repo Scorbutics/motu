@@ -84,8 +84,17 @@ checkout of it instead).
    unchanged. `linux/Standins` has what cannot be: the Amplitude SDK, DeviceKit, SwiftUIIntrospect, WebKit and
    MessageUI (its README says what each does instead).
 
-`linux/drive.mjs` uses the running app as a person would (writes a wish, goes back, finds it in the list) and
-holds the screens to what its Kotlin stored.
+`drive.mjs` uses the running app as a person would (writes a wish, goes back, finds it in the list) and
+holds the screens to what its Kotlin stored, on Linux or in a browser.
+
+### Published: in the viewer's browser
+
+```sh
+MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> PYTHON=<python3 with fonttools> ./publish.sh
+```
+
+The same package (`linux/Package.swift`, with `MOTU_WASM=1`) compiled to WebAssembly, and the Kotlin beside it as a module
+of its own (`packages/ios-kmp`, "In a browser"): no renderer process. The database is in memory: a reload starts empty.
 
 ### How far this is from an iPhone
 

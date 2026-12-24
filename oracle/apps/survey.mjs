@@ -34,7 +34,9 @@ const held = JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8'));
 const only = final ? held.apps : asked;
 const skip = new Set([...(final ? [] : held.apps), ...held.notIOS]);
 if (!final) for (const a of only) if (held.apps.includes(a)) { console.error(`${a} is held out`); process.exit(2); }
-const apps = readFileSync(join(here, '../coverage/apps.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).filter((a) => !skip.has(a) && (!only.length || only.includes(a)));
+const listed = readFileSync(join(here, '../coverage/apps.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
+// One asked for by name need not be listed: the unseen ones are not (docs/ios-app-survey.md).
+const apps = (only.length ? only : listed).filter((a) => !skip.has(a));
 
 // The samples host's build: its flags for a real app (Wiggles), its modules, its macros.
 const build = join(repo, 'examples/ios-samples/motu/linux/.build/host');

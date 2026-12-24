@@ -1,0 +1,40 @@
+# How large iOS says its own text and symbols are (oracle/metrics): what the app mode's open font and icons are set
+# to. Public calls in the pinned Simulator, numbers kept as an artifact. No secret, reads this repository only.
+name: ios-metrics
+
+on:
+  push:
+    branches: [ios-oracle]
+    paths:
+      - 'oracle/metrics/**'
+      - '.github/workflows/ios-metrics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-metrics-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: xcrun simctl create motu-metrics com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro com.apple.CoreSimulator.SimRuntime.iOS-18-5
+      - run: oracle/metrics/measure.sh motu-metrics "$RUNNER_TEMP/metrics"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-metrics-${{ matrix.mac }}
+          path: ${{ runner.temp }}/metrics

@@ -36,7 +36,9 @@ for (let n = 0; existsSync(join(recorded, `screens/${n}.json`)); n++) {
   const a = ios(theirs.tree), b = linux(read(file)), taken = new Set();
   const only = [];
   for (const x of a) {
-    const j = b.findIndex((y, i) => !taken.has(i) && y.text === x.text);
+    // Of several that say the same, the nearest: the two sides may read them in another order.
+    const far = (y) => Math.hypot(y.at[0] + y.at[2] / 2 - x.at[0] - x.at[2] / 2, y.at[1] + y.at[3] / 2 - x.at[1] - x.at[3] / 2);
+    const j = b.reduce((best, y, i) => (!taken.has(i) && y.text === x.text && (best < 0 || far(y) < far(b[best])) ? i : best), -1);
     if (j < 0) { only.push(x); continue; }
     taken.add(j); paired++;
     const y = b[j], d = x.at.map((v, i) => y.at[i] - v), text = x.kind === 'text';

@@ -511,3 +511,25 @@ keyboard that are written with a selector are not called; `plus.square.fill` has
   PetNote-oss. RLLM, the eleventh, stands in only for one that iOS's side cannot build or run.
 - **Their screens** (`screens.json`, `"unseen": 1`) were chosen from their sources.
 - **The bar is the one above.** An app that does not compile or start on Linux fails, and counts among the ten.
+
+**The score, with nothing fixed: 1 of 10 passes.** iOS: ios-apps run [51580899899](https://github.com/Scorbutics/motu/actions/runs/51580899899).
+
+| App | On Linux | Errors: its own | Its packages' | Verdict |
+| --- | --- | --- | --- | --- |
+| uray | runs | 0 | - | **passes**: 73 of 73 pairs within 4 points, 66 within 1.5; both screens alike by eye |
+| HackerNews | runs | 0 | - | **not known**: blank on both sides. It shows nothing when one of ten stories has no link |
+| pwnagotchi.app | does not compile | 1 | - | fails |
+| EasyCrypto | does not compile | 5 | - | fails |
+| SwiftUI-TrelloClone | does not compile | 7 | 0 | fails |
+| PetNote-oss | does not compile | 17 | 138 (Alamofire, Mantis) | fails |
+| CFPanel | does not compile | 21 | - | fails |
+| GistHub | does not compile | 32 | Runestone and others | fails |
+| Kedi | does not compile | 40 | RevenueCat, Alamofire, OneSignal | fails |
+| azooKey | does not compile | 93 | its converter, swift-collections | fails |
+
+Compiling is what stops them, not drawing. CFPanel, PetNote-oss, GistHub and azooKey are asked of iOS again: Xcode, the workspace and
+the button's language were wrong on our side.
+
+`compare.mjs` now pairs things that say the same by the nearest, not by the order they are read in: uray's 73 pairs were 60 within 4 points,
+its two "Attenir Oil" crossed. With it the fourteen apps above are 564 of 581 within 4 points, 545 within 1.5, and only
+github-contributions (33 of 33) changes side.

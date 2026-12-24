@@ -39,6 +39,8 @@ jobs:
         with:
           persist-credentials: false
       - run: brew install xcodegen
+      # An app's own style rules are not what is asked here, and some stop its build.
+      - run: sudo rm -f "$(command -v swiftlint || echo /nonexistent)"
       - run: xcrun simctl create motu-apps "$MOTU_IOS_DEVICE_TYPE" "$MOTU_IOS_RUNTIME"
       # `recorded` names the run that has an app at its pin: take it out to record the app again.
       - name: Each app not recorded yet, whatever became of the others

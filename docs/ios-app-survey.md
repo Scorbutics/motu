@@ -496,3 +496,18 @@ comparison pairs crosswise; read by hand they are 0.7 points from iOS's.
 
 Seen and left: half sheets (`presentationDetents`) are drawn whole; `ScrollViewReader` does not scroll; observers of the
 keyboard that are written with a selector are not called; `plus.square.fill` has sharper corners.
+
+## Ten unseen apps, scored before anything is fixed (chosen 2026-12-24)
+
+**Written before any of them was run, on iOS or on Linux.** The other apps were tuned on, so they do not say what the next one does.
+
+- **From** GitHub's search `topic:ios-app topic:swiftui language:Swift stars:>=50 archived:false`: 67 repositories, 29 with a
+  licence and not in `oracle/coverage/apps.txt` nor held out.
+- **In the order of the SHA-256 of their names**, so that nobody picks. Passed over, and only for this: what is no iPhone app drawn by
+  SwiftUI (libraries, code samples, Mac apps, tools for agents, mostly UIKit); what cannot run on the pinned iOS 18.5 (Gem and
+  Blear ask for iOS 26) or without a key of its author's (ARInventorySwiftUI); emulators, app stores and clients that go around a
+  service's own app.
+- **The first ten left**: HackerNews, Kedi, SwiftUI-TrelloClone, CFPanel, azooKey, EasyCrypto, GistHub, uray, pwnagotchi.app,
+  PetNote-oss. RLLM, the eleventh, stands in only for one that iOS's side cannot build or run.
+- **Their screens** (`screens.json`, `"unseen": 1`) were chosen from their sources.
+- **The bar is the one above.** An app that does not compile or start on Linux fails, and counts among the ten.

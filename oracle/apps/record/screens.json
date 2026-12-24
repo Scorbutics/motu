@@ -285,6 +285,110 @@
         {"name": "centre", "ios": ["page centre"]},
         {"name": "centre: user", "ios": ["user"]}
       ]
+    },
+    {
+      "app": "matteom/HackerNews", "unseen": 1, "pin": "ea6eb2e924a1b6be2fd3cbf41c98bb99f3e6259f", "ios": "18.0",
+      "project": "HackerNews.xcodeproj", "scheme": "HackerNews", "bundle": "com.matteomanferdini.HackerNews",
+      "screens": [
+        { "name": "stories" }
+      ]
+    },
+    {
+      "app": "sereisoglu/Kedi", "unseen": 1, "pin": "ad5de79ce97dc8c575d89c37a548589f9f101560", "ios": "17.0", "xcode": "26", "silent": ["nom.telemetrydeck.com", "api.onesignal.com", "onesignal.com", "api.revenuecat.com"],
+      "project": "Kedi.xcodeproj", "scheme": "Kedi", "bundle": "com.sereisoglu.kedi",
+      "screens": [
+        { "name": "features" },
+        { "name": "sign in", "ios": ["Skip"] },
+        { "name": "email: some words", "ios": ["Email"] },
+        { "name": "email typed", "ios": ["=me@example.com"] }
+      ]
+    },
+    {
+      "app": "alfianlosari/SwiftUI-TrelloClone", "unseen": 1, "pin": "35a6605956ad3d7685de99e18b037322fc178550",
+      "project": "TrelloClone.xcodeproj", "scheme": "TrelloClone", "bundle": "com.alfianlosari.TrelloClone",
+      "screens": [
+        { "name": "board" },
+        { "name": "add a card", "ios": ["+ Add card"] },
+        { "name": "its name", "ios": ["=Tests"] },
+        { "name": "added", "ios": ["OK", "Save", "Add"] },
+        { "name": "rename the board", "ios": ["Rename"] }
+      ]
+    },
+    {
+      "app": "ResistanceTo/CFPanel", "unseen": 1, "pin": "394e8360cf0ebc2e1ff34f59fdbbfcfe9c32796e", "ios": "17.0",
+      "project": "CFPanel.xcodeproj", "scheme": "CFPanel", "bundle": "org.zhaohe.CFPanel",
+      "screens": [
+        { "name": "sign in" },
+        { "name": "account token", "ios": ["Use Account Token"] },
+        { "name": "account id", "ios": ["32-character Account ID"] },
+        { "name": "sign in again", "ios": ["(relaunch)"] },
+        { "name": "permissions", "ios": ["Continue with Cloudflare"] }
+      ]
+    },
+    {
+      "app": "azooKey/azooKey", "unseen": 1, "pin": "e5c31f1ea17f5c01da19995b7828dc894fbadc29", "ios": "17.6", "xcode": "26",
+      "project": "azooKey.xcodeproj", "scheme": "MainApp", "bundle": "DevEn3.azooKey",
+      "screens": [
+        { "name": "welcome" },
+        { "name": "steps", "ios": ["手順を見る"] },
+        { "name": "tips", "ios": ["閉じる"] },
+        { "name": "themes", "ios": ["着せ替え"] },
+        { "name": "settings", "ios": ["設定"] }
+      ]
+    },
+    {
+      "app": "mehrankmlf/EasyCrypto", "unseen": 1, "pin": "befca355402723af02d7ba250edc37c85b3dcf72", "ios": "16.0",
+      "project": "EasyCrypto.xcodeproj", "scheme": "EasyCrypto", "bundle": "ir.gravityapp.EasyCrypto",
+      "screens": [
+        { "name": "coins" },
+        { "name": "a coin", "ios": ["Bitcoin"] }
+      ]
+    },
+    {
+      "app": "ldakhoa/GistHub", "unseen": 1, "pin": "05c63a4b9f98401891d0c09a18d9b1547f94199b", "ios": "16.0",
+      "project": "App/GistHub.xcodeproj", "scheme": "GistHub", "bundle": "com.ldakhoa.gisthub",
+      "screens": [
+        { "name": "sign in" },
+        { "name": "token", "ios": ["Sign in with Personal Token"] }
+      ]
+    },
+    {
+      "app": "shameemreza/uray", "unseen": 1, "pin": "fe149655a03598b7604e43c6d54565f6f827a6e1", "ios": "15.2",
+      "project": "Uray.xcodeproj", "scheme": "Uray", "bundle": "com.orixlab.Uray",
+      "screens": [
+        { "name": "home" },
+        { "name": "a product", "ios": ["Attenir Oil"] }
+      ]
+    },
+    {
+      "app": "silsha/pwnagotchi.app", "unseen": 1, "pin": "a740396a40950377b00f5667813c78c59611bf24",
+      "project": "ios-pwnagotchi.xcodeproj", "scheme": "ios-pwnagotchi", "bundle": "eu.fnordcordia.pwnagotchi",
+      "screens": [
+        { "name": "face" },
+        { "name": "warning closed", "ios": ["OK"] },
+        { "name": "map", "ios": ["Map"] },
+        { "name": "settings", "ios": ["Settings"] },
+        { "name": "a name", "ios": ["Username"] },
+        { "name": "typed", "ios": ["=pwn"] }
+      ]
+    },
+    {
+      "app": "XunMengWinter/PetNote-oss", "unseen": 1, "pin": "ed28632f49470b05c40a291edd8323b495946b66", "ios": "17.5",
+      "project": "mymx-oss.xcodeproj", "scheme": "mymx", "bundle": "pet.zzz.loveoss",
+      "screens": [
+        { "name": "home" },
+        { "name": "notes", "ios": ["爱宠说"] }
+      ]
+    },
+    {
+      "app": "DanielZhangyc/RLLM", "unseen": 1, "pin": "38014981a76b645a36de34667f09f6ac73b9b2fc", "ios": "17.0",
+      "project": "RLLM.xcodeproj", "scheme": "RLLM", "bundle": "com.xy0v0.RLLM",
+      "screens": [
+        { "name": "articles" },
+        { "name": "quotes", "ios": ["Quotes"] },
+        { "name": "summary", "ios": ["AI Summary"] },
+        { "name": "settings", "ios": ["Settings"] }
+      ]
     }
   ]
 }

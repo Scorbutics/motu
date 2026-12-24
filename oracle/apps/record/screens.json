@@ -162,7 +162,7 @@
       "app": "pencilresearch/OpenScanner",
       "pin": "6336c2cba1cac759f3f14bc306b4569ac6bfe494",
       "ios": "16.0", "denies": ["location"],
-      "respells": [["scanner/AppIntents.swift", "Scan a document with Open Scanner", "Scan a document with \\(.applicationName)"]],
+      "respells": [["scanner/AppIntents.swift", "[\"Scan a document with Open Scanner\"", "[\"Scan a document with \\(.applicationName)\""]],
       "project": "openscanner.xcodeproj", "scheme": "scanner", "bundle": "camp.user.openscanner",
       "screens": [
         { "name": "scans" }

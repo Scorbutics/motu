@@ -3,7 +3,7 @@
 // outline is read.
 //
 //   Measure text <out.json>      advances by size, weight and design; line metrics; text styles by content size
-//   Measure symbols <names> <out.json>   each symbol's image: its size, alignment rect and baseline, by scale
+//   Measure symbols <names> <out.json>   each symbol's image: its size, alignment rect, baseline and ink, by weight and scale
 //   Measure swiftui <names> <out.json>   what SwiftUI makes of both: lines of text by style, images by scale
 //   Measure sheet <names> <out folder>   pictures of the symbols by name, to choose an open icon by
 import CoreText
@@ -101,16 +101,30 @@ func text(_ out: String) {
 
 let scales: [(String, UIImage.SymbolScale, Image.Scale)] = [("small", .small, .small), ("medium", .medium, .medium), ("large", .large, .large)]
 
+/// Where the picture has ink, in points: x, y, width, height.
+func ink(_ image: UIImage) -> [Double] {
+    let scale: CGFloat = 12, w = Int(image.size.width * scale), h = Int(image.size.height * scale)
+    var pixels = [UInt8](repeating: 0, count: w * h)
+    let context = CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+    context.setFillColor(gray: 1, alpha: 1); context.fill(CGRect(x: 0, y: 0, width: w, height: h))
+    context.translateBy(x: 0, y: CGFloat(h)); context.scaleBy(x: scale, y: -scale)
+    UIGraphicsPushContext(context); image.withTintColor(.black, renderingMode: .alwaysOriginal).draw(at: .zero); UIGraphicsPopContext()
+    var (x0, y0, x1, y1) = (w, h, -1, -1)
+    for y in 0 ..< h { for x in 0 ..< w where pixels[y * w + x] < 128 { x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y) } }
+    return x1 < 0 ? [] : [r(CGFloat(x0) / scale), r(CGFloat(y0) / scale), r(CGFloat(x1 - x0 + 1) / scale), r(CGFloat(y1 - y0 + 1) / scale)]
+}
+
 func symbols(_ list: [String], _ out: String) {
     var found: [String: Any] = [:]
     for name in list {
-        var byScale: [String: Any] = [:]
-        for (scale, s, _) in scales {
-            guard let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .regular, scale: s)) else { continue }
+        var measured: [[String: Any]] = []
+        for (weight, w) in weights where ["light", "regular", "semibold", "bold"].contains(weight) { for (scale, s, _) in scales {
+            guard let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: UIImage.SymbolWeight(w), scale: s)) else { continue }
             let i = image.alignmentRectInsets
-            byScale[scale] = ["size": [r(image.size.width), r(image.size.height)], "insets": [r(i.top), r(i.left), r(i.bottom), r(i.right)], "baseline": r(image.baselineOffsetFromBottom ?? -1)]
-        }
-        if !byScale.isEmpty { found[name] = byScale }
+            measured.append(["weight": weight, "scale": scale, "size": [r(image.size.width), r(image.size.height)], "insets": [r(i.top), r(i.left), r(i.bottom), r(i.right)],
+                             "baseline": r(image.baselineOffsetFromBottom ?? -1), "ink": ink(image)])
+        } }
+        if !measured.isEmpty { found[name] = measured }
     }
     write(["pointSize": 17, "symbols": found, "missing": list.filter { found[$0] == nil }], out)
 }
@@ -147,7 +161,7 @@ func symbols(_ list: [String], _ out: String) {
     let cell = CGSize(width: 150, height: 84), columns = 8, rows = 12
     for (page, start) in stride(from: 0, to: list.count, by: columns * rows).enumerated() {
         let part = list[start ..< min(list.count, start + columns * rows)]
-        let format = UIGraphicsImageRendererFormat(); format.scale = 1; format.opaque = true
+        let format = UIGraphicsImageRendererFormat(); format.scale = 3; format.opaque = true
         let picture = UIGraphicsImageRenderer(size: CGSize(width: cell.width * CGFloat(columns), height: cell.height * CGFloat(rows)), format: format).pngData { context in
             UIColor.white.setFill(); context.fill(CGRect(x: 0, y: 0, width: 1200, height: 1100))
             for (i, name) in part.enumerated() {

@@ -71,6 +71,13 @@ final class AppShots: XCTestCase {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: parts[0], dy: parts[1])).tap()
             return true
         }
+        // A field with no text says nothing: it is known by its prompt; one with some, by that.
+        for field in [app.textFields, app.secureTextFields, app.textViews] {
+            let element = field.matching(NSPredicate(format: "placeholderValue == %@ OR value == %@", text, text)).firstMatch
+            guard element.exists else { continue }
+            element.tap()
+            return true
+        }
         let exact = NSPredicate(format: "label == %@", text), says = NSPredicate(format: "label CONTAINS %@", text)
         for query in [app.buttons.matching(exact), app.buttons.matching(says), app.descendants(matching: .any).matching(exact),
                       app.descendants(matching: .any).matching(says)] {

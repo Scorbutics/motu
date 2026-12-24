@@ -139,7 +139,11 @@ async function start(work, app) {
   const port = 19100 + (process.pid % 800);
   // A home of its own, empty: a fresh install, whose defaults and documents no other app's host shares.
   const home = join(work, 'homes', `${name}-${process.pid}`); rmSync(home, { recursive: true, force: true }); mkdirSync(home, { recursive: true });
-  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json') } });
+  // An app is compared with one drawn in iOS's own font: the open font takes that one's widths and lines. (The oracle's
+  // cases are drawn in the open font on both sides, and take none of this.) An open font of one width, where installed.
+  const mono = ['Regular', 'Bold'].map((w) => `/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-${w}.ttf`).filter((f) => existsSync(f));
+  const text = { OPENSWIFTUI_FONT_METRICS: process.env.OPENSWIFTUI_FONT_METRICS ?? join(repo, 'oracle/metrics/system-font.json'), ...(mono.length ? { OPENSWIFTUI_FONT_MONOSPACED: process.env.OPENSWIFTUI_FONT_MONOSPACED ?? mono.join(':') } : {}) };
+  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json'), ...text } });
   let log = ''; let gone = null; child.stdout.on('data', (d) => log += d); child.stderr.on('data', (d) => log += d);
   const exited = new Promise((ok) => child.on('exit', (code, signal) => { gone = signal ?? code; ok(); }));
   const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 20)); } return true; };

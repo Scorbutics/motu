@@ -229,8 +229,8 @@ tolerance zone.
   as a Label's icon and over a text. `symbols/measure.mjs` reads the oracle's frames into
   `symbols/metrics.json`: the layout box, the glyph's rect in it, the baseline, the cap height
   (from what centres it on a Label's title) and the label iOS reads.
-- **Drawn.** `symbols/build.mjs` pairs each symbol with a Material Icons stand-in (Apache-2.0,
-  `symbols/icons/LICENSE`), cropped to its ink, into `symbols/symbols.json`. The Linux renderer
+- **Drawn.** `symbols/build.mjs` pairs each symbol with a stand-in from an open icon set (`symbols/icons/NOTICE`),
+  drawn in the box and ink iOS measured for it (`uikit-metrics.json`), into `symbols/symbols.json`. The Linux renderer
   passes it to the engine as `OPENSWIFTUI_SYMBOLS`. The fork lays the symbol out at those metrics
   and draws the stand-in in the glyph's rect, marked `symbol` in the snapshot.
 - **Compared.** `compare.mjs` leaves the Linux frame's symbol rects (grown by a device pixel) out

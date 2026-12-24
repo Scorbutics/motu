@@ -431,3 +431,39 @@ The ten later ones (2026-12-24; runs 51463261083, 51474481705 and, for GoCycling
 no case had; the fork's `PROGRESS.md` lists them. Over the 14 apps 353 of 561 pairs (63 %) are within 1.5 points. That
 counts only what both sides read aloud under the same name: what one side alone has is not in the 561. The cases of the
 corpus pass their layout stage more often than that since both sides draw them in the same open font, which an app does not.
+
+### Text and symbols measured, and the bar (2026-12-24)
+
+What was left in most apps was one thing: iOS's font and symbols are not open, and the open ones have other sizes. Their
+sizes are now asked of iOS by public calls (`oracle/metrics/`; ios-metrics runs [51493306308](https://github.com/Scorbutics/motu/actions/runs/51493306308)
+and [51504154385](https://github.com/Scorbutics/motu/actions/runs/51504154385)): the open font takes the widths and line heights of iOS's, and 1,450 symbols
+have a drawing from an open icon set in the box iOS gives them. Shapes stay those of the open sets. No font file was opened.
+The corpus is drawn in the open font on both sides, and takes none of the text measures.
+
+**The bar.** An app passes when: 1. at least 90 % of its paired items are within 4 points of iOS; 2. nothing visible is
+missing, its colours are right and its icons recognisable, judged by eye beside iOS's picture; 3. its main task works from
+start to finish.
+
+| App | Paired | Within 1.5 before | Within 1.5 now | Within 4 now | Layout |
+| --- | --- | --- | --- | --- | --- |
+| Pokemon | 19 | 17 | 19 | 19 (100 %) | passes |
+| Wiggles | 26 | 26 | 26 | 26 (100 %) | passes |
+| Skailer | 22 | 22 | 22 | 22 (100 %) | passes |
+| Expenso | 31 | 30 of 32 | 31 | 31 (100 %) | passes |
+| Weather | 24 | 16 | 22 | 23 (96 %) | passes |
+| GoCycling | 86 | 55 | 82 | 82 (95 %) | passes, but no map is drawn |
+| NYTimes | 32 | 20 | 30 | 30 (94 %) | passes |
+| dime | 66 | 53 | 59 | 61 (92 %) | passes |
+| OpenScanner | 12 | 5 | 7 | 11 (92 %) | passes; its two fonts are not here |
+| cronica | 63 | 42 | 56 | 57 (90 %) | passes |
+| Harbour | 30 | 13 | 19 | 27 (90 %) | passes, just |
+| github-contributions | 33 | 15 | 25 | 25 (76 %) | fails: the keyboard, which pushes an alert up on iOS, is not there |
+| PostDemo | 11 | 4 | 4 | 8 (73 %) | fails: two different screens are compared after its tap |
+| CoronaVirusTracker | 106 | 35 | 58 | 70 (66 %) | fails: `UISearchBar` is not drawn, so the rest is 46 points higher |
+| All | 561 | 353 (63 %) | 460 (82 %) | 492 (88 %) | 11 of 14 |
+
+Only the first condition is counted here. The second was looked at on some screens of each kind, not on all, and the third
+was not checked beside iOS. These are also the apps the engine was tuned on: what an unseen app does is not known from them.
+Seen and left: symbols of two tones are drawn in one, some stand-ins differ in detail (a struck-through globe, a wifi
+sign's warning), Harbour's title breaks at another word.
+

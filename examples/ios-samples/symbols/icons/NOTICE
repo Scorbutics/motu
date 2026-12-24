@@ -1,9 +1,16 @@
-The SVG icons in this directory are Google's Material Icons
-(https://github.com/google/material-design-icons, materialicons/24px), unchanged,
-under the Apache License, Version 2.0 (./LICENSE). They stand in for SF Symbols,
-which are not open, when OpenSwiftUI draws the samples on Linux.
+../icons.json holds outlines taken unchanged from open icon sets. They stand in for
+SF Symbols, which are not open, when OpenSwiftUI draws an app on Linux; no drawing
+of Apple's is here. Which icon stands in for which symbol is in ../stand-ins.txt.
 
-../material-symbols.json holds outlines taken unchanged from Google's Material
-Symbols (https://github.com/google/material-design-icons, symbols, outlined, by
-way of the npm package @material-symbols/svg-400), under the same licence. Which
-one stands in for which SF Symbol is in ../stand-ins.txt.
+  names starting with   set                            npm package, version               licence
+  material/             Material Symbols, outlined     @material-symbols/svg-400 0.51.0   Apache-2.0 (LICENSE)
+  material-rounded/     Material Symbols, rounded      @material-symbols/svg-400 0.51.0   Apache-2.0 (LICENSE)
+  bootstrap/            Bootstrap Icons                bootstrap-icons 1.13.2             MIT (LICENSE-bootstrap-icons)
+  fluent/               Fluent UI System Icons         @fluentui/svg-icons 1.1.348        MIT (LICENSE-fluentui)
+  ionicons/             Ionicons                       ionicons 8.1.1                     MIT (LICENSE-ionicons)
+  phosphor*/            Phosphor Icons                 @phosphor-icons/core 2.1.1         MIT (LICENSE-phosphor)
+
+Circles, rectangles and polygons in those files are written as paths.
+
+../own/ holds two currency signs no set has, drawn for this project. A symbol that is another in a
+circle or a square, or struck through, is put together from these by ../build.mjs.

@@ -114,12 +114,16 @@ func ink(_ image: UIImage) -> [Double] {
     return x1 < 0 ? [] : [r(CGFloat(x0) / scale), r(CGFloat(y0) / scale), r(CGFloat(x1 - x0 + 1) / scale), r(CGFloat(y1 - y0 + 1) / scale)]
 }
 
+func symbolWeight(_ name: String) -> UIImage.SymbolWeight {
+    ["light": .light, "regular": .regular, "semibold": .semibold, "bold": .bold][name]!
+}
+
 func symbols(_ list: [String], _ out: String) {
     var found: [String: Any] = [:]
     for name in list {
         var measured: [[String: Any]] = []
-        for (weight, w) in weights where ["light", "regular", "semibold", "bold"].contains(weight) { for (scale, s, _) in scales {
-            guard let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: UIImage.SymbolWeight(w), scale: s)) else { continue }
+        for (weight, _) in weights where ["light", "regular", "semibold", "bold"].contains(weight) { for (scale, s, _) in scales {
+            guard let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: symbolWeight(weight), scale: s)) else { continue }
             let i = image.alignmentRectInsets
             measured.append(["weight": weight, "scale": scale, "size": [r(image.size.width), r(image.size.height)], "insets": [r(i.top), r(i.left), r(i.bottom), r(i.right)],
                              "baseline": r(image.baselineOffsetFromBottom ?? -1), "ink": ink(image)])

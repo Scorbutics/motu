@@ -204,7 +204,7 @@
       ]
     },
     {
-      "app": "motu/Questions", "local": "Questions", "pin": "", "project": "Questions.xcodeproj", "scheme": "Questions", "bundle": "dev.motu.questions",
+      "app": "motu/Questions", "local": "Questions", "pin": "", "ios": "17.0", "project": "Questions.xcodeproj", "scheme": "Questions", "bundle": "dev.motu.questions",
       "screens": [
         {"name": "menu"},
         {"name": "links", "ios": ["page links"]},

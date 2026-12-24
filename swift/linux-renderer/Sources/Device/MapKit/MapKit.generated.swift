@@ -499,7 +499,7 @@ extension MKFeatureDisplayPriority {
     public static var defaultLow: MKFeatureDisplayPriority { MKFeatureDisplayPriority(rawValue: 3) }
 }
 extension MKCoordinateRegion {
-    public init(_ rect: MKMapRect) { self = Stub.value("MapKit.MKCoordinateRegion.init(_:)") }
+    public init(_ rect: MKMapRect) { self = Stub.answer(Behaviour.value("MapKit.MKCoordinateRegion.init(_:)", [rect]), "MapKit.MKCoordinateRegion.init(_:)") }
 }
 public typealias MKZoomScale = CGFloat
 extension MKMapSize {
@@ -508,7 +508,7 @@ extension MKMapSize {
 extension MKMapRect {
     public static var world: MKMapRect { get { Stub.statics.get("MKMapRect.world", "MapKit.MKMapRect.world", Behaviour.value("MapKit.MKMapRect.world", [])) } }
     public static var null: MKMapRect { get { Stub.statics.get("MKMapRect.null", "MapKit.MKMapRect.null", Behaviour.value("MapKit.MKMapRect.null", [])) } }
-    public init(x: Double, y: Double, width: Double, height: Double) { self = Stub.value("MapKit.MKMapRect.init(x:y:width:height:)") }
+    public init(x: Double, y: Double, width: Double, height: Double) { self = Stub.answer(Behaviour.value("MapKit.MKMapRect.init(x:y:width:height:)", [x, y, width, height]), "MapKit.MKMapRect.init(x:y:width:height:)") }
     public var minX: Double { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.minX", [self]), "MapKit.MKMapRect.minX") } }
     public var minY: Double { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.minY", [self]), "MapKit.MKMapRect.minY") } }
     public var midX: Double { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.midX", [self]), "MapKit.MKMapRect.midX") } }
@@ -529,7 +529,7 @@ extension MKMapRect {
     public var remainder: MKMapRect { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.remainder", [self]), "MapKit.MKMapRect.remainder") } }
 }
 extension MKMapPoint {
-    public init(_ coordinate: CLLocationCoordinate2D) { self = Stub.value("MapKit.MKMapPoint.init(_:)") }
+    public init(_ coordinate: CLLocationCoordinate2D) { self = Stub.answer(Behaviour.value("MapKit.MKMapPoint.init(_:)", [coordinate]), "MapKit.MKMapPoint.init(_:)") }
     public var coordinate: CLLocationCoordinate2D { get { Stub.answer(Behaviour.value("MapKit.MKMapPoint.coordinate", [self]), "MapKit.MKMapPoint.coordinate") } }
     public func distance(to b: MKMapPoint) -> CLLocationDistance { Stub.answer(Behaviour.value("MapKit.MKMapPoint.distance(to:)", [self, b]), "MapKit.MKMapPoint.distance(to:)") }
 }

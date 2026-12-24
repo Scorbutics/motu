@@ -2,7 +2,7 @@
 // UIViewControllerRepresentable as SwiftUI declares them, over the generated UIKit stub. SwiftUI calls an
 // app's makeUIView and updateUIView as iOS does; what the view draws:
 // - the most used views, drawn by what they hold (step 5): a UILabel its text, a UIImageView its image,
-//   a UIActivityIndicatorView a spinner;
+//   a UIActivityIndicatorView a spinner, the text views as fields the keyboard edits (UIKitText.swift);
 // - any other, a box of the size it asks for (sizeThatFits, its intrinsic size), else the size
 //   proposed: its place in the layout is right;
 // - what a view of the app's own draws in draw(_:), and the layers of any, over its background: recorded
@@ -125,6 +125,17 @@ open class UIHostingController<Content: View>: UIViewController, MotuViewHosting
     public required init?(coder: NSCoder) { nil }
 }
 
+/// A framework's UIKit view that SwiftUI draws as its framework says (MapKit's map).
+@MainActor
+public protocol MotuDrawnView: UIView {
+    var motuDrawn: AnyView { get }
+}
+
+extension UIImage {
+    /// Whether it was made from something that can be drawn (UIKitImages).
+    public var motuIsDrawable: Bool { UIKitImages.name(of: self) != nil }
+}
+
 // MARK: - The host
 
 /// What a representable made, kept across updates (SwiftUI makes it once).
@@ -139,6 +150,7 @@ struct UIKitHost: View {
     let make: (EnvironmentValues) -> (AnyObject, Any)
     let update: (AnyObject, Any, EnvironmentValues) -> CGSize?
     @State private var made = UIKitMade()
+    @State private var isShown = false
     @Environment(\.self) private var environment
 
     var body: some View {
@@ -149,9 +161,12 @@ struct UIKitHost: View {
             made.coordinator = coordinator
         }
         let object = made.object!
+        // On the screen, a text view is in the window, and is updated once more: apps begin its editing there.
+        if isShown { (object as? UIView)?._stubValues.set("UIView.window", UIApplication.shared.keyWindow) }
         let fits = update(object, made.coordinator as Any, environment)
         made.updates += 1
-        return UIKitDrawn(object: object, fits: fits, updates: made.updates)
+        let edits = object is UITextView || object is UITextField || object is UISearchBar
+        return UIKitDrawn(object: object, fits: fits, updates: made.updates).onAppear { if edits { isShown = true } }
     }
 }
 
@@ -168,6 +183,8 @@ struct UIKitDrawn: View {
             // fills the probe's width). Its height is its text's.
             let alignment: TextAlignment = label.textAlignment == .center ? .center : label.textAlignment == .right ? .trailing : .leading
             Text(label.text ?? "")
+                .font((label._stubValues.stored("UILabel.font") as? UIFont).map { UIKitCanvas.font($0.motuFace) })
+                .foregroundStyle((label._stubValues.stored("UILabel.textColor") as? UIColor).map { AnyShapeStyle(Color(uiColor: $0)) } ?? AnyShapeStyle(.foreground))
                 .lineLimit(label.numberOfLines == 0 ? nil : label.numberOfLines)
                 .multilineTextAlignment(alignment)
                 .frame(maxWidth: fits?.width ?? .infinity, maxHeight: fits?.height,
@@ -195,6 +212,15 @@ struct UIKitDrawn: View {
             } else {
                 Color.clear.frame(width: 20, height: 20)
             }
+        } else if let view = object as? any MotuDrawnView {
+            let _ = updates
+            view.motuDrawn.frame(minWidth: 0, maxWidth: fits?.width ?? .infinity, minHeight: 0, maxHeight: fits?.height ?? .infinity)
+        } else if let bar = object as? UISearchBar {
+            UIKitSearchBar(bar: bar, updates: updates).frame(width: fits?.width)
+        } else if let field = object as? UITextField {
+            UIKitTextField(field: field, updates: updates).frame(width: fits?.width, height: fits?.height)
+        } else if let view = object as? UITextView {
+            UIKitTextView(view: view, updates: updates).frame(width: fits?.width, height: fits?.height)
         } else if let view = object as? UIView ?? (object as? UIViewController)?.view, UIKitTree.draws(view) {
             // The size it asks for, else the size proposed, as any other view below.
             let own = view.intrinsicContentSize
@@ -224,16 +250,28 @@ struct UIKitTree: View {
     var body: some View {
         // Laid out by itself in the size it is given, when it is of the app's own class or its constraints place
         // what is in it.
-        if UIKitCanvas.draws(view) || view.subviews.contains(where: { $0._stubValues.stored("layoutRules") != nil || UIKitCanvas.draws($0) }) {
+        if UIKitCanvas.draws(view) || view.subviews.contains(where: { $0._stubValues.stored("layoutRules") != nil || UIKitCanvas.draws($0) || Self.resizes($0) }) {
             GeometryReader { geometry in tree(laidOutIn: geometry.size) }
         } else {
             tree(laidOutIn: nil)
         }
     }
 
+    /// Whether a view's size follows its superview's (its autoresizing mask).
+    private static func resizes(_ view: UIView) -> Bool {
+        view.autoresizingMask.contains(.flexibleWidth) || view.autoresizingMask.contains(.flexibleHeight)
+    }
+
     private func tree(laidOutIn size: CGSize?) -> some View {
         if let size, size.width > 0, size.height > 0 {
-            if view.frame.size != size { view.frame = CGRect(origin: view.frame.origin, size: size) }
+            let old = view.frame.size
+            if old != size {
+                view.frame = CGRect(origin: view.frame.origin, size: size)
+                for child in view.subviews where Self.resizes(child) {
+                    if child.autoresizingMask.contains(.flexibleWidth) { child.frame.size.width += size.width - old.width }
+                    if child.autoresizingMask.contains(.flexibleHeight) { child.frame.size.height += size.height - old.height }
+                }
+            }
             UIKitLayout.layOut(view)
         }
         let offset = (view as? UIScrollView)?.contentOffset ?? .zero

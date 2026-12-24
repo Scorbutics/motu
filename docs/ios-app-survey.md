@@ -467,3 +467,32 @@ was not checked beside iOS. These are also the apps the engine was tuned on: wha
 Seen and left: symbols of two tones are drawn in one, some stand-ins differ in detail (a struck-through globe, a wifi
 sign's warning), Harbour's title breaks at another word.
 
+### Search, a map, hidden links and the keyboard (2026-12-24)
+
+What iOS does was asked with an app of this repository's own (`oracle/apps/record/Questions`; ios-apps runs
+[51536768696](https://github.com/Scorbutics/motu/actions/runs/51536768696) and
+[51548095438](https://github.com/Scorbutics/motu/actions/runs/51548095438)): thirteen pages, a finger and the keyboard on each.
+
+- **Search.** `UISearchBar` is drawn and typed in, and so is `.searchable`: its field takes the title's place, with Cancel.
+- **Map.** Land and sea from Natural Earth's public-domain outlines, where iOS's map has them. Lakes, relief, borders and
+  names are not drawn: it is a stand-in, not Apple's map.
+- **Hidden links.** A row does not open a link that is `.hidden()`, and opens one of no opacity. PostDemo's rows have the
+  first, so its tap changes nothing on either side.
+- **Keyboard.** iOS's, 336 points tall (291 for a number pad, 44 more with a toolbar on it): it pushes up what it would cover,
+  a scroll view brings the field to it, an alert's field has it at once, focus moves it. It suggests no words. The iPad's is
+  not measured.
+- `.roundedBorder` fields have their border.
+
+| App | Paired | Within 1.5 before | Within 1.5 now | Within 4 now | Layout |
+| --- | --- | --- | --- | --- | --- |
+| CoronaVirusTracker | 107 | 58 of 106 | 107 | 107 (100 %) | passes |
+| PostDemo | 30 | 4 of 11 | 22 | 30 (100 %) | passes |
+| Harbour | 30 | 19 | 25 | 28 (93 %) | passes |
+| github-contributions | 33 | 25 | 29 | 29 (88 %) | passes by hand: see below |
+| All | 581 | 460 of 561 (82 %) | 537 (92 %) | 556 (96 %) | 14 of 14 |
+
+The other ten are as above. github-contributions' four misses are two buttons with one name, "Add", on two screens, which the
+comparison pairs crosswise; read by hand they are 0.7 points from iOS's.
+
+Seen and left: half sheets (`presentationDetents`) are drawn whole; `ScrollViewReader` does not scroll; observers of the
+keyboard that are written with a selector are not called; `plus.square.fill` has sharper corners.

@@ -520,7 +520,7 @@ final class StubWriter {
                     } else { body = "{ self.init(rawValue: Stub.value(\(symbol))) }" }
                 }
                 else if ownerKind(m.owner) == .structDecl && !inExtension { body = "{\(assignments(i, owner: m.owner!))}" }
-                else { body = "{ self = Stub.value(\(symbol)) }" }
+                else { body = "{ self = Stub.answer(Behaviour.value(\(symbol), \(arguments(i.signature.parameterClause, withSelf: false))), \(symbol)) }" }
                 emit("\(header) \(body)", depth)
             }
         } else if let v = m.node.as(VariableDeclSyntax.self) {

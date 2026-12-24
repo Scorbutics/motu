@@ -1,6 +1,6 @@
 // UIKit's gesture recognizers in SwiftUI (iOS 18), and an ImageRenderer's UIImage, as SwiftUI declares them.
 // Status: names only. A recognizer is not made, and its gesture never begins; no image is rendered.
-import OpenSwiftUI
+@_spi(Headless) import OpenSwiftUI
 import UIKit
 
 @MainActor @preconcurrency public protocol UIGestureRecognizerRepresentable {
@@ -49,7 +49,7 @@ public typealias UIKeyboardType = UIKit.UIKeyboardType
 public typealias UITextAutocapitalizationType = UIKit.UITextAutocapitalizationType
 public typealias UITextContentType = UIKit.UITextContentType
 extension View {
-    nonisolated public func keyboardType(_ type: UIKit.UIKeyboardType) -> some View { self }
-    nonisolated public func autocapitalization(_ style: UIKit.UITextAutocapitalizationType) -> some View { self }
+    nonisolated public func keyboardType(_ type: UIKit.UIKeyboardType) -> some View { _keyboardType(type.rawValue) }
+    nonisolated public func autocapitalization(_ style: UIKit.UITextAutocapitalizationType) -> some View { _autocapitalization(style.rawValue) }
     nonisolated public func textContentType(_ textContentType: UIKit.UITextContentType?) -> some View { self }
 }

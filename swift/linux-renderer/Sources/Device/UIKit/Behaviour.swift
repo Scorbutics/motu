@@ -10,6 +10,7 @@
 //   a view controller makes its view the first time it is asked for, then says viewDidLoad(); a view
 //   keeps its superview and subviews, and its frame, bounds and centre agree; the screen is the
 //   device's (DeviceScreen, which the renderer sets);
+//   a text view is edited, with its delegate told (Responding.swift);
 //   a view draws (Drawing.swift) and places its subviews by their constraints (Layout.swift), and says when
 //   its frame changed to who observes it;
 //   an app has a window, whose controllers present others (Presenting.swift);
@@ -136,6 +137,7 @@ enum Behaviour {
             return color
         default:
             let name = symbol.dropFirst("UIKit.".count)
+            if let value = UIKitResponding.value(name, arguments) { return value }
             if let value = UIKitDrawing.value(name, arguments) { return value }
             if name.contains("Anchor") || name.hasPrefix("NSLayout") || name.hasSuffix("Guide"), let value = UIKitLayout.value(name, arguments) { return value }
             // A class colour (UIColor.systemBlue, .label…): one that knows its name.
@@ -258,6 +260,8 @@ enum Behaviour {
             let text = Arguments.get(arguments, 1, String.self)
             Knobs.set(["clipboard": text as Any])
             Witnesses.record("clipboard", text.map { "Copied “\($0)”" } ?? "Cleared the clipboard")
+        case "UIKit.UISearchBar.setShowsCancelButton(_:animated:)":
+            if let bar = Arguments.get(arguments, 0, UISearchBar.self), let shows = Arguments.get(arguments, 1, Bool.self) { MainActor.assumeIsolated { bar.showsCancelButton = shows } }
         case "UIKit.UIActivityIndicatorView.startAnimating()":
             Arguments.get(arguments, 0, UIActivityIndicatorView.self)?._stubValues.set("UIActivityIndicatorView.isAnimating", true)
         case "UIKit.UIActivityIndicatorView.stopAnimating()":

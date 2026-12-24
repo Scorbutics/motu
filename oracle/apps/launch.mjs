@@ -5,7 +5,7 @@
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
 //       <out dir>/0.png, 1.png … and what each says (its readable nodes, 0.json …), one after each tap
-//       (`Title:=Lunch` types Lunch into the field that says Title)
+//       (`Title:=Lunch` types Lunch into the field that says Title; `=Lunch` and `=\n` on the keyboard, a field tapped first)
 //   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
 //       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
 //
@@ -168,7 +168,7 @@ async function shoot(work, app, out, taps) {
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0, last = [];
-  for (let msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (let msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     // `[n]`: the n-th control of the last screen, for one that says nothing.
     const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
     if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };

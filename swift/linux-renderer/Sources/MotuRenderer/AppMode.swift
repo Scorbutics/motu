@@ -3,6 +3,7 @@ import Foundation
 import MotuLab
 import MotuProtocol
 @_spi(Headless) import OpenSwiftUI
+import UIKit
 
 /// The APP on the phone screen (NRP `app`, the lagoon's `nativeApp`): the whole app as a person meets it,
 /// in the same virtual phone the Android renderer's app runs in. Its entry is an island that IS the app
@@ -30,7 +31,14 @@ extension Renderer {
             Knobs.reset()
             _ = Witnesses.take()
             motu_lab_random_reset()
-            MainActor.assumeIsolated { _HeadlessNavigation.reset() }
+            MainActor.assumeIsolated {
+                _HeadlessNavigation.reset()
+                _HeadlessTextInput.reset()
+                _HeadlessTextInput.showsKeyboard = true
+                _HeadlessTextInput.onChange = { isUp in
+                    UIKitResponding.keyboard(isUp ? _HeadlessTextInput.keyboardHeight : 0, in: CGSize(width: Device.width, height: Device.height))
+                }
+            }
             let slot = Slot(name: Self.appSlot, target: entry, island: registry[entry]!, seed: [:])
             slot.touches = true
             slot.view = try slot.island.make(Seed([:]), emitter(for: Self.appSlot))
@@ -67,7 +75,19 @@ extension Renderer {
                 return ["type": "settled", "seq": seq, "slot": Self.appSlot, "live": true, "phase": phase]
             }
         case "key", "text":
-            throw Contradicted("the Linux renderer sends no key by key input to an iOS app: `type` puts a whole text in a field")
+            // The keyboard: `text` typed into the field that is edited, or a `key` of it (enter, backspace).
+            let typed = try MainActor.assumeIsolated {
+                guard _HeadlessTextInput.isEditing else { throw Contradicted("no field is edited: tap one first") }
+                if let text = msg["text"] as? String { return _HeadlessTextInput.insert(text) }
+                switch msg["key"] as? String ?? "" {
+                case "enter", "Enter", "return": return _HeadlessTextInput.submit()
+                case "backspace", "Backspace", "delete": return _HeadlessTextInput.deleteBackward()
+                case let key where key.count == 1: return _HeadlessTextInput.insert(key)
+                case let key: throw Contradicted("no key '\(key)': a character, enter or backspace")
+                }
+            }
+            _ = typed
+            if let live, live.key == key { live.forceFrame(whole: false) }
         default:
             throw Contradicted("app action '\(action)': one of launch, tap, type, swipe, pointer, back, answer, device, state")
         }

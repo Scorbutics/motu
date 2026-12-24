@@ -28,6 +28,8 @@ device="$(xcrun simctl list devices available -j | node -e 'const d = Object.val
 src="$work/src"; rm -rf "$src"; git init -q "$src"
 git -C "$src" fetch -q --depth 1 "https://github.com/$app.git" "$pin"
 git -C "$src" -c advice.detachedHead=false checkout -q FETCH_HEAD
+# The packages it keeps in repositories of their own, each at the commit the app names.
+[ ! -f "$src/.gitmodules" ] || git -C "$src" submodule update -q --init --recursive --depth 1
 
 # An app's reports to its author: ours are not theirs to receive. Its symbols are not uploaded either.
 # (`silent` names the hosts of those that are no address in the sources.)
@@ -49,6 +51,9 @@ node -e 'const fs = require("fs"); for (const [f, a, b] of require(process.argv[
 
 # A file the app keeps out of its repository, as its own example of it (`copies`: file, from what).
 node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).copies ?? {}; for (const [to, from] of Object.entries(d)) fs.copyFileSync(process.argv[3] + "/" + from, process.argv[3] + "/" + to)' "$here/screens.json" "$app" "$src"
+
+# One it asks everyone to write for themselves (`writes`: file, text): an analytics id, left empty.
+node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).writes ?? {}; for (const [f, text] of Object.entries(d)) fs.writeFileSync(process.argv[3] + "/" + f, text + "\n")' "$here/screens.json" "$app" "$src"
 
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac
 # Older pods ask for an iOS this Xcode no longer builds for: raised to 15, or to the app's own

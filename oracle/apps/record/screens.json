@@ -70,6 +70,7 @@
     },
     {
       "app": "bpisano/Weather",
+      "recorded": "51463261083",
       "pin": "d43e6545491a16d893942971d7826f017ef6a902",
       "project": "Weather.xcodeproj", "scheme": "Weather", "bundle": "net.snopia.Weather",
       "screens": [
@@ -82,6 +83,7 @@
     },
     {
       "app": "alfianlosari/CoronaVirusTrackerSwiftUI",
+      "recorded": "51463261083",
       "pin": "ed5e688aff6e23f182470709b2e4204d7f3dc396",
       "project": "CoronaVirusTracker.xcodeproj", "scheme": "CoronaVirusTracker", "bundle": "com.alfianlosari.CoronaVirusTracker",
       "screens": [
@@ -93,6 +95,7 @@
     },
     {
       "app": "mouredev/Pokemon-SwiftUI",
+      "recorded": "51463261083",
       "pin": "87a28481659f207be42828756c884f4b1b9942a0",
       "ios": "16.0",
       "project": "PokemonSwiftUI.xcodeproj", "scheme": "PokemonSwiftUI", "bundle": "com.mouredev.PokemonSwiftUI",
@@ -103,6 +106,9 @@
     {
       "app": "xiaoyouxinqing/PostDemo",
       "pin": "392dc6e0c7b5d54a7432bf49e9458c58fbc9f547",
+      "xcode": "26",
+      "respells": [["PostDemo/PostCell.swift", ".init(red: 242 / 255, green: 99 / 255, blue: 4 / 255)", "Color(red: 242.0 / 255.0, green: 99.0 / 255.0, blue: 4.0 / 255.0)"],
+                   ["PostDemo/PostCell.swift", ".init(red: 238 / 255, green: 238 / 255, blue: 238 / 255)", "Color(red: 238.0 / 255.0, green: 238.0 / 255.0, blue: 238.0 / 255.0)"]],
       "project": "PostDemo.xcodeproj", "scheme": "PostDemo", "bundle": "com.xiaoyouxinqing.PostDemo",
       "screens": [
         { "name": "posts" },
@@ -114,6 +120,7 @@
       "pin": "afab26fa50227d75b883fce90df30fc24db2c279",
       "xcode": "26", "ios": "16.0",
       "silent": ["nom.telemetrydeck.com"], "denies": ["location"],
+      "writes": { "TelemetryDeck.xcconfig": "GoCyclingAppID =" },
       "project": "Go Cycling.xcodeproj", "scheme": "Go Cycling", "bundle": "com.hopkins.GoCycling",
       "screens": [
         { "name": "cycle" },
@@ -126,6 +133,7 @@
     },
     {
       "app": "latelunchapps/github-contributions-ios",
+      "recorded": "51463261083",
       "pin": "2d80e9485ffbf359d13d8678b7cacf5e4d6d3605",
       "xcode": "26", "ios": "17.0",
       "project": "Contributions.xcodeproj", "scheme": "App", "bundle": "com.andergoig.GitHubContributions",
@@ -139,6 +147,7 @@
     },
     {
       "app": "TheCodeMonks/NYTimes-iOS",
+      "recorded": "51463261083",
       "pin": "7a60237c47a744133b28a225c53b66cff37952fa",
       "project": "NYTimes.xcodeproj", "scheme": "NYTimes", "bundle": "com.waseem.NYTimes.example",
       "screens": [
@@ -153,6 +162,7 @@
       "app": "pencilresearch/OpenScanner",
       "pin": "6336c2cba1cac759f3f14bc306b4569ac6bfe494",
       "ios": "16.0", "denies": ["location"],
+      "respells": [["scanner/AppIntents.swift", "Scan a document with Open Scanner", "Scan a document with \\(.applicationName)"]],
       "project": "openscanner.xcodeproj", "scheme": "scanner", "bundle": "camp.user.openscanner",
       "screens": [
         { "name": "scans" }
@@ -160,6 +170,7 @@
     },
     {
       "app": "eggerco/cronica",
+      "recorded": "51463261083",
       "pin": "e6ec943383c7e1d41567eff03f4a960cc12b0990",
       "xcode": "26", "ios": "17.0",
       "copies": { "Config/Secrets.xcconfig": "Config/Secrets.xcconfig.example" },

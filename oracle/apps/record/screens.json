@@ -118,6 +118,7 @@
     },
     {
       "app": "AnthonyH93/GoCycling",
+      "recorded": "51479540004",
       "pin": "afab26fa50227d75b883fce90df30fc24db2c279",
       "xcode": "26", "ios": "16.0",
       "silent": ["nom.telemetrydeck.com"], "denies": ["location"],

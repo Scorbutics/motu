@@ -399,6 +399,16 @@ SDK, a few expressions given their type).
 | Skailer | 2 | 22 | 22 | The progress slider is not paired: iOS gives it no name |
 | Expenso | 5 | 32 | 30 | A date button 5 points wider, a button's frame 2 lower: the system's own font and symbol, which are open substitutes here. A field's placeholder is read as a text |
 | dime | 5 | 66 | 53 | The amount reads US$ where iOS says $ (Linux's locale is not US English), which moves its row; a tip is over the amount, not under it, for want of half a point; labels in the system's font are up to 4 points wider; two buttons named Close are paired crosswise |
+| Pokemon | 1 | 19 | 17 | Given 10 seconds for its pictures (`MOTU_APP_PLAY=10`); after 2, only 1 pair is close |
+| Weather | 5 | 24 | 16 | Text widths and line heights in the system's font |
+| cronica | 6 | 63 | 42 | The same, and stand-in symbols |
+| GoCycling | 6 | 86 | 55 | No map is drawn. 17 of the 31 are one page, 2 to 3 points lower for want of the system font's line heights. Its switches are read under other names and not paired |
+| NYTimes | 5 | 32 | 20 | Two screens had not finished loading on iOS |
+| github-contributions | 5 | 33 | 15 | Text widths, symbols; the keyboard is not drawn |
+| Harbour | 5 | 30 | 13 | Paragraphs in the system's font, symbols, no monospaced font |
+| OpenScanner | 1 | 12 | 5 | It is set in American Typewriter and Futura, which are not here |
+| PostDemo | 2 | 11 | 4 | A tap on a row opens it here and did nothing on iOS: why is not known, so its second screen compares two different ones |
+| CoronaVirusTracker | 4 | 106 | 35 | Its UIKit `UISearchBar` is not drawn, so what is under it is higher |
 
 (Wiggles, Skailer and Expenso from run 51371440023, dime from 51396649769; Wiggles and Expenso recorded twice, with the
 same result.) dime opened on its log on iOS, without the welcome it shows here at a first launch: why is not known, so
@@ -414,4 +424,10 @@ tip placed by an anchor was misplaced or out of sight; **an image reset an app's
 behind a sheet had no background of its own.
 
 What this does not say: pixels are compared by eye only; the screens are the first ones of each app, with little data;
-dime's older 3.0 does not compile, for want of `SectionedFetchRequest`; the ten other apps that launch have no iOS recording.
+dime's older 3.0 does not compile, for want of `SectionedFetchRequest`; all 14 apps that launch now have
+an iOS recording.
+
+The ten later ones (2026-12-24; runs 51463261083, 51474481705 and, for GoCycling, 51479540004) showed some twenty faults that
+no case had; the fork's `PROGRESS.md` lists them. Over the 14 apps 353 of 561 pairs (63 %) are within 1.5 points. That
+counts only what both sides read aloud under the same name: what one side alone has is not in the 561. The cases of the
+corpus pass their layout stage more often than that since both sides draw them in the same open font, which an app does not.

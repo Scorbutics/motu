@@ -25,11 +25,17 @@ xcodebuild -version
 # By its id: a name alone means the newest iOS this Xcode has, not the pin.
 device="$(xcrun simctl list devices available -j | node -e 'const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat().find((d) => d.name === process.argv[1] || d.udid === process.argv[1]); if (!d) process.exit(2); console.log(d.udid)' "$device")"
 
-src="$work/src"; rm -rf "$src"; git init -q "$src"
-git -C "$src" fetch -q --depth 1 "https://github.com/$app.git" "$pin"
-git -C "$src" -c advice.detachedHead=false checkout -q FETCH_HEAD
-# The packages it keeps in repositories of their own, each at the commit the app names.
-[ ! -f "$src/.gitmodules" ] || git -C "$src" submodule update -q --init --recursive --depth 1
+src="$work/src"; rm -rf "$src"; own="$(get local)"
+if [ -n "$own" ]; then
+  # motu's own, beside this script: no pin.
+  cp -R "$here/$own" "$src"; (cd "$src" && xcodegen generate --quiet)
+else
+  git init -q "$src"
+  git -C "$src" fetch -q --depth 1 "https://github.com/$app.git" "$pin"
+  git -C "$src" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  # The packages it keeps in repositories of their own, each at the commit the app names.
+  [ ! -f "$src/.gitmodules" ] || git -C "$src" submodule update -q --init --recursive --depth 1
+fi
 
 # An app's reports to its author: ours are not theirs to receive. Its symbols are not uploaded either.
 # (`silent` names the hosts of those that are no address in the sources.)

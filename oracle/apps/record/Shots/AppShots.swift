@@ -47,11 +47,22 @@ final class AppShots: XCTestCase {
     }
 
     /// A finger on what says `text` (a button first, then anything), or at `@x,y` points; `(swipe)`: down the
-    /// screen's middle from its top, which puts a sheet away.
+    /// screen's middle from its top, which puts a sheet away; `(relaunch)`: the app from its start; `=text`:
+    /// typed into the field that has the keyboard (`\n`: its return key).
     private func tap(_ text: String, in app: XCUIApplication) -> Bool {
         if text == "(swipe)" {
             let middle = app.coordinate(withNormalizedOffset: .zero)
             middle.withOffset(CGVector(dx: 201, dy: 80)).press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 201, dy: 794)))
+            return true
+        }
+        if text == "(relaunch)" {
+            app.terminate()
+            app.launch()
+            return app.wait(for: .runningForeground, timeout: 30)
+        }
+        if text.hasPrefix("=") {
+            guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else { return false }
+            app.typeText(text.dropFirst().replacingOccurrences(of: "\\n", with: "\n"))
             return true
         }
         if text.hasPrefix("@") {

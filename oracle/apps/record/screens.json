@@ -287,7 +287,7 @@
       ]
     },
     {
-      "app": "matteom/HackerNews", "unseen": 1, "pin": "ea6eb2e924a1b6be2fd3cbf41c98bb99f3e6259f", "ios": "18.0",
+      "app": "matteom/HackerNews", "unseen": 1, "recorded": "51589440962", "pin": "ea6eb2e924a1b6be2fd3cbf41c98bb99f3e6259f", "ios": "18.0",
       "project": "HackerNews.xcodeproj", "scheme": "HackerNews", "bundle": "com.matteomanferdini.HackerNews",
       "screens": [
         { "name": "stories" }
@@ -315,7 +315,7 @@
       ]
     },
     {
-      "app": "ResistanceTo/CFPanel", "unseen": 1, "pin": "394e8360cf0ebc2e1ff34f59fdbbfcfe9c32796e", "ios": "17.0", "xcode": "26",
+      "app": "ResistanceTo/CFPanel", "unseen": 1, "recorded": "51589440962", "pin": "394e8360cf0ebc2e1ff34f59fdbbfcfe9c32796e", "ios": "17.0", "xcode": "26",
       "project": "CFPanel.xcodeproj", "scheme": "CFPanel", "bundle": "org.zhaohe.CFPanel",
       "screens": [
         { "name": "sign in" },
@@ -326,7 +326,7 @@
       ]
     },
     {
-      "app": "azooKey/azooKey", "unseen": 1, "pin": "e5c31f1ea17f5c01da19995b7828dc894fbadc29", "ios": "17.6", "xcode": "26",
+      "app": "azooKey/azooKey", "unseen": 1, "recorded": "51589440962", "pin": "e5c31f1ea17f5c01da19995b7828dc894fbadc29", "ios": "17.6", "xcode": "26",
       "project": "azooKey.xcodeproj", "scheme": "MainApp", "bundle": "DevEn3.azooKey",
       "screens": [
         { "name": "welcome" },
@@ -345,7 +345,7 @@
       ]
     },
     {
-      "app": "ldakhoa/GistHub", "unseen": 1, "pin": "05c63a4b9f98401891d0c09a18d9b1547f94199b", "ios": "16.0",
+      "app": "ldakhoa/GistHub", "unseen": 1, "recorded": "51589440962", "pin": "05c63a4b9f98401891d0c09a18d9b1547f94199b", "ios": "16.0",
       "project": "Main.xcworkspace", "scheme": "GistHub", "bundle": "com.ldakhoa.gisthub",
       "screens": [
         { "name": "sign in" },
@@ -373,7 +373,7 @@
       ]
     },
     {
-      "app": "XunMengWinter/PetNote-oss", "unseen": 1, "pin": "ed28632f49470b05c40a291edd8323b495946b66", "ios": "17.5", "xcode": "26",
+      "app": "XunMengWinter/PetNote-oss", "unseen": 1, "recorded": "51589440962", "pin": "ed28632f49470b05c40a291edd8323b495946b66", "ios": "17.5", "xcode": "26",
       "project": "mymx-oss.xcodeproj", "scheme": "mymx", "bundle": "pet.zzz.loveoss",
       "screens": [
         { "name": "home" },
@@ -388,6 +388,163 @@
         { "name": "quotes", "ios": ["Quotes"] },
         { "name": "summary", "ios": ["AI Summary"] },
         { "name": "settings", "ios": ["Settings"] }
+      ]
+    },
+    {
+      "app": "motu/Groups", "local": "Groups", "pin": "", "ios": "17.0",
+      "project": "Groups.xcodeproj", "scheme": "Groups", "bundle": "dev.motu.groups",
+      "screens": [
+        { "name": "menu" },
+        { "name": "rows", "ios": ["page rows"] },
+        { "name": "rows: closed", "ios": ["closed"] },
+        { "name": "rows: nested", "ios": ["nested"] },
+        { "name": "rows: labelled", "ios": ["labelled"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "plain", "ios": ["page plain"] },
+        { "name": "plain: closed", "ios": ["closed"] },
+        { "name": "plain: big", "ios": ["big"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "styled", "ios": ["page styled"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "outline", "ios": ["page outline"] },
+        { "name": "outline: fruit", "ios": ["fruit"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "reader", "ios": ["page reader"] },
+        { "name": "reader: to 40", "ios": ["to 40"] },
+        { "name": "reader: top 60", "ios": ["top 60"] },
+        { "name": "reader: centre 30", "ios": ["centre 30"] },
+        { "name": "reader: to 99", "ios": ["to 99"] },
+        { "name": "reader: to 40", "ios": ["to 40"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "stack", "ios": ["page stack"] },
+        { "name": "stack: to 40", "ios": ["to 40"] },
+        { "name": "stack: top 60", "ios": ["top 60"] },
+        { "name": "stack: centre 30", "ios": ["centre 30"] },
+        { "name": "stack: to 99", "ios": ["to 99"] },
+        { "name": "stack: to 40", "ios": ["to 40"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "low", "ios": ["page low"] },
+        { "name": "low: open", "ios": ["open"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "third", "ios": ["page third"] },
+        { "name": "third: open", "ios": ["open"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "status", "ios": ["page status"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "inspector", "ios": ["page inspector"] },
+        { "name": "inspector: open", "ios": ["open"] },
+        { "name": "menu", "ios": ["(relaunch)"] },
+        { "name": "gestures", "ios": ["page gestures"] },
+        { "name": "gestures: spatial", "ios": ["spatial"] },
+        { "name": "gestures: magnify", "ios": ["magnify"] }
+      ]
+    },
+    {
+      "app": "qeude/Notflix", "unseen": 2, "pin": "f3ba7ee026d8d703b906e665405686a04998f95a", "xcode": "26", "ios": "15.0",
+      "project": "Notflix.xcworkspace", "scheme": "Notflix", "bundle": "com.qeude.Notflix",
+      "screens": [
+        { "name": "home" },
+        { "name": "movies", "ios": ["Movies"] },
+        { "name": "search", "ios": ["Search"] }
+      ]
+    },
+    {
+      "app": "InfiniTimeOrg/InfiniLink", "unseen": 2, "pin": "4c48ddc954683eb6ad3a0a0f976cc4357fa949ec", "xcode": "26", "ios": "17.0",
+      "project": "InfiniLink.xcodeproj", "scheme": "InfiniLink", "bundle": "com.alexemry.Infini-iOS",
+      "screens": [
+        { "name": "welcome" },
+        { "name": "pairing", "ios": ["Start Pairing"] }
+      ]
+    },
+    {
+      "app": "zssz/BerkananLite", "unseen": 2, "pin": "bc4e791cf5e06e286f2ac02e604a5b7cc2fa294d",
+      "project": "BerkananLite.xcodeproj", "scheme": "BerkananLite", "bundle": "company.ize.BerkananLite",
+      "screens": [
+        { "name": "terms" },
+        { "name": "messages", "ios": ["Accept"] },
+        { "name": "settings", "ios": ["gear", "Settings", "@365,80"] }
+      ]
+    },
+    {
+      "app": "JoshuaShunk/reeve", "unseen": 2, "pin": "104def3bcc564b427fc3f8697470f0efefbfa1d6", "xcode": "26", "ios": "17.0",
+      "project": "Reeve.xcodeproj", "scheme": "Reeve", "bundle": "com.reeveapp.app",
+      "screens": [
+        { "name": "servers" },
+        { "name": "services", "ios": ["Services"] },
+        { "name": "agent", "ios": ["Agent"] },
+        { "name": "servers again", "ios": ["Servers"] },
+        { "name": "add a server", "ios": ["Add Server"] },
+        { "name": "by hand", "ios": ["Add Manually"] }
+      ]
+    },
+    {
+      "app": "aheze/SwiftUICraft", "unseen": 2, "pin": "01d6fcea2e1ee0ce42e6545046b58ab814b5ea61", "ios": "16.0",
+      "project": "SwiftUICraft.xcodeproj", "scheme": "SwiftUICraft", "bundle": "com.aheze.SwiftUICraft",
+      "screens": [
+        { "name": "world" }
+      ]
+    },
+    {
+      "app": "DatanoiseTV/ember-hackernews", "unseen": 2, "pin": "1ed87d7fcf2f3a6eeb466595f45300e10aba5267", "xcode": "26", "ios": "18.0", "xcodegen": ".",
+      "project": "Ember.xcodeproj", "scheme": "Ember", "bundle": "com.datanoise.ember",
+      "screens": [
+        { "name": "welcome" },
+        { "name": "step 2", "ios": ["Continue"] },
+        { "name": "step 3", "ios": ["Continue"] },
+        { "name": "step 4", "ios": ["Continue"] },
+        { "name": "step 5", "ios": ["Continue"] },
+        { "name": "step 6", "ios": ["Continue"] },
+        { "name": "step 7", "ios": ["Continue"] },
+        { "name": "stories", "ios": ["Start Reading"] },
+        { "name": "search", "ios": ["Search"] },
+        { "name": "saved", "ios": ["Saved"] },
+        { "name": "settings", "ios": ["Settings"] }
+      ]
+    },
+    {
+      "app": "Tomortec/ZhuJian", "unseen": 2, "pin": "7ec43aacfa9a182264852a459f4f4aafdb146a81", "xcode": "26", "ios": "15.0",
+      "project": "ZhuJian.xcworkspace", "scheme": "ZhuJian", "bundle": "com.Tomortec.ZhuJian",
+      "screens": [
+        { "name": "first" }
+      ]
+    },
+    {
+      "app": "Frost-Forge-Labs-Inc/SeerrClient-iOS", "unseen": 2, "pin": "b5ff8521deda0ba7b6dce52a41173373a00a0fe7", "ios": "17.0",
+      "project": "SeerrClient.xcodeproj", "scheme": "SeerrClient", "bundle": "com.frostforgelabs.SeerrClient",
+      "screens": [
+        { "name": "servers" },
+        { "name": "add a server", "ios": ["Add Server"] }
+      ]
+    },
+    {
+      "app": "niochat/nio", "unseen": 2, "pin": "bccc7792f92a605009a3f6069e179300e5176c04", "ios": "15.0",
+      "project": "Nio.xcodeproj", "scheme": "Nio", "bundle": "chat.nio.iOS",
+      "screens": [
+        { "name": "sign in" },
+        { "name": "a name", "ios": ["Username", "@200,430"] },
+        { "name": "typed", "ios": ["=me"] }
+      ]
+    },
+    {
+      "app": "sameersyd/Counder", "unseen": 2, "pin": "a09945e207d26e3950a898b40ce5ac392d7a8d57",
+      "project": "Counder.xcodeproj", "scheme": "Counder", "bundle": "com.femargent.Counder",
+      "screens": [
+        { "name": "home" },
+        { "name": "how long", "ios": ["@201,437"] }
+      ]
+    },
+    {
+      "app": "NiftyTreeStudios/Bean-Juice", "unseen": 2, "pin": "13d4ebb22279883caeed32f11d2a24582c146939", "ios": "17.0", "reserve": 1,
+      "project": "BeanJuice.xcodeproj", "scheme": "BeanJuice", "bundle": "com.niftytreestudios.beanjuice",
+      "screens": [
+        { "name": "methods" }
+      ]
+    },
+    {
+      "app": "PankajGaikar/Instagram-Clone-SwiftUI", "unseen": 2, "pin": "4f375d3410d48e3ab9160b0cea54169534355af5", "reserve": 1,
+      "project": "Instagram-SwiftUI.xcodeproj", "scheme": "Instagram-SwiftUI", "bundle": "com.pankajgaikar.Instagram-SwiftUI",
+      "screens": [
+        { "name": "feed" }
       ]
     }
   ]

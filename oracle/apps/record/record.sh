@@ -61,6 +61,12 @@ node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) =>
 # One it asks everyone to write for themselves (`writes`: file, text): an analytics id, left empty.
 node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).writes ?? {}; for (const [f, text] of Object.entries(d)) fs.writeFileSync(process.argv[3] + "/" + f, text + "\n")' "$here/screens.json" "$app" "$src"
 
+# An app that keeps its project as xcodegen's description, or its pods as their list, only.
+gen="$(get xcodegen)"; [ -z "$gen" ] || (cd "$src/$gen" && xcodegen generate --quiet)
+if [ -f "$src/Podfile" ] && [ ! -d "$src/Pods" ]; then
+  (cd "$src" && LANG=en_US.UTF-8 pod install > "$out/pods.log" 2>&1) || { echo "::error::$app: its pods"; tail -20 "$out/pods.log"; exit 2; }
+fi
+
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac
 # Older pods ask for an iOS this Xcode no longer builds for: raised to 15, or to the app's own
 # (`ios`), for all. The SDK follows the destination: an app may hold a watch's. Signed to run locally. A

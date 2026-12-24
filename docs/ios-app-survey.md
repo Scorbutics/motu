@@ -533,3 +533,19 @@ the button's language were wrong on our side.
 `compare.mjs` now pairs things that say the same by the nearest, not by the order they are read in: uray's 73 pairs were 60 within 4 points,
 its two "Attenir Oil" crossed. With it the fourteen apps above are 564 of 581 within 4 points, 545 within 1.5, and only
 github-contributions (33 of 33) changes side.
+
+## Ten more unseen apps (chosen 2026-12-24)
+
+**Written before any of them was run, on iOS or on Linux**, while the first ten's gaps are being closed: do the fixes help an app nobody looked at?
+
+- **From** GitHub's search `topic:swiftui topic:ios language:Swift stars:>=30 archived:false` (the first ten's had only RLLM left): 940
+  repositories, 734 with a licence and not in the first search, `oracle/coverage/apps.txt` or held out.
+- **In the order of the SHA-256 of their names**, so that nobody picks. Passed over, as before: what is no iPhone app drawn by SwiftUI
+  (libraries, samples, course notes, Mac apps, agents' tools, mostly UIKit); what asks for iOS 26 (IcySky, device-hub, Blankie, chums) or
+  for a key or a model its repository does not hold (MovieDB, Queryable, LaMa-Eraser) or binaries to fetch (codeapp); emulators, app stores,
+  jailbreak tools and clients that go around a service's own app.
+- **New, and a narrower question than the first ten's: at most 30,000 lines of Swift** (over: rcq-ios 137,000, verso 103,000, vvterm 245,000,
+  wBlock 92,000, Publit 95,000). The largest of the first ten are left for later for what they are built on; a score here says nothing of such apps.
+- **The first ten left**: Notflix, InfiniLink, BerkananLite, reeve, SwiftUICraft, ember-hackernews, ZhuJian, SeerrClient-iOS, nio, Counder.
+  Bean-Juice, then Instagram-Clone-SwiftUI, stand in only for one that iOS's side cannot build or run.
+- **Their screens** (`screens.json`, `"unseen": 2`) were chosen from their sources. The bar is the same, and an app that does not compile fails.

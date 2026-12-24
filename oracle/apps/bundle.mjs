@@ -16,7 +16,8 @@ export function infoPlist({ file, setting }, name) {
   let text = file && existsSync(file) ? fill(readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '')) : '<plist version="1.0"><dict></dict></plist>';
   text = text.replace(/<dict\s*\/>/, '<dict></dict>');
   const wanted = { CFBundleIdentifier: value('PRODUCT_BUNDLE_IDENTIFIER'), CFBundleName: value('PRODUCT_NAME'), CFBundleDisplayName: setting('INFOPLIST_KEY_CFBundleDisplayName') && value('INFOPLIST_KEY_CFBundleDisplayName'),
-    CFBundleShortVersionString: value('MARKETING_VERSION') || '1.0', CFBundleVersion: value('CURRENT_PROJECT_VERSION') || '1', CFBundleDevelopmentRegion: 'en', CFBundlePackageType: 'APPL', CFBundleExecutable: 'AppsHost' };
+    CFBundleShortVersionString: value('MARKETING_VERSION') || '1.0', CFBundleVersion: value('CURRENT_PROJECT_VERSION') || '1', CFBundleDevelopmentRegion: 'en', CFBundlePackageType: 'APPL', CFBundleExecutable: 'AppsHost',
+    NSAccentColorName: setting('ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME') && value('ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME') };
   const missing = Object.entries(wanted).filter(([k, v]) => v && !text.includes(`<key>${k}</key>`)).map(([k, v]) => `<key>${k}</key><string>${xml(v)}</string>`).join('');
   const end = text.lastIndexOf('</dict>');
   // The process is the host's, whatever the app's own name.

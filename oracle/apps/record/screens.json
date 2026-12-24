@@ -105,6 +105,7 @@
     },
     {
       "app": "xiaoyouxinqing/PostDemo",
+      "recorded": "51474481705",
       "pin": "392dc6e0c7b5d54a7432bf49e9458c58fbc9f547",
       "xcode": "26",
       "respells": [["PostDemo/PostCell.swift", ".init(red: 242 / 255, green: 99 / 255, blue: 4 / 255)", "Color(red: 242.0 / 255.0, green: 99.0 / 255.0, blue: 4.0 / 255.0)"],
@@ -121,6 +122,8 @@
       "xcode": "26", "ios": "16.0",
       "silent": ["nom.telemetrydeck.com"], "denies": ["location"],
       "writes": { "TelemetryDeck.xcconfig": "GoCyclingAppID =" },
+      "respells": [["Go Cycling.xcodeproj/project.pbxproj", "9D816A162640A4F000DED7F8 /* Default@2x.png in Resources */,", ""],
+                   ["Go Cycling.xcodeproj/project.pbxproj", "9D816A152640A4F000DED7F8 /* Default@3x.png in Resources */,", ""]],
       "project": "Go Cycling.xcodeproj", "scheme": "Go Cycling", "bundle": "com.hopkins.GoCycling",
       "screens": [
         { "name": "cycle" },
@@ -152,14 +155,15 @@
       "project": "NYTimes.xcodeproj", "scheme": "NYTimes", "bundle": "com.waseem.NYTimes.example",
       "screens": [
         { "name": "news" },
-        { "name": "bookmarks", "ios": ["@30,78"], "linux": "[0]" },
+        { "name": "categories", "ios": ["@30,78"], "linux": "[1]" },
         { "name": "news again", "ios": ["NYTimes"], "linux": "NYTimes" },
-        { "name": "categories", "ios": ["@370,78"], "linux": "[1]" },
+        { "name": "bookmarks", "ios": ["@370,78"], "linux": "[0]" },
         { "name": "editing", "ios": ["Edit"], "linux": "Edit" }
       ]
     },
     {
       "app": "pencilresearch/OpenScanner",
+      "recorded": "51474481705",
       "pin": "6336c2cba1cac759f3f14bc306b4569ac6bfe494",
       "ios": "16.0", "denies": ["location"],
       "respells": [["scanner/AppIntents.swift", "[\"Scan a document with Open Scanner\"", "[\"Scan a document with \\(.applicationName)\""]],
@@ -186,6 +190,7 @@
     },
     {
       "app": "rrroyal/Harbour",
+      "recorded": "51474481705",
       "pin": "e56c10cb376baaa3ada49b29b8396e1ab9293942",
       "xcode": "26", "ios": "18.0",
       "project": "Harbour.xcodeproj", "scheme": "Harbour", "bundle": "xyz.shameful.Harbour",

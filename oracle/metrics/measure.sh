@@ -4,11 +4,9 @@
 #   measure.sh <simulator name> <out dir>     Exit: 0 all measured · 1 a part was not
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; device="$1"; mkdir -p "$2"; out="$(cd "$2" && pwd)"
-cut -d' ' -f1 "$here/../../examples/ios-samples/symbols/stand-ins.txt" | grep -v '^#' | grep . > "$out/names.base"
-# Each symbol as itself and filled, and the ones measure.mjs measured.
-{ cat "$out/names.base"; sed 's/$/.fill/' "$out/names.base"
-  node -p 'Object.keys(require(process.argv[1]).symbols).join("\n")' "$here/../../examples/ios-samples/symbols/symbols.json"; } | sort -u > "$out/names.txt"
-rm "$out/names.base"
+symbols="$here/../../examples/ios-samples/symbols"
+# The symbols that have a stand-in, and names that may be symbols (more-symbols.txt): iOS says which are.
+{ cut -d' ' -f1 "$symbols/stand-ins.txt" | grep -v '^#' | grep .; cat "$here/more-symbols.txt"; } | sort -u > "$out/names.txt"
 xcrun simctl bootstatus "$device" -b > /dev/null || exit 1
 arch="$(uname -m)"
 xcrun -sdk iphonesimulator swiftc -O -target "$arch-apple-ios17.0-simulator" "$here/Measure.swift" -o "$out/Measure" 2> "$out/build.log" \

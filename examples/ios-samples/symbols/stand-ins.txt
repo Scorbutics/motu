@@ -1,6 +1,46 @@
 # SF Symbol names iOS draws → the drawing that stands in: set/icon, or a Material Symbols icon (icons.json; licences in icons/NOTICE).
 # circle(name)x,y,w,h, square(…) and their -fill: another symbol's drawing in a frame, in that part of it. slash(name): struck through.
 # Image(systemName:) with a name that is not here is empty, as iOS leaves a name it does not have, and .symbolVariant falls back.
+0.circle bootstrap/0-circle
+0.circle.fill bootstrap/0-circle-fill
+0.square bootstrap/0-square
+0.square.fill bootstrap/0-square-fill
+1.circle bootstrap/1-circle
+1.circle.fill bootstrap/1-circle-fill
+1.square bootstrap/1-square
+1.square.fill bootstrap/1-square-fill
+2.circle bootstrap/2-circle
+2.circle.fill bootstrap/2-circle-fill
+2.square bootstrap/2-square
+2.square.fill bootstrap/2-square-fill
+3.circle bootstrap/3-circle
+3.circle.fill bootstrap/3-circle-fill
+3.square bootstrap/3-square
+3.square.fill bootstrap/3-square-fill
+4.circle bootstrap/4-circle
+4.circle.fill bootstrap/4-circle-fill
+4.square bootstrap/4-square
+4.square.fill bootstrap/4-square-fill
+5.circle bootstrap/5-circle
+5.circle.fill bootstrap/5-circle-fill
+5.square bootstrap/5-square
+5.square.fill bootstrap/5-square-fill
+6.circle bootstrap/6-circle
+6.circle.fill bootstrap/6-circle-fill
+6.square bootstrap/6-square
+6.square.fill bootstrap/6-square-fill
+7.circle bootstrap/7-circle
+7.circle.fill bootstrap/7-circle-fill
+7.square bootstrap/7-square
+7.square.fill bootstrap/7-square-fill
+8.circle bootstrap/8-circle
+8.circle.fill bootstrap/8-circle-fill
+8.square bootstrap/8-square
+8.square.fill bootstrap/8-square-fill
+9.circle bootstrap/9-circle
+9.circle.fill bootstrap/9-circle-fill
+9.square bootstrap/9-square
+9.square.fill bootstrap/9-square-fill
 accessibility bootstrap/universal-access-circle
 accessibility.fill bootstrap/universal-access-circle
 airplane ionicons/airplane
@@ -26,6 +66,8 @@ antenna.radiowaves.left.and.right.circle.fill circle-fill(antenna.radiowaves.lef
 antenna.radiowaves.left.and.right.slash slash(antenna.radiowaves.left.and.right)
 app.badge bootstrap/app-indicator
 app.badge.fill material-rounded/app_badging-fill
+app.dashed phosphor/app-window
+app.fill bootstrap/square-fill
 applewatch bootstrap/smartwatch
 applewatch.slash slash(applewatch)
 apps.iphone fluent/phone_24_regular
@@ -51,6 +93,7 @@ arrow.counterclockwise.circle.fill circle-fill(arrow.counterclockwise)0.24,0.24,
 arrow.counterclockwise.square square(arrow.counterclockwise)0.25,0.185,0.5,0.598
 arrow.counterclockwise.square.fill square-fill(arrow.counterclockwise)0.25,0.185,0.5,0.598
 arrow.down phosphor/arrow-down
+arrow.down.app.fill bootstrap/arrow-down-square-fill
 arrow.down.circle phosphor/arrow-circle-down
 arrow.down.circle.fill bootstrap/arrow-down-circle-fill
 arrow.down.doc fluent/document_arrow_down_24_regular
@@ -90,6 +133,7 @@ arrow.forward.to.line.circle.fill circle-fill(arrow.forward.to.line)0.186,0.284,
 arrow.forward.to.line.square square(arrow.forward.to.line)0.163,0.25,0.62,0.5
 arrow.forward.to.line.square.fill square-fill(arrow.forward.to.line)0.163,0.25,0.62,0.5
 arrow.left phosphor/arrow-left
+arrow.left.and.right bootstrap/arrow-left-right
 arrow.left.arrow.right bootstrap/arrow-left-right
 arrow.left.arrow.right.circle circle(arrow.left.arrow.right)0.255,0.196,0.49,0.618
 arrow.left.arrow.right.circle.fill circle-fill(arrow.left.arrow.right)0.255,0.196,0.49,0.618
@@ -112,10 +156,15 @@ arrow.right.to.line.square.fill square-fill(arrow.right.to.line)0.163,0.25,0.62,
 arrow.triangle.2.circlepath bootstrap/arrow-repeat
 arrow.triangle.2.circlepath.camera phosphor/camera-rotate
 arrow.triangle.2.circlepath.camera.fill phosphor-fill/camera-rotate-fill
+arrow.triangle.2.circlepath.circle circle(arrow.triangle.2.circlepath)0.22,0.24,0.56,0.52
+arrow.triangle.2.circlepath.circle.fill circle-fill(arrow.triangle.2.circlepath)0.22,0.24,0.56,0.52
 arrow.triangle.2.circlepath.icloud.fill cloud_sync-fill
 arrow.triangle.branch call_split
 arrow.triangle.merge merge
 arrow.triangle.swap material-rounded/swap_calls
+arrow.trianglehead.2.clockwise bootstrap/arrow-repeat
+arrow.trianglehead.clockwise bootstrap/arrow-clockwise
+arrow.turn.down.right bootstrap/arrow-return-right
 arrow.up phosphor/arrow-up
 arrow.up.and.down.and.arrow.left.and.right fluent/arrow_move_24_filled
 arrow.up.arrow.down fluent/arrow_sort_24_filled
@@ -123,6 +172,7 @@ arrow.up.arrow.down.circle circle(arrow.up.arrow.down)0.24,0.24,0.52,0.52
 arrow.up.arrow.down.circle.fill circle-fill(arrow.up.arrow.down)0.24,0.24,0.52,0.52
 arrow.up.arrow.down.square square(arrow.up.arrow.down)0.152,0.228,0.696,0.543
 arrow.up.arrow.down.square.fill square-fill(arrow.up.arrow.down)0.152,0.228,0.696,0.543
+arrow.up.bin bootstrap/box-arrow-up
 arrow.up.circle phosphor/arrow-circle-up
 arrow.up.circle.fill bootstrap/arrow-up-circle-fill
 arrow.up.doc material-rounded/upload_file
@@ -177,6 +227,7 @@ arrow.uturn.right.circle.fill circle-fill(arrow.uturn.right)0.245,0.235,0.5,0.51
 arrow.uturn.right.square square(arrow.uturn.right)0.217,0.207,0.554,0.565
 arrow.uturn.right.square.fill square-fill(arrow.uturn.right)0.217,0.207,0.554,0.565
 arrowshape.turn.up.left reply
+arrowshape.turn.up.left.fill bootstrap/reply-fill
 arrowshape.turn.up.right bootstrap/reply
 arrowshape.turn.up.right.fill bootstrap/reply-fill
 arrowtriangle.down fluent/triangle_down_24_regular
@@ -219,6 +270,7 @@ bag shopping_bag
 bag.circle circle(bag.fill)0.265,0.216,0.471,0.529
 bag.circle.fill circle-fill(bag.fill)0.265,0.216,0.471,0.529
 bag.fill shopping_bag-fill
+balloon.fill bootstrap/balloon-fill
 bandage bootstrap/bandaid
 bandage.fill ionicons/bandage-sharp
 banknote phosphor/money
@@ -236,6 +288,7 @@ battery.25 bootstrap/battery-low
 battery.25percent bootstrap/battery-low
 battery.50 bootstrap/battery-half
 battery.50percent bootstrap/battery-half
+battery.75 bootstrap/battery-half
 battery.75percent material-rounded/battery_android_frame_6
 bed.double king_bed
 bed.double.circle circle(bed.double.fill)0.196,0.304,0.608,0.402
@@ -270,10 +323,12 @@ bird.circle.fill circle-fill(bird.fill)0.225,0.176,0.578,0.647
 bird.fill phosphor-fill/bird-fill
 birthday.cake bootstrap/cake
 birthday.cake.fill bootstrap/cake-fill
+boat phosphor/boat
 bold material-rounded/format_bold
 bolt material-rounded/electric_bolt
 bolt.badge.clock bolt
 bolt.badge.clock.fill bolt-fill
+bolt.car phosphor/car
 bolt.circle material-rounded/charger
 bolt.circle.fill material-rounded/charger-fill
 bolt.fill material-rounded/bolt-fill
@@ -295,6 +350,7 @@ book.closed.circle.fill circle-fill(book.closed.fill)0.284,0.235,0.422,0.529
 book.closed.fill phosphor-fill/book-fill
 book.fill ionicons/book-sharp
 book.pages bootstrap/book
+book.pages.fill bootstrap/book-fill
 bookmark fluent/bookmark_24_regular
 bookmark.circle circle(bookmark.fill)0.324,0.235,0.353,0.529
 bookmark.circle.fill circle-fill(bookmark.fill)0.324,0.235,0.353,0.529
@@ -310,7 +366,9 @@ books.vertical.fill ionicons/library-sharp
 brain material-rounded/neurology
 brain.fill material-rounded/neurology-fill
 brain.head.profile material-rounded/psychology
+briefcase bootstrap/briefcase
 briefcase.fill work-fill
+bubble.and.pencil bootstrap/pencil-square
 bubble.left fluent/comment_24_regular
 bubble.left.and.bubble.right fluent/chat_multiple_24_regular
 bubble.left.and.bubble.right.fill fluent/chat_multiple_24_filled
@@ -332,6 +390,8 @@ building.columns.fill fluent/building_bank_24_filled
 building.fill bootstrap/building-fill
 bus bootstrap/bus-front
 bus.fill bootstrap/bus-front-fill
+c.circle bootstrap/c-circle
+c.circle.fill bootstrap/c-circle-fill
 cable.connector cable
 cable.connector.horizontal cable
 cable.connector.slash slash(cable.connector)
@@ -352,10 +412,12 @@ camera.fill material-rounded/photo_camera-fill
 camera.macro bootstrap/flower1
 camera.rotate phosphor/camera-rotate
 camera.rotate.fill phosphor-fill/camera-rotate-fill
+camera.viewfinder phosphor/camera
 capslock.fill bootstrap/capslock-fill
 capsule fluent/oval_24_regular
 capsule.fill fluent/oval_24_filled
 capsule.portrait.fill fluent/rectangle_portrait_24_filled
+captions.bubble bootstrap/badge-cc
 car bootstrap/car-front
 car.circle circle(car.fill)0.225,0.265,0.549,0.431
 car.circle.fill circle-fill(car.fill)0.225,0.265,0.549,0.431
@@ -369,6 +431,7 @@ cart.circle circle(cart.fill)0.196,0.284,0.588,0.51
 cart.circle.fill circle-fill(cart.fill)0.196,0.284,0.588,0.51
 cart.fill material-rounded/shopping_cart-fill
 cat phosphor/cat
+cellularbars bootstrap/reception-4
 centsign own/centsign
 centsign.circle circle(centsign)0.24,0.24,0.52,0.52
 centsign.circle.fill circle-fill(centsign)0.24,0.24,0.52,0.52
@@ -456,12 +519,14 @@ circle.grid.3x3.circle.fill circle-fill(circle.grid.3x3.fill)0.255,0.265,0.49,0.
 circle.grid.3x3.fill bootstrap/grid-3x3-gap-fill
 circle.lefthalf.fill bootstrap/circle-half
 circle.lefthalf.filled contrast-fill
+circle.righthalf.fill bootstrap/circle-half
 circle.righthalf.filled ionicons/contrast
 circle.slash slash(circle)
 circle.slash.fill slash(circle.fill)
 circle.square nest_protect-fill
 circle.square.fill material-rounded/vignette_2-fill
 circlebadge.fill bootstrap/circle-fill
+clear bootstrap/x-square
 clipboard fluent/clipboard_24_regular
 clipboard.fill ionicons/clipboard
 clock phosphor/clock
@@ -541,6 +606,7 @@ cross.fill material-rounded/health_cross-fill
 crown phosphor/crown
 crown.fill phosphor-fill/crown-fill
 cube phosphor/cube
+cube.box bootstrap/box-seam
 cube.fill phosphor-fill/cube-fill
 cube.transparent.fill bootstrap/box-fill
 cup.and.heat.waves.fill bootstrap/cup-hot-fill
@@ -553,16 +619,19 @@ cursorarrow.square square(cursorarrow)0.25,0.22,0.5,0.56
 cursorarrow.square.fill square-fill(cursorarrow)0.337,0.185,0.348,0.641
 cylinder bootstrap/database
 cylinder.split.1x2 bootstrap/database
+delete.backward bootstrap/backspace
 delete.left fluent/backspace_24_regular
 delete.left.fill bootstrap/backspace-fill
 delete.right bootstrap/backspace-reverse
 delete.right.fill bootstrap/backspace-reverse-fill
 desktopcomputer ionicons/desktop-sharp
+diamond.fill bootstrap/diamond-fill
 dice material-rounded/casino
 dice.fill bootstrap/dice-2-fill
 display phosphor/monitor
 divide phosphor/divide
 doc fluent/document_24_regular
+doc.badge.ellipsis bootstrap/file-earmark-text
 doc.badge.plus fluent/document_add_24_regular
 doc.circle circle(doc.fill)0.294,0.216,0.431,0.559
 doc.circle.fill circle-fill(doc.fill)0.294,0.216,0.431,0.559
@@ -581,6 +650,7 @@ doc.text.fill ionicons/document-text
 doc.text.image bootstrap/file-richtext
 doc.text.image.fill bootstrap/file-richtext-fill
 doc.text.magnifyingglass fluent/document_search_24_regular
+doc.text.viewfinder phosphor/scan
 doc.viewfinder fluent/scan_table_24_regular
 doc.viewfinder.fill phosphor-fill/scan-fill
 document fluent/document_24_regular
@@ -660,9 +730,12 @@ eye.square square(eye.fill)0.13,0.272,0.728,0.457
 eye.square.fill square-fill(eye.fill)0.13,0.272,0.728,0.457
 eyedropper bootstrap/eyedropper
 eyedropper.full bootstrap/eyedropper
+eyeglasses bootstrap/eyeglasses
 face.smiling material-rounded/sentiment_satisfied
 face.smiling.fill material-rounded/sentiment_satisfied-fill
 faceid phosphor/scan-smiley
+fanblades phosphor/fan
+fanblades.fill phosphor-fill/fan-fill
 ferry directions_boat
 ferry.fill directions_boat-fill
 figure.run material-rounded/directions_run
@@ -678,6 +751,7 @@ film.circle circle(film.fill)0.216,0.275,0.569,0.451
 film.circle.fill circle-fill(film.fill)0.216,0.275,0.569,0.451
 film.fill ionicons/film
 fish phosphor/fish
+fish.fill phosphor-fill/fish-fill
 flag phosphor/flag
 flag.circle circle(flag.fill)0.284,0.265,0.441,0.51
 flag.circle.fill circle-fill(flag.fill)0.284,0.265,0.441,0.51
@@ -696,6 +770,7 @@ flashlight.off.fill phosphor-fill/flashlight-fill
 flashlight.on.circle circle(flashlight.on.fill)0.363,0.176,0.265,0.647
 flashlight.on.circle.fill circle-fill(flashlight.on.fill)0.363,0.176,0.265,0.647
 flashlight.on.fill material-rounded/flashlight_on-fill
+flip.horizontal phosphor/flip-horizontal
 folder material-rounded/folder
 folder.badge.gearshape folder_managed
 folder.badge.minus phosphor/folder-minus
@@ -744,6 +819,7 @@ gift fluent/gift_24_regular
 gift.circle circle(gift.fill)0.255,0.225,0.48,0.529
 gift.circle.fill circle-fill(gift.fill)0.255,0.225,0.48,0.529
 gift.fill ionicons/gift
+giftcard bootstrap/gift
 globe bootstrap/globe
 globe.americas phosphor/globe-hemisphere-west
 globe.americas.fill bootstrap/globe-americas
@@ -808,6 +884,7 @@ heart.square square(heart.fill)0.207,0.25,0.587,0.543
 heart.square.fill square-fill(heart.fill)0.207,0.25,0.587,0.543
 heart.text.square ecg_heart
 heart.text.square.fill phosphor-fill/text-t-fill
+hexagon bootstrap/hexagon
 highlighter material-rounded/format_ink_highlighter
 hourglass ionicons/hourglass-sharp
 hourglass.circle circle(hourglass)0.314,0.206,0.373,0.588
@@ -840,6 +917,7 @@ info.circle phosphor/info
 info.circle.fill phosphor-fill/info-fill
 info.square square(info)0.359,0.163,0.315,0.652
 info.square.fill square-fill(info)0.359,0.163,0.315,0.652
+inset.filled.toptrailing.rectangle bootstrap/pip
 internaldrive fluent/hard_drive_24_regular
 internaldrive.fill fluent/hard_drive_24_filled
 ipad bootstrap/tablet
@@ -869,6 +947,7 @@ ladybug.slash.fill slash(ladybug.fill)
 laptopcomputer laptop_mac
 laptopcomputer.slash slash(laptopcomputer)
 largecircle.fill.circle bootstrap/record-circle
+lasso phosphor/lasso
 lasso.and.sparkles lasso_select
 laurel.leading fluent/leaf_two_24_regular
 leaf bootstrap/leaf
@@ -915,6 +994,7 @@ list.bullet.rectangle.portrait bootstrap/file-text
 list.bullet.rectangle.portrait.fill bootstrap/file-text-fill
 list.dash phosphor/list-dashes
 list.number bootstrap/list-ol
+livephoto bootstrap/record-circle
 location near_me
 location.circle circle(location.fill)0.24,0.24,0.52,0.52
 location.circle.fill circle-fill(location.fill)0.24,0.24,0.52,0.52
@@ -956,6 +1036,7 @@ mappin.square square(mappin)0.37,0.163,0.261,0.685
 mappin.square.fill square-fill(mappin)0.37,0.163,0.261,0.685
 medal fluent/medal_24_regular
 medal.fill fluent/medal_24_filled
+megaphone.fill bootstrap/megaphone-fill
 memories history
 memories.slash slash(memories)
 memorychip material-rounded/memory_alt
@@ -1018,7 +1099,11 @@ number.circle circle(number)0.284,0.245,0.431,0.5
 number.circle.fill circle-fill(number)0.284,0.245,0.431,0.5
 number.square square(number)0.261,0.217,0.478,0.554
 number.square.fill square-fill(number)0.261,0.217,0.478,0.554
+opticaldisc bootstrap/disc
+opticaldisc.fill bootstrap/disc-fill
 oval.portrait phosphor/circle
+p.circle bootstrap/p-circle
+p.circle.fill bootstrap/p-circle-fill
 paintbrush fluent/paint_brush_24_regular
 paintbrush.fill fluent/paint_brush_24_filled
 paintpalette palette
@@ -1030,6 +1115,7 @@ paperplane bootstrap/send
 paperplane.circle circle(paperplane.fill)0.157,0.235,0.588,0.588
 paperplane.circle.fill circle-fill(paperplane.fill)0.157,0.235,0.588,0.588
 paperplane.fill bootstrap/send-fill
+party.popper phosphor/confetti
 pause bootstrap/pause
 pause.circle phosphor/pause-circle
 pause.circle.fill bootstrap/pause-circle-fill
@@ -1043,6 +1129,9 @@ pencil.and.outline bootstrap/pencil-square
 pencil.circle circle(pencil)0.24,0.24,0.52,0.52
 pencil.circle.fill circle-fill(pencil)0.24,0.24,0.52,0.52
 pencil.slash slash(pencil)
+pencil.tip.crop.circle bootstrap/vector-pen
+pentagon bootstrap/pentagon
+pentagon.fill bootstrap/pentagon-fill
 percent fluent/text_percent_24_filled
 person bootstrap/person
 person.2 bootstrap/people
@@ -1071,6 +1160,7 @@ person.crop.rectangle.fill account_box-fill
 person.crop.square material-rounded/account_box
 person.crop.square.fill material-rounded/account_box-fill
 person.fill ionicons/person
+person.fill.badge.plus bootstrap/person-fill-add
 person.fill.questionmark fluent/person_question_mark_24_filled
 person.fill.viewfinder frame_person-fill
 person.slash person_off
@@ -1094,6 +1184,7 @@ photo.badge.plus material-rounded/add_photo_alternate
 photo.circle circle(photo.fill)0.216,0.284,0.569,0.441
 photo.circle.fill circle-fill(photo.fill)0.216,0.284,0.569,0.441
 photo.fill bootstrap/image-fill
+photo.fill.on.rectangle.fill bootstrap/images
 photo.on.rectangle bootstrap/images
 photo.on.rectangle.angled bootstrap/images
 photo.on.rectangle.angled.fill fluent/image_multiple_24_filled
@@ -1176,9 +1267,14 @@ questionmark.bubble.fill contact_support-fill
 questionmark.circle fluent/question_circle_24_regular
 questionmark.circle.fill fluent/question_circle_24_filled
 questionmark.square square(questionmark)0.326,0.217,0.359,0.565
+questionmark.square.dashed bootstrap/patch-question
 questionmark.square.fill square-fill(questionmark)0.326,0.217,0.359,0.565
 quote.bubble bootstrap/chat-square-quote
 quote.bubble.fill bootstrap/chat-square-quote-fill
+quote.closing bootstrap/quote
+r.circle bootstrap/r-circle
+r.circle.fill bootstrap/r-circle-fill
+rainbow phosphor/rainbow
 rays phosphor/spinner
 record.circle radio_button_checked-fill
 record.circle.fill bootstrap/record-circle-fill
@@ -1210,6 +1306,7 @@ rectangle.on.rectangle.square square(rectangle.on.rectangle.fill)0.174,0.228,0.6
 rectangle.on.rectangle.square.fill square-fill(rectangle.on.rectangle.fill)0.174,0.228,0.652,0.533
 rectangle.portrait.and.arrow.forward bootstrap/box-arrow-right
 rectangle.portrait.and.arrow.right logout
+rectangle.portrait.fill bootstrap/file-fill
 rectangle.slash block
 rectangle.slash.fill block-fill
 rectangle.split.1x2 phosphor/square-split-vertical
@@ -1218,6 +1315,7 @@ rectangle.split.2x1 bootstrap/layout-split
 rectangle.split.2x1.fill phosphor-fill/square-split-vertical-fill
 rectangle.split.2x1.slash slash(rectangle.split.2x1)
 rectangle.split.2x1.slash.fill slash(rectangle.split.2x1.fill)
+rectangle.split.3x3 bootstrap/grid-3x3
 rectangle.stack bootstrap/collection
 rectangle.stack.badge.plus library_add
 rectangle.stack.badge.plus.fill material-rounded/library_add-fill
@@ -1229,6 +1327,7 @@ repeat.1.circle circle(repeat.1)0.176,0.255,0.598,0.529
 repeat.1.circle.fill circle-fill(repeat.1)0.176,0.255,0.598,0.529
 repeat.circle circle(repeat)0.186,0.225,0.627,0.559
 repeat.circle.fill circle-fill(repeat)0.186,0.225,0.627,0.559
+rhombus.fill bootstrap/diamond-fill
 rosette workspace_premium-fill
 rotate.left rotate_90_degrees_ccw
 rotate.left.fill rotate_90_degrees_ccw-fill
@@ -1237,7 +1336,9 @@ rotate.right.fill rotate_90_degrees_cw-fill
 safari explore
 safari.fill explore-fill
 scissors ionicons/cut-sharp
+scope bootstrap/crosshair
 scribble phosphor/scribble
+scroll phosphor/scroll
 seal phosphor/seal
 seal.fill phosphor-fill/seal-fill
 sensor sensors
@@ -1246,6 +1347,7 @@ server.rack bootstrap/hdd-stack
 shareplay connect_without_contact
 shareplay.slash slash(shareplay)
 shield material-rounded/shield
+shield.checkered phosphor/shield-checkered
 shield.fill material-rounded/shield-fill
 shield.lefthalf.filled bootstrap/shield-shaded
 shield.slash phosphor/shield-slash
@@ -1254,6 +1356,7 @@ shippingbox material-rounded/package_2
 shippingbox.circle circle(shippingbox.fill)0.235,0.216,0.529,0.569
 shippingbox.circle.fill circle-fill(shippingbox.fill)0.235,0.216,0.529,0.569
 shippingbox.fill material-rounded/package_2-fill
+shower phosphor/shower
 shuffle fluent/arrow_shuffle_24_filled
 shuffle.circle circle(shuffle)0.186,0.255,0.618,0.49
 shuffle.circle.fill circle-fill(shuffle)0.186,0.255,0.618,0.49
@@ -1263,18 +1366,23 @@ sidebar.right fluent/panel_right_24_regular
 sidebar.trailing bootstrap/layout-sidebar-reverse
 slider.horizontal.3 ionicons/options-sharp
 slider.horizontal.below.rectangle bootstrap/sliders2
+slider.vertical.3 phosphor/sliders
 slowmo phosphor/spinner
 smiley bootstrap/emoji-smile
+smoke.fill bootstrap/cloud-haze-fill
 snow ionicons/snow
 snowflake material-rounded/snowflake-fill
 snowflake.circle circle(snowflake)0.225,0.186,0.549,0.627
 snowflake.circle.fill circle-fill(snowflake)0.225,0.186,0.549,0.627
 snowflake.slash slash(snowflake)
+sparkle bootstrap/stars
 sparkles bootstrap/stars
 sparkles.square.filled.on.square auto_awesome_motion-fill
 sparkles.tv bootstrap/tv
 sparkles.tv.fill material-rounded/smart_display-fill
 speaker fluent/speaker_0_24_regular
+speaker.1 bootstrap/volume-down
+speaker.3 bootstrap/volume-up
 speaker.circle circle(speaker.fill)0.294,0.265,0.324,0.48
 speaker.circle.fill circle-fill(speaker.fill)0.294,0.265,0.324,0.48
 speaker.fill material-rounded/volume_mute-fill
@@ -1340,6 +1448,7 @@ square.stack.3d.up.trianglebadge.exclamationmark.fill phosphor-fill/stack-fill
 square.stack.fill bootstrap/collection-fill
 square.text.square phosphor/article
 square.text.square.fill phosphor-fill/article-fill
+square.tophalf.filled bootstrap/square-half
 square.trailingthird.inset.filled material-rounded/right_panel_open-fill
 star material-rounded/star
 star.bubble bootstrap/chat-square-heart
@@ -1401,14 +1510,17 @@ text.alignleft bootstrap/text-left
 text.alignright bootstrap/text-right
 text.append playlist_add
 text.badge.plus material-rounded/playlist_add
+text.book.closed.fill bootstrap/journal-text
 text.bubble fluent/comment_text_24_regular
 text.bubble.fill bootstrap/chat-square-text-fill
+text.document bootstrap/file-earmark-text
 text.justify bootstrap/justify
 text.line.first.and.arrowtriangle.forward start
 text.magnifyingglass material-rounded/search_check_2
 text.quote bootstrap/blockquote-left
 text.viewfinder fluent/scan_text_24_regular
 textformat material-rounded/match_case
+textformat.abc fluent/text_case_title_24_regular
 textformat.size fluent/text_font_size_24_regular
 theatermasks theater_comedy
 theatermasks.circle circle(theatermasks.fill)0.176,0.265,0.657,0.48
@@ -1452,6 +1564,8 @@ trash.square.fill square-fill(trash.fill)0.207,0.163,0.587,0.663
 tray bootstrap/inbox
 tray.2 fluent/mail_inbox_all_24_regular
 tray.2.fill ionicons/file-tray-stacked
+tray.and.arrow.down bootstrap/download
+tray.and.arrow.up bootstrap/upload
 tray.and.arrow.up.fill bootstrap/box-arrow-up
 tray.circle circle(tray.fill)0.206,0.275,0.588,0.431
 tray.circle.fill circle-fill(tray.fill)0.206,0.275,0.588,0.431
@@ -1462,6 +1576,8 @@ tree phosphor-bold/tree-bold
 tree.circle circle(tree.fill)0.206,0.225,0.578,0.578
 tree.circle.fill circle-fill(tree.fill)0.206,0.225,0.578,0.578
 tree.fill phosphor-fill/tree-fill
+triangle bootstrap/triangle
+triangle.fill bootstrap/triangle-fill
 trophy fluent/trophy_24_regular
 trophy.circle circle(trophy.fill)0.225,0.225,0.549,0.559
 trophy.circle.fill circle-fill(trophy.fill)0.225,0.225,0.549,0.559
@@ -1495,6 +1611,7 @@ wallet.bifold.fill ionicons/wallet
 wallet.pass bootstrap/pass
 wallet.pass.fill bootstrap/pass-fill
 wand.and.rays phosphor/magic-wand
+wand.and.sparkles bootstrap/magic
 wand.and.stars phosphor/magic-wand
 water.waves fluent/water_24_regular
 wave.3.right contactless
@@ -1503,6 +1620,7 @@ wave.3.right.circle.fill contactless-fill
 waveform phosphor/waveform
 waveform.circle circle(waveform)0.216,0.225,0.569,0.559
 waveform.circle.fill circle-fill(waveform)0.216,0.225,0.569,0.559
+waveform.path bootstrap/activity
 waveform.path.ecg fluent/pulse_24_filled
 waveform.slash slash(waveform)
 wifi ionicons/wifi
@@ -1524,6 +1642,8 @@ wrench.adjustable bootstrap/wrench-adjustable
 wrench.and.screwdriver bootstrap/tools
 wrench.and.screwdriver.fill bootstrap/tools
 wrench.fill bootstrap/wrench-adjustable
+x.circle bootstrap/x-circle
+x.circle.fill bootstrap/x-circle-fill
 xmark material-rounded/close
 xmark.bin delete_forever
 xmark.bin.circle circle(xmark.bin.fill)0.176,0.294,0.637,0.49
@@ -1531,6 +1651,7 @@ xmark.bin.circle.fill circle-fill(xmark.bin.fill)0.176,0.294,0.637,0.49
 xmark.bin.fill delete_forever-fill
 xmark.circle material-rounded/cancel
 xmark.circle.fill ionicons/close-circle-sharp
+xmark.icloud phosphor/cloud-x
 xmark.octagon material-rounded/dangerous
 xmark.octagon.fill material-rounded/dangerous-fill
 xmark.square square(xmark)0.272,0.272,0.457,0.457

@@ -548,4 +548,8 @@ github-contributions (33 of 33) changes side.
   wBlock 92,000, Publit 95,000). The largest of the first ten are left for later for what they are built on; a score here says nothing of such apps.
 - **The first ten left**: Notflix, InfiniLink, BerkananLite, reeve, SwiftUICraft, ember-hackernews, ZhuJian, SeerrClient-iOS, nio, Counder.
   Bean-Juice, then Instagram-Clone-SwiftUI, stand in only for one that iOS's side cannot build or run.
+- **Four cannot be built on iOS's side** (runs 51686305829 and 51694358803: Notflix, nio, BerkananLite and ZhuJian stop in their own or their
+  packages' old code), so both stand-ins are in, and the same order was followed on, still before any was run: Impressia, Milestones and
+  SwiftUI-2048. Passed over there: Swift-Evolution-Browser (its author's Firebase), SwiftUI-AI-Voice-Assistant (a key), MedoDelirio and
+  romm-ios-app (over 80,000 lines), darrarski-app (no project of its own).
 - **Their screens** (`screens.json`, `"unseen": 2`) were chosen from their sources. The bar is the same, and an app that does not compile fails.

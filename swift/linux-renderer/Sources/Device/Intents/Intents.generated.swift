@@ -25,36 +25,1695 @@ import FoundationNetworking
 @_exported import UserNotifications
 @_exported import MotuCoreGraphics
 
+public enum INAccountType: Int, @unchecked Sendable {
+    case unknown = 0
+    case checking = 1
+    case credit = 2
+    case debit = 3
+    case investment = 4
+    case mortgage = 5
+    case prepaid = 6
+    case saving = 7
+}
+open class INAccountTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAccountTypeResolutionResult() } }
+    open class func success(with resolvedAccountType: INAccountType) -> Self { Stub.answer(Behaviour.value("Intents.INAccountTypeResolutionResult.success(with:)", [resolvedAccountType]), "Intents.INAccountTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with accountTypeToConfirm: INAccountType) -> Self { Stub.answer(Behaviour.value("Intents.INAccountTypeResolutionResult.confirmationRequired(with:)", [accountTypeToConfirm]), "Intents.INAccountTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INActivateCarSignalIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INActivateCarSignalIntent() } }
+    open var signals: INCarSignalOptions { get { _stubValues.get("INActivateCarSignalIntent.signals", "Intents.INActivateCarSignalIntent.signals", Behaviour.value("Intents.INActivateCarSignalIntent.signals", [self])) } }
+}
+public protocol INActivateCarSignalIntentHandling: AnyObject {
+    func handle(intent: INActivateCarSignalIntent, completion: @escaping (INActivateCarSignalIntentResponse) -> Void)
+    func handle(intent: INActivateCarSignalIntent) async -> INActivateCarSignalIntentResponse
+    func confirm(intent: INActivateCarSignalIntent, completion: @escaping (INActivateCarSignalIntentResponse) -> Void)
+    func confirm(intent: INActivateCarSignalIntent) async -> INActivateCarSignalIntentResponse
+    func resolveCarName(for intent: INActivateCarSignalIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INActivateCarSignalIntent) async -> INSpeakableStringResolutionResult
+    func resolveSignals(for intent: INActivateCarSignalIntent, with completion: @escaping (INCarSignalOptionsResolutionResult) -> Void)
+    func resolveSignals(for intent: INActivateCarSignalIntent) async -> INCarSignalOptionsResolutionResult
+}
+extension INActivateCarSignalIntentHandling {
+    public func handle(intent: INActivateCarSignalIntent, completion: @escaping (INActivateCarSignalIntentResponse) -> Void) { Behaviour.call("Intents.INActivateCarSignalIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INActivateCarSignalIntent) async -> INActivateCarSignalIntentResponse { Stub.answer(Behaviour.value("Intents.INActivateCarSignalIntentHandling.handle(intent:)", [intent]), "Intents.INActivateCarSignalIntentHandling.handle(intent:)") }
+    public func confirm(intent: INActivateCarSignalIntent, completion: @escaping (INActivateCarSignalIntentResponse) -> Void) { Behaviour.call("Intents.INActivateCarSignalIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INActivateCarSignalIntent) async -> INActivateCarSignalIntentResponse { Stub.answer(Behaviour.value("Intents.INActivateCarSignalIntentHandling.confirm(intent:)", [intent]), "Intents.INActivateCarSignalIntentHandling.confirm(intent:)") }
+    public func resolveCarName(for intent: INActivateCarSignalIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INActivateCarSignalIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INActivateCarSignalIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INActivateCarSignalIntentHandling.resolveCarName(for:)", [intent]), "Intents.INActivateCarSignalIntentHandling.resolveCarName(for:)") }
+    public func resolveSignals(for intent: INActivateCarSignalIntent, with completion: @escaping (INCarSignalOptionsResolutionResult) -> Void) { Behaviour.call("Intents.INActivateCarSignalIntentHandling.resolveSignals(for:with:)", [intent, completion]) }
+    public func resolveSignals(for intent: INActivateCarSignalIntent) async -> INCarSignalOptionsResolutionResult { Stub.answer(Behaviour.value("Intents.INActivateCarSignalIntentHandling.resolveSignals(for:)", [intent]), "Intents.INActivateCarSignalIntentHandling.resolveSignals(for:)") }
+}
+public enum INActivateCarSignalIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INActivateCarSignalIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INActivateCarSignalIntentResponse() } }
+    public init(code: INActivateCarSignalIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INActivateCarSignalIntentResponse.code", code as INActivateCarSignalIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INActivateCarSignalIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INActivateCarSignalIntentResponseCode { get { _stubValues.get("INActivateCarSignalIntentResponse.code", "Intents.INActivateCarSignalIntentResponse.code", Behaviour.value("Intents.INActivateCarSignalIntentResponse.code", [self])) } }
+    open var signals: INCarSignalOptions { get { _stubValues.get("INActivateCarSignalIntentResponse.signals", "Intents.INActivateCarSignalIntentResponse.signals", Behaviour.value("Intents.INActivateCarSignalIntentResponse.signals", [self])) } set { _stubValues.set("INActivateCarSignalIntentResponse.signals", newValue); Behaviour.call("Intents.INActivateCarSignalIntentResponse.signals=", [self, newValue]) } }
+}
+open class INAddMediaIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddMediaIntent() } }
+    public init(mediaItems: [INMediaItem]?, mediaSearch: INMediaSearch?, mediaDestination: INMediaDestination?) { super.init(); _stubValues.set("INAddMediaIntent.mediaItems", mediaItems as [INMediaItem]?); _stubValues.set("INAddMediaIntent.mediaSearch", mediaSearch as INMediaSearch?); _stubValues.set("INAddMediaIntent.mediaDestination", mediaDestination as INMediaDestination?); Behaviour.call("Intents.INAddMediaIntent.init(mediaItems:mediaSearch:mediaDestination:)", [self, mediaItems, mediaSearch, mediaDestination]) }
+    open var mediaItems: [INMediaItem]? { get { _stubValues.get("INAddMediaIntent.mediaItems", "Intents.INAddMediaIntent.mediaItems", Behaviour.value("Intents.INAddMediaIntent.mediaItems", [self])) } }
+    open var mediaSearch: INMediaSearch? { get { _stubValues.get("INAddMediaIntent.mediaSearch", "Intents.INAddMediaIntent.mediaSearch", Behaviour.value("Intents.INAddMediaIntent.mediaSearch", [self])) } }
+    open var mediaDestination: INMediaDestination? { get { _stubValues.get("INAddMediaIntent.mediaDestination", "Intents.INAddMediaIntent.mediaDestination", Behaviour.value("Intents.INAddMediaIntent.mediaDestination", [self])) } }
+}
+public protocol INAddMediaIntentHandling: AnyObject {
+    func handle(intent: INAddMediaIntent, completion: @escaping (INAddMediaIntentResponse) -> Void)
+    func handle(intent: INAddMediaIntent) async -> INAddMediaIntentResponse
+    func confirm(intent: INAddMediaIntent, completion: @escaping (INAddMediaIntentResponse) -> Void)
+    func confirm(intent: INAddMediaIntent) async -> INAddMediaIntentResponse
+    func resolveMediaItems(for intent: INAddMediaIntent, with completion: @escaping ([INAddMediaMediaItemResolutionResult]) -> Void)
+    func resolveMediaItems(for intent: INAddMediaIntent) async -> [INAddMediaMediaItemResolutionResult]
+    func resolveMediaDestination(for intent: INAddMediaIntent, with completion: @escaping (INAddMediaMediaDestinationResolutionResult) -> Void)
+    func resolveMediaDestination(for intent: INAddMediaIntent) async -> INAddMediaMediaDestinationResolutionResult
+}
+extension INAddMediaIntentHandling {
+    public func handle(intent: INAddMediaIntent, completion: @escaping (INAddMediaIntentResponse) -> Void) { Behaviour.call("Intents.INAddMediaIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INAddMediaIntent) async -> INAddMediaIntentResponse { Stub.answer(Behaviour.value("Intents.INAddMediaIntentHandling.handle(intent:)", [intent]), "Intents.INAddMediaIntentHandling.handle(intent:)") }
+    public func confirm(intent: INAddMediaIntent, completion: @escaping (INAddMediaIntentResponse) -> Void) { Behaviour.call("Intents.INAddMediaIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INAddMediaIntent) async -> INAddMediaIntentResponse { Stub.answer(Behaviour.value("Intents.INAddMediaIntentHandling.confirm(intent:)", [intent]), "Intents.INAddMediaIntentHandling.confirm(intent:)") }
+    public func resolveMediaItems(for intent: INAddMediaIntent, with completion: @escaping ([INAddMediaMediaItemResolutionResult]) -> Void) { Behaviour.call("Intents.INAddMediaIntentHandling.resolveMediaItems(for:with:)", [intent, completion]) }
+    public func resolveMediaItems(for intent: INAddMediaIntent) async -> [INAddMediaMediaItemResolutionResult] { Stub.answer(Behaviour.value("Intents.INAddMediaIntentHandling.resolveMediaItems(for:)", [intent]), "Intents.INAddMediaIntentHandling.resolveMediaItems(for:)") }
+    public func resolveMediaDestination(for intent: INAddMediaIntent, with completion: @escaping (INAddMediaMediaDestinationResolutionResult) -> Void) { Behaviour.call("Intents.INAddMediaIntentHandling.resolveMediaDestination(for:with:)", [intent, completion]) }
+    public func resolveMediaDestination(for intent: INAddMediaIntent) async -> INAddMediaMediaDestinationResolutionResult { Stub.answer(Behaviour.value("Intents.INAddMediaIntentHandling.resolveMediaDestination(for:)", [intent]), "Intents.INAddMediaIntentHandling.resolveMediaDestination(for:)") }
+}
+public enum INAddMediaIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case handleInApp = 4
+    case failure = 5
+    case failureRequiringAppLaunch = 6
+}
+open class INAddMediaIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddMediaIntentResponse() } }
+    public init(code: INAddMediaIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INAddMediaIntentResponse.code", code as INAddMediaIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INAddMediaIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INAddMediaIntentResponseCode { get { _stubValues.get("INAddMediaIntentResponse.code", "Intents.INAddMediaIntentResponse.code", Behaviour.value("Intents.INAddMediaIntentResponse.code", [self])) } }
+}
+public enum INAddMediaMediaDestinationUnsupportedReason: Int, @unchecked Sendable {
+    case playlistNameNotFound = 1
+    case playlistNotEditable = 2
+}
+open class INAddMediaMediaDestinationResolutionResult: INMediaDestinationResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddMediaMediaDestinationResolutionResult() } }
+    open class func unsupported(forReason reason: INAddMediaMediaDestinationUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INAddMediaMediaDestinationResolutionResult.unsupported(forReason:)", [reason]), "Intents.INAddMediaMediaDestinationResolutionResult.unsupported(forReason:)") }
+    public init(mediaDestinationResolutionResult: INMediaDestinationResolutionResult) { super.init(); Behaviour.call("Intents.INAddMediaMediaDestinationResolutionResult.init(mediaDestinationResolutionResult:)", [self, mediaDestinationResolutionResult]) }
+}
+public enum INAddMediaMediaItemUnsupportedReason: Int, @unchecked Sendable {
+    case loginRequired = 1
+    case subscriptionRequired = 2
+    case unsupportedMediaType = 3
+    case explicitContentSettings = 4
+    case cellularDataSettings = 5
+    case restrictedContent = 6
+    case serviceUnavailable = 7
+    case regionRestriction = 8
+}
+open class INAddMediaMediaItemResolutionResult: INMediaItemResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddMediaMediaItemResolutionResult() } }
+    open class func unsupported(forReason reason: INAddMediaMediaItemUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INAddMediaMediaItemResolutionResult.unsupported(forReason:)", [reason]), "Intents.INAddMediaMediaItemResolutionResult.unsupported(forReason:)") }
+    public init(mediaItemResolutionResult: INMediaItemResolutionResult) { super.init(); Behaviour.call("Intents.INAddMediaMediaItemResolutionResult.init(mediaItemResolutionResult:)", [self, mediaItemResolutionResult]) }
+}
+open class INAddTasksIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddTasksIntent() } }
+    open var targetTaskList: INTaskList? { get { _stubValues.get("INAddTasksIntent.targetTaskList", "Intents.INAddTasksIntent.targetTaskList", Behaviour.value("Intents.INAddTasksIntent.targetTaskList", [self])) } }
+    open var spatialEventTrigger: INSpatialEventTrigger? { get { _stubValues.get("INAddTasksIntent.spatialEventTrigger", "Intents.INAddTasksIntent.spatialEventTrigger", Behaviour.value("Intents.INAddTasksIntent.spatialEventTrigger", [self])) } }
+    open var temporalEventTrigger: INTemporalEventTrigger? { get { _stubValues.get("INAddTasksIntent.temporalEventTrigger", "Intents.INAddTasksIntent.temporalEventTrigger", Behaviour.value("Intents.INAddTasksIntent.temporalEventTrigger", [self])) } }
+    open var priority: INTaskPriority { get { _stubValues.get("INAddTasksIntent.priority", "Intents.INAddTasksIntent.priority", Behaviour.value("Intents.INAddTasksIntent.priority", [self])) } }
+}
+public protocol INAddTasksIntentHandling: AnyObject {
+    func handle(intent: INAddTasksIntent, completion: @escaping (INAddTasksIntentResponse) -> Void)
+    func handle(intent: INAddTasksIntent) async -> INAddTasksIntentResponse
+    func confirm(intent: INAddTasksIntent, completion: @escaping (INAddTasksIntentResponse) -> Void)
+    func confirm(intent: INAddTasksIntent) async -> INAddTasksIntentResponse
+    func resolveTargetTaskList(for intent: INAddTasksIntent, with completion: @escaping (INTaskListResolutionResult) -> Void)
+    func resolveTargetTaskList(for intent: INAddTasksIntent) async -> INTaskListResolutionResult
+    func resolveTargetTaskList(for intent: INAddTasksIntent, with completion: @escaping (INAddTasksTargetTaskListResolutionResult) -> Void)
+    func resolveTargetTaskList(for intent: INAddTasksIntent) async -> INAddTasksTargetTaskListResolutionResult
+    func resolveTaskTitles(for intent: INAddTasksIntent, with completion: @escaping ([INSpeakableStringResolutionResult]) -> Void)
+    func resolveTaskTitles(for intent: INAddTasksIntent) async -> [INSpeakableStringResolutionResult]
+    func resolveSpatialEventTrigger(for intent: INAddTasksIntent, with completion: @escaping (INSpatialEventTriggerResolutionResult) -> Void)
+    func resolveSpatialEventTrigger(for intent: INAddTasksIntent) async -> INSpatialEventTriggerResolutionResult
+    func resolveTemporalEventTrigger(for intent: INAddTasksIntent, with completion: @escaping (INTemporalEventTriggerResolutionResult) -> Void)
+    func resolveTemporalEventTrigger(for intent: INAddTasksIntent) async -> INTemporalEventTriggerResolutionResult
+    func resolveTemporalEventTrigger(for intent: INAddTasksIntent, with completion: @escaping (INAddTasksTemporalEventTriggerResolutionResult) -> Void)
+    func resolveTemporalEventTrigger(for intent: INAddTasksIntent) async -> INAddTasksTemporalEventTriggerResolutionResult
+    func resolvePriority(for intent: INAddTasksIntent, with completion: @escaping (INTaskPriorityResolutionResult) -> Void)
+    func resolvePriority(for intent: INAddTasksIntent) async -> INTaskPriorityResolutionResult
+}
+extension INAddTasksIntentHandling {
+    public func handle(intent: INAddTasksIntent, completion: @escaping (INAddTasksIntentResponse) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INAddTasksIntent) async -> INAddTasksIntentResponse { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.handle(intent:)", [intent]), "Intents.INAddTasksIntentHandling.handle(intent:)") }
+    public func confirm(intent: INAddTasksIntent, completion: @escaping (INAddTasksIntentResponse) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INAddTasksIntent) async -> INAddTasksIntentResponse { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.confirm(intent:)", [intent]), "Intents.INAddTasksIntentHandling.confirm(intent:)") }
+    public func resolveTargetTaskList(for intent: INAddTasksIntent, with completion: @escaping (INTaskListResolutionResult) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolveTargetTaskList(for:with:)", [intent, completion]) }
+    public func resolveTargetTaskList(for intent: INAddTasksIntent) async -> INTaskListResolutionResult { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolveTargetTaskList(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolveTargetTaskList(for:)") }
+    public func resolveTargetTaskList(for intent: INAddTasksIntent, with completion: @escaping (INAddTasksTargetTaskListResolutionResult) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolveTargetTaskList(for:with:)", [intent, completion]) }
+    public func resolveTargetTaskList(for intent: INAddTasksIntent) async -> INAddTasksTargetTaskListResolutionResult { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolveTargetTaskList(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolveTargetTaskList(for:)") }
+    public func resolveTaskTitles(for intent: INAddTasksIntent, with completion: @escaping ([INSpeakableStringResolutionResult]) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolveTaskTitles(for:with:)", [intent, completion]) }
+    public func resolveTaskTitles(for intent: INAddTasksIntent) async -> [INSpeakableStringResolutionResult] { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolveTaskTitles(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolveTaskTitles(for:)") }
+    public func resolveSpatialEventTrigger(for intent: INAddTasksIntent, with completion: @escaping (INSpatialEventTriggerResolutionResult) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolveSpatialEventTrigger(for:with:)", [intent, completion]) }
+    public func resolveSpatialEventTrigger(for intent: INAddTasksIntent) async -> INSpatialEventTriggerResolutionResult { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolveSpatialEventTrigger(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolveSpatialEventTrigger(for:)") }
+    public func resolveTemporalEventTrigger(for intent: INAddTasksIntent, with completion: @escaping (INTemporalEventTriggerResolutionResult) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolveTemporalEventTrigger(for:with:)", [intent, completion]) }
+    public func resolveTemporalEventTrigger(for intent: INAddTasksIntent) async -> INTemporalEventTriggerResolutionResult { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolveTemporalEventTrigger(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolveTemporalEventTrigger(for:)") }
+    public func resolveTemporalEventTrigger(for intent: INAddTasksIntent, with completion: @escaping (INAddTasksTemporalEventTriggerResolutionResult) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolveTemporalEventTrigger(for:with:)", [intent, completion]) }
+    public func resolveTemporalEventTrigger(for intent: INAddTasksIntent) async -> INAddTasksTemporalEventTriggerResolutionResult { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolveTemporalEventTrigger(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolveTemporalEventTrigger(for:)") }
+    public func resolvePriority(for intent: INAddTasksIntent, with completion: @escaping (INTaskPriorityResolutionResult) -> Void) { Behaviour.call("Intents.INAddTasksIntentHandling.resolvePriority(for:with:)", [intent, completion]) }
+    public func resolvePriority(for intent: INAddTasksIntent) async -> INTaskPriorityResolutionResult { Stub.answer(Behaviour.value("Intents.INAddTasksIntentHandling.resolvePriority(for:)", [intent]), "Intents.INAddTasksIntentHandling.resolvePriority(for:)") }
+}
+public enum INAddTasksIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INAddTasksIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddTasksIntentResponse() } }
+    public init(code: INAddTasksIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INAddTasksIntentResponse.code", code as INAddTasksIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INAddTasksIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INAddTasksIntentResponseCode { get { _stubValues.get("INAddTasksIntentResponse.code", "Intents.INAddTasksIntentResponse.code", Behaviour.value("Intents.INAddTasksIntentResponse.code", [self])) } }
+    open var modifiedTaskList: INTaskList? { get { _stubValues.get("INAddTasksIntentResponse.modifiedTaskList", "Intents.INAddTasksIntentResponse.modifiedTaskList", Behaviour.value("Intents.INAddTasksIntentResponse.modifiedTaskList", [self])) } set { _stubValues.set("INAddTasksIntentResponse.modifiedTaskList", newValue); Behaviour.call("Intents.INAddTasksIntentResponse.modifiedTaskList=", [self, newValue]) } }
+    open var addedTasks: [INTask]? { get { _stubValues.get("INAddTasksIntentResponse.addedTasks", "Intents.INAddTasksIntentResponse.addedTasks", Behaviour.value("Intents.INAddTasksIntentResponse.addedTasks", [self])) } set { _stubValues.set("INAddTasksIntentResponse.addedTasks", newValue); Behaviour.call("Intents.INAddTasksIntentResponse.addedTasks=", [self, newValue]) } }
+}
+public enum INAddTasksTargetTaskListConfirmationReason: Int, @unchecked Sendable {
+    case listShouldBeCreated = 1
+}
+open class INAddTasksTargetTaskListResolutionResult: INTaskListResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddTasksTargetTaskListResolutionResult() } }
+    open class func confirmationRequired(with taskListToConfirm: INTaskList?, forReason reason: INAddTasksTargetTaskListConfirmationReason) -> Self { Stub.answer(Behaviour.value("Intents.INAddTasksTargetTaskListResolutionResult.confirmationRequired(with:forReason:)", [taskListToConfirm, reason]), "Intents.INAddTasksTargetTaskListResolutionResult.confirmationRequired(with:forReason:)") }
+    public init(taskListResolutionResult: INTaskListResolutionResult) { super.init(); Behaviour.call("Intents.INAddTasksTargetTaskListResolutionResult.init(taskListResolutionResult:)", [self, taskListResolutionResult]) }
+}
+public enum INAddTasksTemporalEventTriggerUnsupportedReason: Int, @unchecked Sendable {
+    case timeInPast = 1
+    case invalidRecurrence = 2
+}
+open class INAddTasksTemporalEventTriggerResolutionResult: INTemporalEventTriggerResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAddTasksTemporalEventTriggerResolutionResult() } }
+    open class func unsupported(forReason reason: INAddTasksTemporalEventTriggerUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INAddTasksTemporalEventTriggerResolutionResult.unsupported(forReason:)", [reason]), "Intents.INAddTasksTemporalEventTriggerResolutionResult.unsupported(forReason:)") }
+    public init(temporalEventTriggerResolutionResult: INTemporalEventTriggerResolutionResult) { super.init(); Behaviour.call("Intents.INAddTasksTemporalEventTriggerResolutionResult.init(temporalEventTriggerResolutionResult:)", [self, temporalEventTriggerResolutionResult]) }
+}
+open class INAirline: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INAirline() } }
+    public init(name: String?, iataCode: String?, icaoCode: String?) { super.init(); _stubValues.set("INAirline.name", name as String?); _stubValues.set("INAirline.iataCode", iataCode as String?); _stubValues.set("INAirline.icaoCode", icaoCode as String?); Behaviour.call("Intents.INAirline.init(name:iataCode:icaoCode:)", [self, name, iataCode, icaoCode]) }
+    open var name: String? { get { _stubValues.get("INAirline.name", "Intents.INAirline.name", Behaviour.value("Intents.INAirline.name", [self])) } }
+    open var iataCode: String? { get { _stubValues.get("INAirline.iataCode", "Intents.INAirline.iataCode", Behaviour.value("Intents.INAirline.iataCode", [self])) } }
+    open var icaoCode: String? { get { _stubValues.get("INAirline.icaoCode", "Intents.INAirline.icaoCode", Behaviour.value("Intents.INAirline.icaoCode", [self])) } }
+}
+extension INAirline: _StubMakeable {}
+open class INAirport: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INAirport() } }
+    public init(name: String?, iataCode: String?, icaoCode: String?) { super.init(); _stubValues.set("INAirport.name", name as String?); _stubValues.set("INAirport.iataCode", iataCode as String?); _stubValues.set("INAirport.icaoCode", icaoCode as String?); Behaviour.call("Intents.INAirport.init(name:iataCode:icaoCode:)", [self, name, iataCode, icaoCode]) }
+    open var name: String? { get { _stubValues.get("INAirport.name", "Intents.INAirport.name", Behaviour.value("Intents.INAirport.name", [self])) } }
+    open var iataCode: String? { get { _stubValues.get("INAirport.iataCode", "Intents.INAirport.iataCode", Behaviour.value("Intents.INAirport.iataCode", [self])) } }
+    open var icaoCode: String? { get { _stubValues.get("INAirport.icaoCode", "Intents.INAirport.icaoCode", Behaviour.value("Intents.INAirport.icaoCode", [self])) } }
+}
+extension INAirport: _StubMakeable {}
+open class INAirportGate: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INAirportGate() } }
+    public init(airport: INAirport, terminal: String?, gate: String?) { super.init(); _stubValues.set("INAirportGate.airport", airport as INAirport); _stubValues.set("INAirportGate.terminal", terminal as String?); _stubValues.set("INAirportGate.gate", gate as String?); Behaviour.call("Intents.INAirportGate.init(airport:terminal:gate:)", [self, airport, terminal, gate]) }
+    open var airport: INAirport { get { _stubValues.get("INAirportGate.airport", "Intents.INAirportGate.airport", Behaviour.value("Intents.INAirportGate.airport", [self])) } }
+    open var terminal: String? { get { _stubValues.get("INAirportGate.terminal", "Intents.INAirportGate.terminal", Behaviour.value("Intents.INAirportGate.terminal", [self])) } }
+    open var gate: String? { get { _stubValues.get("INAirportGate.gate", "Intents.INAirportGate.gate", Behaviour.value("Intents.INAirportGate.gate", [self])) } }
+}
+extension INAirportGate: _StubMakeable {}
+public enum INAmountType: Int, @unchecked Sendable {
+    case unknown = 0
+    case minimumDue = 1
+    case amountDue = 2
+    case currentBalance = 3
+    case maximumTransferAmount = 4
+    case minimumTransferAmount = 5
+    case statementBalance = 6
+}
+open class INAnswerCallIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAnswerCallIntent() } }
+    public init(audioRoute: INCallAudioRoute, callIdentifier: String?) { super.init(); _stubValues.set("INAnswerCallIntent.audioRoute", audioRoute as INCallAudioRoute); _stubValues.set("INAnswerCallIntent.callIdentifier", callIdentifier as String?); Behaviour.call("Intents.INAnswerCallIntent.init(audioRoute:callIdentifier:)", [self, audioRoute, callIdentifier]) }
+    open var audioRoute: INCallAudioRoute { get { _stubValues.get("INAnswerCallIntent.audioRoute", "Intents.INAnswerCallIntent.audioRoute", Behaviour.value("Intents.INAnswerCallIntent.audioRoute", [self])) } }
+    open var callIdentifier: String? { get { _stubValues.get("INAnswerCallIntent.callIdentifier", "Intents.INAnswerCallIntent.callIdentifier", Behaviour.value("Intents.INAnswerCallIntent.callIdentifier", [self])) } }
+}
+public protocol INAnswerCallIntentHandling: AnyObject {
+    func handle(intent: INAnswerCallIntent, completion: @escaping (INAnswerCallIntentResponse) -> Void)
+    func handle(intent: INAnswerCallIntent) async -> INAnswerCallIntentResponse
+    func confirm(intent: INAnswerCallIntent, completion: @escaping (INAnswerCallIntentResponse) -> Void)
+    func confirm(intent: INAnswerCallIntent) async -> INAnswerCallIntentResponse
+}
+extension INAnswerCallIntentHandling {
+    public func handle(intent: INAnswerCallIntent, completion: @escaping (INAnswerCallIntentResponse) -> Void) { Behaviour.call("Intents.INAnswerCallIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INAnswerCallIntent) async -> INAnswerCallIntentResponse { Stub.answer(Behaviour.value("Intents.INAnswerCallIntentHandling.handle(intent:)", [intent]), "Intents.INAnswerCallIntentHandling.handle(intent:)") }
+    public func confirm(intent: INAnswerCallIntent, completion: @escaping (INAnswerCallIntentResponse) -> Void) { Behaviour.call("Intents.INAnswerCallIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INAnswerCallIntent) async -> INAnswerCallIntentResponse { Stub.answer(Behaviour.value("Intents.INAnswerCallIntentHandling.confirm(intent:)", [intent]), "Intents.INAnswerCallIntentHandling.confirm(intent:)") }
+}
+public enum INAnswerCallIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case inProgress = 3
+    case success = 4
+    case failure = 5
+    case failureRequiringAppLaunch = 6
+}
+open class INAnswerCallIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAnswerCallIntentResponse() } }
+    public init(code: INAnswerCallIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INAnswerCallIntentResponse.code", code as INAnswerCallIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INAnswerCallIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INAnswerCallIntentResponseCode { get { _stubValues.get("INAnswerCallIntentResponse.code", "Intents.INAnswerCallIntentResponse.code", Behaviour.value("Intents.INAnswerCallIntentResponse.code", [self])) } }
+    open var callRecords: [INCallRecord]? { get { _stubValues.get("INAnswerCallIntentResponse.callRecords", "Intents.INAnswerCallIntentResponse.callRecords", Behaviour.value("Intents.INAnswerCallIntentResponse.callRecords", [self])) } set { _stubValues.set("INAnswerCallIntentResponse.callRecords", newValue); Behaviour.call("Intents.INAnswerCallIntentResponse.callRecords=", [self, newValue]) } }
+}
+open class INAppendToNoteIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAppendToNoteIntent() } }
+    public init(targetNote: INNote?, content: INNoteContent?) { super.init(); _stubValues.set("INAppendToNoteIntent.targetNote", targetNote as INNote?); _stubValues.set("INAppendToNoteIntent.content", content as INNoteContent?); Behaviour.call("Intents.INAppendToNoteIntent.init(targetNote:content:)", [self, targetNote, content]) }
+    open var targetNote: INNote? { get { _stubValues.get("INAppendToNoteIntent.targetNote", "Intents.INAppendToNoteIntent.targetNote", Behaviour.value("Intents.INAppendToNoteIntent.targetNote", [self])) } }
+    open var content: INNoteContent? { get { _stubValues.get("INAppendToNoteIntent.content", "Intents.INAppendToNoteIntent.content", Behaviour.value("Intents.INAppendToNoteIntent.content", [self])) } }
+}
+public protocol INAppendToNoteIntentHandling: AnyObject {
+    func handle(intent: INAppendToNoteIntent, completion: @escaping (INAppendToNoteIntentResponse) -> Void)
+    func handle(intent: INAppendToNoteIntent) async -> INAppendToNoteIntentResponse
+    func confirm(intent: INAppendToNoteIntent, completion: @escaping (INAppendToNoteIntentResponse) -> Void)
+    func confirm(intent: INAppendToNoteIntent) async -> INAppendToNoteIntentResponse
+    func resolveTargetNote(for intent: INAppendToNoteIntent, with completion: @escaping (INNoteResolutionResult) -> Void)
+    func resolveTargetNote(for intent: INAppendToNoteIntent) async -> INNoteResolutionResult
+    func resolveContent(for intent: INAppendToNoteIntent, with completion: @escaping (INNoteContentResolutionResult) -> Void)
+    func resolveContent(for intent: INAppendToNoteIntent) async -> INNoteContentResolutionResult
+}
+extension INAppendToNoteIntentHandling {
+    public func handle(intent: INAppendToNoteIntent, completion: @escaping (INAppendToNoteIntentResponse) -> Void) { Behaviour.call("Intents.INAppendToNoteIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INAppendToNoteIntent) async -> INAppendToNoteIntentResponse { Stub.answer(Behaviour.value("Intents.INAppendToNoteIntentHandling.handle(intent:)", [intent]), "Intents.INAppendToNoteIntentHandling.handle(intent:)") }
+    public func confirm(intent: INAppendToNoteIntent, completion: @escaping (INAppendToNoteIntentResponse) -> Void) { Behaviour.call("Intents.INAppendToNoteIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INAppendToNoteIntent) async -> INAppendToNoteIntentResponse { Stub.answer(Behaviour.value("Intents.INAppendToNoteIntentHandling.confirm(intent:)", [intent]), "Intents.INAppendToNoteIntentHandling.confirm(intent:)") }
+    public func resolveTargetNote(for intent: INAppendToNoteIntent, with completion: @escaping (INNoteResolutionResult) -> Void) { Behaviour.call("Intents.INAppendToNoteIntentHandling.resolveTargetNote(for:with:)", [intent, completion]) }
+    public func resolveTargetNote(for intent: INAppendToNoteIntent) async -> INNoteResolutionResult { Stub.answer(Behaviour.value("Intents.INAppendToNoteIntentHandling.resolveTargetNote(for:)", [intent]), "Intents.INAppendToNoteIntentHandling.resolveTargetNote(for:)") }
+    public func resolveContent(for intent: INAppendToNoteIntent, with completion: @escaping (INNoteContentResolutionResult) -> Void) { Behaviour.call("Intents.INAppendToNoteIntentHandling.resolveContent(for:with:)", [intent, completion]) }
+    public func resolveContent(for intent: INAppendToNoteIntent) async -> INNoteContentResolutionResult { Stub.answer(Behaviour.value("Intents.INAppendToNoteIntentHandling.resolveContent(for:)", [intent]), "Intents.INAppendToNoteIntentHandling.resolveContent(for:)") }
+}
+public enum INAppendToNoteIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCannotUpdatePasswordProtectedNote = 6
+}
+open class INAppendToNoteIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INAppendToNoteIntentResponse() } }
+    public init(code: INAppendToNoteIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INAppendToNoteIntentResponse.code", code as INAppendToNoteIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INAppendToNoteIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INAppendToNoteIntentResponseCode { get { _stubValues.get("INAppendToNoteIntentResponse.code", "Intents.INAppendToNoteIntentResponse.code", Behaviour.value("Intents.INAppendToNoteIntentResponse.code", [self])) } }
+    open var note: INNote? { get { _stubValues.get("INAppendToNoteIntentResponse.note", "Intents.INAppendToNoteIntentResponse.note", Behaviour.value("Intents.INAppendToNoteIntentResponse.note", [self])) } set { _stubValues.set("INAppendToNoteIntentResponse.note", newValue); Behaviour.call("Intents.INAppendToNoteIntentResponse.note=", [self, newValue]) } }
+}
+open class INBalanceAmount: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INBalanceAmount() } }
+    public init?(amount: NSDecimalNumber, balanceType: INBalanceType) { super.init(); _stubValues.set("INBalanceAmount.amount", amount as NSDecimalNumber?); _stubValues.set("INBalanceAmount.balanceType", balanceType as INBalanceType); Behaviour.call("Intents.INBalanceAmount.init(amount:balanceType:)", [self, amount, balanceType]) }
+    public init(amount: NSDecimalNumber, currencyCode: String) { super.init(); _stubValues.set("INBalanceAmount.amount", amount as NSDecimalNumber?); _stubValues.set("INBalanceAmount.currencyCode", currencyCode as String?); Behaviour.call("Intents.INBalanceAmount.init(amount:currencyCode:)", [self, amount, currencyCode]) }
+    open var amount: NSDecimalNumber? { get { _stubValues.get("INBalanceAmount.amount", "Intents.INBalanceAmount.amount", Behaviour.value("Intents.INBalanceAmount.amount", [self])) } }
+    open var balanceType: INBalanceType { get { _stubValues.get("INBalanceAmount.balanceType", "Intents.INBalanceAmount.balanceType", Behaviour.value("Intents.INBalanceAmount.balanceType", [self])) } }
+    open var currencyCode: String? { get { _stubValues.get("INBalanceAmount.currencyCode", "Intents.INBalanceAmount.currencyCode", Behaviour.value("Intents.INBalanceAmount.currencyCode", [self])) } }
+}
+extension INBalanceAmount: _StubMakeable {}
+public enum INBalanceType: Int, @unchecked Sendable {
+    case unknown = 0
+    case money = 1
+    case points = 2
+    case miles = 3
+}
+open class INBalanceTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBalanceTypeResolutionResult() } }
+    open class func success(with resolvedBalanceType: INBalanceType) -> Self { Stub.answer(Behaviour.value("Intents.INBalanceTypeResolutionResult.success(with:)", [resolvedBalanceType]), "Intents.INBalanceTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with balanceTypeToConfirm: INBalanceType) -> Self { Stub.answer(Behaviour.value("Intents.INBalanceTypeResolutionResult.confirmationRequired(with:)", [balanceTypeToConfirm]), "Intents.INBalanceTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INBillDetails: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INBillDetails() } }
+    public init?(billType: INBillType, paymentStatus: INPaymentStatus, billPayee: INBillPayee?, amountDue: INCurrencyAmount?, minimumDue: INCurrencyAmount?, lateFee: INCurrencyAmount?, dueDate: DateComponents?, paymentDate: DateComponents?) { super.init(); _stubValues.set("INBillDetails.billType", billType as INBillType); _stubValues.set("INBillDetails.paymentStatus", paymentStatus as INPaymentStatus); _stubValues.set("INBillDetails.billPayee", billPayee as INBillPayee?); _stubValues.set("INBillDetails.amountDue", amountDue as INCurrencyAmount?); _stubValues.set("INBillDetails.minimumDue", minimumDue as INCurrencyAmount?); _stubValues.set("INBillDetails.lateFee", lateFee as INCurrencyAmount?); _stubValues.set("INBillDetails.dueDate", dueDate as DateComponents?); _stubValues.set("INBillDetails.paymentDate", paymentDate as DateComponents?); Behaviour.call("Intents.INBillDetails.init(billType:paymentStatus:billPayee:amountDue:minimumDue:lateFee:dueDate:paymentDate:)", [self, billType, paymentStatus, billPayee, amountDue, minimumDue, lateFee, dueDate, paymentDate]) }
+    open var billPayee: INBillPayee? { get { _stubValues.get("INBillDetails.billPayee", "Intents.INBillDetails.billPayee", Behaviour.value("Intents.INBillDetails.billPayee", [self])) } set { _stubValues.set("INBillDetails.billPayee", newValue); Behaviour.call("Intents.INBillDetails.billPayee=", [self, newValue]) } }
+    open var amountDue: INCurrencyAmount? { get { _stubValues.get("INBillDetails.amountDue", "Intents.INBillDetails.amountDue", Behaviour.value("Intents.INBillDetails.amountDue", [self])) } set { _stubValues.set("INBillDetails.amountDue", newValue); Behaviour.call("Intents.INBillDetails.amountDue=", [self, newValue]) } }
+    open var minimumDue: INCurrencyAmount? { get { _stubValues.get("INBillDetails.minimumDue", "Intents.INBillDetails.minimumDue", Behaviour.value("Intents.INBillDetails.minimumDue", [self])) } set { _stubValues.set("INBillDetails.minimumDue", newValue); Behaviour.call("Intents.INBillDetails.minimumDue=", [self, newValue]) } }
+    open var lateFee: INCurrencyAmount? { get { _stubValues.get("INBillDetails.lateFee", "Intents.INBillDetails.lateFee", Behaviour.value("Intents.INBillDetails.lateFee", [self])) } set { _stubValues.set("INBillDetails.lateFee", newValue); Behaviour.call("Intents.INBillDetails.lateFee=", [self, newValue]) } }
+    open var dueDate: DateComponents? { get { _stubValues.get("INBillDetails.dueDate", "Intents.INBillDetails.dueDate", Behaviour.value("Intents.INBillDetails.dueDate", [self])) } set { _stubValues.set("INBillDetails.dueDate", newValue); Behaviour.call("Intents.INBillDetails.dueDate=", [self, newValue]) } }
+    open var paymentDate: DateComponents? { get { _stubValues.get("INBillDetails.paymentDate", "Intents.INBillDetails.paymentDate", Behaviour.value("Intents.INBillDetails.paymentDate", [self])) } set { _stubValues.set("INBillDetails.paymentDate", newValue); Behaviour.call("Intents.INBillDetails.paymentDate=", [self, newValue]) } }
+    open var billType: INBillType { get { _stubValues.get("INBillDetails.billType", "Intents.INBillDetails.billType", Behaviour.value("Intents.INBillDetails.billType", [self])) } set { _stubValues.set("INBillDetails.billType", newValue); Behaviour.call("Intents.INBillDetails.billType=", [self, newValue]) } }
+    open var paymentStatus: INPaymentStatus { get { _stubValues.get("INBillDetails.paymentStatus", "Intents.INBillDetails.paymentStatus", Behaviour.value("Intents.INBillDetails.paymentStatus", [self])) } set { _stubValues.set("INBillDetails.paymentStatus", newValue); Behaviour.call("Intents.INBillDetails.paymentStatus=", [self, newValue]) } }
+}
+extension INBillDetails: _StubMakeable {}
+open class INBillPayee: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INBillPayee() } }
+    open var accountNumber: String? { get { _stubValues.get("INBillPayee.accountNumber", "Intents.INBillPayee.accountNumber", Behaviour.value("Intents.INBillPayee.accountNumber", [self])) } }
+}
+extension INBillPayee: _StubMakeable {}
+open class INBillPayeeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBillPayeeResolutionResult() } }
+    open class func success(with resolvedBillPayee: INBillPayee) -> Self { Stub.answer(Behaviour.value("Intents.INBillPayeeResolutionResult.success(with:)", [resolvedBillPayee]), "Intents.INBillPayeeResolutionResult.success(with:)") }
+    open class func disambiguation(with billPayeesToDisambiguate: [INBillPayee]) -> Self { Stub.answer(Behaviour.value("Intents.INBillPayeeResolutionResult.disambiguation(with:)", [billPayeesToDisambiguate]), "Intents.INBillPayeeResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with billPayeeToConfirm: INBillPayee?) -> Self { Stub.answer(Behaviour.value("Intents.INBillPayeeResolutionResult.confirmationRequired(with:)", [billPayeeToConfirm]), "Intents.INBillPayeeResolutionResult.confirmationRequired(with:)") }
+}
+public enum INBillType: Int, @unchecked Sendable {
+    case unknown = 0
+    case autoInsurance = 1
+    case cable = 2
+    case carLease = 3
+    case carLoan = 4
+    case creditCard = 5
+    case electricity = 6
+    case gas = 7
+    case garbageAndRecycling = 8
+    case healthInsurance = 9
+    case homeInsurance = 10
+    case internet = 11
+    case lifeInsurance = 12
+    case mortgage = 13
+    case musicStreaming = 14
+    case phone = 15
+    case rent = 16
+    case sewer = 17
+    case studentLoan = 18
+    case trafficTicket = 19
+    case tuition = 20
+    case utilities = 21
+    case water = 22
+}
+open class INBillTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBillTypeResolutionResult() } }
+    open class func success(with resolvedBillType: INBillType) -> Self { Stub.answer(Behaviour.value("Intents.INBillTypeResolutionResult.success(with:)", [resolvedBillType]), "Intents.INBillTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with billTypeToConfirm: INBillType) -> Self { Stub.answer(Behaviour.value("Intents.INBillTypeResolutionResult.confirmationRequired(with:)", [billTypeToConfirm]), "Intents.INBillTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INBoatReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBoatReservation() } }
+    open var reservedSeat: INSeat? { get { _stubValues.get("INBoatReservation.reservedSeat", "Intents.INBoatReservation.reservedSeat", Behaviour.value("Intents.INBoatReservation.reservedSeat", [self])) } }
+    open var boatTrip: INBoatTrip? { get { _stubValues.get("INBoatReservation.boatTrip", "Intents.INBoatReservation.boatTrip", Behaviour.value("Intents.INBoatReservation.boatTrip", [self])) } }
+}
+open class INBoatTrip: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INBoatTrip() } }
+    open var provider: String? { get { _stubValues.get("INBoatTrip.provider", "Intents.INBoatTrip.provider", Behaviour.value("Intents.INBoatTrip.provider", [self])) } }
+    open var boatName: String? { get { _stubValues.get("INBoatTrip.boatName", "Intents.INBoatTrip.boatName", Behaviour.value("Intents.INBoatTrip.boatName", [self])) } }
+    open var boatNumber: String? { get { _stubValues.get("INBoatTrip.boatNumber", "Intents.INBoatTrip.boatNumber", Behaviour.value("Intents.INBoatTrip.boatNumber", [self])) } }
+    open var tripDuration: INDateComponentsRange { get { _stubValues.get("INBoatTrip.tripDuration", "Intents.INBoatTrip.tripDuration", Behaviour.value("Intents.INBoatTrip.tripDuration", [self])) } }
+}
+extension INBoatTrip: _StubMakeable {}
+open class INBookRestaurantReservationIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBookRestaurantReservationIntent() } }
+    public init(restaurant: INRestaurant, booking bookingDateComponents: DateComponents, partySize: Int, bookingIdentifier: String?, guest: INRestaurantGuest?, selectedOffer: INRestaurantOffer?, guestProvidedSpecialRequestText: String?) { super.init(); _stubValues.set("INBookRestaurantReservationIntent.restaurant", restaurant as INRestaurant); _stubValues.set("INBookRestaurantReservationIntent.partySize", partySize as Int); _stubValues.set("INBookRestaurantReservationIntent.bookingIdentifier", bookingIdentifier as String?); _stubValues.set("INBookRestaurantReservationIntent.guest", guest as INRestaurantGuest?); _stubValues.set("INBookRestaurantReservationIntent.selectedOffer", selectedOffer as INRestaurantOffer?); _stubValues.set("INBookRestaurantReservationIntent.guestProvidedSpecialRequestText", guestProvidedSpecialRequestText as String?); Behaviour.call("Intents.INBookRestaurantReservationIntent.init(restaurant:booking:partySize:bookingIdentifier:guest:selectedOffer:guestProvidedSpecialRequestText:)", [self, restaurant, bookingDateComponents, partySize, bookingIdentifier, guest, selectedOffer, guestProvidedSpecialRequestText]) }
+    open var restaurant: INRestaurant { get { _stubValues.get("INBookRestaurantReservationIntent.restaurant", "Intents.INBookRestaurantReservationIntent.restaurant", Behaviour.value("Intents.INBookRestaurantReservationIntent.restaurant", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.restaurant", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.restaurant=", [self, newValue]) } }
+    open var bookingDateComponents: DateComponents { get { _stubValues.get("INBookRestaurantReservationIntent.bookingDateComponents", "Intents.INBookRestaurantReservationIntent.bookingDateComponents", Behaviour.value("Intents.INBookRestaurantReservationIntent.bookingDateComponents", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.bookingDateComponents", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.bookingDateComponents=", [self, newValue]) } }
+    open var partySize: Int { get { _stubValues.get("INBookRestaurantReservationIntent.partySize", "Intents.INBookRestaurantReservationIntent.partySize", Behaviour.value("Intents.INBookRestaurantReservationIntent.partySize", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.partySize", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.partySize=", [self, newValue]) } }
+    open var bookingIdentifier: String? { get { _stubValues.get("INBookRestaurantReservationIntent.bookingIdentifier", "Intents.INBookRestaurantReservationIntent.bookingIdentifier", Behaviour.value("Intents.INBookRestaurantReservationIntent.bookingIdentifier", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.bookingIdentifier", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.bookingIdentifier=", [self, newValue]) } }
+    open var guest: INRestaurantGuest? { get { _stubValues.get("INBookRestaurantReservationIntent.guest", "Intents.INBookRestaurantReservationIntent.guest", Behaviour.value("Intents.INBookRestaurantReservationIntent.guest", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.guest", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.guest=", [self, newValue]) } }
+    open var selectedOffer: INRestaurantOffer? { get { _stubValues.get("INBookRestaurantReservationIntent.selectedOffer", "Intents.INBookRestaurantReservationIntent.selectedOffer", Behaviour.value("Intents.INBookRestaurantReservationIntent.selectedOffer", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.selectedOffer", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.selectedOffer=", [self, newValue]) } }
+    open var guestProvidedSpecialRequestText: String? { get { _stubValues.get("INBookRestaurantReservationIntent.guestProvidedSpecialRequestText", "Intents.INBookRestaurantReservationIntent.guestProvidedSpecialRequestText", Behaviour.value("Intents.INBookRestaurantReservationIntent.guestProvidedSpecialRequestText", [self])) } set { _stubValues.set("INBookRestaurantReservationIntent.guestProvidedSpecialRequestText", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntent.guestProvidedSpecialRequestText=", [self, newValue]) } }
+}
+public protocol INBookRestaurantReservationIntentHandling: AnyObject {
+    func handle(bookRestaurantReservation intent: INBookRestaurantReservationIntent, completion: @escaping (INBookRestaurantReservationIntentResponse) -> Void)
+    func handle(bookRestaurantReservation intent: INBookRestaurantReservationIntent) async -> INBookRestaurantReservationIntentResponse
+    func confirm(bookRestaurantReservation intent: INBookRestaurantReservationIntent, completion: @escaping (INBookRestaurantReservationIntentResponse) -> Void)
+    func confirm(bookRestaurantReservation intent: INBookRestaurantReservationIntent) async -> INBookRestaurantReservationIntentResponse
+    func resolveRestaurant(for intent: INBookRestaurantReservationIntent, completion: @escaping (INRestaurantResolutionResult) -> Void)
+    func resolveRestaurant(for intent: INBookRestaurantReservationIntent) async -> INRestaurantResolutionResult
+    func resolveBookingDateComponents(for intent: INBookRestaurantReservationIntent, completion: @escaping (INDateComponentsResolutionResult) -> Void)
+    func resolveBookingDateComponents(for intent: INBookRestaurantReservationIntent) async -> INDateComponentsResolutionResult
+    func resolvePartySize(for intent: INBookRestaurantReservationIntent, completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolvePartySize(for intent: INBookRestaurantReservationIntent) async -> INIntegerResolutionResult
+    func resolveGuest(for intent: INBookRestaurantReservationIntent, completion: @escaping (INRestaurantGuestResolutionResult) -> Void)
+    func resolveGuest(for intent: INBookRestaurantReservationIntent) async -> INRestaurantGuestResolutionResult
+    func resolveGuestProvidedSpecialRequestText(for intent: INBookRestaurantReservationIntent, completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveGuestProvidedSpecialRequestText(for intent: INBookRestaurantReservationIntent) async -> INStringResolutionResult
+}
+extension INBookRestaurantReservationIntentHandling {
+    public func handle(bookRestaurantReservation intent: INBookRestaurantReservationIntent, completion: @escaping (INBookRestaurantReservationIntentResponse) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.handle(bookRestaurantReservation:completion:)", [intent, completion]) }
+    public func handle(bookRestaurantReservation intent: INBookRestaurantReservationIntent) async -> INBookRestaurantReservationIntentResponse { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.handle(bookRestaurantReservation:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.handle(bookRestaurantReservation:)") }
+    public func confirm(bookRestaurantReservation intent: INBookRestaurantReservationIntent, completion: @escaping (INBookRestaurantReservationIntentResponse) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.confirm(bookRestaurantReservation:completion:)", [intent, completion]) }
+    public func confirm(bookRestaurantReservation intent: INBookRestaurantReservationIntent) async -> INBookRestaurantReservationIntentResponse { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.confirm(bookRestaurantReservation:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.confirm(bookRestaurantReservation:)") }
+    public func resolveRestaurant(for intent: INBookRestaurantReservationIntent, completion: @escaping (INRestaurantResolutionResult) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.resolveRestaurant(for:completion:)", [intent, completion]) }
+    public func resolveRestaurant(for intent: INBookRestaurantReservationIntent) async -> INRestaurantResolutionResult { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.resolveRestaurant(for:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.resolveRestaurant(for:)") }
+    public func resolveBookingDateComponents(for intent: INBookRestaurantReservationIntent, completion: @escaping (INDateComponentsResolutionResult) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.resolveBookingDateComponents(for:completion:)", [intent, completion]) }
+    public func resolveBookingDateComponents(for intent: INBookRestaurantReservationIntent) async -> INDateComponentsResolutionResult { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.resolveBookingDateComponents(for:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.resolveBookingDateComponents(for:)") }
+    public func resolvePartySize(for intent: INBookRestaurantReservationIntent, completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.resolvePartySize(for:completion:)", [intent, completion]) }
+    public func resolvePartySize(for intent: INBookRestaurantReservationIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.resolvePartySize(for:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.resolvePartySize(for:)") }
+    public func resolveGuest(for intent: INBookRestaurantReservationIntent, completion: @escaping (INRestaurantGuestResolutionResult) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.resolveGuest(for:completion:)", [intent, completion]) }
+    public func resolveGuest(for intent: INBookRestaurantReservationIntent) async -> INRestaurantGuestResolutionResult { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.resolveGuest(for:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.resolveGuest(for:)") }
+    public func resolveGuestProvidedSpecialRequestText(for intent: INBookRestaurantReservationIntent, completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INBookRestaurantReservationIntentHandling.resolveGuestProvidedSpecialRequestText(for:completion:)", [intent, completion]) }
+    public func resolveGuestProvidedSpecialRequestText(for intent: INBookRestaurantReservationIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INBookRestaurantReservationIntentHandling.resolveGuestProvidedSpecialRequestText(for:)", [intent]), "Intents.INBookRestaurantReservationIntentHandling.resolveGuestProvidedSpecialRequestText(for:)") }
+}
+public enum INBookRestaurantReservationIntentCode: Int, @unchecked Sendable {
+    case success = 0
+    case denied = 1
+    case failure = 2
+    case failureRequiringAppLaunch = 3
+    case failureRequiringAppLaunchMustVerifyCredentials = 4
+    case failureRequiringAppLaunchServiceTemporarilyUnavailable = 5
+}
+open class INBookRestaurantReservationIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBookRestaurantReservationIntentResponse() } }
+    public init(code: INBookRestaurantReservationIntentCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INBookRestaurantReservationIntentResponse.code", code as INBookRestaurantReservationIntentCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INBookRestaurantReservationIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INBookRestaurantReservationIntentCode { get { _stubValues.get("INBookRestaurantReservationIntentResponse.code", "Intents.INBookRestaurantReservationIntentResponse.code", Behaviour.value("Intents.INBookRestaurantReservationIntentResponse.code", [self])) } }
+    open var userBooking: INRestaurantReservationUserBooking? { get { _stubValues.get("INBookRestaurantReservationIntentResponse.userBooking", "Intents.INBookRestaurantReservationIntentResponse.userBooking", Behaviour.value("Intents.INBookRestaurantReservationIntentResponse.userBooking", [self])) } set { _stubValues.set("INBookRestaurantReservationIntentResponse.userBooking", newValue); Behaviour.call("Intents.INBookRestaurantReservationIntentResponse.userBooking=", [self, newValue]) } }
+}
+open class INBooleanResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBooleanResolutionResult() } }
+    open class func success(with resolvedValue: Bool) -> Self { Stub.answer(Behaviour.value("Intents.INBooleanResolutionResult.success(with:)", [resolvedValue]), "Intents.INBooleanResolutionResult.success(with:)") }
+    public static func confirmationRequired(with valueToConfirm: Bool?) -> Self { Stub.answer(Behaviour.value("Intents.INBooleanResolutionResult.confirmationRequired(with:)", [valueToConfirm]), "Intents.INBooleanResolutionResult.confirmationRequired(with:)") }
+}
+open class INBusReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INBusReservation() } }
+    open var reservedSeat: INSeat? { get { _stubValues.get("INBusReservation.reservedSeat", "Intents.INBusReservation.reservedSeat", Behaviour.value("Intents.INBusReservation.reservedSeat", [self])) } }
+    open var busTrip: INBusTrip { get { _stubValues.get("INBusReservation.busTrip", "Intents.INBusReservation.busTrip", Behaviour.value("Intents.INBusReservation.busTrip", [self])) } }
+}
+open class INBusTrip: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INBusTrip() } }
+    open var provider: String? { get { _stubValues.get("INBusTrip.provider", "Intents.INBusTrip.provider", Behaviour.value("Intents.INBusTrip.provider", [self])) } }
+    open var busName: String? { get { _stubValues.get("INBusTrip.busName", "Intents.INBusTrip.busName", Behaviour.value("Intents.INBusTrip.busName", [self])) } }
+    open var busNumber: String? { get { _stubValues.get("INBusTrip.busNumber", "Intents.INBusTrip.busNumber", Behaviour.value("Intents.INBusTrip.busNumber", [self])) } }
+    open var tripDuration: INDateComponentsRange { get { _stubValues.get("INBusTrip.tripDuration", "Intents.INBusTrip.tripDuration", Behaviour.value("Intents.INBusTrip.tripDuration", [self])) } }
+    open var departurePlatform: String? { get { _stubValues.get("INBusTrip.departurePlatform", "Intents.INBusTrip.departurePlatform", Behaviour.value("Intents.INBusTrip.departurePlatform", [self])) } }
+    open var arrivalPlatform: String? { get { _stubValues.get("INBusTrip.arrivalPlatform", "Intents.INBusTrip.arrivalPlatform", Behaviour.value("Intents.INBusTrip.arrivalPlatform", [self])) } }
+}
+extension INBusTrip: _StubMakeable {}
+public enum INCallAudioRoute: Int, @unchecked Sendable {
+    case unknown = 0
+    case speakerphoneAudioRoute = 1
+    case bluetoothAudioRoute = 2
+}
+public enum INCallCapability: Int, @unchecked Sendable {
+    case unknown = 0
+    case audioCall = 1
+    case videoCall = 2
+}
+public struct INCallCapabilityOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var audioCall: INCallCapabilityOptions { INCallCapabilityOptions(rawValue: 1 << 0) }
+    public static var videoCall: INCallCapabilityOptions { INCallCapabilityOptions(rawValue: 1 << 1) }
+}
+open class INCallCapabilityResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCallCapabilityResolutionResult() } }
+    open class func success(with resolvedCallCapability: INCallCapability) -> Self { Stub.answer(Behaviour.value("Intents.INCallCapabilityResolutionResult.success(with:)", [resolvedCallCapability]), "Intents.INCallCapabilityResolutionResult.success(with:)") }
+    open class func confirmationRequired(with callCapabilityToConfirm: INCallCapability) -> Self { Stub.answer(Behaviour.value("Intents.INCallCapabilityResolutionResult.confirmationRequired(with:)", [callCapabilityToConfirm]), "Intents.INCallCapabilityResolutionResult.confirmationRequired(with:)") }
+}
+public enum INCallDestinationType: Int, @unchecked Sendable {
+    case unknown = 0
+    case normal = 1
+    case emergency = 2
+    case voicemail = 3
+    case redial = 4
+    case callBack = 5
+    public static var normalDestination: INCallDestinationType { get { Stub.statics.get("INCallDestinationType.normalDestination", "Intents.INCallDestinationType.normalDestination", Behaviour.value("Intents.INCallDestinationType.normalDestination", [])) } }
+    public static var emergencyDestination: INCallDestinationType { get { Stub.statics.get("INCallDestinationType.emergencyDestination", "Intents.INCallDestinationType.emergencyDestination", Behaviour.value("Intents.INCallDestinationType.emergencyDestination", [])) } }
+    public static var voicemailDestination: INCallDestinationType { get { Stub.statics.get("INCallDestinationType.voicemailDestination", "Intents.INCallDestinationType.voicemailDestination", Behaviour.value("Intents.INCallDestinationType.voicemailDestination", [])) } }
+    public static var redialDestination: INCallDestinationType { get { Stub.statics.get("INCallDestinationType.redialDestination", "Intents.INCallDestinationType.redialDestination", Behaviour.value("Intents.INCallDestinationType.redialDestination", [])) } }
+}
+open class INCallDestinationTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCallDestinationTypeResolutionResult() } }
+    open class func success(with resolvedCallDestinationType: INCallDestinationType) -> Self { Stub.answer(Behaviour.value("Intents.INCallDestinationTypeResolutionResult.success(with:)", [resolvedCallDestinationType]), "Intents.INCallDestinationTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with callDestinationTypeToConfirm: INCallDestinationType) -> Self { Stub.answer(Behaviour.value("Intents.INCallDestinationTypeResolutionResult.confirmationRequired(with:)", [callDestinationTypeToConfirm]), "Intents.INCallDestinationTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INCallGroup: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INCallGroup() } }
+    public init(groupName: String?, groupId: String?) { super.init(); _stubValues.set("INCallGroup.groupName", groupName as String?); _stubValues.set("INCallGroup.groupId", groupId as String?); Behaviour.call("Intents.INCallGroup.init(groupName:groupId:)", [self, groupName, groupId]) }
+    open var groupName: String? { get { _stubValues.get("INCallGroup.groupName", "Intents.INCallGroup.groupName", Behaviour.value("Intents.INCallGroup.groupName", [self])) } }
+    open var groupId: String? { get { _stubValues.get("INCallGroup.groupId", "Intents.INCallGroup.groupId", Behaviour.value("Intents.INCallGroup.groupId", [self])) } }
+}
+extension INCallGroup: _StubMakeable {}
+open class INCallRecord: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INCallRecord() } }
+    open var identifier: String { get { _stubValues.get("INCallRecord.identifier", "Intents.INCallRecord.identifier", Behaviour.value("Intents.INCallRecord.identifier", [self])) } }
+    open var dateCreated: Date? { get { _stubValues.get("INCallRecord.dateCreated", "Intents.INCallRecord.dateCreated", Behaviour.value("Intents.INCallRecord.dateCreated", [self])) } }
+    open var callRecordType: INCallRecordType { get { _stubValues.get("INCallRecord.callRecordType", "Intents.INCallRecord.callRecordType", Behaviour.value("Intents.INCallRecord.callRecordType", [self])) } }
+    open var callCapability: INCallCapability { get { _stubValues.get("INCallRecord.callCapability", "Intents.INCallRecord.callCapability", Behaviour.value("Intents.INCallRecord.callCapability", [self])) } }
+    open var participants: [INPerson]? { get { _stubValues.get("INCallRecord.participants", "Intents.INCallRecord.participants", Behaviour.value("Intents.INCallRecord.participants", [self])) } }
+    public var callDuration: Double? { get { _stubValues.get("INCallRecord.callDuration", "Intents.INCallRecord.callDuration", Behaviour.value("Intents.INCallRecord.callDuration", [self])) } }
+    public var unseen: Bool? { get { _stubValues.get("INCallRecord.unseen", "Intents.INCallRecord.unseen", Behaviour.value("Intents.INCallRecord.unseen", [self])) } }
+    public var numberOfCalls: Int? { get { _stubValues.get("INCallRecord.numberOfCalls", "Intents.INCallRecord.numberOfCalls", Behaviour.value("Intents.INCallRecord.numberOfCalls", [self])) } }
+    open var caller: INPerson? { get { _stubValues.get("INCallRecord.caller", "Intents.INCallRecord.caller", Behaviour.value("Intents.INCallRecord.caller", [self])) } }
+}
+extension INCallRecord: _StubMakeable {}
+open class INCallRecordFilter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INCallRecordFilter() } }
+    public init(participants: [INPerson]?, callTypes: INCallRecordTypeOptions = [], callCapability: INCallCapability) { super.init(); _stubValues.set("INCallRecordFilter.participants", participants as [INPerson]?); _stubValues.set("INCallRecordFilter.callTypes", callTypes as INCallRecordTypeOptions); _stubValues.set("INCallRecordFilter.callCapability", callCapability as INCallCapability); Behaviour.call("Intents.INCallRecordFilter.init(participants:callTypes:callCapability:)", [self, participants, callTypes, callCapability]) }
+    open var participants: [INPerson]? { get { _stubValues.get("INCallRecordFilter.participants", "Intents.INCallRecordFilter.participants", Behaviour.value("Intents.INCallRecordFilter.participants", [self])) } }
+    open var callTypes: INCallRecordTypeOptions { get { _stubValues.get("INCallRecordFilter.callTypes", "Intents.INCallRecordFilter.callTypes", Behaviour.value("Intents.INCallRecordFilter.callTypes", [self])) } }
+    open var callCapability: INCallCapability { get { _stubValues.get("INCallRecordFilter.callCapability", "Intents.INCallRecordFilter.callCapability", Behaviour.value("Intents.INCallRecordFilter.callCapability", [self])) } }
+}
+extension INCallRecordFilter: _StubMakeable {}
+open class INCallRecordResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCallRecordResolutionResult() } }
+    open class func success(with resolvedCallRecord: INCallRecord) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordResolutionResult.success(with:)", [resolvedCallRecord]), "Intents.INCallRecordResolutionResult.success(with:)") }
+    open class func disambiguation(with callRecordsToDisambiguate: [INCallRecord]) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordResolutionResult.disambiguation(with:)", [callRecordsToDisambiguate]), "Intents.INCallRecordResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with callRecordToConfirm: INCallRecord?) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordResolutionResult.confirmationRequired(with:)", [callRecordToConfirm]), "Intents.INCallRecordResolutionResult.confirmationRequired(with:)") }
+}
+public enum INCallRecordType: Int, @unchecked Sendable {
+    case unknown = 0
+    case outgoing = 1
+    case missed = 2
+    case received = 3
+    case latest = 4
+    case voicemail = 5
+    case ringing = 6
+    case inProgress = 7
+    case onHold = 8
+}
+public struct INCallRecordTypeOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var outgoing: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 0) }
+    public static var missed: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 1) }
+    public static var received: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 2) }
+    public static var latest: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 3) }
+    public static var voicemail: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 4) }
+    public static var ringing: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 5) }
+    public static var inProgress: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 6) }
+    public static var onHold: INCallRecordTypeOptions { INCallRecordTypeOptions(rawValue: 1 << 7) }
+}
+open class INCallRecordTypeOptionsResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCallRecordTypeOptionsResolutionResult() } }
+    open class func success(with resolvedCallRecordTypeOptions: INCallRecordTypeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordTypeOptionsResolutionResult.success(with:)", [resolvedCallRecordTypeOptions]), "Intents.INCallRecordTypeOptionsResolutionResult.success(with:)") }
+    open class func confirmationRequired(with callRecordTypeOptionsToConfirm: INCallRecordTypeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordTypeOptionsResolutionResult.confirmationRequired(with:)", [callRecordTypeOptionsToConfirm]), "Intents.INCallRecordTypeOptionsResolutionResult.confirmationRequired(with:)") }
+}
+open class INCallRecordTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCallRecordTypeResolutionResult() } }
+    open class func success(with resolvedCallRecordType: INCallRecordType) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordTypeResolutionResult.success(with:)", [resolvedCallRecordType]), "Intents.INCallRecordTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with callRecordTypeToConfirm: INCallRecordType) -> Self { Stub.answer(Behaviour.value("Intents.INCallRecordTypeResolutionResult.confirmationRequired(with:)", [callRecordTypeToConfirm]), "Intents.INCallRecordTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INCancelRideIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCancelRideIntent() } }
+    public init(rideIdentifier: String) { super.init(); _stubValues.set("INCancelRideIntent.rideIdentifier", rideIdentifier as String); Behaviour.call("Intents.INCancelRideIntent.init(rideIdentifier:)", [self, rideIdentifier]) }
+    open var rideIdentifier: String { get { _stubValues.get("INCancelRideIntent.rideIdentifier", "Intents.INCancelRideIntent.rideIdentifier", Behaviour.value("Intents.INCancelRideIntent.rideIdentifier", [self])) } }
+}
+public protocol INCancelRideIntentHandling: AnyObject {
+    func handle(cancelRide intent: INCancelRideIntent, completion: @escaping (INCancelRideIntentResponse) -> Void)
+    func handle(cancelRide intent: INCancelRideIntent) async -> INCancelRideIntentResponse
+    func confirm(cancelRide intent: INCancelRideIntent, completion: @escaping (INCancelRideIntentResponse) -> Void)
+    func confirm(cancelRide intent: INCancelRideIntent) async -> INCancelRideIntentResponse
+}
+extension INCancelRideIntentHandling {
+    public func handle(cancelRide intent: INCancelRideIntent, completion: @escaping (INCancelRideIntentResponse) -> Void) { Behaviour.call("Intents.INCancelRideIntentHandling.handle(cancelRide:completion:)", [intent, completion]) }
+    public func handle(cancelRide intent: INCancelRideIntent) async -> INCancelRideIntentResponse { Stub.answer(Behaviour.value("Intents.INCancelRideIntentHandling.handle(cancelRide:)", [intent]), "Intents.INCancelRideIntentHandling.handle(cancelRide:)") }
+    public func confirm(cancelRide intent: INCancelRideIntent, completion: @escaping (INCancelRideIntentResponse) -> Void) { Behaviour.call("Intents.INCancelRideIntentHandling.confirm(cancelRide:completion:)", [intent, completion]) }
+    public func confirm(cancelRide intent: INCancelRideIntent) async -> INCancelRideIntentResponse { Stub.answer(Behaviour.value("Intents.INCancelRideIntentHandling.confirm(cancelRide:)", [intent]), "Intents.INCancelRideIntentHandling.confirm(cancelRide:)") }
+}
+public enum INCancelRideIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case success = 2
+    case failure = 3
+}
+open class INCancelRideIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCancelRideIntentResponse() } }
+    public init(code: INCancelRideIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INCancelRideIntentResponse.code", code as INCancelRideIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INCancelRideIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INCancelRideIntentResponseCode { get { _stubValues.get("INCancelRideIntentResponse.code", "Intents.INCancelRideIntentResponse.code", Behaviour.value("Intents.INCancelRideIntentResponse.code", [self])) } }
+    open var cancellationFee: INCurrencyAmount? { get { _stubValues.get("INCancelRideIntentResponse.cancellationFee", "Intents.INCancelRideIntentResponse.cancellationFee", Behaviour.value("Intents.INCancelRideIntentResponse.cancellationFee", [self])) } set { _stubValues.set("INCancelRideIntentResponse.cancellationFee", newValue); Behaviour.call("Intents.INCancelRideIntentResponse.cancellationFee=", [self, newValue]) } }
+    open var cancellationFeeThreshold: DateComponents? { get { _stubValues.get("INCancelRideIntentResponse.cancellationFeeThreshold", "Intents.INCancelRideIntentResponse.cancellationFeeThreshold", Behaviour.value("Intents.INCancelRideIntentResponse.cancellationFeeThreshold", [self])) } set { _stubValues.set("INCancelRideIntentResponse.cancellationFeeThreshold", newValue); Behaviour.call("Intents.INCancelRideIntentResponse.cancellationFeeThreshold=", [self, newValue]) } }
+}
+open class INCancelWorkoutIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCancelWorkoutIntent() } }
+}
+public protocol INCancelWorkoutIntentHandling: AnyObject {
+    func handle(intent: INCancelWorkoutIntent, completion: @escaping (INCancelWorkoutIntentResponse) -> Void)
+    func handle(intent: INCancelWorkoutIntent) async -> INCancelWorkoutIntentResponse
+    func confirm(intent: INCancelWorkoutIntent, completion: @escaping (INCancelWorkoutIntentResponse) -> Void)
+    func confirm(intent: INCancelWorkoutIntent) async -> INCancelWorkoutIntentResponse
+    func resolveWorkoutName(for intent: INCancelWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveWorkoutName(for intent: INCancelWorkoutIntent) async -> INSpeakableStringResolutionResult
+}
+extension INCancelWorkoutIntentHandling {
+    public func handle(intent: INCancelWorkoutIntent, completion: @escaping (INCancelWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INCancelWorkoutIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INCancelWorkoutIntent) async -> INCancelWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INCancelWorkoutIntentHandling.handle(intent:)", [intent]), "Intents.INCancelWorkoutIntentHandling.handle(intent:)") }
+    public func confirm(intent: INCancelWorkoutIntent, completion: @escaping (INCancelWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INCancelWorkoutIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INCancelWorkoutIntent) async -> INCancelWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INCancelWorkoutIntentHandling.confirm(intent:)", [intent]), "Intents.INCancelWorkoutIntentHandling.confirm(intent:)") }
+    public func resolveWorkoutName(for intent: INCancelWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INCancelWorkoutIntentHandling.resolveWorkoutName(for:with:)", [intent, completion]) }
+    public func resolveWorkoutName(for intent: INCancelWorkoutIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INCancelWorkoutIntentHandling.resolveWorkoutName(for:)", [intent]), "Intents.INCancelWorkoutIntentHandling.resolveWorkoutName(for:)") }
+}
+public enum INCancelWorkoutIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureNoMatchingWorkout = 5
+    case handleInApp = 6
+    case success = 7
+}
+open class INCancelWorkoutIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCancelWorkoutIntentResponse() } }
+    public init(code: INCancelWorkoutIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INCancelWorkoutIntentResponse.code", code as INCancelWorkoutIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INCancelWorkoutIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INCancelWorkoutIntentResponseCode { get { _stubValues.get("INCancelWorkoutIntentResponse.code", "Intents.INCancelWorkoutIntentResponse.code", Behaviour.value("Intents.INCancelWorkoutIntentResponse.code", [self])) } }
+}
+open class INCar: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INCar() } }
+    public init(carIdentifier: String, displayName: String?, year: String?, make: String?, model: String?, color: CGColor?, headUnit: INCar.HeadUnit?, supportedChargingConnectors: [INCar.ChargingConnectorType]) { super.init(); _stubValues.set("INCar.carIdentifier", carIdentifier as String); _stubValues.set("INCar.displayName", displayName as String?); _stubValues.set("INCar.year", year as String?); _stubValues.set("INCar.make", make as String?); _stubValues.set("INCar.model", model as String?); _stubValues.set("INCar.color", color as CGColor?); _stubValues.set("INCar.headUnit", headUnit as INCar.HeadUnit?); _stubValues.set("INCar.supportedChargingConnectors", supportedChargingConnectors as [INCar.ChargingConnectorType]); Behaviour.call("Intents.INCar.init(carIdentifier:displayName:year:make:model:color:headUnit:supportedChargingConnectors:)", [self, carIdentifier, displayName, year, make, model, color, headUnit, supportedChargingConnectors]) }
+    open var carIdentifier: String { get { _stubValues.get("INCar.carIdentifier", "Intents.INCar.carIdentifier", Behaviour.value("Intents.INCar.carIdentifier", [self])) } }
+    open var displayName: String? { get { _stubValues.get("INCar.displayName", "Intents.INCar.displayName", Behaviour.value("Intents.INCar.displayName", [self])) } }
+    open var year: String? { get { _stubValues.get("INCar.year", "Intents.INCar.year", Behaviour.value("Intents.INCar.year", [self])) } }
+    open var make: String? { get { _stubValues.get("INCar.make", "Intents.INCar.make", Behaviour.value("Intents.INCar.make", [self])) } }
+    open var model: String? { get { _stubValues.get("INCar.model", "Intents.INCar.model", Behaviour.value("Intents.INCar.model", [self])) } }
+    open var color: CGColor? { get { _stubValues.get("INCar.color", "Intents.INCar.color", Behaviour.value("Intents.INCar.color", [self])) } }
+    open var headUnit: INCar.HeadUnit? { get { _stubValues.get("INCar.headUnit", "Intents.INCar.headUnit", Behaviour.value("Intents.INCar.headUnit", [self])) } }
+    open var supportedChargingConnectors: [INCar.ChargingConnectorType] { get { _stubValues.get("INCar.supportedChargingConnectors", "Intents.INCar.supportedChargingConnectors", Behaviour.value("Intents.INCar.supportedChargingConnectors", [self])) } }
+    open func setMaximumPower(_ power: Measurement<UnitPower>, for chargingConnectorType: INCar.ChargingConnectorType) { Behaviour.call("Intents.INCar.setMaximumPower(_:for:)", [self, power, chargingConnectorType]) }
+    open func maximumPower(for chargingConnectorType: INCar.ChargingConnectorType) -> Measurement<UnitPower>? { Stub.answer(Behaviour.value("Intents.INCar.maximumPower(for:)", [self, chargingConnectorType]), "Intents.INCar.maximumPower(for:)") }
+    public struct ChargingConnectorType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    open class HeadUnit: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { Stub.made { HeadUnit() } }
+        public init(bluetoothIdentifier: String?, iAP2Identifier: String?) { super.init(); _stubValues.set("INCar.HeadUnit.bluetoothIdentifier", bluetoothIdentifier as String?); _stubValues.set("INCar.HeadUnit.iAP2Identifier", iAP2Identifier as String?); Behaviour.call("Intents.INCar.HeadUnit.init(bluetoothIdentifier:iAP2Identifier:)", [self, bluetoothIdentifier, iAP2Identifier]) }
+        open var bluetoothIdentifier: String? { get { _stubValues.get("INCar.HeadUnit.bluetoothIdentifier", "Intents.INCar.HeadUnit.bluetoothIdentifier", Behaviour.value("Intents.INCar.HeadUnit.bluetoothIdentifier", [self])) } }
+        open var iAP2Identifier: String? { get { _stubValues.get("INCar.HeadUnit.iAP2Identifier", "Intents.INCar.HeadUnit.iAP2Identifier", Behaviour.value("Intents.INCar.HeadUnit.iAP2Identifier", [self])) } }
+    }
+}
+extension INCar.HeadUnit: _StubMakeable {}
+extension INCar: _StubMakeable {}
+public enum INCarAirCirculationMode: Int, @unchecked Sendable {
+    case unknown = 0
+    case freshAir = 1
+    case recirculateAir = 2
+}
+open class INCarAirCirculationModeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCarAirCirculationModeResolutionResult() } }
+    open class func success(with resolvedCarAirCirculationMode: INCarAirCirculationMode) -> Self { Stub.answer(Behaviour.value("Intents.INCarAirCirculationModeResolutionResult.success(with:)", [resolvedCarAirCirculationMode]), "Intents.INCarAirCirculationModeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with carAirCirculationModeToConfirm: INCarAirCirculationMode) -> Self { Stub.answer(Behaviour.value("Intents.INCarAirCirculationModeResolutionResult.confirmationRequired(with:)", [carAirCirculationModeToConfirm]), "Intents.INCarAirCirculationModeResolutionResult.confirmationRequired(with:)") }
+}
+public enum INCarAudioSource: Int, @unchecked Sendable {
+    case sourceUnknown = 0
+    case sourceCarPlay = 1
+    case sourceiPod = 2
+    case sourceRadio = 3
+    case sourceBluetooth = 4
+    case sourceAUX = 5
+    case sourceUSB = 6
+    case sourceMemoryCard = 7
+    case sourceOpticalDrive = 8
+    case sourceHardDrive = 9
+}
+open class INCarAudioSourceResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCarAudioSourceResolutionResult() } }
+    open class func success(with resolvedCarAudioSource: INCarAudioSource) -> Self { Stub.answer(Behaviour.value("Intents.INCarAudioSourceResolutionResult.success(with:)", [resolvedCarAudioSource]), "Intents.INCarAudioSourceResolutionResult.success(with:)") }
+    open class func confirmationRequired(with carAudioSourceToConfirm: INCarAudioSource) -> Self { Stub.answer(Behaviour.value("Intents.INCarAudioSourceResolutionResult.confirmationRequired(with:)", [carAudioSourceToConfirm]), "Intents.INCarAudioSourceResolutionResult.confirmationRequired(with:)") }
+}
+public enum INCarDefroster: Int, @unchecked Sendable {
+    case unknown = 0
+    case front = 1
+    case rear = 2
+    case all = 3
+}
+open class INCarDefrosterResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCarDefrosterResolutionResult() } }
+    open class func success(with resolvedCarDefroster: INCarDefroster) -> Self { Stub.answer(Behaviour.value("Intents.INCarDefrosterResolutionResult.success(with:)", [resolvedCarDefroster]), "Intents.INCarDefrosterResolutionResult.success(with:)") }
+    open class func confirmationRequired(with carDefrosterToConfirm: INCarDefroster) -> Self { Stub.answer(Behaviour.value("Intents.INCarDefrosterResolutionResult.confirmationRequired(with:)", [carDefrosterToConfirm]), "Intents.INCarDefrosterResolutionResult.confirmationRequired(with:)") }
+}
+public enum INCarSeat: Int, @unchecked Sendable {
+    case unknown = 0
+    case driver = 1
+    case passenger = 2
+    case frontLeft = 3
+    case frontRight = 4
+    case front = 5
+    case rearLeft = 6
+    case rearRight = 7
+    case rear = 8
+    case thirdRowLeft = 9
+    case thirdRowRight = 10
+    case thirdRow = 11
+    case all = 12
+}
+open class INCarSeatResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCarSeatResolutionResult() } }
+    open class func success(with resolvedCarSeat: INCarSeat) -> Self { Stub.answer(Behaviour.value("Intents.INCarSeatResolutionResult.success(with:)", [resolvedCarSeat]), "Intents.INCarSeatResolutionResult.success(with:)") }
+    open class func confirmationRequired(with carSeatToConfirm: INCarSeat) -> Self { Stub.answer(Behaviour.value("Intents.INCarSeatResolutionResult.confirmationRequired(with:)", [carSeatToConfirm]), "Intents.INCarSeatResolutionResult.confirmationRequired(with:)") }
+}
+public struct INCarSignalOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var audible: INCarSignalOptions { INCarSignalOptions(rawValue: 1 << 0) }
+    public static var visible: INCarSignalOptions { INCarSignalOptions(rawValue: 1 << 1) }
+}
+open class INCarSignalOptionsResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCarSignalOptionsResolutionResult() } }
+    open class func success(with resolvedCarSignalOptions: INCarSignalOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INCarSignalOptionsResolutionResult.success(with:)", [resolvedCarSignalOptions]), "Intents.INCarSignalOptionsResolutionResult.success(with:)") }
+    open class func confirmationRequired(with carSignalOptionsToConfirm: INCarSignalOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INCarSignalOptionsResolutionResult.confirmationRequired(with:)", [carSignalOptionsToConfirm]), "Intents.INCarSignalOptionsResolutionResult.confirmationRequired(with:)") }
+}
+public enum INConditionalOperator: Int, @unchecked Sendable {
+    case all = 0
+    case any = 1
+    case none = 2
+}
+open class INCreateNoteIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCreateNoteIntent() } }
+    open var content: INNoteContent? { get { _stubValues.get("INCreateNoteIntent.content", "Intents.INCreateNoteIntent.content", Behaviour.value("Intents.INCreateNoteIntent.content", [self])) } }
+}
+public protocol INCreateNoteIntentHandling: AnyObject {
+    func handle(intent: INCreateNoteIntent, completion: @escaping (INCreateNoteIntentResponse) -> Void)
+    func handle(intent: INCreateNoteIntent) async -> INCreateNoteIntentResponse
+    func confirm(intent: INCreateNoteIntent, completion: @escaping (INCreateNoteIntentResponse) -> Void)
+    func confirm(intent: INCreateNoteIntent) async -> INCreateNoteIntentResponse
+    func resolveTitle(for intent: INCreateNoteIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveTitle(for intent: INCreateNoteIntent) async -> INSpeakableStringResolutionResult
+    func resolveContent(for intent: INCreateNoteIntent, with completion: @escaping (INNoteContentResolutionResult) -> Void)
+    func resolveContent(for intent: INCreateNoteIntent) async -> INNoteContentResolutionResult
+    func resolveGroupName(for intent: INCreateNoteIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveGroupName(for intent: INCreateNoteIntent) async -> INSpeakableStringResolutionResult
+}
+extension INCreateNoteIntentHandling {
+    public func handle(intent: INCreateNoteIntent, completion: @escaping (INCreateNoteIntentResponse) -> Void) { Behaviour.call("Intents.INCreateNoteIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INCreateNoteIntent) async -> INCreateNoteIntentResponse { Stub.answer(Behaviour.value("Intents.INCreateNoteIntentHandling.handle(intent:)", [intent]), "Intents.INCreateNoteIntentHandling.handle(intent:)") }
+    public func confirm(intent: INCreateNoteIntent, completion: @escaping (INCreateNoteIntentResponse) -> Void) { Behaviour.call("Intents.INCreateNoteIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INCreateNoteIntent) async -> INCreateNoteIntentResponse { Stub.answer(Behaviour.value("Intents.INCreateNoteIntentHandling.confirm(intent:)", [intent]), "Intents.INCreateNoteIntentHandling.confirm(intent:)") }
+    public func resolveTitle(for intent: INCreateNoteIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INCreateNoteIntentHandling.resolveTitle(for:with:)", [intent, completion]) }
+    public func resolveTitle(for intent: INCreateNoteIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INCreateNoteIntentHandling.resolveTitle(for:)", [intent]), "Intents.INCreateNoteIntentHandling.resolveTitle(for:)") }
+    public func resolveContent(for intent: INCreateNoteIntent, with completion: @escaping (INNoteContentResolutionResult) -> Void) { Behaviour.call("Intents.INCreateNoteIntentHandling.resolveContent(for:with:)", [intent, completion]) }
+    public func resolveContent(for intent: INCreateNoteIntent) async -> INNoteContentResolutionResult { Stub.answer(Behaviour.value("Intents.INCreateNoteIntentHandling.resolveContent(for:)", [intent]), "Intents.INCreateNoteIntentHandling.resolveContent(for:)") }
+    public func resolveGroupName(for intent: INCreateNoteIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INCreateNoteIntentHandling.resolveGroupName(for:with:)", [intent, completion]) }
+    public func resolveGroupName(for intent: INCreateNoteIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INCreateNoteIntentHandling.resolveGroupName(for:)", [intent]), "Intents.INCreateNoteIntentHandling.resolveGroupName(for:)") }
+}
+public enum INCreateNoteIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INCreateNoteIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCreateNoteIntentResponse() } }
+    public init(code: INCreateNoteIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INCreateNoteIntentResponse.code", code as INCreateNoteIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INCreateNoteIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INCreateNoteIntentResponseCode { get { _stubValues.get("INCreateNoteIntentResponse.code", "Intents.INCreateNoteIntentResponse.code", Behaviour.value("Intents.INCreateNoteIntentResponse.code", [self])) } }
+    open var createdNote: INNote? { get { _stubValues.get("INCreateNoteIntentResponse.createdNote", "Intents.INCreateNoteIntentResponse.createdNote", Behaviour.value("Intents.INCreateNoteIntentResponse.createdNote", [self])) } set { _stubValues.set("INCreateNoteIntentResponse.createdNote", newValue); Behaviour.call("Intents.INCreateNoteIntentResponse.createdNote=", [self, newValue]) } }
+}
+open class INCreateTaskListIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCreateTaskListIntent() } }
+}
+public protocol INCreateTaskListIntentHandling: AnyObject {
+    func handle(intent: INCreateTaskListIntent, completion: @escaping (INCreateTaskListIntentResponse) -> Void)
+    func handle(intent: INCreateTaskListIntent) async -> INCreateTaskListIntentResponse
+    func confirm(intent: INCreateTaskListIntent, completion: @escaping (INCreateTaskListIntentResponse) -> Void)
+    func confirm(intent: INCreateTaskListIntent) async -> INCreateTaskListIntentResponse
+    func resolveTitle(for intent: INCreateTaskListIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveTitle(for intent: INCreateTaskListIntent) async -> INSpeakableStringResolutionResult
+    func resolveTaskTitles(for intent: INCreateTaskListIntent, with completion: @escaping ([INSpeakableStringResolutionResult]) -> Void)
+    func resolveTaskTitles(for intent: INCreateTaskListIntent) async -> [INSpeakableStringResolutionResult]
+    func resolveGroupName(for intent: INCreateTaskListIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveGroupName(for intent: INCreateTaskListIntent) async -> INSpeakableStringResolutionResult
+}
+extension INCreateTaskListIntentHandling {
+    public func handle(intent: INCreateTaskListIntent, completion: @escaping (INCreateTaskListIntentResponse) -> Void) { Behaviour.call("Intents.INCreateTaskListIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INCreateTaskListIntent) async -> INCreateTaskListIntentResponse { Stub.answer(Behaviour.value("Intents.INCreateTaskListIntentHandling.handle(intent:)", [intent]), "Intents.INCreateTaskListIntentHandling.handle(intent:)") }
+    public func confirm(intent: INCreateTaskListIntent, completion: @escaping (INCreateTaskListIntentResponse) -> Void) { Behaviour.call("Intents.INCreateTaskListIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INCreateTaskListIntent) async -> INCreateTaskListIntentResponse { Stub.answer(Behaviour.value("Intents.INCreateTaskListIntentHandling.confirm(intent:)", [intent]), "Intents.INCreateTaskListIntentHandling.confirm(intent:)") }
+    public func resolveTitle(for intent: INCreateTaskListIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INCreateTaskListIntentHandling.resolveTitle(for:with:)", [intent, completion]) }
+    public func resolveTitle(for intent: INCreateTaskListIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INCreateTaskListIntentHandling.resolveTitle(for:)", [intent]), "Intents.INCreateTaskListIntentHandling.resolveTitle(for:)") }
+    public func resolveTaskTitles(for intent: INCreateTaskListIntent, with completion: @escaping ([INSpeakableStringResolutionResult]) -> Void) { Behaviour.call("Intents.INCreateTaskListIntentHandling.resolveTaskTitles(for:with:)", [intent, completion]) }
+    public func resolveTaskTitles(for intent: INCreateTaskListIntent) async -> [INSpeakableStringResolutionResult] { Stub.answer(Behaviour.value("Intents.INCreateTaskListIntentHandling.resolveTaskTitles(for:)", [intent]), "Intents.INCreateTaskListIntentHandling.resolveTaskTitles(for:)") }
+    public func resolveGroupName(for intent: INCreateTaskListIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INCreateTaskListIntentHandling.resolveGroupName(for:with:)", [intent, completion]) }
+    public func resolveGroupName(for intent: INCreateTaskListIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INCreateTaskListIntentHandling.resolveGroupName(for:)", [intent]), "Intents.INCreateTaskListIntentHandling.resolveGroupName(for:)") }
+}
+public enum INCreateTaskListIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INCreateTaskListIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCreateTaskListIntentResponse() } }
+    public init(code: INCreateTaskListIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INCreateTaskListIntentResponse.code", code as INCreateTaskListIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INCreateTaskListIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INCreateTaskListIntentResponseCode { get { _stubValues.get("INCreateTaskListIntentResponse.code", "Intents.INCreateTaskListIntentResponse.code", Behaviour.value("Intents.INCreateTaskListIntentResponse.code", [self])) } }
+    open var createdTaskList: INTaskList? { get { _stubValues.get("INCreateTaskListIntentResponse.createdTaskList", "Intents.INCreateTaskListIntentResponse.createdTaskList", Behaviour.value("Intents.INCreateTaskListIntentResponse.createdTaskList", [self])) } set { _stubValues.set("INCreateTaskListIntentResponse.createdTaskList", newValue); Behaviour.call("Intents.INCreateTaskListIntentResponse.createdTaskList=", [self, newValue]) } }
+}
+open class INCurrencyAmount: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INCurrencyAmount() } }
+    public init(amount: NSDecimalNumber, currencyCode: String) { super.init(); _stubValues.set("INCurrencyAmount.amount", amount as NSDecimalNumber?); _stubValues.set("INCurrencyAmount.currencyCode", currencyCode as String?); Behaviour.call("Intents.INCurrencyAmount.init(amount:currencyCode:)", [self, amount, currencyCode]) }
+    open var amount: NSDecimalNumber? { get { _stubValues.get("INCurrencyAmount.amount", "Intents.INCurrencyAmount.amount", Behaviour.value("Intents.INCurrencyAmount.amount", [self])) } }
+    open var currencyCode: String? { get { _stubValues.get("INCurrencyAmount.currencyCode", "Intents.INCurrencyAmount.currencyCode", Behaviour.value("Intents.INCurrencyAmount.currencyCode", [self])) } }
+}
+extension INCurrencyAmount: _StubMakeable {}
+open class INCurrencyAmountResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INCurrencyAmountResolutionResult() } }
+    open class func success(with resolvedCurrencyAmount: INCurrencyAmount) -> Self { Stub.answer(Behaviour.value("Intents.INCurrencyAmountResolutionResult.success(with:)", [resolvedCurrencyAmount]), "Intents.INCurrencyAmountResolutionResult.success(with:)") }
+    open class func disambiguation(with currencyAmountsToDisambiguate: [INCurrencyAmount]) -> Self { Stub.answer(Behaviour.value("Intents.INCurrencyAmountResolutionResult.disambiguation(with:)", [currencyAmountsToDisambiguate]), "Intents.INCurrencyAmountResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with currencyAmountToConfirm: INCurrencyAmount?) -> Self { Stub.answer(Behaviour.value("Intents.INCurrencyAmountResolutionResult.confirmationRequired(with:)", [currencyAmountToConfirm]), "Intents.INCurrencyAmountResolutionResult.confirmationRequired(with:)") }
+}
+open class INDateComponentsRange: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INDateComponentsRange() } }
+    public convenience init(start startDateComponents: DateComponents?, end endDateComponents: DateComponents?) { self.init(); Behaviour.call("Intents.INDateComponentsRange.init(start:end:)", [self, startDateComponents, endDateComponents]) }
+    public init(start startDateComponents: DateComponents?, end endDateComponents: DateComponents?, recurrenceRule: INRecurrenceRule?) { super.init(); _stubValues.set("INDateComponentsRange.recurrenceRule", recurrenceRule as INRecurrenceRule?); Behaviour.call("Intents.INDateComponentsRange.init(start:end:recurrenceRule:)", [self, startDateComponents, endDateComponents, recurrenceRule]) }
+    open var startDateComponents: DateComponents? { get { _stubValues.get("INDateComponentsRange.startDateComponents", "Intents.INDateComponentsRange.startDateComponents", Behaviour.value("Intents.INDateComponentsRange.startDateComponents", [self])) } }
+    open var endDateComponents: DateComponents? { get { _stubValues.get("INDateComponentsRange.endDateComponents", "Intents.INDateComponentsRange.endDateComponents", Behaviour.value("Intents.INDateComponentsRange.endDateComponents", [self])) } }
+    open var recurrenceRule: INRecurrenceRule? { get { _stubValues.get("INDateComponentsRange.recurrenceRule", "Intents.INDateComponentsRange.recurrenceRule", Behaviour.value("Intents.INDateComponentsRange.recurrenceRule", [self])) } }
+}
+extension INDateComponentsRange: _StubMakeable {}
+open class INDateComponentsRangeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDateComponentsRangeResolutionResult() } }
+    open class func success(with resolvedDateComponentsRange: INDateComponentsRange) -> Self { Stub.answer(Behaviour.value("Intents.INDateComponentsRangeResolutionResult.success(with:)", [resolvedDateComponentsRange]), "Intents.INDateComponentsRangeResolutionResult.success(with:)") }
+    open class func disambiguation(with dateComponentsRangesToDisambiguate: [INDateComponentsRange]) -> Self { Stub.answer(Behaviour.value("Intents.INDateComponentsRangeResolutionResult.disambiguation(with:)", [dateComponentsRangesToDisambiguate]), "Intents.INDateComponentsRangeResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with dateComponentsRangeToConfirm: INDateComponentsRange?) -> Self { Stub.answer(Behaviour.value("Intents.INDateComponentsRangeResolutionResult.confirmationRequired(with:)", [dateComponentsRangeToConfirm]), "Intents.INDateComponentsRangeResolutionResult.confirmationRequired(with:)") }
+}
+open class INDateComponentsResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDateComponentsResolutionResult() } }
+    open class func success(with resolvedDateComponents: DateComponents) -> Self { Stub.answer(Behaviour.value("Intents.INDateComponentsResolutionResult.success(with:)", [resolvedDateComponents]), "Intents.INDateComponentsResolutionResult.success(with:)") }
+    open class func disambiguation(with dateComponentsToDisambiguate: [DateComponents]) -> Self { Stub.answer(Behaviour.value("Intents.INDateComponentsResolutionResult.disambiguation(with:)", [dateComponentsToDisambiguate]), "Intents.INDateComponentsResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with dateComponentsToConfirm: DateComponents?) -> Self { Stub.answer(Behaviour.value("Intents.INDateComponentsResolutionResult.confirmationRequired(with:)", [dateComponentsToConfirm]), "Intents.INDateComponentsResolutionResult.confirmationRequired(with:)") }
+}
+public enum INDateSearchType: Int, @unchecked Sendable {
+    case unknown = 0
+    case byDueDate = 1
+    case byModifiedDate = 2
+    case byCreatedDate = 3
+}
+open class INDateSearchTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDateSearchTypeResolutionResult() } }
+    open class func success(with resolvedDateSearchType: INDateSearchType) -> Self { Stub.answer(Behaviour.value("Intents.INDateSearchTypeResolutionResult.success(with:)", [resolvedDateSearchType]), "Intents.INDateSearchTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with dateSearchTypeToConfirm: INDateSearchType) -> Self { Stub.answer(Behaviour.value("Intents.INDateSearchTypeResolutionResult.confirmationRequired(with:)", [dateSearchTypeToConfirm]), "Intents.INDateSearchTypeResolutionResult.confirmationRequired(with:)") }
+}
+public struct INDayOfWeekOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var monday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 0) }
+    public static var tuesday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 1) }
+    public static var wednesday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 2) }
+    public static var thursday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 3) }
+    public static var friday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 4) }
+    public static var saturday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 5) }
+    public static var sunday: INDayOfWeekOptions { INDayOfWeekOptions(rawValue: 1 << 6) }
+}
+open class INDefaultCardTemplate: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INDefaultCardTemplate() } }
+    open var title: String { get { _stubValues.get("INDefaultCardTemplate.title", "Intents.INDefaultCardTemplate.title", Behaviour.value("Intents.INDefaultCardTemplate.title", [self])) } set { _stubValues.set("INDefaultCardTemplate.title", newValue); Behaviour.call("Intents.INDefaultCardTemplate.title=", [self, newValue]) } }
+    open var subtitle: String? { get { _stubValues.get("INDefaultCardTemplate.subtitle", "Intents.INDefaultCardTemplate.subtitle", Behaviour.value("Intents.INDefaultCardTemplate.subtitle", [self])) } set { _stubValues.set("INDefaultCardTemplate.subtitle", newValue); Behaviour.call("Intents.INDefaultCardTemplate.subtitle=", [self, newValue]) } }
+    open var image: INImage? { get { _stubValues.get("INDefaultCardTemplate.image", "Intents.INDefaultCardTemplate.image", Behaviour.value("Intents.INDefaultCardTemplate.image", [self])) } set { _stubValues.set("INDefaultCardTemplate.image", newValue); Behaviour.call("Intents.INDefaultCardTemplate.image=", [self, newValue]) } }
+    public init(title: String) { super.init(); _stubValues.set("INDefaultCardTemplate.title", title as String); Behaviour.call("Intents.INDefaultCardTemplate.init(title:)", [self, title]) }
+}
+extension INDefaultCardTemplate: _StubMakeable {}
+open class INDeleteTasksIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDeleteTasksIntent() } }
+    open var taskList: INTaskList? { get { _stubValues.get("INDeleteTasksIntent.taskList", "Intents.INDeleteTasksIntent.taskList", Behaviour.value("Intents.INDeleteTasksIntent.taskList", [self])) } }
+    open var tasks: [INTask]? { get { _stubValues.get("INDeleteTasksIntent.tasks", "Intents.INDeleteTasksIntent.tasks", Behaviour.value("Intents.INDeleteTasksIntent.tasks", [self])) } }
+    public var all: Bool? { get { _stubValues.get("INDeleteTasksIntent.all", "Intents.INDeleteTasksIntent.all", Behaviour.value("Intents.INDeleteTasksIntent.all", [self])) } }
+}
+public protocol INDeleteTasksIntentHandling: AnyObject {
+    func handle(intent: INDeleteTasksIntent, completion: @escaping (INDeleteTasksIntentResponse) -> Void)
+    func handle(intent: INDeleteTasksIntent) async -> INDeleteTasksIntentResponse
+    func confirm(intent: INDeleteTasksIntent, completion: @escaping (INDeleteTasksIntentResponse) -> Void)
+    func confirm(intent: INDeleteTasksIntent) async -> INDeleteTasksIntentResponse
+    func resolveTaskList(for intent: INDeleteTasksIntent, with completion: @escaping (INDeleteTasksTaskListResolutionResult) -> Void)
+    func resolveTaskList(for intent: INDeleteTasksIntent) async -> INDeleteTasksTaskListResolutionResult
+    func resolveTasks(for intent: INDeleteTasksIntent, with completion: @escaping ([INDeleteTasksTaskResolutionResult]) -> Void)
+    func resolveTasks(for intent: INDeleteTasksIntent) async -> [INDeleteTasksTaskResolutionResult]
+}
+extension INDeleteTasksIntentHandling {
+    public func handle(intent: INDeleteTasksIntent, completion: @escaping (INDeleteTasksIntentResponse) -> Void) { Behaviour.call("Intents.INDeleteTasksIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INDeleteTasksIntent) async -> INDeleteTasksIntentResponse { Stub.answer(Behaviour.value("Intents.INDeleteTasksIntentHandling.handle(intent:)", [intent]), "Intents.INDeleteTasksIntentHandling.handle(intent:)") }
+    public func confirm(intent: INDeleteTasksIntent, completion: @escaping (INDeleteTasksIntentResponse) -> Void) { Behaviour.call("Intents.INDeleteTasksIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INDeleteTasksIntent) async -> INDeleteTasksIntentResponse { Stub.answer(Behaviour.value("Intents.INDeleteTasksIntentHandling.confirm(intent:)", [intent]), "Intents.INDeleteTasksIntentHandling.confirm(intent:)") }
+    public func resolveTaskList(for intent: INDeleteTasksIntent, with completion: @escaping (INDeleteTasksTaskListResolutionResult) -> Void) { Behaviour.call("Intents.INDeleteTasksIntentHandling.resolveTaskList(for:with:)", [intent, completion]) }
+    public func resolveTaskList(for intent: INDeleteTasksIntent) async -> INDeleteTasksTaskListResolutionResult { Stub.answer(Behaviour.value("Intents.INDeleteTasksIntentHandling.resolveTaskList(for:)", [intent]), "Intents.INDeleteTasksIntentHandling.resolveTaskList(for:)") }
+    public func resolveTasks(for intent: INDeleteTasksIntent, with completion: @escaping ([INDeleteTasksTaskResolutionResult]) -> Void) { Behaviour.call("Intents.INDeleteTasksIntentHandling.resolveTasks(for:with:)", [intent, completion]) }
+    public func resolveTasks(for intent: INDeleteTasksIntent) async -> [INDeleteTasksTaskResolutionResult] { Stub.answer(Behaviour.value("Intents.INDeleteTasksIntentHandling.resolveTasks(for:)", [intent]), "Intents.INDeleteTasksIntentHandling.resolveTasks(for:)") }
+}
+public enum INDeleteTasksIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INDeleteTasksIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDeleteTasksIntentResponse() } }
+    public init(code: INDeleteTasksIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INDeleteTasksIntentResponse.code", code as INDeleteTasksIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INDeleteTasksIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INDeleteTasksIntentResponseCode { get { _stubValues.get("INDeleteTasksIntentResponse.code", "Intents.INDeleteTasksIntentResponse.code", Behaviour.value("Intents.INDeleteTasksIntentResponse.code", [self])) } }
+    open var deletedTasks: [INTask]? { get { _stubValues.get("INDeleteTasksIntentResponse.deletedTasks", "Intents.INDeleteTasksIntentResponse.deletedTasks", Behaviour.value("Intents.INDeleteTasksIntentResponse.deletedTasks", [self])) } set { _stubValues.set("INDeleteTasksIntentResponse.deletedTasks", newValue); Behaviour.call("Intents.INDeleteTasksIntentResponse.deletedTasks=", [self, newValue]) } }
+}
+public enum INDeleteTasksTaskListUnsupportedReason: Int, @unchecked Sendable {
+    case noTaskListFound = 1
+}
+open class INDeleteTasksTaskListResolutionResult: INTaskListResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDeleteTasksTaskListResolutionResult() } }
+    open class func unsupported(forReason reason: INDeleteTasksTaskListUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INDeleteTasksTaskListResolutionResult.unsupported(forReason:)", [reason]), "Intents.INDeleteTasksTaskListResolutionResult.unsupported(forReason:)") }
+    public init(taskListResolutionResult: INTaskListResolutionResult) { super.init(); Behaviour.call("Intents.INDeleteTasksTaskListResolutionResult.init(taskListResolutionResult:)", [self, taskListResolutionResult]) }
+}
+public enum INDeleteTasksTaskUnsupportedReason: Int, @unchecked Sendable {
+    case noTasksFound = 1
+    case noTasksInApp = 2
+}
+open class INDeleteTasksTaskResolutionResult: INTaskResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDeleteTasksTaskResolutionResult() } }
+    open class func unsupported(forReason reason: INDeleteTasksTaskUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INDeleteTasksTaskResolutionResult.unsupported(forReason:)", [reason]), "Intents.INDeleteTasksTaskResolutionResult.unsupported(forReason:)") }
+    public init(taskResolutionResult: INTaskResolutionResult) { super.init(); Behaviour.call("Intents.INDeleteTasksTaskResolutionResult.init(taskResolutionResult:)", [self, taskResolutionResult]) }
+}
+public protocol INCallsDomainHandling: AnyObject, INSearchCallHistoryIntentHandling, INStartAudioCallIntentHandling, INStartVideoCallIntentHandling {
+}
+public protocol INCarCommandsDomainHandling: AnyObject, INActivateCarSignalIntentHandling, INGetCarLockStatusIntentHandling, INGetCarPowerLevelStatusIntentHandling, INSetCarLockStatusIntentHandling {
+}
+public protocol INCarPlayDomainHandling: AnyObject, INSaveProfileInCarIntentHandling, INSetAudioSourceInCarIntentHandling, INSetClimateSettingsInCarIntentHandling, INSetDefrosterSettingsInCarIntentHandling, INSetProfileInCarIntentHandling, INSetSeatSettingsInCarIntentHandling {
+}
+public protocol INWorkoutsDomainHandling: AnyObject, INCancelWorkoutIntentHandling, INEndWorkoutIntentHandling, INPauseWorkoutIntentHandling, INResumeWorkoutIntentHandling, INStartWorkoutIntentHandling {
+}
+public protocol INRadioDomainHandling: AnyObject, INSetRadioStationIntentHandling {
+}
+public protocol INMessagesDomainHandling: AnyObject, INSearchForMessagesIntentHandling, INSendMessageIntentHandling, INSetMessageAttributeIntentHandling {
+}
+public protocol INPaymentsDomainHandling: AnyObject, INPayBillIntentHandling, INRequestPaymentIntentHandling, INSearchForAccountsIntentHandling, INSearchForBillsIntentHandling, INSendPaymentIntentHandling, INTransferMoneyIntentHandling {
+}
+public protocol INPhotosDomainHandling: AnyObject, INSearchForPhotosIntentHandling, INStartPhotoPlaybackIntentHandling {
+}
+public protocol INRidesharingDomainHandling: AnyObject, INCancelRideIntentHandling, INGetRideStatusIntentHandling, INListRideOptionsIntentHandling, INRequestRideIntentHandling, INSendRideFeedbackIntentHandling {
+}
+public protocol INNotebookDomainHandling: AnyObject, INAddTasksIntentHandling, INAppendToNoteIntentHandling, INCreateNoteIntentHandling, INCreateTaskListIntentHandling, INSearchForNotebookItemsIntentHandling, INSetTaskAttributeIntentHandling {
+}
+public protocol INVisualCodeDomainHandling: AnyObject, INGetVisualCodeIntentHandling {
+}
+open class INDoubleResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDoubleResolutionResult() } }
+    open class func success(with resolvedValue: Double) -> Self { Stub.answer(Behaviour.value("Intents.INDoubleResolutionResult.success(with:)", [resolvedValue]), "Intents.INDoubleResolutionResult.success(with:)") }
+    public static func confirmationRequired(with valueToConfirm: Double?) -> Self { Stub.answer(Behaviour.value("Intents.INDoubleResolutionResult.confirmationRequired(with:)", [valueToConfirm]), "Intents.INDoubleResolutionResult.confirmationRequired(with:)") }
+}
+open class INEditMessageIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INEditMessageIntent() } }
+    public init(messageIdentifier: String?, editedContent: String?) { super.init(); _stubValues.set("INEditMessageIntent.messageIdentifier", messageIdentifier as String?); _stubValues.set("INEditMessageIntent.editedContent", editedContent as String?); Behaviour.call("Intents.INEditMessageIntent.init(messageIdentifier:editedContent:)", [self, messageIdentifier, editedContent]) }
+    open var messageIdentifier: String? { get { _stubValues.get("INEditMessageIntent.messageIdentifier", "Intents.INEditMessageIntent.messageIdentifier", Behaviour.value("Intents.INEditMessageIntent.messageIdentifier", [self])) } }
+    open var editedContent: String? { get { _stubValues.get("INEditMessageIntent.editedContent", "Intents.INEditMessageIntent.editedContent", Behaviour.value("Intents.INEditMessageIntent.editedContent", [self])) } }
+}
+public protocol INEditMessageIntentHandling: AnyObject {
+    func handle(intent: INEditMessageIntent, completion: @escaping (INEditMessageIntentResponse) -> Void)
+    func handle(intent: INEditMessageIntent) async -> INEditMessageIntentResponse
+    func confirm(intent: INEditMessageIntent, completion: @escaping (INEditMessageIntentResponse) -> Void)
+    func confirm(intent: INEditMessageIntent) async -> INEditMessageIntentResponse
+    func resolveEditedContent(for intent: INEditMessageIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveEditedContent(for intent: INEditMessageIntent) async -> INStringResolutionResult
+}
+extension INEditMessageIntentHandling {
+    public func handle(intent: INEditMessageIntent, completion: @escaping (INEditMessageIntentResponse) -> Void) { Behaviour.call("Intents.INEditMessageIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INEditMessageIntent) async -> INEditMessageIntentResponse { Stub.answer(Behaviour.value("Intents.INEditMessageIntentHandling.handle(intent:)", [intent]), "Intents.INEditMessageIntentHandling.handle(intent:)") }
+    public func confirm(intent: INEditMessageIntent, completion: @escaping (INEditMessageIntentResponse) -> Void) { Behaviour.call("Intents.INEditMessageIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INEditMessageIntent) async -> INEditMessageIntentResponse { Stub.answer(Behaviour.value("Intents.INEditMessageIntentHandling.confirm(intent:)", [intent]), "Intents.INEditMessageIntentHandling.confirm(intent:)") }
+    public func resolveEditedContent(for intent: INEditMessageIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INEditMessageIntentHandling.resolveEditedContent(for:with:)", [intent, completion]) }
+    public func resolveEditedContent(for intent: INEditMessageIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INEditMessageIntentHandling.resolveEditedContent(for:)", [intent]), "Intents.INEditMessageIntentHandling.resolveEditedContent(for:)") }
+}
+public enum INEditMessageIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureMessageNotFound = 6
+    case failurePastEditTimeLimit = 7
+    case failureMessageTypeUnsupported = 8
+    case failureUnsupportedOnService = 9
+    case failureMessageServiceNotAvailable = 10
+    case failureRequiringInAppAuthentication = 11
+}
+open class INEditMessageIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INEditMessageIntentResponse() } }
+    public init(code: INEditMessageIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INEditMessageIntentResponse.code", code as INEditMessageIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INEditMessageIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INEditMessageIntentResponseCode { get { _stubValues.get("INEditMessageIntentResponse.code", "Intents.INEditMessageIntentResponse.code", Behaviour.value("Intents.INEditMessageIntentResponse.code", [self])) } }
+}
+open class INEndWorkoutIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INEndWorkoutIntent() } }
+}
+public protocol INEndWorkoutIntentHandling: AnyObject {
+    func handle(intent: INEndWorkoutIntent, completion: @escaping (INEndWorkoutIntentResponse) -> Void)
+    func handle(intent: INEndWorkoutIntent) async -> INEndWorkoutIntentResponse
+    func confirm(intent: INEndWorkoutIntent, completion: @escaping (INEndWorkoutIntentResponse) -> Void)
+    func confirm(intent: INEndWorkoutIntent) async -> INEndWorkoutIntentResponse
+    func resolveWorkoutName(for intent: INEndWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveWorkoutName(for intent: INEndWorkoutIntent) async -> INSpeakableStringResolutionResult
+}
+extension INEndWorkoutIntentHandling {
+    public func handle(intent: INEndWorkoutIntent, completion: @escaping (INEndWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INEndWorkoutIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INEndWorkoutIntent) async -> INEndWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INEndWorkoutIntentHandling.handle(intent:)", [intent]), "Intents.INEndWorkoutIntentHandling.handle(intent:)") }
+    public func confirm(intent: INEndWorkoutIntent, completion: @escaping (INEndWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INEndWorkoutIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INEndWorkoutIntent) async -> INEndWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INEndWorkoutIntentHandling.confirm(intent:)", [intent]), "Intents.INEndWorkoutIntentHandling.confirm(intent:)") }
+    public func resolveWorkoutName(for intent: INEndWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INEndWorkoutIntentHandling.resolveWorkoutName(for:with:)", [intent, completion]) }
+    public func resolveWorkoutName(for intent: INEndWorkoutIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INEndWorkoutIntentHandling.resolveWorkoutName(for:)", [intent]), "Intents.INEndWorkoutIntentHandling.resolveWorkoutName(for:)") }
+}
+public enum INEndWorkoutIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureNoMatchingWorkout = 5
+    case handleInApp = 6
+    case success = 7
+}
+open class INEndWorkoutIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INEndWorkoutIntentResponse() } }
+    public init(code: INEndWorkoutIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INEndWorkoutIntentResponse.code", code as INEndWorkoutIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INEndWorkoutIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INEndWorkoutIntentResponseCode { get { _stubValues.get("INEndWorkoutIntentResponse.code", "Intents.INEndWorkoutIntentResponse.code", Behaviour.value("Intents.INEndWorkoutIntentResponse.code", [self])) } }
+}
+open class INEnergyResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INEnergyResolutionResult() } }
+    open class func success(with resolvedEnergy: Measurement<UnitEnergy>) -> Self { Stub.answer(Behaviour.value("Intents.INEnergyResolutionResult.success(with:)", [resolvedEnergy]), "Intents.INEnergyResolutionResult.success(with:)") }
+    open class func disambiguation(with energyToDisambiguate: [Measurement<UnitEnergy>]) -> Self { Stub.answer(Behaviour.value("Intents.INEnergyResolutionResult.disambiguation(with:)", [energyToDisambiguate]), "Intents.INEnergyResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with energyToConfirm: Measurement<UnitEnergy>?) -> Self { Stub.answer(Behaviour.value("Intents.INEnergyResolutionResult.confirmationRequired(with:)", [energyToConfirm]), "Intents.INEnergyResolutionResult.confirmationRequired(with:)") }
+}
+open class INEnumResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INEnumResolutionResult() } }
+}
 open class INExtension: NSObject, INIntentHandlerProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INExtension() } }
 }
 extension INExtension: _StubMakeable {}
+open class INFile: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INFile() } }
+    public init(data: Data, filename: String, typeIdentifier: String?) { super.init(); _stubValues.set("INFile.data", data as Data); _stubValues.set("INFile.filename", filename as String); _stubValues.set("INFile.typeIdentifier", typeIdentifier as String?); Behaviour.call("Intents.INFile.init(data:filename:typeIdentifier:)", [self, data, filename, typeIdentifier]) }
+    public init(fileURL: URL, filename: String?, typeIdentifier: String?) { super.init(); _stubValues.set("INFile.fileURL", fileURL as URL?); _stubValues.set("INFile.typeIdentifier", typeIdentifier as String?); Behaviour.call("Intents.INFile.init(fileURL:filename:typeIdentifier:)", [self, fileURL, filename, typeIdentifier]) }
+    open var data: Data { get { _stubValues.get("INFile.data", "Intents.INFile.data", Behaviour.value("Intents.INFile.data", [self])) } }
+    open var filename: String { get { _stubValues.get("INFile.filename", "Intents.INFile.filename", Behaviour.value("Intents.INFile.filename", [self])) } set { _stubValues.set("INFile.filename", newValue); Behaviour.call("Intents.INFile.filename=", [self, newValue]) } }
+    open var typeIdentifier: String? { get { _stubValues.get("INFile.typeIdentifier", "Intents.INFile.typeIdentifier", Behaviour.value("Intents.INFile.typeIdentifier", [self])) } }
+    open var fileURL: URL? { get { _stubValues.get("INFile.fileURL", "Intents.INFile.fileURL", Behaviour.value("Intents.INFile.fileURL", [self])) } }
+    open var removedOnCompletion: Bool { get { _stubValues.get("INFile.removedOnCompletion", "Intents.INFile.removedOnCompletion", Behaviour.value("Intents.INFile.removedOnCompletion", [self])) } set { _stubValues.set("INFile.removedOnCompletion", newValue); Behaviour.call("Intents.INFile.removedOnCompletion=", [self, newValue]) } }
+}
+extension INFile: _StubMakeable {}
+open class INFileResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INFileResolutionResult() } }
+    open class func success(with resolvedFile: INFile) -> Self { Stub.answer(Behaviour.value("Intents.INFileResolutionResult.success(with:)", [resolvedFile]), "Intents.INFileResolutionResult.success(with:)") }
+    open class func disambiguation(with filesToDisambiguate: [INFile]) -> Self { Stub.answer(Behaviour.value("Intents.INFileResolutionResult.disambiguation(with:)", [filesToDisambiguate]), "Intents.INFileResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with fileToConfirm: INFile?) -> Self { Stub.answer(Behaviour.value("Intents.INFileResolutionResult.confirmationRequired(with:)", [fileToConfirm]), "Intents.INFileResolutionResult.confirmationRequired(with:)") }
+}
+open class INFlight: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INFlight() } }
+    public init(airline: INAirline, flightNumber: String, boardingTime: INDateComponentsRange?, flightDuration: INDateComponentsRange, departureAirportGate: INAirportGate, arrivalAirportGate: INAirportGate) { super.init(); _stubValues.set("INFlight.airline", airline as INAirline); _stubValues.set("INFlight.flightNumber", flightNumber as String); _stubValues.set("INFlight.boardingTime", boardingTime as INDateComponentsRange?); _stubValues.set("INFlight.flightDuration", flightDuration as INDateComponentsRange); _stubValues.set("INFlight.departureAirportGate", departureAirportGate as INAirportGate); _stubValues.set("INFlight.arrivalAirportGate", arrivalAirportGate as INAirportGate); Behaviour.call("Intents.INFlight.init(airline:flightNumber:boardingTime:flightDuration:departureAirportGate:arrivalAirportGate:)", [self, airline, flightNumber, boardingTime, flightDuration, departureAirportGate, arrivalAirportGate]) }
+    open var airline: INAirline { get { _stubValues.get("INFlight.airline", "Intents.INFlight.airline", Behaviour.value("Intents.INFlight.airline", [self])) } }
+    open var flightNumber: String { get { _stubValues.get("INFlight.flightNumber", "Intents.INFlight.flightNumber", Behaviour.value("Intents.INFlight.flightNumber", [self])) } }
+    open var boardingTime: INDateComponentsRange? { get { _stubValues.get("INFlight.boardingTime", "Intents.INFlight.boardingTime", Behaviour.value("Intents.INFlight.boardingTime", [self])) } }
+    open var flightDuration: INDateComponentsRange { get { _stubValues.get("INFlight.flightDuration", "Intents.INFlight.flightDuration", Behaviour.value("Intents.INFlight.flightDuration", [self])) } }
+    open var departureAirportGate: INAirportGate { get { _stubValues.get("INFlight.departureAirportGate", "Intents.INFlight.departureAirportGate", Behaviour.value("Intents.INFlight.departureAirportGate", [self])) } }
+    open var arrivalAirportGate: INAirportGate { get { _stubValues.get("INFlight.arrivalAirportGate", "Intents.INFlight.arrivalAirportGate", Behaviour.value("Intents.INFlight.arrivalAirportGate", [self])) } }
+}
+extension INFlight: _StubMakeable {}
+open class INFlightReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INFlightReservation() } }
+    open var reservedSeat: INSeat? { get { _stubValues.get("INFlightReservation.reservedSeat", "Intents.INFlightReservation.reservedSeat", Behaviour.value("Intents.INFlightReservation.reservedSeat", [self])) } }
+    open var flight: INFlight { get { _stubValues.get("INFlightReservation.flight", "Intents.INFlightReservation.flight", Behaviour.value("Intents.INFlightReservation.flight", [self])) } }
+}
+open class INFocusStatus: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INFocusStatus() } }
+    public var isFocused: Bool? { get { _stubValues.get("INFocusStatus.isFocused", "Intents.INFocusStatus.isFocused", Behaviour.value("Intents.INFocusStatus.isFocused", [self])) } }
+}
+extension INFocusStatus: _StubMakeable {}
+public enum INFocusStatusAuthorizationStatus: Int, @unchecked Sendable {
+    case notDetermined = 0
+    case restricted = 1
+    case denied = 2
+    case authorized = 3
+}
+open class INFocusStatusCenter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INFocusStatusCenter() } }
+    open class var `default`: INFocusStatusCenter { get { Stub.statics.get("INFocusStatusCenter.`default`", "Intents.INFocusStatusCenter.`default`", Behaviour.value("Intents.INFocusStatusCenter.`default`", [])) } }
+    open var focusStatus: INFocusStatus { get { _stubValues.get("INFocusStatusCenter.focusStatus", "Intents.INFocusStatusCenter.focusStatus", Behaviour.value("Intents.INFocusStatusCenter.focusStatus", [self])) } }
+    open var authorizationStatus: INFocusStatusAuthorizationStatus { get { _stubValues.get("INFocusStatusCenter.authorizationStatus", "Intents.INFocusStatusCenter.authorizationStatus", Behaviour.value("Intents.INFocusStatusCenter.authorizationStatus", [self])) } }
+    open func requestAuthorization(completionHandler: ((INFocusStatusAuthorizationStatus) -> Void)? = nil) { Behaviour.call("Intents.INFocusStatusCenter.requestAuthorization(completionHandler:)", [self, completionHandler]) }
+    open func requestAuthorization() async -> INFocusStatusAuthorizationStatus { Stub.answer(Behaviour.value("Intents.INFocusStatusCenter.requestAuthorization()", [self]), "Intents.INFocusStatusCenter.requestAuthorization()") }
+}
+extension INFocusStatusCenter: _StubMakeable {}
+open class INGetAvailableRestaurantReservationBookingDefaultsIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetAvailableRestaurantReservationBookingDefaultsIntent() } }
+    public init(restaurant: INRestaurant?) { super.init(); _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntent.restaurant", restaurant as INRestaurant?); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntent.init(restaurant:)", [self, restaurant]) }
+    open var restaurant: INRestaurant? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntent.restaurant", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntent.restaurant", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntent.restaurant", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntent.restaurant", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntent.restaurant=", [self, newValue]) } }
+}
+public protocol INGetAvailableRestaurantReservationBookingDefaultsIntentHandling: AnyObject {
+    func handle(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingDefaultsIntentResponse) -> Void)
+    func handle(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent) async -> INGetAvailableRestaurantReservationBookingDefaultsIntentResponse
+    func confirm(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingDefaultsIntentResponse) -> Void)
+    func confirm(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent) async -> INGetAvailableRestaurantReservationBookingDefaultsIntentResponse
+    func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingDefaultsIntent, completion: @escaping (INRestaurantResolutionResult) -> Void)
+    func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingDefaultsIntent) async -> INRestaurantResolutionResult
+}
+extension INGetAvailableRestaurantReservationBookingDefaultsIntentHandling {
+    public func handle(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingDefaultsIntentResponse) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.handle(getAvailableRestaurantReservationBookingDefaults:completion:)", [intent, completion]) }
+    public func handle(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent) async -> INGetAvailableRestaurantReservationBookingDefaultsIntentResponse { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.handle(getAvailableRestaurantReservationBookingDefaults:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.handle(getAvailableRestaurantReservationBookingDefaults:)") }
+    public func confirm(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingDefaultsIntentResponse) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.confirm(getAvailableRestaurantReservationBookingDefaults:completion:)", [intent, completion]) }
+    public func confirm(getAvailableRestaurantReservationBookingDefaults intent: INGetAvailableRestaurantReservationBookingDefaultsIntent) async -> INGetAvailableRestaurantReservationBookingDefaultsIntentResponse { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.confirm(getAvailableRestaurantReservationBookingDefaults:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.confirm(getAvailableRestaurantReservationBookingDefaults:)") }
+    public func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingDefaultsIntent, completion: @escaping (INRestaurantResolutionResult) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.resolveRestaurant(for:completion:)", [intent, completion]) }
+    public func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingDefaultsIntent) async -> INRestaurantResolutionResult { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.resolveRestaurant(for:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentHandling.resolveRestaurant(for:)") }
+}
+public enum INGetAvailableRestaurantReservationBookingDefaultsIntentResponseCode: Int, @unchecked Sendable {
+    case success = 0
+    case failure = 1
+    case unspecified = 2
+}
+open class INGetAvailableRestaurantReservationBookingDefaultsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetAvailableRestaurantReservationBookingDefaultsIntentResponse() } }
+    open var defaultPartySize: Int { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultPartySize", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultPartySize", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultPartySize", [self])) } }
+    open var defaultBookingDate: Date { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultBookingDate", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultBookingDate", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultBookingDate", [self])) } }
+    open var maximumPartySize: NSNumber? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.maximumPartySize", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.maximumPartySize", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.maximumPartySize", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.maximumPartySize", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.maximumPartySize=", [self, newValue]) } }
+    open var minimumPartySize: NSNumber? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.minimumPartySize", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.minimumPartySize", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.minimumPartySize", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.minimumPartySize", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.minimumPartySize=", [self, newValue]) } }
+    open var providerImage: INImage { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.providerImage", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.providerImage", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.providerImage", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.providerImage", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.providerImage=", [self, newValue]) } }
+    public init(defaultPartySize: Int, defaultBooking defaultBookingDate: Date, code: INGetAvailableRestaurantReservationBookingDefaultsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.defaultPartySize", defaultPartySize as Int); _stubValues.set("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.code", code as INGetAvailableRestaurantReservationBookingDefaultsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.init(defaultPartySize:defaultBooking:code:userActivity:)", [self, defaultPartySize, defaultBookingDate, code, userActivity]) }
+    open var code: INGetAvailableRestaurantReservationBookingDefaultsIntentResponseCode { get { _stubValues.get("INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.code", "Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.code", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingDefaultsIntentResponse.code", [self])) } }
+}
+open class INGetAvailableRestaurantReservationBookingsIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetAvailableRestaurantReservationBookingsIntent() } }
+    public init(restaurant: INRestaurant, partySize: Int, preferredBooking preferredBookingDateComponents: DateComponents?, maximumNumberOfResults: NSNumber?, earliestBookingDateForResults: Date?, latestBookingDateForResults: Date?) { super.init(); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.restaurant", restaurant as INRestaurant); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.partySize", partySize as Int); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.maximumNumberOfResults", maximumNumberOfResults as NSNumber?); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.earliestBookingDateForResults", earliestBookingDateForResults as Date?); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.latestBookingDateForResults", latestBookingDateForResults as Date?); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.init(restaurant:partySize:preferredBooking:maximumNumberOfResults:earliestBookingDateForResults:latestBookingDateForResults:)", [self, restaurant, partySize, preferredBookingDateComponents, maximumNumberOfResults, earliestBookingDateForResults, latestBookingDateForResults]) }
+    open var restaurant: INRestaurant { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntent.restaurant", "Intents.INGetAvailableRestaurantReservationBookingsIntent.restaurant", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntent.restaurant", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.restaurant", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.restaurant=", [self, newValue]) } }
+    open var partySize: Int { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntent.partySize", "Intents.INGetAvailableRestaurantReservationBookingsIntent.partySize", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntent.partySize", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.partySize", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.partySize=", [self, newValue]) } }
+    open var preferredBookingDateComponents: DateComponents? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntent.preferredBookingDateComponents", "Intents.INGetAvailableRestaurantReservationBookingsIntent.preferredBookingDateComponents", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntent.preferredBookingDateComponents", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.preferredBookingDateComponents", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.preferredBookingDateComponents=", [self, newValue]) } }
+    open var maximumNumberOfResults: NSNumber? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntent.maximumNumberOfResults", "Intents.INGetAvailableRestaurantReservationBookingsIntent.maximumNumberOfResults", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntent.maximumNumberOfResults", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.maximumNumberOfResults", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.maximumNumberOfResults=", [self, newValue]) } }
+    open var earliestBookingDateForResults: Date? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntent.earliestBookingDateForResults", "Intents.INGetAvailableRestaurantReservationBookingsIntent.earliestBookingDateForResults", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntent.earliestBookingDateForResults", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.earliestBookingDateForResults", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.earliestBookingDateForResults=", [self, newValue]) } }
+    open var latestBookingDateForResults: Date? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntent.latestBookingDateForResults", "Intents.INGetAvailableRestaurantReservationBookingsIntent.latestBookingDateForResults", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntent.latestBookingDateForResults", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntent.latestBookingDateForResults", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntent.latestBookingDateForResults=", [self, newValue]) } }
+}
+public protocol INGetAvailableRestaurantReservationBookingsIntentHandling: AnyObject {
+    func handle(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingsIntentResponse) -> Void)
+    func handle(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INGetAvailableRestaurantReservationBookingsIntentResponse
+    func confirm(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingsIntentResponse) -> Void)
+    func confirm(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INGetAvailableRestaurantReservationBookingsIntentResponse
+    func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INRestaurantResolutionResult) -> Void)
+    func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INRestaurantResolutionResult
+    func resolvePartySize(for intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolvePartySize(for intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INIntegerResolutionResult
+    func resolvePreferredBookingDateComponents(for intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INDateComponentsResolutionResult) -> Void)
+    func resolvePreferredBookingDateComponents(for intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INDateComponentsResolutionResult
+}
+extension INGetAvailableRestaurantReservationBookingsIntentHandling {
+    public func handle(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingsIntentResponse) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.handle(getAvailableRestaurantReservationBookings:completion:)", [intent, completion]) }
+    public func handle(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INGetAvailableRestaurantReservationBookingsIntentResponse { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.handle(getAvailableRestaurantReservationBookings:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.handle(getAvailableRestaurantReservationBookings:)") }
+    public func confirm(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INGetAvailableRestaurantReservationBookingsIntentResponse) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.confirm(getAvailableRestaurantReservationBookings:completion:)", [intent, completion]) }
+    public func confirm(getAvailableRestaurantReservationBookings intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INGetAvailableRestaurantReservationBookingsIntentResponse { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.confirm(getAvailableRestaurantReservationBookings:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.confirm(getAvailableRestaurantReservationBookings:)") }
+    public func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INRestaurantResolutionResult) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolveRestaurant(for:completion:)", [intent, completion]) }
+    public func resolveRestaurant(for intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INRestaurantResolutionResult { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolveRestaurant(for:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolveRestaurant(for:)") }
+    public func resolvePartySize(for intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolvePartySize(for:completion:)", [intent, completion]) }
+    public func resolvePartySize(for intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolvePartySize(for:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolvePartySize(for:)") }
+    public func resolvePreferredBookingDateComponents(for intent: INGetAvailableRestaurantReservationBookingsIntent, completion: @escaping (INDateComponentsResolutionResult) -> Void) { Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolvePreferredBookingDateComponents(for:completion:)", [intent, completion]) }
+    public func resolvePreferredBookingDateComponents(for intent: INGetAvailableRestaurantReservationBookingsIntent) async -> INDateComponentsResolutionResult { Stub.answer(Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolvePreferredBookingDateComponents(for:)", [intent]), "Intents.INGetAvailableRestaurantReservationBookingsIntentHandling.resolvePreferredBookingDateComponents(for:)") }
+}
+public enum INGetAvailableRestaurantReservationBookingsIntentCode: Int, @unchecked Sendable {
+    case success = 0
+    case failure = 1
+    case failureRequestUnsatisfiable = 2
+    case failureRequestUnspecified = 3
+}
+open class INGetAvailableRestaurantReservationBookingsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetAvailableRestaurantReservationBookingsIntentResponse() } }
+    public init(availableBookings: [INRestaurantReservationBooking], code: INGetAvailableRestaurantReservationBookingsIntentCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntentResponse.availableBookings", availableBookings as [INRestaurantReservationBooking]); _stubValues.set("INGetAvailableRestaurantReservationBookingsIntentResponse.code", code as INGetAvailableRestaurantReservationBookingsIntentCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.init(availableBookings:code:userActivity:)", [self, availableBookings, code, userActivity]) }
+    open var code: INGetAvailableRestaurantReservationBookingsIntentCode { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntentResponse.code", "Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.code", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.code", [self])) } }
+    open var localizedRestaurantDescriptionText: String? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntentResponse.localizedRestaurantDescriptionText", "Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.localizedRestaurantDescriptionText", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.localizedRestaurantDescriptionText", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntentResponse.localizedRestaurantDescriptionText", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.localizedRestaurantDescriptionText=", [self, newValue]) } }
+    open var localizedBookingAdvisementText: String? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntentResponse.localizedBookingAdvisementText", "Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.localizedBookingAdvisementText", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.localizedBookingAdvisementText", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntentResponse.localizedBookingAdvisementText", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.localizedBookingAdvisementText=", [self, newValue]) } }
+    open var termsAndConditions: INTermsAndConditions? { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntentResponse.termsAndConditions", "Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.termsAndConditions", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.termsAndConditions", [self])) } set { _stubValues.set("INGetAvailableRestaurantReservationBookingsIntentResponse.termsAndConditions", newValue); Behaviour.call("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.termsAndConditions=", [self, newValue]) } }
+    open var availableBookings: [INRestaurantReservationBooking] { get { _stubValues.get("INGetAvailableRestaurantReservationBookingsIntentResponse.availableBookings", "Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.availableBookings", Behaviour.value("Intents.INGetAvailableRestaurantReservationBookingsIntentResponse.availableBookings", [self])) } }
+}
+open class INGetCarLockStatusIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetCarLockStatusIntent() } }
+}
+public protocol INGetCarLockStatusIntentHandling: AnyObject {
+    func handle(intent: INGetCarLockStatusIntent, completion: @escaping (INGetCarLockStatusIntentResponse) -> Void)
+    func handle(intent: INGetCarLockStatusIntent) async -> INGetCarLockStatusIntentResponse
+    func confirm(intent: INGetCarLockStatusIntent, completion: @escaping (INGetCarLockStatusIntentResponse) -> Void)
+    func confirm(intent: INGetCarLockStatusIntent) async -> INGetCarLockStatusIntentResponse
+    func resolveCarName(for intent: INGetCarLockStatusIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INGetCarLockStatusIntent) async -> INSpeakableStringResolutionResult
+}
+extension INGetCarLockStatusIntentHandling {
+    public func handle(intent: INGetCarLockStatusIntent, completion: @escaping (INGetCarLockStatusIntentResponse) -> Void) { Behaviour.call("Intents.INGetCarLockStatusIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INGetCarLockStatusIntent) async -> INGetCarLockStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INGetCarLockStatusIntentHandling.handle(intent:)", [intent]), "Intents.INGetCarLockStatusIntentHandling.handle(intent:)") }
+    public func confirm(intent: INGetCarLockStatusIntent, completion: @escaping (INGetCarLockStatusIntentResponse) -> Void) { Behaviour.call("Intents.INGetCarLockStatusIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INGetCarLockStatusIntent) async -> INGetCarLockStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INGetCarLockStatusIntentHandling.confirm(intent:)", [intent]), "Intents.INGetCarLockStatusIntentHandling.confirm(intent:)") }
+    public func resolveCarName(for intent: INGetCarLockStatusIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INGetCarLockStatusIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INGetCarLockStatusIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INGetCarLockStatusIntentHandling.resolveCarName(for:)", [intent]), "Intents.INGetCarLockStatusIntentHandling.resolveCarName(for:)") }
+}
+public enum INGetCarLockStatusIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INGetCarLockStatusIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetCarLockStatusIntentResponse() } }
+    public init(code: INGetCarLockStatusIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetCarLockStatusIntentResponse.code", code as INGetCarLockStatusIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetCarLockStatusIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INGetCarLockStatusIntentResponseCode { get { _stubValues.get("INGetCarLockStatusIntentResponse.code", "Intents.INGetCarLockStatusIntentResponse.code", Behaviour.value("Intents.INGetCarLockStatusIntentResponse.code", [self])) } }
+    public var locked: Bool? { get { _stubValues.get("INGetCarLockStatusIntentResponse.locked", "Intents.INGetCarLockStatusIntentResponse.locked", Behaviour.value("Intents.INGetCarLockStatusIntentResponse.locked", [self])) } set { _stubValues.set("INGetCarLockStatusIntentResponse.locked", newValue); Behaviour.call("Intents.INGetCarLockStatusIntentResponse.locked=", [self, newValue]) } }
+}
+open class INGetCarPowerLevelStatusIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetCarPowerLevelStatusIntent() } }
+}
+public protocol INGetCarPowerLevelStatusIntentHandling: AnyObject {
+    func handle(intent: INGetCarPowerLevelStatusIntent, completion: @escaping (INGetCarPowerLevelStatusIntentResponse) -> Void)
+    func handle(intent: INGetCarPowerLevelStatusIntent) async -> INGetCarPowerLevelStatusIntentResponse
+    func startSendingUpdates(for intent: INGetCarPowerLevelStatusIntent, to observer: any INGetCarPowerLevelStatusIntentResponseObserver)
+    func stopSendingUpdates(for intent: INGetCarPowerLevelStatusIntent)
+    func confirm(intent: INGetCarPowerLevelStatusIntent, completion: @escaping (INGetCarPowerLevelStatusIntentResponse) -> Void)
+    func confirm(intent: INGetCarPowerLevelStatusIntent) async -> INGetCarPowerLevelStatusIntentResponse
+    func resolveCarName(for intent: INGetCarPowerLevelStatusIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INGetCarPowerLevelStatusIntent) async -> INSpeakableStringResolutionResult
+}
+extension INGetCarPowerLevelStatusIntentHandling {
+    public func handle(intent: INGetCarPowerLevelStatusIntent, completion: @escaping (INGetCarPowerLevelStatusIntentResponse) -> Void) { Behaviour.call("Intents.INGetCarPowerLevelStatusIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INGetCarPowerLevelStatusIntent) async -> INGetCarPowerLevelStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INGetCarPowerLevelStatusIntentHandling.handle(intent:)", [intent]), "Intents.INGetCarPowerLevelStatusIntentHandling.handle(intent:)") }
+    public func startSendingUpdates(for intent: INGetCarPowerLevelStatusIntent, to observer: any INGetCarPowerLevelStatusIntentResponseObserver) { Behaviour.call("Intents.INGetCarPowerLevelStatusIntentHandling.startSendingUpdates(for:to:)", [intent, observer]) }
+    public func stopSendingUpdates(for intent: INGetCarPowerLevelStatusIntent) { Behaviour.call("Intents.INGetCarPowerLevelStatusIntentHandling.stopSendingUpdates(for:)", [intent]) }
+    public func confirm(intent: INGetCarPowerLevelStatusIntent, completion: @escaping (INGetCarPowerLevelStatusIntentResponse) -> Void) { Behaviour.call("Intents.INGetCarPowerLevelStatusIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INGetCarPowerLevelStatusIntent) async -> INGetCarPowerLevelStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INGetCarPowerLevelStatusIntentHandling.confirm(intent:)", [intent]), "Intents.INGetCarPowerLevelStatusIntentHandling.confirm(intent:)") }
+    public func resolveCarName(for intent: INGetCarPowerLevelStatusIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INGetCarPowerLevelStatusIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INGetCarPowerLevelStatusIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INGetCarPowerLevelStatusIntentHandling.resolveCarName(for:)", [intent]), "Intents.INGetCarPowerLevelStatusIntentHandling.resolveCarName(for:)") }
+}
+public protocol INGetCarPowerLevelStatusIntentResponseObserver: AnyObject {
+    func didUpdate(getCarPowerLevelStatus response: INGetCarPowerLevelStatusIntentResponse)
+}
+extension INGetCarPowerLevelStatusIntentResponseObserver {
+    public func didUpdate(getCarPowerLevelStatus response: INGetCarPowerLevelStatusIntentResponse) { Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponseObserver.didUpdate(getCarPowerLevelStatus:)", [response]) }
+}
+public enum INGetCarPowerLevelStatusIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INGetCarPowerLevelStatusIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetCarPowerLevelStatusIntentResponse() } }
+    public init(code: INGetCarPowerLevelStatusIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetCarPowerLevelStatusIntentResponse.code", code as INGetCarPowerLevelStatusIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INGetCarPowerLevelStatusIntentResponseCode { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.code", "Intents.INGetCarPowerLevelStatusIntentResponse.code", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.code", [self])) } }
+    open var carIdentifier: String? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.carIdentifier", "Intents.INGetCarPowerLevelStatusIntentResponse.carIdentifier", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.carIdentifier", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.carIdentifier", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.carIdentifier=", [self, newValue]) } }
+    open var distanceRemaining: Measurement<UnitLength>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.distanceRemaining", "Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemaining", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemaining", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.distanceRemaining", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemaining=", [self, newValue]) } }
+    open var maximumDistance: Measurement<UnitLength>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.maximumDistance", "Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistance", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistance", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.maximumDistance", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistance=", [self, newValue]) } }
+    open var distanceRemainingElectric: Measurement<UnitLength>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.distanceRemainingElectric", "Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemainingElectric", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemainingElectric", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.distanceRemainingElectric", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemainingElectric=", [self, newValue]) } }
+    open var maximumDistanceElectric: Measurement<UnitLength>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.maximumDistanceElectric", "Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistanceElectric", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistanceElectric", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.maximumDistanceElectric", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistanceElectric=", [self, newValue]) } }
+    open var distanceRemainingFuel: Measurement<UnitLength>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.distanceRemainingFuel", "Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemainingFuel", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemainingFuel", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.distanceRemainingFuel", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.distanceRemainingFuel=", [self, newValue]) } }
+    open var maximumDistanceFuel: Measurement<UnitLength>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.maximumDistanceFuel", "Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistanceFuel", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistanceFuel", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.maximumDistanceFuel", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.maximumDistanceFuel=", [self, newValue]) } }
+    open var consumptionFormulaArguments: [String : Any]? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.consumptionFormulaArguments", "Intents.INGetCarPowerLevelStatusIntentResponse.consumptionFormulaArguments", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.consumptionFormulaArguments", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.consumptionFormulaArguments", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.consumptionFormulaArguments=", [self, newValue]) } }
+    open var chargingFormulaArguments: [String : Any]? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.chargingFormulaArguments", "Intents.INGetCarPowerLevelStatusIntentResponse.chargingFormulaArguments", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.chargingFormulaArguments", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.chargingFormulaArguments", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.chargingFormulaArguments=", [self, newValue]) } }
+    open var dateOfLastStateUpdate: DateComponents? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.dateOfLastStateUpdate", "Intents.INGetCarPowerLevelStatusIntentResponse.dateOfLastStateUpdate", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.dateOfLastStateUpdate", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.dateOfLastStateUpdate", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.dateOfLastStateUpdate=", [self, newValue]) } }
+    open var activeConnector: INCar.ChargingConnectorType? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.activeConnector", "Intents.INGetCarPowerLevelStatusIntentResponse.activeConnector", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.activeConnector", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.activeConnector", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.activeConnector=", [self, newValue]) } }
+    open var maximumBatteryCapacity: Measurement<UnitEnergy>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.maximumBatteryCapacity", "Intents.INGetCarPowerLevelStatusIntentResponse.maximumBatteryCapacity", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.maximumBatteryCapacity", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.maximumBatteryCapacity", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.maximumBatteryCapacity=", [self, newValue]) } }
+    open var currentBatteryCapacity: Measurement<UnitEnergy>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.currentBatteryCapacity", "Intents.INGetCarPowerLevelStatusIntentResponse.currentBatteryCapacity", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.currentBatteryCapacity", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.currentBatteryCapacity", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.currentBatteryCapacity=", [self, newValue]) } }
+    open var minimumBatteryCapacity: Measurement<UnitEnergy>? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.minimumBatteryCapacity", "Intents.INGetCarPowerLevelStatusIntentResponse.minimumBatteryCapacity", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.minimumBatteryCapacity", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.minimumBatteryCapacity", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.minimumBatteryCapacity=", [self, newValue]) } }
+    public var fuelPercentRemaining: Float? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.fuelPercentRemaining", "Intents.INGetCarPowerLevelStatusIntentResponse.fuelPercentRemaining", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.fuelPercentRemaining", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.fuelPercentRemaining", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.fuelPercentRemaining=", [self, newValue]) } }
+    public var chargePercentRemaining: Float? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.chargePercentRemaining", "Intents.INGetCarPowerLevelStatusIntentResponse.chargePercentRemaining", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.chargePercentRemaining", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.chargePercentRemaining", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.chargePercentRemaining=", [self, newValue]) } }
+    public var charging: Bool? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.charging", "Intents.INGetCarPowerLevelStatusIntentResponse.charging", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.charging", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.charging", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.charging=", [self, newValue]) } }
+    public var minutesToFull: Int? { get { _stubValues.get("INGetCarPowerLevelStatusIntentResponse.minutesToFull", "Intents.INGetCarPowerLevelStatusIntentResponse.minutesToFull", Behaviour.value("Intents.INGetCarPowerLevelStatusIntentResponse.minutesToFull", [self])) } set { _stubValues.set("INGetCarPowerLevelStatusIntentResponse.minutesToFull", newValue); Behaviour.call("Intents.INGetCarPowerLevelStatusIntentResponse.minutesToFull=", [self, newValue]) } }
+}
+open class INGetReservationDetailsIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetReservationDetailsIntent() } }
+}
+public enum INGetReservationDetailsIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INGetReservationDetailsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetReservationDetailsIntentResponse() } }
+    public init(code: INGetReservationDetailsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetReservationDetailsIntentResponse.code", code as INGetReservationDetailsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetReservationDetailsIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INGetReservationDetailsIntentResponseCode { get { _stubValues.get("INGetReservationDetailsIntentResponse.code", "Intents.INGetReservationDetailsIntentResponse.code", Behaviour.value("Intents.INGetReservationDetailsIntentResponse.code", [self])) } }
+    open var reservations: [INReservation]? { get { _stubValues.get("INGetReservationDetailsIntentResponse.reservations", "Intents.INGetReservationDetailsIntentResponse.reservations", Behaviour.value("Intents.INGetReservationDetailsIntentResponse.reservations", [self])) } set { _stubValues.set("INGetReservationDetailsIntentResponse.reservations", newValue); Behaviour.call("Intents.INGetReservationDetailsIntentResponse.reservations=", [self, newValue]) } }
+}
+open class INGetRestaurantGuestIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetRestaurantGuestIntent() } }
+}
+public protocol INGetRestaurantGuestIntentHandling: AnyObject {
+    func handle(getRestaurantGuest intent: INGetRestaurantGuestIntent, completion: @escaping (INGetRestaurantGuestIntentResponse) -> Void)
+    func handle(getRestaurantGuest intent: INGetRestaurantGuestIntent) async -> INGetRestaurantGuestIntentResponse
+    func confirm(getRestaurantGuest guestIntent: INGetRestaurantGuestIntent, completion: @escaping (INGetRestaurantGuestIntentResponse) -> Void)
+    func confirm(getRestaurantGuest guestIntent: INGetRestaurantGuestIntent) async -> INGetRestaurantGuestIntentResponse
+}
+extension INGetRestaurantGuestIntentHandling {
+    public func handle(getRestaurantGuest intent: INGetRestaurantGuestIntent, completion: @escaping (INGetRestaurantGuestIntentResponse) -> Void) { Behaviour.call("Intents.INGetRestaurantGuestIntentHandling.handle(getRestaurantGuest:completion:)", [intent, completion]) }
+    public func handle(getRestaurantGuest intent: INGetRestaurantGuestIntent) async -> INGetRestaurantGuestIntentResponse { Stub.answer(Behaviour.value("Intents.INGetRestaurantGuestIntentHandling.handle(getRestaurantGuest:)", [intent]), "Intents.INGetRestaurantGuestIntentHandling.handle(getRestaurantGuest:)") }
+    public func confirm(getRestaurantGuest guestIntent: INGetRestaurantGuestIntent, completion: @escaping (INGetRestaurantGuestIntentResponse) -> Void) { Behaviour.call("Intents.INGetRestaurantGuestIntentHandling.confirm(getRestaurantGuest:completion:)", [guestIntent, completion]) }
+    public func confirm(getRestaurantGuest guestIntent: INGetRestaurantGuestIntent) async -> INGetRestaurantGuestIntentResponse { Stub.answer(Behaviour.value("Intents.INGetRestaurantGuestIntentHandling.confirm(getRestaurantGuest:)", [guestIntent]), "Intents.INGetRestaurantGuestIntentHandling.confirm(getRestaurantGuest:)") }
+}
+public enum INGetRestaurantGuestIntentResponseCode: Int, @unchecked Sendable {
+    case success = 0
+    case failure = 1
+}
+open class INGetRestaurantGuestIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetRestaurantGuestIntentResponse() } }
+    public init(code: INGetRestaurantGuestIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetRestaurantGuestIntentResponse.code", code as INGetRestaurantGuestIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetRestaurantGuestIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var guest: INRestaurantGuest? { get { _stubValues.get("INGetRestaurantGuestIntentResponse.guest", "Intents.INGetRestaurantGuestIntentResponse.guest", Behaviour.value("Intents.INGetRestaurantGuestIntentResponse.guest", [self])) } set { _stubValues.set("INGetRestaurantGuestIntentResponse.guest", newValue); Behaviour.call("Intents.INGetRestaurantGuestIntentResponse.guest=", [self, newValue]) } }
+    open var guestDisplayPreferences: INRestaurantGuestDisplayPreferences? { get { _stubValues.get("INGetRestaurantGuestIntentResponse.guestDisplayPreferences", "Intents.INGetRestaurantGuestIntentResponse.guestDisplayPreferences", Behaviour.value("Intents.INGetRestaurantGuestIntentResponse.guestDisplayPreferences", [self])) } set { _stubValues.set("INGetRestaurantGuestIntentResponse.guestDisplayPreferences", newValue); Behaviour.call("Intents.INGetRestaurantGuestIntentResponse.guestDisplayPreferences=", [self, newValue]) } }
+    open var code: INGetRestaurantGuestIntentResponseCode { get { _stubValues.get("INGetRestaurantGuestIntentResponse.code", "Intents.INGetRestaurantGuestIntentResponse.code", Behaviour.value("Intents.INGetRestaurantGuestIntentResponse.code", [self])) } }
+}
+open class INGetRideStatusIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetRideStatusIntent() } }
+}
+public protocol INGetRideStatusIntentHandling: AnyObject {
+    func handle(intent: INGetRideStatusIntent, completion: @escaping (INGetRideStatusIntentResponse) -> Void)
+    func handle(intent: INGetRideStatusIntent) async -> INGetRideStatusIntentResponse
+    func startSendingUpdates(for intent: INGetRideStatusIntent, to observer: any INGetRideStatusIntentResponseObserver)
+    func stopSendingUpdates(for intent: INGetRideStatusIntent)
+    func confirm(intent: INGetRideStatusIntent, completion: @escaping (INGetRideStatusIntentResponse) -> Void)
+    func confirm(intent: INGetRideStatusIntent) async -> INGetRideStatusIntentResponse
+}
+extension INGetRideStatusIntentHandling {
+    public func handle(intent: INGetRideStatusIntent, completion: @escaping (INGetRideStatusIntentResponse) -> Void) { Behaviour.call("Intents.INGetRideStatusIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INGetRideStatusIntent) async -> INGetRideStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INGetRideStatusIntentHandling.handle(intent:)", [intent]), "Intents.INGetRideStatusIntentHandling.handle(intent:)") }
+    public func startSendingUpdates(for intent: INGetRideStatusIntent, to observer: any INGetRideStatusIntentResponseObserver) { Behaviour.call("Intents.INGetRideStatusIntentHandling.startSendingUpdates(for:to:)", [intent, observer]) }
+    public func stopSendingUpdates(for intent: INGetRideStatusIntent) { Behaviour.call("Intents.INGetRideStatusIntentHandling.stopSendingUpdates(for:)", [intent]) }
+    public func confirm(intent: INGetRideStatusIntent, completion: @escaping (INGetRideStatusIntentResponse) -> Void) { Behaviour.call("Intents.INGetRideStatusIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INGetRideStatusIntent) async -> INGetRideStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INGetRideStatusIntentHandling.confirm(intent:)", [intent]), "Intents.INGetRideStatusIntentHandling.confirm(intent:)") }
+}
+public protocol INGetRideStatusIntentResponseObserver: AnyObject {
+    func didUpdate(getRideStatus response: INGetRideStatusIntentResponse)
+}
+extension INGetRideStatusIntentResponseObserver {
+    public func didUpdate(getRideStatus response: INGetRideStatusIntentResponse) { Behaviour.call("Intents.INGetRideStatusIntentResponseObserver.didUpdate(getRideStatus:)", [response]) }
+}
+public enum INGetRideStatusIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureRequiringAppLaunchMustVerifyCredentials = 6
+    case failureRequiringAppLaunchServiceTemporarilyUnavailable = 7
+}
+open class INGetRideStatusIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetRideStatusIntentResponse() } }
+    public init(code: INGetRideStatusIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetRideStatusIntentResponse.code", code as INGetRideStatusIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetRideStatusIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INGetRideStatusIntentResponseCode { get { _stubValues.get("INGetRideStatusIntentResponse.code", "Intents.INGetRideStatusIntentResponse.code", Behaviour.value("Intents.INGetRideStatusIntentResponse.code", [self])) } }
+    open var rideStatus: INRideStatus? { get { _stubValues.get("INGetRideStatusIntentResponse.rideStatus", "Intents.INGetRideStatusIntentResponse.rideStatus", Behaviour.value("Intents.INGetRideStatusIntentResponse.rideStatus", [self])) } set { _stubValues.set("INGetRideStatusIntentResponse.rideStatus", newValue); Behaviour.call("Intents.INGetRideStatusIntentResponse.rideStatus=", [self, newValue]) } }
+}
+open class INGetUserCurrentRestaurantReservationBookingsIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetUserCurrentRestaurantReservationBookingsIntent() } }
+    public init(restaurant: INRestaurant?, reservationIdentifier: String?, maximumNumberOfResults: NSNumber?, earliestBookingDateForResults: Date?) { super.init(); _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.restaurant", restaurant as INRestaurant?); _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.reservationIdentifier", reservationIdentifier as String?); _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.maximumNumberOfResults", maximumNumberOfResults as NSNumber?); _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.earliestBookingDateForResults", earliestBookingDateForResults as Date?); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.init(restaurant:reservationIdentifier:maximumNumberOfResults:earliestBookingDateForResults:)", [self, restaurant, reservationIdentifier, maximumNumberOfResults, earliestBookingDateForResults]) }
+    open var restaurant: INRestaurant? { get { _stubValues.get("INGetUserCurrentRestaurantReservationBookingsIntent.restaurant", "Intents.INGetUserCurrentRestaurantReservationBookingsIntent.restaurant", Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.restaurant", [self])) } set { _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.restaurant", newValue); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.restaurant=", [self, newValue]) } }
+    open var reservationIdentifier: String? { get { _stubValues.get("INGetUserCurrentRestaurantReservationBookingsIntent.reservationIdentifier", "Intents.INGetUserCurrentRestaurantReservationBookingsIntent.reservationIdentifier", Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.reservationIdentifier", [self])) } set { _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.reservationIdentifier", newValue); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.reservationIdentifier=", [self, newValue]) } }
+    open var maximumNumberOfResults: NSNumber? { get { _stubValues.get("INGetUserCurrentRestaurantReservationBookingsIntent.maximumNumberOfResults", "Intents.INGetUserCurrentRestaurantReservationBookingsIntent.maximumNumberOfResults", Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.maximumNumberOfResults", [self])) } set { _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.maximumNumberOfResults", newValue); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.maximumNumberOfResults=", [self, newValue]) } }
+    open var earliestBookingDateForResults: Date? { get { _stubValues.get("INGetUserCurrentRestaurantReservationBookingsIntent.earliestBookingDateForResults", "Intents.INGetUserCurrentRestaurantReservationBookingsIntent.earliestBookingDateForResults", Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.earliestBookingDateForResults", [self])) } set { _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntent.earliestBookingDateForResults", newValue); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntent.earliestBookingDateForResults=", [self, newValue]) } }
+}
+public protocol INGetUserCurrentRestaurantReservationBookingsIntentHandling: AnyObject {
+    func handle(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent, completion: @escaping (INGetUserCurrentRestaurantReservationBookingsIntentResponse) -> Void)
+    func handle(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent) async -> INGetUserCurrentRestaurantReservationBookingsIntentResponse
+    func confirm(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent, completion: @escaping (INGetUserCurrentRestaurantReservationBookingsIntentResponse) -> Void)
+    func confirm(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent) async -> INGetUserCurrentRestaurantReservationBookingsIntentResponse
+    func resolveRestaurant(for intent: INGetUserCurrentRestaurantReservationBookingsIntent, completion: @escaping (INRestaurantResolutionResult) -> Void)
+    func resolveRestaurant(for intent: INGetUserCurrentRestaurantReservationBookingsIntent) async -> INRestaurantResolutionResult
+}
+extension INGetUserCurrentRestaurantReservationBookingsIntentHandling {
+    public func handle(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent, completion: @escaping (INGetUserCurrentRestaurantReservationBookingsIntentResponse) -> Void) { Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.handle(getUserCurrentRestaurantReservationBookings:completion:)", [intent, completion]) }
+    public func handle(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent) async -> INGetUserCurrentRestaurantReservationBookingsIntentResponse { Stub.answer(Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.handle(getUserCurrentRestaurantReservationBookings:)", [intent]), "Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.handle(getUserCurrentRestaurantReservationBookings:)") }
+    public func confirm(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent, completion: @escaping (INGetUserCurrentRestaurantReservationBookingsIntentResponse) -> Void) { Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.confirm(getUserCurrentRestaurantReservationBookings:completion:)", [intent, completion]) }
+    public func confirm(getUserCurrentRestaurantReservationBookings intent: INGetUserCurrentRestaurantReservationBookingsIntent) async -> INGetUserCurrentRestaurantReservationBookingsIntentResponse { Stub.answer(Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.confirm(getUserCurrentRestaurantReservationBookings:)", [intent]), "Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.confirm(getUserCurrentRestaurantReservationBookings:)") }
+    public func resolveRestaurant(for intent: INGetUserCurrentRestaurantReservationBookingsIntent, completion: @escaping (INRestaurantResolutionResult) -> Void) { Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.resolveRestaurant(for:completion:)", [intent, completion]) }
+    public func resolveRestaurant(for intent: INGetUserCurrentRestaurantReservationBookingsIntent) async -> INRestaurantResolutionResult { Stub.answer(Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.resolveRestaurant(for:)", [intent]), "Intents.INGetUserCurrentRestaurantReservationBookingsIntentHandling.resolveRestaurant(for:)") }
+}
+public enum INGetUserCurrentRestaurantReservationBookingsIntentResponseCode: Int, @unchecked Sendable {
+    case success = 0
+    case failure = 1
+    case failureRequestUnsatisfiable = 2
+    case unspecified = 3
+}
+open class INGetUserCurrentRestaurantReservationBookingsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetUserCurrentRestaurantReservationBookingsIntentResponse() } }
+    public init(userCurrentBookings: [INRestaurantReservationUserBooking], code: INGetUserCurrentRestaurantReservationBookingsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntentResponse.userCurrentBookings", userCurrentBookings as [INRestaurantReservationUserBooking]); _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntentResponse.code", code as INGetUserCurrentRestaurantReservationBookingsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntentResponse.init(userCurrentBookings:code:userActivity:)", [self, userCurrentBookings, code, userActivity]) }
+    open var code: INGetUserCurrentRestaurantReservationBookingsIntentResponseCode { get { _stubValues.get("INGetUserCurrentRestaurantReservationBookingsIntentResponse.code", "Intents.INGetUserCurrentRestaurantReservationBookingsIntentResponse.code", Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntentResponse.code", [self])) } }
+    open var userCurrentBookings: [INRestaurantReservationUserBooking] { get { _stubValues.get("INGetUserCurrentRestaurantReservationBookingsIntentResponse.userCurrentBookings", "Intents.INGetUserCurrentRestaurantReservationBookingsIntentResponse.userCurrentBookings", Behaviour.value("Intents.INGetUserCurrentRestaurantReservationBookingsIntentResponse.userCurrentBookings", [self])) } set { _stubValues.set("INGetUserCurrentRestaurantReservationBookingsIntentResponse.userCurrentBookings", newValue); Behaviour.call("Intents.INGetUserCurrentRestaurantReservationBookingsIntentResponse.userCurrentBookings=", [self, newValue]) } }
+}
+open class INGetVisualCodeIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetVisualCodeIntent() } }
+    public init(visualCodeType: INVisualCodeType) { super.init(); _stubValues.set("INGetVisualCodeIntent.visualCodeType", visualCodeType as INVisualCodeType); Behaviour.call("Intents.INGetVisualCodeIntent.init(visualCodeType:)", [self, visualCodeType]) }
+    open var visualCodeType: INVisualCodeType { get { _stubValues.get("INGetVisualCodeIntent.visualCodeType", "Intents.INGetVisualCodeIntent.visualCodeType", Behaviour.value("Intents.INGetVisualCodeIntent.visualCodeType", [self])) } }
+}
+public protocol INGetVisualCodeIntentHandling: AnyObject {
+    func handle(intent: INGetVisualCodeIntent, completion: @escaping (INGetVisualCodeIntentResponse) -> Void)
+    func handle(intent: INGetVisualCodeIntent) async -> INGetVisualCodeIntentResponse
+    func confirm(intent: INGetVisualCodeIntent, completion: @escaping (INGetVisualCodeIntentResponse) -> Void)
+    func confirm(intent: INGetVisualCodeIntent) async -> INGetVisualCodeIntentResponse
+    func resolveVisualCodeType(for intent: INGetVisualCodeIntent, with completion: @escaping (INVisualCodeTypeResolutionResult) -> Void)
+    func resolveVisualCodeType(for intent: INGetVisualCodeIntent) async -> INVisualCodeTypeResolutionResult
+}
+extension INGetVisualCodeIntentHandling {
+    public func handle(intent: INGetVisualCodeIntent, completion: @escaping (INGetVisualCodeIntentResponse) -> Void) { Behaviour.call("Intents.INGetVisualCodeIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INGetVisualCodeIntent) async -> INGetVisualCodeIntentResponse { Stub.answer(Behaviour.value("Intents.INGetVisualCodeIntentHandling.handle(intent:)", [intent]), "Intents.INGetVisualCodeIntentHandling.handle(intent:)") }
+    public func confirm(intent: INGetVisualCodeIntent, completion: @escaping (INGetVisualCodeIntentResponse) -> Void) { Behaviour.call("Intents.INGetVisualCodeIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INGetVisualCodeIntent) async -> INGetVisualCodeIntentResponse { Stub.answer(Behaviour.value("Intents.INGetVisualCodeIntentHandling.confirm(intent:)", [intent]), "Intents.INGetVisualCodeIntentHandling.confirm(intent:)") }
+    public func resolveVisualCodeType(for intent: INGetVisualCodeIntent, with completion: @escaping (INVisualCodeTypeResolutionResult) -> Void) { Behaviour.call("Intents.INGetVisualCodeIntentHandling.resolveVisualCodeType(for:with:)", [intent, completion]) }
+    public func resolveVisualCodeType(for intent: INGetVisualCodeIntent) async -> INVisualCodeTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INGetVisualCodeIntentHandling.resolveVisualCodeType(for:)", [intent]), "Intents.INGetVisualCodeIntentHandling.resolveVisualCodeType(for:)") }
+}
+public enum INGetVisualCodeIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case inProgress = 3
+    case success = 4
+    case failure = 5
+    case failureRequiringAppLaunch = 6
+    case failureAppConfigurationRequired = 7
+}
+open class INGetVisualCodeIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INGetVisualCodeIntentResponse() } }
+    public init(code: INGetVisualCodeIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INGetVisualCodeIntentResponse.code", code as INGetVisualCodeIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INGetVisualCodeIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INGetVisualCodeIntentResponseCode { get { _stubValues.get("INGetVisualCodeIntentResponse.code", "Intents.INGetVisualCodeIntentResponse.code", Behaviour.value("Intents.INGetVisualCodeIntentResponse.code", [self])) } }
+    open var visualCodeImage: INImage? { get { _stubValues.get("INGetVisualCodeIntentResponse.visualCodeImage", "Intents.INGetVisualCodeIntentResponse.visualCodeImage", Behaviour.value("Intents.INGetVisualCodeIntentResponse.visualCodeImage", [self])) } set { _stubValues.set("INGetVisualCodeIntentResponse.visualCodeImage", newValue); Behaviour.call("Intents.INGetVisualCodeIntentResponse.visualCodeImage=", [self, newValue]) } }
+}
+open class INHangUpCallIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INHangUpCallIntent() } }
+    public init(callIdentifier: String?) { super.init(); _stubValues.set("INHangUpCallIntent.callIdentifier", callIdentifier as String?); Behaviour.call("Intents.INHangUpCallIntent.init(callIdentifier:)", [self, callIdentifier]) }
+    open var callIdentifier: String? { get { _stubValues.get("INHangUpCallIntent.callIdentifier", "Intents.INHangUpCallIntent.callIdentifier", Behaviour.value("Intents.INHangUpCallIntent.callIdentifier", [self])) } }
+}
+public protocol INHangUpCallIntentHandling: AnyObject {
+    func handle(intent: INHangUpCallIntent, completion: @escaping (INHangUpCallIntentResponse) -> Void)
+    func handle(intent: INHangUpCallIntent) async -> INHangUpCallIntentResponse
+    func confirm(intent: INHangUpCallIntent, completion: @escaping (INHangUpCallIntentResponse) -> Void)
+    func confirm(intent: INHangUpCallIntent) async -> INHangUpCallIntentResponse
+}
+extension INHangUpCallIntentHandling {
+    public func handle(intent: INHangUpCallIntent, completion: @escaping (INHangUpCallIntentResponse) -> Void) { Behaviour.call("Intents.INHangUpCallIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INHangUpCallIntent) async -> INHangUpCallIntentResponse { Stub.answer(Behaviour.value("Intents.INHangUpCallIntentHandling.handle(intent:)", [intent]), "Intents.INHangUpCallIntentHandling.handle(intent:)") }
+    public func confirm(intent: INHangUpCallIntent, completion: @escaping (INHangUpCallIntentResponse) -> Void) { Behaviour.call("Intents.INHangUpCallIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INHangUpCallIntent) async -> INHangUpCallIntentResponse { Stub.answer(Behaviour.value("Intents.INHangUpCallIntentHandling.confirm(intent:)", [intent]), "Intents.INHangUpCallIntentHandling.confirm(intent:)") }
+}
+public enum INHangUpCallIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureNoCallToHangUp = 6
+}
+open class INHangUpCallIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INHangUpCallIntentResponse() } }
+    public init(code: INHangUpCallIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INHangUpCallIntentResponse.code", code as INHangUpCallIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INHangUpCallIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INHangUpCallIntentResponseCode { get { _stubValues.get("INHangUpCallIntentResponse.code", "Intents.INHangUpCallIntentResponse.code", Behaviour.value("Intents.INHangUpCallIntentResponse.code", [self])) } }
+}
 open class INImage: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INImage() } }
     public convenience init(named name: String) { self.init(); Behaviour.call("Intents.INImage.init(named:)", [self, name]) }
+    open class func systemImageNamed(_ systemImageName: String) -> Self { Stub.answer(Behaviour.value("Intents.INImage.systemImageNamed(_:)", [systemImageName]), "Intents.INImage.systemImageNamed(_:)") }
     public convenience init(imageData: Data) { self.init(); Behaviour.call("Intents.INImage.init(imageData:)", [self, imageData]) }
     public convenience init?(url URL: URL) { self.init(); Behaviour.call("Intents.INImage.init(url:)", [self, URL]) }
     public convenience init?(url URL: URL, width: Double, height: Double) { self.init(); Behaviour.call("Intents.INImage.init(url:width:height:)", [self, URL, width, height]) }
 }
 extension INImage: _StubMakeable {}
+open class INImageNoteContent: INNoteContent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INImageNoteContent() } }
+    public init(image: INImage) { super.init(); _stubValues.set("INImageNoteContent.image", image as INImage?); Behaviour.call("Intents.INImageNoteContent.init(image:)", [self, image]) }
+    open var image: INImage? { get { _stubValues.get("INImageNoteContent.image", "Intents.INImageNoteContent.image", Behaviour.value("Intents.INImageNoteContent.image", [self])) } }
+}
+open class INIntegerResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INIntegerResolutionResult() } }
+    open class func success(with resolvedValue: Int) -> Self { Stub.answer(Behaviour.value("Intents.INIntegerResolutionResult.success(with:)", [resolvedValue]), "Intents.INIntegerResolutionResult.success(with:)") }
+    public static func confirmationRequired(with valueToConfirm: Int?) -> Self { Stub.answer(Behaviour.value("Intents.INIntegerResolutionResult.confirmationRequired(with:)", [valueToConfirm]), "Intents.INIntegerResolutionResult.confirmationRequired(with:)") }
+}
 open class INIntent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INIntent() } }
     open var identifier: String? { get { _stubValues.get("INIntent.identifier", "Intents.INIntent.identifier", Behaviour.value("Intents.INIntent.identifier", [self])) } }
+    open var intentDescription: String? { get { _stubValues.get("INIntent.intentDescription", "Intents.INIntent.intentDescription", Behaviour.value("Intents.INIntent.intentDescription", [self])) } }
     open var suggestedInvocationPhrase: String? { get { _stubValues.get("INIntent.suggestedInvocationPhrase", "Intents.INIntent.suggestedInvocationPhrase", Behaviour.value("Intents.INIntent.suggestedInvocationPhrase", [self])) } set { _stubValues.set("INIntent.suggestedInvocationPhrase", newValue); Behaviour.call("Intents.INIntent.suggestedInvocationPhrase=", [self, newValue]) } }
+    open var shortcutAvailability: INShortcutAvailabilityOptions { get { _stubValues.get("INIntent.shortcutAvailability", "Intents.INIntent.shortcutAvailability", Behaviour.value("Intents.INIntent.shortcutAvailability", [self])) } set { _stubValues.set("INIntent.shortcutAvailability", newValue); Behaviour.call("Intents.INIntent.shortcutAvailability=", [self, newValue]) } }
+    open var donationMetadata: INIntentDonationMetadata? { get { _stubValues.get("INIntent.donationMetadata", "Intents.INIntent.donationMetadata", Behaviour.value("Intents.INIntent.donationMetadata", [self])) } set { _stubValues.set("INIntent.donationMetadata", newValue); Behaviour.call("Intents.INIntent.donationMetadata=", [self, newValue]) } }
+    open func keyImage() -> INImage? { Stub.answer(Behaviour.value("Intents.INIntent.keyImage()", [self]), "Intents.INIntent.keyImage()") }
 }
 extension INIntent: _StubMakeable {}
+open class INIntentDonationMetadata: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INIntentDonationMetadata() } }
+}
+extension INIntentDonationMetadata: _StubMakeable {}
+public struct INIntentError: Hashable, Swift.Error {
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .interactionOperationNotSupported }
+    public static var errorDomain: String { get { Stub.statics.get("INIntentError.errorDomain", "Intents.INIntentError.errorDomain", Behaviour.value("Intents.INIntentError.errorDomain", [])) } }
+    public static var interactionOperationNotSupported: INIntentError.Code { get { Stub.statics.get("INIntentError.interactionOperationNotSupported", "Intents.INIntentError.interactionOperationNotSupported", Behaviour.value("Intents.INIntentError.interactionOperationNotSupported", [])) } }
+    public static var donatingInteraction: INIntentError.Code { get { Stub.statics.get("INIntentError.donatingInteraction", "Intents.INIntentError.donatingInteraction", Behaviour.value("Intents.INIntentError.donatingInteraction", [])) } }
+    public static var deletingAllInteractions: INIntentError.Code { get { Stub.statics.get("INIntentError.deletingAllInteractions", "Intents.INIntentError.deletingAllInteractions", Behaviour.value("Intents.INIntentError.deletingAllInteractions", [])) } }
+    public static var deletingInteractionWithIdentifiers: INIntentError.Code { get { Stub.statics.get("INIntentError.deletingInteractionWithIdentifiers", "Intents.INIntentError.deletingInteractionWithIdentifiers", Behaviour.value("Intents.INIntentError.deletingInteractionWithIdentifiers", [])) } }
+    public static var deletingInteractionWithGroupIdentifier: INIntentError.Code { get { Stub.statics.get("INIntentError.deletingInteractionWithGroupIdentifier", "Intents.INIntentError.deletingInteractionWithGroupIdentifier", Behaviour.value("Intents.INIntentError.deletingInteractionWithGroupIdentifier", [])) } }
+    public static var intentSupportedByMultipleExtension: INIntentError.Code { get { Stub.statics.get("INIntentError.intentSupportedByMultipleExtension", "Intents.INIntentError.intentSupportedByMultipleExtension", Behaviour.value("Intents.INIntentError.intentSupportedByMultipleExtension", [])) } }
+    public static var restrictedIntentsNotSupportedByExtension: INIntentError.Code { get { Stub.statics.get("INIntentError.restrictedIntentsNotSupportedByExtension", "Intents.INIntentError.restrictedIntentsNotSupportedByExtension", Behaviour.value("Intents.INIntentError.restrictedIntentsNotSupportedByExtension", [])) } }
+    public static var noHandlerProvidedForIntent: INIntentError.Code { get { Stub.statics.get("INIntentError.noHandlerProvidedForIntent", "Intents.INIntentError.noHandlerProvidedForIntent", Behaviour.value("Intents.INIntentError.noHandlerProvidedForIntent", [])) } }
+    public static var invalidIntentName: INIntentError.Code { get { Stub.statics.get("INIntentError.invalidIntentName", "Intents.INIntentError.invalidIntentName", Behaviour.value("Intents.INIntentError.invalidIntentName", [])) } }
+    public static var noAppAvailable: INIntentError.Code { get { Stub.statics.get("INIntentError.noAppAvailable", "Intents.INIntentError.noAppAvailable", Behaviour.value("Intents.INIntentError.noAppAvailable", [])) } }
+    public static var requestTimedOut: INIntentError.Code { get { Stub.statics.get("INIntentError.requestTimedOut", "Intents.INIntentError.requestTimedOut", Behaviour.value("Intents.INIntentError.requestTimedOut", [])) } }
+    public static var missingInformation: INIntentError.Code { get { Stub.statics.get("INIntentError.missingInformation", "Intents.INIntentError.missingInformation", Behaviour.value("Intents.INIntentError.missingInformation", [])) } }
+    public static var invalidUserVocabularyFileLocation: INIntentError.Code { get { Stub.statics.get("INIntentError.invalidUserVocabularyFileLocation", "Intents.INIntentError.invalidUserVocabularyFileLocation", Behaviour.value("Intents.INIntentError.invalidUserVocabularyFileLocation", [])) } }
+    public static var extensionLaunchingTimeout: INIntentError.Code { get { Stub.statics.get("INIntentError.extensionLaunchingTimeout", "Intents.INIntentError.extensionLaunchingTimeout", Behaviour.value("Intents.INIntentError.extensionLaunchingTimeout", [])) } }
+    public static var extensionBringUpFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.extensionBringUpFailed", "Intents.INIntentError.extensionBringUpFailed", Behaviour.value("Intents.INIntentError.extensionBringUpFailed", [])) } }
+    public static var imageGeneric: INIntentError.Code { get { Stub.statics.get("INIntentError.imageGeneric", "Intents.INIntentError.imageGeneric", Behaviour.value("Intents.INIntentError.imageGeneric", [])) } }
+    public static var imageNoServiceAvailable: INIntentError.Code { get { Stub.statics.get("INIntentError.imageNoServiceAvailable", "Intents.INIntentError.imageNoServiceAvailable", Behaviour.value("Intents.INIntentError.imageNoServiceAvailable", [])) } }
+    public static var imageStorageFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.imageStorageFailed", "Intents.INIntentError.imageStorageFailed", Behaviour.value("Intents.INIntentError.imageStorageFailed", [])) } }
+    public static var imageLoadingFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.imageLoadingFailed", "Intents.INIntentError.imageLoadingFailed", Behaviour.value("Intents.INIntentError.imageLoadingFailed", [])) } }
+    public static var imageRetrievalFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.imageRetrievalFailed", "Intents.INIntentError.imageRetrievalFailed", Behaviour.value("Intents.INIntentError.imageRetrievalFailed", [])) } }
+    public static var imageProxyLoop: INIntentError.Code { get { Stub.statics.get("INIntentError.imageProxyLoop", "Intents.INIntentError.imageProxyLoop", Behaviour.value("Intents.INIntentError.imageProxyLoop", [])) } }
+    public static var imageProxyInvalid: INIntentError.Code { get { Stub.statics.get("INIntentError.imageProxyInvalid", "Intents.INIntentError.imageProxyInvalid", Behaviour.value("Intents.INIntentError.imageProxyInvalid", [])) } }
+    public static var imageProxyTimeout: INIntentError.Code { get { Stub.statics.get("INIntentError.imageProxyTimeout", "Intents.INIntentError.imageProxyTimeout", Behaviour.value("Intents.INIntentError.imageProxyTimeout", [])) } }
+    public static var imageServiceFailure: INIntentError.Code { get { Stub.statics.get("INIntentError.imageServiceFailure", "Intents.INIntentError.imageServiceFailure", Behaviour.value("Intents.INIntentError.imageServiceFailure", [])) } }
+    public static var imageScalingFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.imageScalingFailed", "Intents.INIntentError.imageScalingFailed", Behaviour.value("Intents.INIntentError.imageScalingFailed", [])) } }
+    public static var permissionDenied: INIntentError.Code { get { Stub.statics.get("INIntentError.permissionDenied", "Intents.INIntentError.permissionDenied", Behaviour.value("Intents.INIntentError.permissionDenied", [])) } }
+    public static var voiceShortcutCreationFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.voiceShortcutCreationFailed", "Intents.INIntentError.voiceShortcutCreationFailed", Behaviour.value("Intents.INIntentError.voiceShortcutCreationFailed", [])) } }
+    public static var voiceShortcutGetFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.voiceShortcutGetFailed", "Intents.INIntentError.voiceShortcutGetFailed", Behaviour.value("Intents.INIntentError.voiceShortcutGetFailed", [])) } }
+    public static var voiceShortcutDeleteFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.voiceShortcutDeleteFailed", "Intents.INIntentError.voiceShortcutDeleteFailed", Behaviour.value("Intents.INIntentError.voiceShortcutDeleteFailed", [])) } }
+    public static var encodingGeneric: INIntentError.Code { get { Stub.statics.get("INIntentError.encodingGeneric", "Intents.INIntentError.encodingGeneric", Behaviour.value("Intents.INIntentError.encodingGeneric", [])) } }
+    public static var encodingFailed: INIntentError.Code { get { Stub.statics.get("INIntentError.encodingFailed", "Intents.INIntentError.encodingFailed", Behaviour.value("Intents.INIntentError.encodingFailed", [])) } }
+    public static var decodingGeneric: INIntentError.Code { get { Stub.statics.get("INIntentError.decodingGeneric", "Intents.INIntentError.decodingGeneric", Behaviour.value("Intents.INIntentError.decodingGeneric", [])) } }
+    public static var unableToCreateAppIntentRepresentation: INIntentError.Code { get { Stub.statics.get("INIntentError.unableToCreateAppIntentRepresentation", "Intents.INIntentError.unableToCreateAppIntentRepresentation", Behaviour.value("Intents.INIntentError.unableToCreateAppIntentRepresentation", [])) } }
+    public static var noAppIntent: INIntentError.Code { get { Stub.statics.get("INIntentError.noAppIntent", "Intents.INIntentError.noAppIntent", Behaviour.value("Intents.INIntentError.noAppIntent", [])) } }
+    public enum Code: Int, @unchecked Sendable, Equatable {
+        case interactionOperationNotSupported = 1900
+        case donatingInteraction = 1901
+        case deletingAllInteractions = 1902
+        case deletingInteractionWithIdentifiers = 1903
+        case deletingInteractionWithGroupIdentifier = 1904
+        case intentSupportedByMultipleExtension = 2001
+        case restrictedIntentsNotSupportedByExtension = 2002
+        case noHandlerProvidedForIntent = 2003
+        case invalidIntentName = 2004
+        case noAppAvailable = 2005
+        case requestTimedOut = 3001
+        case missingInformation = 3002
+        case invalidUserVocabularyFileLocation = 4000
+        case extensionLaunchingTimeout = 5000
+        case extensionBringUpFailed = 5001
+        case imageGeneric = 6000
+        case imageNoServiceAvailable = 6001
+        case imageStorageFailed = 6002
+        case imageLoadingFailed = 6003
+        case imageRetrievalFailed = 6004
+        case imageProxyLoop = 6005
+        case imageProxyInvalid = 6006
+        case imageProxyTimeout = 6007
+        case imageServiceFailure = 6008
+        case imageScalingFailed = 6009
+        case permissionDenied = 6010
+        case voiceShortcutCreationFailed = 7000
+        case voiceShortcutGetFailed = 7001
+        case voiceShortcutDeleteFailed = 7002
+        case encodingGeneric = 8000
+        case encodingFailed = 8001
+        case decodingGeneric = 9000
+        case unableToCreateAppIntentRepresentation = 10000
+        case noAppIntent = 10001
+    }
+}
+extension INIntentError: StubDefault { public static var stubDefault: INIntentError { INIntentError() } }
 public protocol INIntentHandlerProviding: AnyObject {
     func handler(for intent: INIntent) -> Any?
 }
 extension INIntentHandlerProviding {
     public func handler(for intent: INIntent) -> Any? { Stub.answer(Behaviour.value("Intents.INIntentHandlerProviding.handler(for:)", [intent]), "Intents.INIntentHandlerProviding.handler(for:)") }
 }
+open class INIntentResolutionResult: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INIntentResolutionResult() } }
+    open class func needsValue() -> Self { Stub.answer(Behaviour.value("Intents.INIntentResolutionResult.needsValue()", []), "Intents.INIntentResolutionResult.needsValue()") }
+    open class func notRequired() -> Self { Stub.answer(Behaviour.value("Intents.INIntentResolutionResult.notRequired()", []), "Intents.INIntentResolutionResult.notRequired()") }
+    open class func unsupported() -> Self { Stub.answer(Behaviour.value("Intents.INIntentResolutionResult.unsupported()", []), "Intents.INIntentResolutionResult.unsupported()") }
+}
+extension INIntentResolutionResult: _StubMakeable {}
 open class INIntentResponse: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -62,6 +1721,15 @@ open class INIntentResponse: NSObject {
     open var userActivity: NSUserActivity? { get { _stubValues.get("INIntentResponse.userActivity", "Intents.INIntentResponse.userActivity", Behaviour.value("Intents.INIntentResponse.userActivity", [self])) } set { _stubValues.set("INIntentResponse.userActivity", newValue); Behaviour.call("Intents.INIntentResponse.userActivity=", [self, newValue]) } }
 }
 extension INIntentResponse: _StubMakeable {}
+public enum INIntentHandlingStatus: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case deferredToApplication = 5
+    case userConfirmationRequired = 6
+}
 public enum INInteractionDirection: Int, @unchecked Sendable {
     case unspecified = 0
     case outgoing = 1
@@ -81,22 +1749,405 @@ open class INInteraction: NSObject {
     open class func delete(with groupIdentifier: String, completion: (((any Error)?) -> Void)? = nil) { Behaviour.call("Intents.INInteraction.delete(with:completion:)", [groupIdentifier, completion]) }
     open class func delete(with groupIdentifier: String) async throws { Behaviour.call("Intents.INInteraction.delete(with:)", [groupIdentifier]) }
     open var intent: INIntent { get { _stubValues.get("INInteraction.intent", "Intents.INInteraction.intent", Behaviour.value("Intents.INInteraction.intent", [self])) } }
+    open var intentResponse: INIntentResponse? { get { _stubValues.get("INInteraction.intentResponse", "Intents.INInteraction.intentResponse", Behaviour.value("Intents.INInteraction.intentResponse", [self])) } }
+    open var intentHandlingStatus: INIntentHandlingStatus { get { _stubValues.get("INInteraction.intentHandlingStatus", "Intents.INInteraction.intentHandlingStatus", Behaviour.value("Intents.INInteraction.intentHandlingStatus", [self])) } }
     open var direction: INInteractionDirection { get { _stubValues.get("INInteraction.direction", "Intents.INInteraction.direction", Behaviour.value("Intents.INInteraction.direction", [self])) } set { _stubValues.set("INInteraction.direction", newValue); Behaviour.call("Intents.INInteraction.direction=", [self, newValue]) } }
     open var dateInterval: DateInterval? { get { _stubValues.get("INInteraction.dateInterval", "Intents.INInteraction.dateInterval", Behaviour.value("Intents.INInteraction.dateInterval", [self])) } set { _stubValues.set("INInteraction.dateInterval", newValue); Behaviour.call("Intents.INInteraction.dateInterval=", [self, newValue]) } }
     open var identifier: String { get { _stubValues.get("INInteraction.identifier", "Intents.INInteraction.identifier", Behaviour.value("Intents.INInteraction.identifier", [self])) } set { _stubValues.set("INInteraction.identifier", newValue); Behaviour.call("Intents.INInteraction.identifier=", [self, newValue]) } }
     open var groupIdentifier: String? { get { _stubValues.get("INInteraction.groupIdentifier", "Intents.INInteraction.groupIdentifier", Behaviour.value("Intents.INInteraction.groupIdentifier", [self])) } set { _stubValues.set("INInteraction.groupIdentifier", newValue); Behaviour.call("Intents.INInteraction.groupIdentifier=", [self, newValue]) } }
+    open func parameterValue(for parameter: INParameter) -> Any? { Stub.answer(Behaviour.value("Intents.INInteraction.parameterValue(for:)", [self, parameter]), "Intents.INInteraction.parameterValue(for:)") }
 }
 extension INInteraction: _StubMakeable {}
+open class INLengthResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INLengthResolutionResult() } }
+    open class func success(with resolvedLength: Measurement<UnitLength>) -> Self { Stub.answer(Behaviour.value("Intents.INLengthResolutionResult.success(with:)", [resolvedLength]), "Intents.INLengthResolutionResult.success(with:)") }
+    open class func disambiguation(with lengthsToDisambiguate: [Measurement<UnitLength>]) -> Self { Stub.answer(Behaviour.value("Intents.INLengthResolutionResult.disambiguation(with:)", [lengthsToDisambiguate]), "Intents.INLengthResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with lengthToConfirm: Measurement<UnitLength>?) -> Self { Stub.answer(Behaviour.value("Intents.INLengthResolutionResult.confirmationRequired(with:)", [lengthToConfirm]), "Intents.INLengthResolutionResult.confirmationRequired(with:)") }
+}
+open class INListCarsIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INListCarsIntent() } }
+}
+public protocol INListCarsIntentHandling: AnyObject {
+    func handle(intent: INListCarsIntent, completion: @escaping (INListCarsIntentResponse) -> Void)
+    func handle(intent: INListCarsIntent) async -> INListCarsIntentResponse
+    func confirm(intent: INListCarsIntent, completion: @escaping (INListCarsIntentResponse) -> Void)
+    func confirm(intent: INListCarsIntent) async -> INListCarsIntentResponse
+}
+extension INListCarsIntentHandling {
+    public func handle(intent: INListCarsIntent, completion: @escaping (INListCarsIntentResponse) -> Void) { Behaviour.call("Intents.INListCarsIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INListCarsIntent) async -> INListCarsIntentResponse { Stub.answer(Behaviour.value("Intents.INListCarsIntentHandling.handle(intent:)", [intent]), "Intents.INListCarsIntentHandling.handle(intent:)") }
+    public func confirm(intent: INListCarsIntent, completion: @escaping (INListCarsIntentResponse) -> Void) { Behaviour.call("Intents.INListCarsIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INListCarsIntent) async -> INListCarsIntentResponse { Stub.answer(Behaviour.value("Intents.INListCarsIntentHandling.confirm(intent:)", [intent]), "Intents.INListCarsIntentHandling.confirm(intent:)") }
+}
+public enum INListCarsIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INListCarsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INListCarsIntentResponse() } }
+    public init(code: INListCarsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INListCarsIntentResponse.code", code as INListCarsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INListCarsIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INListCarsIntentResponseCode { get { _stubValues.get("INListCarsIntentResponse.code", "Intents.INListCarsIntentResponse.code", Behaviour.value("Intents.INListCarsIntentResponse.code", [self])) } }
+    open var cars: [INCar]? { get { _stubValues.get("INListCarsIntentResponse.cars", "Intents.INListCarsIntentResponse.cars", Behaviour.value("Intents.INListCarsIntentResponse.cars", [self])) } set { _stubValues.set("INListCarsIntentResponse.cars", newValue); Behaviour.call("Intents.INListCarsIntentResponse.cars=", [self, newValue]) } }
+}
+open class INListRideOptionsIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INListRideOptionsIntent() } }
+}
+public protocol INListRideOptionsIntentHandling: AnyObject {
+    func handle(intent: INListRideOptionsIntent, completion: @escaping (INListRideOptionsIntentResponse) -> Void)
+    func handle(intent: INListRideOptionsIntent) async -> INListRideOptionsIntentResponse
+    func confirm(intent: INListRideOptionsIntent, completion: @escaping (INListRideOptionsIntentResponse) -> Void)
+    func confirm(intent: INListRideOptionsIntent) async -> INListRideOptionsIntentResponse
+    func resolvePickupLocation(for intent: INListRideOptionsIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolvePickupLocation(for intent: INListRideOptionsIntent) async -> INPlacemarkResolutionResult
+    func resolveDropOffLocation(for intent: INListRideOptionsIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolveDropOffLocation(for intent: INListRideOptionsIntent) async -> INPlacemarkResolutionResult
+}
+extension INListRideOptionsIntentHandling {
+    public func handle(intent: INListRideOptionsIntent, completion: @escaping (INListRideOptionsIntentResponse) -> Void) { Behaviour.call("Intents.INListRideOptionsIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INListRideOptionsIntent) async -> INListRideOptionsIntentResponse { Stub.answer(Behaviour.value("Intents.INListRideOptionsIntentHandling.handle(intent:)", [intent]), "Intents.INListRideOptionsIntentHandling.handle(intent:)") }
+    public func confirm(intent: INListRideOptionsIntent, completion: @escaping (INListRideOptionsIntentResponse) -> Void) { Behaviour.call("Intents.INListRideOptionsIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INListRideOptionsIntent) async -> INListRideOptionsIntentResponse { Stub.answer(Behaviour.value("Intents.INListRideOptionsIntentHandling.confirm(intent:)", [intent]), "Intents.INListRideOptionsIntentHandling.confirm(intent:)") }
+    public func resolvePickupLocation(for intent: INListRideOptionsIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INListRideOptionsIntentHandling.resolvePickupLocation(for:with:)", [intent, completion]) }
+    public func resolvePickupLocation(for intent: INListRideOptionsIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INListRideOptionsIntentHandling.resolvePickupLocation(for:)", [intent]), "Intents.INListRideOptionsIntentHandling.resolvePickupLocation(for:)") }
+    public func resolveDropOffLocation(for intent: INListRideOptionsIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INListRideOptionsIntentHandling.resolveDropOffLocation(for:with:)", [intent, completion]) }
+    public func resolveDropOffLocation(for intent: INListRideOptionsIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INListRideOptionsIntentHandling.resolveDropOffLocation(for:)", [intent]), "Intents.INListRideOptionsIntentHandling.resolveDropOffLocation(for:)") }
+}
+public enum INListRideOptionsIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureRequiringAppLaunchMustVerifyCredentials = 6
+    case failureRequiringAppLaunchNoServiceInArea = 7
+    case failureRequiringAppLaunchServiceTemporarilyUnavailable = 8
+    case failureRequiringAppLaunchPreviousRideNeedsCompletion = 9
+    case failurePreviousRideNeedsFeedback = 10
+}
+open class INListRideOptionsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INListRideOptionsIntentResponse() } }
+    public init(code: INListRideOptionsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INListRideOptionsIntentResponse.code", code as INListRideOptionsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INListRideOptionsIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INListRideOptionsIntentResponseCode { get { _stubValues.get("INListRideOptionsIntentResponse.code", "Intents.INListRideOptionsIntentResponse.code", Behaviour.value("Intents.INListRideOptionsIntentResponse.code", [self])) } }
+    open var rideOptions: [INRideOption]? { get { _stubValues.get("INListRideOptionsIntentResponse.rideOptions", "Intents.INListRideOptionsIntentResponse.rideOptions", Behaviour.value("Intents.INListRideOptionsIntentResponse.rideOptions", [self])) } set { _stubValues.set("INListRideOptionsIntentResponse.rideOptions", newValue); Behaviour.call("Intents.INListRideOptionsIntentResponse.rideOptions=", [self, newValue]) } }
+    open var paymentMethods: [INPaymentMethod]? { get { _stubValues.get("INListRideOptionsIntentResponse.paymentMethods", "Intents.INListRideOptionsIntentResponse.paymentMethods", Behaviour.value("Intents.INListRideOptionsIntentResponse.paymentMethods", [self])) } set { _stubValues.set("INListRideOptionsIntentResponse.paymentMethods", newValue); Behaviour.call("Intents.INListRideOptionsIntentResponse.paymentMethods=", [self, newValue]) } }
+    open var expirationDate: Date? { get { _stubValues.get("INListRideOptionsIntentResponse.expirationDate", "Intents.INListRideOptionsIntentResponse.expirationDate", Behaviour.value("Intents.INListRideOptionsIntentResponse.expirationDate", [self])) } set { _stubValues.set("INListRideOptionsIntentResponse.expirationDate", newValue); Behaviour.call("Intents.INListRideOptionsIntentResponse.expirationDate=", [self, newValue]) } }
+}
+public enum INLocationSearchType: Int, @unchecked Sendable {
+    case unknown = 0
+    case byLocationTrigger = 1
+}
+open class INLocationSearchTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INLocationSearchTypeResolutionResult() } }
+    open class func success(with resolvedLocationSearchType: INLocationSearchType) -> Self { Stub.answer(Behaviour.value("Intents.INLocationSearchTypeResolutionResult.success(with:)", [resolvedLocationSearchType]), "Intents.INLocationSearchTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with locationSearchTypeToConfirm: INLocationSearchType) -> Self { Stub.answer(Behaviour.value("Intents.INLocationSearchTypeResolutionResult.confirmationRequired(with:)", [locationSearchTypeToConfirm]), "Intents.INLocationSearchTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INLodgingReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INLodgingReservation() } }
+    open var reservationDuration: INDateComponentsRange { get { _stubValues.get("INLodgingReservation.reservationDuration", "Intents.INLodgingReservation.reservationDuration", Behaviour.value("Intents.INLodgingReservation.reservationDuration", [self])) } }
+    public var numberOfAdults: Int? { get { _stubValues.get("INLodgingReservation.numberOfAdults", "Intents.INLodgingReservation.numberOfAdults", Behaviour.value("Intents.INLodgingReservation.numberOfAdults", [self])) } }
+    public var numberOfChildren: Int? { get { _stubValues.get("INLodgingReservation.numberOfChildren", "Intents.INLodgingReservation.numberOfChildren", Behaviour.value("Intents.INLodgingReservation.numberOfChildren", [self])) } }
+}
+open class INMassResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMassResolutionResult() } }
+    open class func success(with resolvedMass: Measurement<UnitMass>) -> Self { Stub.answer(Behaviour.value("Intents.INMassResolutionResult.success(with:)", [resolvedMass]), "Intents.INMassResolutionResult.success(with:)") }
+    open class func disambiguation(with massToDisambiguate: [Measurement<UnitMass>]) -> Self { Stub.answer(Behaviour.value("Intents.INMassResolutionResult.disambiguation(with:)", [massToDisambiguate]), "Intents.INMassResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with massToConfirm: Measurement<UnitMass>?) -> Self { Stub.answer(Behaviour.value("Intents.INMassResolutionResult.confirmationRequired(with:)", [massToConfirm]), "Intents.INMassResolutionResult.confirmationRequired(with:)") }
+}
+public enum INMediaAffinityType: Int, @unchecked Sendable {
+    case unknown = 0
+    case like = 1
+    case dislike = 2
+}
+open class INMediaAffinityTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMediaAffinityTypeResolutionResult() } }
+    open class func success(with resolvedMediaAffinityType: INMediaAffinityType) -> Self { Stub.answer(Behaviour.value("Intents.INMediaAffinityTypeResolutionResult.success(with:)", [resolvedMediaAffinityType]), "Intents.INMediaAffinityTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with mediaAffinityTypeToConfirm: INMediaAffinityType) -> Self { Stub.answer(Behaviour.value("Intents.INMediaAffinityTypeResolutionResult.confirmationRequired(with:)", [mediaAffinityTypeToConfirm]), "Intents.INMediaAffinityTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INMediaDestinationReference: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INMediaDestinationReference() } }
+    open class func library() -> Self { Stub.answer(Behaviour.value("Intents.INMediaDestinationReference.library()", []), "Intents.INMediaDestinationReference.library()") }
+    open class func playlistDestination(withName playlistName: String) -> Self { Stub.answer(Behaviour.value("Intents.INMediaDestinationReference.playlistDestination(withName:)", [playlistName]), "Intents.INMediaDestinationReference.playlistDestination(withName:)") }
+    open var mediaDestinationType: INMediaDestinationType { get { _stubValues.get("INMediaDestinationReference.mediaDestinationType", "Intents.INMediaDestinationReference.mediaDestinationType", Behaviour.value("Intents.INMediaDestinationReference.mediaDestinationType", [self])) } }
+    open var playlistName: String? { get { _stubValues.get("INMediaDestinationReference.playlistName", "Intents.INMediaDestinationReference.playlistName", Behaviour.value("Intents.INMediaDestinationReference.playlistName", [self])) } }
+}
+extension INMediaDestinationReference: _StubMakeable {}
+open class INMediaDestinationResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMediaDestinationResolutionResult() } }
+    open class func success(with resolvedMediaDestination: INMediaDestination) -> Self { Stub.answer(Behaviour.value("Intents.INMediaDestinationResolutionResult.success(with:)", [resolvedMediaDestination]), "Intents.INMediaDestinationResolutionResult.success(with:)") }
+    open class func disambiguation(with mediaDestinationsToDisambiguate: [INMediaDestination]) -> Self { Stub.answer(Behaviour.value("Intents.INMediaDestinationResolutionResult.disambiguation(with:)", [mediaDestinationsToDisambiguate]), "Intents.INMediaDestinationResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with mediaDestinationToConfirm: INMediaDestination?) -> Self { Stub.answer(Behaviour.value("Intents.INMediaDestinationResolutionResult.confirmationRequired(with:)", [mediaDestinationToConfirm]), "Intents.INMediaDestinationResolutionResult.confirmationRequired(with:)") }
+}
+public enum INMediaDestinationType: Int, @unchecked Sendable {
+    case unknown = 0
+    case library = 1
+    case playlist = 2
+}
+open class INMediaItem: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INMediaItem() } }
+    public init(identifier: String?, title: String?, type: INMediaItemType, artwork: INImage?, artist: String?) { super.init(); _stubValues.set("INMediaItem.identifier", identifier as String?); _stubValues.set("INMediaItem.title", title as String?); _stubValues.set("INMediaItem.type", type as INMediaItemType); _stubValues.set("INMediaItem.artwork", artwork as INImage?); _stubValues.set("INMediaItem.artist", artist as String?); Behaviour.call("Intents.INMediaItem.init(identifier:title:type:artwork:artist:)", [self, identifier, title, type, artwork, artist]) }
+    public convenience init(identifier: String?, title: String?, type: INMediaItemType, artwork: INImage?) { self.init(); _stubValues.set("INMediaItem.identifier", identifier as String?); _stubValues.set("INMediaItem.title", title as String?); _stubValues.set("INMediaItem.type", type as INMediaItemType); _stubValues.set("INMediaItem.artwork", artwork as INImage?); Behaviour.call("Intents.INMediaItem.init(identifier:title:type:artwork:)", [self, identifier, title, type, artwork]) }
+    open var identifier: String? { get { _stubValues.get("INMediaItem.identifier", "Intents.INMediaItem.identifier", Behaviour.value("Intents.INMediaItem.identifier", [self])) } }
+    open var title: String? { get { _stubValues.get("INMediaItem.title", "Intents.INMediaItem.title", Behaviour.value("Intents.INMediaItem.title", [self])) } }
+    open var type: INMediaItemType { get { _stubValues.get("INMediaItem.type", "Intents.INMediaItem.type", Behaviour.value("Intents.INMediaItem.type", [self])) } }
+    open var artwork: INImage? { get { _stubValues.get("INMediaItem.artwork", "Intents.INMediaItem.artwork", Behaviour.value("Intents.INMediaItem.artwork", [self])) } }
+    open var artist: String? { get { _stubValues.get("INMediaItem.artist", "Intents.INMediaItem.artist", Behaviour.value("Intents.INMediaItem.artist", [self])) } }
+}
+extension INMediaItem: _StubMakeable {}
+open class INMediaItemResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMediaItemResolutionResult() } }
+    open class func success(with resolvedMediaItem: INMediaItem) -> Self { Stub.answer(Behaviour.value("Intents.INMediaItemResolutionResult.success(with:)", [resolvedMediaItem]), "Intents.INMediaItemResolutionResult.success(with:)") }
+    open class func successes(with resolvedMediaItems: [INMediaItem]) -> [INMediaItemResolutionResult] { Stub.answer(Behaviour.value("Intents.INMediaItemResolutionResult.successes(with:)", [resolvedMediaItems]), "Intents.INMediaItemResolutionResult.successes(with:)") }
+    open class func disambiguation(with mediaItemsToDisambiguate: [INMediaItem]) -> Self { Stub.answer(Behaviour.value("Intents.INMediaItemResolutionResult.disambiguation(with:)", [mediaItemsToDisambiguate]), "Intents.INMediaItemResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with mediaItemToConfirm: INMediaItem?) -> Self { Stub.answer(Behaviour.value("Intents.INMediaItemResolutionResult.confirmationRequired(with:)", [mediaItemToConfirm]), "Intents.INMediaItemResolutionResult.confirmationRequired(with:)") }
+}
+public enum INMediaItemType: Int, @unchecked Sendable {
+    case unknown = 0
+    case song = 1
+    case album = 2
+    case artist = 3
+    case genre = 4
+    case playlist = 5
+    case podcastShow = 6
+    case podcastEpisode = 7
+    case podcastPlaylist = 8
+    case musicStation = 9
+    case audioBook = 10
+    case movie = 11
+    case tvShow = 12
+    case tvShowEpisode = 13
+    case musicVideo = 14
+    case podcastStation = 15
+    case radioStation = 16
+    case station = 17
+    case music = 18
+    case algorithmicRadioStation = 19
+    case news = 20
+}
+public enum INMediaReference: Int, @unchecked Sendable {
+    case unknown = 0
+    case currentlyPlaying = 1
+    case my = 2
+}
+open class INMediaSearch: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INMediaSearch() } }
+    open var mediaType: INMediaItemType { get { _stubValues.get("INMediaSearch.mediaType", "Intents.INMediaSearch.mediaType", Behaviour.value("Intents.INMediaSearch.mediaType", [self])) } }
+    open var sortOrder: INMediaSortOrder { get { _stubValues.get("INMediaSearch.sortOrder", "Intents.INMediaSearch.sortOrder", Behaviour.value("Intents.INMediaSearch.sortOrder", [self])) } }
+    open var mediaName: String? { get { _stubValues.get("INMediaSearch.mediaName", "Intents.INMediaSearch.mediaName", Behaviour.value("Intents.INMediaSearch.mediaName", [self])) } }
+    open var artistName: String? { get { _stubValues.get("INMediaSearch.artistName", "Intents.INMediaSearch.artistName", Behaviour.value("Intents.INMediaSearch.artistName", [self])) } }
+    open var albumName: String? { get { _stubValues.get("INMediaSearch.albumName", "Intents.INMediaSearch.albumName", Behaviour.value("Intents.INMediaSearch.albumName", [self])) } }
+    open var genreNames: [String]? { get { _stubValues.get("INMediaSearch.genreNames", "Intents.INMediaSearch.genreNames", Behaviour.value("Intents.INMediaSearch.genreNames", [self])) } }
+    open var moodNames: [String]? { get { _stubValues.get("INMediaSearch.moodNames", "Intents.INMediaSearch.moodNames", Behaviour.value("Intents.INMediaSearch.moodNames", [self])) } }
+    open var releaseDate: INDateComponentsRange? { get { _stubValues.get("INMediaSearch.releaseDate", "Intents.INMediaSearch.releaseDate", Behaviour.value("Intents.INMediaSearch.releaseDate", [self])) } }
+    open var reference: INMediaReference { get { _stubValues.get("INMediaSearch.reference", "Intents.INMediaSearch.reference", Behaviour.value("Intents.INMediaSearch.reference", [self])) } }
+    open var mediaIdentifier: String? { get { _stubValues.get("INMediaSearch.mediaIdentifier", "Intents.INMediaSearch.mediaIdentifier", Behaviour.value("Intents.INMediaSearch.mediaIdentifier", [self])) } }
+    open var activityNames: [String]? { get { _stubValues.get("INMediaSearch.activityNames", "Intents.INMediaSearch.activityNames", Behaviour.value("Intents.INMediaSearch.activityNames", [self])) } }
+}
+extension INMediaSearch: _StubMakeable {}
+public enum INMediaSortOrder: Int, @unchecked Sendable {
+    case unknown = 0
+    case newest = 1
+    case oldest = 2
+    case best = 3
+    case worst = 4
+    case popular = 5
+    case unpopular = 6
+    case trending = 7
+    case recommended = 8
+}
+open class INMediaUserContext: INUserContext {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMediaUserContext() } }
+    open var subscriptionStatus: INMediaUserContext.SubscriptionStatus { get { _stubValues.get("INMediaUserContext.subscriptionStatus", "Intents.INMediaUserContext.subscriptionStatus", Behaviour.value("Intents.INMediaUserContext.subscriptionStatus", [self])) } set { _stubValues.set("INMediaUserContext.subscriptionStatus", newValue); Behaviour.call("Intents.INMediaUserContext.subscriptionStatus=", [self, newValue]) } }
+    public var numberOfLibraryItems: Int? { get { _stubValues.get("INMediaUserContext.numberOfLibraryItems", "Intents.INMediaUserContext.numberOfLibraryItems", Behaviour.value("Intents.INMediaUserContext.numberOfLibraryItems", [self])) } set { _stubValues.set("INMediaUserContext.numberOfLibraryItems", newValue); Behaviour.call("Intents.INMediaUserContext.numberOfLibraryItems=", [self, newValue]) } }
+    public enum SubscriptionStatus: Int, @unchecked Sendable {
+        case unknown = 0
+        case notSubscribed = 1
+        case subscribed = 2
+    }
+}
+public enum INMessageType: Int, @unchecked Sendable {
+    case unspecified = 0
+    case text = 1
+    case audio = 2
+    case digitalTouch = 3
+    case handwriting = 4
+    case sticker = 5
+    case tapbackLiked = 6
+    case tapbackDisliked = 7
+    case tapbackEmphasized = 8
+    case tapbackLoved = 9
+    case tapbackQuestioned = 10
+    case tapbackLaughed = 11
+    case mediaCalendar = 12
+    case mediaLocation = 13
+    case mediaAddressCard = 14
+    case mediaImage = 15
+    case mediaVideo = 16
+    case mediaPass = 17
+    case mediaAudio = 18
+    case paymentSent = 19
+    case paymentRequest = 20
+    case paymentNote = 21
+    case animoji = 22
+    case activitySnippet = 23
+    case file = 24
+    case link = 25
+    case reaction = 26
+    case mediaAnimatedImage = 27
+    case thirdPartyAttachment = 28
+}
+open class INMessage: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INMessage() } }
+    public convenience init(identifier: String, conversationIdentifier: String?, content: String?, dateSent: Date?, sender: INPerson?, recipients: [INPerson]?, messageType: INMessageType) { self.init(); _stubValues.set("INMessage.identifier", identifier as String); _stubValues.set("INMessage.conversationIdentifier", conversationIdentifier as String?); _stubValues.set("INMessage.content", content as String?); _stubValues.set("INMessage.dateSent", dateSent as Date?); _stubValues.set("INMessage.sender", sender as INPerson?); _stubValues.set("INMessage.recipients", recipients as [INPerson]?); _stubValues.set("INMessage.messageType", messageType as INMessageType); Behaviour.call("Intents.INMessage.init(identifier:conversationIdentifier:content:dateSent:sender:recipients:messageType:)", [self, identifier, conversationIdentifier, content, dateSent, sender, recipients, messageType]) }
+    public convenience init(identifier: String, content: String?, dateSent: Date?, sender: INPerson?, recipients: [INPerson]?) { self.init(); _stubValues.set("INMessage.identifier", identifier as String); _stubValues.set("INMessage.content", content as String?); _stubValues.set("INMessage.dateSent", dateSent as Date?); _stubValues.set("INMessage.sender", sender as INPerson?); _stubValues.set("INMessage.recipients", recipients as [INPerson]?); Behaviour.call("Intents.INMessage.init(identifier:content:dateSent:sender:recipients:)", [self, identifier, content, dateSent, sender, recipients]) }
+    open var identifier: String { get { _stubValues.get("INMessage.identifier", "Intents.INMessage.identifier", Behaviour.value("Intents.INMessage.identifier", [self])) } }
+    open var conversationIdentifier: String? { get { _stubValues.get("INMessage.conversationIdentifier", "Intents.INMessage.conversationIdentifier", Behaviour.value("Intents.INMessage.conversationIdentifier", [self])) } }
+    open var content: String? { get { _stubValues.get("INMessage.content", "Intents.INMessage.content", Behaviour.value("Intents.INMessage.content", [self])) } }
+    open var dateSent: Date? { get { _stubValues.get("INMessage.dateSent", "Intents.INMessage.dateSent", Behaviour.value("Intents.INMessage.dateSent", [self])) } }
+    open var sender: INPerson? { get { _stubValues.get("INMessage.sender", "Intents.INMessage.sender", Behaviour.value("Intents.INMessage.sender", [self])) } }
+    open var recipients: [INPerson]? { get { _stubValues.get("INMessage.recipients", "Intents.INMessage.recipients", Behaviour.value("Intents.INMessage.recipients", [self])) } }
+    open var messageType: INMessageType { get { _stubValues.get("INMessage.messageType", "Intents.INMessage.messageType", Behaviour.value("Intents.INMessage.messageType", [self])) } }
+    open var serviceName: String? { get { _stubValues.get("INMessage.serviceName", "Intents.INMessage.serviceName", Behaviour.value("Intents.INMessage.serviceName", [self])) } }
+    open var attachmentFiles: [INFile]? { get { _stubValues.get("INMessage.attachmentFiles", "Intents.INMessage.attachmentFiles", Behaviour.value("Intents.INMessage.attachmentFiles", [self])) } }
+    open var numberOfAttachments: NSNumber? { get { _stubValues.get("INMessage.numberOfAttachments", "Intents.INMessage.numberOfAttachments", Behaviour.value("Intents.INMessage.numberOfAttachments", [self])) } }
+    open var audioMessageFile: INFile? { get { _stubValues.get("INMessage.audioMessageFile", "Intents.INMessage.audioMessageFile", Behaviour.value("Intents.INMessage.audioMessageFile", [self])) } }
+    open var linkMetadata: INMessageLinkMetadata? { get { _stubValues.get("INMessage.linkMetadata", "Intents.INMessage.linkMetadata", Behaviour.value("Intents.INMessage.linkMetadata", [self])) } }
+    open var sticker: INSticker? { get { _stubValues.get("INMessage.sticker", "Intents.INMessage.sticker", Behaviour.value("Intents.INMessage.sticker", [self])) } set { _stubValues.set("INMessage.sticker", newValue); Behaviour.call("Intents.INMessage.sticker=", [self, newValue]) } }
+    open var reaction: INMessageReaction? { get { _stubValues.get("INMessage.reaction", "Intents.INMessage.reaction", Behaviour.value("Intents.INMessage.reaction", [self])) } set { _stubValues.set("INMessage.reaction", newValue); Behaviour.call("Intents.INMessage.reaction=", [self, newValue]) } }
+}
+extension INMessage: _StubMakeable {}
+public enum INMessageAttribute: Int, @unchecked Sendable {
+    case unknown = 0
+    case read = 1
+    case unread = 2
+    case flagged = 3
+    case unflagged = 4
+    case played = 5
+}
+public struct INMessageAttributeOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var read: INMessageAttributeOptions { INMessageAttributeOptions(rawValue: 1 << 0) }
+    public static var unread: INMessageAttributeOptions { INMessageAttributeOptions(rawValue: 1 << 1) }
+    public static var flagged: INMessageAttributeOptions { INMessageAttributeOptions(rawValue: 1 << 2) }
+    public static var unflagged: INMessageAttributeOptions { INMessageAttributeOptions(rawValue: 1 << 3) }
+    public static var played: INMessageAttributeOptions { INMessageAttributeOptions(rawValue: 1 << 4) }
+}
+open class INMessageAttributeOptionsResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMessageAttributeOptionsResolutionResult() } }
+    open class func success(with resolvedMessageAttributeOptions: INMessageAttributeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INMessageAttributeOptionsResolutionResult.success(with:)", [resolvedMessageAttributeOptions]), "Intents.INMessageAttributeOptionsResolutionResult.success(with:)") }
+    open class func confirmationRequired(with messageAttributeOptionsToConfirm: INMessageAttributeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INMessageAttributeOptionsResolutionResult.confirmationRequired(with:)", [messageAttributeOptionsToConfirm]), "Intents.INMessageAttributeOptionsResolutionResult.confirmationRequired(with:)") }
+}
+open class INMessageAttributeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INMessageAttributeResolutionResult() } }
+    open class func success(with resolvedMessageAttribute: INMessageAttribute) -> Self { Stub.answer(Behaviour.value("Intents.INMessageAttributeResolutionResult.success(with:)", [resolvedMessageAttribute]), "Intents.INMessageAttributeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with messageAttributeToConfirm: INMessageAttribute) -> Self { Stub.answer(Behaviour.value("Intents.INMessageAttributeResolutionResult.confirmationRequired(with:)", [messageAttributeToConfirm]), "Intents.INMessageAttributeResolutionResult.confirmationRequired(with:)") }
+}
+open class INMessageLinkMetadata: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INMessageLinkMetadata() } }
+    public init(siteName: String?, summary: String?, title: String?, openGraphType: String?, linkURL: URL?) { super.init(); _stubValues.set("INMessageLinkMetadata.siteName", siteName as String?); _stubValues.set("INMessageLinkMetadata.summary", summary as String?); _stubValues.set("INMessageLinkMetadata.title", title as String?); _stubValues.set("INMessageLinkMetadata.openGraphType", openGraphType as String?); _stubValues.set("INMessageLinkMetadata.linkURL", linkURL as URL?); Behaviour.call("Intents.INMessageLinkMetadata.init(siteName:summary:title:openGraphType:linkURL:)", [self, siteName, summary, title, openGraphType, linkURL]) }
+    open var siteName: String? { get { _stubValues.get("INMessageLinkMetadata.siteName", "Intents.INMessageLinkMetadata.siteName", Behaviour.value("Intents.INMessageLinkMetadata.siteName", [self])) } set { _stubValues.set("INMessageLinkMetadata.siteName", newValue); Behaviour.call("Intents.INMessageLinkMetadata.siteName=", [self, newValue]) } }
+    open var summary: String? { get { _stubValues.get("INMessageLinkMetadata.summary", "Intents.INMessageLinkMetadata.summary", Behaviour.value("Intents.INMessageLinkMetadata.summary", [self])) } set { _stubValues.set("INMessageLinkMetadata.summary", newValue); Behaviour.call("Intents.INMessageLinkMetadata.summary=", [self, newValue]) } }
+    open var title: String? { get { _stubValues.get("INMessageLinkMetadata.title", "Intents.INMessageLinkMetadata.title", Behaviour.value("Intents.INMessageLinkMetadata.title", [self])) } set { _stubValues.set("INMessageLinkMetadata.title", newValue); Behaviour.call("Intents.INMessageLinkMetadata.title=", [self, newValue]) } }
+    open var openGraphType: String? { get { _stubValues.get("INMessageLinkMetadata.openGraphType", "Intents.INMessageLinkMetadata.openGraphType", Behaviour.value("Intents.INMessageLinkMetadata.openGraphType", [self])) } set { _stubValues.set("INMessageLinkMetadata.openGraphType", newValue); Behaviour.call("Intents.INMessageLinkMetadata.openGraphType=", [self, newValue]) } }
+    open var linkURL: URL? { get { _stubValues.get("INMessageLinkMetadata.linkURL", "Intents.INMessageLinkMetadata.linkURL", Behaviour.value("Intents.INMessageLinkMetadata.linkURL", [self])) } set { _stubValues.set("INMessageLinkMetadata.linkURL", newValue); Behaviour.call("Intents.INMessageLinkMetadata.linkURL=", [self, newValue]) } }
+}
+extension INMessageLinkMetadata: _StubMakeable {}
+open class INMessageReaction: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INMessageReaction() } }
+    public init(reactionType: INMessageReactionType, reactionDescription: String?, emoji: String?) { super.init(); _stubValues.set("INMessageReaction.reactionType", reactionType as INMessageReactionType); _stubValues.set("INMessageReaction.reactionDescription", reactionDescription as String?); _stubValues.set("INMessageReaction.emoji", emoji as String?); Behaviour.call("Intents.INMessageReaction.init(reactionType:reactionDescription:emoji:)", [self, reactionType, reactionDescription, emoji]) }
+    open var reactionType: INMessageReactionType { get { _stubValues.get("INMessageReaction.reactionType", "Intents.INMessageReaction.reactionType", Behaviour.value("Intents.INMessageReaction.reactionType", [self])) } }
+    open var reactionDescription: String? { get { _stubValues.get("INMessageReaction.reactionDescription", "Intents.INMessageReaction.reactionDescription", Behaviour.value("Intents.INMessageReaction.reactionDescription", [self])) } }
+    open var emoji: String? { get { _stubValues.get("INMessageReaction.emoji", "Intents.INMessageReaction.emoji", Behaviour.value("Intents.INMessageReaction.emoji", [self])) } }
+}
+extension INMessageReaction: _StubMakeable {}
+public enum INMessageReactionType: Int, @unchecked Sendable {
+    case unknown = 0
+    case emoji = 1
+    case generic = 2
+}
+open class INNote: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INNote() } }
+    open var contents: [INNoteContent] { get { _stubValues.get("INNote.contents", "Intents.INNote.contents", Behaviour.value("Intents.INNote.contents", [self])) } }
+    open var createdDateComponents: DateComponents? { get { _stubValues.get("INNote.createdDateComponents", "Intents.INNote.createdDateComponents", Behaviour.value("Intents.INNote.createdDateComponents", [self])) } }
+    open var modifiedDateComponents: DateComponents? { get { _stubValues.get("INNote.modifiedDateComponents", "Intents.INNote.modifiedDateComponents", Behaviour.value("Intents.INNote.modifiedDateComponents", [self])) } }
+    open var identifier: String? { get { _stubValues.get("INNote.identifier", "Intents.INNote.identifier", Behaviour.value("Intents.INNote.identifier", [self])) } }
+}
+extension INNote: _StubMakeable {}
+open class INNoteContent: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INNoteContent() } }
+}
+extension INNoteContent: _StubMakeable {}
+open class INNoteContentResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INNoteContentResolutionResult() } }
+    open class func success(with resolvedNoteContent: INNoteContent) -> Self { Stub.answer(Behaviour.value("Intents.INNoteContentResolutionResult.success(with:)", [resolvedNoteContent]), "Intents.INNoteContentResolutionResult.success(with:)") }
+    open class func disambiguation(with noteContentsToDisambiguate: [INNoteContent]) -> Self { Stub.answer(Behaviour.value("Intents.INNoteContentResolutionResult.disambiguation(with:)", [noteContentsToDisambiguate]), "Intents.INNoteContentResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with noteContentToConfirm: INNoteContent?) -> Self { Stub.answer(Behaviour.value("Intents.INNoteContentResolutionResult.confirmationRequired(with:)", [noteContentToConfirm]), "Intents.INNoteContentResolutionResult.confirmationRequired(with:)") }
+}
+public enum INNoteContentType: Int, @unchecked Sendable {
+    case unknown = 0
+    case text = 1
+    case image = 2
+}
+open class INNoteContentTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INNoteContentTypeResolutionResult() } }
+    open class func success(with resolvedNoteContentType: INNoteContentType) -> Self { Stub.answer(Behaviour.value("Intents.INNoteContentTypeResolutionResult.success(with:)", [resolvedNoteContentType]), "Intents.INNoteContentTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with noteContentTypeToConfirm: INNoteContentType) -> Self { Stub.answer(Behaviour.value("Intents.INNoteContentTypeResolutionResult.confirmationRequired(with:)", [noteContentTypeToConfirm]), "Intents.INNoteContentTypeResolutionResult.confirmationRequired(with:)") }
+}
+open class INNoteResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INNoteResolutionResult() } }
+    open class func success(with resolvedNote: INNote) -> Self { Stub.answer(Behaviour.value("Intents.INNoteResolutionResult.success(with:)", [resolvedNote]), "Intents.INNoteResolutionResult.success(with:)") }
+    open class func disambiguation(with notesToDisambiguate: [INNote]) -> Self { Stub.answer(Behaviour.value("Intents.INNoteResolutionResult.disambiguation(with:)", [notesToDisambiguate]), "Intents.INNoteResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with noteToConfirm: INNote?) -> Self { Stub.answer(Behaviour.value("Intents.INNoteResolutionResult.confirmationRequired(with:)", [noteToConfirm]), "Intents.INNoteResolutionResult.confirmationRequired(with:)") }
+}
+public enum INNotebookItemType: Int, @unchecked Sendable {
+    case unknown = 0
+    case note = 1
+    case taskList = 2
+    case task = 3
+}
+open class INNotebookItemTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INNotebookItemTypeResolutionResult() } }
+    open class func success(with resolvedNotebookItemType: INNotebookItemType) -> Self { Stub.answer(Behaviour.value("Intents.INNotebookItemTypeResolutionResult.success(with:)", [resolvedNotebookItemType]), "Intents.INNotebookItemTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with notebookItemTypeToConfirm: INNotebookItemType) -> Self { Stub.answer(Behaviour.value("Intents.INNotebookItemTypeResolutionResult.confirmationRequired(with:)", [notebookItemTypeToConfirm]), "Intents.INNotebookItemTypeResolutionResult.confirmationRequired(with:)") }
+    public static func disambiguation(with notebookItemTypesToDisambiguate: [INNotebookItemType]) -> Self { Stub.answer(Behaviour.value("Intents.INNotebookItemTypeResolutionResult.disambiguation(with:)", [notebookItemTypesToDisambiguate]), "Intents.INNotebookItemTypeResolutionResult.disambiguation(with:)") }
+}
 open class INObjectCollection<ObjectType>: NSObject where ObjectType : AnyObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INObjectCollection() } }
     open var sections: [INObjectSection<ObjectType>] { get { _stubValues.get("INObjectCollection.sections", "Intents.INObjectCollection.sections", Behaviour.value("Intents.INObjectCollection.sections", [self])) } }
     open var allItems: [ObjectType] { get { _stubValues.get("INObjectCollection.allItems", "Intents.INObjectCollection.allItems", Behaviour.value("Intents.INObjectCollection.allItems", [self])) } }
+    open var usesIndexedCollation: Bool { get { _stubValues.get("INObjectCollection.usesIndexedCollation", "Intents.INObjectCollection.usesIndexedCollation", Behaviour.value("Intents.INObjectCollection.usesIndexedCollation", [self])) } set { _stubValues.set("INObjectCollection.usesIndexedCollation", newValue); Behaviour.call("Intents.INObjectCollection.usesIndexedCollation=", [self, newValue]) } }
     public init(sections: [INObjectSection<ObjectType>]) { super.init(); _stubValues.set("INObjectCollection.sections", sections as [INObjectSection<ObjectType>]); Behaviour.call("Intents.INObjectCollection.init(sections:)", [self, sections]) }
     public convenience init(items: [ObjectType]) { self.init(); Behaviour.call("Intents.INObjectCollection.init(items:)", [self, items]) }
 }
 extension INObjectCollection: _StubMakeable {}
+open class INObjectResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INObjectResolutionResult() } }
+}
 open class INObjectSection<ObjectType>: NSObject where ObjectType : AnyObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -106,23 +2157,251 @@ open class INObjectSection<ObjectType>: NSObject where ObjectType : AnyObject {
     public init(title: String?, items: [ObjectType]) { super.init(); _stubValues.set("INObjectSection.title", title as String?); _stubValues.set("INObjectSection.items", items as [ObjectType]); Behaviour.call("Intents.INObjectSection.init(title:items:)", [self, title, items]) }
 }
 extension INObjectSection: _StubMakeable {}
+public enum INOutgoingMessageType: Int, @unchecked Sendable {
+    case unknown = 0
+    case outgoingMessageText = 1
+    case outgoingMessageAudio = 2
+}
+open class INOutgoingMessageTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INOutgoingMessageTypeResolutionResult() } }
+    open class func success(with resolvedOutgoingMessageType: INOutgoingMessageType) -> Self { Stub.answer(Behaviour.value("Intents.INOutgoingMessageTypeResolutionResult.success(with:)", [resolvedOutgoingMessageType]), "Intents.INOutgoingMessageTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with outgoingMessageTypeToConfirm: INOutgoingMessageType) -> Self { Stub.answer(Behaviour.value("Intents.INOutgoingMessageTypeResolutionResult.confirmationRequired(with:)", [outgoingMessageTypeToConfirm]), "Intents.INOutgoingMessageTypeResolutionResult.confirmationRequired(with:)") }
+}
 open class INParameter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INParameter() } }
     public convenience init(for aClass: AnyClass, keyPath: String) { self.init(); Behaviour.call("Intents.INParameter.init(for:keyPath:)", [self, aClass, keyPath]) }
+    open var parameterClass: AnyClass { get { _stubValues.get("INParameter.parameterClass", "Intents.INParameter.parameterClass", Behaviour.value("Intents.INParameter.parameterClass", [self])) } }
+    open var parameterKeyPath: String { get { _stubValues.get("INParameter.parameterKeyPath", "Intents.INParameter.parameterKeyPath", Behaviour.value("Intents.INParameter.parameterKeyPath", [self])) } }
     open func isEqual(to parameter: INParameter) -> Bool { Stub.answer(Behaviour.value("Intents.INParameter.isEqual(to:)", [self, parameter]), "Intents.INParameter.isEqual(to:)") }
+    open func setIndex(_ index: Int, forSubKeyPath subKeyPath: String) { Behaviour.call("Intents.INParameter.setIndex(_:forSubKeyPath:)", [self, index, subKeyPath]) }
+    open func index(forSubKeyPath subKeyPath: String) -> Int { Stub.answer(Behaviour.value("Intents.INParameter.index(forSubKeyPath:)", [self, subKeyPath]), "Intents.INParameter.index(forSubKeyPath:)") }
 }
 extension INParameter: _StubMakeable {}
+open class INPauseWorkoutIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPauseWorkoutIntent() } }
+}
+public protocol INPauseWorkoutIntentHandling: AnyObject {
+    func handle(intent: INPauseWorkoutIntent, completion: @escaping (INPauseWorkoutIntentResponse) -> Void)
+    func handle(intent: INPauseWorkoutIntent) async -> INPauseWorkoutIntentResponse
+    func confirm(intent: INPauseWorkoutIntent, completion: @escaping (INPauseWorkoutIntentResponse) -> Void)
+    func confirm(intent: INPauseWorkoutIntent) async -> INPauseWorkoutIntentResponse
+    func resolveWorkoutName(for intent: INPauseWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveWorkoutName(for intent: INPauseWorkoutIntent) async -> INSpeakableStringResolutionResult
+}
+extension INPauseWorkoutIntentHandling {
+    public func handle(intent: INPauseWorkoutIntent, completion: @escaping (INPauseWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INPauseWorkoutIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INPauseWorkoutIntent) async -> INPauseWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INPauseWorkoutIntentHandling.handle(intent:)", [intent]), "Intents.INPauseWorkoutIntentHandling.handle(intent:)") }
+    public func confirm(intent: INPauseWorkoutIntent, completion: @escaping (INPauseWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INPauseWorkoutIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INPauseWorkoutIntent) async -> INPauseWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INPauseWorkoutIntentHandling.confirm(intent:)", [intent]), "Intents.INPauseWorkoutIntentHandling.confirm(intent:)") }
+    public func resolveWorkoutName(for intent: INPauseWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INPauseWorkoutIntentHandling.resolveWorkoutName(for:with:)", [intent, completion]) }
+    public func resolveWorkoutName(for intent: INPauseWorkoutIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INPauseWorkoutIntentHandling.resolveWorkoutName(for:)", [intent]), "Intents.INPauseWorkoutIntentHandling.resolveWorkoutName(for:)") }
+}
+public enum INPauseWorkoutIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureNoMatchingWorkout = 5
+    case handleInApp = 6
+    case success = 7
+}
+open class INPauseWorkoutIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPauseWorkoutIntentResponse() } }
+    public init(code: INPauseWorkoutIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INPauseWorkoutIntentResponse.code", code as INPauseWorkoutIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INPauseWorkoutIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INPauseWorkoutIntentResponseCode { get { _stubValues.get("INPauseWorkoutIntentResponse.code", "Intents.INPauseWorkoutIntentResponse.code", Behaviour.value("Intents.INPauseWorkoutIntentResponse.code", [self])) } }
+}
+open class INPayBillIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPayBillIntent() } }
+    public init(billPayee: INBillPayee?, from fromAccount: INPaymentAccount?, transactionAmount: INPaymentAmount?, transactionScheduledDate: INDateComponentsRange?, transactionNote: String?, billType: INBillType, dueDate: INDateComponentsRange?) { super.init(); _stubValues.set("INPayBillIntent.billPayee", billPayee as INBillPayee?); _stubValues.set("INPayBillIntent.transactionAmount", transactionAmount as INPaymentAmount?); _stubValues.set("INPayBillIntent.transactionScheduledDate", transactionScheduledDate as INDateComponentsRange?); _stubValues.set("INPayBillIntent.transactionNote", transactionNote as String?); _stubValues.set("INPayBillIntent.billType", billType as INBillType); _stubValues.set("INPayBillIntent.dueDate", dueDate as INDateComponentsRange?); Behaviour.call("Intents.INPayBillIntent.init(billPayee:from:transactionAmount:transactionScheduledDate:transactionNote:billType:dueDate:)", [self, billPayee, fromAccount, transactionAmount, transactionScheduledDate, transactionNote, billType, dueDate]) }
+    open var billPayee: INBillPayee? { get { _stubValues.get("INPayBillIntent.billPayee", "Intents.INPayBillIntent.billPayee", Behaviour.value("Intents.INPayBillIntent.billPayee", [self])) } }
+    open var fromAccount: INPaymentAccount? { get { _stubValues.get("INPayBillIntent.fromAccount", "Intents.INPayBillIntent.fromAccount", Behaviour.value("Intents.INPayBillIntent.fromAccount", [self])) } }
+    open var transactionAmount: INPaymentAmount? { get { _stubValues.get("INPayBillIntent.transactionAmount", "Intents.INPayBillIntent.transactionAmount", Behaviour.value("Intents.INPayBillIntent.transactionAmount", [self])) } }
+    open var transactionScheduledDate: INDateComponentsRange? { get { _stubValues.get("INPayBillIntent.transactionScheduledDate", "Intents.INPayBillIntent.transactionScheduledDate", Behaviour.value("Intents.INPayBillIntent.transactionScheduledDate", [self])) } }
+    open var transactionNote: String? { get { _stubValues.get("INPayBillIntent.transactionNote", "Intents.INPayBillIntent.transactionNote", Behaviour.value("Intents.INPayBillIntent.transactionNote", [self])) } }
+    open var billType: INBillType { get { _stubValues.get("INPayBillIntent.billType", "Intents.INPayBillIntent.billType", Behaviour.value("Intents.INPayBillIntent.billType", [self])) } }
+    open var dueDate: INDateComponentsRange? { get { _stubValues.get("INPayBillIntent.dueDate", "Intents.INPayBillIntent.dueDate", Behaviour.value("Intents.INPayBillIntent.dueDate", [self])) } }
+}
+public protocol INPayBillIntentHandling: AnyObject {
+    func handle(intent: INPayBillIntent, completion: @escaping (INPayBillIntentResponse) -> Void)
+    func handle(intent: INPayBillIntent) async -> INPayBillIntentResponse
+    func confirm(intent: INPayBillIntent, completion: @escaping (INPayBillIntentResponse) -> Void)
+    func confirm(intent: INPayBillIntent) async -> INPayBillIntentResponse
+    func resolveBillPayee(for intent: INPayBillIntent, with completion: @escaping (INBillPayeeResolutionResult) -> Void)
+    func resolveBillPayee(for intent: INPayBillIntent) async -> INBillPayeeResolutionResult
+    func resolveFromAccount(for intent: INPayBillIntent, with completion: @escaping (INPaymentAccountResolutionResult) -> Void)
+    func resolveFromAccount(for intent: INPayBillIntent) async -> INPaymentAccountResolutionResult
+    func resolveTransactionAmount(for intent: INPayBillIntent, with completion: @escaping (INPaymentAmountResolutionResult) -> Void)
+    func resolveTransactionAmount(for intent: INPayBillIntent) async -> INPaymentAmountResolutionResult
+    func resolveTransactionScheduledDate(for intent: INPayBillIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveTransactionScheduledDate(for intent: INPayBillIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveTransactionNote(for intent: INPayBillIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveTransactionNote(for intent: INPayBillIntent) async -> INStringResolutionResult
+    func resolveBillType(for intent: INPayBillIntent, with completion: @escaping (INBillTypeResolutionResult) -> Void)
+    func resolveBillType(for intent: INPayBillIntent) async -> INBillTypeResolutionResult
+    func resolveDueDate(for intent: INPayBillIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDueDate(for intent: INPayBillIntent) async -> INDateComponentsRangeResolutionResult
+}
+extension INPayBillIntentHandling {
+    public func handle(intent: INPayBillIntent, completion: @escaping (INPayBillIntentResponse) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INPayBillIntent) async -> INPayBillIntentResponse { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.handle(intent:)", [intent]), "Intents.INPayBillIntentHandling.handle(intent:)") }
+    public func confirm(intent: INPayBillIntent, completion: @escaping (INPayBillIntentResponse) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INPayBillIntent) async -> INPayBillIntentResponse { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.confirm(intent:)", [intent]), "Intents.INPayBillIntentHandling.confirm(intent:)") }
+    public func resolveBillPayee(for intent: INPayBillIntent, with completion: @escaping (INBillPayeeResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveBillPayee(for:with:)", [intent, completion]) }
+    public func resolveBillPayee(for intent: INPayBillIntent) async -> INBillPayeeResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveBillPayee(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveBillPayee(for:)") }
+    public func resolveFromAccount(for intent: INPayBillIntent, with completion: @escaping (INPaymentAccountResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveFromAccount(for:with:)", [intent, completion]) }
+    public func resolveFromAccount(for intent: INPayBillIntent) async -> INPaymentAccountResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveFromAccount(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveFromAccount(for:)") }
+    public func resolveTransactionAmount(for intent: INPayBillIntent, with completion: @escaping (INPaymentAmountResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveTransactionAmount(for:with:)", [intent, completion]) }
+    public func resolveTransactionAmount(for intent: INPayBillIntent) async -> INPaymentAmountResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveTransactionAmount(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveTransactionAmount(for:)") }
+    public func resolveTransactionScheduledDate(for intent: INPayBillIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveTransactionScheduledDate(for:with:)", [intent, completion]) }
+    public func resolveTransactionScheduledDate(for intent: INPayBillIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveTransactionScheduledDate(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveTransactionScheduledDate(for:)") }
+    public func resolveTransactionNote(for intent: INPayBillIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveTransactionNote(for:with:)", [intent, completion]) }
+    public func resolveTransactionNote(for intent: INPayBillIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveTransactionNote(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveTransactionNote(for:)") }
+    public func resolveBillType(for intent: INPayBillIntent, with completion: @escaping (INBillTypeResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveBillType(for:with:)", [intent, completion]) }
+    public func resolveBillType(for intent: INPayBillIntent) async -> INBillTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveBillType(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveBillType(for:)") }
+    public func resolveDueDate(for intent: INPayBillIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INPayBillIntentHandling.resolveDueDate(for:with:)", [intent, completion]) }
+    public func resolveDueDate(for intent: INPayBillIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INPayBillIntentHandling.resolveDueDate(for:)", [intent]), "Intents.INPayBillIntentHandling.resolveDueDate(for:)") }
+}
+public enum INPayBillIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCredentialsUnverified = 6
+    case failureInsufficientFunds = 7
+}
+open class INPayBillIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPayBillIntentResponse() } }
+    public init(code: INPayBillIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INPayBillIntentResponse.code", code as INPayBillIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INPayBillIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INPayBillIntentResponseCode { get { _stubValues.get("INPayBillIntentResponse.code", "Intents.INPayBillIntentResponse.code", Behaviour.value("Intents.INPayBillIntentResponse.code", [self])) } }
+    open var fromAccount: INPaymentAccount? { get { _stubValues.get("INPayBillIntentResponse.fromAccount", "Intents.INPayBillIntentResponse.fromAccount", Behaviour.value("Intents.INPayBillIntentResponse.fromAccount", [self])) } set { _stubValues.set("INPayBillIntentResponse.fromAccount", newValue); Behaviour.call("Intents.INPayBillIntentResponse.fromAccount=", [self, newValue]) } }
+    open var billDetails: INBillDetails? { get { _stubValues.get("INPayBillIntentResponse.billDetails", "Intents.INPayBillIntentResponse.billDetails", Behaviour.value("Intents.INPayBillIntentResponse.billDetails", [self])) } set { _stubValues.set("INPayBillIntentResponse.billDetails", newValue); Behaviour.call("Intents.INPayBillIntentResponse.billDetails=", [self, newValue]) } }
+    open var transactionAmount: INPaymentAmount? { get { _stubValues.get("INPayBillIntentResponse.transactionAmount", "Intents.INPayBillIntentResponse.transactionAmount", Behaviour.value("Intents.INPayBillIntentResponse.transactionAmount", [self])) } set { _stubValues.set("INPayBillIntentResponse.transactionAmount", newValue); Behaviour.call("Intents.INPayBillIntentResponse.transactionAmount=", [self, newValue]) } }
+    open var transactionScheduledDate: INDateComponentsRange? { get { _stubValues.get("INPayBillIntentResponse.transactionScheduledDate", "Intents.INPayBillIntentResponse.transactionScheduledDate", Behaviour.value("Intents.INPayBillIntentResponse.transactionScheduledDate", [self])) } set { _stubValues.set("INPayBillIntentResponse.transactionScheduledDate", newValue); Behaviour.call("Intents.INPayBillIntentResponse.transactionScheduledDate=", [self, newValue]) } }
+    open var transactionNote: String? { get { _stubValues.get("INPayBillIntentResponse.transactionNote", "Intents.INPayBillIntentResponse.transactionNote", Behaviour.value("Intents.INPayBillIntentResponse.transactionNote", [self])) } set { _stubValues.set("INPayBillIntentResponse.transactionNote", newValue); Behaviour.call("Intents.INPayBillIntentResponse.transactionNote=", [self, newValue]) } }
+}
+open class INPaymentAccount: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPaymentAccount() } }
+    open var accountNumber: String? { get { _stubValues.get("INPaymentAccount.accountNumber", "Intents.INPaymentAccount.accountNumber", Behaviour.value("Intents.INPaymentAccount.accountNumber", [self])) } }
+    open var accountType: INAccountType { get { _stubValues.get("INPaymentAccount.accountType", "Intents.INPaymentAccount.accountType", Behaviour.value("Intents.INPaymentAccount.accountType", [self])) } }
+    open var balance: INBalanceAmount? { get { _stubValues.get("INPaymentAccount.balance", "Intents.INPaymentAccount.balance", Behaviour.value("Intents.INPaymentAccount.balance", [self])) } }
+    open var secondaryBalance: INBalanceAmount? { get { _stubValues.get("INPaymentAccount.secondaryBalance", "Intents.INPaymentAccount.secondaryBalance", Behaviour.value("Intents.INPaymentAccount.secondaryBalance", [self])) } }
+}
+extension INPaymentAccount: _StubMakeable {}
+open class INPaymentAccountResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPaymentAccountResolutionResult() } }
+    open class func success(with resolvedPaymentAccount: INPaymentAccount) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentAccountResolutionResult.success(with:)", [resolvedPaymentAccount]), "Intents.INPaymentAccountResolutionResult.success(with:)") }
+    open class func disambiguation(with paymentAccountsToDisambiguate: [INPaymentAccount]) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentAccountResolutionResult.disambiguation(with:)", [paymentAccountsToDisambiguate]), "Intents.INPaymentAccountResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with paymentAccountToConfirm: INPaymentAccount?) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentAccountResolutionResult.confirmationRequired(with:)", [paymentAccountToConfirm]), "Intents.INPaymentAccountResolutionResult.confirmationRequired(with:)") }
+}
+open class INPaymentAmount: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPaymentAmount() } }
+    public init(amountType: INAmountType, amount: INCurrencyAmount) { super.init(); _stubValues.set("INPaymentAmount.amountType", amountType as INAmountType); _stubValues.set("INPaymentAmount.amount", amount as INCurrencyAmount?); Behaviour.call("Intents.INPaymentAmount.init(amountType:amount:)", [self, amountType, amount]) }
+    open var amount: INCurrencyAmount? { get { _stubValues.get("INPaymentAmount.amount", "Intents.INPaymentAmount.amount", Behaviour.value("Intents.INPaymentAmount.amount", [self])) } }
+    open var amountType: INAmountType { get { _stubValues.get("INPaymentAmount.amountType", "Intents.INPaymentAmount.amountType", Behaviour.value("Intents.INPaymentAmount.amountType", [self])) } }
+}
+extension INPaymentAmount: _StubMakeable {}
+open class INPaymentAmountResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPaymentAmountResolutionResult() } }
+    open class func success(with resolvedPaymentAmount: INPaymentAmount) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentAmountResolutionResult.success(with:)", [resolvedPaymentAmount]), "Intents.INPaymentAmountResolutionResult.success(with:)") }
+    open class func disambiguation(with paymentAmountsToDisambiguate: [INPaymentAmount]) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentAmountResolutionResult.disambiguation(with:)", [paymentAmountsToDisambiguate]), "Intents.INPaymentAmountResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with paymentAmountToConfirm: INPaymentAmount?) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentAmountResolutionResult.confirmationRequired(with:)", [paymentAmountToConfirm]), "Intents.INPaymentAmountResolutionResult.confirmationRequired(with:)") }
+}
+open class INPaymentMethod: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPaymentMethod() } }
+    public init(type: INPaymentMethodType, name: String?, identificationHint: String?, icon: INImage?) { super.init(); _stubValues.set("INPaymentMethod.type", type as INPaymentMethodType); _stubValues.set("INPaymentMethod.name", name as String?); _stubValues.set("INPaymentMethod.identificationHint", identificationHint as String?); _stubValues.set("INPaymentMethod.icon", icon as INImage?); Behaviour.call("Intents.INPaymentMethod.init(type:name:identificationHint:icon:)", [self, type, name, identificationHint, icon]) }
+    open var type: INPaymentMethodType { get { _stubValues.get("INPaymentMethod.type", "Intents.INPaymentMethod.type", Behaviour.value("Intents.INPaymentMethod.type", [self])) } }
+    open var name: String? { get { _stubValues.get("INPaymentMethod.name", "Intents.INPaymentMethod.name", Behaviour.value("Intents.INPaymentMethod.name", [self])) } }
+    open var icon: INImage? { get { _stubValues.get("INPaymentMethod.icon", "Intents.INPaymentMethod.icon", Behaviour.value("Intents.INPaymentMethod.icon", [self])) } }
+    open var identificationHint: String? { get { _stubValues.get("INPaymentMethod.identificationHint", "Intents.INPaymentMethod.identificationHint", Behaviour.value("Intents.INPaymentMethod.identificationHint", [self])) } }
+    open class func applePay() -> Self { Stub.answer(Behaviour.value("Intents.INPaymentMethod.applePay()", []), "Intents.INPaymentMethod.applePay()") }
+}
+extension INPaymentMethod: _StubMakeable {}
+open class INPaymentMethodResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPaymentMethodResolutionResult() } }
+    open class func success(with resolvedPaymentMethod: INPaymentMethod) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentMethodResolutionResult.success(with:)", [resolvedPaymentMethod]), "Intents.INPaymentMethodResolutionResult.success(with:)") }
+    open class func disambiguation(with paymentMethodsToDisambiguate: [INPaymentMethod]) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentMethodResolutionResult.disambiguation(with:)", [paymentMethodsToDisambiguate]), "Intents.INPaymentMethodResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with paymentMethodToConfirm: INPaymentMethod?) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentMethodResolutionResult.confirmationRequired(with:)", [paymentMethodToConfirm]), "Intents.INPaymentMethodResolutionResult.confirmationRequired(with:)") }
+}
+public enum INPaymentMethodType: Int, @unchecked Sendable {
+    case unknown = 0
+    case checking = 1
+    case savings = 2
+    case brokerage = 3
+    case debit = 4
+    case credit = 5
+    case prepaid = 6
+    case store = 7
+    case applePay = 8
+}
+open class INPaymentRecord: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPaymentRecord() } }
+    public init?(payee: INPerson?, payer: INPerson?, currencyAmount: INCurrencyAmount?, paymentMethod: INPaymentMethod?, note: String?, status: INPaymentStatus, feeAmount: INCurrencyAmount?) { super.init(); _stubValues.set("INPaymentRecord.payee", payee as INPerson?); _stubValues.set("INPaymentRecord.payer", payer as INPerson?); _stubValues.set("INPaymentRecord.currencyAmount", currencyAmount as INCurrencyAmount?); _stubValues.set("INPaymentRecord.paymentMethod", paymentMethod as INPaymentMethod?); _stubValues.set("INPaymentRecord.note", note as String?); _stubValues.set("INPaymentRecord.status", status as INPaymentStatus); _stubValues.set("INPaymentRecord.feeAmount", feeAmount as INCurrencyAmount?); Behaviour.call("Intents.INPaymentRecord.init(payee:payer:currencyAmount:paymentMethod:note:status:feeAmount:)", [self, payee, payer, currencyAmount, paymentMethod, note, status, feeAmount]) }
+    public convenience init?(payee: INPerson?, payer: INPerson?, currencyAmount: INCurrencyAmount?, paymentMethod: INPaymentMethod?, note: String?, status: INPaymentStatus) { self.init(); _stubValues.set("INPaymentRecord.payee", payee as INPerson?); _stubValues.set("INPaymentRecord.payer", payer as INPerson?); _stubValues.set("INPaymentRecord.currencyAmount", currencyAmount as INCurrencyAmount?); _stubValues.set("INPaymentRecord.paymentMethod", paymentMethod as INPaymentMethod?); _stubValues.set("INPaymentRecord.note", note as String?); _stubValues.set("INPaymentRecord.status", status as INPaymentStatus); Behaviour.call("Intents.INPaymentRecord.init(payee:payer:currencyAmount:paymentMethod:note:status:)", [self, payee, payer, currencyAmount, paymentMethod, note, status]) }
+    open var payee: INPerson? { get { _stubValues.get("INPaymentRecord.payee", "Intents.INPaymentRecord.payee", Behaviour.value("Intents.INPaymentRecord.payee", [self])) } }
+    open var payer: INPerson? { get { _stubValues.get("INPaymentRecord.payer", "Intents.INPaymentRecord.payer", Behaviour.value("Intents.INPaymentRecord.payer", [self])) } }
+    open var currencyAmount: INCurrencyAmount? { get { _stubValues.get("INPaymentRecord.currencyAmount", "Intents.INPaymentRecord.currencyAmount", Behaviour.value("Intents.INPaymentRecord.currencyAmount", [self])) } }
+    open var note: String? { get { _stubValues.get("INPaymentRecord.note", "Intents.INPaymentRecord.note", Behaviour.value("Intents.INPaymentRecord.note", [self])) } }
+    open var status: INPaymentStatus { get { _stubValues.get("INPaymentRecord.status", "Intents.INPaymentRecord.status", Behaviour.value("Intents.INPaymentRecord.status", [self])) } }
+    open var paymentMethod: INPaymentMethod? { get { _stubValues.get("INPaymentRecord.paymentMethod", "Intents.INPaymentRecord.paymentMethod", Behaviour.value("Intents.INPaymentRecord.paymentMethod", [self])) } }
+    open var feeAmount: INCurrencyAmount? { get { _stubValues.get("INPaymentRecord.feeAmount", "Intents.INPaymentRecord.feeAmount", Behaviour.value("Intents.INPaymentRecord.feeAmount", [self])) } }
+}
+extension INPaymentRecord: _StubMakeable {}
+public enum INPaymentStatus: Int, @unchecked Sendable {
+    case unknown = 0
+    case pending = 1
+    case completed = 2
+    case canceled = 3
+    case failed = 4
+    case unpaid = 5
+}
+open class INPaymentStatusResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPaymentStatusResolutionResult() } }
+    open class func success(with resolvedPaymentStatus: INPaymentStatus) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentStatusResolutionResult.success(with:)", [resolvedPaymentStatus]), "Intents.INPaymentStatusResolutionResult.success(with:)") }
+    open class func confirmationRequired(with paymentStatusToConfirm: INPaymentStatus) -> Self { Stub.answer(Behaviour.value("Intents.INPaymentStatusResolutionResult.confirmationRequired(with:)", [paymentStatusToConfirm]), "Intents.INPaymentStatusResolutionResult.confirmationRequired(with:)") }
+}
+public enum INPersonSuggestionType: Int, @unchecked Sendable {
+    case none = 0
+    case socialProfile = 1
+    case instantMessageAddress = 2
+}
 open class INPerson: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INPerson() } }
+    public convenience init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?) { self.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); _stubValues.set("INPerson.customIdentifier", customIdentifier as String?); Behaviour.call("Intents.INPerson.init(personHandle:nameComponents:displayName:image:contactIdentifier:customIdentifier:)", [self, personHandle, nameComponents, displayName, image, contactIdentifier, customIdentifier]) }
+    public convenience init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, relationship: INPersonRelationship?) { self.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); _stubValues.set("INPerson.customIdentifier", customIdentifier as String?); _stubValues.set("INPerson.relationship", relationship as INPersonRelationship?); Behaviour.call("Intents.INPerson.init(personHandle:nameComponents:displayName:image:contactIdentifier:customIdentifier:relationship:)", [self, personHandle, nameComponents, displayName, image, contactIdentifier, customIdentifier, relationship]) }
+    public init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, isMe: Bool) { super.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); _stubValues.set("INPerson.customIdentifier", customIdentifier as String?); _stubValues.set("INPerson.isMe", isMe as Bool); Behaviour.call("Intents.INPerson.init(personHandle:nameComponents:displayName:image:contactIdentifier:customIdentifier:isMe:)", [self, personHandle, nameComponents, displayName, image, contactIdentifier, customIdentifier, isMe]) }
+    public convenience init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, isMe: Bool, suggestionType: INPersonSuggestionType) { self.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); _stubValues.set("INPerson.customIdentifier", customIdentifier as String?); _stubValues.set("INPerson.isMe", isMe as Bool); _stubValues.set("INPerson.suggestionType", suggestionType as INPersonSuggestionType); Behaviour.call("Intents.INPerson.init(personHandle:nameComponents:displayName:image:contactIdentifier:customIdentifier:isMe:suggestionType:)", [self, personHandle, nameComponents, displayName, image, contactIdentifier, customIdentifier, isMe, suggestionType]) }
+    public convenience init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, isContactSuggestion: Bool, suggestionType: INPersonSuggestionType) { self.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); _stubValues.set("INPerson.customIdentifier", customIdentifier as String?); _stubValues.set("INPerson.isContactSuggestion", isContactSuggestion as Bool); _stubValues.set("INPerson.suggestionType", suggestionType as INPersonSuggestionType); Behaviour.call("Intents.INPerson.init(personHandle:nameComponents:displayName:image:contactIdentifier:customIdentifier:isContactSuggestion:suggestionType:)", [self, personHandle, nameComponents, displayName, image, contactIdentifier, customIdentifier, isContactSuggestion, suggestionType]) }
+    open var personHandle: INPersonHandle? { get { _stubValues.get("INPerson.personHandle", "Intents.INPerson.personHandle", Behaviour.value("Intents.INPerson.personHandle", [self])) } }
+    open var nameComponents: PersonNameComponents? { get { _stubValues.get("INPerson.nameComponents", "Intents.INPerson.nameComponents", Behaviour.value("Intents.INPerson.nameComponents", [self])) } }
     open var displayName: String { get { _stubValues.get("INPerson.displayName", "Intents.INPerson.displayName", Behaviour.value("Intents.INPerson.displayName", [self])) } }
     open var image: INImage? { get { _stubValues.get("INPerson.image", "Intents.INPerson.image", Behaviour.value("Intents.INPerson.image", [self])) } }
+    open var contactIdentifier: String? { get { _stubValues.get("INPerson.contactIdentifier", "Intents.INPerson.contactIdentifier", Behaviour.value("Intents.INPerson.contactIdentifier", [self])) } }
+    open var customIdentifier: String? { get { _stubValues.get("INPerson.customIdentifier", "Intents.INPerson.customIdentifier", Behaviour.value("Intents.INPerson.customIdentifier", [self])) } }
     open var relationship: INPersonRelationship? { get { _stubValues.get("INPerson.relationship", "Intents.INPerson.relationship", Behaviour.value("Intents.INPerson.relationship", [self])) } }
+    open var isContactSuggestion: Bool { get { _stubValues.get("INPerson.isContactSuggestion", "Intents.INPerson.isContactSuggestion", Behaviour.value("Intents.INPerson.isContactSuggestion", [self])) } }
     open var aliases: [INPersonHandle]? { get { _stubValues.get("INPerson.aliases", "Intents.INPerson.aliases", Behaviour.value("Intents.INPerson.aliases", [self])) } }
+    open var suggestionType: INPersonSuggestionType { get { _stubValues.get("INPerson.suggestionType", "Intents.INPerson.suggestionType", Behaviour.value("Intents.INPerson.suggestionType", [self])) } }
     open var handle: String? { get { _stubValues.get("INPerson.handle", "Intents.INPerson.handle", Behaviour.value("Intents.INPerson.handle", [self])) } }
+    open var siriMatches: [INPerson]? { get { _stubValues.get("INPerson.siriMatches", "Intents.INPerson.siriMatches", Behaviour.value("Intents.INPerson.siriMatches", [self])) } }
+    open var isMe: Bool { get { _stubValues.get("INPerson.isMe", "Intents.INPerson.isMe", Behaviour.value("Intents.INPerson.isMe", [self])) } }
 }
 extension INPerson: _StubMakeable {}
 public enum INPersonHandleType: Int, @unchecked Sendable {
@@ -151,23 +2430,2864 @@ public struct INPersonRelationship: Hashable, Equatable, RawRepresentable, @unch
     public init(rawValue: String) { self.rawValue = rawValue }
     public init(_ rawValue: String) { self.init(rawValue: rawValue) }
 }
+open class INPersonResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPersonResolutionResult() } }
+    open class func success(with resolvedPerson: INPerson) -> Self { Stub.answer(Behaviour.value("Intents.INPersonResolutionResult.success(with:)", [resolvedPerson]), "Intents.INPersonResolutionResult.success(with:)") }
+    open class func disambiguation(with peopleToDisambiguate: [INPerson]) -> Self { Stub.answer(Behaviour.value("Intents.INPersonResolutionResult.disambiguation(with:)", [peopleToDisambiguate]), "Intents.INPersonResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with personToConfirm: INPerson?) -> Self { Stub.answer(Behaviour.value("Intents.INPersonResolutionResult.confirmationRequired(with:)", [personToConfirm]), "Intents.INPersonResolutionResult.confirmationRequired(with:)") }
+}
+public struct INPhotoAttributeOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var photo: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 0) }
+    public static var video: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 1) }
+    public static var GIF: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 2) }
+    public static var flash: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 3) }
+    public static var landscapeOrientation: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 4) }
+    public static var portraitOrientation: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 5) }
+    public static var favorite: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 6) }
+    public static var selfie: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 7) }
+    public static var frontFacingCamera: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 8) }
+    public static var screenshot: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 9) }
+    public static var burstPhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 10) }
+    public static var hdrPhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 11) }
+    public static var squarePhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 12) }
+    public static var panoramaPhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 13) }
+    public static var timeLapseVideo: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 14) }
+    public static var slowMotionVideo: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 15) }
+    public static var noirFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 16) }
+    public static var chromeFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 17) }
+    public static var instantFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 18) }
+    public static var tonalFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 19) }
+    public static var transferFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 20) }
+    public static var monoFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 21) }
+    public static var fadeFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 22) }
+    public static var processFilter: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 23) }
+    public static var portraitPhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 24) }
+    public static var livePhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 25) }
+    public static var loopPhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 26) }
+    public static var bouncePhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 27) }
+    public static var longExposurePhoto: INPhotoAttributeOptions { INPhotoAttributeOptions(rawValue: 1 << 28) }
+}
+open class INPlacemarkResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlacemarkResolutionResult() } }
+}
+open class INPlayMediaIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlayMediaIntent() } }
+    open var mediaItems: [INMediaItem]? { get { _stubValues.get("INPlayMediaIntent.mediaItems", "Intents.INPlayMediaIntent.mediaItems", Behaviour.value("Intents.INPlayMediaIntent.mediaItems", [self])) } }
+    open var mediaContainer: INMediaItem? { get { _stubValues.get("INPlayMediaIntent.mediaContainer", "Intents.INPlayMediaIntent.mediaContainer", Behaviour.value("Intents.INPlayMediaIntent.mediaContainer", [self])) } }
+    open var playbackRepeatMode: INPlaybackRepeatMode { get { _stubValues.get("INPlayMediaIntent.playbackRepeatMode", "Intents.INPlayMediaIntent.playbackRepeatMode", Behaviour.value("Intents.INPlayMediaIntent.playbackRepeatMode", [self])) } }
+    open var playbackQueueLocation: INPlaybackQueueLocation { get { _stubValues.get("INPlayMediaIntent.playbackQueueLocation", "Intents.INPlayMediaIntent.playbackQueueLocation", Behaviour.value("Intents.INPlayMediaIntent.playbackQueueLocation", [self])) } }
+    open var mediaSearch: INMediaSearch? { get { _stubValues.get("INPlayMediaIntent.mediaSearch", "Intents.INPlayMediaIntent.mediaSearch", Behaviour.value("Intents.INPlayMediaIntent.mediaSearch", [self])) } }
+    public var playShuffled: Bool? { get { _stubValues.get("INPlayMediaIntent.playShuffled", "Intents.INPlayMediaIntent.playShuffled", Behaviour.value("Intents.INPlayMediaIntent.playShuffled", [self])) } }
+    public var resumePlayback: Bool? { get { _stubValues.get("INPlayMediaIntent.resumePlayback", "Intents.INPlayMediaIntent.resumePlayback", Behaviour.value("Intents.INPlayMediaIntent.resumePlayback", [self])) } }
+    public var playbackSpeed: Double? { get { _stubValues.get("INPlayMediaIntent.playbackSpeed", "Intents.INPlayMediaIntent.playbackSpeed", Behaviour.value("Intents.INPlayMediaIntent.playbackSpeed", [self])) } }
+}
+public protocol INPlayMediaIntentHandling: AnyObject {
+    func handle(intent: INPlayMediaIntent, completion: @escaping (INPlayMediaIntentResponse) -> Void)
+    func handle(intent: INPlayMediaIntent) async -> INPlayMediaIntentResponse
+    func confirm(intent: INPlayMediaIntent, completion: @escaping (INPlayMediaIntentResponse) -> Void)
+    func confirm(intent: INPlayMediaIntent) async -> INPlayMediaIntentResponse
+    func resolveMediaItems(for intent: INPlayMediaIntent, with completion: @escaping ([INPlayMediaMediaItemResolutionResult]) -> Void)
+    func resolveMediaItems(for intent: INPlayMediaIntent) async -> [INPlayMediaMediaItemResolutionResult]
+    func resolvePlayShuffled(for intent: INPlayMediaIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolvePlayShuffled(for intent: INPlayMediaIntent) async -> INBooleanResolutionResult
+    func resolvePlaybackRepeatMode(for intent: INPlayMediaIntent, with completion: @escaping (INPlaybackRepeatModeResolutionResult) -> Void)
+    func resolvePlaybackRepeatMode(for intent: INPlayMediaIntent) async -> INPlaybackRepeatModeResolutionResult
+    func resolveResumePlayback(for intent: INPlayMediaIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveResumePlayback(for intent: INPlayMediaIntent) async -> INBooleanResolutionResult
+    func resolvePlaybackQueueLocation(for intent: INPlayMediaIntent, with completion: @escaping (INPlaybackQueueLocationResolutionResult) -> Void)
+    func resolvePlaybackQueueLocation(for intent: INPlayMediaIntent) async -> INPlaybackQueueLocationResolutionResult
+    func resolvePlaybackSpeed(for intent: INPlayMediaIntent, with completion: @escaping (INPlayMediaPlaybackSpeedResolutionResult) -> Void)
+    func resolvePlaybackSpeed(for intent: INPlayMediaIntent) async -> INPlayMediaPlaybackSpeedResolutionResult
+}
+extension INPlayMediaIntentHandling {
+    public func handle(intent: INPlayMediaIntent, completion: @escaping (INPlayMediaIntentResponse) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INPlayMediaIntent) async -> INPlayMediaIntentResponse { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.handle(intent:)", [intent]), "Intents.INPlayMediaIntentHandling.handle(intent:)") }
+    public func confirm(intent: INPlayMediaIntent, completion: @escaping (INPlayMediaIntentResponse) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INPlayMediaIntent) async -> INPlayMediaIntentResponse { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.confirm(intent:)", [intent]), "Intents.INPlayMediaIntentHandling.confirm(intent:)") }
+    public func resolveMediaItems(for intent: INPlayMediaIntent, with completion: @escaping ([INPlayMediaMediaItemResolutionResult]) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.resolveMediaItems(for:with:)", [intent, completion]) }
+    public func resolveMediaItems(for intent: INPlayMediaIntent) async -> [INPlayMediaMediaItemResolutionResult] { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.resolveMediaItems(for:)", [intent]), "Intents.INPlayMediaIntentHandling.resolveMediaItems(for:)") }
+    public func resolvePlayShuffled(for intent: INPlayMediaIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.resolvePlayShuffled(for:with:)", [intent, completion]) }
+    public func resolvePlayShuffled(for intent: INPlayMediaIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.resolvePlayShuffled(for:)", [intent]), "Intents.INPlayMediaIntentHandling.resolvePlayShuffled(for:)") }
+    public func resolvePlaybackRepeatMode(for intent: INPlayMediaIntent, with completion: @escaping (INPlaybackRepeatModeResolutionResult) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.resolvePlaybackRepeatMode(for:with:)", [intent, completion]) }
+    public func resolvePlaybackRepeatMode(for intent: INPlayMediaIntent) async -> INPlaybackRepeatModeResolutionResult { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.resolvePlaybackRepeatMode(for:)", [intent]), "Intents.INPlayMediaIntentHandling.resolvePlaybackRepeatMode(for:)") }
+    public func resolveResumePlayback(for intent: INPlayMediaIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.resolveResumePlayback(for:with:)", [intent, completion]) }
+    public func resolveResumePlayback(for intent: INPlayMediaIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.resolveResumePlayback(for:)", [intent]), "Intents.INPlayMediaIntentHandling.resolveResumePlayback(for:)") }
+    public func resolvePlaybackQueueLocation(for intent: INPlayMediaIntent, with completion: @escaping (INPlaybackQueueLocationResolutionResult) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.resolvePlaybackQueueLocation(for:with:)", [intent, completion]) }
+    public func resolvePlaybackQueueLocation(for intent: INPlayMediaIntent) async -> INPlaybackQueueLocationResolutionResult { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.resolvePlaybackQueueLocation(for:)", [intent]), "Intents.INPlayMediaIntentHandling.resolvePlaybackQueueLocation(for:)") }
+    public func resolvePlaybackSpeed(for intent: INPlayMediaIntent, with completion: @escaping (INPlayMediaPlaybackSpeedResolutionResult) -> Void) { Behaviour.call("Intents.INPlayMediaIntentHandling.resolvePlaybackSpeed(for:with:)", [intent, completion]) }
+    public func resolvePlaybackSpeed(for intent: INPlayMediaIntent) async -> INPlayMediaPlaybackSpeedResolutionResult { Stub.answer(Behaviour.value("Intents.INPlayMediaIntentHandling.resolvePlaybackSpeed(for:)", [intent]), "Intents.INPlayMediaIntentHandling.resolvePlaybackSpeed(for:)") }
+}
+public enum INPlayMediaIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case inProgress = 3
+    case success = 4
+    case handleInApp = 5
+    case failure = 6
+    case failureRequiringAppLaunch = 7
+    case failureUnknownMediaType = 8
+    case failureNoUnplayedContent = 9
+    case failureRestrictedContent = 10
+    case failureMaxStreamLimitReached = 11
+}
+open class INPlayMediaIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlayMediaIntentResponse() } }
+    public init(code: INPlayMediaIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INPlayMediaIntentResponse.code", code as INPlayMediaIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INPlayMediaIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INPlayMediaIntentResponseCode { get { _stubValues.get("INPlayMediaIntentResponse.code", "Intents.INPlayMediaIntentResponse.code", Behaviour.value("Intents.INPlayMediaIntentResponse.code", [self])) } }
+    open var nowPlayingInfo: [String : Any]? { get { _stubValues.get("INPlayMediaIntentResponse.nowPlayingInfo", "Intents.INPlayMediaIntentResponse.nowPlayingInfo", Behaviour.value("Intents.INPlayMediaIntentResponse.nowPlayingInfo", [self])) } set { _stubValues.set("INPlayMediaIntentResponse.nowPlayingInfo", newValue); Behaviour.call("Intents.INPlayMediaIntentResponse.nowPlayingInfo=", [self, newValue]) } }
+}
+public enum INPlayMediaMediaItemUnsupportedReason: Int, @unchecked Sendable {
+    case loginRequired = 1
+    case subscriptionRequired = 2
+    case unsupportedMediaType = 3
+    case explicitContentSettings = 4
+    case cellularDataSettings = 5
+    case restrictedContent = 6
+    case serviceUnavailable = 7
+    case regionRestriction = 8
+}
+open class INPlayMediaMediaItemResolutionResult: INMediaItemResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlayMediaMediaItemResolutionResult() } }
+    open class func unsupported(forReason reason: INPlayMediaMediaItemUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INPlayMediaMediaItemResolutionResult.unsupported(forReason:)", [reason]), "Intents.INPlayMediaMediaItemResolutionResult.unsupported(forReason:)") }
+    public init(mediaItemResolutionResult: INMediaItemResolutionResult) { super.init(); Behaviour.call("Intents.INPlayMediaMediaItemResolutionResult.init(mediaItemResolutionResult:)", [self, mediaItemResolutionResult]) }
+}
+public enum INPlayMediaPlaybackSpeedUnsupportedReason: Int, @unchecked Sendable {
+    case belowMinimum = 1
+    case aboveMaximum = 2
+}
+open class INPlayMediaPlaybackSpeedResolutionResult: INDoubleResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlayMediaPlaybackSpeedResolutionResult() } }
+    open class func unsupported(forReason reason: INPlayMediaPlaybackSpeedUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INPlayMediaPlaybackSpeedResolutionResult.unsupported(forReason:)", [reason]), "Intents.INPlayMediaPlaybackSpeedResolutionResult.unsupported(forReason:)") }
+    public init(doubleResolutionResult: INDoubleResolutionResult) { super.init(); Behaviour.call("Intents.INPlayMediaPlaybackSpeedResolutionResult.init(doubleResolutionResult:)", [self, doubleResolutionResult]) }
+}
+public enum INPlaybackQueueLocation: Int, @unchecked Sendable {
+    case unknown = 0
+    case now = 1
+    case next = 2
+    case later = 3
+}
+open class INPlaybackQueueLocationResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlaybackQueueLocationResolutionResult() } }
+    open class func success(with resolvedPlaybackQueueLocation: INPlaybackQueueLocation) -> Self { Stub.answer(Behaviour.value("Intents.INPlaybackQueueLocationResolutionResult.success(with:)", [resolvedPlaybackQueueLocation]), "Intents.INPlaybackQueueLocationResolutionResult.success(with:)") }
+    open class func confirmationRequired(with playbackQueueLocationToConfirm: INPlaybackQueueLocation) -> Self { Stub.answer(Behaviour.value("Intents.INPlaybackQueueLocationResolutionResult.confirmationRequired(with:)", [playbackQueueLocationToConfirm]), "Intents.INPlaybackQueueLocationResolutionResult.confirmationRequired(with:)") }
+}
+public enum INPlaybackRepeatMode: Int, @unchecked Sendable {
+    case unknown = 0
+    case none = 1
+    case all = 2
+    case one = 3
+}
+open class INPlaybackRepeatModeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INPlaybackRepeatModeResolutionResult() } }
+    open class func success(with resolvedPlaybackRepeatMode: INPlaybackRepeatMode) -> Self { Stub.answer(Behaviour.value("Intents.INPlaybackRepeatModeResolutionResult.success(with:)", [resolvedPlaybackRepeatMode]), "Intents.INPlaybackRepeatModeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with playbackRepeatModeToConfirm: INPlaybackRepeatMode) -> Self { Stub.answer(Behaviour.value("Intents.INPlaybackRepeatModeResolutionResult.confirmationRequired(with:)", [playbackRepeatModeToConfirm]), "Intents.INPlaybackRepeatModeResolutionResult.confirmationRequired(with:)") }
+}
+open class INPreferences: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPreferences() } }
+    open class func siriAuthorizationStatus() -> INSiriAuthorizationStatus { Stub.answer(Behaviour.value("Intents.INPreferences.siriAuthorizationStatus()", []), "Intents.INPreferences.siriAuthorizationStatus()") }
+    open class func requestSiriAuthorization(_ handler: @escaping (INSiriAuthorizationStatus) -> Void) { Behaviour.call("Intents.INPreferences.requestSiriAuthorization(_:)", [handler]) }
+    open class func siriLanguageCode() -> String { Stub.answer(Behaviour.value("Intents.INPreferences.siriLanguageCode()", []), "Intents.INPreferences.siriLanguageCode()") }
+}
+extension INPreferences: _StubMakeable {}
+open class INPriceRange: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPriceRange() } }
+    public init(firstPrice: NSDecimalNumber, secondPrice: NSDecimalNumber, currencyCode: String) { super.init(); _stubValues.set("INPriceRange.currencyCode", currencyCode as String); Behaviour.call("Intents.INPriceRange.init(firstPrice:secondPrice:currencyCode:)", [self, firstPrice, secondPrice, currencyCode]) }
+    public init(maximumPrice: NSDecimalNumber, currencyCode: String) { super.init(); _stubValues.set("INPriceRange.maximumPrice", maximumPrice as NSDecimalNumber?); _stubValues.set("INPriceRange.currencyCode", currencyCode as String); Behaviour.call("Intents.INPriceRange.init(maximumPrice:currencyCode:)", [self, maximumPrice, currencyCode]) }
+    public init(minimumPrice: NSDecimalNumber, currencyCode: String) { super.init(); _stubValues.set("INPriceRange.minimumPrice", minimumPrice as NSDecimalNumber?); _stubValues.set("INPriceRange.currencyCode", currencyCode as String); Behaviour.call("Intents.INPriceRange.init(minimumPrice:currencyCode:)", [self, minimumPrice, currencyCode]) }
+    public convenience init(price: NSDecimalNumber, currencyCode: String) { self.init(); _stubValues.set("INPriceRange.currencyCode", currencyCode as String); Behaviour.call("Intents.INPriceRange.init(price:currencyCode:)", [self, price, currencyCode]) }
+    open var minimumPrice: NSDecimalNumber? { get { _stubValues.get("INPriceRange.minimumPrice", "Intents.INPriceRange.minimumPrice", Behaviour.value("Intents.INPriceRange.minimumPrice", [self])) } }
+    open var maximumPrice: NSDecimalNumber? { get { _stubValues.get("INPriceRange.maximumPrice", "Intents.INPriceRange.maximumPrice", Behaviour.value("Intents.INPriceRange.maximumPrice", [self])) } }
+    open var currencyCode: String { get { _stubValues.get("INPriceRange.currencyCode", "Intents.INPriceRange.currencyCode", Behaviour.value("Intents.INPriceRange.currencyCode", [self])) } }
+}
+extension INPriceRange: _StubMakeable {}
+public enum INRadioType: Int, @unchecked Sendable {
+    case unknown = 0
+    case AM = 1
+    case FM = 2
+    case HD = 3
+    case satellite = 4
+    case DAB = 5
+}
+open class INRadioTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRadioTypeResolutionResult() } }
+    open class func success(with resolvedRadioType: INRadioType) -> Self { Stub.answer(Behaviour.value("Intents.INRadioTypeResolutionResult.success(with:)", [resolvedRadioType]), "Intents.INRadioTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with radioTypeToConfirm: INRadioType) -> Self { Stub.answer(Behaviour.value("Intents.INRadioTypeResolutionResult.confirmationRequired(with:)", [radioTypeToConfirm]), "Intents.INRadioTypeResolutionResult.confirmationRequired(with:)") }
+}
+public enum INRecurrenceFrequency: Int, @unchecked Sendable {
+    case unknown = 0
+    case minute = 1
+    case hourly = 2
+    case daily = 3
+    case weekly = 4
+    case monthly = 5
+    case yearly = 6
+}
+open class INRecurrenceRule: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRecurrenceRule() } }
+    public convenience init(interval: Int, frequency: INRecurrenceFrequency) { self.init(); _stubValues.set("INRecurrenceRule.interval", interval as Int); _stubValues.set("INRecurrenceRule.frequency", frequency as INRecurrenceFrequency); Behaviour.call("Intents.INRecurrenceRule.init(interval:frequency:)", [self, interval, frequency]) }
+    public init(interval: Int, frequency: INRecurrenceFrequency, weeklyRecurrenceDays: INDayOfWeekOptions = []) { super.init(); _stubValues.set("INRecurrenceRule.interval", interval as Int); _stubValues.set("INRecurrenceRule.frequency", frequency as INRecurrenceFrequency); _stubValues.set("INRecurrenceRule.weeklyRecurrenceDays", weeklyRecurrenceDays as INDayOfWeekOptions); Behaviour.call("Intents.INRecurrenceRule.init(interval:frequency:weeklyRecurrenceDays:)", [self, interval, frequency, weeklyRecurrenceDays]) }
+    open var interval: Int { get { _stubValues.get("INRecurrenceRule.interval", "Intents.INRecurrenceRule.interval", Behaviour.value("Intents.INRecurrenceRule.interval", [self])) } }
+    open var frequency: INRecurrenceFrequency { get { _stubValues.get("INRecurrenceRule.frequency", "Intents.INRecurrenceRule.frequency", Behaviour.value("Intents.INRecurrenceRule.frequency", [self])) } }
+    open var weeklyRecurrenceDays: INDayOfWeekOptions { get { _stubValues.get("INRecurrenceRule.weeklyRecurrenceDays", "Intents.INRecurrenceRule.weeklyRecurrenceDays", Behaviour.value("Intents.INRecurrenceRule.weeklyRecurrenceDays", [self])) } }
+}
+extension INRecurrenceRule: _StubMakeable {}
+public enum INRelativeReference: Int, @unchecked Sendable {
+    case unknown = 0
+    case next = 1
+    case previous = 2
+}
+open class INRelativeReferenceResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRelativeReferenceResolutionResult() } }
+    open class func success(with resolvedRelativeReference: INRelativeReference) -> Self { Stub.answer(Behaviour.value("Intents.INRelativeReferenceResolutionResult.success(with:)", [resolvedRelativeReference]), "Intents.INRelativeReferenceResolutionResult.success(with:)") }
+    open class func confirmationRequired(with relativeReferenceToConfirm: INRelativeReference) -> Self { Stub.answer(Behaviour.value("Intents.INRelativeReferenceResolutionResult.confirmationRequired(with:)", [relativeReferenceToConfirm]), "Intents.INRelativeReferenceResolutionResult.confirmationRequired(with:)") }
+}
+public enum INRelativeSetting: Int, @unchecked Sendable {
+    case unknown = 0
+    case lowest = 1
+    case lower = 2
+    case higher = 3
+    case highest = 4
+}
+open class INRelativeSettingResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRelativeSettingResolutionResult() } }
+    open class func success(with resolvedRelativeSetting: INRelativeSetting) -> Self { Stub.answer(Behaviour.value("Intents.INRelativeSettingResolutionResult.success(with:)", [resolvedRelativeSetting]), "Intents.INRelativeSettingResolutionResult.success(with:)") }
+    open class func confirmationRequired(with relativeSettingToConfirm: INRelativeSetting) -> Self { Stub.answer(Behaviour.value("Intents.INRelativeSettingResolutionResult.confirmationRequired(with:)", [relativeSettingToConfirm]), "Intents.INRelativeSettingResolutionResult.confirmationRequired(with:)") }
+}
+open class INRelevanceProvider: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRelevanceProvider() } }
+}
+extension INRelevanceProvider: _StubMakeable {}
+open class INDateRelevanceProvider: INRelevanceProvider {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDateRelevanceProvider() } }
+    open var startDate: Date { get { _stubValues.get("INDateRelevanceProvider.startDate", "Intents.INDateRelevanceProvider.startDate", Behaviour.value("Intents.INDateRelevanceProvider.startDate", [self])) } }
+    open var endDate: Date? { get { _stubValues.get("INDateRelevanceProvider.endDate", "Intents.INDateRelevanceProvider.endDate", Behaviour.value("Intents.INDateRelevanceProvider.endDate", [self])) } }
+    public init(start startDate: Date, end endDate: Date?) { super.init(); Behaviour.call("Intents.INDateRelevanceProvider.init(start:end:)", [self, startDate, endDate]) }
+}
+open class INLocationRelevanceProvider: INRelevanceProvider {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INLocationRelevanceProvider() } }
+}
+open class INDailyRoutineRelevanceProvider: INRelevanceProvider {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INDailyRoutineRelevanceProvider() } }
+    open var situation: INDailyRoutineRelevanceProvider.Situation { get { _stubValues.get("INDailyRoutineRelevanceProvider.situation", "Intents.INDailyRoutineRelevanceProvider.situation", Behaviour.value("Intents.INDailyRoutineRelevanceProvider.situation", [self])) } }
+    public init(situation: INDailyRoutineRelevanceProvider.Situation) { super.init(); _stubValues.set("INDailyRoutineRelevanceProvider.situation", situation as INDailyRoutineRelevanceProvider.Situation); Behaviour.call("Intents.INDailyRoutineRelevanceProvider.init(situation:)", [self, situation]) }
+    public enum Situation: Int, @unchecked Sendable {
+        case morning = 0
+        case evening = 1
+        case home = 2
+        case work = 3
+        case school = 4
+        case gym = 5
+        case commute = 6
+        case headphonesConnected = 7
+        case activeWorkout = 8
+        case physicalActivityIncomplete = 9
+    }
+}
+public enum INRelevantShortcutRole: Int, @unchecked Sendable {
+    case action = 0
+    case information = 1
+}
+open class INRelevantShortcut: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRelevantShortcut() } }
+    open var relevanceProviders: [INRelevanceProvider] { get { _stubValues.get("INRelevantShortcut.relevanceProviders", "Intents.INRelevantShortcut.relevanceProviders", Behaviour.value("Intents.INRelevantShortcut.relevanceProviders", [self])) } set { _stubValues.set("INRelevantShortcut.relevanceProviders", newValue); Behaviour.call("Intents.INRelevantShortcut.relevanceProviders=", [self, newValue]) } }
+    open var watchTemplate: INDefaultCardTemplate? { get { _stubValues.get("INRelevantShortcut.watchTemplate", "Intents.INRelevantShortcut.watchTemplate", Behaviour.value("Intents.INRelevantShortcut.watchTemplate", [self])) } set { _stubValues.set("INRelevantShortcut.watchTemplate", newValue); Behaviour.call("Intents.INRelevantShortcut.watchTemplate=", [self, newValue]) } }
+    open var widgetKind: String? { get { _stubValues.get("INRelevantShortcut.widgetKind", "Intents.INRelevantShortcut.widgetKind", Behaviour.value("Intents.INRelevantShortcut.widgetKind", [self])) } set { _stubValues.set("INRelevantShortcut.widgetKind", newValue); Behaviour.call("Intents.INRelevantShortcut.widgetKind=", [self, newValue]) } }
+    open var shortcutRole: INRelevantShortcutRole { get { _stubValues.get("INRelevantShortcut.shortcutRole", "Intents.INRelevantShortcut.shortcutRole", Behaviour.value("Intents.INRelevantShortcut.shortcutRole", [self])) } set { _stubValues.set("INRelevantShortcut.shortcutRole", newValue); Behaviour.call("Intents.INRelevantShortcut.shortcutRole=", [self, newValue]) } }
+    open var shortcut: INShortcut { get { _stubValues.get("INRelevantShortcut.shortcut", "Intents.INRelevantShortcut.shortcut", Behaviour.value("Intents.INRelevantShortcut.shortcut", [self])) } }
+    public init(shortcut: INShortcut) { super.init(); _stubValues.set("INRelevantShortcut.shortcut", shortcut as INShortcut); Behaviour.call("Intents.INRelevantShortcut.init(shortcut:)", [self, shortcut]) }
+}
+extension INRelevantShortcut: _StubMakeable {}
+open class INRelevantShortcutStore: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRelevantShortcutStore() } }
+    open class var `default`: INRelevantShortcutStore { get { Stub.statics.get("INRelevantShortcutStore.`default`", "Intents.INRelevantShortcutStore.`default`", Behaviour.value("Intents.INRelevantShortcutStore.`default`", [])) } }
+    open func setRelevantShortcuts(_ shortcuts: [INRelevantShortcut], completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("Intents.INRelevantShortcutStore.setRelevantShortcuts(_:completionHandler:)", [self, shortcuts, completionHandler]) }
+    open func setRelevantShortcuts(_ shortcuts: [INRelevantShortcut]) async throws { Behaviour.call("Intents.INRelevantShortcutStore.setRelevantShortcuts(_:)", [self, shortcuts]) }
+}
+extension INRelevantShortcutStore: _StubMakeable {}
+open class INRentalCar: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRentalCar() } }
+    public init(rentalCompanyName: String, type: String?, make: String?, model: String?, rentalCarDescription: String?) { super.init(); _stubValues.set("INRentalCar.rentalCompanyName", rentalCompanyName as String); _stubValues.set("INRentalCar.type", type as String?); _stubValues.set("INRentalCar.make", make as String?); _stubValues.set("INRentalCar.model", model as String?); _stubValues.set("INRentalCar.rentalCarDescription", rentalCarDescription as String?); Behaviour.call("Intents.INRentalCar.init(rentalCompanyName:type:make:model:rentalCarDescription:)", [self, rentalCompanyName, type, make, model, rentalCarDescription]) }
+    open var rentalCompanyName: String { get { _stubValues.get("INRentalCar.rentalCompanyName", "Intents.INRentalCar.rentalCompanyName", Behaviour.value("Intents.INRentalCar.rentalCompanyName", [self])) } }
+    open var type: String? { get { _stubValues.get("INRentalCar.type", "Intents.INRentalCar.type", Behaviour.value("Intents.INRentalCar.type", [self])) } }
+    open var make: String? { get { _stubValues.get("INRentalCar.make", "Intents.INRentalCar.make", Behaviour.value("Intents.INRentalCar.make", [self])) } }
+    open var model: String? { get { _stubValues.get("INRentalCar.model", "Intents.INRentalCar.model", Behaviour.value("Intents.INRentalCar.model", [self])) } }
+    open var rentalCarDescription: String? { get { _stubValues.get("INRentalCar.rentalCarDescription", "Intents.INRentalCar.rentalCarDescription", Behaviour.value("Intents.INRentalCar.rentalCarDescription", [self])) } }
+}
+extension INRentalCar: _StubMakeable {}
+open class INRentalCarReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRentalCarReservation() } }
+    open var rentalCar: INRentalCar { get { _stubValues.get("INRentalCarReservation.rentalCar", "Intents.INRentalCarReservation.rentalCar", Behaviour.value("Intents.INRentalCarReservation.rentalCar", [self])) } }
+    open var rentalDuration: INDateComponentsRange { get { _stubValues.get("INRentalCarReservation.rentalDuration", "Intents.INRentalCarReservation.rentalDuration", Behaviour.value("Intents.INRentalCarReservation.rentalDuration", [self])) } }
+}
+public enum INRequestPaymentCurrencyAmountUnsupportedReason: Int, @unchecked Sendable {
+    case paymentsAmountBelowMinimum = 1
+    case paymentsAmountAboveMaximum = 2
+    case paymentsCurrencyUnsupported = 3
+}
+open class INRequestPaymentCurrencyAmountResolutionResult: INCurrencyAmountResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRequestPaymentCurrencyAmountResolutionResult() } }
+    open class func unsupported(forReason reason: INRequestPaymentCurrencyAmountUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INRequestPaymentCurrencyAmountResolutionResult.unsupported(forReason:)", [reason]), "Intents.INRequestPaymentCurrencyAmountResolutionResult.unsupported(forReason:)") }
+    public init(currencyAmountResolutionResult: INCurrencyAmountResolutionResult) { super.init(); Behaviour.call("Intents.INRequestPaymentCurrencyAmountResolutionResult.init(currencyAmountResolutionResult:)", [self, currencyAmountResolutionResult]) }
+}
+open class INRequestPaymentIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRequestPaymentIntent() } }
+    public init(payer: INPerson?, currencyAmount: INCurrencyAmount?, note: String?) { super.init(); _stubValues.set("INRequestPaymentIntent.payer", payer as INPerson?); _stubValues.set("INRequestPaymentIntent.currencyAmount", currencyAmount as INCurrencyAmount?); _stubValues.set("INRequestPaymentIntent.note", note as String?); Behaviour.call("Intents.INRequestPaymentIntent.init(payer:currencyAmount:note:)", [self, payer, currencyAmount, note]) }
+    open var payer: INPerson? { get { _stubValues.get("INRequestPaymentIntent.payer", "Intents.INRequestPaymentIntent.payer", Behaviour.value("Intents.INRequestPaymentIntent.payer", [self])) } }
+    open var currencyAmount: INCurrencyAmount? { get { _stubValues.get("INRequestPaymentIntent.currencyAmount", "Intents.INRequestPaymentIntent.currencyAmount", Behaviour.value("Intents.INRequestPaymentIntent.currencyAmount", [self])) } }
+    open var note: String? { get { _stubValues.get("INRequestPaymentIntent.note", "Intents.INRequestPaymentIntent.note", Behaviour.value("Intents.INRequestPaymentIntent.note", [self])) } }
+}
+public protocol INRequestPaymentIntentHandling: AnyObject {
+    func handle(intent: INRequestPaymentIntent, completion: @escaping (INRequestPaymentIntentResponse) -> Void)
+    func handle(intent: INRequestPaymentIntent) async -> INRequestPaymentIntentResponse
+    func confirm(intent: INRequestPaymentIntent, completion: @escaping (INRequestPaymentIntentResponse) -> Void)
+    func confirm(intent: INRequestPaymentIntent) async -> INRequestPaymentIntentResponse
+    func resolvePayer(for intent: INRequestPaymentIntent, with completion: @escaping (INPersonResolutionResult) -> Void)
+    func resolvePayer(for intent: INRequestPaymentIntent, with completion: @escaping (INRequestPaymentPayerResolutionResult) -> Void)
+    func resolvePayer(for intent: INRequestPaymentIntent) async -> INRequestPaymentPayerResolutionResult
+    func resolveCurrencyAmount(for intent: INRequestPaymentIntent, with completion: @escaping (INCurrencyAmountResolutionResult) -> Void)
+    func resolveCurrencyAmount(for intent: INRequestPaymentIntent, with completion: @escaping (INRequestPaymentCurrencyAmountResolutionResult) -> Void)
+    func resolveCurrencyAmount(for intent: INRequestPaymentIntent) async -> INRequestPaymentCurrencyAmountResolutionResult
+    func resolveNote(for intent: INRequestPaymentIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveNote(for intent: INRequestPaymentIntent) async -> INStringResolutionResult
+}
+extension INRequestPaymentIntentHandling {
+    public func handle(intent: INRequestPaymentIntent, completion: @escaping (INRequestPaymentIntentResponse) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INRequestPaymentIntent) async -> INRequestPaymentIntentResponse { Stub.answer(Behaviour.value("Intents.INRequestPaymentIntentHandling.handle(intent:)", [intent]), "Intents.INRequestPaymentIntentHandling.handle(intent:)") }
+    public func confirm(intent: INRequestPaymentIntent, completion: @escaping (INRequestPaymentIntentResponse) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INRequestPaymentIntent) async -> INRequestPaymentIntentResponse { Stub.answer(Behaviour.value("Intents.INRequestPaymentIntentHandling.confirm(intent:)", [intent]), "Intents.INRequestPaymentIntentHandling.confirm(intent:)") }
+    public func resolvePayer(for intent: INRequestPaymentIntent, with completion: @escaping (INPersonResolutionResult) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.resolvePayer(for:with:)", [intent, completion]) }
+    public func resolvePayer(for intent: INRequestPaymentIntent, with completion: @escaping (INRequestPaymentPayerResolutionResult) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.resolvePayer(for:with:)", [intent, completion]) }
+    public func resolvePayer(for intent: INRequestPaymentIntent) async -> INRequestPaymentPayerResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestPaymentIntentHandling.resolvePayer(for:)", [intent]), "Intents.INRequestPaymentIntentHandling.resolvePayer(for:)") }
+    public func resolveCurrencyAmount(for intent: INRequestPaymentIntent, with completion: @escaping (INCurrencyAmountResolutionResult) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.resolveCurrencyAmount(for:with:)", [intent, completion]) }
+    public func resolveCurrencyAmount(for intent: INRequestPaymentIntent, with completion: @escaping (INRequestPaymentCurrencyAmountResolutionResult) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.resolveCurrencyAmount(for:with:)", [intent, completion]) }
+    public func resolveCurrencyAmount(for intent: INRequestPaymentIntent) async -> INRequestPaymentCurrencyAmountResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestPaymentIntentHandling.resolveCurrencyAmount(for:)", [intent]), "Intents.INRequestPaymentIntentHandling.resolveCurrencyAmount(for:)") }
+    public func resolveNote(for intent: INRequestPaymentIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INRequestPaymentIntentHandling.resolveNote(for:with:)", [intent, completion]) }
+    public func resolveNote(for intent: INRequestPaymentIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestPaymentIntentHandling.resolveNote(for:)", [intent]), "Intents.INRequestPaymentIntentHandling.resolveNote(for:)") }
+}
+public enum INRequestPaymentIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCredentialsUnverified = 6
+    case failurePaymentsAmountBelowMinimum = 7
+    case failurePaymentsAmountAboveMaximum = 8
+    case failurePaymentsCurrencyUnsupported = 9
+    case failureNoBankAccount = 10
+    case failureNotEligible = 11
+    case failureTermsAndConditionsAcceptanceRequired = 12
+}
+open class INRequestPaymentIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRequestPaymentIntentResponse() } }
+    public init(code: INRequestPaymentIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INRequestPaymentIntentResponse.code", code as INRequestPaymentIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INRequestPaymentIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INRequestPaymentIntentResponseCode { get { _stubValues.get("INRequestPaymentIntentResponse.code", "Intents.INRequestPaymentIntentResponse.code", Behaviour.value("Intents.INRequestPaymentIntentResponse.code", [self])) } }
+    open var paymentRecord: INPaymentRecord? { get { _stubValues.get("INRequestPaymentIntentResponse.paymentRecord", "Intents.INRequestPaymentIntentResponse.paymentRecord", Behaviour.value("Intents.INRequestPaymentIntentResponse.paymentRecord", [self])) } set { _stubValues.set("INRequestPaymentIntentResponse.paymentRecord", newValue); Behaviour.call("Intents.INRequestPaymentIntentResponse.paymentRecord=", [self, newValue]) } }
+}
+public enum INRequestPaymentPayerUnsupportedReason: Int, @unchecked Sendable {
+    case credentialsUnverified = 1
+    case noAccount = 2
+    case noValidHandle = 3
+}
+open class INRequestPaymentPayerResolutionResult: INPersonResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRequestPaymentPayerResolutionResult() } }
+    open class func unsupported(forReason reason: INRequestPaymentPayerUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INRequestPaymentPayerResolutionResult.unsupported(forReason:)", [reason]), "Intents.INRequestPaymentPayerResolutionResult.unsupported(forReason:)") }
+    public init(personResolutionResult: INPersonResolutionResult) { super.init(); Behaviour.call("Intents.INRequestPaymentPayerResolutionResult.init(personResolutionResult:)", [self, personResolutionResult]) }
+}
+open class INRequestRideIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRequestRideIntent() } }
+    open var paymentMethod: INPaymentMethod? { get { _stubValues.get("INRequestRideIntent.paymentMethod", "Intents.INRequestRideIntent.paymentMethod", Behaviour.value("Intents.INRequestRideIntent.paymentMethod", [self])) } }
+    open var scheduledPickupTime: INDateComponentsRange? { get { _stubValues.get("INRequestRideIntent.scheduledPickupTime", "Intents.INRequestRideIntent.scheduledPickupTime", Behaviour.value("Intents.INRequestRideIntent.scheduledPickupTime", [self])) } }
+    public var partySize: Int? { get { _stubValues.get("INRequestRideIntent.partySize", "Intents.INRequestRideIntent.partySize", Behaviour.value("Intents.INRequestRideIntent.partySize", [self])) } }
+}
+public protocol INRequestRideIntentHandling: AnyObject {
+    func handle(intent: INRequestRideIntent, completion: @escaping (INRequestRideIntentResponse) -> Void)
+    func handle(intent: INRequestRideIntent) async -> INRequestRideIntentResponse
+    func confirm(intent: INRequestRideIntent, completion: @escaping (INRequestRideIntentResponse) -> Void)
+    func confirm(intent: INRequestRideIntent) async -> INRequestRideIntentResponse
+    func resolvePickupLocation(for intent: INRequestRideIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolvePickupLocation(for intent: INRequestRideIntent) async -> INPlacemarkResolutionResult
+    func resolveDropOffLocation(for intent: INRequestRideIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolveDropOffLocation(for intent: INRequestRideIntent) async -> INPlacemarkResolutionResult
+    func resolveRideOptionName(for intent: INRequestRideIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveRideOptionName(for intent: INRequestRideIntent) async -> INSpeakableStringResolutionResult
+    func resolvePartySize(for intent: INRequestRideIntent, with completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolvePartySize(for intent: INRequestRideIntent) async -> INIntegerResolutionResult
+    func resolveScheduledPickupTime(for intent: INRequestRideIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveScheduledPickupTime(for intent: INRequestRideIntent) async -> INDateComponentsRangeResolutionResult
+}
+extension INRequestRideIntentHandling {
+    public func handle(intent: INRequestRideIntent, completion: @escaping (INRequestRideIntentResponse) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INRequestRideIntent) async -> INRequestRideIntentResponse { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.handle(intent:)", [intent]), "Intents.INRequestRideIntentHandling.handle(intent:)") }
+    public func confirm(intent: INRequestRideIntent, completion: @escaping (INRequestRideIntentResponse) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INRequestRideIntent) async -> INRequestRideIntentResponse { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.confirm(intent:)", [intent]), "Intents.INRequestRideIntentHandling.confirm(intent:)") }
+    public func resolvePickupLocation(for intent: INRequestRideIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.resolvePickupLocation(for:with:)", [intent, completion]) }
+    public func resolvePickupLocation(for intent: INRequestRideIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.resolvePickupLocation(for:)", [intent]), "Intents.INRequestRideIntentHandling.resolvePickupLocation(for:)") }
+    public func resolveDropOffLocation(for intent: INRequestRideIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.resolveDropOffLocation(for:with:)", [intent, completion]) }
+    public func resolveDropOffLocation(for intent: INRequestRideIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.resolveDropOffLocation(for:)", [intent]), "Intents.INRequestRideIntentHandling.resolveDropOffLocation(for:)") }
+    public func resolveRideOptionName(for intent: INRequestRideIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.resolveRideOptionName(for:with:)", [intent, completion]) }
+    public func resolveRideOptionName(for intent: INRequestRideIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.resolveRideOptionName(for:)", [intent]), "Intents.INRequestRideIntentHandling.resolveRideOptionName(for:)") }
+    public func resolvePartySize(for intent: INRequestRideIntent, with completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.resolvePartySize(for:with:)", [intent, completion]) }
+    public func resolvePartySize(for intent: INRequestRideIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.resolvePartySize(for:)", [intent]), "Intents.INRequestRideIntentHandling.resolvePartySize(for:)") }
+    public func resolveScheduledPickupTime(for intent: INRequestRideIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INRequestRideIntentHandling.resolveScheduledPickupTime(for:with:)", [intent, completion]) }
+    public func resolveScheduledPickupTime(for intent: INRequestRideIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INRequestRideIntentHandling.resolveScheduledPickupTime(for:)", [intent]), "Intents.INRequestRideIntentHandling.resolveScheduledPickupTime(for:)") }
+}
+public enum INRequestRideIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureRequiringAppLaunchMustVerifyCredentials = 6
+    case failureRequiringAppLaunchNoServiceInArea = 7
+    case failureRequiringAppLaunchServiceTemporarilyUnavailable = 8
+    case failureRequiringAppLaunchPreviousRideNeedsCompletion = 9
+    case failureRequiringAppLaunchRideScheduledTooFar = 10
+}
+open class INRequestRideIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRequestRideIntentResponse() } }
+    public init(code: INRequestRideIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INRequestRideIntentResponse.code", code as INRequestRideIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INRequestRideIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INRequestRideIntentResponseCode { get { _stubValues.get("INRequestRideIntentResponse.code", "Intents.INRequestRideIntentResponse.code", Behaviour.value("Intents.INRequestRideIntentResponse.code", [self])) } }
+    open var rideStatus: INRideStatus? { get { _stubValues.get("INRequestRideIntentResponse.rideStatus", "Intents.INRequestRideIntentResponse.rideStatus", Behaviour.value("Intents.INRequestRideIntentResponse.rideStatus", [self])) } set { _stubValues.set("INRequestRideIntentResponse.rideStatus", newValue); Behaviour.call("Intents.INRequestRideIntentResponse.rideStatus=", [self, newValue]) } }
+}
+open class INReservation: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INReservation() } }
+    open var reservationNumber: String? { get { _stubValues.get("INReservation.reservationNumber", "Intents.INReservation.reservationNumber", Behaviour.value("Intents.INReservation.reservationNumber", [self])) } }
+    open var bookingTime: Date? { get { _stubValues.get("INReservation.bookingTime", "Intents.INReservation.bookingTime", Behaviour.value("Intents.INReservation.bookingTime", [self])) } }
+    open var reservationStatus: INReservationStatus { get { _stubValues.get("INReservation.reservationStatus", "Intents.INReservation.reservationStatus", Behaviour.value("Intents.INReservation.reservationStatus", [self])) } }
+    open var reservationHolderName: String? { get { _stubValues.get("INReservation.reservationHolderName", "Intents.INReservation.reservationHolderName", Behaviour.value("Intents.INReservation.reservationHolderName", [self])) } }
+    open var actions: [INReservationAction]? { get { _stubValues.get("INReservation.actions", "Intents.INReservation.actions", Behaviour.value("Intents.INReservation.actions", [self])) } }
+    open var url: URL? { get { _stubValues.get("INReservation.url", "Intents.INReservation.url", Behaviour.value("Intents.INReservation.url", [self])) } }
+}
+extension INReservation: _StubMakeable {}
+open class INReservationAction: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INReservationAction() } }
+    public init(type: INReservationActionType, validDuration: INDateComponentsRange, userActivity: NSUserActivity) { super.init(); _stubValues.set("INReservationAction.type", type as INReservationActionType); _stubValues.set("INReservationAction.validDuration", validDuration as INDateComponentsRange); _stubValues.set("INReservationAction.userActivity", userActivity as NSUserActivity); Behaviour.call("Intents.INReservationAction.init(type:validDuration:userActivity:)", [self, type, validDuration, userActivity]) }
+    open var type: INReservationActionType { get { _stubValues.get("INReservationAction.type", "Intents.INReservationAction.type", Behaviour.value("Intents.INReservationAction.type", [self])) } }
+    open var validDuration: INDateComponentsRange { get { _stubValues.get("INReservationAction.validDuration", "Intents.INReservationAction.validDuration", Behaviour.value("Intents.INReservationAction.validDuration", [self])) } }
+    open var userActivity: NSUserActivity { get { _stubValues.get("INReservationAction.userActivity", "Intents.INReservationAction.userActivity", Behaviour.value("Intents.INReservationAction.userActivity", [self])) } }
+}
+extension INReservationAction: _StubMakeable {}
+public enum INReservationActionType: Int, @unchecked Sendable {
+    case unknown = 0
+    case checkIn = 1
+}
+public enum INReservationStatus: Int, @unchecked Sendable {
+    case unknown = 0
+    case canceled = 1
+    case pending = 2
+    case hold = 3
+    case confirmed = 4
+}
+open class INRestaurant: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRestaurant() } }
+    open var name: String { get { _stubValues.get("INRestaurant.name", "Intents.INRestaurant.name", Behaviour.value("Intents.INRestaurant.name", [self])) } set { _stubValues.set("INRestaurant.name", newValue); Behaviour.call("Intents.INRestaurant.name=", [self, newValue]) } }
+    open var vendorIdentifier: String { get { _stubValues.get("INRestaurant.vendorIdentifier", "Intents.INRestaurant.vendorIdentifier", Behaviour.value("Intents.INRestaurant.vendorIdentifier", [self])) } set { _stubValues.set("INRestaurant.vendorIdentifier", newValue); Behaviour.call("Intents.INRestaurant.vendorIdentifier=", [self, newValue]) } }
+    open var restaurantIdentifier: String { get { _stubValues.get("INRestaurant.restaurantIdentifier", "Intents.INRestaurant.restaurantIdentifier", Behaviour.value("Intents.INRestaurant.restaurantIdentifier", [self])) } set { _stubValues.set("INRestaurant.restaurantIdentifier", newValue); Behaviour.call("Intents.INRestaurant.restaurantIdentifier=", [self, newValue]) } }
+}
+extension INRestaurant: _StubMakeable {}
+open class INRestaurantGuest: INPerson {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRestaurantGuest() } }
+    public init(nameComponents: PersonNameComponents?, phoneNumber: String?, emailAddress: String?) { super.init(); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INRestaurantGuest.phoneNumber", phoneNumber as String?); _stubValues.set("INRestaurantGuest.emailAddress", emailAddress as String?); Behaviour.call("Intents.INRestaurantGuest.init(nameComponents:phoneNumber:emailAddress:)", [self, nameComponents, phoneNumber, emailAddress]) }
+    open var phoneNumber: String? { get { _stubValues.get("INRestaurantGuest.phoneNumber", "Intents.INRestaurantGuest.phoneNumber", Behaviour.value("Intents.INRestaurantGuest.phoneNumber", [self])) } set { _stubValues.set("INRestaurantGuest.phoneNumber", newValue); Behaviour.call("Intents.INRestaurantGuest.phoneNumber=", [self, newValue]) } }
+    open var emailAddress: String? { get { _stubValues.get("INRestaurantGuest.emailAddress", "Intents.INRestaurantGuest.emailAddress", Behaviour.value("Intents.INRestaurantGuest.emailAddress", [self])) } set { _stubValues.set("INRestaurantGuest.emailAddress", newValue); Behaviour.call("Intents.INRestaurantGuest.emailAddress=", [self, newValue]) } }
+    public override init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, isMe: Bool) { super.init(personHandle: personHandle, nameComponents: nameComponents, displayName: displayName, image: image, contactIdentifier: contactIdentifier, customIdentifier: customIdentifier, isMe: isMe) }
+}
+open class INRestaurantGuestDisplayPreferences: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRestaurantGuestDisplayPreferences() } }
+    open var nameFieldFirstNameOptional: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.nameFieldFirstNameOptional", "Intents.INRestaurantGuestDisplayPreferences.nameFieldFirstNameOptional", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.nameFieldFirstNameOptional", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.nameFieldFirstNameOptional", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.nameFieldFirstNameOptional=", [self, newValue]) } }
+    open var nameFieldLastNameOptional: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.nameFieldLastNameOptional", "Intents.INRestaurantGuestDisplayPreferences.nameFieldLastNameOptional", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.nameFieldLastNameOptional", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.nameFieldLastNameOptional", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.nameFieldLastNameOptional=", [self, newValue]) } }
+    open var nameFieldShouldBeDisplayed: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.nameFieldShouldBeDisplayed", "Intents.INRestaurantGuestDisplayPreferences.nameFieldShouldBeDisplayed", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.nameFieldShouldBeDisplayed", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.nameFieldShouldBeDisplayed", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.nameFieldShouldBeDisplayed=", [self, newValue]) } }
+    open var emailAddressFieldShouldBeDisplayed: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.emailAddressFieldShouldBeDisplayed", "Intents.INRestaurantGuestDisplayPreferences.emailAddressFieldShouldBeDisplayed", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.emailAddressFieldShouldBeDisplayed", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.emailAddressFieldShouldBeDisplayed", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.emailAddressFieldShouldBeDisplayed=", [self, newValue]) } }
+    open var phoneNumberFieldShouldBeDisplayed: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.phoneNumberFieldShouldBeDisplayed", "Intents.INRestaurantGuestDisplayPreferences.phoneNumberFieldShouldBeDisplayed", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.phoneNumberFieldShouldBeDisplayed", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.phoneNumberFieldShouldBeDisplayed", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.phoneNumberFieldShouldBeDisplayed=", [self, newValue]) } }
+    open var nameEditable: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.nameEditable", "Intents.INRestaurantGuestDisplayPreferences.nameEditable", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.nameEditable", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.nameEditable", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.nameEditable=", [self, newValue]) } }
+    open var emailAddressEditable: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.emailAddressEditable", "Intents.INRestaurantGuestDisplayPreferences.emailAddressEditable", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.emailAddressEditable", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.emailAddressEditable", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.emailAddressEditable=", [self, newValue]) } }
+    open var phoneNumberEditable: Bool { get { _stubValues.get("INRestaurantGuestDisplayPreferences.phoneNumberEditable", "Intents.INRestaurantGuestDisplayPreferences.phoneNumberEditable", Behaviour.value("Intents.INRestaurantGuestDisplayPreferences.phoneNumberEditable", [self])) } set { _stubValues.set("INRestaurantGuestDisplayPreferences.phoneNumberEditable", newValue); Behaviour.call("Intents.INRestaurantGuestDisplayPreferences.phoneNumberEditable=", [self, newValue]) } }
+}
+extension INRestaurantGuestDisplayPreferences: _StubMakeable {}
+open class INRestaurantGuestResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRestaurantGuestResolutionResult() } }
+    open class func success(with resolvedRestaurantGuest: INRestaurantGuest) -> Self { Stub.answer(Behaviour.value("Intents.INRestaurantGuestResolutionResult.success(with:)", [resolvedRestaurantGuest]), "Intents.INRestaurantGuestResolutionResult.success(with:)") }
+    open class func disambiguation(with restaurantGuestsToDisambiguate: [INRestaurantGuest]) -> Self { Stub.answer(Behaviour.value("Intents.INRestaurantGuestResolutionResult.disambiguation(with:)", [restaurantGuestsToDisambiguate]), "Intents.INRestaurantGuestResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with restaurantGuestToConfirm: INRestaurantGuest?) -> Self { Stub.answer(Behaviour.value("Intents.INRestaurantGuestResolutionResult.confirmationRequired(with:)", [restaurantGuestToConfirm]), "Intents.INRestaurantGuestResolutionResult.confirmationRequired(with:)") }
+}
+open class INRestaurantOffer: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRestaurantOffer() } }
+    open var offerTitleText: String { get { _stubValues.get("INRestaurantOffer.offerTitleText", "Intents.INRestaurantOffer.offerTitleText", Behaviour.value("Intents.INRestaurantOffer.offerTitleText", [self])) } set { _stubValues.set("INRestaurantOffer.offerTitleText", newValue); Behaviour.call("Intents.INRestaurantOffer.offerTitleText=", [self, newValue]) } }
+    open var offerDetailText: String { get { _stubValues.get("INRestaurantOffer.offerDetailText", "Intents.INRestaurantOffer.offerDetailText", Behaviour.value("Intents.INRestaurantOffer.offerDetailText", [self])) } set { _stubValues.set("INRestaurantOffer.offerDetailText", newValue); Behaviour.call("Intents.INRestaurantOffer.offerDetailText=", [self, newValue]) } }
+    open var offerIdentifier: String { get { _stubValues.get("INRestaurantOffer.offerIdentifier", "Intents.INRestaurantOffer.offerIdentifier", Behaviour.value("Intents.INRestaurantOffer.offerIdentifier", [self])) } set { _stubValues.set("INRestaurantOffer.offerIdentifier", newValue); Behaviour.call("Intents.INRestaurantOffer.offerIdentifier=", [self, newValue]) } }
+}
+extension INRestaurantOffer: _StubMakeable {}
+open class INRestaurantReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRestaurantReservation() } }
+    open var reservationDuration: INDateComponentsRange { get { _stubValues.get("INRestaurantReservation.reservationDuration", "Intents.INRestaurantReservation.reservationDuration", Behaviour.value("Intents.INRestaurantReservation.reservationDuration", [self])) } }
+    public var partySize: Int? { get { _stubValues.get("INRestaurantReservation.partySize", "Intents.INRestaurantReservation.partySize", Behaviour.value("Intents.INRestaurantReservation.partySize", [self])) } }
+}
+open class INRestaurantReservationBooking: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRestaurantReservationBooking() } }
+    public init(restaurant: INRestaurant, booking bookingDate: Date, partySize: Int, bookingIdentifier: String) { super.init(); _stubValues.set("INRestaurantReservationBooking.restaurant", restaurant as INRestaurant); _stubValues.set("INRestaurantReservationBooking.partySize", partySize as Int); _stubValues.set("INRestaurantReservationBooking.bookingIdentifier", bookingIdentifier as String); Behaviour.call("Intents.INRestaurantReservationBooking.init(restaurant:booking:partySize:bookingIdentifier:)", [self, restaurant, bookingDate, partySize, bookingIdentifier]) }
+    open var restaurant: INRestaurant { get { _stubValues.get("INRestaurantReservationBooking.restaurant", "Intents.INRestaurantReservationBooking.restaurant", Behaviour.value("Intents.INRestaurantReservationBooking.restaurant", [self])) } set { _stubValues.set("INRestaurantReservationBooking.restaurant", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.restaurant=", [self, newValue]) } }
+    open var bookingDescription: String? { get { _stubValues.get("INRestaurantReservationBooking.bookingDescription", "Intents.INRestaurantReservationBooking.bookingDescription", Behaviour.value("Intents.INRestaurantReservationBooking.bookingDescription", [self])) } set { _stubValues.set("INRestaurantReservationBooking.bookingDescription", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.bookingDescription=", [self, newValue]) } }
+    open var bookingDate: Date { get { _stubValues.get("INRestaurantReservationBooking.bookingDate", "Intents.INRestaurantReservationBooking.bookingDate", Behaviour.value("Intents.INRestaurantReservationBooking.bookingDate", [self])) } set { _stubValues.set("INRestaurantReservationBooking.bookingDate", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.bookingDate=", [self, newValue]) } }
+    open var partySize: Int { get { _stubValues.get("INRestaurantReservationBooking.partySize", "Intents.INRestaurantReservationBooking.partySize", Behaviour.value("Intents.INRestaurantReservationBooking.partySize", [self])) } set { _stubValues.set("INRestaurantReservationBooking.partySize", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.partySize=", [self, newValue]) } }
+    open var bookingIdentifier: String { get { _stubValues.get("INRestaurantReservationBooking.bookingIdentifier", "Intents.INRestaurantReservationBooking.bookingIdentifier", Behaviour.value("Intents.INRestaurantReservationBooking.bookingIdentifier", [self])) } set { _stubValues.set("INRestaurantReservationBooking.bookingIdentifier", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.bookingIdentifier=", [self, newValue]) } }
+    open var isBookingAvailable: Bool { get { _stubValues.get("INRestaurantReservationBooking.isBookingAvailable", "Intents.INRestaurantReservationBooking.isBookingAvailable", Behaviour.value("Intents.INRestaurantReservationBooking.isBookingAvailable", [self])) } set { _stubValues.set("INRestaurantReservationBooking.isBookingAvailable", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.isBookingAvailable=", [self, newValue]) } }
+    open var offers: [INRestaurantOffer]? { get { _stubValues.get("INRestaurantReservationBooking.offers", "Intents.INRestaurantReservationBooking.offers", Behaviour.value("Intents.INRestaurantReservationBooking.offers", [self])) } set { _stubValues.set("INRestaurantReservationBooking.offers", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.offers=", [self, newValue]) } }
+    open var requiresManualRequest: Bool { get { _stubValues.get("INRestaurantReservationBooking.requiresManualRequest", "Intents.INRestaurantReservationBooking.requiresManualRequest", Behaviour.value("Intents.INRestaurantReservationBooking.requiresManualRequest", [self])) } set { _stubValues.set("INRestaurantReservationBooking.requiresManualRequest", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.requiresManualRequest=", [self, newValue]) } }
+    open var requiresEmailAddress: Bool { get { _stubValues.get("INRestaurantReservationBooking.requiresEmailAddress", "Intents.INRestaurantReservationBooking.requiresEmailAddress", Behaviour.value("Intents.INRestaurantReservationBooking.requiresEmailAddress", [self])) } set { _stubValues.set("INRestaurantReservationBooking.requiresEmailAddress", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.requiresEmailAddress=", [self, newValue]) } }
+    open var requiresName: Bool { get { _stubValues.get("INRestaurantReservationBooking.requiresName", "Intents.INRestaurantReservationBooking.requiresName", Behaviour.value("Intents.INRestaurantReservationBooking.requiresName", [self])) } set { _stubValues.set("INRestaurantReservationBooking.requiresName", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.requiresName=", [self, newValue]) } }
+    open var requiresPhoneNumber: Bool { get { _stubValues.get("INRestaurantReservationBooking.requiresPhoneNumber", "Intents.INRestaurantReservationBooking.requiresPhoneNumber", Behaviour.value("Intents.INRestaurantReservationBooking.requiresPhoneNumber", [self])) } set { _stubValues.set("INRestaurantReservationBooking.requiresPhoneNumber", newValue); Behaviour.call("Intents.INRestaurantReservationBooking.requiresPhoneNumber=", [self, newValue]) } }
+}
+extension INRestaurantReservationBooking: _StubMakeable {}
+public enum INRestaurantReservationUserBookingStatus: UInt, @unchecked Sendable {
+    case pending = 0
+    case confirmed = 1
+    case denied = 2
+}
+open class INRestaurantReservationUserBooking: INRestaurantReservationBooking {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRestaurantReservationUserBooking() } }
+    public init(restaurant: INRestaurant, booking bookingDate: Date, partySize: Int, bookingIdentifier: String, guest: INRestaurantGuest, status: INRestaurantReservationUserBookingStatus, dateStatusModified: Date) { super.init(); _stubValues.set("INRestaurantReservationBooking.restaurant", restaurant as INRestaurant); _stubValues.set("INRestaurantReservationBooking.partySize", partySize as Int); _stubValues.set("INRestaurantReservationBooking.bookingIdentifier", bookingIdentifier as String); _stubValues.set("INRestaurantReservationUserBooking.guest", guest as INRestaurantGuest); _stubValues.set("INRestaurantReservationUserBooking.status", status as INRestaurantReservationUserBookingStatus); _stubValues.set("INRestaurantReservationUserBooking.dateStatusModified", dateStatusModified as Date); Behaviour.call("Intents.INRestaurantReservationUserBooking.init(restaurant:booking:partySize:bookingIdentifier:guest:status:dateStatusModified:)", [self, restaurant, bookingDate, partySize, bookingIdentifier, guest, status, dateStatusModified]) }
+    open var guest: INRestaurantGuest { get { _stubValues.get("INRestaurantReservationUserBooking.guest", "Intents.INRestaurantReservationUserBooking.guest", Behaviour.value("Intents.INRestaurantReservationUserBooking.guest", [self])) } set { _stubValues.set("INRestaurantReservationUserBooking.guest", newValue); Behaviour.call("Intents.INRestaurantReservationUserBooking.guest=", [self, newValue]) } }
+    open var advisementText: String? { get { _stubValues.get("INRestaurantReservationUserBooking.advisementText", "Intents.INRestaurantReservationUserBooking.advisementText", Behaviour.value("Intents.INRestaurantReservationUserBooking.advisementText", [self])) } set { _stubValues.set("INRestaurantReservationUserBooking.advisementText", newValue); Behaviour.call("Intents.INRestaurantReservationUserBooking.advisementText=", [self, newValue]) } }
+    open var selectedOffer: INRestaurantOffer? { get { _stubValues.get("INRestaurantReservationUserBooking.selectedOffer", "Intents.INRestaurantReservationUserBooking.selectedOffer", Behaviour.value("Intents.INRestaurantReservationUserBooking.selectedOffer", [self])) } set { _stubValues.set("INRestaurantReservationUserBooking.selectedOffer", newValue); Behaviour.call("Intents.INRestaurantReservationUserBooking.selectedOffer=", [self, newValue]) } }
+    open var guestProvidedSpecialRequestText: String? { get { _stubValues.get("INRestaurantReservationUserBooking.guestProvidedSpecialRequestText", "Intents.INRestaurantReservationUserBooking.guestProvidedSpecialRequestText", Behaviour.value("Intents.INRestaurantReservationUserBooking.guestProvidedSpecialRequestText", [self])) } set { _stubValues.set("INRestaurantReservationUserBooking.guestProvidedSpecialRequestText", newValue); Behaviour.call("Intents.INRestaurantReservationUserBooking.guestProvidedSpecialRequestText=", [self, newValue]) } }
+    open var status: INRestaurantReservationUserBookingStatus { get { _stubValues.get("INRestaurantReservationUserBooking.status", "Intents.INRestaurantReservationUserBooking.status", Behaviour.value("Intents.INRestaurantReservationUserBooking.status", [self])) } set { _stubValues.set("INRestaurantReservationUserBooking.status", newValue); Behaviour.call("Intents.INRestaurantReservationUserBooking.status=", [self, newValue]) } }
+    open var dateStatusModified: Date { get { _stubValues.get("INRestaurantReservationUserBooking.dateStatusModified", "Intents.INRestaurantReservationUserBooking.dateStatusModified", Behaviour.value("Intents.INRestaurantReservationUserBooking.dateStatusModified", [self])) } set { _stubValues.set("INRestaurantReservationUserBooking.dateStatusModified", newValue); Behaviour.call("Intents.INRestaurantReservationUserBooking.dateStatusModified=", [self, newValue]) } }
+    public override init(restaurant: INRestaurant, booking bookingDate: Date, partySize: Int, bookingIdentifier: String) { super.init(restaurant: restaurant, booking: bookingDate, partySize: partySize, bookingIdentifier: bookingIdentifier) }
+}
+open class INRestaurantResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRestaurantResolutionResult() } }
+    open class func success(with resolvedRestaurant: INRestaurant) -> Self { Stub.answer(Behaviour.value("Intents.INRestaurantResolutionResult.success(with:)", [resolvedRestaurant]), "Intents.INRestaurantResolutionResult.success(with:)") }
+    open class func disambiguation(with restaurantsToDisambiguate: [INRestaurant]) -> Self { Stub.answer(Behaviour.value("Intents.INRestaurantResolutionResult.disambiguation(with:)", [restaurantsToDisambiguate]), "Intents.INRestaurantResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with restaurantToConfirm: INRestaurant?) -> Self { Stub.answer(Behaviour.value("Intents.INRestaurantResolutionResult.confirmationRequired(with:)", [restaurantToConfirm]), "Intents.INRestaurantResolutionResult.confirmationRequired(with:)") }
+}
+open class INResumeWorkoutIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INResumeWorkoutIntent() } }
+}
+public protocol INResumeWorkoutIntentHandling: AnyObject {
+    func handle(intent: INResumeWorkoutIntent, completion: @escaping (INResumeWorkoutIntentResponse) -> Void)
+    func handle(intent: INResumeWorkoutIntent) async -> INResumeWorkoutIntentResponse
+    func confirm(intent: INResumeWorkoutIntent, completion: @escaping (INResumeWorkoutIntentResponse) -> Void)
+    func confirm(intent: INResumeWorkoutIntent) async -> INResumeWorkoutIntentResponse
+    func resolveWorkoutName(for intent: INResumeWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveWorkoutName(for intent: INResumeWorkoutIntent) async -> INSpeakableStringResolutionResult
+}
+extension INResumeWorkoutIntentHandling {
+    public func handle(intent: INResumeWorkoutIntent, completion: @escaping (INResumeWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INResumeWorkoutIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INResumeWorkoutIntent) async -> INResumeWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INResumeWorkoutIntentHandling.handle(intent:)", [intent]), "Intents.INResumeWorkoutIntentHandling.handle(intent:)") }
+    public func confirm(intent: INResumeWorkoutIntent, completion: @escaping (INResumeWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INResumeWorkoutIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INResumeWorkoutIntent) async -> INResumeWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INResumeWorkoutIntentHandling.confirm(intent:)", [intent]), "Intents.INResumeWorkoutIntentHandling.confirm(intent:)") }
+    public func resolveWorkoutName(for intent: INResumeWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INResumeWorkoutIntentHandling.resolveWorkoutName(for:with:)", [intent, completion]) }
+    public func resolveWorkoutName(for intent: INResumeWorkoutIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INResumeWorkoutIntentHandling.resolveWorkoutName(for:)", [intent]), "Intents.INResumeWorkoutIntentHandling.resolveWorkoutName(for:)") }
+}
+public enum INResumeWorkoutIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureNoMatchingWorkout = 5
+    case handleInApp = 6
+    case success = 7
+}
+open class INResumeWorkoutIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INResumeWorkoutIntentResponse() } }
+    public init(code: INResumeWorkoutIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INResumeWorkoutIntentResponse.code", code as INResumeWorkoutIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INResumeWorkoutIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INResumeWorkoutIntentResponseCode { get { _stubValues.get("INResumeWorkoutIntentResponse.code", "Intents.INResumeWorkoutIntentResponse.code", Behaviour.value("Intents.INResumeWorkoutIntentResponse.code", [self])) } }
+}
+open class INRideCompletionStatus: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRideCompletionStatus() } }
+    open class func completed() -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.completed()", []), "Intents.INRideCompletionStatus.completed()") }
+    open class func completed(settled settledPaymentAmount: INCurrencyAmount) -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.completed(settled:)", [settledPaymentAmount]), "Intents.INRideCompletionStatus.completed(settled:)") }
+    open class func completed(outstanding outstandingPaymentAmount: INCurrencyAmount) -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.completed(outstanding:)", [outstandingPaymentAmount]), "Intents.INRideCompletionStatus.completed(outstanding:)") }
+    open class func completed(feedbackType: INRideFeedbackTypeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.completed(feedbackType:)", [feedbackType]), "Intents.INRideCompletionStatus.completed(feedbackType:)") }
+    open class func canceledByService() -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.canceledByService()", []), "Intents.INRideCompletionStatus.canceledByService()") }
+    open class func canceledByUser() -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.canceledByUser()", []), "Intents.INRideCompletionStatus.canceledByUser()") }
+    open class func canceledMissedPickup() -> Self { Stub.answer(Behaviour.value("Intents.INRideCompletionStatus.canceledMissedPickup()", []), "Intents.INRideCompletionStatus.canceledMissedPickup()") }
+    open var completionUserActivity: NSUserActivity? { get { _stubValues.get("INRideCompletionStatus.completionUserActivity", "Intents.INRideCompletionStatus.completionUserActivity", Behaviour.value("Intents.INRideCompletionStatus.completionUserActivity", [self])) } set { _stubValues.set("INRideCompletionStatus.completionUserActivity", newValue); Behaviour.call("Intents.INRideCompletionStatus.completionUserActivity=", [self, newValue]) } }
+    open var isCompleted: Bool { get { _stubValues.get("INRideCompletionStatus.isCompleted", "Intents.INRideCompletionStatus.isCompleted", Behaviour.value("Intents.INRideCompletionStatus.isCompleted", [self])) } }
+    open var isCanceled: Bool { get { _stubValues.get("INRideCompletionStatus.isCanceled", "Intents.INRideCompletionStatus.isCanceled", Behaviour.value("Intents.INRideCompletionStatus.isCanceled", [self])) } }
+    open var isMissedPickup: Bool { get { _stubValues.get("INRideCompletionStatus.isMissedPickup", "Intents.INRideCompletionStatus.isMissedPickup", Behaviour.value("Intents.INRideCompletionStatus.isMissedPickup", [self])) } }
+    open var paymentAmount: INCurrencyAmount? { get { _stubValues.get("INRideCompletionStatus.paymentAmount", "Intents.INRideCompletionStatus.paymentAmount", Behaviour.value("Intents.INRideCompletionStatus.paymentAmount", [self])) } }
+    open var feedbackType: INRideFeedbackTypeOptions { get { _stubValues.get("INRideCompletionStatus.feedbackType", "Intents.INRideCompletionStatus.feedbackType", Behaviour.value("Intents.INRideCompletionStatus.feedbackType", [self])) } }
+    open var isOutstanding: Bool { get { _stubValues.get("INRideCompletionStatus.isOutstanding", "Intents.INRideCompletionStatus.isOutstanding", Behaviour.value("Intents.INRideCompletionStatus.isOutstanding", [self])) } }
+    open var defaultTippingOptions: Set<INCurrencyAmount>? { get { _stubValues.get("INRideCompletionStatus.defaultTippingOptions", "Intents.INRideCompletionStatus.defaultTippingOptions", Behaviour.value("Intents.INRideCompletionStatus.defaultTippingOptions", [self])) } set { _stubValues.set("INRideCompletionStatus.defaultTippingOptions", newValue); Behaviour.call("Intents.INRideCompletionStatus.defaultTippingOptions=", [self, newValue]) } }
+}
+extension INRideCompletionStatus: _StubMakeable {}
+open class INRideDriver: INPerson {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INRideDriver() } }
+    open var rating: String? { get { _stubValues.get("INRideDriver.rating", "Intents.INRideDriver.rating", Behaviour.value("Intents.INRideDriver.rating", [self])) } }
+    open var phoneNumber: String? { get { _stubValues.get("INRideDriver.phoneNumber", "Intents.INRideDriver.phoneNumber", Behaviour.value("Intents.INRideDriver.phoneNumber", [self])) } }
+    public init(phoneNumber: String, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, rating: String?) { super.init(); _stubValues.set("INRideDriver.phoneNumber", phoneNumber as String?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INRideDriver.rating", rating as String?); Behaviour.call("Intents.INRideDriver.init(phoneNumber:nameComponents:displayName:image:rating:)", [self, phoneNumber, nameComponents, displayName, image, rating]) }
+    public override init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, isMe: Bool) { super.init(personHandle: personHandle, nameComponents: nameComponents, displayName: displayName, image: image, contactIdentifier: contactIdentifier, customIdentifier: customIdentifier, isMe: isMe) }
+}
+open class INRideFareLineItem: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRideFareLineItem() } }
+    open var title: String! { get { _stubValues.get("INRideFareLineItem.title", "Intents.INRideFareLineItem.title", Behaviour.value("Intents.INRideFareLineItem.title", [self])) } }
+    open var price: NSDecimalNumber! { get { _stubValues.get("INRideFareLineItem.price", "Intents.INRideFareLineItem.price", Behaviour.value("Intents.INRideFareLineItem.price", [self])) } }
+    open var currencyCode: String! { get { _stubValues.get("INRideFareLineItem.currencyCode", "Intents.INRideFareLineItem.currencyCode", Behaviour.value("Intents.INRideFareLineItem.currencyCode", [self])) } }
+}
+extension INRideFareLineItem: _StubMakeable {}
+public struct INRideFeedbackTypeOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var rate: INRideFeedbackTypeOptions { INRideFeedbackTypeOptions(rawValue: 1 << 0) }
+    public static var tip: INRideFeedbackTypeOptions { INRideFeedbackTypeOptions(rawValue: 1 << 1) }
+}
+open class INRideOption: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRideOption() } }
+    public init(name: String, estimatedPickupDate: Date) { super.init(); _stubValues.set("INRideOption.name", name as String); _stubValues.set("INRideOption.estimatedPickupDate", estimatedPickupDate as Date); Behaviour.call("Intents.INRideOption.init(name:estimatedPickupDate:)", [self, name, estimatedPickupDate]) }
+    required public init?(coder decoder: NSCoder) { super.init(); Behaviour.call("Intents.INRideOption.init(coder:)", [self, decoder]) }
+    open var name: String { get { _stubValues.get("INRideOption.name", "Intents.INRideOption.name", Behaviour.value("Intents.INRideOption.name", [self])) } set { _stubValues.set("INRideOption.name", newValue); Behaviour.call("Intents.INRideOption.name=", [self, newValue]) } }
+    open var estimatedPickupDate: Date { get { _stubValues.get("INRideOption.estimatedPickupDate", "Intents.INRideOption.estimatedPickupDate", Behaviour.value("Intents.INRideOption.estimatedPickupDate", [self])) } set { _stubValues.set("INRideOption.estimatedPickupDate", newValue); Behaviour.call("Intents.INRideOption.estimatedPickupDate=", [self, newValue]) } }
+    open var priceRange: INPriceRange? { get { _stubValues.get("INRideOption.priceRange", "Intents.INRideOption.priceRange", Behaviour.value("Intents.INRideOption.priceRange", [self])) } set { _stubValues.set("INRideOption.priceRange", newValue); Behaviour.call("Intents.INRideOption.priceRange=", [self, newValue]) } }
+    open var disclaimerMessage: String? { get { _stubValues.get("INRideOption.disclaimerMessage", "Intents.INRideOption.disclaimerMessage", Behaviour.value("Intents.INRideOption.disclaimerMessage", [self])) } set { _stubValues.set("INRideOption.disclaimerMessage", newValue); Behaviour.call("Intents.INRideOption.disclaimerMessage=", [self, newValue]) } }
+    open var availablePartySizeOptions: [INRidePartySizeOption]? { get { _stubValues.get("INRideOption.availablePartySizeOptions", "Intents.INRideOption.availablePartySizeOptions", Behaviour.value("Intents.INRideOption.availablePartySizeOptions", [self])) } set { _stubValues.set("INRideOption.availablePartySizeOptions", newValue); Behaviour.call("Intents.INRideOption.availablePartySizeOptions=", [self, newValue]) } }
+    open var availablePartySizeOptionsSelectionPrompt: String? { get { _stubValues.get("INRideOption.availablePartySizeOptionsSelectionPrompt", "Intents.INRideOption.availablePartySizeOptionsSelectionPrompt", Behaviour.value("Intents.INRideOption.availablePartySizeOptionsSelectionPrompt", [self])) } set { _stubValues.set("INRideOption.availablePartySizeOptionsSelectionPrompt", newValue); Behaviour.call("Intents.INRideOption.availablePartySizeOptionsSelectionPrompt=", [self, newValue]) } }
+    open var specialPricing: String? { get { _stubValues.get("INRideOption.specialPricing", "Intents.INRideOption.specialPricing", Behaviour.value("Intents.INRideOption.specialPricing", [self])) } set { _stubValues.set("INRideOption.specialPricing", newValue); Behaviour.call("Intents.INRideOption.specialPricing=", [self, newValue]) } }
+    open var specialPricingBadgeImage: INImage? { get { _stubValues.get("INRideOption.specialPricingBadgeImage", "Intents.INRideOption.specialPricingBadgeImage", Behaviour.value("Intents.INRideOption.specialPricingBadgeImage", [self])) } set { _stubValues.set("INRideOption.specialPricingBadgeImage", newValue); Behaviour.call("Intents.INRideOption.specialPricingBadgeImage=", [self, newValue]) } }
+    open var fareLineItems: [INRideFareLineItem]? { get { _stubValues.get("INRideOption.fareLineItems", "Intents.INRideOption.fareLineItems", Behaviour.value("Intents.INRideOption.fareLineItems", [self])) } set { _stubValues.set("INRideOption.fareLineItems", newValue); Behaviour.call("Intents.INRideOption.fareLineItems=", [self, newValue]) } }
+    open var userActivityForBookingInApplication: NSUserActivity? { get { _stubValues.get("INRideOption.userActivityForBookingInApplication", "Intents.INRideOption.userActivityForBookingInApplication", Behaviour.value("Intents.INRideOption.userActivityForBookingInApplication", [self])) } set { _stubValues.set("INRideOption.userActivityForBookingInApplication", newValue); Behaviour.call("Intents.INRideOption.userActivityForBookingInApplication=", [self, newValue]) } }
+    @available(swift 4.0) public var usesMeteredFare: Bool? { get { _stubValues.get("INRideOption.usesMeteredFare", "Intents.INRideOption.usesMeteredFare", Behaviour.value("Intents.INRideOption.usesMeteredFare", [self])) } set { _stubValues.set("INRideOption.usesMeteredFare", newValue); Behaviour.call("Intents.INRideOption.usesMeteredFare=", [self, newValue]) } }
+    open var identifier: String? { get { _stubValues.get("INRideOption.identifier", "Intents.INRideOption.identifier", Behaviour.value("Intents.INRideOption.identifier", [self])) } set { _stubValues.set("INRideOption.identifier", newValue); Behaviour.call("Intents.INRideOption.identifier=", [self, newValue]) } }
+}
+extension INRideOption: _StubMakeable {}
+open class INRidePartySizeOption: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRidePartySizeOption() } }
+    public init(partySizeRange: NSRange, sizeDescription: String, priceRange: INPriceRange?) { super.init(); _stubValues.set("INRidePartySizeOption.partySizeRange", partySizeRange as NSRange); _stubValues.set("INRidePartySizeOption.sizeDescription", sizeDescription as String); _stubValues.set("INRidePartySizeOption.priceRange", priceRange as INPriceRange?); Behaviour.call("Intents.INRidePartySizeOption.init(partySizeRange:sizeDescription:priceRange:)", [self, partySizeRange, sizeDescription, priceRange]) }
+    open var partySizeRange: NSRange { get { _stubValues.get("INRidePartySizeOption.partySizeRange", "Intents.INRidePartySizeOption.partySizeRange", Behaviour.value("Intents.INRidePartySizeOption.partySizeRange", [self])) } }
+    open var sizeDescription: String { get { _stubValues.get("INRidePartySizeOption.sizeDescription", "Intents.INRidePartySizeOption.sizeDescription", Behaviour.value("Intents.INRidePartySizeOption.sizeDescription", [self])) } }
+    open var priceRange: INPriceRange? { get { _stubValues.get("INRidePartySizeOption.priceRange", "Intents.INRidePartySizeOption.priceRange", Behaviour.value("Intents.INRidePartySizeOption.priceRange", [self])) } }
+}
+extension INRidePartySizeOption: _StubMakeable {}
+public enum INRidePhase: Int, @unchecked Sendable {
+    case unknown = 0
+    case received = 1
+    case confirmed = 2
+    case ongoing = 3
+    case completed = 4
+    case approachingPickup = 5
+    case pickup = 6
+}
+open class INRideStatus: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRideStatus() } }
+    open var rideIdentifier: String? { get { _stubValues.get("INRideStatus.rideIdentifier", "Intents.INRideStatus.rideIdentifier", Behaviour.value("Intents.INRideStatus.rideIdentifier", [self])) } set { _stubValues.set("INRideStatus.rideIdentifier", newValue); Behaviour.call("Intents.INRideStatus.rideIdentifier=", [self, newValue]) } }
+    open var phase: INRidePhase { get { _stubValues.get("INRideStatus.phase", "Intents.INRideStatus.phase", Behaviour.value("Intents.INRideStatus.phase", [self])) } set { _stubValues.set("INRideStatus.phase", newValue); Behaviour.call("Intents.INRideStatus.phase=", [self, newValue]) } }
+    open var completionStatus: INRideCompletionStatus? { get { _stubValues.get("INRideStatus.completionStatus", "Intents.INRideStatus.completionStatus", Behaviour.value("Intents.INRideStatus.completionStatus", [self])) } set { _stubValues.set("INRideStatus.completionStatus", newValue); Behaviour.call("Intents.INRideStatus.completionStatus=", [self, newValue]) } }
+    open var vehicle: INRideVehicle? { get { _stubValues.get("INRideStatus.vehicle", "Intents.INRideStatus.vehicle", Behaviour.value("Intents.INRideStatus.vehicle", [self])) } set { _stubValues.set("INRideStatus.vehicle", newValue); Behaviour.call("Intents.INRideStatus.vehicle=", [self, newValue]) } }
+    open var driver: INRideDriver? { get { _stubValues.get("INRideStatus.driver", "Intents.INRideStatus.driver", Behaviour.value("Intents.INRideStatus.driver", [self])) } set { _stubValues.set("INRideStatus.driver", newValue); Behaviour.call("Intents.INRideStatus.driver=", [self, newValue]) } }
+    open var estimatedPickupDate: Date? { get { _stubValues.get("INRideStatus.estimatedPickupDate", "Intents.INRideStatus.estimatedPickupDate", Behaviour.value("Intents.INRideStatus.estimatedPickupDate", [self])) } set { _stubValues.set("INRideStatus.estimatedPickupDate", newValue); Behaviour.call("Intents.INRideStatus.estimatedPickupDate=", [self, newValue]) } }
+    open var estimatedDropOffDate: Date? { get { _stubValues.get("INRideStatus.estimatedDropOffDate", "Intents.INRideStatus.estimatedDropOffDate", Behaviour.value("Intents.INRideStatus.estimatedDropOffDate", [self])) } set { _stubValues.set("INRideStatus.estimatedDropOffDate", newValue); Behaviour.call("Intents.INRideStatus.estimatedDropOffDate=", [self, newValue]) } }
+    open var estimatedPickupEndDate: Date? { get { _stubValues.get("INRideStatus.estimatedPickupEndDate", "Intents.INRideStatus.estimatedPickupEndDate", Behaviour.value("Intents.INRideStatus.estimatedPickupEndDate", [self])) } set { _stubValues.set("INRideStatus.estimatedPickupEndDate", newValue); Behaviour.call("Intents.INRideStatus.estimatedPickupEndDate=", [self, newValue]) } }
+    open var scheduledPickupTime: INDateComponentsRange? { get { _stubValues.get("INRideStatus.scheduledPickupTime", "Intents.INRideStatus.scheduledPickupTime", Behaviour.value("Intents.INRideStatus.scheduledPickupTime", [self])) } set { _stubValues.set("INRideStatus.scheduledPickupTime", newValue); Behaviour.call("Intents.INRideStatus.scheduledPickupTime=", [self, newValue]) } }
+    open var rideOption: INRideOption? { get { _stubValues.get("INRideStatus.rideOption", "Intents.INRideStatus.rideOption", Behaviour.value("Intents.INRideStatus.rideOption", [self])) } set { _stubValues.set("INRideStatus.rideOption", newValue); Behaviour.call("Intents.INRideStatus.rideOption=", [self, newValue]) } }
+    open var userActivityForCancelingInApplication: NSUserActivity? { get { _stubValues.get("INRideStatus.userActivityForCancelingInApplication", "Intents.INRideStatus.userActivityForCancelingInApplication", Behaviour.value("Intents.INRideStatus.userActivityForCancelingInApplication", [self])) } set { _stubValues.set("INRideStatus.userActivityForCancelingInApplication", newValue); Behaviour.call("Intents.INRideStatus.userActivityForCancelingInApplication=", [self, newValue]) } }
+    open var additionalActionActivities: [NSUserActivity]? { get { _stubValues.get("INRideStatus.additionalActionActivities", "Intents.INRideStatus.additionalActionActivities", Behaviour.value("Intents.INRideStatus.additionalActionActivities", [self])) } set { _stubValues.set("INRideStatus.additionalActionActivities", newValue); Behaviour.call("Intents.INRideStatus.additionalActionActivities=", [self, newValue]) } }
+}
+extension INRideStatus: _StubMakeable {}
+open class INRideVehicle: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INRideVehicle() } }
+    open var registrationPlate: String? { get { _stubValues.get("INRideVehicle.registrationPlate", "Intents.INRideVehicle.registrationPlate", Behaviour.value("Intents.INRideVehicle.registrationPlate", [self])) } set { _stubValues.set("INRideVehicle.registrationPlate", newValue); Behaviour.call("Intents.INRideVehicle.registrationPlate=", [self, newValue]) } }
+    open var manufacturer: String? { get { _stubValues.get("INRideVehicle.manufacturer", "Intents.INRideVehicle.manufacturer", Behaviour.value("Intents.INRideVehicle.manufacturer", [self])) } set { _stubValues.set("INRideVehicle.manufacturer", newValue); Behaviour.call("Intents.INRideVehicle.manufacturer=", [self, newValue]) } }
+    open var model: String? { get { _stubValues.get("INRideVehicle.model", "Intents.INRideVehicle.model", Behaviour.value("Intents.INRideVehicle.model", [self])) } set { _stubValues.set("INRideVehicle.model", newValue); Behaviour.call("Intents.INRideVehicle.model=", [self, newValue]) } }
+    open var mapAnnotationImage: INImage? { get { _stubValues.get("INRideVehicle.mapAnnotationImage", "Intents.INRideVehicle.mapAnnotationImage", Behaviour.value("Intents.INRideVehicle.mapAnnotationImage", [self])) } set { _stubValues.set("INRideVehicle.mapAnnotationImage", newValue); Behaviour.call("Intents.INRideVehicle.mapAnnotationImage=", [self, newValue]) } }
+}
+extension INRideVehicle: _StubMakeable {}
+open class INSaveProfileInCarIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSaveProfileInCarIntent() } }
+    open var profileName: String? { get { _stubValues.get("INSaveProfileInCarIntent.profileName", "Intents.INSaveProfileInCarIntent.profileName", Behaviour.value("Intents.INSaveProfileInCarIntent.profileName", [self])) } }
+    public var profileNumber: Int? { get { _stubValues.get("INSaveProfileInCarIntent.profileNumber", "Intents.INSaveProfileInCarIntent.profileNumber", Behaviour.value("Intents.INSaveProfileInCarIntent.profileNumber", [self])) } }
+    open var profileLabel: String? { get { _stubValues.get("INSaveProfileInCarIntent.profileLabel", "Intents.INSaveProfileInCarIntent.profileLabel", Behaviour.value("Intents.INSaveProfileInCarIntent.profileLabel", [self])) } }
+}
+public protocol INSaveProfileInCarIntentHandling: AnyObject {
+    func handle(intent: INSaveProfileInCarIntent, completion: @escaping (INSaveProfileInCarIntentResponse) -> Void)
+    func handle(intent: INSaveProfileInCarIntent) async -> INSaveProfileInCarIntentResponse
+    func confirm(intent: INSaveProfileInCarIntent, completion: @escaping (INSaveProfileInCarIntentResponse) -> Void)
+    func confirm(intent: INSaveProfileInCarIntent) async -> INSaveProfileInCarIntentResponse
+    func resolveProfileNumber(for intent: INSaveProfileInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolveProfileNumber(for intent: INSaveProfileInCarIntent) async -> INIntegerResolutionResult
+    func resolveProfileName(for intent: INSaveProfileInCarIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveProfileName(for intent: INSaveProfileInCarIntent) async -> INStringResolutionResult
+}
+extension INSaveProfileInCarIntentHandling {
+    public func handle(intent: INSaveProfileInCarIntent, completion: @escaping (INSaveProfileInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSaveProfileInCarIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSaveProfileInCarIntent) async -> INSaveProfileInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSaveProfileInCarIntentHandling.handle(intent:)", [intent]), "Intents.INSaveProfileInCarIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSaveProfileInCarIntent, completion: @escaping (INSaveProfileInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSaveProfileInCarIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSaveProfileInCarIntent) async -> INSaveProfileInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSaveProfileInCarIntentHandling.confirm(intent:)", [intent]), "Intents.INSaveProfileInCarIntentHandling.confirm(intent:)") }
+    public func resolveProfileNumber(for intent: INSaveProfileInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INSaveProfileInCarIntentHandling.resolveProfileNumber(for:with:)", [intent, completion]) }
+    public func resolveProfileNumber(for intent: INSaveProfileInCarIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INSaveProfileInCarIntentHandling.resolveProfileNumber(for:)", [intent]), "Intents.INSaveProfileInCarIntentHandling.resolveProfileNumber(for:)") }
+    public func resolveProfileName(for intent: INSaveProfileInCarIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSaveProfileInCarIntentHandling.resolveProfileName(for:with:)", [intent, completion]) }
+    public func resolveProfileName(for intent: INSaveProfileInCarIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSaveProfileInCarIntentHandling.resolveProfileName(for:)", [intent]), "Intents.INSaveProfileInCarIntentHandling.resolveProfileName(for:)") }
+}
+public enum INSaveProfileInCarIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSaveProfileInCarIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSaveProfileInCarIntentResponse() } }
+    public init(code: INSaveProfileInCarIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSaveProfileInCarIntentResponse.code", code as INSaveProfileInCarIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSaveProfileInCarIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSaveProfileInCarIntentResponseCode { get { _stubValues.get("INSaveProfileInCarIntentResponse.code", "Intents.INSaveProfileInCarIntentResponse.code", Behaviour.value("Intents.INSaveProfileInCarIntentResponse.code", [self])) } }
+}
+open class INSearchCallHistoryIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchCallHistoryIntent() } }
+    open var dateCreated: INDateComponentsRange? { get { _stubValues.get("INSearchCallHistoryIntent.dateCreated", "Intents.INSearchCallHistoryIntent.dateCreated", Behaviour.value("Intents.INSearchCallHistoryIntent.dateCreated", [self])) } }
+    open var recipient: INPerson? { get { _stubValues.get("INSearchCallHistoryIntent.recipient", "Intents.INSearchCallHistoryIntent.recipient", Behaviour.value("Intents.INSearchCallHistoryIntent.recipient", [self])) } }
+    open var callCapabilities: INCallCapabilityOptions { get { _stubValues.get("INSearchCallHistoryIntent.callCapabilities", "Intents.INSearchCallHistoryIntent.callCapabilities", Behaviour.value("Intents.INSearchCallHistoryIntent.callCapabilities", [self])) } }
+    open var callTypes: INCallRecordTypeOptions { get { _stubValues.get("INSearchCallHistoryIntent.callTypes", "Intents.INSearchCallHistoryIntent.callTypes", Behaviour.value("Intents.INSearchCallHistoryIntent.callTypes", [self])) } }
+    public var unseen: Bool? { get { _stubValues.get("INSearchCallHistoryIntent.unseen", "Intents.INSearchCallHistoryIntent.unseen", Behaviour.value("Intents.INSearchCallHistoryIntent.unseen", [self])) } }
+    open var callType: INCallRecordType { get { _stubValues.get("INSearchCallHistoryIntent.callType", "Intents.INSearchCallHistoryIntent.callType", Behaviour.value("Intents.INSearchCallHistoryIntent.callType", [self])) } }
+}
+public protocol INSearchCallHistoryIntentHandling: AnyObject {
+    func handle(intent: INSearchCallHistoryIntent, completion: @escaping (INSearchCallHistoryIntentResponse) -> Void)
+    func handle(intent: INSearchCallHistoryIntent) async -> INSearchCallHistoryIntentResponse
+    func confirm(intent: INSearchCallHistoryIntent, completion: @escaping (INSearchCallHistoryIntentResponse) -> Void)
+    func confirm(intent: INSearchCallHistoryIntent) async -> INSearchCallHistoryIntentResponse
+    func resolveCallType(for intent: INSearchCallHistoryIntent, with completion: @escaping (INCallRecordTypeResolutionResult) -> Void)
+    func resolveCallType(for intent: INSearchCallHistoryIntent) async -> INCallRecordTypeResolutionResult
+    func resolveDateCreated(for intent: INSearchCallHistoryIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDateCreated(for intent: INSearchCallHistoryIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveRecipient(for intent: INSearchCallHistoryIntent, with completion: @escaping (INPersonResolutionResult) -> Void)
+    func resolveRecipient(for intent: INSearchCallHistoryIntent) async -> INPersonResolutionResult
+    func resolveCallTypes(for intent: INSearchCallHistoryIntent, with completion: @escaping (INCallRecordTypeOptionsResolutionResult) -> Void)
+    func resolveCallTypes(for intent: INSearchCallHistoryIntent) async -> INCallRecordTypeOptionsResolutionResult
+    func resolveUnseen(for intent: INSearchCallHistoryIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveUnseen(for intent: INSearchCallHistoryIntent) async -> INBooleanResolutionResult
+}
+extension INSearchCallHistoryIntentHandling {
+    public func handle(intent: INSearchCallHistoryIntent, completion: @escaping (INSearchCallHistoryIntentResponse) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchCallHistoryIntent) async -> INSearchCallHistoryIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.handle(intent:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchCallHistoryIntent, completion: @escaping (INSearchCallHistoryIntentResponse) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchCallHistoryIntent) async -> INSearchCallHistoryIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.confirm(intent:)") }
+    public func resolveCallType(for intent: INSearchCallHistoryIntent, with completion: @escaping (INCallRecordTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.resolveCallType(for:with:)", [intent, completion]) }
+    public func resolveCallType(for intent: INSearchCallHistoryIntent) async -> INCallRecordTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.resolveCallType(for:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.resolveCallType(for:)") }
+    public func resolveDateCreated(for intent: INSearchCallHistoryIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.resolveDateCreated(for:with:)", [intent, completion]) }
+    public func resolveDateCreated(for intent: INSearchCallHistoryIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.resolveDateCreated(for:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.resolveDateCreated(for:)") }
+    public func resolveRecipient(for intent: INSearchCallHistoryIntent, with completion: @escaping (INPersonResolutionResult) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.resolveRecipient(for:with:)", [intent, completion]) }
+    public func resolveRecipient(for intent: INSearchCallHistoryIntent) async -> INPersonResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.resolveRecipient(for:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.resolveRecipient(for:)") }
+    public func resolveCallTypes(for intent: INSearchCallHistoryIntent, with completion: @escaping (INCallRecordTypeOptionsResolutionResult) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.resolveCallTypes(for:with:)", [intent, completion]) }
+    public func resolveCallTypes(for intent: INSearchCallHistoryIntent) async -> INCallRecordTypeOptionsResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.resolveCallTypes(for:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.resolveCallTypes(for:)") }
+    public func resolveUnseen(for intent: INSearchCallHistoryIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSearchCallHistoryIntentHandling.resolveUnseen(for:with:)", [intent, completion]) }
+    public func resolveUnseen(for intent: INSearchCallHistoryIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentHandling.resolveUnseen(for:)", [intent]), "Intents.INSearchCallHistoryIntentHandling.resolveUnseen(for:)") }
+}
+public enum INSearchCallHistoryIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureAppConfigurationRequired = 5
+    case inProgress = 6
+    case success = 7
+}
+open class INSearchCallHistoryIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchCallHistoryIntentResponse() } }
+    public init(code: INSearchCallHistoryIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchCallHistoryIntentResponse.code", code as INSearchCallHistoryIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchCallHistoryIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchCallHistoryIntentResponseCode { get { _stubValues.get("INSearchCallHistoryIntentResponse.code", "Intents.INSearchCallHistoryIntentResponse.code", Behaviour.value("Intents.INSearchCallHistoryIntentResponse.code", [self])) } }
+    open var callRecords: [INCallRecord]? { get { _stubValues.get("INSearchCallHistoryIntentResponse.callRecords", "Intents.INSearchCallHistoryIntentResponse.callRecords", Behaviour.value("Intents.INSearchCallHistoryIntentResponse.callRecords", [self])) } set { _stubValues.set("INSearchCallHistoryIntentResponse.callRecords", newValue); Behaviour.call("Intents.INSearchCallHistoryIntentResponse.callRecords=", [self, newValue]) } }
+}
+open class INSearchForAccountsIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForAccountsIntent() } }
+    open var accountType: INAccountType { get { _stubValues.get("INSearchForAccountsIntent.accountType", "Intents.INSearchForAccountsIntent.accountType", Behaviour.value("Intents.INSearchForAccountsIntent.accountType", [self])) } }
+    open var requestedBalanceType: INBalanceType { get { _stubValues.get("INSearchForAccountsIntent.requestedBalanceType", "Intents.INSearchForAccountsIntent.requestedBalanceType", Behaviour.value("Intents.INSearchForAccountsIntent.requestedBalanceType", [self])) } }
+}
+public protocol INSearchForAccountsIntentHandling: AnyObject {
+    func handle(intent: INSearchForAccountsIntent, completion: @escaping (INSearchForAccountsIntentResponse) -> Void)
+    func handle(intent: INSearchForAccountsIntent) async -> INSearchForAccountsIntentResponse
+    func confirm(intent: INSearchForAccountsIntent, completion: @escaping (INSearchForAccountsIntentResponse) -> Void)
+    func confirm(intent: INSearchForAccountsIntent) async -> INSearchForAccountsIntentResponse
+    func resolveAccountNickname(for intent: INSearchForAccountsIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveAccountNickname(for intent: INSearchForAccountsIntent) async -> INSpeakableStringResolutionResult
+    func resolveAccountType(for intent: INSearchForAccountsIntent, with completion: @escaping (INAccountTypeResolutionResult) -> Void)
+    func resolveAccountType(for intent: INSearchForAccountsIntent) async -> INAccountTypeResolutionResult
+    func resolveOrganizationName(for intent: INSearchForAccountsIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveOrganizationName(for intent: INSearchForAccountsIntent) async -> INSpeakableStringResolutionResult
+    func resolveRequestedBalanceType(for intent: INSearchForAccountsIntent, with completion: @escaping (INBalanceTypeResolutionResult) -> Void)
+    func resolveRequestedBalanceType(for intent: INSearchForAccountsIntent) async -> INBalanceTypeResolutionResult
+}
+extension INSearchForAccountsIntentHandling {
+    public func handle(intent: INSearchForAccountsIntent, completion: @escaping (INSearchForAccountsIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForAccountsIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchForAccountsIntent) async -> INSearchForAccountsIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForAccountsIntentHandling.handle(intent:)", [intent]), "Intents.INSearchForAccountsIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchForAccountsIntent, completion: @escaping (INSearchForAccountsIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForAccountsIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchForAccountsIntent) async -> INSearchForAccountsIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForAccountsIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchForAccountsIntentHandling.confirm(intent:)") }
+    public func resolveAccountNickname(for intent: INSearchForAccountsIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForAccountsIntentHandling.resolveAccountNickname(for:with:)", [intent, completion]) }
+    public func resolveAccountNickname(for intent: INSearchForAccountsIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForAccountsIntentHandling.resolveAccountNickname(for:)", [intent]), "Intents.INSearchForAccountsIntentHandling.resolveAccountNickname(for:)") }
+    public func resolveAccountType(for intent: INSearchForAccountsIntent, with completion: @escaping (INAccountTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForAccountsIntentHandling.resolveAccountType(for:with:)", [intent, completion]) }
+    public func resolveAccountType(for intent: INSearchForAccountsIntent) async -> INAccountTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForAccountsIntentHandling.resolveAccountType(for:)", [intent]), "Intents.INSearchForAccountsIntentHandling.resolveAccountType(for:)") }
+    public func resolveOrganizationName(for intent: INSearchForAccountsIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForAccountsIntentHandling.resolveOrganizationName(for:with:)", [intent, completion]) }
+    public func resolveOrganizationName(for intent: INSearchForAccountsIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForAccountsIntentHandling.resolveOrganizationName(for:)", [intent]), "Intents.INSearchForAccountsIntentHandling.resolveOrganizationName(for:)") }
+    public func resolveRequestedBalanceType(for intent: INSearchForAccountsIntent, with completion: @escaping (INBalanceTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForAccountsIntentHandling.resolveRequestedBalanceType(for:with:)", [intent, completion]) }
+    public func resolveRequestedBalanceType(for intent: INSearchForAccountsIntent) async -> INBalanceTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForAccountsIntentHandling.resolveRequestedBalanceType(for:)", [intent]), "Intents.INSearchForAccountsIntentHandling.resolveRequestedBalanceType(for:)") }
+}
+public enum INSearchForAccountsIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCredentialsUnverified = 6
+    case failureAccountNotFound = 7
+    case failureTermsAndConditionsAcceptanceRequired = 8
+    case failureNotEligible = 9
+}
+open class INSearchForAccountsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForAccountsIntentResponse() } }
+    public init(code: INSearchForAccountsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchForAccountsIntentResponse.code", code as INSearchForAccountsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchForAccountsIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchForAccountsIntentResponseCode { get { _stubValues.get("INSearchForAccountsIntentResponse.code", "Intents.INSearchForAccountsIntentResponse.code", Behaviour.value("Intents.INSearchForAccountsIntentResponse.code", [self])) } }
+    open var accounts: [INPaymentAccount]? { get { _stubValues.get("INSearchForAccountsIntentResponse.accounts", "Intents.INSearchForAccountsIntentResponse.accounts", Behaviour.value("Intents.INSearchForAccountsIntentResponse.accounts", [self])) } set { _stubValues.set("INSearchForAccountsIntentResponse.accounts", newValue); Behaviour.call("Intents.INSearchForAccountsIntentResponse.accounts=", [self, newValue]) } }
+}
+open class INSearchForBillsIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForBillsIntent() } }
+    public init(billPayee: INBillPayee?, paymentDateRange: INDateComponentsRange?, billType: INBillType, status: INPaymentStatus, dueDateRange: INDateComponentsRange?) { super.init(); _stubValues.set("INSearchForBillsIntent.billPayee", billPayee as INBillPayee?); _stubValues.set("INSearchForBillsIntent.paymentDateRange", paymentDateRange as INDateComponentsRange?); _stubValues.set("INSearchForBillsIntent.billType", billType as INBillType); _stubValues.set("INSearchForBillsIntent.status", status as INPaymentStatus); _stubValues.set("INSearchForBillsIntent.dueDateRange", dueDateRange as INDateComponentsRange?); Behaviour.call("Intents.INSearchForBillsIntent.init(billPayee:paymentDateRange:billType:status:dueDateRange:)", [self, billPayee, paymentDateRange, billType, status, dueDateRange]) }
+    open var billPayee: INBillPayee? { get { _stubValues.get("INSearchForBillsIntent.billPayee", "Intents.INSearchForBillsIntent.billPayee", Behaviour.value("Intents.INSearchForBillsIntent.billPayee", [self])) } }
+    open var paymentDateRange: INDateComponentsRange? { get { _stubValues.get("INSearchForBillsIntent.paymentDateRange", "Intents.INSearchForBillsIntent.paymentDateRange", Behaviour.value("Intents.INSearchForBillsIntent.paymentDateRange", [self])) } }
+    open var billType: INBillType { get { _stubValues.get("INSearchForBillsIntent.billType", "Intents.INSearchForBillsIntent.billType", Behaviour.value("Intents.INSearchForBillsIntent.billType", [self])) } }
+    open var status: INPaymentStatus { get { _stubValues.get("INSearchForBillsIntent.status", "Intents.INSearchForBillsIntent.status", Behaviour.value("Intents.INSearchForBillsIntent.status", [self])) } }
+    open var dueDateRange: INDateComponentsRange? { get { _stubValues.get("INSearchForBillsIntent.dueDateRange", "Intents.INSearchForBillsIntent.dueDateRange", Behaviour.value("Intents.INSearchForBillsIntent.dueDateRange", [self])) } }
+}
+public protocol INSearchForBillsIntentHandling: AnyObject {
+    func handle(intent: INSearchForBillsIntent, completion: @escaping (INSearchForBillsIntentResponse) -> Void)
+    func handle(intent: INSearchForBillsIntent) async -> INSearchForBillsIntentResponse
+    func confirm(intent: INSearchForBillsIntent, completion: @escaping (INSearchForBillsIntentResponse) -> Void)
+    func confirm(intent: INSearchForBillsIntent) async -> INSearchForBillsIntentResponse
+    func resolveBillPayee(for intent: INSearchForBillsIntent, with completion: @escaping (INBillPayeeResolutionResult) -> Void)
+    func resolveBillPayee(for intent: INSearchForBillsIntent) async -> INBillPayeeResolutionResult
+    func resolvePaymentDateRange(for intent: INSearchForBillsIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolvePaymentDateRange(for intent: INSearchForBillsIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveBillType(for intent: INSearchForBillsIntent, with completion: @escaping (INBillTypeResolutionResult) -> Void)
+    func resolveBillType(for intent: INSearchForBillsIntent) async -> INBillTypeResolutionResult
+    func resolveStatus(for intent: INSearchForBillsIntent, with completion: @escaping (INPaymentStatusResolutionResult) -> Void)
+    func resolveStatus(for intent: INSearchForBillsIntent) async -> INPaymentStatusResolutionResult
+    func resolveDueDateRange(for intent: INSearchForBillsIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDueDateRange(for intent: INSearchForBillsIntent) async -> INDateComponentsRangeResolutionResult
+}
+extension INSearchForBillsIntentHandling {
+    public func handle(intent: INSearchForBillsIntent, completion: @escaping (INSearchForBillsIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchForBillsIntent) async -> INSearchForBillsIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.handle(intent:)", [intent]), "Intents.INSearchForBillsIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchForBillsIntent, completion: @escaping (INSearchForBillsIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchForBillsIntent) async -> INSearchForBillsIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchForBillsIntentHandling.confirm(intent:)") }
+    public func resolveBillPayee(for intent: INSearchForBillsIntent, with completion: @escaping (INBillPayeeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.resolveBillPayee(for:with:)", [intent, completion]) }
+    public func resolveBillPayee(for intent: INSearchForBillsIntent) async -> INBillPayeeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.resolveBillPayee(for:)", [intent]), "Intents.INSearchForBillsIntentHandling.resolveBillPayee(for:)") }
+    public func resolvePaymentDateRange(for intent: INSearchForBillsIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.resolvePaymentDateRange(for:with:)", [intent, completion]) }
+    public func resolvePaymentDateRange(for intent: INSearchForBillsIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.resolvePaymentDateRange(for:)", [intent]), "Intents.INSearchForBillsIntentHandling.resolvePaymentDateRange(for:)") }
+    public func resolveBillType(for intent: INSearchForBillsIntent, with completion: @escaping (INBillTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.resolveBillType(for:with:)", [intent, completion]) }
+    public func resolveBillType(for intent: INSearchForBillsIntent) async -> INBillTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.resolveBillType(for:)", [intent]), "Intents.INSearchForBillsIntentHandling.resolveBillType(for:)") }
+    public func resolveStatus(for intent: INSearchForBillsIntent, with completion: @escaping (INPaymentStatusResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.resolveStatus(for:with:)", [intent, completion]) }
+    public func resolveStatus(for intent: INSearchForBillsIntent) async -> INPaymentStatusResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.resolveStatus(for:)", [intent]), "Intents.INSearchForBillsIntentHandling.resolveStatus(for:)") }
+    public func resolveDueDateRange(for intent: INSearchForBillsIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForBillsIntentHandling.resolveDueDateRange(for:with:)", [intent, completion]) }
+    public func resolveDueDateRange(for intent: INSearchForBillsIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForBillsIntentHandling.resolveDueDateRange(for:)", [intent]), "Intents.INSearchForBillsIntentHandling.resolveDueDateRange(for:)") }
+}
+public enum INSearchForBillsIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCredentialsUnverified = 6
+    case failureBillNotFound = 7
+}
+open class INSearchForBillsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForBillsIntentResponse() } }
+    public init(code: INSearchForBillsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchForBillsIntentResponse.code", code as INSearchForBillsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchForBillsIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchForBillsIntentResponseCode { get { _stubValues.get("INSearchForBillsIntentResponse.code", "Intents.INSearchForBillsIntentResponse.code", Behaviour.value("Intents.INSearchForBillsIntentResponse.code", [self])) } }
+    open var bills: [INBillDetails]? { get { _stubValues.get("INSearchForBillsIntentResponse.bills", "Intents.INSearchForBillsIntentResponse.bills", Behaviour.value("Intents.INSearchForBillsIntentResponse.bills", [self])) } set { _stubValues.set("INSearchForBillsIntentResponse.bills", newValue); Behaviour.call("Intents.INSearchForBillsIntentResponse.bills=", [self, newValue]) } }
+}
+open class INSearchForMediaIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForMediaIntent() } }
+    public init(mediaItems: [INMediaItem]?, mediaSearch: INMediaSearch?) { super.init(); _stubValues.set("INSearchForMediaIntent.mediaItems", mediaItems as [INMediaItem]?); _stubValues.set("INSearchForMediaIntent.mediaSearch", mediaSearch as INMediaSearch?); Behaviour.call("Intents.INSearchForMediaIntent.init(mediaItems:mediaSearch:)", [self, mediaItems, mediaSearch]) }
+    open var mediaItems: [INMediaItem]? { get { _stubValues.get("INSearchForMediaIntent.mediaItems", "Intents.INSearchForMediaIntent.mediaItems", Behaviour.value("Intents.INSearchForMediaIntent.mediaItems", [self])) } }
+    open var mediaSearch: INMediaSearch? { get { _stubValues.get("INSearchForMediaIntent.mediaSearch", "Intents.INSearchForMediaIntent.mediaSearch", Behaviour.value("Intents.INSearchForMediaIntent.mediaSearch", [self])) } }
+}
+public protocol INSearchForMediaIntentHandling: AnyObject {
+    func handle(intent: INSearchForMediaIntent, completion: @escaping (INSearchForMediaIntentResponse) -> Void)
+    func handle(intent: INSearchForMediaIntent) async -> INSearchForMediaIntentResponse
+    func confirm(intent: INSearchForMediaIntent, completion: @escaping (INSearchForMediaIntentResponse) -> Void)
+    func confirm(intent: INSearchForMediaIntent) async -> INSearchForMediaIntentResponse
+    func resolveMediaItems(for intent: INSearchForMediaIntent, with completion: @escaping ([INSearchForMediaMediaItemResolutionResult]) -> Void)
+    func resolveMediaItems(for intent: INSearchForMediaIntent) async -> [INSearchForMediaMediaItemResolutionResult]
+}
+extension INSearchForMediaIntentHandling {
+    public func handle(intent: INSearchForMediaIntent, completion: @escaping (INSearchForMediaIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForMediaIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchForMediaIntent) async -> INSearchForMediaIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForMediaIntentHandling.handle(intent:)", [intent]), "Intents.INSearchForMediaIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchForMediaIntent, completion: @escaping (INSearchForMediaIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForMediaIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchForMediaIntent) async -> INSearchForMediaIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForMediaIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchForMediaIntentHandling.confirm(intent:)") }
+    public func resolveMediaItems(for intent: INSearchForMediaIntent, with completion: @escaping ([INSearchForMediaMediaItemResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForMediaIntentHandling.resolveMediaItems(for:with:)", [intent, completion]) }
+    public func resolveMediaItems(for intent: INSearchForMediaIntent) async -> [INSearchForMediaMediaItemResolutionResult] { Stub.answer(Behaviour.value("Intents.INSearchForMediaIntentHandling.resolveMediaItems(for:)", [intent]), "Intents.INSearchForMediaIntentHandling.resolveMediaItems(for:)") }
+}
+public enum INSearchForMediaIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case inProgress = 3
+    case success = 4
+    case failure = 5
+    case failureRequiringAppLaunch = 6
+}
+open class INSearchForMediaIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForMediaIntentResponse() } }
+    public init(code: INSearchForMediaIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchForMediaIntentResponse.code", code as INSearchForMediaIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchForMediaIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchForMediaIntentResponseCode { get { _stubValues.get("INSearchForMediaIntentResponse.code", "Intents.INSearchForMediaIntentResponse.code", Behaviour.value("Intents.INSearchForMediaIntentResponse.code", [self])) } }
+    open var mediaItems: [INMediaItem]? { get { _stubValues.get("INSearchForMediaIntentResponse.mediaItems", "Intents.INSearchForMediaIntentResponse.mediaItems", Behaviour.value("Intents.INSearchForMediaIntentResponse.mediaItems", [self])) } set { _stubValues.set("INSearchForMediaIntentResponse.mediaItems", newValue); Behaviour.call("Intents.INSearchForMediaIntentResponse.mediaItems=", [self, newValue]) } }
+}
+public enum INSearchForMediaMediaItemUnsupportedReason: Int, @unchecked Sendable {
+    case loginRequired = 1
+    case subscriptionRequired = 2
+    case unsupportedMediaType = 3
+    case explicitContentSettings = 4
+    case cellularDataSettings = 5
+    case restrictedContent = 6
+    case serviceUnavailable = 7
+    case regionRestriction = 8
+}
+open class INSearchForMediaMediaItemResolutionResult: INMediaItemResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForMediaMediaItemResolutionResult() } }
+    open class func unsupported(forReason reason: INSearchForMediaMediaItemUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INSearchForMediaMediaItemResolutionResult.unsupported(forReason:)", [reason]), "Intents.INSearchForMediaMediaItemResolutionResult.unsupported(forReason:)") }
+    public init(mediaItemResolutionResult: INMediaItemResolutionResult) { super.init(); Behaviour.call("Intents.INSearchForMediaMediaItemResolutionResult.init(mediaItemResolutionResult:)", [self, mediaItemResolutionResult]) }
+}
+open class INSearchForMessagesIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForMessagesIntent() } }
+    open var recipients: [INPerson]? { get { _stubValues.get("INSearchForMessagesIntent.recipients", "Intents.INSearchForMessagesIntent.recipients", Behaviour.value("Intents.INSearchForMessagesIntent.recipients", [self])) } }
+    open var recipientsOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.recipientsOperator", "Intents.INSearchForMessagesIntent.recipientsOperator", Behaviour.value("Intents.INSearchForMessagesIntent.recipientsOperator", [self])) } }
+    open var senders: [INPerson]? { get { _stubValues.get("INSearchForMessagesIntent.senders", "Intents.INSearchForMessagesIntent.senders", Behaviour.value("Intents.INSearchForMessagesIntent.senders", [self])) } }
+    open var sendersOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.sendersOperator", "Intents.INSearchForMessagesIntent.sendersOperator", Behaviour.value("Intents.INSearchForMessagesIntent.sendersOperator", [self])) } }
+    open var searchTerms: [String]? { get { _stubValues.get("INSearchForMessagesIntent.searchTerms", "Intents.INSearchForMessagesIntent.searchTerms", Behaviour.value("Intents.INSearchForMessagesIntent.searchTerms", [self])) } }
+    open var searchTermsOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.searchTermsOperator", "Intents.INSearchForMessagesIntent.searchTermsOperator", Behaviour.value("Intents.INSearchForMessagesIntent.searchTermsOperator", [self])) } }
+    open var attributes: INMessageAttributeOptions { get { _stubValues.get("INSearchForMessagesIntent.attributes", "Intents.INSearchForMessagesIntent.attributes", Behaviour.value("Intents.INSearchForMessagesIntent.attributes", [self])) } }
+    open var dateTimeRange: INDateComponentsRange? { get { _stubValues.get("INSearchForMessagesIntent.dateTimeRange", "Intents.INSearchForMessagesIntent.dateTimeRange", Behaviour.value("Intents.INSearchForMessagesIntent.dateTimeRange", [self])) } }
+    open var identifiers: [String]? { get { _stubValues.get("INSearchForMessagesIntent.identifiers", "Intents.INSearchForMessagesIntent.identifiers", Behaviour.value("Intents.INSearchForMessagesIntent.identifiers", [self])) } }
+    open var identifiersOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.identifiersOperator", "Intents.INSearchForMessagesIntent.identifiersOperator", Behaviour.value("Intents.INSearchForMessagesIntent.identifiersOperator", [self])) } }
+    open var notificationIdentifiers: [String]? { get { _stubValues.get("INSearchForMessagesIntent.notificationIdentifiers", "Intents.INSearchForMessagesIntent.notificationIdentifiers", Behaviour.value("Intents.INSearchForMessagesIntent.notificationIdentifiers", [self])) } }
+    open var notificationIdentifiersOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.notificationIdentifiersOperator", "Intents.INSearchForMessagesIntent.notificationIdentifiersOperator", Behaviour.value("Intents.INSearchForMessagesIntent.notificationIdentifiersOperator", [self])) } }
+    open var speakableGroupNamesOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.speakableGroupNamesOperator", "Intents.INSearchForMessagesIntent.speakableGroupNamesOperator", Behaviour.value("Intents.INSearchForMessagesIntent.speakableGroupNamesOperator", [self])) } }
+    open var conversationIdentifiers: [String]? { get { _stubValues.get("INSearchForMessagesIntent.conversationIdentifiers", "Intents.INSearchForMessagesIntent.conversationIdentifiers", Behaviour.value("Intents.INSearchForMessagesIntent.conversationIdentifiers", [self])) } }
+    open var conversationIdentifiersOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.conversationIdentifiersOperator", "Intents.INSearchForMessagesIntent.conversationIdentifiersOperator", Behaviour.value("Intents.INSearchForMessagesIntent.conversationIdentifiersOperator", [self])) } }
+    open var groupNames: [String]? { get { _stubValues.get("INSearchForMessagesIntent.groupNames", "Intents.INSearchForMessagesIntent.groupNames", Behaviour.value("Intents.INSearchForMessagesIntent.groupNames", [self])) } }
+    open var groupNamesOperator: INConditionalOperator { get { _stubValues.get("INSearchForMessagesIntent.groupNamesOperator", "Intents.INSearchForMessagesIntent.groupNamesOperator", Behaviour.value("Intents.INSearchForMessagesIntent.groupNamesOperator", [self])) } }
+}
+public protocol INSearchForMessagesIntentHandling: AnyObject {
+    func handle(intent: INSearchForMessagesIntent, completion: @escaping (INSearchForMessagesIntentResponse) -> Void)
+    func handle(intent: INSearchForMessagesIntent) async -> INSearchForMessagesIntentResponse
+    func confirm(intent: INSearchForMessagesIntent, completion: @escaping (INSearchForMessagesIntentResponse) -> Void)
+    func confirm(intent: INSearchForMessagesIntent) async -> INSearchForMessagesIntentResponse
+    func resolveRecipients(for intent: INSearchForMessagesIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolveRecipients(for intent: INSearchForMessagesIntent) async -> [INPersonResolutionResult]
+    func resolveSenders(for intent: INSearchForMessagesIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolveSenders(for intent: INSearchForMessagesIntent) async -> [INPersonResolutionResult]
+    func resolveAttributes(for intent: INSearchForMessagesIntent, with completion: @escaping (INMessageAttributeOptionsResolutionResult) -> Void)
+    func resolveAttributes(for intent: INSearchForMessagesIntent) async -> INMessageAttributeOptionsResolutionResult
+    func resolveDateTimeRange(for intent: INSearchForMessagesIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDateTimeRange(for intent: INSearchForMessagesIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveGroupNames(for intent: INSearchForMessagesIntent, with completion: @escaping ([INStringResolutionResult]) -> Void)
+    func resolveSpeakableGroupNames(for intent: INSearchForMessagesIntent, with completion: @escaping ([INSpeakableStringResolutionResult]) -> Void)
+    func resolveSpeakableGroupNames(for intent: INSearchForMessagesIntent) async -> [INSpeakableStringResolutionResult]
+}
+extension INSearchForMessagesIntentHandling {
+    public func handle(intent: INSearchForMessagesIntent, completion: @escaping (INSearchForMessagesIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchForMessagesIntent) async -> INSearchForMessagesIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.handle(intent:)", [intent]), "Intents.INSearchForMessagesIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchForMessagesIntent, completion: @escaping (INSearchForMessagesIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchForMessagesIntent) async -> INSearchForMessagesIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchForMessagesIntentHandling.confirm(intent:)") }
+    public func resolveRecipients(for intent: INSearchForMessagesIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.resolveRecipients(for:with:)", [intent, completion]) }
+    public func resolveRecipients(for intent: INSearchForMessagesIntent) async -> [INPersonResolutionResult] { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.resolveRecipients(for:)", [intent]), "Intents.INSearchForMessagesIntentHandling.resolveRecipients(for:)") }
+    public func resolveSenders(for intent: INSearchForMessagesIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.resolveSenders(for:with:)", [intent, completion]) }
+    public func resolveSenders(for intent: INSearchForMessagesIntent) async -> [INPersonResolutionResult] { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.resolveSenders(for:)", [intent]), "Intents.INSearchForMessagesIntentHandling.resolveSenders(for:)") }
+    public func resolveAttributes(for intent: INSearchForMessagesIntent, with completion: @escaping (INMessageAttributeOptionsResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.resolveAttributes(for:with:)", [intent, completion]) }
+    public func resolveAttributes(for intent: INSearchForMessagesIntent) async -> INMessageAttributeOptionsResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.resolveAttributes(for:)", [intent]), "Intents.INSearchForMessagesIntentHandling.resolveAttributes(for:)") }
+    public func resolveDateTimeRange(for intent: INSearchForMessagesIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.resolveDateTimeRange(for:with:)", [intent, completion]) }
+    public func resolveDateTimeRange(for intent: INSearchForMessagesIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.resolveDateTimeRange(for:)", [intent]), "Intents.INSearchForMessagesIntentHandling.resolveDateTimeRange(for:)") }
+    public func resolveGroupNames(for intent: INSearchForMessagesIntent, with completion: @escaping ([INStringResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.resolveGroupNames(for:with:)", [intent, completion]) }
+    public func resolveSpeakableGroupNames(for intent: INSearchForMessagesIntent, with completion: @escaping ([INSpeakableStringResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForMessagesIntentHandling.resolveSpeakableGroupNames(for:with:)", [intent, completion]) }
+    public func resolveSpeakableGroupNames(for intent: INSearchForMessagesIntent) async -> [INSpeakableStringResolutionResult] { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentHandling.resolveSpeakableGroupNames(for:)", [intent]), "Intents.INSearchForMessagesIntentHandling.resolveSpeakableGroupNames(for:)") }
+}
+public enum INSearchForMessagesIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureMessageServiceNotAvailable = 6
+    case failureMessageTooManyResults = 7
+    case failureRequiringInAppAuthentication = 8
+}
+open class INSearchForMessagesIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForMessagesIntentResponse() } }
+    public init(code: INSearchForMessagesIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchForMessagesIntentResponse.code", code as INSearchForMessagesIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchForMessagesIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchForMessagesIntentResponseCode { get { _stubValues.get("INSearchForMessagesIntentResponse.code", "Intents.INSearchForMessagesIntentResponse.code", Behaviour.value("Intents.INSearchForMessagesIntentResponse.code", [self])) } }
+    open var messages: [INMessage]? { get { _stubValues.get("INSearchForMessagesIntentResponse.messages", "Intents.INSearchForMessagesIntentResponse.messages", Behaviour.value("Intents.INSearchForMessagesIntentResponse.messages", [self])) } set { _stubValues.set("INSearchForMessagesIntentResponse.messages", newValue); Behaviour.call("Intents.INSearchForMessagesIntentResponse.messages=", [self, newValue]) } }
+}
+open class INSearchForNotebookItemsIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForNotebookItemsIntent() } }
+    open var content: String? { get { _stubValues.get("INSearchForNotebookItemsIntent.content", "Intents.INSearchForNotebookItemsIntent.content", Behaviour.value("Intents.INSearchForNotebookItemsIntent.content", [self])) } }
+    open var itemType: INNotebookItemType { get { _stubValues.get("INSearchForNotebookItemsIntent.itemType", "Intents.INSearchForNotebookItemsIntent.itemType", Behaviour.value("Intents.INSearchForNotebookItemsIntent.itemType", [self])) } }
+    open var status: INTaskStatus { get { _stubValues.get("INSearchForNotebookItemsIntent.status", "Intents.INSearchForNotebookItemsIntent.status", Behaviour.value("Intents.INSearchForNotebookItemsIntent.status", [self])) } }
+    open var locationSearchType: INLocationSearchType { get { _stubValues.get("INSearchForNotebookItemsIntent.locationSearchType", "Intents.INSearchForNotebookItemsIntent.locationSearchType", Behaviour.value("Intents.INSearchForNotebookItemsIntent.locationSearchType", [self])) } }
+    open var dateTime: INDateComponentsRange? { get { _stubValues.get("INSearchForNotebookItemsIntent.dateTime", "Intents.INSearchForNotebookItemsIntent.dateTime", Behaviour.value("Intents.INSearchForNotebookItemsIntent.dateTime", [self])) } }
+    open var dateSearchType: INDateSearchType { get { _stubValues.get("INSearchForNotebookItemsIntent.dateSearchType", "Intents.INSearchForNotebookItemsIntent.dateSearchType", Behaviour.value("Intents.INSearchForNotebookItemsIntent.dateSearchType", [self])) } }
+    open var temporalEventTriggerTypes: INTemporalEventTriggerTypeOptions { get { _stubValues.get("INSearchForNotebookItemsIntent.temporalEventTriggerTypes", "Intents.INSearchForNotebookItemsIntent.temporalEventTriggerTypes", Behaviour.value("Intents.INSearchForNotebookItemsIntent.temporalEventTriggerTypes", [self])) } }
+    open var taskPriority: INTaskPriority { get { _stubValues.get("INSearchForNotebookItemsIntent.taskPriority", "Intents.INSearchForNotebookItemsIntent.taskPriority", Behaviour.value("Intents.INSearchForNotebookItemsIntent.taskPriority", [self])) } }
+    open var notebookItemIdentifier: String? { get { _stubValues.get("INSearchForNotebookItemsIntent.notebookItemIdentifier", "Intents.INSearchForNotebookItemsIntent.notebookItemIdentifier", Behaviour.value("Intents.INSearchForNotebookItemsIntent.notebookItemIdentifier", [self])) } }
+}
+public protocol INSearchForNotebookItemsIntentHandling: AnyObject {
+    func handle(intent: INSearchForNotebookItemsIntent, completion: @escaping (INSearchForNotebookItemsIntentResponse) -> Void)
+    func handle(intent: INSearchForNotebookItemsIntent) async -> INSearchForNotebookItemsIntentResponse
+    func confirm(intent: INSearchForNotebookItemsIntent, completion: @escaping (INSearchForNotebookItemsIntentResponse) -> Void)
+    func confirm(intent: INSearchForNotebookItemsIntent) async -> INSearchForNotebookItemsIntentResponse
+    func resolveTitle(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveTitle(for intent: INSearchForNotebookItemsIntent) async -> INSpeakableStringResolutionResult
+    func resolveContent(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveContent(for intent: INSearchForNotebookItemsIntent) async -> INStringResolutionResult
+    func resolveItemType(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INNotebookItemTypeResolutionResult) -> Void)
+    func resolveItemType(for intent: INSearchForNotebookItemsIntent) async -> INNotebookItemTypeResolutionResult
+    func resolveStatus(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INTaskStatusResolutionResult) -> Void)
+    func resolveStatus(for intent: INSearchForNotebookItemsIntent) async -> INTaskStatusResolutionResult
+    func resolveLocation(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolveLocation(for intent: INSearchForNotebookItemsIntent) async -> INPlacemarkResolutionResult
+    func resolveLocationSearchType(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INLocationSearchTypeResolutionResult) -> Void)
+    func resolveLocationSearchType(for intent: INSearchForNotebookItemsIntent) async -> INLocationSearchTypeResolutionResult
+    func resolveDateTime(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDateTime(for intent: INSearchForNotebookItemsIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveDateSearchType(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INDateSearchTypeResolutionResult) -> Void)
+    func resolveDateSearchType(for intent: INSearchForNotebookItemsIntent) async -> INDateSearchTypeResolutionResult
+    func resolveTemporalEventTriggerTypes(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INTemporalEventTriggerTypeOptionsResolutionResult) -> Void)
+    func resolveTemporalEventTriggerTypes(for intent: INSearchForNotebookItemsIntent) async -> INTemporalEventTriggerTypeOptionsResolutionResult
+    func resolveTaskPriority(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INTaskPriorityResolutionResult) -> Void)
+    func resolveTaskPriority(for intent: INSearchForNotebookItemsIntent) async -> INTaskPriorityResolutionResult
+}
+extension INSearchForNotebookItemsIntentHandling {
+    public func handle(intent: INSearchForNotebookItemsIntent, completion: @escaping (INSearchForNotebookItemsIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchForNotebookItemsIntent) async -> INSearchForNotebookItemsIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.handle(intent:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchForNotebookItemsIntent, completion: @escaping (INSearchForNotebookItemsIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchForNotebookItemsIntent) async -> INSearchForNotebookItemsIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.confirm(intent:)") }
+    public func resolveTitle(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveTitle(for:with:)", [intent, completion]) }
+    public func resolveTitle(for intent: INSearchForNotebookItemsIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveTitle(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveTitle(for:)") }
+    public func resolveContent(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveContent(for:with:)", [intent, completion]) }
+    public func resolveContent(for intent: INSearchForNotebookItemsIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveContent(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveContent(for:)") }
+    public func resolveItemType(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INNotebookItemTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveItemType(for:with:)", [intent, completion]) }
+    public func resolveItemType(for intent: INSearchForNotebookItemsIntent) async -> INNotebookItemTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveItemType(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveItemType(for:)") }
+    public func resolveStatus(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INTaskStatusResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveStatus(for:with:)", [intent, completion]) }
+    public func resolveStatus(for intent: INSearchForNotebookItemsIntent) async -> INTaskStatusResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveStatus(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveStatus(for:)") }
+    public func resolveLocation(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveLocation(for:with:)", [intent, completion]) }
+    public func resolveLocation(for intent: INSearchForNotebookItemsIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveLocation(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveLocation(for:)") }
+    public func resolveLocationSearchType(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INLocationSearchTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveLocationSearchType(for:with:)", [intent, completion]) }
+    public func resolveLocationSearchType(for intent: INSearchForNotebookItemsIntent) async -> INLocationSearchTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveLocationSearchType(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveLocationSearchType(for:)") }
+    public func resolveDateTime(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveDateTime(for:with:)", [intent, completion]) }
+    public func resolveDateTime(for intent: INSearchForNotebookItemsIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveDateTime(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveDateTime(for:)") }
+    public func resolveDateSearchType(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INDateSearchTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveDateSearchType(for:with:)", [intent, completion]) }
+    public func resolveDateSearchType(for intent: INSearchForNotebookItemsIntent) async -> INDateSearchTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveDateSearchType(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveDateSearchType(for:)") }
+    public func resolveTemporalEventTriggerTypes(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INTemporalEventTriggerTypeOptionsResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveTemporalEventTriggerTypes(for:with:)", [intent, completion]) }
+    public func resolveTemporalEventTriggerTypes(for intent: INSearchForNotebookItemsIntent) async -> INTemporalEventTriggerTypeOptionsResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveTemporalEventTriggerTypes(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveTemporalEventTriggerTypes(for:)") }
+    public func resolveTaskPriority(for intent: INSearchForNotebookItemsIntent, with completion: @escaping (INTaskPriorityResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForNotebookItemsIntentHandling.resolveTaskPriority(for:with:)", [intent, completion]) }
+    public func resolveTaskPriority(for intent: INSearchForNotebookItemsIntent) async -> INTaskPriorityResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForNotebookItemsIntentHandling.resolveTaskPriority(for:)", [intent]), "Intents.INSearchForNotebookItemsIntentHandling.resolveTaskPriority(for:)") }
+}
+public enum INSearchForNotebookItemsIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSearchForNotebookItemsIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForNotebookItemsIntentResponse() } }
+    public init(code: INSearchForNotebookItemsIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchForNotebookItemsIntentResponse.code", code as INSearchForNotebookItemsIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchForNotebookItemsIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchForNotebookItemsIntentResponseCode { get { _stubValues.get("INSearchForNotebookItemsIntentResponse.code", "Intents.INSearchForNotebookItemsIntentResponse.code", Behaviour.value("Intents.INSearchForNotebookItemsIntentResponse.code", [self])) } }
+    open var notes: [INNote]? { get { _stubValues.get("INSearchForNotebookItemsIntentResponse.notes", "Intents.INSearchForNotebookItemsIntentResponse.notes", Behaviour.value("Intents.INSearchForNotebookItemsIntentResponse.notes", [self])) } set { _stubValues.set("INSearchForNotebookItemsIntentResponse.notes", newValue); Behaviour.call("Intents.INSearchForNotebookItemsIntentResponse.notes=", [self, newValue]) } }
+    open var taskLists: [INTaskList]? { get { _stubValues.get("INSearchForNotebookItemsIntentResponse.taskLists", "Intents.INSearchForNotebookItemsIntentResponse.taskLists", Behaviour.value("Intents.INSearchForNotebookItemsIntentResponse.taskLists", [self])) } set { _stubValues.set("INSearchForNotebookItemsIntentResponse.taskLists", newValue); Behaviour.call("Intents.INSearchForNotebookItemsIntentResponse.taskLists=", [self, newValue]) } }
+    open var tasks: [INTask]? { get { _stubValues.get("INSearchForNotebookItemsIntentResponse.tasks", "Intents.INSearchForNotebookItemsIntentResponse.tasks", Behaviour.value("Intents.INSearchForNotebookItemsIntentResponse.tasks", [self])) } set { _stubValues.set("INSearchForNotebookItemsIntentResponse.tasks", newValue); Behaviour.call("Intents.INSearchForNotebookItemsIntentResponse.tasks=", [self, newValue]) } }
+    open var sortType: INSortType { get { _stubValues.get("INSearchForNotebookItemsIntentResponse.sortType", "Intents.INSearchForNotebookItemsIntentResponse.sortType", Behaviour.value("Intents.INSearchForNotebookItemsIntentResponse.sortType", [self])) } set { _stubValues.set("INSearchForNotebookItemsIntentResponse.sortType", newValue); Behaviour.call("Intents.INSearchForNotebookItemsIntentResponse.sortType=", [self, newValue]) } }
+}
+open class INSearchForPhotosIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForPhotosIntent() } }
+    open var dateCreated: INDateComponentsRange? { get { _stubValues.get("INSearchForPhotosIntent.dateCreated", "Intents.INSearchForPhotosIntent.dateCreated", Behaviour.value("Intents.INSearchForPhotosIntent.dateCreated", [self])) } }
+    open var albumName: String? { get { _stubValues.get("INSearchForPhotosIntent.albumName", "Intents.INSearchForPhotosIntent.albumName", Behaviour.value("Intents.INSearchForPhotosIntent.albumName", [self])) } }
+    open var searchTerms: [String]? { get { _stubValues.get("INSearchForPhotosIntent.searchTerms", "Intents.INSearchForPhotosIntent.searchTerms", Behaviour.value("Intents.INSearchForPhotosIntent.searchTerms", [self])) } }
+    open var searchTermsOperator: INConditionalOperator { get { _stubValues.get("INSearchForPhotosIntent.searchTermsOperator", "Intents.INSearchForPhotosIntent.searchTermsOperator", Behaviour.value("Intents.INSearchForPhotosIntent.searchTermsOperator", [self])) } }
+    open var includedAttributes: INPhotoAttributeOptions { get { _stubValues.get("INSearchForPhotosIntent.includedAttributes", "Intents.INSearchForPhotosIntent.includedAttributes", Behaviour.value("Intents.INSearchForPhotosIntent.includedAttributes", [self])) } }
+    open var excludedAttributes: INPhotoAttributeOptions { get { _stubValues.get("INSearchForPhotosIntent.excludedAttributes", "Intents.INSearchForPhotosIntent.excludedAttributes", Behaviour.value("Intents.INSearchForPhotosIntent.excludedAttributes", [self])) } }
+    open var peopleInPhoto: [INPerson]? { get { _stubValues.get("INSearchForPhotosIntent.peopleInPhoto", "Intents.INSearchForPhotosIntent.peopleInPhoto", Behaviour.value("Intents.INSearchForPhotosIntent.peopleInPhoto", [self])) } }
+    open var peopleInPhotoOperator: INConditionalOperator { get { _stubValues.get("INSearchForPhotosIntent.peopleInPhotoOperator", "Intents.INSearchForPhotosIntent.peopleInPhotoOperator", Behaviour.value("Intents.INSearchForPhotosIntent.peopleInPhotoOperator", [self])) } }
+}
+public protocol INSearchForPhotosIntentHandling: AnyObject {
+    func handle(intent: INSearchForPhotosIntent, completion: @escaping (INSearchForPhotosIntentResponse) -> Void)
+    func handle(intent: INSearchForPhotosIntent) async -> INSearchForPhotosIntentResponse
+    func confirm(intent: INSearchForPhotosIntent, completion: @escaping (INSearchForPhotosIntentResponse) -> Void)
+    func confirm(intent: INSearchForPhotosIntent) async -> INSearchForPhotosIntentResponse
+    func resolveDateCreated(for intent: INSearchForPhotosIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDateCreated(for intent: INSearchForPhotosIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveLocationCreated(for intent: INSearchForPhotosIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolveLocationCreated(for intent: INSearchForPhotosIntent) async -> INPlacemarkResolutionResult
+    func resolveAlbumName(for intent: INSearchForPhotosIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveAlbumName(for intent: INSearchForPhotosIntent) async -> INStringResolutionResult
+    func resolveSearchTerms(for intent: INSearchForPhotosIntent, with completion: @escaping ([INStringResolutionResult]) -> Void)
+    func resolveSearchTerms(for intent: INSearchForPhotosIntent) async -> [INStringResolutionResult]
+    func resolvePeopleInPhoto(for intent: INSearchForPhotosIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolvePeopleInPhoto(for intent: INSearchForPhotosIntent) async -> [INPersonResolutionResult]
+}
+extension INSearchForPhotosIntentHandling {
+    public func handle(intent: INSearchForPhotosIntent, completion: @escaping (INSearchForPhotosIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSearchForPhotosIntent) async -> INSearchForPhotosIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.handle(intent:)", [intent]), "Intents.INSearchForPhotosIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSearchForPhotosIntent, completion: @escaping (INSearchForPhotosIntentResponse) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSearchForPhotosIntent) async -> INSearchForPhotosIntentResponse { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.confirm(intent:)", [intent]), "Intents.INSearchForPhotosIntentHandling.confirm(intent:)") }
+    public func resolveDateCreated(for intent: INSearchForPhotosIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.resolveDateCreated(for:with:)", [intent, completion]) }
+    public func resolveDateCreated(for intent: INSearchForPhotosIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.resolveDateCreated(for:)", [intent]), "Intents.INSearchForPhotosIntentHandling.resolveDateCreated(for:)") }
+    public func resolveLocationCreated(for intent: INSearchForPhotosIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.resolveLocationCreated(for:with:)", [intent, completion]) }
+    public func resolveLocationCreated(for intent: INSearchForPhotosIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.resolveLocationCreated(for:)", [intent]), "Intents.INSearchForPhotosIntentHandling.resolveLocationCreated(for:)") }
+    public func resolveAlbumName(for intent: INSearchForPhotosIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.resolveAlbumName(for:with:)", [intent, completion]) }
+    public func resolveAlbumName(for intent: INSearchForPhotosIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.resolveAlbumName(for:)", [intent]), "Intents.INSearchForPhotosIntentHandling.resolveAlbumName(for:)") }
+    public func resolveSearchTerms(for intent: INSearchForPhotosIntent, with completion: @escaping ([INStringResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.resolveSearchTerms(for:with:)", [intent, completion]) }
+    public func resolveSearchTerms(for intent: INSearchForPhotosIntent) async -> [INStringResolutionResult] { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.resolveSearchTerms(for:)", [intent]), "Intents.INSearchForPhotosIntentHandling.resolveSearchTerms(for:)") }
+    public func resolvePeopleInPhoto(for intent: INSearchForPhotosIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INSearchForPhotosIntentHandling.resolvePeopleInPhoto(for:with:)", [intent, completion]) }
+    public func resolvePeopleInPhoto(for intent: INSearchForPhotosIntent) async -> [INPersonResolutionResult] { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentHandling.resolvePeopleInPhoto(for:)", [intent]), "Intents.INSearchForPhotosIntentHandling.resolvePeopleInPhoto(for:)") }
+}
+public enum INSearchForPhotosIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureAppConfigurationRequired = 5
+}
+open class INSearchForPhotosIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSearchForPhotosIntentResponse() } }
+    public init(code: INSearchForPhotosIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSearchForPhotosIntentResponse.code", code as INSearchForPhotosIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSearchForPhotosIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSearchForPhotosIntentResponseCode { get { _stubValues.get("INSearchForPhotosIntentResponse.code", "Intents.INSearchForPhotosIntentResponse.code", Behaviour.value("Intents.INSearchForPhotosIntentResponse.code", [self])) } }
+    public var searchResultsCount: Int? { get { _stubValues.get("INSearchForPhotosIntentResponse.searchResultsCount", "Intents.INSearchForPhotosIntentResponse.searchResultsCount", Behaviour.value("Intents.INSearchForPhotosIntentResponse.searchResultsCount", [self])) } set { _stubValues.set("INSearchForPhotosIntentResponse.searchResultsCount", newValue); Behaviour.call("Intents.INSearchForPhotosIntentResponse.searchResultsCount=", [self, newValue]) } }
+}
+open class INSeat: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INSeat() } }
+    public init(seatSection: String?, seatRow: String?, seatNumber: String?, seatingType: String?) { super.init(); _stubValues.set("INSeat.seatSection", seatSection as String?); _stubValues.set("INSeat.seatRow", seatRow as String?); _stubValues.set("INSeat.seatNumber", seatNumber as String?); _stubValues.set("INSeat.seatingType", seatingType as String?); Behaviour.call("Intents.INSeat.init(seatSection:seatRow:seatNumber:seatingType:)", [self, seatSection, seatRow, seatNumber, seatingType]) }
+    open var seatSection: String? { get { _stubValues.get("INSeat.seatSection", "Intents.INSeat.seatSection", Behaviour.value("Intents.INSeat.seatSection", [self])) } }
+    open var seatRow: String? { get { _stubValues.get("INSeat.seatRow", "Intents.INSeat.seatRow", Behaviour.value("Intents.INSeat.seatRow", [self])) } }
+    open var seatNumber: String? { get { _stubValues.get("INSeat.seatNumber", "Intents.INSeat.seatNumber", Behaviour.value("Intents.INSeat.seatNumber", [self])) } }
+    open var seatingType: String? { get { _stubValues.get("INSeat.seatingType", "Intents.INSeat.seatingType", Behaviour.value("Intents.INSeat.seatingType", [self])) } }
+}
+extension INSeat: _StubMakeable {}
 open class INSendMessageAttachment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { INSendMessageAttachment() } }
+    public init(audioMessageFile: INFile) { super.init(); _stubValues.set("INSendMessageAttachment.audioMessageFile", audioMessageFile as INFile?); Behaviour.call("Intents.INSendMessageAttachment.init(audioMessageFile:)", [self, audioMessageFile]) }
+    open var audioMessageFile: INFile? { get { _stubValues.get("INSendMessageAttachment.audioMessageFile", "Intents.INSendMessageAttachment.audioMessageFile", Behaviour.value("Intents.INSendMessageAttachment.audioMessageFile", [self])) } }
 }
 extension INSendMessageAttachment: _StubMakeable {}
 open class INSendMessageIntent: INIntent {
     nonisolated open override class func _stubMake() -> Any { Stub.made { INSendMessageIntent() } }
     open var recipients: [INPerson]? { get { _stubValues.get("INSendMessageIntent.recipients", "Intents.INSendMessageIntent.recipients", Behaviour.value("Intents.INSendMessageIntent.recipients", [self])) } }
+    open var outgoingMessageType: INOutgoingMessageType { get { _stubValues.get("INSendMessageIntent.outgoingMessageType", "Intents.INSendMessageIntent.outgoingMessageType", Behaviour.value("Intents.INSendMessageIntent.outgoingMessageType", [self])) } }
     open var content: String? { get { _stubValues.get("INSendMessageIntent.content", "Intents.INSendMessageIntent.content", Behaviour.value("Intents.INSendMessageIntent.content", [self])) } }
+    open var conversationIdentifier: String? { get { _stubValues.get("INSendMessageIntent.conversationIdentifier", "Intents.INSendMessageIntent.conversationIdentifier", Behaviour.value("Intents.INSendMessageIntent.conversationIdentifier", [self])) } }
     open var serviceName: String? { get { _stubValues.get("INSendMessageIntent.serviceName", "Intents.INSendMessageIntent.serviceName", Behaviour.value("Intents.INSendMessageIntent.serviceName", [self])) } }
     open var sender: INPerson? { get { _stubValues.get("INSendMessageIntent.sender", "Intents.INSendMessageIntent.sender", Behaviour.value("Intents.INSendMessageIntent.sender", [self])) } }
     open var attachments: [INSendMessageAttachment]? { get { _stubValues.get("INSendMessageIntent.attachments", "Intents.INSendMessageIntent.attachments", Behaviour.value("Intents.INSendMessageIntent.attachments", [self])) } }
     open var groupName: String? { get { _stubValues.get("INSendMessageIntent.groupName", "Intents.INSendMessageIntent.groupName", Behaviour.value("Intents.INSendMessageIntent.groupName", [self])) } }
 }
+public protocol INSendMessageIntentHandling: AnyObject {
+    func handle(intent: INSendMessageIntent, completion: @escaping (INSendMessageIntentResponse) -> Void)
+    func handle(intent: INSendMessageIntent) async -> INSendMessageIntentResponse
+    func confirm(intent: INSendMessageIntent, completion: @escaping (INSendMessageIntentResponse) -> Void)
+    func confirm(intent: INSendMessageIntent) async -> INSendMessageIntentResponse
+    func resolveRecipients(for intent: INSendMessageIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolveRecipients(for intent: INSendMessageIntent, with completion: @escaping ([INSendMessageRecipientResolutionResult]) -> Void)
+    func resolveRecipients(for intent: INSendMessageIntent) async -> [INSendMessageRecipientResolutionResult]
+    func resolveGroupName(for intent: INSendMessageIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveOutgoingMessageType(for intent: INSendMessageIntent, with completion: @escaping (INOutgoingMessageTypeResolutionResult) -> Void)
+    func resolveOutgoingMessageType(for intent: INSendMessageIntent) async -> INOutgoingMessageTypeResolutionResult
+    func resolveContent(for intent: INSendMessageIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveContent(for intent: INSendMessageIntent) async -> INStringResolutionResult
+    func resolveSpeakableGroupName(for intent: INSendMessageIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveSpeakableGroupName(for intent: INSendMessageIntent) async -> INSpeakableStringResolutionResult
+}
+extension INSendMessageIntentHandling {
+    public func handle(intent: INSendMessageIntent, completion: @escaping (INSendMessageIntentResponse) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSendMessageIntent) async -> INSendMessageIntentResponse { Stub.answer(Behaviour.value("Intents.INSendMessageIntentHandling.handle(intent:)", [intent]), "Intents.INSendMessageIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSendMessageIntent, completion: @escaping (INSendMessageIntentResponse) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSendMessageIntent) async -> INSendMessageIntentResponse { Stub.answer(Behaviour.value("Intents.INSendMessageIntentHandling.confirm(intent:)", [intent]), "Intents.INSendMessageIntentHandling.confirm(intent:)") }
+    public func resolveRecipients(for intent: INSendMessageIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.resolveRecipients(for:with:)", [intent, completion]) }
+    public func resolveRecipients(for intent: INSendMessageIntent, with completion: @escaping ([INSendMessageRecipientResolutionResult]) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.resolveRecipients(for:with:)", [intent, completion]) }
+    public func resolveRecipients(for intent: INSendMessageIntent) async -> [INSendMessageRecipientResolutionResult] { Stub.answer(Behaviour.value("Intents.INSendMessageIntentHandling.resolveRecipients(for:)", [intent]), "Intents.INSendMessageIntentHandling.resolveRecipients(for:)") }
+    public func resolveGroupName(for intent: INSendMessageIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.resolveGroupName(for:with:)", [intent, completion]) }
+    public func resolveOutgoingMessageType(for intent: INSendMessageIntent, with completion: @escaping (INOutgoingMessageTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.resolveOutgoingMessageType(for:with:)", [intent, completion]) }
+    public func resolveOutgoingMessageType(for intent: INSendMessageIntent) async -> INOutgoingMessageTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSendMessageIntentHandling.resolveOutgoingMessageType(for:)", [intent]), "Intents.INSendMessageIntentHandling.resolveOutgoingMessageType(for:)") }
+    public func resolveContent(for intent: INSendMessageIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.resolveContent(for:with:)", [intent, completion]) }
+    public func resolveContent(for intent: INSendMessageIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSendMessageIntentHandling.resolveContent(for:)", [intent]), "Intents.INSendMessageIntentHandling.resolveContent(for:)") }
+    public func resolveSpeakableGroupName(for intent: INSendMessageIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSendMessageIntentHandling.resolveSpeakableGroupName(for:with:)", [intent, completion]) }
+    public func resolveSpeakableGroupName(for intent: INSendMessageIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSendMessageIntentHandling.resolveSpeakableGroupName(for:)", [intent]), "Intents.INSendMessageIntentHandling.resolveSpeakableGroupName(for:)") }
+}
+open class INSendMessageIntentDonationMetadata: INIntentDonationMetadata {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendMessageIntentDonationMetadata() } }
+    open var mentionsCurrentUser: Bool { get { _stubValues.get("INSendMessageIntentDonationMetadata.mentionsCurrentUser", "Intents.INSendMessageIntentDonationMetadata.mentionsCurrentUser", Behaviour.value("Intents.INSendMessageIntentDonationMetadata.mentionsCurrentUser", [self])) } set { _stubValues.set("INSendMessageIntentDonationMetadata.mentionsCurrentUser", newValue); Behaviour.call("Intents.INSendMessageIntentDonationMetadata.mentionsCurrentUser=", [self, newValue]) } }
+    open var isReplyToCurrentUser: Bool { get { _stubValues.get("INSendMessageIntentDonationMetadata.isReplyToCurrentUser", "Intents.INSendMessageIntentDonationMetadata.isReplyToCurrentUser", Behaviour.value("Intents.INSendMessageIntentDonationMetadata.isReplyToCurrentUser", [self])) } set { _stubValues.set("INSendMessageIntentDonationMetadata.isReplyToCurrentUser", newValue); Behaviour.call("Intents.INSendMessageIntentDonationMetadata.isReplyToCurrentUser=", [self, newValue]) } }
+    open var notifyRecipientAnyway: Bool { get { _stubValues.get("INSendMessageIntentDonationMetadata.notifyRecipientAnyway", "Intents.INSendMessageIntentDonationMetadata.notifyRecipientAnyway", Behaviour.value("Intents.INSendMessageIntentDonationMetadata.notifyRecipientAnyway", [self])) } set { _stubValues.set("INSendMessageIntentDonationMetadata.notifyRecipientAnyway", newValue); Behaviour.call("Intents.INSendMessageIntentDonationMetadata.notifyRecipientAnyway=", [self, newValue]) } }
+    open var recipientCount: Int { get { _stubValues.get("INSendMessageIntentDonationMetadata.recipientCount", "Intents.INSendMessageIntentDonationMetadata.recipientCount", Behaviour.value("Intents.INSendMessageIntentDonationMetadata.recipientCount", [self])) } set { _stubValues.set("INSendMessageIntentDonationMetadata.recipientCount", newValue); Behaviour.call("Intents.INSendMessageIntentDonationMetadata.recipientCount=", [self, newValue]) } }
+}
+public enum INSendMessageIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureMessageServiceNotAvailable = 6
+    case failureRequiringInAppAuthentication = 7
+}
+open class INSendMessageIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendMessageIntentResponse() } }
+    public init(code: INSendMessageIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSendMessageIntentResponse.code", code as INSendMessageIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSendMessageIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSendMessageIntentResponseCode { get { _stubValues.get("INSendMessageIntentResponse.code", "Intents.INSendMessageIntentResponse.code", Behaviour.value("Intents.INSendMessageIntentResponse.code", [self])) } }
+    open var sentMessages: [INMessage]? { get { _stubValues.get("INSendMessageIntentResponse.sentMessages", "Intents.INSendMessageIntentResponse.sentMessages", Behaviour.value("Intents.INSendMessageIntentResponse.sentMessages", [self])) } set { _stubValues.set("INSendMessageIntentResponse.sentMessages", newValue); Behaviour.call("Intents.INSendMessageIntentResponse.sentMessages=", [self, newValue]) } }
+    open var sentMessage: INMessage? { get { _stubValues.get("INSendMessageIntentResponse.sentMessage", "Intents.INSendMessageIntentResponse.sentMessage", Behaviour.value("Intents.INSendMessageIntentResponse.sentMessage", [self])) } set { _stubValues.set("INSendMessageIntentResponse.sentMessage", newValue); Behaviour.call("Intents.INSendMessageIntentResponse.sentMessage=", [self, newValue]) } }
+}
+public enum INSendMessageRecipientUnsupportedReason: Int, @unchecked Sendable {
+    case noAccount = 1
+    case offline = 2
+    case messagingServiceNotEnabledForRecipient = 3
+    case noValidHandle = 4
+    case requestedHandleInvalid = 5
+    case noHandleForLabel = 6
+    case requiringInAppAuthentication = 7
+}
+open class INSendMessageRecipientResolutionResult: INPersonResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendMessageRecipientResolutionResult() } }
+    open class func unsupported(forReason reason: INSendMessageRecipientUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INSendMessageRecipientResolutionResult.unsupported(forReason:)", [reason]), "Intents.INSendMessageRecipientResolutionResult.unsupported(forReason:)") }
+    public init(personResolutionResult: INPersonResolutionResult) { super.init(); Behaviour.call("Intents.INSendMessageRecipientResolutionResult.init(personResolutionResult:)", [self, personResolutionResult]) }
+}
+public enum INSendPaymentCurrencyAmountUnsupportedReason: Int, @unchecked Sendable {
+    case paymentsAmountBelowMinimum = 1
+    case paymentsAmountAboveMaximum = 2
+    case paymentsCurrencyUnsupported = 3
+}
+open class INSendPaymentCurrencyAmountResolutionResult: INCurrencyAmountResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendPaymentCurrencyAmountResolutionResult() } }
+    open class func unsupported(forReason reason: INSendPaymentCurrencyAmountUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INSendPaymentCurrencyAmountResolutionResult.unsupported(forReason:)", [reason]), "Intents.INSendPaymentCurrencyAmountResolutionResult.unsupported(forReason:)") }
+    public init(currencyAmountResolutionResult: INCurrencyAmountResolutionResult) { super.init(); Behaviour.call("Intents.INSendPaymentCurrencyAmountResolutionResult.init(currencyAmountResolutionResult:)", [self, currencyAmountResolutionResult]) }
+}
+open class INSendPaymentIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendPaymentIntent() } }
+    public init(payee: INPerson?, currencyAmount: INCurrencyAmount?, note: String?) { super.init(); _stubValues.set("INSendPaymentIntent.payee", payee as INPerson?); _stubValues.set("INSendPaymentIntent.currencyAmount", currencyAmount as INCurrencyAmount?); _stubValues.set("INSendPaymentIntent.note", note as String?); Behaviour.call("Intents.INSendPaymentIntent.init(payee:currencyAmount:note:)", [self, payee, currencyAmount, note]) }
+    open var payee: INPerson? { get { _stubValues.get("INSendPaymentIntent.payee", "Intents.INSendPaymentIntent.payee", Behaviour.value("Intents.INSendPaymentIntent.payee", [self])) } }
+    open var currencyAmount: INCurrencyAmount? { get { _stubValues.get("INSendPaymentIntent.currencyAmount", "Intents.INSendPaymentIntent.currencyAmount", Behaviour.value("Intents.INSendPaymentIntent.currencyAmount", [self])) } }
+    open var note: String? { get { _stubValues.get("INSendPaymentIntent.note", "Intents.INSendPaymentIntent.note", Behaviour.value("Intents.INSendPaymentIntent.note", [self])) } }
+}
+public protocol INSendPaymentIntentHandling: AnyObject {
+    func handle(intent: INSendPaymentIntent, completion: @escaping (INSendPaymentIntentResponse) -> Void)
+    func handle(intent: INSendPaymentIntent) async -> INSendPaymentIntentResponse
+    func confirm(intent: INSendPaymentIntent, completion: @escaping (INSendPaymentIntentResponse) -> Void)
+    func confirm(intent: INSendPaymentIntent) async -> INSendPaymentIntentResponse
+    func resolvePayee(for intent: INSendPaymentIntent, with completion: @escaping (INPersonResolutionResult) -> Void)
+    func resolvePayee(for intent: INSendPaymentIntent, with completion: @escaping (INSendPaymentPayeeResolutionResult) -> Void)
+    func resolvePayee(for intent: INSendPaymentIntent) async -> INSendPaymentPayeeResolutionResult
+    func resolveCurrencyAmount(for intent: INSendPaymentIntent, with completion: @escaping (INCurrencyAmountResolutionResult) -> Void)
+    func resolveCurrencyAmount(for intent: INSendPaymentIntent, with completion: @escaping (INSendPaymentCurrencyAmountResolutionResult) -> Void)
+    func resolveCurrencyAmount(for intent: INSendPaymentIntent) async -> INSendPaymentCurrencyAmountResolutionResult
+    func resolveNote(for intent: INSendPaymentIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveNote(for intent: INSendPaymentIntent) async -> INStringResolutionResult
+}
+extension INSendPaymentIntentHandling {
+    public func handle(intent: INSendPaymentIntent, completion: @escaping (INSendPaymentIntentResponse) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSendPaymentIntent) async -> INSendPaymentIntentResponse { Stub.answer(Behaviour.value("Intents.INSendPaymentIntentHandling.handle(intent:)", [intent]), "Intents.INSendPaymentIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSendPaymentIntent, completion: @escaping (INSendPaymentIntentResponse) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSendPaymentIntent) async -> INSendPaymentIntentResponse { Stub.answer(Behaviour.value("Intents.INSendPaymentIntentHandling.confirm(intent:)", [intent]), "Intents.INSendPaymentIntentHandling.confirm(intent:)") }
+    public func resolvePayee(for intent: INSendPaymentIntent, with completion: @escaping (INPersonResolutionResult) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.resolvePayee(for:with:)", [intent, completion]) }
+    public func resolvePayee(for intent: INSendPaymentIntent, with completion: @escaping (INSendPaymentPayeeResolutionResult) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.resolvePayee(for:with:)", [intent, completion]) }
+    public func resolvePayee(for intent: INSendPaymentIntent) async -> INSendPaymentPayeeResolutionResult { Stub.answer(Behaviour.value("Intents.INSendPaymentIntentHandling.resolvePayee(for:)", [intent]), "Intents.INSendPaymentIntentHandling.resolvePayee(for:)") }
+    public func resolveCurrencyAmount(for intent: INSendPaymentIntent, with completion: @escaping (INCurrencyAmountResolutionResult) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.resolveCurrencyAmount(for:with:)", [intent, completion]) }
+    public func resolveCurrencyAmount(for intent: INSendPaymentIntent, with completion: @escaping (INSendPaymentCurrencyAmountResolutionResult) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.resolveCurrencyAmount(for:with:)", [intent, completion]) }
+    public func resolveCurrencyAmount(for intent: INSendPaymentIntent) async -> INSendPaymentCurrencyAmountResolutionResult { Stub.answer(Behaviour.value("Intents.INSendPaymentIntentHandling.resolveCurrencyAmount(for:)", [intent]), "Intents.INSendPaymentIntentHandling.resolveCurrencyAmount(for:)") }
+    public func resolveNote(for intent: INSendPaymentIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSendPaymentIntentHandling.resolveNote(for:with:)", [intent, completion]) }
+    public func resolveNote(for intent: INSendPaymentIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSendPaymentIntentHandling.resolveNote(for:)", [intent]), "Intents.INSendPaymentIntentHandling.resolveNote(for:)") }
+}
+public enum INSendPaymentIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCredentialsUnverified = 6
+    case failurePaymentsAmountBelowMinimum = 7
+    case failurePaymentsAmountAboveMaximum = 8
+    case failurePaymentsCurrencyUnsupported = 9
+    case failureInsufficientFunds = 10
+    case failureNoBankAccount = 11
+    case failureNotEligible = 12
+    case failureTermsAndConditionsAcceptanceRequired = 13
+}
+open class INSendPaymentIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendPaymentIntentResponse() } }
+    public init(code: INSendPaymentIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSendPaymentIntentResponse.code", code as INSendPaymentIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSendPaymentIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSendPaymentIntentResponseCode { get { _stubValues.get("INSendPaymentIntentResponse.code", "Intents.INSendPaymentIntentResponse.code", Behaviour.value("Intents.INSendPaymentIntentResponse.code", [self])) } }
+    open var paymentRecord: INPaymentRecord? { get { _stubValues.get("INSendPaymentIntentResponse.paymentRecord", "Intents.INSendPaymentIntentResponse.paymentRecord", Behaviour.value("Intents.INSendPaymentIntentResponse.paymentRecord", [self])) } set { _stubValues.set("INSendPaymentIntentResponse.paymentRecord", newValue); Behaviour.call("Intents.INSendPaymentIntentResponse.paymentRecord=", [self, newValue]) } }
+}
+public enum INSendPaymentPayeeUnsupportedReason: Int, @unchecked Sendable {
+    case credentialsUnverified = 1
+    case insufficientFunds = 2
+    case noAccount = 3
+    case noValidHandle = 4
+}
+open class INSendPaymentPayeeResolutionResult: INPersonResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendPaymentPayeeResolutionResult() } }
+    open class func unsupported(forReason reason: INSendPaymentPayeeUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INSendPaymentPayeeResolutionResult.unsupported(forReason:)", [reason]), "Intents.INSendPaymentPayeeResolutionResult.unsupported(forReason:)") }
+    public init(personResolutionResult: INPersonResolutionResult) { super.init(); Behaviour.call("Intents.INSendPaymentPayeeResolutionResult.init(personResolutionResult:)", [self, personResolutionResult]) }
+}
+open class INSendRideFeedbackIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendRideFeedbackIntent() } }
+    public init(rideIdentifier: String) { super.init(); _stubValues.set("INSendRideFeedbackIntent.rideIdentifier", rideIdentifier as String); Behaviour.call("Intents.INSendRideFeedbackIntent.init(rideIdentifier:)", [self, rideIdentifier]) }
+    open var rideIdentifier: String { get { _stubValues.get("INSendRideFeedbackIntent.rideIdentifier", "Intents.INSendRideFeedbackIntent.rideIdentifier", Behaviour.value("Intents.INSendRideFeedbackIntent.rideIdentifier", [self])) } }
+    open var rating: NSNumber? { get { _stubValues.get("INSendRideFeedbackIntent.rating", "Intents.INSendRideFeedbackIntent.rating", Behaviour.value("Intents.INSendRideFeedbackIntent.rating", [self])) } set { _stubValues.set("INSendRideFeedbackIntent.rating", newValue); Behaviour.call("Intents.INSendRideFeedbackIntent.rating=", [self, newValue]) } }
+    open var tip: INCurrencyAmount? { get { _stubValues.get("INSendRideFeedbackIntent.tip", "Intents.INSendRideFeedbackIntent.tip", Behaviour.value("Intents.INSendRideFeedbackIntent.tip", [self])) } set { _stubValues.set("INSendRideFeedbackIntent.tip", newValue); Behaviour.call("Intents.INSendRideFeedbackIntent.tip=", [self, newValue]) } }
+}
+public protocol INSendRideFeedbackIntentHandling: AnyObject {
+    func handle(sendRideFeedback sendRideFeedbackintent: INSendRideFeedbackIntent, completion: @escaping (INSendRideFeedbackIntentResponse) -> Void)
+    func handle(sendRideFeedback sendRideFeedbackintent: INSendRideFeedbackIntent) async -> INSendRideFeedbackIntentResponse
+    func confirm(sendRideFeedback sendRideFeedbackIntent: INSendRideFeedbackIntent, completion: @escaping (INSendRideFeedbackIntentResponse) -> Void)
+    func confirm(sendRideFeedback sendRideFeedbackIntent: INSendRideFeedbackIntent) async -> INSendRideFeedbackIntentResponse
+}
+extension INSendRideFeedbackIntentHandling {
+    public func handle(sendRideFeedback sendRideFeedbackintent: INSendRideFeedbackIntent, completion: @escaping (INSendRideFeedbackIntentResponse) -> Void) { Behaviour.call("Intents.INSendRideFeedbackIntentHandling.handle(sendRideFeedback:completion:)", [sendRideFeedbackintent, completion]) }
+    public func handle(sendRideFeedback sendRideFeedbackintent: INSendRideFeedbackIntent) async -> INSendRideFeedbackIntentResponse { Stub.answer(Behaviour.value("Intents.INSendRideFeedbackIntentHandling.handle(sendRideFeedback:)", [sendRideFeedbackintent]), "Intents.INSendRideFeedbackIntentHandling.handle(sendRideFeedback:)") }
+    public func confirm(sendRideFeedback sendRideFeedbackIntent: INSendRideFeedbackIntent, completion: @escaping (INSendRideFeedbackIntentResponse) -> Void) { Behaviour.call("Intents.INSendRideFeedbackIntentHandling.confirm(sendRideFeedback:completion:)", [sendRideFeedbackIntent, completion]) }
+    public func confirm(sendRideFeedback sendRideFeedbackIntent: INSendRideFeedbackIntent) async -> INSendRideFeedbackIntentResponse { Stub.answer(Behaviour.value("Intents.INSendRideFeedbackIntentHandling.confirm(sendRideFeedback:)", [sendRideFeedbackIntent]), "Intents.INSendRideFeedbackIntentHandling.confirm(sendRideFeedback:)") }
+}
+public enum INSendRideFeedbackIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case success = 2
+    case failure = 3
+}
+open class INSendRideFeedbackIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendRideFeedbackIntentResponse() } }
+    public init(code: INSendRideFeedbackIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSendRideFeedbackIntentResponse.code", code as INSendRideFeedbackIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSendRideFeedbackIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSendRideFeedbackIntentResponseCode { get { _stubValues.get("INSendRideFeedbackIntentResponse.code", "Intents.INSendRideFeedbackIntentResponse.code", Behaviour.value("Intents.INSendRideFeedbackIntentResponse.code", [self])) } }
+}
+open class INSetAudioSourceInCarIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetAudioSourceInCarIntent() } }
+    public init(audioSource: INCarAudioSource, relativeAudioSourceReference: INRelativeReference) { super.init(); _stubValues.set("INSetAudioSourceInCarIntent.audioSource", audioSource as INCarAudioSource); _stubValues.set("INSetAudioSourceInCarIntent.relativeAudioSourceReference", relativeAudioSourceReference as INRelativeReference); Behaviour.call("Intents.INSetAudioSourceInCarIntent.init(audioSource:relativeAudioSourceReference:)", [self, audioSource, relativeAudioSourceReference]) }
+    open var audioSource: INCarAudioSource { get { _stubValues.get("INSetAudioSourceInCarIntent.audioSource", "Intents.INSetAudioSourceInCarIntent.audioSource", Behaviour.value("Intents.INSetAudioSourceInCarIntent.audioSource", [self])) } }
+    open var relativeAudioSourceReference: INRelativeReference { get { _stubValues.get("INSetAudioSourceInCarIntent.relativeAudioSourceReference", "Intents.INSetAudioSourceInCarIntent.relativeAudioSourceReference", Behaviour.value("Intents.INSetAudioSourceInCarIntent.relativeAudioSourceReference", [self])) } }
+}
+public protocol INSetAudioSourceInCarIntentHandling: AnyObject {
+    func handle(intent: INSetAudioSourceInCarIntent, completion: @escaping (INSetAudioSourceInCarIntentResponse) -> Void)
+    func handle(intent: INSetAudioSourceInCarIntent) async -> INSetAudioSourceInCarIntentResponse
+    func confirm(intent: INSetAudioSourceInCarIntent, completion: @escaping (INSetAudioSourceInCarIntentResponse) -> Void)
+    func confirm(intent: INSetAudioSourceInCarIntent) async -> INSetAudioSourceInCarIntentResponse
+    func resolveAudioSource(for intent: INSetAudioSourceInCarIntent, with completion: @escaping (INCarAudioSourceResolutionResult) -> Void)
+    func resolveAudioSource(for intent: INSetAudioSourceInCarIntent) async -> INCarAudioSourceResolutionResult
+    func resolveRelativeAudioSourceReference(for intent: INSetAudioSourceInCarIntent, with completion: @escaping (INRelativeReferenceResolutionResult) -> Void)
+    func resolveRelativeAudioSourceReference(for intent: INSetAudioSourceInCarIntent) async -> INRelativeReferenceResolutionResult
+}
+extension INSetAudioSourceInCarIntentHandling {
+    public func handle(intent: INSetAudioSourceInCarIntent, completion: @escaping (INSetAudioSourceInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetAudioSourceInCarIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetAudioSourceInCarIntent) async -> INSetAudioSourceInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetAudioSourceInCarIntentHandling.handle(intent:)", [intent]), "Intents.INSetAudioSourceInCarIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetAudioSourceInCarIntent, completion: @escaping (INSetAudioSourceInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetAudioSourceInCarIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetAudioSourceInCarIntent) async -> INSetAudioSourceInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetAudioSourceInCarIntentHandling.confirm(intent:)", [intent]), "Intents.INSetAudioSourceInCarIntentHandling.confirm(intent:)") }
+    public func resolveAudioSource(for intent: INSetAudioSourceInCarIntent, with completion: @escaping (INCarAudioSourceResolutionResult) -> Void) { Behaviour.call("Intents.INSetAudioSourceInCarIntentHandling.resolveAudioSource(for:with:)", [intent, completion]) }
+    public func resolveAudioSource(for intent: INSetAudioSourceInCarIntent) async -> INCarAudioSourceResolutionResult { Stub.answer(Behaviour.value("Intents.INSetAudioSourceInCarIntentHandling.resolveAudioSource(for:)", [intent]), "Intents.INSetAudioSourceInCarIntentHandling.resolveAudioSource(for:)") }
+    public func resolveRelativeAudioSourceReference(for intent: INSetAudioSourceInCarIntent, with completion: @escaping (INRelativeReferenceResolutionResult) -> Void) { Behaviour.call("Intents.INSetAudioSourceInCarIntentHandling.resolveRelativeAudioSourceReference(for:with:)", [intent, completion]) }
+    public func resolveRelativeAudioSourceReference(for intent: INSetAudioSourceInCarIntent) async -> INRelativeReferenceResolutionResult { Stub.answer(Behaviour.value("Intents.INSetAudioSourceInCarIntentHandling.resolveRelativeAudioSourceReference(for:)", [intent]), "Intents.INSetAudioSourceInCarIntentHandling.resolveRelativeAudioSourceReference(for:)") }
+}
+public enum INSetAudioSourceInCarIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetAudioSourceInCarIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetAudioSourceInCarIntentResponse() } }
+    public init(code: INSetAudioSourceInCarIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetAudioSourceInCarIntentResponse.code", code as INSetAudioSourceInCarIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetAudioSourceInCarIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetAudioSourceInCarIntentResponseCode { get { _stubValues.get("INSetAudioSourceInCarIntentResponse.code", "Intents.INSetAudioSourceInCarIntentResponse.code", Behaviour.value("Intents.INSetAudioSourceInCarIntentResponse.code", [self])) } }
+}
+open class INSetCarLockStatusIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetCarLockStatusIntent() } }
+    public var locked: Bool? { get { _stubValues.get("INSetCarLockStatusIntent.locked", "Intents.INSetCarLockStatusIntent.locked", Behaviour.value("Intents.INSetCarLockStatusIntent.locked", [self])) } }
+}
+public protocol INSetCarLockStatusIntentHandling: AnyObject {
+    func handle(intent: INSetCarLockStatusIntent, completion: @escaping (INSetCarLockStatusIntentResponse) -> Void)
+    func handle(intent: INSetCarLockStatusIntent) async -> INSetCarLockStatusIntentResponse
+    func confirm(intent: INSetCarLockStatusIntent, completion: @escaping (INSetCarLockStatusIntentResponse) -> Void)
+    func confirm(intent: INSetCarLockStatusIntent) async -> INSetCarLockStatusIntentResponse
+    func resolveLocked(for intent: INSetCarLockStatusIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveLocked(for intent: INSetCarLockStatusIntent) async -> INBooleanResolutionResult
+    func resolveCarName(for intent: INSetCarLockStatusIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INSetCarLockStatusIntent) async -> INSpeakableStringResolutionResult
+}
+extension INSetCarLockStatusIntentHandling {
+    public func handle(intent: INSetCarLockStatusIntent, completion: @escaping (INSetCarLockStatusIntentResponse) -> Void) { Behaviour.call("Intents.INSetCarLockStatusIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetCarLockStatusIntent) async -> INSetCarLockStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INSetCarLockStatusIntentHandling.handle(intent:)", [intent]), "Intents.INSetCarLockStatusIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetCarLockStatusIntent, completion: @escaping (INSetCarLockStatusIntentResponse) -> Void) { Behaviour.call("Intents.INSetCarLockStatusIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetCarLockStatusIntent) async -> INSetCarLockStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INSetCarLockStatusIntentHandling.confirm(intent:)", [intent]), "Intents.INSetCarLockStatusIntentHandling.confirm(intent:)") }
+    public func resolveLocked(for intent: INSetCarLockStatusIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetCarLockStatusIntentHandling.resolveLocked(for:with:)", [intent, completion]) }
+    public func resolveLocked(for intent: INSetCarLockStatusIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetCarLockStatusIntentHandling.resolveLocked(for:)", [intent]), "Intents.INSetCarLockStatusIntentHandling.resolveLocked(for:)") }
+    public func resolveCarName(for intent: INSetCarLockStatusIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetCarLockStatusIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INSetCarLockStatusIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetCarLockStatusIntentHandling.resolveCarName(for:)", [intent]), "Intents.INSetCarLockStatusIntentHandling.resolveCarName(for:)") }
+}
+public enum INSetCarLockStatusIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetCarLockStatusIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetCarLockStatusIntentResponse() } }
+    public init(code: INSetCarLockStatusIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetCarLockStatusIntentResponse.code", code as INSetCarLockStatusIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetCarLockStatusIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetCarLockStatusIntentResponseCode { get { _stubValues.get("INSetCarLockStatusIntentResponse.code", "Intents.INSetCarLockStatusIntentResponse.code", Behaviour.value("Intents.INSetCarLockStatusIntentResponse.code", [self])) } }
+}
+open class INSetClimateSettingsInCarIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetClimateSettingsInCarIntent() } }
+    open var airCirculationMode: INCarAirCirculationMode { get { _stubValues.get("INSetClimateSettingsInCarIntent.airCirculationMode", "Intents.INSetClimateSettingsInCarIntent.airCirculationMode", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.airCirculationMode", [self])) } }
+    open var relativeFanSpeedSetting: INRelativeSetting { get { _stubValues.get("INSetClimateSettingsInCarIntent.relativeFanSpeedSetting", "Intents.INSetClimateSettingsInCarIntent.relativeFanSpeedSetting", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.relativeFanSpeedSetting", [self])) } }
+    open var temperature: Measurement<UnitTemperature>? { get { _stubValues.get("INSetClimateSettingsInCarIntent.temperature", "Intents.INSetClimateSettingsInCarIntent.temperature", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.temperature", [self])) } }
+    open var relativeTemperatureSetting: INRelativeSetting { get { _stubValues.get("INSetClimateSettingsInCarIntent.relativeTemperatureSetting", "Intents.INSetClimateSettingsInCarIntent.relativeTemperatureSetting", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.relativeTemperatureSetting", [self])) } }
+    open var climateZone: INCarSeat { get { _stubValues.get("INSetClimateSettingsInCarIntent.climateZone", "Intents.INSetClimateSettingsInCarIntent.climateZone", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.climateZone", [self])) } }
+    public var enableFan: Bool? { get { _stubValues.get("INSetClimateSettingsInCarIntent.enableFan", "Intents.INSetClimateSettingsInCarIntent.enableFan", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.enableFan", [self])) } }
+    public var enableAirConditioner: Bool? { get { _stubValues.get("INSetClimateSettingsInCarIntent.enableAirConditioner", "Intents.INSetClimateSettingsInCarIntent.enableAirConditioner", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.enableAirConditioner", [self])) } }
+    public var enableClimateControl: Bool? { get { _stubValues.get("INSetClimateSettingsInCarIntent.enableClimateControl", "Intents.INSetClimateSettingsInCarIntent.enableClimateControl", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.enableClimateControl", [self])) } }
+    public var enableAutoMode: Bool? { get { _stubValues.get("INSetClimateSettingsInCarIntent.enableAutoMode", "Intents.INSetClimateSettingsInCarIntent.enableAutoMode", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.enableAutoMode", [self])) } }
+    public var fanSpeedIndex: Int? { get { _stubValues.get("INSetClimateSettingsInCarIntent.fanSpeedIndex", "Intents.INSetClimateSettingsInCarIntent.fanSpeedIndex", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.fanSpeedIndex", [self])) } }
+    public var fanSpeedPercentage: Double? { get { _stubValues.get("INSetClimateSettingsInCarIntent.fanSpeedPercentage", "Intents.INSetClimateSettingsInCarIntent.fanSpeedPercentage", Behaviour.value("Intents.INSetClimateSettingsInCarIntent.fanSpeedPercentage", [self])) } }
+}
+public protocol INSetClimateSettingsInCarIntentHandling: AnyObject {
+    func handle(intent: INSetClimateSettingsInCarIntent, completion: @escaping (INSetClimateSettingsInCarIntentResponse) -> Void)
+    func handle(intent: INSetClimateSettingsInCarIntent) async -> INSetClimateSettingsInCarIntentResponse
+    func confirm(intent: INSetClimateSettingsInCarIntent, completion: @escaping (INSetClimateSettingsInCarIntentResponse) -> Void)
+    func confirm(intent: INSetClimateSettingsInCarIntent) async -> INSetClimateSettingsInCarIntentResponse
+    func resolveEnableFan(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableFan(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveEnableAirConditioner(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableAirConditioner(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveEnableClimateControl(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableClimateControl(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveEnableAutoMode(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableAutoMode(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveAirCirculationMode(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INCarAirCirculationModeResolutionResult) -> Void)
+    func resolveAirCirculationMode(for intent: INSetClimateSettingsInCarIntent) async -> INCarAirCirculationModeResolutionResult
+    func resolveFanSpeedIndex(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolveFanSpeedIndex(for intent: INSetClimateSettingsInCarIntent) async -> INIntegerResolutionResult
+    func resolveFanSpeedPercentage(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INDoubleResolutionResult) -> Void)
+    func resolveFanSpeedPercentage(for intent: INSetClimateSettingsInCarIntent) async -> INDoubleResolutionResult
+    func resolveRelativeFanSpeedSetting(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INRelativeSettingResolutionResult) -> Void)
+    func resolveRelativeFanSpeedSetting(for intent: INSetClimateSettingsInCarIntent) async -> INRelativeSettingResolutionResult
+    func resolveTemperature(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INTemperatureResolutionResult) -> Void)
+    func resolveTemperature(for intent: INSetClimateSettingsInCarIntent) async -> INTemperatureResolutionResult
+    func resolveRelativeTemperatureSetting(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INRelativeSettingResolutionResult) -> Void)
+    func resolveRelativeTemperatureSetting(for intent: INSetClimateSettingsInCarIntent) async -> INRelativeSettingResolutionResult
+    func resolveClimateZone(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INCarSeatResolutionResult) -> Void)
+    func resolveClimateZone(for intent: INSetClimateSettingsInCarIntent) async -> INCarSeatResolutionResult
+    func resolveCarName(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INSetClimateSettingsInCarIntent) async -> INSpeakableStringResolutionResult
+}
+extension INSetClimateSettingsInCarIntentHandling {
+    public func handle(intent: INSetClimateSettingsInCarIntent, completion: @escaping (INSetClimateSettingsInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetClimateSettingsInCarIntent) async -> INSetClimateSettingsInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.handle(intent:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetClimateSettingsInCarIntent, completion: @escaping (INSetClimateSettingsInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetClimateSettingsInCarIntent) async -> INSetClimateSettingsInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.confirm(intent:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.confirm(intent:)") }
+    public func resolveEnableFan(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableFan(for:with:)", [intent, completion]) }
+    public func resolveEnableFan(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableFan(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableFan(for:)") }
+    public func resolveEnableAirConditioner(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableAirConditioner(for:with:)", [intent, completion]) }
+    public func resolveEnableAirConditioner(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableAirConditioner(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableAirConditioner(for:)") }
+    public func resolveEnableClimateControl(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableClimateControl(for:with:)", [intent, completion]) }
+    public func resolveEnableClimateControl(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableClimateControl(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableClimateControl(for:)") }
+    public func resolveEnableAutoMode(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableAutoMode(for:with:)", [intent, completion]) }
+    public func resolveEnableAutoMode(for intent: INSetClimateSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableAutoMode(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveEnableAutoMode(for:)") }
+    public func resolveAirCirculationMode(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INCarAirCirculationModeResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveAirCirculationMode(for:with:)", [intent, completion]) }
+    public func resolveAirCirculationMode(for intent: INSetClimateSettingsInCarIntent) async -> INCarAirCirculationModeResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveAirCirculationMode(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveAirCirculationMode(for:)") }
+    public func resolveFanSpeedIndex(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveFanSpeedIndex(for:with:)", [intent, completion]) }
+    public func resolveFanSpeedIndex(for intent: INSetClimateSettingsInCarIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveFanSpeedIndex(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveFanSpeedIndex(for:)") }
+    public func resolveFanSpeedPercentage(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INDoubleResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveFanSpeedPercentage(for:with:)", [intent, completion]) }
+    public func resolveFanSpeedPercentage(for intent: INSetClimateSettingsInCarIntent) async -> INDoubleResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveFanSpeedPercentage(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveFanSpeedPercentage(for:)") }
+    public func resolveRelativeFanSpeedSetting(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INRelativeSettingResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveRelativeFanSpeedSetting(for:with:)", [intent, completion]) }
+    public func resolveRelativeFanSpeedSetting(for intent: INSetClimateSettingsInCarIntent) async -> INRelativeSettingResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveRelativeFanSpeedSetting(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveRelativeFanSpeedSetting(for:)") }
+    public func resolveTemperature(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INTemperatureResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveTemperature(for:with:)", [intent, completion]) }
+    public func resolveTemperature(for intent: INSetClimateSettingsInCarIntent) async -> INTemperatureResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveTemperature(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveTemperature(for:)") }
+    public func resolveRelativeTemperatureSetting(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INRelativeSettingResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveRelativeTemperatureSetting(for:with:)", [intent, completion]) }
+    public func resolveRelativeTemperatureSetting(for intent: INSetClimateSettingsInCarIntent) async -> INRelativeSettingResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveRelativeTemperatureSetting(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveRelativeTemperatureSetting(for:)") }
+    public func resolveClimateZone(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INCarSeatResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveClimateZone(for:with:)", [intent, completion]) }
+    public func resolveClimateZone(for intent: INSetClimateSettingsInCarIntent) async -> INCarSeatResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveClimateZone(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveClimateZone(for:)") }
+    public func resolveCarName(for intent: INSetClimateSettingsInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetClimateSettingsInCarIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INSetClimateSettingsInCarIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentHandling.resolveCarName(for:)", [intent]), "Intents.INSetClimateSettingsInCarIntentHandling.resolveCarName(for:)") }
+}
+public enum INSetClimateSettingsInCarIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetClimateSettingsInCarIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetClimateSettingsInCarIntentResponse() } }
+    public init(code: INSetClimateSettingsInCarIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetClimateSettingsInCarIntentResponse.code", code as INSetClimateSettingsInCarIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetClimateSettingsInCarIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetClimateSettingsInCarIntentResponseCode { get { _stubValues.get("INSetClimateSettingsInCarIntentResponse.code", "Intents.INSetClimateSettingsInCarIntentResponse.code", Behaviour.value("Intents.INSetClimateSettingsInCarIntentResponse.code", [self])) } }
+}
+open class INSetDefrosterSettingsInCarIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetDefrosterSettingsInCarIntent() } }
+    open var defroster: INCarDefroster { get { _stubValues.get("INSetDefrosterSettingsInCarIntent.defroster", "Intents.INSetDefrosterSettingsInCarIntent.defroster", Behaviour.value("Intents.INSetDefrosterSettingsInCarIntent.defroster", [self])) } }
+    public var enable: Bool? { get { _stubValues.get("INSetDefrosterSettingsInCarIntent.enable", "Intents.INSetDefrosterSettingsInCarIntent.enable", Behaviour.value("Intents.INSetDefrosterSettingsInCarIntent.enable", [self])) } }
+}
+public protocol INSetDefrosterSettingsInCarIntentHandling: AnyObject {
+    func handle(intent: INSetDefrosterSettingsInCarIntent, completion: @escaping (INSetDefrosterSettingsInCarIntentResponse) -> Void)
+    func handle(intent: INSetDefrosterSettingsInCarIntent) async -> INSetDefrosterSettingsInCarIntentResponse
+    func confirm(intent: INSetDefrosterSettingsInCarIntent, completion: @escaping (INSetDefrosterSettingsInCarIntentResponse) -> Void)
+    func confirm(intent: INSetDefrosterSettingsInCarIntent) async -> INSetDefrosterSettingsInCarIntentResponse
+    func resolveEnable(for intent: INSetDefrosterSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnable(for intent: INSetDefrosterSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveDefroster(for intent: INSetDefrosterSettingsInCarIntent, with completion: @escaping (INCarDefrosterResolutionResult) -> Void)
+    func resolveDefroster(for intent: INSetDefrosterSettingsInCarIntent) async -> INCarDefrosterResolutionResult
+    func resolveCarName(for intent: INSetDefrosterSettingsInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INSetDefrosterSettingsInCarIntent) async -> INSpeakableStringResolutionResult
+}
+extension INSetDefrosterSettingsInCarIntentHandling {
+    public func handle(intent: INSetDefrosterSettingsInCarIntent, completion: @escaping (INSetDefrosterSettingsInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetDefrosterSettingsInCarIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetDefrosterSettingsInCarIntent) async -> INSetDefrosterSettingsInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentHandling.handle(intent:)", [intent]), "Intents.INSetDefrosterSettingsInCarIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetDefrosterSettingsInCarIntent, completion: @escaping (INSetDefrosterSettingsInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetDefrosterSettingsInCarIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetDefrosterSettingsInCarIntent) async -> INSetDefrosterSettingsInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentHandling.confirm(intent:)", [intent]), "Intents.INSetDefrosterSettingsInCarIntentHandling.confirm(intent:)") }
+    public func resolveEnable(for intent: INSetDefrosterSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetDefrosterSettingsInCarIntentHandling.resolveEnable(for:with:)", [intent, completion]) }
+    public func resolveEnable(for intent: INSetDefrosterSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentHandling.resolveEnable(for:)", [intent]), "Intents.INSetDefrosterSettingsInCarIntentHandling.resolveEnable(for:)") }
+    public func resolveDefroster(for intent: INSetDefrosterSettingsInCarIntent, with completion: @escaping (INCarDefrosterResolutionResult) -> Void) { Behaviour.call("Intents.INSetDefrosterSettingsInCarIntentHandling.resolveDefroster(for:with:)", [intent, completion]) }
+    public func resolveDefroster(for intent: INSetDefrosterSettingsInCarIntent) async -> INCarDefrosterResolutionResult { Stub.answer(Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentHandling.resolveDefroster(for:)", [intent]), "Intents.INSetDefrosterSettingsInCarIntentHandling.resolveDefroster(for:)") }
+    public func resolveCarName(for intent: INSetDefrosterSettingsInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetDefrosterSettingsInCarIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INSetDefrosterSettingsInCarIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentHandling.resolveCarName(for:)", [intent]), "Intents.INSetDefrosterSettingsInCarIntentHandling.resolveCarName(for:)") }
+}
+public enum INSetDefrosterSettingsInCarIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetDefrosterSettingsInCarIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetDefrosterSettingsInCarIntentResponse() } }
+    public init(code: INSetDefrosterSettingsInCarIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetDefrosterSettingsInCarIntentResponse.code", code as INSetDefrosterSettingsInCarIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetDefrosterSettingsInCarIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetDefrosterSettingsInCarIntentResponseCode { get { _stubValues.get("INSetDefrosterSettingsInCarIntentResponse.code", "Intents.INSetDefrosterSettingsInCarIntentResponse.code", Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentResponse.code", [self])) } }
+}
+open class INSetMessageAttributeIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetMessageAttributeIntent() } }
+    public init(identifiers: [String]?, attribute: INMessageAttribute) { super.init(); _stubValues.set("INSetMessageAttributeIntent.identifiers", identifiers as [String]?); _stubValues.set("INSetMessageAttributeIntent.attribute", attribute as INMessageAttribute); Behaviour.call("Intents.INSetMessageAttributeIntent.init(identifiers:attribute:)", [self, identifiers, attribute]) }
+    open var identifiers: [String]? { get { _stubValues.get("INSetMessageAttributeIntent.identifiers", "Intents.INSetMessageAttributeIntent.identifiers", Behaviour.value("Intents.INSetMessageAttributeIntent.identifiers", [self])) } }
+    open var attribute: INMessageAttribute { get { _stubValues.get("INSetMessageAttributeIntent.attribute", "Intents.INSetMessageAttributeIntent.attribute", Behaviour.value("Intents.INSetMessageAttributeIntent.attribute", [self])) } }
+}
+public protocol INSetMessageAttributeIntentHandling: AnyObject {
+    func handle(intent: INSetMessageAttributeIntent, completion: @escaping (INSetMessageAttributeIntentResponse) -> Void)
+    func handle(intent: INSetMessageAttributeIntent) async -> INSetMessageAttributeIntentResponse
+    func confirm(intent: INSetMessageAttributeIntent, completion: @escaping (INSetMessageAttributeIntentResponse) -> Void)
+    func confirm(intent: INSetMessageAttributeIntent) async -> INSetMessageAttributeIntentResponse
+    func resolveAttribute(for intent: INSetMessageAttributeIntent, with completion: @escaping (INMessageAttributeResolutionResult) -> Void)
+    func resolveAttribute(for intent: INSetMessageAttributeIntent) async -> INMessageAttributeResolutionResult
+}
+extension INSetMessageAttributeIntentHandling {
+    public func handle(intent: INSetMessageAttributeIntent, completion: @escaping (INSetMessageAttributeIntentResponse) -> Void) { Behaviour.call("Intents.INSetMessageAttributeIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetMessageAttributeIntent) async -> INSetMessageAttributeIntentResponse { Stub.answer(Behaviour.value("Intents.INSetMessageAttributeIntentHandling.handle(intent:)", [intent]), "Intents.INSetMessageAttributeIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetMessageAttributeIntent, completion: @escaping (INSetMessageAttributeIntentResponse) -> Void) { Behaviour.call("Intents.INSetMessageAttributeIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetMessageAttributeIntent) async -> INSetMessageAttributeIntentResponse { Stub.answer(Behaviour.value("Intents.INSetMessageAttributeIntentHandling.confirm(intent:)", [intent]), "Intents.INSetMessageAttributeIntentHandling.confirm(intent:)") }
+    public func resolveAttribute(for intent: INSetMessageAttributeIntent, with completion: @escaping (INMessageAttributeResolutionResult) -> Void) { Behaviour.call("Intents.INSetMessageAttributeIntentHandling.resolveAttribute(for:with:)", [intent, completion]) }
+    public func resolveAttribute(for intent: INSetMessageAttributeIntent) async -> INMessageAttributeResolutionResult { Stub.answer(Behaviour.value("Intents.INSetMessageAttributeIntentHandling.resolveAttribute(for:)", [intent]), "Intents.INSetMessageAttributeIntentHandling.resolveAttribute(for:)") }
+}
+public enum INSetMessageAttributeIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureMessageNotFound = 6
+    case failureMessageAttributeNotSet = 7
+}
+open class INSetMessageAttributeIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetMessageAttributeIntentResponse() } }
+    public init(code: INSetMessageAttributeIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetMessageAttributeIntentResponse.code", code as INSetMessageAttributeIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetMessageAttributeIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetMessageAttributeIntentResponseCode { get { _stubValues.get("INSetMessageAttributeIntentResponse.code", "Intents.INSetMessageAttributeIntentResponse.code", Behaviour.value("Intents.INSetMessageAttributeIntentResponse.code", [self])) } }
+}
+open class INSetProfileInCarIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetProfileInCarIntent() } }
+    open var profileName: String? { get { _stubValues.get("INSetProfileInCarIntent.profileName", "Intents.INSetProfileInCarIntent.profileName", Behaviour.value("Intents.INSetProfileInCarIntent.profileName", [self])) } }
+    public var isDefaultProfile: Bool? { get { _stubValues.get("INSetProfileInCarIntent.isDefaultProfile", "Intents.INSetProfileInCarIntent.isDefaultProfile", Behaviour.value("Intents.INSetProfileInCarIntent.isDefaultProfile", [self])) } }
+    public var profileNumber: Int? { get { _stubValues.get("INSetProfileInCarIntent.profileNumber", "Intents.INSetProfileInCarIntent.profileNumber", Behaviour.value("Intents.INSetProfileInCarIntent.profileNumber", [self])) } }
+    open var profileLabel: String? { get { _stubValues.get("INSetProfileInCarIntent.profileLabel", "Intents.INSetProfileInCarIntent.profileLabel", Behaviour.value("Intents.INSetProfileInCarIntent.profileLabel", [self])) } }
+}
+public protocol INSetProfileInCarIntentHandling: AnyObject {
+    func handle(intent: INSetProfileInCarIntent, completion: @escaping (INSetProfileInCarIntentResponse) -> Void)
+    func handle(intent: INSetProfileInCarIntent) async -> INSetProfileInCarIntentResponse
+    func confirm(intent: INSetProfileInCarIntent, completion: @escaping (INSetProfileInCarIntentResponse) -> Void)
+    func confirm(intent: INSetProfileInCarIntent) async -> INSetProfileInCarIntentResponse
+    func resolveProfileNumber(for intent: INSetProfileInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolveProfileNumber(for intent: INSetProfileInCarIntent) async -> INIntegerResolutionResult
+    func resolveProfileName(for intent: INSetProfileInCarIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveProfileName(for intent: INSetProfileInCarIntent) async -> INStringResolutionResult
+    func resolveCarName(for intent: INSetProfileInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INSetProfileInCarIntent) async -> INSpeakableStringResolutionResult
+    func resolveDefaultProfile(forSetProfileInCar intent: INSetProfileInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+}
+extension INSetProfileInCarIntentHandling {
+    public func handle(intent: INSetProfileInCarIntent, completion: @escaping (INSetProfileInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetProfileInCarIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetProfileInCarIntent) async -> INSetProfileInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetProfileInCarIntentHandling.handle(intent:)", [intent]), "Intents.INSetProfileInCarIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetProfileInCarIntent, completion: @escaping (INSetProfileInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetProfileInCarIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetProfileInCarIntent) async -> INSetProfileInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetProfileInCarIntentHandling.confirm(intent:)", [intent]), "Intents.INSetProfileInCarIntentHandling.confirm(intent:)") }
+    public func resolveProfileNumber(for intent: INSetProfileInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INSetProfileInCarIntentHandling.resolveProfileNumber(for:with:)", [intent, completion]) }
+    public func resolveProfileNumber(for intent: INSetProfileInCarIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetProfileInCarIntentHandling.resolveProfileNumber(for:)", [intent]), "Intents.INSetProfileInCarIntentHandling.resolveProfileNumber(for:)") }
+    public func resolveProfileName(for intent: INSetProfileInCarIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetProfileInCarIntentHandling.resolveProfileName(for:with:)", [intent, completion]) }
+    public func resolveProfileName(for intent: INSetProfileInCarIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetProfileInCarIntentHandling.resolveProfileName(for:)", [intent]), "Intents.INSetProfileInCarIntentHandling.resolveProfileName(for:)") }
+    public func resolveCarName(for intent: INSetProfileInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetProfileInCarIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INSetProfileInCarIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetProfileInCarIntentHandling.resolveCarName(for:)", [intent]), "Intents.INSetProfileInCarIntentHandling.resolveCarName(for:)") }
+    public func resolveDefaultProfile(forSetProfileInCar intent: INSetProfileInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetProfileInCarIntentHandling.resolveDefaultProfile(forSetProfileInCar:with:)", [intent, completion]) }
+}
+public enum INSetProfileInCarIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetProfileInCarIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetProfileInCarIntentResponse() } }
+    public init(code: INSetProfileInCarIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetProfileInCarIntentResponse.code", code as INSetProfileInCarIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetProfileInCarIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetProfileInCarIntentResponseCode { get { _stubValues.get("INSetProfileInCarIntentResponse.code", "Intents.INSetProfileInCarIntentResponse.code", Behaviour.value("Intents.INSetProfileInCarIntentResponse.code", [self])) } }
+}
+open class INSetRadioStationIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetRadioStationIntent() } }
+    open var radioType: INRadioType { get { _stubValues.get("INSetRadioStationIntent.radioType", "Intents.INSetRadioStationIntent.radioType", Behaviour.value("Intents.INSetRadioStationIntent.radioType", [self])) } }
+    open var stationName: String? { get { _stubValues.get("INSetRadioStationIntent.stationName", "Intents.INSetRadioStationIntent.stationName", Behaviour.value("Intents.INSetRadioStationIntent.stationName", [self])) } }
+    open var channel: String? { get { _stubValues.get("INSetRadioStationIntent.channel", "Intents.INSetRadioStationIntent.channel", Behaviour.value("Intents.INSetRadioStationIntent.channel", [self])) } }
+    public var frequency: Double? { get { _stubValues.get("INSetRadioStationIntent.frequency", "Intents.INSetRadioStationIntent.frequency", Behaviour.value("Intents.INSetRadioStationIntent.frequency", [self])) } }
+    public var presetNumber: Int? { get { _stubValues.get("INSetRadioStationIntent.presetNumber", "Intents.INSetRadioStationIntent.presetNumber", Behaviour.value("Intents.INSetRadioStationIntent.presetNumber", [self])) } }
+}
+public protocol INSetRadioStationIntentHandling: AnyObject {
+    func handle(intent: INSetRadioStationIntent, completion: @escaping (INSetRadioStationIntentResponse) -> Void)
+    func handle(intent: INSetRadioStationIntent) async -> INSetRadioStationIntentResponse
+    func confirm(intent: INSetRadioStationIntent, completion: @escaping (INSetRadioStationIntentResponse) -> Void)
+    func confirm(intent: INSetRadioStationIntent) async -> INSetRadioStationIntentResponse
+    func resolveRadioType(for intent: INSetRadioStationIntent, with completion: @escaping (INRadioTypeResolutionResult) -> Void)
+    func resolveRadioType(for intent: INSetRadioStationIntent) async -> INRadioTypeResolutionResult
+    func resolveFrequency(for intent: INSetRadioStationIntent, with completion: @escaping (INDoubleResolutionResult) -> Void)
+    func resolveFrequency(for intent: INSetRadioStationIntent) async -> INDoubleResolutionResult
+    func resolveStationName(for intent: INSetRadioStationIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveStationName(for intent: INSetRadioStationIntent) async -> INStringResolutionResult
+    func resolveChannel(for intent: INSetRadioStationIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveChannel(for intent: INSetRadioStationIntent) async -> INStringResolutionResult
+    func resolvePresetNumber(for intent: INSetRadioStationIntent, with completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolvePresetNumber(for intent: INSetRadioStationIntent) async -> INIntegerResolutionResult
+}
+extension INSetRadioStationIntentHandling {
+    public func handle(intent: INSetRadioStationIntent, completion: @escaping (INSetRadioStationIntentResponse) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetRadioStationIntent) async -> INSetRadioStationIntentResponse { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.handle(intent:)", [intent]), "Intents.INSetRadioStationIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetRadioStationIntent, completion: @escaping (INSetRadioStationIntentResponse) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetRadioStationIntent) async -> INSetRadioStationIntentResponse { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.confirm(intent:)", [intent]), "Intents.INSetRadioStationIntentHandling.confirm(intent:)") }
+    public func resolveRadioType(for intent: INSetRadioStationIntent, with completion: @escaping (INRadioTypeResolutionResult) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.resolveRadioType(for:with:)", [intent, completion]) }
+    public func resolveRadioType(for intent: INSetRadioStationIntent) async -> INRadioTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.resolveRadioType(for:)", [intent]), "Intents.INSetRadioStationIntentHandling.resolveRadioType(for:)") }
+    public func resolveFrequency(for intent: INSetRadioStationIntent, with completion: @escaping (INDoubleResolutionResult) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.resolveFrequency(for:with:)", [intent, completion]) }
+    public func resolveFrequency(for intent: INSetRadioStationIntent) async -> INDoubleResolutionResult { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.resolveFrequency(for:)", [intent]), "Intents.INSetRadioStationIntentHandling.resolveFrequency(for:)") }
+    public func resolveStationName(for intent: INSetRadioStationIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.resolveStationName(for:with:)", [intent, completion]) }
+    public func resolveStationName(for intent: INSetRadioStationIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.resolveStationName(for:)", [intent]), "Intents.INSetRadioStationIntentHandling.resolveStationName(for:)") }
+    public func resolveChannel(for intent: INSetRadioStationIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.resolveChannel(for:with:)", [intent, completion]) }
+    public func resolveChannel(for intent: INSetRadioStationIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.resolveChannel(for:)", [intent]), "Intents.INSetRadioStationIntentHandling.resolveChannel(for:)") }
+    public func resolvePresetNumber(for intent: INSetRadioStationIntent, with completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INSetRadioStationIntentHandling.resolvePresetNumber(for:with:)", [intent, completion]) }
+    public func resolvePresetNumber(for intent: INSetRadioStationIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentHandling.resolvePresetNumber(for:)", [intent]), "Intents.INSetRadioStationIntentHandling.resolvePresetNumber(for:)") }
+}
+public enum INSetRadioStationIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureNotSubscribed = 6
+}
+open class INSetRadioStationIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetRadioStationIntentResponse() } }
+    public init(code: INSetRadioStationIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetRadioStationIntentResponse.code", code as INSetRadioStationIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetRadioStationIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetRadioStationIntentResponseCode { get { _stubValues.get("INSetRadioStationIntentResponse.code", "Intents.INSetRadioStationIntentResponse.code", Behaviour.value("Intents.INSetRadioStationIntentResponse.code", [self])) } }
+}
+open class INSetSeatSettingsInCarIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetSeatSettingsInCarIntent() } }
+    open var seat: INCarSeat { get { _stubValues.get("INSetSeatSettingsInCarIntent.seat", "Intents.INSetSeatSettingsInCarIntent.seat", Behaviour.value("Intents.INSetSeatSettingsInCarIntent.seat", [self])) } }
+    open var relativeLevelSetting: INRelativeSetting { get { _stubValues.get("INSetSeatSettingsInCarIntent.relativeLevelSetting", "Intents.INSetSeatSettingsInCarIntent.relativeLevelSetting", Behaviour.value("Intents.INSetSeatSettingsInCarIntent.relativeLevelSetting", [self])) } }
+    public var enableHeating: Bool? { get { _stubValues.get("INSetSeatSettingsInCarIntent.enableHeating", "Intents.INSetSeatSettingsInCarIntent.enableHeating", Behaviour.value("Intents.INSetSeatSettingsInCarIntent.enableHeating", [self])) } }
+    public var enableCooling: Bool? { get { _stubValues.get("INSetSeatSettingsInCarIntent.enableCooling", "Intents.INSetSeatSettingsInCarIntent.enableCooling", Behaviour.value("Intents.INSetSeatSettingsInCarIntent.enableCooling", [self])) } }
+    public var enableMassage: Bool? { get { _stubValues.get("INSetSeatSettingsInCarIntent.enableMassage", "Intents.INSetSeatSettingsInCarIntent.enableMassage", Behaviour.value("Intents.INSetSeatSettingsInCarIntent.enableMassage", [self])) } }
+    public var level: Int? { get { _stubValues.get("INSetSeatSettingsInCarIntent.level", "Intents.INSetSeatSettingsInCarIntent.level", Behaviour.value("Intents.INSetSeatSettingsInCarIntent.level", [self])) } }
+}
+public protocol INSetSeatSettingsInCarIntentHandling: AnyObject {
+    func handle(intent: INSetSeatSettingsInCarIntent, completion: @escaping (INSetSeatSettingsInCarIntentResponse) -> Void)
+    func handle(intent: INSetSeatSettingsInCarIntent) async -> INSetSeatSettingsInCarIntentResponse
+    func confirm(intent: INSetSeatSettingsInCarIntent, completion: @escaping (INSetSeatSettingsInCarIntentResponse) -> Void)
+    func confirm(intent: INSetSeatSettingsInCarIntent) async -> INSetSeatSettingsInCarIntentResponse
+    func resolveEnableHeating(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableHeating(for intent: INSetSeatSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveEnableCooling(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableCooling(for intent: INSetSeatSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveEnableMassage(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveEnableMassage(for intent: INSetSeatSettingsInCarIntent) async -> INBooleanResolutionResult
+    func resolveSeat(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INCarSeatResolutionResult) -> Void)
+    func resolveSeat(for intent: INSetSeatSettingsInCarIntent) async -> INCarSeatResolutionResult
+    func resolveLevel(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void)
+    func resolveLevel(for intent: INSetSeatSettingsInCarIntent) async -> INIntegerResolutionResult
+    func resolveRelativeLevelSetting(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INRelativeSettingResolutionResult) -> Void)
+    func resolveRelativeLevelSetting(for intent: INSetSeatSettingsInCarIntent) async -> INRelativeSettingResolutionResult
+    func resolveCarName(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveCarName(for intent: INSetSeatSettingsInCarIntent) async -> INSpeakableStringResolutionResult
+}
+extension INSetSeatSettingsInCarIntentHandling {
+    public func handle(intent: INSetSeatSettingsInCarIntent, completion: @escaping (INSetSeatSettingsInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetSeatSettingsInCarIntent) async -> INSetSeatSettingsInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.handle(intent:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetSeatSettingsInCarIntent, completion: @escaping (INSetSeatSettingsInCarIntentResponse) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetSeatSettingsInCarIntent) async -> INSetSeatSettingsInCarIntentResponse { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.confirm(intent:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.confirm(intent:)") }
+    public func resolveEnableHeating(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableHeating(for:with:)", [intent, completion]) }
+    public func resolveEnableHeating(for intent: INSetSeatSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableHeating(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableHeating(for:)") }
+    public func resolveEnableCooling(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableCooling(for:with:)", [intent, completion]) }
+    public func resolveEnableCooling(for intent: INSetSeatSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableCooling(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableCooling(for:)") }
+    public func resolveEnableMassage(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableMassage(for:with:)", [intent, completion]) }
+    public func resolveEnableMassage(for intent: INSetSeatSettingsInCarIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableMassage(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveEnableMassage(for:)") }
+    public func resolveSeat(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INCarSeatResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveSeat(for:with:)", [intent, completion]) }
+    public func resolveSeat(for intent: INSetSeatSettingsInCarIntent) async -> INCarSeatResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveSeat(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveSeat(for:)") }
+    public func resolveLevel(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INIntegerResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveLevel(for:with:)", [intent, completion]) }
+    public func resolveLevel(for intent: INSetSeatSettingsInCarIntent) async -> INIntegerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveLevel(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveLevel(for:)") }
+    public func resolveRelativeLevelSetting(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INRelativeSettingResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveRelativeLevelSetting(for:with:)", [intent, completion]) }
+    public func resolveRelativeLevelSetting(for intent: INSetSeatSettingsInCarIntent) async -> INRelativeSettingResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveRelativeLevelSetting(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveRelativeLevelSetting(for:)") }
+    public func resolveCarName(for intent: INSetSeatSettingsInCarIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetSeatSettingsInCarIntentHandling.resolveCarName(for:with:)", [intent, completion]) }
+    public func resolveCarName(for intent: INSetSeatSettingsInCarIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentHandling.resolveCarName(for:)", [intent]), "Intents.INSetSeatSettingsInCarIntentHandling.resolveCarName(for:)") }
+}
+public enum INSetSeatSettingsInCarIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetSeatSettingsInCarIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetSeatSettingsInCarIntentResponse() } }
+    public init(code: INSetSeatSettingsInCarIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetSeatSettingsInCarIntentResponse.code", code as INSetSeatSettingsInCarIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetSeatSettingsInCarIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetSeatSettingsInCarIntentResponseCode { get { _stubValues.get("INSetSeatSettingsInCarIntentResponse.code", "Intents.INSetSeatSettingsInCarIntentResponse.code", Behaviour.value("Intents.INSetSeatSettingsInCarIntentResponse.code", [self])) } }
+}
+open class INSetTaskAttributeIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetTaskAttributeIntent() } }
+    open var targetTask: INTask? { get { _stubValues.get("INSetTaskAttributeIntent.targetTask", "Intents.INSetTaskAttributeIntent.targetTask", Behaviour.value("Intents.INSetTaskAttributeIntent.targetTask", [self])) } }
+    open var status: INTaskStatus { get { _stubValues.get("INSetTaskAttributeIntent.status", "Intents.INSetTaskAttributeIntent.status", Behaviour.value("Intents.INSetTaskAttributeIntent.status", [self])) } }
+    open var priority: INTaskPriority { get { _stubValues.get("INSetTaskAttributeIntent.priority", "Intents.INSetTaskAttributeIntent.priority", Behaviour.value("Intents.INSetTaskAttributeIntent.priority", [self])) } }
+    open var spatialEventTrigger: INSpatialEventTrigger? { get { _stubValues.get("INSetTaskAttributeIntent.spatialEventTrigger", "Intents.INSetTaskAttributeIntent.spatialEventTrigger", Behaviour.value("Intents.INSetTaskAttributeIntent.spatialEventTrigger", [self])) } }
+    open var temporalEventTrigger: INTemporalEventTrigger? { get { _stubValues.get("INSetTaskAttributeIntent.temporalEventTrigger", "Intents.INSetTaskAttributeIntent.temporalEventTrigger", Behaviour.value("Intents.INSetTaskAttributeIntent.temporalEventTrigger", [self])) } }
+}
+public protocol INSetTaskAttributeIntentHandling: AnyObject {
+    func handle(intent: INSetTaskAttributeIntent, completion: @escaping (INSetTaskAttributeIntentResponse) -> Void)
+    func handle(intent: INSetTaskAttributeIntent) async -> INSetTaskAttributeIntentResponse
+    func confirm(intent: INSetTaskAttributeIntent, completion: @escaping (INSetTaskAttributeIntentResponse) -> Void)
+    func confirm(intent: INSetTaskAttributeIntent) async -> INSetTaskAttributeIntentResponse
+    func resolveTargetTask(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskResolutionResult) -> Void)
+    func resolveTargetTask(for intent: INSetTaskAttributeIntent) async -> INTaskResolutionResult
+    func resolveTaskTitle(for intent: INSetTaskAttributeIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveTaskTitle(for intent: INSetTaskAttributeIntent) async -> INSpeakableStringResolutionResult
+    func resolveStatus(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskStatusResolutionResult) -> Void)
+    func resolveStatus(for intent: INSetTaskAttributeIntent) async -> INTaskStatusResolutionResult
+    func resolvePriority(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskPriorityResolutionResult) -> Void)
+    func resolvePriority(for intent: INSetTaskAttributeIntent) async -> INTaskPriorityResolutionResult
+    func resolveSpatialEventTrigger(for intent: INSetTaskAttributeIntent, with completion: @escaping (INSpatialEventTriggerResolutionResult) -> Void)
+    func resolveSpatialEventTrigger(for intent: INSetTaskAttributeIntent) async -> INSpatialEventTriggerResolutionResult
+    func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTemporalEventTriggerResolutionResult) -> Void)
+    func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent) async -> INTemporalEventTriggerResolutionResult
+    func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent, with completion: @escaping (INSetTaskAttributeTemporalEventTriggerResolutionResult) -> Void)
+    func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent) async -> INSetTaskAttributeTemporalEventTriggerResolutionResult
+}
+extension INSetTaskAttributeIntentHandling {
+    public func handle(intent: INSetTaskAttributeIntent, completion: @escaping (INSetTaskAttributeIntentResponse) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSetTaskAttributeIntent) async -> INSetTaskAttributeIntentResponse { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.handle(intent:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSetTaskAttributeIntent, completion: @escaping (INSetTaskAttributeIntentResponse) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSetTaskAttributeIntent) async -> INSetTaskAttributeIntentResponse { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.confirm(intent:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.confirm(intent:)") }
+    public func resolveTargetTask(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolveTargetTask(for:with:)", [intent, completion]) }
+    public func resolveTargetTask(for intent: INSetTaskAttributeIntent) async -> INTaskResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolveTargetTask(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolveTargetTask(for:)") }
+    public func resolveTaskTitle(for intent: INSetTaskAttributeIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolveTaskTitle(for:with:)", [intent, completion]) }
+    public func resolveTaskTitle(for intent: INSetTaskAttributeIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolveTaskTitle(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolveTaskTitle(for:)") }
+    public func resolveStatus(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskStatusResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolveStatus(for:with:)", [intent, completion]) }
+    public func resolveStatus(for intent: INSetTaskAttributeIntent) async -> INTaskStatusResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolveStatus(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolveStatus(for:)") }
+    public func resolvePriority(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskPriorityResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolvePriority(for:with:)", [intent, completion]) }
+    public func resolvePriority(for intent: INSetTaskAttributeIntent) async -> INTaskPriorityResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolvePriority(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolvePriority(for:)") }
+    public func resolveSpatialEventTrigger(for intent: INSetTaskAttributeIntent, with completion: @escaping (INSpatialEventTriggerResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolveSpatialEventTrigger(for:with:)", [intent, completion]) }
+    public func resolveSpatialEventTrigger(for intent: INSetTaskAttributeIntent) async -> INSpatialEventTriggerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolveSpatialEventTrigger(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolveSpatialEventTrigger(for:)") }
+    public func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTemporalEventTriggerResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolveTemporalEventTrigger(for:with:)", [intent, completion]) }
+    public func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent) async -> INTemporalEventTriggerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolveTemporalEventTrigger(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolveTemporalEventTrigger(for:)") }
+    public func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent, with completion: @escaping (INSetTaskAttributeTemporalEventTriggerResolutionResult) -> Void) { Behaviour.call("Intents.INSetTaskAttributeIntentHandling.resolveTemporalEventTrigger(for:with:)", [intent, completion]) }
+    public func resolveTemporalEventTrigger(for intent: INSetTaskAttributeIntent) async -> INSetTaskAttributeTemporalEventTriggerResolutionResult { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeIntentHandling.resolveTemporalEventTrigger(for:)", [intent]), "Intents.INSetTaskAttributeIntentHandling.resolveTemporalEventTrigger(for:)") }
+}
+public enum INSetTaskAttributeIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSetTaskAttributeIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetTaskAttributeIntentResponse() } }
+    public init(code: INSetTaskAttributeIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSetTaskAttributeIntentResponse.code", code as INSetTaskAttributeIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSetTaskAttributeIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSetTaskAttributeIntentResponseCode { get { _stubValues.get("INSetTaskAttributeIntentResponse.code", "Intents.INSetTaskAttributeIntentResponse.code", Behaviour.value("Intents.INSetTaskAttributeIntentResponse.code", [self])) } }
+    open var modifiedTask: INTask? { get { _stubValues.get("INSetTaskAttributeIntentResponse.modifiedTask", "Intents.INSetTaskAttributeIntentResponse.modifiedTask", Behaviour.value("Intents.INSetTaskAttributeIntentResponse.modifiedTask", [self])) } set { _stubValues.set("INSetTaskAttributeIntentResponse.modifiedTask", newValue); Behaviour.call("Intents.INSetTaskAttributeIntentResponse.modifiedTask=", [self, newValue]) } }
+}
+public enum INSetTaskAttributeTemporalEventTriggerUnsupportedReason: Int, @unchecked Sendable {
+    case timeInPast = 1
+    case invalidRecurrence = 2
+}
+open class INSetTaskAttributeTemporalEventTriggerResolutionResult: INTemporalEventTriggerResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSetTaskAttributeTemporalEventTriggerResolutionResult() } }
+    open class func unsupported(forReason reason: INSetTaskAttributeTemporalEventTriggerUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INSetTaskAttributeTemporalEventTriggerResolutionResult.unsupported(forReason:)", [reason]), "Intents.INSetTaskAttributeTemporalEventTriggerResolutionResult.unsupported(forReason:)") }
+    public init(temporalEventTriggerResolutionResult: INTemporalEventTriggerResolutionResult) { super.init(); Behaviour.call("Intents.INSetTaskAttributeTemporalEventTriggerResolutionResult.init(temporalEventTriggerResolutionResult:)", [self, temporalEventTriggerResolutionResult]) }
+}
+open class INShareFocusStatusIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INShareFocusStatusIntent() } }
+    public init(focusStatus: INFocusStatus?) { super.init(); _stubValues.set("INShareFocusStatusIntent.focusStatus", focusStatus as INFocusStatus?); Behaviour.call("Intents.INShareFocusStatusIntent.init(focusStatus:)", [self, focusStatus]) }
+    open var focusStatus: INFocusStatus? { get { _stubValues.get("INShareFocusStatusIntent.focusStatus", "Intents.INShareFocusStatusIntent.focusStatus", Behaviour.value("Intents.INShareFocusStatusIntent.focusStatus", [self])) } }
+}
+public protocol INShareFocusStatusIntentHandling: AnyObject {
+    func handle(intent: INShareFocusStatusIntent, completion: @escaping (INShareFocusStatusIntentResponse) -> Void)
+    func handle(intent: INShareFocusStatusIntent) async -> INShareFocusStatusIntentResponse
+    func confirm(intent: INShareFocusStatusIntent, completion: @escaping (INShareFocusStatusIntentResponse) -> Void)
+    func confirm(intent: INShareFocusStatusIntent) async -> INShareFocusStatusIntentResponse
+}
+extension INShareFocusStatusIntentHandling {
+    public func handle(intent: INShareFocusStatusIntent, completion: @escaping (INShareFocusStatusIntentResponse) -> Void) { Behaviour.call("Intents.INShareFocusStatusIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INShareFocusStatusIntent) async -> INShareFocusStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INShareFocusStatusIntentHandling.handle(intent:)", [intent]), "Intents.INShareFocusStatusIntentHandling.handle(intent:)") }
+    public func confirm(intent: INShareFocusStatusIntent, completion: @escaping (INShareFocusStatusIntentResponse) -> Void) { Behaviour.call("Intents.INShareFocusStatusIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INShareFocusStatusIntent) async -> INShareFocusStatusIntentResponse { Stub.answer(Behaviour.value("Intents.INShareFocusStatusIntentHandling.confirm(intent:)", [intent]), "Intents.INShareFocusStatusIntentHandling.confirm(intent:)") }
+}
+public enum INShareFocusStatusIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INShareFocusStatusIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INShareFocusStatusIntentResponse() } }
+    public init(code: INShareFocusStatusIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INShareFocusStatusIntentResponse.code", code as INShareFocusStatusIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INShareFocusStatusIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INShareFocusStatusIntentResponseCode { get { _stubValues.get("INShareFocusStatusIntentResponse.code", "Intents.INShareFocusStatusIntentResponse.code", Behaviour.value("Intents.INShareFocusStatusIntentResponse.code", [self])) } }
+}
+open class INShortcutReference: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INShortcutReference() } }
+    open var intent: INIntent? { get { _stubValues.get("INShortcutReference.intent", "Intents.INShortcutReference.intent", Behaviour.value("Intents.INShortcutReference.intent", [self])) } }
+    open var userActivity: NSUserActivity? { get { _stubValues.get("INShortcutReference.userActivity", "Intents.INShortcutReference.userActivity", Behaviour.value("Intents.INShortcutReference.userActivity", [self])) } }
+    public init?(intent: INIntent) { super.init(); _stubValues.set("INShortcutReference.intent", intent as INIntent?); Behaviour.call("Intents.INShortcutReference.init(intent:)", [self, intent]) }
+    public init(userActivity: NSUserActivity) { super.init(); _stubValues.set("INShortcutReference.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INShortcutReference.init(userActivity:)", [self, userActivity]) }
+}
+extension INShortcutReference: _StubMakeable {}
+public struct INShortcutAvailabilityOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var sleepMindfulness: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 0) }
+    public static var sleepJournaling: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 1) }
+    public static var sleepMusic: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 2) }
+    public static var sleepPodcasts: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 3) }
+    public static var sleepReading: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 4) }
+    public static var sleepWrapUpYourDay: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 5) }
+    public static var sleepYogaAndStretching: INShortcutAvailabilityOptions { INShortcutAvailabilityOptions(rawValue: 1 << 6) }
+}
+public enum INSiriAuthorizationStatus: Int, @unchecked Sendable {
+    case notDetermined = 0
+    case restricted = 1
+    case denied = 2
+    case authorized = 3
+}
+open class INSnoozeTasksIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSnoozeTasksIntent() } }
+    open var tasks: [INTask]? { get { _stubValues.get("INSnoozeTasksIntent.tasks", "Intents.INSnoozeTasksIntent.tasks", Behaviour.value("Intents.INSnoozeTasksIntent.tasks", [self])) } }
+    open var nextTriggerTime: INDateComponentsRange? { get { _stubValues.get("INSnoozeTasksIntent.nextTriggerTime", "Intents.INSnoozeTasksIntent.nextTriggerTime", Behaviour.value("Intents.INSnoozeTasksIntent.nextTriggerTime", [self])) } }
+    public var all: Bool? { get { _stubValues.get("INSnoozeTasksIntent.all", "Intents.INSnoozeTasksIntent.all", Behaviour.value("Intents.INSnoozeTasksIntent.all", [self])) } }
+}
+public protocol INSnoozeTasksIntentHandling: AnyObject {
+    func handle(intent: INSnoozeTasksIntent, completion: @escaping (INSnoozeTasksIntentResponse) -> Void)
+    func handle(intent: INSnoozeTasksIntent) async -> INSnoozeTasksIntentResponse
+    func confirm(intent: INSnoozeTasksIntent, completion: @escaping (INSnoozeTasksIntentResponse) -> Void)
+    func confirm(intent: INSnoozeTasksIntent) async -> INSnoozeTasksIntentResponse
+    func resolveTasks(for intent: INSnoozeTasksIntent, with completion: @escaping ([INSnoozeTasksTaskResolutionResult]) -> Void)
+    func resolveTasks(for intent: INSnoozeTasksIntent) async -> [INSnoozeTasksTaskResolutionResult]
+    func resolveNextTriggerTime(for intent: INSnoozeTasksIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveNextTriggerTime(for intent: INSnoozeTasksIntent) async -> INDateComponentsRangeResolutionResult
+}
+extension INSnoozeTasksIntentHandling {
+    public func handle(intent: INSnoozeTasksIntent, completion: @escaping (INSnoozeTasksIntentResponse) -> Void) { Behaviour.call("Intents.INSnoozeTasksIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INSnoozeTasksIntent) async -> INSnoozeTasksIntentResponse { Stub.answer(Behaviour.value("Intents.INSnoozeTasksIntentHandling.handle(intent:)", [intent]), "Intents.INSnoozeTasksIntentHandling.handle(intent:)") }
+    public func confirm(intent: INSnoozeTasksIntent, completion: @escaping (INSnoozeTasksIntentResponse) -> Void) { Behaviour.call("Intents.INSnoozeTasksIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INSnoozeTasksIntent) async -> INSnoozeTasksIntentResponse { Stub.answer(Behaviour.value("Intents.INSnoozeTasksIntentHandling.confirm(intent:)", [intent]), "Intents.INSnoozeTasksIntentHandling.confirm(intent:)") }
+    public func resolveTasks(for intent: INSnoozeTasksIntent, with completion: @escaping ([INSnoozeTasksTaskResolutionResult]) -> Void) { Behaviour.call("Intents.INSnoozeTasksIntentHandling.resolveTasks(for:with:)", [intent, completion]) }
+    public func resolveTasks(for intent: INSnoozeTasksIntent) async -> [INSnoozeTasksTaskResolutionResult] { Stub.answer(Behaviour.value("Intents.INSnoozeTasksIntentHandling.resolveTasks(for:)", [intent]), "Intents.INSnoozeTasksIntentHandling.resolveTasks(for:)") }
+    public func resolveNextTriggerTime(for intent: INSnoozeTasksIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INSnoozeTasksIntentHandling.resolveNextTriggerTime(for:with:)", [intent, completion]) }
+    public func resolveNextTriggerTime(for intent: INSnoozeTasksIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INSnoozeTasksIntentHandling.resolveNextTriggerTime(for:)", [intent]), "Intents.INSnoozeTasksIntentHandling.resolveNextTriggerTime(for:)") }
+}
+public enum INSnoozeTasksIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INSnoozeTasksIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSnoozeTasksIntentResponse() } }
+    public init(code: INSnoozeTasksIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INSnoozeTasksIntentResponse.code", code as INSnoozeTasksIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INSnoozeTasksIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INSnoozeTasksIntentResponseCode { get { _stubValues.get("INSnoozeTasksIntentResponse.code", "Intents.INSnoozeTasksIntentResponse.code", Behaviour.value("Intents.INSnoozeTasksIntentResponse.code", [self])) } }
+    open var snoozedTasks: [INTask]? { get { _stubValues.get("INSnoozeTasksIntentResponse.snoozedTasks", "Intents.INSnoozeTasksIntentResponse.snoozedTasks", Behaviour.value("Intents.INSnoozeTasksIntentResponse.snoozedTasks", [self])) } set { _stubValues.set("INSnoozeTasksIntentResponse.snoozedTasks", newValue); Behaviour.call("Intents.INSnoozeTasksIntentResponse.snoozedTasks=", [self, newValue]) } }
+}
+public enum INSnoozeTasksTaskUnsupportedReason: Int, @unchecked Sendable {
+    case noTasksFound = 1
+}
+open class INSnoozeTasksTaskResolutionResult: INTaskResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSnoozeTasksTaskResolutionResult() } }
+    open class func unsupported(forReason reason: INSnoozeTasksTaskUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INSnoozeTasksTaskResolutionResult.unsupported(forReason:)", [reason]), "Intents.INSnoozeTasksTaskResolutionResult.unsupported(forReason:)") }
+    public init(taskResolutionResult: INTaskResolutionResult) { super.init(); Behaviour.call("Intents.INSnoozeTasksTaskResolutionResult.init(taskResolutionResult:)", [self, taskResolutionResult]) }
+}
+public enum INSortType: Int, @unchecked Sendable {
+    case unknown = 0
+    case asIs = 1
+    case byDate = 2
+}
+public enum INSpatialEvent: Int, @unchecked Sendable {
+    case unknown = 0
+    case arrive = 1
+    case depart = 2
+}
+open class INSpatialEventTrigger: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INSpatialEventTrigger() } }
+    open var event: INSpatialEvent { get { _stubValues.get("INSpatialEventTrigger.event", "Intents.INSpatialEventTrigger.event", Behaviour.value("Intents.INSpatialEventTrigger.event", [self])) } }
+}
+extension INSpatialEventTrigger: _StubMakeable {}
+open class INSpatialEventTriggerResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSpatialEventTriggerResolutionResult() } }
+    open class func success(with resolvedSpatialEventTrigger: INSpatialEventTrigger) -> Self { Stub.answer(Behaviour.value("Intents.INSpatialEventTriggerResolutionResult.success(with:)", [resolvedSpatialEventTrigger]), "Intents.INSpatialEventTriggerResolutionResult.success(with:)") }
+    open class func disambiguation(with spatialEventTriggersToDisambiguate: [INSpatialEventTrigger]) -> Self { Stub.answer(Behaviour.value("Intents.INSpatialEventTriggerResolutionResult.disambiguation(with:)", [spatialEventTriggersToDisambiguate]), "Intents.INSpatialEventTriggerResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with spatialEventTriggerToConfirm: INSpatialEventTrigger?) -> Self { Stub.answer(Behaviour.value("Intents.INSpatialEventTriggerResolutionResult.confirmationRequired(with:)", [spatialEventTriggerToConfirm]), "Intents.INSpatialEventTriggerResolutionResult.confirmationRequired(with:)") }
+}
+open class INSpeakableStringResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSpeakableStringResolutionResult() } }
+}
+open class INSpeedResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSpeedResolutionResult() } }
+    open class func success(with resolvedSpeed: Measurement<UnitSpeed>) -> Self { Stub.answer(Behaviour.value("Intents.INSpeedResolutionResult.success(with:)", [resolvedSpeed]), "Intents.INSpeedResolutionResult.success(with:)") }
+    open class func disambiguation(with speedToDisambiguate: [Measurement<UnitSpeed>]) -> Self { Stub.answer(Behaviour.value("Intents.INSpeedResolutionResult.disambiguation(with:)", [speedToDisambiguate]), "Intents.INSpeedResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with speedToConfirm: Measurement<UnitSpeed>?) -> Self { Stub.answer(Behaviour.value("Intents.INSpeedResolutionResult.confirmationRequired(with:)", [speedToConfirm]), "Intents.INSpeedResolutionResult.confirmationRequired(with:)") }
+}
+open class INStartAudioCallIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartAudioCallIntent() } }
+    public init(destinationType: INCallDestinationType, contacts: [INPerson]?) { super.init(); _stubValues.set("INStartAudioCallIntent.destinationType", destinationType as INCallDestinationType); _stubValues.set("INStartAudioCallIntent.contacts", contacts as [INPerson]?); Behaviour.call("Intents.INStartAudioCallIntent.init(destinationType:contacts:)", [self, destinationType, contacts]) }
+    open var destinationType: INCallDestinationType { get { _stubValues.get("INStartAudioCallIntent.destinationType", "Intents.INStartAudioCallIntent.destinationType", Behaviour.value("Intents.INStartAudioCallIntent.destinationType", [self])) } }
+    open var contacts: [INPerson]? { get { _stubValues.get("INStartAudioCallIntent.contacts", "Intents.INStartAudioCallIntent.contacts", Behaviour.value("Intents.INStartAudioCallIntent.contacts", [self])) } }
+}
+public protocol INStartAudioCallIntentHandling: AnyObject {
+    func handle(intent: INStartAudioCallIntent, completion: @escaping (INStartAudioCallIntentResponse) -> Void)
+    func handle(intent: INStartAudioCallIntent) async -> INStartAudioCallIntentResponse
+    func confirm(intent: INStartAudioCallIntent, completion: @escaping (INStartAudioCallIntentResponse) -> Void)
+    func confirm(intent: INStartAudioCallIntent) async -> INStartAudioCallIntentResponse
+    func resolveDestinationType(for intent: INStartAudioCallIntent, with completion: @escaping (INCallDestinationTypeResolutionResult) -> Void)
+    func resolveDestinationType(for intent: INStartAudioCallIntent) async -> INCallDestinationTypeResolutionResult
+    func resolveContacts(for intent: INStartAudioCallIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolveContacts(for intent: INStartAudioCallIntent) async -> [INPersonResolutionResult]
+}
+extension INStartAudioCallIntentHandling {
+    public func handle(intent: INStartAudioCallIntent, completion: @escaping (INStartAudioCallIntentResponse) -> Void) { Behaviour.call("Intents.INStartAudioCallIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INStartAudioCallIntent) async -> INStartAudioCallIntentResponse { Stub.answer(Behaviour.value("Intents.INStartAudioCallIntentHandling.handle(intent:)", [intent]), "Intents.INStartAudioCallIntentHandling.handle(intent:)") }
+    public func confirm(intent: INStartAudioCallIntent, completion: @escaping (INStartAudioCallIntentResponse) -> Void) { Behaviour.call("Intents.INStartAudioCallIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INStartAudioCallIntent) async -> INStartAudioCallIntentResponse { Stub.answer(Behaviour.value("Intents.INStartAudioCallIntentHandling.confirm(intent:)", [intent]), "Intents.INStartAudioCallIntentHandling.confirm(intent:)") }
+    public func resolveDestinationType(for intent: INStartAudioCallIntent, with completion: @escaping (INCallDestinationTypeResolutionResult) -> Void) { Behaviour.call("Intents.INStartAudioCallIntentHandling.resolveDestinationType(for:with:)", [intent, completion]) }
+    public func resolveDestinationType(for intent: INStartAudioCallIntent) async -> INCallDestinationTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INStartAudioCallIntentHandling.resolveDestinationType(for:)", [intent]), "Intents.INStartAudioCallIntentHandling.resolveDestinationType(for:)") }
+    public func resolveContacts(for intent: INStartAudioCallIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INStartAudioCallIntentHandling.resolveContacts(for:with:)", [intent, completion]) }
+    public func resolveContacts(for intent: INStartAudioCallIntent) async -> [INPersonResolutionResult] { Stub.answer(Behaviour.value("Intents.INStartAudioCallIntentHandling.resolveContacts(for:)", [intent]), "Intents.INStartAudioCallIntentHandling.resolveContacts(for:)") }
+}
+public enum INStartAudioCallIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureAppConfigurationRequired = 5
+    case failureCallingServiceNotAvailable = 6
+    case failureContactNotSupportedByApp = 7
+    case failureNoValidNumber = 8
+}
+open class INStartAudioCallIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartAudioCallIntentResponse() } }
+    public init(code: INStartAudioCallIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INStartAudioCallIntentResponse.code", code as INStartAudioCallIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INStartAudioCallIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INStartAudioCallIntentResponseCode { get { _stubValues.get("INStartAudioCallIntentResponse.code", "Intents.INStartAudioCallIntentResponse.code", Behaviour.value("Intents.INStartAudioCallIntentResponse.code", [self])) } }
+}
+public enum INStartCallCallCapabilityUnsupportedReason: Int, @unchecked Sendable {
+    case videoCallUnsupported = 1
+    case microphoneNotAccessible = 2
+    case cameraNotAccessible = 3
+}
+open class INStartCallCallCapabilityResolutionResult: INCallCapabilityResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartCallCallCapabilityResolutionResult() } }
+    open class func unsupported(forReason reason: INStartCallCallCapabilityUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INStartCallCallCapabilityResolutionResult.unsupported(forReason:)", [reason]), "Intents.INStartCallCallCapabilityResolutionResult.unsupported(forReason:)") }
+    public init(callCapabilityResolutionResult: INCallCapabilityResolutionResult) { super.init(); Behaviour.call("Intents.INStartCallCallCapabilityResolutionResult.init(callCapabilityResolutionResult:)", [self, callCapabilityResolutionResult]) }
+}
+public enum INStartCallCallRecordToCallBackUnsupportedReason: Int, @unchecked Sendable {
+    case noMatchingCall = 1
+}
+open class INStartCallCallRecordToCallBackResolutionResult: INCallRecordResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartCallCallRecordToCallBackResolutionResult() } }
+    open class func unsupported(forReason reason: INStartCallCallRecordToCallBackUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INStartCallCallRecordToCallBackResolutionResult.unsupported(forReason:)", [reason]), "Intents.INStartCallCallRecordToCallBackResolutionResult.unsupported(forReason:)") }
+    public init(callRecordResolutionResult: INCallRecordResolutionResult) { super.init(); Behaviour.call("Intents.INStartCallCallRecordToCallBackResolutionResult.init(callRecordResolutionResult:)", [self, callRecordResolutionResult]) }
+}
+public enum INStartCallContactUnsupportedReason: Int, @unchecked Sendable {
+    case noContactFound = 1
+    case multipleContactsUnsupported = 2
+    case noHandleForLabel = 3
+    case invalidHandle = 4
+    case unsupportedMmiUssd = 5
+    case noCallHistoryForRedial = 6
+    case noUsableHandleForRedial = 7
+    case requiringInAppAuthentication = 8
+}
+open class INStartCallContactResolutionResult: INPersonResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartCallContactResolutionResult() } }
+    open class func unsupported(forReason reason: INStartCallContactUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INStartCallContactResolutionResult.unsupported(forReason:)", [reason]), "Intents.INStartCallContactResolutionResult.unsupported(forReason:)") }
+    public init(personResolutionResult: INPersonResolutionResult) { super.init(); Behaviour.call("Intents.INStartCallContactResolutionResult.init(personResolutionResult:)", [self, personResolutionResult]) }
+}
+open class INStartCallIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartCallIntent() } }
+    public init(callRecordFilter: INCallRecordFilter?, callRecordToCallBack: INCallRecord?, audioRoute: INCallAudioRoute, destinationType: INCallDestinationType, contacts: [INPerson]?, callCapability: INCallCapability) { super.init(); _stubValues.set("INStartCallIntent.callRecordFilter", callRecordFilter as INCallRecordFilter?); _stubValues.set("INStartCallIntent.callRecordToCallBack", callRecordToCallBack as INCallRecord?); _stubValues.set("INStartCallIntent.audioRoute", audioRoute as INCallAudioRoute); _stubValues.set("INStartCallIntent.destinationType", destinationType as INCallDestinationType); _stubValues.set("INStartCallIntent.contacts", contacts as [INPerson]?); _stubValues.set("INStartCallIntent.callCapability", callCapability as INCallCapability); Behaviour.call("Intents.INStartCallIntent.init(callRecordFilter:callRecordToCallBack:audioRoute:destinationType:contacts:callCapability:)", [self, callRecordFilter, callRecordToCallBack, audioRoute, destinationType, contacts, callCapability]) }
+    open var callRecordFilter: INCallRecordFilter? { get { _stubValues.get("INStartCallIntent.callRecordFilter", "Intents.INStartCallIntent.callRecordFilter", Behaviour.value("Intents.INStartCallIntent.callRecordFilter", [self])) } }
+    open var callRecordToCallBack: INCallRecord? { get { _stubValues.get("INStartCallIntent.callRecordToCallBack", "Intents.INStartCallIntent.callRecordToCallBack", Behaviour.value("Intents.INStartCallIntent.callRecordToCallBack", [self])) } }
+    open var audioRoute: INCallAudioRoute { get { _stubValues.get("INStartCallIntent.audioRoute", "Intents.INStartCallIntent.audioRoute", Behaviour.value("Intents.INStartCallIntent.audioRoute", [self])) } }
+    open var destinationType: INCallDestinationType { get { _stubValues.get("INStartCallIntent.destinationType", "Intents.INStartCallIntent.destinationType", Behaviour.value("Intents.INStartCallIntent.destinationType", [self])) } }
+    open var contacts: [INPerson]? { get { _stubValues.get("INStartCallIntent.contacts", "Intents.INStartCallIntent.contacts", Behaviour.value("Intents.INStartCallIntent.contacts", [self])) } }
+    open var callCapability: INCallCapability { get { _stubValues.get("INStartCallIntent.callCapability", "Intents.INStartCallIntent.callCapability", Behaviour.value("Intents.INStartCallIntent.callCapability", [self])) } }
+    open var recordTypeForRedialing: INCallRecordType { get { _stubValues.get("INStartCallIntent.recordTypeForRedialing", "Intents.INStartCallIntent.recordTypeForRedialing", Behaviour.value("Intents.INStartCallIntent.recordTypeForRedialing", [self])) } }
+}
+public protocol INStartCallIntentHandling: AnyObject {
+    func handle(intent: INStartCallIntent, completion: @escaping (INStartCallIntentResponse) -> Void)
+    func handle(intent: INStartCallIntent) async -> INStartCallIntentResponse
+    func confirm(intent: INStartCallIntent, completion: @escaping (INStartCallIntentResponse) -> Void)
+    func confirm(intent: INStartCallIntent) async -> INStartCallIntentResponse
+    func resolveCallRecordToCallBack(for intent: INStartCallIntent, with completion: @escaping (INCallRecordResolutionResult) -> Void)
+    func resolveCallRecordToCallBack(for intent: INStartCallIntent) async -> INCallRecordResolutionResult
+    func resolveDestinationType(for intent: INStartCallIntent, with completion: @escaping (INCallDestinationTypeResolutionResult) -> Void)
+    func resolveDestinationType(for intent: INStartCallIntent) async -> INCallDestinationTypeResolutionResult
+    func resolveContacts(for intent: INStartCallIntent, with completion: @escaping ([INStartCallContactResolutionResult]) -> Void)
+    func resolveContacts(for intent: INStartCallIntent) async -> [INStartCallContactResolutionResult]
+    func resolveCallCapability(for intent: INStartCallIntent, with completion: @escaping (INStartCallCallCapabilityResolutionResult) -> Void)
+    func resolveCallCapability(for intent: INStartCallIntent) async -> INStartCallCallCapabilityResolutionResult
+}
+extension INStartCallIntentHandling {
+    public func handle(intent: INStartCallIntent, completion: @escaping (INStartCallIntentResponse) -> Void) { Behaviour.call("Intents.INStartCallIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INStartCallIntent) async -> INStartCallIntentResponse { Stub.answer(Behaviour.value("Intents.INStartCallIntentHandling.handle(intent:)", [intent]), "Intents.INStartCallIntentHandling.handle(intent:)") }
+    public func confirm(intent: INStartCallIntent, completion: @escaping (INStartCallIntentResponse) -> Void) { Behaviour.call("Intents.INStartCallIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INStartCallIntent) async -> INStartCallIntentResponse { Stub.answer(Behaviour.value("Intents.INStartCallIntentHandling.confirm(intent:)", [intent]), "Intents.INStartCallIntentHandling.confirm(intent:)") }
+    public func resolveCallRecordToCallBack(for intent: INStartCallIntent, with completion: @escaping (INCallRecordResolutionResult) -> Void) { Behaviour.call("Intents.INStartCallIntentHandling.resolveCallRecordToCallBack(for:with:)", [intent, completion]) }
+    public func resolveCallRecordToCallBack(for intent: INStartCallIntent) async -> INCallRecordResolutionResult { Stub.answer(Behaviour.value("Intents.INStartCallIntentHandling.resolveCallRecordToCallBack(for:)", [intent]), "Intents.INStartCallIntentHandling.resolveCallRecordToCallBack(for:)") }
+    public func resolveDestinationType(for intent: INStartCallIntent, with completion: @escaping (INCallDestinationTypeResolutionResult) -> Void) { Behaviour.call("Intents.INStartCallIntentHandling.resolveDestinationType(for:with:)", [intent, completion]) }
+    public func resolveDestinationType(for intent: INStartCallIntent) async -> INCallDestinationTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INStartCallIntentHandling.resolveDestinationType(for:)", [intent]), "Intents.INStartCallIntentHandling.resolveDestinationType(for:)") }
+    public func resolveContacts(for intent: INStartCallIntent, with completion: @escaping ([INStartCallContactResolutionResult]) -> Void) { Behaviour.call("Intents.INStartCallIntentHandling.resolveContacts(for:with:)", [intent, completion]) }
+    public func resolveContacts(for intent: INStartCallIntent) async -> [INStartCallContactResolutionResult] { Stub.answer(Behaviour.value("Intents.INStartCallIntentHandling.resolveContacts(for:)", [intent]), "Intents.INStartCallIntentHandling.resolveContacts(for:)") }
+    public func resolveCallCapability(for intent: INStartCallIntent, with completion: @escaping (INStartCallCallCapabilityResolutionResult) -> Void) { Behaviour.call("Intents.INStartCallIntentHandling.resolveCallCapability(for:with:)", [intent, completion]) }
+    public func resolveCallCapability(for intent: INStartCallIntent) async -> INStartCallCallCapabilityResolutionResult { Stub.answer(Behaviour.value("Intents.INStartCallIntentHandling.resolveCallCapability(for:)", [intent]), "Intents.INStartCallIntentHandling.resolveCallCapability(for:)") }
+}
+public enum INStartCallIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case userConfirmationRequired = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCallingServiceNotAvailable = 6
+    case failureContactNotSupportedByApp = 7
+    case failureAirplaneModeEnabled = 8
+    case failureUnableToHandOff = 9
+    case failureAppConfigurationRequired = 10
+    case failureCallInProgress = 11
+    case failureRequiringInAppAuthentication = 13
+}
+open class INStartCallIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartCallIntentResponse() } }
+    public init(code: INStartCallIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INStartCallIntentResponse.code", code as INStartCallIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INStartCallIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INStartCallIntentResponseCode { get { _stubValues.get("INStartCallIntentResponse.code", "Intents.INStartCallIntentResponse.code", Behaviour.value("Intents.INStartCallIntentResponse.code", [self])) } }
+}
+open class INStartPhotoPlaybackIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartPhotoPlaybackIntent() } }
+    open var dateCreated: INDateComponentsRange? { get { _stubValues.get("INStartPhotoPlaybackIntent.dateCreated", "Intents.INStartPhotoPlaybackIntent.dateCreated", Behaviour.value("Intents.INStartPhotoPlaybackIntent.dateCreated", [self])) } }
+    open var albumName: String? { get { _stubValues.get("INStartPhotoPlaybackIntent.albumName", "Intents.INStartPhotoPlaybackIntent.albumName", Behaviour.value("Intents.INStartPhotoPlaybackIntent.albumName", [self])) } }
+    open var searchTerms: [String]? { get { _stubValues.get("INStartPhotoPlaybackIntent.searchTerms", "Intents.INStartPhotoPlaybackIntent.searchTerms", Behaviour.value("Intents.INStartPhotoPlaybackIntent.searchTerms", [self])) } }
+    open var searchTermsOperator: INConditionalOperator { get { _stubValues.get("INStartPhotoPlaybackIntent.searchTermsOperator", "Intents.INStartPhotoPlaybackIntent.searchTermsOperator", Behaviour.value("Intents.INStartPhotoPlaybackIntent.searchTermsOperator", [self])) } }
+    open var includedAttributes: INPhotoAttributeOptions { get { _stubValues.get("INStartPhotoPlaybackIntent.includedAttributes", "Intents.INStartPhotoPlaybackIntent.includedAttributes", Behaviour.value("Intents.INStartPhotoPlaybackIntent.includedAttributes", [self])) } }
+    open var excludedAttributes: INPhotoAttributeOptions { get { _stubValues.get("INStartPhotoPlaybackIntent.excludedAttributes", "Intents.INStartPhotoPlaybackIntent.excludedAttributes", Behaviour.value("Intents.INStartPhotoPlaybackIntent.excludedAttributes", [self])) } }
+    open var peopleInPhoto: [INPerson]? { get { _stubValues.get("INStartPhotoPlaybackIntent.peopleInPhoto", "Intents.INStartPhotoPlaybackIntent.peopleInPhoto", Behaviour.value("Intents.INStartPhotoPlaybackIntent.peopleInPhoto", [self])) } }
+    open var peopleInPhotoOperator: INConditionalOperator { get { _stubValues.get("INStartPhotoPlaybackIntent.peopleInPhotoOperator", "Intents.INStartPhotoPlaybackIntent.peopleInPhotoOperator", Behaviour.value("Intents.INStartPhotoPlaybackIntent.peopleInPhotoOperator", [self])) } }
+}
+public protocol INStartPhotoPlaybackIntentHandling: AnyObject {
+    func handle(intent: INStartPhotoPlaybackIntent, completion: @escaping (INStartPhotoPlaybackIntentResponse) -> Void)
+    func handle(intent: INStartPhotoPlaybackIntent) async -> INStartPhotoPlaybackIntentResponse
+    func confirm(intent: INStartPhotoPlaybackIntent, completion: @escaping (INStartPhotoPlaybackIntentResponse) -> Void)
+    func confirm(intent: INStartPhotoPlaybackIntent) async -> INStartPhotoPlaybackIntentResponse
+    func resolveDateCreated(for intent: INStartPhotoPlaybackIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveDateCreated(for intent: INStartPhotoPlaybackIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveLocationCreated(for intent: INStartPhotoPlaybackIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void)
+    func resolveLocationCreated(for intent: INStartPhotoPlaybackIntent) async -> INPlacemarkResolutionResult
+    func resolveAlbumName(for intent: INStartPhotoPlaybackIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveAlbumName(for intent: INStartPhotoPlaybackIntent) async -> INStringResolutionResult
+    func resolvePeopleInPhoto(for intent: INStartPhotoPlaybackIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolvePeopleInPhoto(for intent: INStartPhotoPlaybackIntent) async -> [INPersonResolutionResult]
+}
+extension INStartPhotoPlaybackIntentHandling {
+    public func handle(intent: INStartPhotoPlaybackIntent, completion: @escaping (INStartPhotoPlaybackIntentResponse) -> Void) { Behaviour.call("Intents.INStartPhotoPlaybackIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INStartPhotoPlaybackIntent) async -> INStartPhotoPlaybackIntentResponse { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentHandling.handle(intent:)", [intent]), "Intents.INStartPhotoPlaybackIntentHandling.handle(intent:)") }
+    public func confirm(intent: INStartPhotoPlaybackIntent, completion: @escaping (INStartPhotoPlaybackIntentResponse) -> Void) { Behaviour.call("Intents.INStartPhotoPlaybackIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INStartPhotoPlaybackIntent) async -> INStartPhotoPlaybackIntentResponse { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentHandling.confirm(intent:)", [intent]), "Intents.INStartPhotoPlaybackIntentHandling.confirm(intent:)") }
+    public func resolveDateCreated(for intent: INStartPhotoPlaybackIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INStartPhotoPlaybackIntentHandling.resolveDateCreated(for:with:)", [intent, completion]) }
+    public func resolveDateCreated(for intent: INStartPhotoPlaybackIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentHandling.resolveDateCreated(for:)", [intent]), "Intents.INStartPhotoPlaybackIntentHandling.resolveDateCreated(for:)") }
+    public func resolveLocationCreated(for intent: INStartPhotoPlaybackIntent, with completion: @escaping (INPlacemarkResolutionResult) -> Void) { Behaviour.call("Intents.INStartPhotoPlaybackIntentHandling.resolveLocationCreated(for:with:)", [intent, completion]) }
+    public func resolveLocationCreated(for intent: INStartPhotoPlaybackIntent) async -> INPlacemarkResolutionResult { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentHandling.resolveLocationCreated(for:)", [intent]), "Intents.INStartPhotoPlaybackIntentHandling.resolveLocationCreated(for:)") }
+    public func resolveAlbumName(for intent: INStartPhotoPlaybackIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INStartPhotoPlaybackIntentHandling.resolveAlbumName(for:with:)", [intent, completion]) }
+    public func resolveAlbumName(for intent: INStartPhotoPlaybackIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentHandling.resolveAlbumName(for:)", [intent]), "Intents.INStartPhotoPlaybackIntentHandling.resolveAlbumName(for:)") }
+    public func resolvePeopleInPhoto(for intent: INStartPhotoPlaybackIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INStartPhotoPlaybackIntentHandling.resolvePeopleInPhoto(for:with:)", [intent, completion]) }
+    public func resolvePeopleInPhoto(for intent: INStartPhotoPlaybackIntent) async -> [INPersonResolutionResult] { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentHandling.resolvePeopleInPhoto(for:)", [intent]), "Intents.INStartPhotoPlaybackIntentHandling.resolvePeopleInPhoto(for:)") }
+}
+public enum INStartPhotoPlaybackIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureAppConfigurationRequired = 5
+}
+open class INStartPhotoPlaybackIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartPhotoPlaybackIntentResponse() } }
+    public init(code: INStartPhotoPlaybackIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INStartPhotoPlaybackIntentResponse.code", code as INStartPhotoPlaybackIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INStartPhotoPlaybackIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INStartPhotoPlaybackIntentResponseCode { get { _stubValues.get("INStartPhotoPlaybackIntentResponse.code", "Intents.INStartPhotoPlaybackIntentResponse.code", Behaviour.value("Intents.INStartPhotoPlaybackIntentResponse.code", [self])) } }
+    public var searchResultsCount: Int? { get { _stubValues.get("INStartPhotoPlaybackIntentResponse.searchResultsCount", "Intents.INStartPhotoPlaybackIntentResponse.searchResultsCount", Behaviour.value("Intents.INStartPhotoPlaybackIntentResponse.searchResultsCount", [self])) } set { _stubValues.set("INStartPhotoPlaybackIntentResponse.searchResultsCount", newValue); Behaviour.call("Intents.INStartPhotoPlaybackIntentResponse.searchResultsCount=", [self, newValue]) } }
+}
+open class INStartVideoCallIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartVideoCallIntent() } }
+    public init(contacts: [INPerson]?) { super.init(); _stubValues.set("INStartVideoCallIntent.contacts", contacts as [INPerson]?); Behaviour.call("Intents.INStartVideoCallIntent.init(contacts:)", [self, contacts]) }
+    open var contacts: [INPerson]? { get { _stubValues.get("INStartVideoCallIntent.contacts", "Intents.INStartVideoCallIntent.contacts", Behaviour.value("Intents.INStartVideoCallIntent.contacts", [self])) } }
+}
+public protocol INStartVideoCallIntentHandling: AnyObject {
+    func handle(intent: INStartVideoCallIntent, completion: @escaping (INStartVideoCallIntentResponse) -> Void)
+    func handle(intent: INStartVideoCallIntent) async -> INStartVideoCallIntentResponse
+    func confirm(intent: INStartVideoCallIntent, completion: @escaping (INStartVideoCallIntentResponse) -> Void)
+    func confirm(intent: INStartVideoCallIntent) async -> INStartVideoCallIntentResponse
+    func resolveContacts(for intent: INStartVideoCallIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void)
+    func resolveContacts(for intent: INStartVideoCallIntent) async -> [INPersonResolutionResult]
+}
+extension INStartVideoCallIntentHandling {
+    public func handle(intent: INStartVideoCallIntent, completion: @escaping (INStartVideoCallIntentResponse) -> Void) { Behaviour.call("Intents.INStartVideoCallIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INStartVideoCallIntent) async -> INStartVideoCallIntentResponse { Stub.answer(Behaviour.value("Intents.INStartVideoCallIntentHandling.handle(intent:)", [intent]), "Intents.INStartVideoCallIntentHandling.handle(intent:)") }
+    public func confirm(intent: INStartVideoCallIntent, completion: @escaping (INStartVideoCallIntentResponse) -> Void) { Behaviour.call("Intents.INStartVideoCallIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INStartVideoCallIntent) async -> INStartVideoCallIntentResponse { Stub.answer(Behaviour.value("Intents.INStartVideoCallIntentHandling.confirm(intent:)", [intent]), "Intents.INStartVideoCallIntentHandling.confirm(intent:)") }
+    public func resolveContacts(for intent: INStartVideoCallIntent, with completion: @escaping ([INPersonResolutionResult]) -> Void) { Behaviour.call("Intents.INStartVideoCallIntentHandling.resolveContacts(for:with:)", [intent, completion]) }
+    public func resolveContacts(for intent: INStartVideoCallIntent) async -> [INPersonResolutionResult] { Stub.answer(Behaviour.value("Intents.INStartVideoCallIntentHandling.resolveContacts(for:)", [intent]), "Intents.INStartVideoCallIntentHandling.resolveContacts(for:)") }
+}
+public enum INStartVideoCallIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureAppConfigurationRequired = 5
+    case failureCallingServiceNotAvailable = 6
+    case failureContactNotSupportedByApp = 7
+    case failureInvalidNumber = 8
+}
+open class INStartVideoCallIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartVideoCallIntentResponse() } }
+    public init(code: INStartVideoCallIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INStartVideoCallIntentResponse.code", code as INStartVideoCallIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INStartVideoCallIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INStartVideoCallIntentResponseCode { get { _stubValues.get("INStartVideoCallIntentResponse.code", "Intents.INStartVideoCallIntentResponse.code", Behaviour.value("Intents.INStartVideoCallIntentResponse.code", [self])) } }
+}
+open class INStartWorkoutIntent: INIntent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartWorkoutIntent() } }
+    open var workoutGoalUnitType: INWorkoutGoalUnitType { get { _stubValues.get("INStartWorkoutIntent.workoutGoalUnitType", "Intents.INStartWorkoutIntent.workoutGoalUnitType", Behaviour.value("Intents.INStartWorkoutIntent.workoutGoalUnitType", [self])) } }
+    open var workoutLocationType: INWorkoutLocationType { get { _stubValues.get("INStartWorkoutIntent.workoutLocationType", "Intents.INStartWorkoutIntent.workoutLocationType", Behaviour.value("Intents.INStartWorkoutIntent.workoutLocationType", [self])) } }
+    public var goalValue: Double? { get { _stubValues.get("INStartWorkoutIntent.goalValue", "Intents.INStartWorkoutIntent.goalValue", Behaviour.value("Intents.INStartWorkoutIntent.goalValue", [self])) } }
+    public var isOpenEnded: Bool? { get { _stubValues.get("INStartWorkoutIntent.isOpenEnded", "Intents.INStartWorkoutIntent.isOpenEnded", Behaviour.value("Intents.INStartWorkoutIntent.isOpenEnded", [self])) } }
+}
+public protocol INStartWorkoutIntentHandling: AnyObject {
+    func handle(intent: INStartWorkoutIntent, completion: @escaping (INStartWorkoutIntentResponse) -> Void)
+    func handle(intent: INStartWorkoutIntent) async -> INStartWorkoutIntentResponse
+    func confirm(intent: INStartWorkoutIntent, completion: @escaping (INStartWorkoutIntentResponse) -> Void)
+    func confirm(intent: INStartWorkoutIntent) async -> INStartWorkoutIntentResponse
+    func resolveWorkoutName(for intent: INStartWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void)
+    func resolveWorkoutName(for intent: INStartWorkoutIntent) async -> INSpeakableStringResolutionResult
+    func resolveGoalValue(for intent: INStartWorkoutIntent, with completion: @escaping (INDoubleResolutionResult) -> Void)
+    func resolveGoalValue(for intent: INStartWorkoutIntent) async -> INDoubleResolutionResult
+    func resolveWorkoutGoalUnitType(for intent: INStartWorkoutIntent, with completion: @escaping (INWorkoutGoalUnitTypeResolutionResult) -> Void)
+    func resolveWorkoutGoalUnitType(for intent: INStartWorkoutIntent) async -> INWorkoutGoalUnitTypeResolutionResult
+    func resolveWorkoutLocationType(for intent: INStartWorkoutIntent, with completion: @escaping (INWorkoutLocationTypeResolutionResult) -> Void)
+    func resolveWorkoutLocationType(for intent: INStartWorkoutIntent) async -> INWorkoutLocationTypeResolutionResult
+    func resolveIsOpenEnded(for intent: INStartWorkoutIntent, with completion: @escaping (INBooleanResolutionResult) -> Void)
+    func resolveIsOpenEnded(for intent: INStartWorkoutIntent) async -> INBooleanResolutionResult
+}
+extension INStartWorkoutIntentHandling {
+    public func handle(intent: INStartWorkoutIntent, completion: @escaping (INStartWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INStartWorkoutIntent) async -> INStartWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.handle(intent:)", [intent]), "Intents.INStartWorkoutIntentHandling.handle(intent:)") }
+    public func confirm(intent: INStartWorkoutIntent, completion: @escaping (INStartWorkoutIntentResponse) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INStartWorkoutIntent) async -> INStartWorkoutIntentResponse { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.confirm(intent:)", [intent]), "Intents.INStartWorkoutIntentHandling.confirm(intent:)") }
+    public func resolveWorkoutName(for intent: INStartWorkoutIntent, with completion: @escaping (INSpeakableStringResolutionResult) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.resolveWorkoutName(for:with:)", [intent, completion]) }
+    public func resolveWorkoutName(for intent: INStartWorkoutIntent) async -> INSpeakableStringResolutionResult { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.resolveWorkoutName(for:)", [intent]), "Intents.INStartWorkoutIntentHandling.resolveWorkoutName(for:)") }
+    public func resolveGoalValue(for intent: INStartWorkoutIntent, with completion: @escaping (INDoubleResolutionResult) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.resolveGoalValue(for:with:)", [intent, completion]) }
+    public func resolveGoalValue(for intent: INStartWorkoutIntent) async -> INDoubleResolutionResult { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.resolveGoalValue(for:)", [intent]), "Intents.INStartWorkoutIntentHandling.resolveGoalValue(for:)") }
+    public func resolveWorkoutGoalUnitType(for intent: INStartWorkoutIntent, with completion: @escaping (INWorkoutGoalUnitTypeResolutionResult) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.resolveWorkoutGoalUnitType(for:with:)", [intent, completion]) }
+    public func resolveWorkoutGoalUnitType(for intent: INStartWorkoutIntent) async -> INWorkoutGoalUnitTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.resolveWorkoutGoalUnitType(for:)", [intent]), "Intents.INStartWorkoutIntentHandling.resolveWorkoutGoalUnitType(for:)") }
+    public func resolveWorkoutLocationType(for intent: INStartWorkoutIntent, with completion: @escaping (INWorkoutLocationTypeResolutionResult) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.resolveWorkoutLocationType(for:with:)", [intent, completion]) }
+    public func resolveWorkoutLocationType(for intent: INStartWorkoutIntent) async -> INWorkoutLocationTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.resolveWorkoutLocationType(for:)", [intent]), "Intents.INStartWorkoutIntentHandling.resolveWorkoutLocationType(for:)") }
+    public func resolveIsOpenEnded(for intent: INStartWorkoutIntent, with completion: @escaping (INBooleanResolutionResult) -> Void) { Behaviour.call("Intents.INStartWorkoutIntentHandling.resolveIsOpenEnded(for:with:)", [intent, completion]) }
+    public func resolveIsOpenEnded(for intent: INStartWorkoutIntent) async -> INBooleanResolutionResult { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentHandling.resolveIsOpenEnded(for:)", [intent]), "Intents.INStartWorkoutIntentHandling.resolveIsOpenEnded(for:)") }
+}
+public enum INStartWorkoutIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case continueInApp = 2
+    case failure = 3
+    case failureRequiringAppLaunch = 4
+    case failureOngoingWorkout = 5
+    case failureNoMatchingWorkout = 6
+    case handleInApp = 7
+    case success = 8
+}
+open class INStartWorkoutIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStartWorkoutIntentResponse() } }
+    public init(code: INStartWorkoutIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INStartWorkoutIntentResponse.code", code as INStartWorkoutIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INStartWorkoutIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INStartWorkoutIntentResponseCode { get { _stubValues.get("INStartWorkoutIntentResponse.code", "Intents.INStartWorkoutIntentResponse.code", Behaviour.value("Intents.INStartWorkoutIntentResponse.code", [self])) } }
+}
+open class INSticker: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INSticker() } }
+    public init(type: INSticker.StickerType, emoji: String?) { super.init(); _stubValues.set("INSticker.type", type as INSticker.StickerType); _stubValues.set("INSticker.emoji", emoji as String?); Behaviour.call("Intents.INSticker.init(type:emoji:)", [self, type, emoji]) }
+    open var type: INSticker.StickerType { get { _stubValues.get("INSticker.type", "Intents.INSticker.type", Behaviour.value("Intents.INSticker.type", [self])) } }
+    open var emoji: String? { get { _stubValues.get("INSticker.emoji", "Intents.INSticker.emoji", Behaviour.value("Intents.INSticker.emoji", [self])) } }
+    public enum StickerType: Int, @unchecked Sendable {
+        case unknown = 0
+        case emoji = 1
+        case generic = 2
+    }
+}
+extension INSticker: _StubMakeable {}
+open class INStringResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INStringResolutionResult() } }
+    open class func success(with resolvedString: String) -> Self { Stub.answer(Behaviour.value("Intents.INStringResolutionResult.success(with:)", [resolvedString]), "Intents.INStringResolutionResult.success(with:)") }
+    open class func disambiguation(with stringsToDisambiguate: [String]) -> Self { Stub.answer(Behaviour.value("Intents.INStringResolutionResult.disambiguation(with:)", [stringsToDisambiguate]), "Intents.INStringResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with stringToConfirm: String?) -> Self { Stub.answer(Behaviour.value("Intents.INStringResolutionResult.confirmationRequired(with:)", [stringToConfirm]), "Intents.INStringResolutionResult.confirmationRequired(with:)") }
+}
+open class INTask: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INTask() } }
+    open var status: INTaskStatus { get { _stubValues.get("INTask.status", "Intents.INTask.status", Behaviour.value("Intents.INTask.status", [self])) } }
+    open var spatialEventTrigger: INSpatialEventTrigger? { get { _stubValues.get("INTask.spatialEventTrigger", "Intents.INTask.spatialEventTrigger", Behaviour.value("Intents.INTask.spatialEventTrigger", [self])) } }
+    open var temporalEventTrigger: INTemporalEventTrigger? { get { _stubValues.get("INTask.temporalEventTrigger", "Intents.INTask.temporalEventTrigger", Behaviour.value("Intents.INTask.temporalEventTrigger", [self])) } }
+    open var createdDateComponents: DateComponents? { get { _stubValues.get("INTask.createdDateComponents", "Intents.INTask.createdDateComponents", Behaviour.value("Intents.INTask.createdDateComponents", [self])) } }
+    open var modifiedDateComponents: DateComponents? { get { _stubValues.get("INTask.modifiedDateComponents", "Intents.INTask.modifiedDateComponents", Behaviour.value("Intents.INTask.modifiedDateComponents", [self])) } }
+    open var identifier: String? { get { _stubValues.get("INTask.identifier", "Intents.INTask.identifier", Behaviour.value("Intents.INTask.identifier", [self])) } }
+    open var taskType: INTaskType { get { _stubValues.get("INTask.taskType", "Intents.INTask.taskType", Behaviour.value("Intents.INTask.taskType", [self])) } }
+    open var priority: INTaskPriority { get { _stubValues.get("INTask.priority", "Intents.INTask.priority", Behaviour.value("Intents.INTask.priority", [self])) } }
+}
+extension INTask: _StubMakeable {}
+open class INTaskList: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INTaskList() } }
+    open var tasks: [INTask] { get { _stubValues.get("INTaskList.tasks", "Intents.INTaskList.tasks", Behaviour.value("Intents.INTaskList.tasks", [self])) } }
+    open var createdDateComponents: DateComponents? { get { _stubValues.get("INTaskList.createdDateComponents", "Intents.INTaskList.createdDateComponents", Behaviour.value("Intents.INTaskList.createdDateComponents", [self])) } }
+    open var modifiedDateComponents: DateComponents? { get { _stubValues.get("INTaskList.modifiedDateComponents", "Intents.INTaskList.modifiedDateComponents", Behaviour.value("Intents.INTaskList.modifiedDateComponents", [self])) } }
+    open var identifier: String? { get { _stubValues.get("INTaskList.identifier", "Intents.INTaskList.identifier", Behaviour.value("Intents.INTaskList.identifier", [self])) } }
+}
+extension INTaskList: _StubMakeable {}
+open class INTaskListResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTaskListResolutionResult() } }
+    open class func success(with resolvedTaskList: INTaskList) -> Self { Stub.answer(Behaviour.value("Intents.INTaskListResolutionResult.success(with:)", [resolvedTaskList]), "Intents.INTaskListResolutionResult.success(with:)") }
+    open class func disambiguation(with taskListsToDisambiguate: [INTaskList]) -> Self { Stub.answer(Behaviour.value("Intents.INTaskListResolutionResult.disambiguation(with:)", [taskListsToDisambiguate]), "Intents.INTaskListResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with taskListToConfirm: INTaskList?) -> Self { Stub.answer(Behaviour.value("Intents.INTaskListResolutionResult.confirmationRequired(with:)", [taskListToConfirm]), "Intents.INTaskListResolutionResult.confirmationRequired(with:)") }
+}
+public enum INTaskPriority: Int, @unchecked Sendable {
+    case unknown = 0
+    case notFlagged = 1
+    case flagged = 2
+}
+open class INTaskPriorityResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTaskPriorityResolutionResult() } }
+    open class func success(with resolvedTaskPriority: INTaskPriority) -> Self { Stub.answer(Behaviour.value("Intents.INTaskPriorityResolutionResult.success(with:)", [resolvedTaskPriority]), "Intents.INTaskPriorityResolutionResult.success(with:)") }
+    open class func confirmationRequired(with taskPriorityToConfirm: INTaskPriority) -> Self { Stub.answer(Behaviour.value("Intents.INTaskPriorityResolutionResult.confirmationRequired(with:)", [taskPriorityToConfirm]), "Intents.INTaskPriorityResolutionResult.confirmationRequired(with:)") }
+}
+open class INTaskResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTaskResolutionResult() } }
+    open class func success(with resolvedTask: INTask) -> Self { Stub.answer(Behaviour.value("Intents.INTaskResolutionResult.success(with:)", [resolvedTask]), "Intents.INTaskResolutionResult.success(with:)") }
+    open class func disambiguation(with tasksToDisambiguate: [INTask]) -> Self { Stub.answer(Behaviour.value("Intents.INTaskResolutionResult.disambiguation(with:)", [tasksToDisambiguate]), "Intents.INTaskResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with taskToConfirm: INTask?) -> Self { Stub.answer(Behaviour.value("Intents.INTaskResolutionResult.confirmationRequired(with:)", [taskToConfirm]), "Intents.INTaskResolutionResult.confirmationRequired(with:)") }
+}
+public enum INTaskStatus: Int, @unchecked Sendable {
+    case unknown = 0
+    case notCompleted = 1
+    case completed = 2
+}
+open class INTaskStatusResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTaskStatusResolutionResult() } }
+    open class func success(with resolvedTaskStatus: INTaskStatus) -> Self { Stub.answer(Behaviour.value("Intents.INTaskStatusResolutionResult.success(with:)", [resolvedTaskStatus]), "Intents.INTaskStatusResolutionResult.success(with:)") }
+    open class func confirmationRequired(with taskStatusToConfirm: INTaskStatus) -> Self { Stub.answer(Behaviour.value("Intents.INTaskStatusResolutionResult.confirmationRequired(with:)", [taskStatusToConfirm]), "Intents.INTaskStatusResolutionResult.confirmationRequired(with:)") }
+}
+public enum INTaskType: Int, @unchecked Sendable {
+    case unknown = 0
+    case notCompletable = 1
+    case completable = 2
+}
+open class INTemperatureResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTemperatureResolutionResult() } }
+    open class func success(with resolvedTemperature: Measurement<UnitTemperature>) -> Self { Stub.answer(Behaviour.value("Intents.INTemperatureResolutionResult.success(with:)", [resolvedTemperature]), "Intents.INTemperatureResolutionResult.success(with:)") }
+    open class func disambiguation(with temperaturesToDisambiguate: [Measurement<UnitTemperature>]) -> Self { Stub.answer(Behaviour.value("Intents.INTemperatureResolutionResult.disambiguation(with:)", [temperaturesToDisambiguate]), "Intents.INTemperatureResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with temperatureToConfirm: Measurement<UnitTemperature>?) -> Self { Stub.answer(Behaviour.value("Intents.INTemperatureResolutionResult.confirmationRequired(with:)", [temperatureToConfirm]), "Intents.INTemperatureResolutionResult.confirmationRequired(with:)") }
+}
+open class INTemporalEventTrigger: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INTemporalEventTrigger() } }
+    public init(dateComponentsRange: INDateComponentsRange) { super.init(); _stubValues.set("INTemporalEventTrigger.dateComponentsRange", dateComponentsRange as INDateComponentsRange); Behaviour.call("Intents.INTemporalEventTrigger.init(dateComponentsRange:)", [self, dateComponentsRange]) }
+    open var dateComponentsRange: INDateComponentsRange { get { _stubValues.get("INTemporalEventTrigger.dateComponentsRange", "Intents.INTemporalEventTrigger.dateComponentsRange", Behaviour.value("Intents.INTemporalEventTrigger.dateComponentsRange", [self])) } }
+}
+extension INTemporalEventTrigger: _StubMakeable {}
+open class INTemporalEventTriggerResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTemporalEventTriggerResolutionResult() } }
+    open class func success(with resolvedTemporalEventTrigger: INTemporalEventTrigger) -> Self { Stub.answer(Behaviour.value("Intents.INTemporalEventTriggerResolutionResult.success(with:)", [resolvedTemporalEventTrigger]), "Intents.INTemporalEventTriggerResolutionResult.success(with:)") }
+    open class func disambiguation(with temporalEventTriggersToDisambiguate: [INTemporalEventTrigger]) -> Self { Stub.answer(Behaviour.value("Intents.INTemporalEventTriggerResolutionResult.disambiguation(with:)", [temporalEventTriggersToDisambiguate]), "Intents.INTemporalEventTriggerResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with temporalEventTriggerToConfirm: INTemporalEventTrigger?) -> Self { Stub.answer(Behaviour.value("Intents.INTemporalEventTriggerResolutionResult.confirmationRequired(with:)", [temporalEventTriggerToConfirm]), "Intents.INTemporalEventTriggerResolutionResult.confirmationRequired(with:)") }
+}
+public struct INTemporalEventTriggerTypeOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var notScheduled: INTemporalEventTriggerTypeOptions { INTemporalEventTriggerTypeOptions(rawValue: 1 << 0) }
+    public static var scheduledNonRecurring: INTemporalEventTriggerTypeOptions { INTemporalEventTriggerTypeOptions(rawValue: 1 << 1) }
+    public static var scheduledRecurring: INTemporalEventTriggerTypeOptions { INTemporalEventTriggerTypeOptions(rawValue: 1 << 2) }
+}
+open class INTemporalEventTriggerTypeOptionsResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTemporalEventTriggerTypeOptionsResolutionResult() } }
+    open class func success(with resolvedTemporalEventTriggerTypeOptions: INTemporalEventTriggerTypeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INTemporalEventTriggerTypeOptionsResolutionResult.success(with:)", [resolvedTemporalEventTriggerTypeOptions]), "Intents.INTemporalEventTriggerTypeOptionsResolutionResult.success(with:)") }
+    open class func confirmationRequired(with temporalEventTriggerTypeOptionsToConfirm: INTemporalEventTriggerTypeOptions = []) -> Self { Stub.answer(Behaviour.value("Intents.INTemporalEventTriggerTypeOptionsResolutionResult.confirmationRequired(with:)", [temporalEventTriggerTypeOptionsToConfirm]), "Intents.INTemporalEventTriggerTypeOptionsResolutionResult.confirmationRequired(with:)") }
+}
+open class INTermsAndConditions: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INTermsAndConditions() } }
+    public init(localizedTermsAndConditionsText: String, privacyPolicyURL: URL?, termsAndConditionsURL: URL?) { super.init(); _stubValues.set("INTermsAndConditions.localizedTermsAndConditionsText", localizedTermsAndConditionsText as String); _stubValues.set("INTermsAndConditions.privacyPolicyURL", privacyPolicyURL as URL?); _stubValues.set("INTermsAndConditions.termsAndConditionsURL", termsAndConditionsURL as URL?); Behaviour.call("Intents.INTermsAndConditions.init(localizedTermsAndConditionsText:privacyPolicyURL:termsAndConditionsURL:)", [self, localizedTermsAndConditionsText, privacyPolicyURL, termsAndConditionsURL]) }
+    open var localizedTermsAndConditionsText: String { get { _stubValues.get("INTermsAndConditions.localizedTermsAndConditionsText", "Intents.INTermsAndConditions.localizedTermsAndConditionsText", Behaviour.value("Intents.INTermsAndConditions.localizedTermsAndConditionsText", [self])) } }
+    open var privacyPolicyURL: URL? { get { _stubValues.get("INTermsAndConditions.privacyPolicyURL", "Intents.INTermsAndConditions.privacyPolicyURL", Behaviour.value("Intents.INTermsAndConditions.privacyPolicyURL", [self])) } }
+    open var termsAndConditionsURL: URL? { get { _stubValues.get("INTermsAndConditions.termsAndConditionsURL", "Intents.INTermsAndConditions.termsAndConditionsURL", Behaviour.value("Intents.INTermsAndConditions.termsAndConditionsURL", [self])) } }
+}
+extension INTermsAndConditions: _StubMakeable {}
+open class INTextNoteContent: INNoteContent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTextNoteContent() } }
+    public init(text: String) { super.init(); _stubValues.set("INTextNoteContent.text", text as String?); Behaviour.call("Intents.INTextNoteContent.init(text:)", [self, text]) }
+    open var text: String? { get { _stubValues.get("INTextNoteContent.text", "Intents.INTextNoteContent.text", Behaviour.value("Intents.INTextNoteContent.text", [self])) } }
+}
+open class INTicketedEvent: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INTicketedEvent() } }
+    open var category: INTicketedEventCategory { get { _stubValues.get("INTicketedEvent.category", "Intents.INTicketedEvent.category", Behaviour.value("Intents.INTicketedEvent.category", [self])) } }
+    open var name: String { get { _stubValues.get("INTicketedEvent.name", "Intents.INTicketedEvent.name", Behaviour.value("Intents.INTicketedEvent.name", [self])) } }
+    open var eventDuration: INDateComponentsRange { get { _stubValues.get("INTicketedEvent.eventDuration", "Intents.INTicketedEvent.eventDuration", Behaviour.value("Intents.INTicketedEvent.eventDuration", [self])) } }
+}
+extension INTicketedEvent: _StubMakeable {}
+public enum INTicketedEventCategory: Int, @unchecked Sendable {
+    case unknown = 0
+    case movie = 1
+}
+open class INTicketedEventReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTicketedEventReservation() } }
+    open var event: INTicketedEvent { get { _stubValues.get("INTicketedEventReservation.event", "Intents.INTicketedEventReservation.event", Behaviour.value("Intents.INTicketedEventReservation.event", [self])) } }
+    open var reservedSeat: INSeat? { get { _stubValues.get("INTicketedEventReservation.reservedSeat", "Intents.INTicketedEventReservation.reservedSeat", Behaviour.value("Intents.INTicketedEventReservation.reservedSeat", [self])) } }
+}
+open class INTimeIntervalResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTimeIntervalResolutionResult() } }
+    open class func success(with resolvedTimeInterval: TimeInterval) -> Self { Stub.answer(Behaviour.value("Intents.INTimeIntervalResolutionResult.success(with:)", [resolvedTimeInterval]), "Intents.INTimeIntervalResolutionResult.success(with:)") }
+    open class func confirmationRequired(with timeIntervalToConfirm: TimeInterval) -> Self { Stub.answer(Behaviour.value("Intents.INTimeIntervalResolutionResult.confirmationRequired(with:)", [timeIntervalToConfirm]), "Intents.INTimeIntervalResolutionResult.confirmationRequired(with:)") }
+}
+open class INTrainReservation: INReservation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTrainReservation() } }
+    open var reservedSeat: INSeat? { get { _stubValues.get("INTrainReservation.reservedSeat", "Intents.INTrainReservation.reservedSeat", Behaviour.value("Intents.INTrainReservation.reservedSeat", [self])) } }
+    open var trainTrip: INTrainTrip { get { _stubValues.get("INTrainReservation.trainTrip", "Intents.INTrainReservation.trainTrip", Behaviour.value("Intents.INTrainReservation.trainTrip", [self])) } }
+}
+open class INTrainTrip: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INTrainTrip() } }
+    open var provider: String? { get { _stubValues.get("INTrainTrip.provider", "Intents.INTrainTrip.provider", Behaviour.value("Intents.INTrainTrip.provider", [self])) } }
+    open var trainName: String? { get { _stubValues.get("INTrainTrip.trainName", "Intents.INTrainTrip.trainName", Behaviour.value("Intents.INTrainTrip.trainName", [self])) } }
+    open var trainNumber: String? { get { _stubValues.get("INTrainTrip.trainNumber", "Intents.INTrainTrip.trainNumber", Behaviour.value("Intents.INTrainTrip.trainNumber", [self])) } }
+    open var tripDuration: INDateComponentsRange { get { _stubValues.get("INTrainTrip.tripDuration", "Intents.INTrainTrip.tripDuration", Behaviour.value("Intents.INTrainTrip.tripDuration", [self])) } }
+    open var departurePlatform: String? { get { _stubValues.get("INTrainTrip.departurePlatform", "Intents.INTrainTrip.departurePlatform", Behaviour.value("Intents.INTrainTrip.departurePlatform", [self])) } }
+    open var arrivalPlatform: String? { get { _stubValues.get("INTrainTrip.arrivalPlatform", "Intents.INTrainTrip.arrivalPlatform", Behaviour.value("Intents.INTrainTrip.arrivalPlatform", [self])) } }
+}
+extension INTrainTrip: _StubMakeable {}
+open class INTransferMoneyIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTransferMoneyIntent() } }
+    public init(from fromAccount: INPaymentAccount?, to toAccount: INPaymentAccount?, transactionAmount: INPaymentAmount?, transactionScheduledDate: INDateComponentsRange?, transactionNote: String?) { super.init(); _stubValues.set("INTransferMoneyIntent.transactionAmount", transactionAmount as INPaymentAmount?); _stubValues.set("INTransferMoneyIntent.transactionScheduledDate", transactionScheduledDate as INDateComponentsRange?); _stubValues.set("INTransferMoneyIntent.transactionNote", transactionNote as String?); Behaviour.call("Intents.INTransferMoneyIntent.init(from:to:transactionAmount:transactionScheduledDate:transactionNote:)", [self, fromAccount, toAccount, transactionAmount, transactionScheduledDate, transactionNote]) }
+    open var fromAccount: INPaymentAccount? { get { _stubValues.get("INTransferMoneyIntent.fromAccount", "Intents.INTransferMoneyIntent.fromAccount", Behaviour.value("Intents.INTransferMoneyIntent.fromAccount", [self])) } }
+    open var toAccount: INPaymentAccount? { get { _stubValues.get("INTransferMoneyIntent.toAccount", "Intents.INTransferMoneyIntent.toAccount", Behaviour.value("Intents.INTransferMoneyIntent.toAccount", [self])) } }
+    open var transactionAmount: INPaymentAmount? { get { _stubValues.get("INTransferMoneyIntent.transactionAmount", "Intents.INTransferMoneyIntent.transactionAmount", Behaviour.value("Intents.INTransferMoneyIntent.transactionAmount", [self])) } }
+    open var transactionScheduledDate: INDateComponentsRange? { get { _stubValues.get("INTransferMoneyIntent.transactionScheduledDate", "Intents.INTransferMoneyIntent.transactionScheduledDate", Behaviour.value("Intents.INTransferMoneyIntent.transactionScheduledDate", [self])) } }
+    open var transactionNote: String? { get { _stubValues.get("INTransferMoneyIntent.transactionNote", "Intents.INTransferMoneyIntent.transactionNote", Behaviour.value("Intents.INTransferMoneyIntent.transactionNote", [self])) } }
+}
+public protocol INTransferMoneyIntentHandling: AnyObject {
+    func handle(intent: INTransferMoneyIntent, completion: @escaping (INTransferMoneyIntentResponse) -> Void)
+    func handle(intent: INTransferMoneyIntent) async -> INTransferMoneyIntentResponse
+    func confirm(intent: INTransferMoneyIntent, completion: @escaping (INTransferMoneyIntentResponse) -> Void)
+    func confirm(intent: INTransferMoneyIntent) async -> INTransferMoneyIntentResponse
+    func resolveFromAccount(for intent: INTransferMoneyIntent, with completion: @escaping (INPaymentAccountResolutionResult) -> Void)
+    func resolveFromAccount(for intent: INTransferMoneyIntent) async -> INPaymentAccountResolutionResult
+    func resolveToAccount(for intent: INTransferMoneyIntent, with completion: @escaping (INPaymentAccountResolutionResult) -> Void)
+    func resolveToAccount(for intent: INTransferMoneyIntent) async -> INPaymentAccountResolutionResult
+    func resolveTransactionAmount(for intent: INTransferMoneyIntent, with completion: @escaping (INPaymentAmountResolutionResult) -> Void)
+    func resolveTransactionAmount(for intent: INTransferMoneyIntent) async -> INPaymentAmountResolutionResult
+    func resolveTransactionScheduledDate(for intent: INTransferMoneyIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void)
+    func resolveTransactionScheduledDate(for intent: INTransferMoneyIntent) async -> INDateComponentsRangeResolutionResult
+    func resolveTransactionNote(for intent: INTransferMoneyIntent, with completion: @escaping (INStringResolutionResult) -> Void)
+    func resolveTransactionNote(for intent: INTransferMoneyIntent) async -> INStringResolutionResult
+}
+extension INTransferMoneyIntentHandling {
+    public func handle(intent: INTransferMoneyIntent, completion: @escaping (INTransferMoneyIntentResponse) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INTransferMoneyIntent) async -> INTransferMoneyIntentResponse { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.handle(intent:)", [intent]), "Intents.INTransferMoneyIntentHandling.handle(intent:)") }
+    public func confirm(intent: INTransferMoneyIntent, completion: @escaping (INTransferMoneyIntentResponse) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INTransferMoneyIntent) async -> INTransferMoneyIntentResponse { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.confirm(intent:)", [intent]), "Intents.INTransferMoneyIntentHandling.confirm(intent:)") }
+    public func resolveFromAccount(for intent: INTransferMoneyIntent, with completion: @escaping (INPaymentAccountResolutionResult) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.resolveFromAccount(for:with:)", [intent, completion]) }
+    public func resolveFromAccount(for intent: INTransferMoneyIntent) async -> INPaymentAccountResolutionResult { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.resolveFromAccount(for:)", [intent]), "Intents.INTransferMoneyIntentHandling.resolveFromAccount(for:)") }
+    public func resolveToAccount(for intent: INTransferMoneyIntent, with completion: @escaping (INPaymentAccountResolutionResult) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.resolveToAccount(for:with:)", [intent, completion]) }
+    public func resolveToAccount(for intent: INTransferMoneyIntent) async -> INPaymentAccountResolutionResult { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.resolveToAccount(for:)", [intent]), "Intents.INTransferMoneyIntentHandling.resolveToAccount(for:)") }
+    public func resolveTransactionAmount(for intent: INTransferMoneyIntent, with completion: @escaping (INPaymentAmountResolutionResult) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.resolveTransactionAmount(for:with:)", [intent, completion]) }
+    public func resolveTransactionAmount(for intent: INTransferMoneyIntent) async -> INPaymentAmountResolutionResult { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.resolveTransactionAmount(for:)", [intent]), "Intents.INTransferMoneyIntentHandling.resolveTransactionAmount(for:)") }
+    public func resolveTransactionScheduledDate(for intent: INTransferMoneyIntent, with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.resolveTransactionScheduledDate(for:with:)", [intent, completion]) }
+    public func resolveTransactionScheduledDate(for intent: INTransferMoneyIntent) async -> INDateComponentsRangeResolutionResult { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.resolveTransactionScheduledDate(for:)", [intent]), "Intents.INTransferMoneyIntentHandling.resolveTransactionScheduledDate(for:)") }
+    public func resolveTransactionNote(for intent: INTransferMoneyIntent, with completion: @escaping (INStringResolutionResult) -> Void) { Behaviour.call("Intents.INTransferMoneyIntentHandling.resolveTransactionNote(for:with:)", [intent, completion]) }
+    public func resolveTransactionNote(for intent: INTransferMoneyIntent) async -> INStringResolutionResult { Stub.answer(Behaviour.value("Intents.INTransferMoneyIntentHandling.resolveTransactionNote(for:)", [intent]), "Intents.INTransferMoneyIntentHandling.resolveTransactionNote(for:)") }
+}
+public enum INTransferMoneyIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureCredentialsUnverified = 6
+    case failureInsufficientFunds = 7
+}
+open class INTransferMoneyIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INTransferMoneyIntentResponse() } }
+    public init(code: INTransferMoneyIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INTransferMoneyIntentResponse.code", code as INTransferMoneyIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INTransferMoneyIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INTransferMoneyIntentResponseCode { get { _stubValues.get("INTransferMoneyIntentResponse.code", "Intents.INTransferMoneyIntentResponse.code", Behaviour.value("Intents.INTransferMoneyIntentResponse.code", [self])) } }
+    open var fromAccount: INPaymentAccount? { get { _stubValues.get("INTransferMoneyIntentResponse.fromAccount", "Intents.INTransferMoneyIntentResponse.fromAccount", Behaviour.value("Intents.INTransferMoneyIntentResponse.fromAccount", [self])) } set { _stubValues.set("INTransferMoneyIntentResponse.fromAccount", newValue); Behaviour.call("Intents.INTransferMoneyIntentResponse.fromAccount=", [self, newValue]) } }
+    open var toAccount: INPaymentAccount? { get { _stubValues.get("INTransferMoneyIntentResponse.toAccount", "Intents.INTransferMoneyIntentResponse.toAccount", Behaviour.value("Intents.INTransferMoneyIntentResponse.toAccount", [self])) } set { _stubValues.set("INTransferMoneyIntentResponse.toAccount", newValue); Behaviour.call("Intents.INTransferMoneyIntentResponse.toAccount=", [self, newValue]) } }
+    open var transactionAmount: INPaymentAmount? { get { _stubValues.get("INTransferMoneyIntentResponse.transactionAmount", "Intents.INTransferMoneyIntentResponse.transactionAmount", Behaviour.value("Intents.INTransferMoneyIntentResponse.transactionAmount", [self])) } set { _stubValues.set("INTransferMoneyIntentResponse.transactionAmount", newValue); Behaviour.call("Intents.INTransferMoneyIntentResponse.transactionAmount=", [self, newValue]) } }
+    open var transactionScheduledDate: INDateComponentsRange? { get { _stubValues.get("INTransferMoneyIntentResponse.transactionScheduledDate", "Intents.INTransferMoneyIntentResponse.transactionScheduledDate", Behaviour.value("Intents.INTransferMoneyIntentResponse.transactionScheduledDate", [self])) } set { _stubValues.set("INTransferMoneyIntentResponse.transactionScheduledDate", newValue); Behaviour.call("Intents.INTransferMoneyIntentResponse.transactionScheduledDate=", [self, newValue]) } }
+    open var transactionNote: String? { get { _stubValues.get("INTransferMoneyIntentResponse.transactionNote", "Intents.INTransferMoneyIntentResponse.transactionNote", Behaviour.value("Intents.INTransferMoneyIntentResponse.transactionNote", [self])) } set { _stubValues.set("INTransferMoneyIntentResponse.transactionNote", newValue); Behaviour.call("Intents.INTransferMoneyIntentResponse.transactionNote=", [self, newValue]) } }
+    open var transferFee: INCurrencyAmount? { get { _stubValues.get("INTransferMoneyIntentResponse.transferFee", "Intents.INTransferMoneyIntentResponse.transferFee", Behaviour.value("Intents.INTransferMoneyIntentResponse.transferFee", [self])) } set { _stubValues.set("INTransferMoneyIntentResponse.transferFee", newValue); Behaviour.call("Intents.INTransferMoneyIntentResponse.transferFee=", [self, newValue]) } }
+}
+open class INURLResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INURLResolutionResult() } }
+    open class func success(with resolvedURL: URL) -> Self { Stub.answer(Behaviour.value("Intents.INURLResolutionResult.success(with:)", [resolvedURL]), "Intents.INURLResolutionResult.success(with:)") }
+    open class func disambiguation(with urlsToDisambiguate: [URL]) -> Self { Stub.answer(Behaviour.value("Intents.INURLResolutionResult.disambiguation(with:)", [urlsToDisambiguate]), "Intents.INURLResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with urlToConfirm: URL?) -> Self { Stub.answer(Behaviour.value("Intents.INURLResolutionResult.confirmationRequired(with:)", [urlToConfirm]), "Intents.INURLResolutionResult.confirmationRequired(with:)") }
+}
+open class INUnsendMessagesIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INUnsendMessagesIntent() } }
+    public init(messageIdentifiers: [String]?) { super.init(); _stubValues.set("INUnsendMessagesIntent.messageIdentifiers", messageIdentifiers as [String]?); Behaviour.call("Intents.INUnsendMessagesIntent.init(messageIdentifiers:)", [self, messageIdentifiers]) }
+    open var messageIdentifiers: [String]? { get { _stubValues.get("INUnsendMessagesIntent.messageIdentifiers", "Intents.INUnsendMessagesIntent.messageIdentifiers", Behaviour.value("Intents.INUnsendMessagesIntent.messageIdentifiers", [self])) } }
+}
+public protocol INUnsendMessagesIntentHandling: AnyObject {
+    func handle(intent: INUnsendMessagesIntent, completion: @escaping (INUnsendMessagesIntentResponse) -> Void)
+    func handle(intent: INUnsendMessagesIntent) async -> INUnsendMessagesIntentResponse
+    func confirm(intent: INUnsendMessagesIntent, completion: @escaping (INUnsendMessagesIntentResponse) -> Void)
+    func confirm(intent: INUnsendMessagesIntent) async -> INUnsendMessagesIntentResponse
+}
+extension INUnsendMessagesIntentHandling {
+    public func handle(intent: INUnsendMessagesIntent, completion: @escaping (INUnsendMessagesIntentResponse) -> Void) { Behaviour.call("Intents.INUnsendMessagesIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INUnsendMessagesIntent) async -> INUnsendMessagesIntentResponse { Stub.answer(Behaviour.value("Intents.INUnsendMessagesIntentHandling.handle(intent:)", [intent]), "Intents.INUnsendMessagesIntentHandling.handle(intent:)") }
+    public func confirm(intent: INUnsendMessagesIntent, completion: @escaping (INUnsendMessagesIntentResponse) -> Void) { Behaviour.call("Intents.INUnsendMessagesIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INUnsendMessagesIntent) async -> INUnsendMessagesIntentResponse { Stub.answer(Behaviour.value("Intents.INUnsendMessagesIntentHandling.confirm(intent:)", [intent]), "Intents.INUnsendMessagesIntentHandling.confirm(intent:)") }
+}
+public enum INUnsendMessagesIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+    case failureMessageNotFound = 6
+    case failurePastUnsendTimeLimit = 7
+    case failureMessageTypeUnsupported = 8
+    case failureUnsupportedOnService = 9
+    case failureMessageServiceNotAvailable = 10
+    case failureRequiringInAppAuthentication = 11
+}
+open class INUnsendMessagesIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INUnsendMessagesIntentResponse() } }
+    public init(code: INUnsendMessagesIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INUnsendMessagesIntentResponse.code", code as INUnsendMessagesIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INUnsendMessagesIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INUnsendMessagesIntentResponseCode { get { _stubValues.get("INUnsendMessagesIntentResponse.code", "Intents.INUnsendMessagesIntentResponse.code", Behaviour.value("Intents.INUnsendMessagesIntentResponse.code", [self])) } }
+}
+public enum INUpcomingMediaPredictionMode: Int, @unchecked Sendable {
+    case `default` = 0
+    case onlyPredictSuggestedIntents = 1
+}
+open class INUpcomingMediaManager: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INUpcomingMediaManager() } }
+    open class var shared: INUpcomingMediaManager { get { Stub.statics.get("INUpcomingMediaManager.shared", "Intents.INUpcomingMediaManager.shared", Behaviour.value("Intents.INUpcomingMediaManager.shared", [])) } }
+    open func setSuggestedMediaIntents(_ intents: NSOrderedSet) { Behaviour.call("Intents.INUpcomingMediaManager.setSuggestedMediaIntents(_:)", [self, intents]) }
+    open func setPredictionMode(_ mode: INUpcomingMediaPredictionMode, for type: INMediaItemType) { Behaviour.call("Intents.INUpcomingMediaManager.setPredictionMode(_:for:)", [self, mode, type]) }
+}
+extension INUpcomingMediaManager: _StubMakeable {}
+open class INUpdateMediaAffinityIntent: INIntent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INUpdateMediaAffinityIntent() } }
+    public init(mediaItems: [INMediaItem]?, mediaSearch: INMediaSearch?, affinityType: INMediaAffinityType) { super.init(); _stubValues.set("INUpdateMediaAffinityIntent.mediaItems", mediaItems as [INMediaItem]?); _stubValues.set("INUpdateMediaAffinityIntent.mediaSearch", mediaSearch as INMediaSearch?); _stubValues.set("INUpdateMediaAffinityIntent.affinityType", affinityType as INMediaAffinityType); Behaviour.call("Intents.INUpdateMediaAffinityIntent.init(mediaItems:mediaSearch:affinityType:)", [self, mediaItems, mediaSearch, affinityType]) }
+    open var mediaItems: [INMediaItem]? { get { _stubValues.get("INUpdateMediaAffinityIntent.mediaItems", "Intents.INUpdateMediaAffinityIntent.mediaItems", Behaviour.value("Intents.INUpdateMediaAffinityIntent.mediaItems", [self])) } }
+    open var mediaSearch: INMediaSearch? { get { _stubValues.get("INUpdateMediaAffinityIntent.mediaSearch", "Intents.INUpdateMediaAffinityIntent.mediaSearch", Behaviour.value("Intents.INUpdateMediaAffinityIntent.mediaSearch", [self])) } }
+    open var affinityType: INMediaAffinityType { get { _stubValues.get("INUpdateMediaAffinityIntent.affinityType", "Intents.INUpdateMediaAffinityIntent.affinityType", Behaviour.value("Intents.INUpdateMediaAffinityIntent.affinityType", [self])) } }
+}
+public protocol INUpdateMediaAffinityIntentHandling: AnyObject {
+    func handle(intent: INUpdateMediaAffinityIntent, completion: @escaping (INUpdateMediaAffinityIntentResponse) -> Void)
+    func handle(intent: INUpdateMediaAffinityIntent) async -> INUpdateMediaAffinityIntentResponse
+    func confirm(intent: INUpdateMediaAffinityIntent, completion: @escaping (INUpdateMediaAffinityIntentResponse) -> Void)
+    func confirm(intent: INUpdateMediaAffinityIntent) async -> INUpdateMediaAffinityIntentResponse
+    func resolveMediaItems(for intent: INUpdateMediaAffinityIntent, with completion: @escaping ([INUpdateMediaAffinityMediaItemResolutionResult]) -> Void)
+    func resolveMediaItems(for intent: INUpdateMediaAffinityIntent) async -> [INUpdateMediaAffinityMediaItemResolutionResult]
+    func resolveAffinityType(for intent: INUpdateMediaAffinityIntent, with completion: @escaping (INMediaAffinityTypeResolutionResult) -> Void)
+    func resolveAffinityType(for intent: INUpdateMediaAffinityIntent) async -> INMediaAffinityTypeResolutionResult
+}
+extension INUpdateMediaAffinityIntentHandling {
+    public func handle(intent: INUpdateMediaAffinityIntent, completion: @escaping (INUpdateMediaAffinityIntentResponse) -> Void) { Behaviour.call("Intents.INUpdateMediaAffinityIntentHandling.handle(intent:completion:)", [intent, completion]) }
+    public func handle(intent: INUpdateMediaAffinityIntent) async -> INUpdateMediaAffinityIntentResponse { Stub.answer(Behaviour.value("Intents.INUpdateMediaAffinityIntentHandling.handle(intent:)", [intent]), "Intents.INUpdateMediaAffinityIntentHandling.handle(intent:)") }
+    public func confirm(intent: INUpdateMediaAffinityIntent, completion: @escaping (INUpdateMediaAffinityIntentResponse) -> Void) { Behaviour.call("Intents.INUpdateMediaAffinityIntentHandling.confirm(intent:completion:)", [intent, completion]) }
+    public func confirm(intent: INUpdateMediaAffinityIntent) async -> INUpdateMediaAffinityIntentResponse { Stub.answer(Behaviour.value("Intents.INUpdateMediaAffinityIntentHandling.confirm(intent:)", [intent]), "Intents.INUpdateMediaAffinityIntentHandling.confirm(intent:)") }
+    public func resolveMediaItems(for intent: INUpdateMediaAffinityIntent, with completion: @escaping ([INUpdateMediaAffinityMediaItemResolutionResult]) -> Void) { Behaviour.call("Intents.INUpdateMediaAffinityIntentHandling.resolveMediaItems(for:with:)", [intent, completion]) }
+    public func resolveMediaItems(for intent: INUpdateMediaAffinityIntent) async -> [INUpdateMediaAffinityMediaItemResolutionResult] { Stub.answer(Behaviour.value("Intents.INUpdateMediaAffinityIntentHandling.resolveMediaItems(for:)", [intent]), "Intents.INUpdateMediaAffinityIntentHandling.resolveMediaItems(for:)") }
+    public func resolveAffinityType(for intent: INUpdateMediaAffinityIntent, with completion: @escaping (INMediaAffinityTypeResolutionResult) -> Void) { Behaviour.call("Intents.INUpdateMediaAffinityIntentHandling.resolveAffinityType(for:with:)", [intent, completion]) }
+    public func resolveAffinityType(for intent: INUpdateMediaAffinityIntent) async -> INMediaAffinityTypeResolutionResult { Stub.answer(Behaviour.value("Intents.INUpdateMediaAffinityIntentHandling.resolveAffinityType(for:)", [intent]), "Intents.INUpdateMediaAffinityIntentHandling.resolveAffinityType(for:)") }
+}
+public enum INUpdateMediaAffinityIntentResponseCode: Int, @unchecked Sendable {
+    case unspecified = 0
+    case ready = 1
+    case inProgress = 2
+    case success = 3
+    case failure = 4
+    case failureRequiringAppLaunch = 5
+}
+open class INUpdateMediaAffinityIntentResponse: INIntentResponse {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INUpdateMediaAffinityIntentResponse() } }
+    public init(code: INUpdateMediaAffinityIntentResponseCode, userActivity: NSUserActivity?) { super.init(); _stubValues.set("INUpdateMediaAffinityIntentResponse.code", code as INUpdateMediaAffinityIntentResponseCode); _stubValues.set("INIntentResponse.userActivity", userActivity as NSUserActivity?); Behaviour.call("Intents.INUpdateMediaAffinityIntentResponse.init(code:userActivity:)", [self, code, userActivity]) }
+    open var code: INUpdateMediaAffinityIntentResponseCode { get { _stubValues.get("INUpdateMediaAffinityIntentResponse.code", "Intents.INUpdateMediaAffinityIntentResponse.code", Behaviour.value("Intents.INUpdateMediaAffinityIntentResponse.code", [self])) } }
+}
+public enum INUpdateMediaAffinityMediaItemUnsupportedReason: Int, @unchecked Sendable {
+    case loginRequired = 1
+    case subscriptionRequired = 2
+    case unsupportedMediaType = 3
+    case explicitContentSettings = 4
+    case cellularDataSettings = 5
+    case restrictedContent = 6
+    case serviceUnavailable = 7
+    case regionRestriction = 8
+}
+open class INUpdateMediaAffinityMediaItemResolutionResult: INMediaItemResolutionResult {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INUpdateMediaAffinityMediaItemResolutionResult() } }
+    open class func unsupported(forReason reason: INUpdateMediaAffinityMediaItemUnsupportedReason) -> Self { Stub.answer(Behaviour.value("Intents.INUpdateMediaAffinityMediaItemResolutionResult.unsupported(forReason:)", [reason]), "Intents.INUpdateMediaAffinityMediaItemResolutionResult.unsupported(forReason:)") }
+    public init(mediaItemResolutionResult: INMediaItemResolutionResult) { super.init(); Behaviour.call("Intents.INUpdateMediaAffinityMediaItemResolutionResult.init(mediaItemResolutionResult:)", [self, mediaItemResolutionResult]) }
+}
+open class INUserContext: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INUserContext() } }
+    open func becomeCurrent() { Behaviour.call("Intents.INUserContext.becomeCurrent()", [self]) }
+}
+extension INUserContext: _StubMakeable {}
+public enum INVisualCodeType: Int, @unchecked Sendable {
+    case unknown = 0
+    case contact = 1
+    case requestPayment = 2
+    case sendPayment = 3
+    case transit = 4
+    case bus = 5
+    case subway = 6
+}
+open class INVisualCodeTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INVisualCodeTypeResolutionResult() } }
+    open class func success(with resolvedVisualCodeType: INVisualCodeType) -> Self { Stub.answer(Behaviour.value("Intents.INVisualCodeTypeResolutionResult.success(with:)", [resolvedVisualCodeType]), "Intents.INVisualCodeTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with visualCodeTypeToConfirm: INVisualCodeType) -> Self { Stub.answer(Behaviour.value("Intents.INVisualCodeTypeResolutionResult.confirmationRequired(with:)", [visualCodeTypeToConfirm]), "Intents.INVisualCodeTypeResolutionResult.confirmationRequired(with:)") }
+}
+public enum INVocabularyStringType: Int, @unchecked Sendable {
+    case contactName = 1
+    case contactGroupName = 2
+    case photoTag = 100
+    case photoAlbumName = 101
+    case workoutActivityName = 200
+    case carProfileName = 300
+    case carName = 301
+    case paymentsOrganizationName = 400
+    case paymentsAccountNickname = 401
+    case notebookItemTitle = 500
+    case notebookItemGroupName = 501
+    case mediaPlaylistTitle = 700
+    case mediaMusicArtistName = 701
+    case mediaAudiobookTitle = 702
+    case mediaAudiobookAuthorName = 703
+    case mediaShowTitle = 704
+}
+open class INVocabulary: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INVocabulary() } }
+    open class func shared() -> Self { Stub.answer(Behaviour.value("Intents.INVocabulary.shared()", []), "Intents.INVocabulary.shared()") }
+    open func setVocabularyStrings(_ vocabulary: NSOrderedSet, of type: INVocabularyStringType) { Behaviour.call("Intents.INVocabulary.setVocabularyStrings(_:of:)", [self, vocabulary, type]) }
+    open func setVocabulary(_ vocabulary: NSOrderedSet, of type: INVocabularyStringType) { Behaviour.call("Intents.INVocabulary.setVocabulary(_:of:)", [self, vocabulary, type]) }
+    open func removeAllVocabularyStrings() { Behaviour.call("Intents.INVocabulary.removeAllVocabularyStrings()", [self]) }
+}
+extension INVocabulary: _StubMakeable {}
+open class INVoiceShortcut: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INVoiceShortcut() } }
+    open var identifier: UUID { get { _stubValues.get("INVoiceShortcut.identifier", "Intents.INVoiceShortcut.identifier", Behaviour.value("Intents.INVoiceShortcut.identifier", [self])) } }
+    open var invocationPhrase: String { get { _stubValues.get("INVoiceShortcut.invocationPhrase", "Intents.INVoiceShortcut.invocationPhrase", Behaviour.value("Intents.INVoiceShortcut.invocationPhrase", [self])) } }
+    open var shortcut: INShortcut { get { _stubValues.get("INVoiceShortcut.shortcut", "Intents.INVoiceShortcut.shortcut", Behaviour.value("Intents.INVoiceShortcut.shortcut", [self])) } }
+}
+extension INVoiceShortcut: _StubMakeable {}
+open class INVoiceShortcutCenter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INVoiceShortcutCenter() } }
+    open class var shared: INVoiceShortcutCenter { get { Stub.statics.get("INVoiceShortcutCenter.shared", "Intents.INVoiceShortcutCenter.shared", Behaviour.value("Intents.INVoiceShortcutCenter.shared", [])) } }
+    open func getAllVoiceShortcuts(completion completionHandler: @escaping ([INVoiceShortcut]?, (any Error)?) -> Void) { Behaviour.call("Intents.INVoiceShortcutCenter.getAllVoiceShortcuts(completion:)", [self, completionHandler]) }
+    open func allVoiceShortcuts() async throws -> [INVoiceShortcut] { Stub.answer(Behaviour.value("Intents.INVoiceShortcutCenter.allVoiceShortcuts()", [self]), "Intents.INVoiceShortcutCenter.allVoiceShortcuts()") }
+    open func getVoiceShortcut(with identifier: UUID, completion completionHandler: @escaping (INVoiceShortcut?, (any Error)?) -> Void) { Behaviour.call("Intents.INVoiceShortcutCenter.getVoiceShortcut(with:completion:)", [self, identifier, completionHandler]) }
+    open func getVoiceShortcut(with identifier: UUID) async throws -> INVoiceShortcut { Stub.answer(Behaviour.value("Intents.INVoiceShortcutCenter.getVoiceShortcut(with:)", [self, identifier]), "Intents.INVoiceShortcutCenter.getVoiceShortcut(with:)") }
+    open func setShortcutSuggestions(_ suggestions: [INShortcut]) { Behaviour.call("Intents.INVoiceShortcutCenter.setShortcutSuggestions(_:)", [self, suggestions]) }
+}
+extension INVoiceShortcutCenter: _StubMakeable {}
+open class INVolumeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INVolumeResolutionResult() } }
+    open class func success(with resolvedVolume: Measurement<UnitVolume>) -> Self { Stub.answer(Behaviour.value("Intents.INVolumeResolutionResult.success(with:)", [resolvedVolume]), "Intents.INVolumeResolutionResult.success(with:)") }
+    open class func disambiguation(with volumeToDisambiguate: [Measurement<UnitVolume>]) -> Self { Stub.answer(Behaviour.value("Intents.INVolumeResolutionResult.disambiguation(with:)", [volumeToDisambiguate]), "Intents.INVolumeResolutionResult.disambiguation(with:)") }
+    open class func confirmationRequired(with volumeToConfirm: Measurement<UnitVolume>?) -> Self { Stub.answer(Behaviour.value("Intents.INVolumeResolutionResult.confirmationRequired(with:)", [volumeToConfirm]), "Intents.INVolumeResolutionResult.confirmationRequired(with:)") }
+}
+public enum INWorkoutGoalUnitType: Int, @unchecked Sendable {
+    case unknown = 0
+    case inch = 1
+    case meter = 2
+    case foot = 3
+    case mile = 4
+    case yard = 5
+    case second = 6
+    case minute = 7
+    case hour = 8
+    case joule = 9
+    case kiloCalorie = 10
+}
+open class INWorkoutGoalUnitTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INWorkoutGoalUnitTypeResolutionResult() } }
+    open class func success(with resolvedWorkoutGoalUnitType: INWorkoutGoalUnitType) -> Self { Stub.answer(Behaviour.value("Intents.INWorkoutGoalUnitTypeResolutionResult.success(with:)", [resolvedWorkoutGoalUnitType]), "Intents.INWorkoutGoalUnitTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with workoutGoalUnitTypeToConfirm: INWorkoutGoalUnitType) -> Self { Stub.answer(Behaviour.value("Intents.INWorkoutGoalUnitTypeResolutionResult.confirmationRequired(with:)", [workoutGoalUnitTypeToConfirm]), "Intents.INWorkoutGoalUnitTypeResolutionResult.confirmationRequired(with:)") }
+}
+public enum INWorkoutLocationType: Int, @unchecked Sendable {
+    case unknown = 0
+    case outdoor = 1
+    case indoor = 2
+}
+open class INWorkoutLocationTypeResolutionResult: INIntentResolutionResult {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INWorkoutLocationTypeResolutionResult() } }
+    open class func success(with resolvedWorkoutLocationType: INWorkoutLocationType) -> Self { Stub.answer(Behaviour.value("Intents.INWorkoutLocationTypeResolutionResult.success(with:)", [resolvedWorkoutLocationType]), "Intents.INWorkoutLocationTypeResolutionResult.success(with:)") }
+    open class func confirmationRequired(with workoutLocationTypeToConfirm: INWorkoutLocationType) -> Self { Stub.answer(Behaviour.value("Intents.INWorkoutLocationTypeResolutionResult.confirmationRequired(with:)", [workoutLocationTypeToConfirm]), "Intents.INWorkoutLocationTypeResolutionResult.confirmationRequired(with:)") }
+}
+public struct INWorkoutNameIdentifier: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public protocol INIntentSetImageKeyPath: AnyObject {
+}
+public enum INMediaDestination {
+    public typealias ReferenceType = INMediaDestinationReference
+    case library
+    case playlist(String)
+}
+extension INMediaDestination: StubFirstCase { public static var stubDefault: INMediaDestination { .library } }
+public enum INShortcut {
+    public typealias ReferenceType = INShortcutReference
+    case intent(INIntent)
+    case userActivity(NSUserActivity)
+}
+public var IntentsVersionNumber: Double { get { Stub.answer(Behaviour.value("Intents.IntentsVersionNumber", []), "Intents.IntentsVersionNumber") } set { Behaviour.call("Intents.IntentsVersionNumber=", [newValue]) } }
+extension INCallRecord {
+    public convenience init(identifier: String, dateCreated: Date? = nil, caller: INPerson? = nil, callRecordType: INCallRecordType = .unknown, callCapability: INCallCapability = .unknown, callDuration: Double? = nil, unseen: Bool? = nil, numberOfCalls: Int? = nil) { self.init(); _stubValues.set("INCallRecord.identifier", identifier as String); _stubValues.set("INCallRecord.dateCreated", dateCreated as Date?); _stubValues.set("INCallRecord.caller", caller as INPerson?); _stubValues.set("INCallRecord.callRecordType", callRecordType as INCallRecordType); _stubValues.set("INCallRecord.callCapability", callCapability as INCallCapability); _stubValues.set("INCallRecord.callDuration", callDuration as Double?); _stubValues.set("INCallRecord.unseen", unseen as Bool?); _stubValues.set("INCallRecord.numberOfCalls", numberOfCalls as Int?); Behaviour.call("Intents.INCallRecord.init(identifier:dateCreated:caller:callRecordType:callCapability:callDuration:unseen:numberOfCalls:)", [self, identifier, dateCreated, caller, callRecordType, callCapability, callDuration, unseen, numberOfCalls]) }
+}
+extension INCar.ChargingConnectorType {
+    public static var j1772: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "j1772") }
+    public static var ccs1: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "ccs1") }
+    public static var ccs2: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "ccs2") }
+    public static var chaDeMo: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "chaDeMo") }
+    public static var gbtAC: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "gbtAC") }
+    public static var gbtDC: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "gbtDC") }
+    public static var tesla: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "tesla") }
+    public static var mennekes: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "mennekes") }
+    public static var nacsDC: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "nacsDC") }
+    public static var nacsAC: INCar.ChargingConnectorType { INCar.ChargingConnectorType(rawValue: "nacsAC") }
+}
+extension INDeleteTasksIntent {
+    public convenience init(taskList: INTaskList? = nil, tasks: [INTask]? = nil, all: Bool? = nil) { self.init(); _stubValues.set("INDeleteTasksIntent.taskList", taskList as INTaskList?); _stubValues.set("INDeleteTasksIntent.tasks", tasks as [INTask]?); _stubValues.set("INDeleteTasksIntent.all", all as Bool?); Behaviour.call("Intents.INDeleteTasksIntent.init(taskList:tasks:all:)", [self, taskList, tasks, all]) }
+}
+extension INFocusStatus {
+    public convenience init(isFocused: Bool? = nil) { self.init(); _stubValues.set("INFocusStatus.isFocused", isFocused as Bool?); Behaviour.call("Intents.INFocusStatus.init(isFocused:)", [self, isFocused]) }
+}
+public var INIntentErrorDomain: String { get { Stub.answer(Behaviour.value("Intents.INIntentErrorDomain", []), "Intents.INIntentErrorDomain") } }
+public var INStartAudioCallIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INStartAudioCallIntentIdentifier", []), "Intents.INStartAudioCallIntentIdentifier") } }
+public var INStartVideoCallIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INStartVideoCallIntentIdentifier", []), "Intents.INStartVideoCallIntentIdentifier") } }
+public var INSearchCallHistoryIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSearchCallHistoryIntentIdentifier", []), "Intents.INSearchCallHistoryIntentIdentifier") } }
+public var INStartCallIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INStartCallIntentIdentifier", []), "Intents.INStartCallIntentIdentifier") } }
+public var INAnswerCallIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INAnswerCallIntentIdentifier", []), "Intents.INAnswerCallIntentIdentifier") } }
+public var INHangUpCallIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INHangUpCallIntentIdentifier", []), "Intents.INHangUpCallIntentIdentifier") } }
+public var INSetAudioSourceInCarIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetAudioSourceInCarIntentIdentifier", []), "Intents.INSetAudioSourceInCarIntentIdentifier") } }
+public var INSetClimateSettingsInCarIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetClimateSettingsInCarIntentIdentifier", []), "Intents.INSetClimateSettingsInCarIntentIdentifier") } }
+public var INSetDefrosterSettingsInCarIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetDefrosterSettingsInCarIntentIdentifier", []), "Intents.INSetDefrosterSettingsInCarIntentIdentifier") } }
+public var INSetSeatSettingsInCarIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetSeatSettingsInCarIntentIdentifier", []), "Intents.INSetSeatSettingsInCarIntentIdentifier") } }
+public var INSetProfileInCarIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetProfileInCarIntentIdentifier", []), "Intents.INSetProfileInCarIntentIdentifier") } }
+public var INSaveProfileInCarIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSaveProfileInCarIntentIdentifier", []), "Intents.INSaveProfileInCarIntentIdentifier") } }
+public var INStartWorkoutIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INStartWorkoutIntentIdentifier", []), "Intents.INStartWorkoutIntentIdentifier") } }
+public var INPauseWorkoutIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INPauseWorkoutIntentIdentifier", []), "Intents.INPauseWorkoutIntentIdentifier") } }
+public var INEndWorkoutIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INEndWorkoutIntentIdentifier", []), "Intents.INEndWorkoutIntentIdentifier") } }
+public var INCancelWorkoutIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INCancelWorkoutIntentIdentifier", []), "Intents.INCancelWorkoutIntentIdentifier") } }
+public var INResumeWorkoutIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INResumeWorkoutIntentIdentifier", []), "Intents.INResumeWorkoutIntentIdentifier") } }
+public var INSetRadioStationIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetRadioStationIntentIdentifier", []), "Intents.INSetRadioStationIntentIdentifier") } }
+public var INSendMessageIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSendMessageIntentIdentifier", []), "Intents.INSendMessageIntentIdentifier") } }
+public var INSearchForMessagesIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSearchForMessagesIntentIdentifier", []), "Intents.INSearchForMessagesIntentIdentifier") } }
+public var INSetMessageAttributeIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSetMessageAttributeIntentIdentifier", []), "Intents.INSetMessageAttributeIntentIdentifier") } }
+public var INSendPaymentIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSendPaymentIntentIdentifier", []), "Intents.INSendPaymentIntentIdentifier") } }
+public var INRequestPaymentIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INRequestPaymentIntentIdentifier", []), "Intents.INRequestPaymentIntentIdentifier") } }
+public var INSearchForPhotosIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INSearchForPhotosIntentIdentifier", []), "Intents.INSearchForPhotosIntentIdentifier") } }
+public var INStartPhotoPlaybackIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INStartPhotoPlaybackIntentIdentifier", []), "Intents.INStartPhotoPlaybackIntentIdentifier") } }
+public var INListRideOptionsIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INListRideOptionsIntentIdentifier", []), "Intents.INListRideOptionsIntentIdentifier") } }
+public var INRequestRideIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INRequestRideIntentIdentifier", []), "Intents.INRequestRideIntentIdentifier") } }
+public var INGetRideStatusIntentIdentifier: String { get { Stub.answer(Behaviour.value("Intents.INGetRideStatusIntentIdentifier", []), "Intents.INGetRideStatusIntentIdentifier") } }
+extension INMediaSearch {
+    public convenience init(mediaType: INMediaItemType = .unknown, sortOrder: INMediaSortOrder = .unknown, mediaName: String? = nil, artistName: String? = nil, albumName: String? = nil, genreNames: [String]? = nil, moodNames: [String]? = nil, releaseDate: INDateComponentsRange? = nil, reference: INMediaReference = .unknown, mediaIdentifier: String? = nil) { self.init(); _stubValues.set("INMediaSearch.mediaType", mediaType as INMediaItemType); _stubValues.set("INMediaSearch.sortOrder", sortOrder as INMediaSortOrder); _stubValues.set("INMediaSearch.mediaName", mediaName as String?); _stubValues.set("INMediaSearch.artistName", artistName as String?); _stubValues.set("INMediaSearch.albumName", albumName as String?); _stubValues.set("INMediaSearch.genreNames", genreNames as [String]?); _stubValues.set("INMediaSearch.moodNames", moodNames as [String]?); _stubValues.set("INMediaSearch.releaseDate", releaseDate as INDateComponentsRange?); _stubValues.set("INMediaSearch.reference", reference as INMediaReference); _stubValues.set("INMediaSearch.mediaIdentifier", mediaIdentifier as String?); Behaviour.call("Intents.INMediaSearch.init(mediaType:sortOrder:mediaName:artistName:albumName:genreNames:moodNames:releaseDate:reference:mediaIdentifier:)", [self, mediaType, sortOrder, mediaName, artistName, albumName, genreNames, moodNames, releaseDate, reference, mediaIdentifier]) }
+}
 extension INParameter {
     public convenience init?<Root, Value>(keyPath: KeyPath<Root, Value>) { self.init(); Behaviour.call("Intents.INParameter.init(keyPath:)", [self, keyPath]) }
+}
+extension INPerson {
+    public convenience init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?, customIdentifier: String?, aliases: [INPersonHandle]?, suggestionType: INPersonSuggestionType) { self.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); _stubValues.set("INPerson.customIdentifier", customIdentifier as String?); _stubValues.set("INPerson.aliases", aliases as [INPersonHandle]?); _stubValues.set("INPerson.suggestionType", suggestionType as INPersonSuggestionType); Behaviour.call("Intents.INPerson.init(personHandle:nameComponents:displayName:image:contactIdentifier:customIdentifier:aliases:suggestionType:)", [self, personHandle, nameComponents, displayName, image, contactIdentifier, customIdentifier, aliases, suggestionType]) }
 }
 extension INPersonHandleLabel {
     public static var home: INPersonHandleLabel { INPersonHandleLabel(rawValue: "home") }
@@ -196,10 +5316,131 @@ extension INPersonRelationship {
     public static var son: INPersonRelationship { INPersonRelationship(rawValue: "son") }
     public static var daughter: INPersonRelationship { INPersonRelationship(rawValue: "daughter") }
 }
+extension INPerson {
+    public convenience init(handle: String, nameComponents: PersonNameComponents, contactIdentifier: String?) { self.init(); _stubValues.set("INPerson.handle", handle as String?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); Behaviour.call("Intents.INPerson.init(handle:nameComponents:contactIdentifier:)", [self, handle, nameComponents, contactIdentifier]) }
+    public convenience init(handle: String, displayName: String?, contactIdentifier: String?) { self.init(); _stubValues.set("INPerson.handle", handle as String?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); Behaviour.call("Intents.INPerson.init(handle:displayName:contactIdentifier:)", [self, handle, displayName, contactIdentifier]) }
+    public convenience init(handle: String, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, contactIdentifier: String?) { self.init(); _stubValues.set("INPerson.handle", handle as String?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INPerson.contactIdentifier", contactIdentifier as String?); Behaviour.call("Intents.INPerson.init(handle:nameComponents:displayName:image:contactIdentifier:)", [self, handle, nameComponents, displayName, image, contactIdentifier]) }
+}
+extension INPlayMediaIntent {
+    public convenience init(mediaItems: [INMediaItem]? = nil, mediaContainer: INMediaItem? = nil, playShuffled: Bool? = nil, playbackRepeatMode: INPlaybackRepeatMode = .unknown, resumePlayback: Bool? = nil, playbackQueueLocation: INPlaybackQueueLocation = .unknown, playbackSpeed: Double? = nil, mediaSearch: INMediaSearch? = nil) { self.init(); _stubValues.set("INPlayMediaIntent.mediaItems", mediaItems as [INMediaItem]?); _stubValues.set("INPlayMediaIntent.mediaContainer", mediaContainer as INMediaItem?); _stubValues.set("INPlayMediaIntent.playShuffled", playShuffled as Bool?); _stubValues.set("INPlayMediaIntent.playbackRepeatMode", playbackRepeatMode as INPlaybackRepeatMode); _stubValues.set("INPlayMediaIntent.resumePlayback", resumePlayback as Bool?); _stubValues.set("INPlayMediaIntent.playbackQueueLocation", playbackQueueLocation as INPlaybackQueueLocation); _stubValues.set("INPlayMediaIntent.playbackSpeed", playbackSpeed as Double?); _stubValues.set("INPlayMediaIntent.mediaSearch", mediaSearch as INMediaSearch?); Behaviour.call("Intents.INPlayMediaIntent.init(mediaItems:mediaContainer:playShuffled:playbackRepeatMode:resumePlayback:playbackQueueLocation:playbackSpeed:mediaSearch:)", [self, mediaItems, mediaContainer, playShuffled, playbackRepeatMode, resumePlayback, playbackQueueLocation, playbackSpeed, mediaSearch]) }
+}
+extension INRideDriver {
+    public convenience init(personHandle: INPersonHandle, nameComponents: PersonNameComponents?, displayName: String?, image: INImage?, rating: String?, phoneNumber: String?) { self.init(); _stubValues.set("INPerson.personHandle", personHandle as INPersonHandle?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INRideDriver.rating", rating as String?); _stubValues.set("INRideDriver.phoneNumber", phoneNumber as String?); Behaviour.call("Intents.INRideDriver.init(personHandle:nameComponents:displayName:image:rating:phoneNumber:)", [self, personHandle, nameComponents, displayName, image, rating, phoneNumber]) }
+    public convenience init(handle: String, displayName: String?, image: INImage?, rating: String?, phoneNumber: String?) { self.init(); _stubValues.set("INPerson.handle", handle as String?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INRideDriver.rating", rating as String?); _stubValues.set("INRideDriver.phoneNumber", phoneNumber as String?); Behaviour.call("Intents.INRideDriver.init(handle:displayName:image:rating:phoneNumber:)", [self, handle, displayName, image, rating, phoneNumber]) }
+    public convenience init(handle: String, nameComponents: PersonNameComponents, image: INImage?, rating: String?, phoneNumber: String?) { self.init(); _stubValues.set("INPerson.handle", handle as String?); _stubValues.set("INPerson.nameComponents", nameComponents as PersonNameComponents?); _stubValues.set("INPerson.image", image as INImage?); _stubValues.set("INRideDriver.rating", rating as String?); _stubValues.set("INRideDriver.phoneNumber", phoneNumber as String?); Behaviour.call("Intents.INRideDriver.init(handle:nameComponents:image:rating:phoneNumber:)", [self, handle, nameComponents, image, rating, phoneNumber]) }
+}
+extension INSaveProfileInCarIntent {
+    public convenience init(profileNumber: Int? = nil, profileLabel: String? = nil) { self.init(); _stubValues.set("INSaveProfileInCarIntent.profileNumber", profileNumber as Int?); _stubValues.set("INSaveProfileInCarIntent.profileLabel", profileLabel as String?); Behaviour.call("Intents.INSaveProfileInCarIntent.init(profileNumber:profileLabel:)", [self, profileNumber, profileLabel]) }
+}
+extension INSearchCallHistoryIntent {
+    public convenience init(dateCreated: INDateComponentsRange? = nil, recipient: INPerson? = nil, callCapabilities: INCallCapabilityOptions, callTypes: INCallRecordTypeOptions, unseen: Bool? = nil) { self.init(); _stubValues.set("INSearchCallHistoryIntent.dateCreated", dateCreated as INDateComponentsRange?); _stubValues.set("INSearchCallHistoryIntent.recipient", recipient as INPerson?); _stubValues.set("INSearchCallHistoryIntent.callCapabilities", callCapabilities as INCallCapabilityOptions); _stubValues.set("INSearchCallHistoryIntent.callTypes", callTypes as INCallRecordTypeOptions); _stubValues.set("INSearchCallHistoryIntent.unseen", unseen as Bool?); Behaviour.call("Intents.INSearchCallHistoryIntent.init(dateCreated:recipient:callCapabilities:callTypes:unseen:)", [self, dateCreated, recipient, callCapabilities, callTypes, unseen]) }
+}
+extension INSearchCallHistoryIntent {
+    public convenience init(call callType: INCallRecordType, dateCreated: INDateComponentsRange?, recipient: INPerson?, callCapabilities: INCallCapabilityOptions = []) { self.init(); _stubValues.set("INSearchCallHistoryIntent.dateCreated", dateCreated as INDateComponentsRange?); _stubValues.set("INSearchCallHistoryIntent.recipient", recipient as INPerson?); _stubValues.set("INSearchCallHistoryIntent.callCapabilities", callCapabilities as INCallCapabilityOptions); Behaviour.call("Intents.INSearchCallHistoryIntent.init(call:dateCreated:recipient:callCapabilities:)", [self, callType, dateCreated, recipient, callCapabilities]) }
+}
+extension INSearchForMessagesIntent {
+    public convenience init(recipients: [INPerson]?, senders: [INPerson]?, searchTerms: [String]?, attributes: INMessageAttributeOptions = [], dateTime dateTimeRange: INDateComponentsRange?, identifiers: [String]?, notificationIdentifiers: [String]?, groupNames: [String]?) { self.init(); _stubValues.set("INSearchForMessagesIntent.recipients", recipients as [INPerson]?); _stubValues.set("INSearchForMessagesIntent.senders", senders as [INPerson]?); _stubValues.set("INSearchForMessagesIntent.searchTerms", searchTerms as [String]?); _stubValues.set("INSearchForMessagesIntent.attributes", attributes as INMessageAttributeOptions); _stubValues.set("INSearchForMessagesIntent.identifiers", identifiers as [String]?); _stubValues.set("INSearchForMessagesIntent.notificationIdentifiers", notificationIdentifiers as [String]?); _stubValues.set("INSearchForMessagesIntent.groupNames", groupNames as [String]?); Behaviour.call("Intents.INSearchForMessagesIntent.init(recipients:senders:searchTerms:attributes:dateTime:identifiers:notificationIdentifiers:groupNames:)", [self, recipients, senders, searchTerms, attributes, dateTimeRange, identifiers, notificationIdentifiers, groupNames]) }
+}
+extension INSendMessageIntent {
+    public convenience init(recipients: [INPerson]?, content: String?, groupName: String?, serviceName: String?, sender: INPerson?) { self.init(); _stubValues.set("INSendMessageIntent.recipients", recipients as [INPerson]?); _stubValues.set("INSendMessageIntent.content", content as String?); _stubValues.set("INSendMessageIntent.groupName", groupName as String?); _stubValues.set("INSendMessageIntent.serviceName", serviceName as String?); _stubValues.set("INSendMessageIntent.sender", sender as INPerson?); Behaviour.call("Intents.INSendMessageIntent.init(recipients:content:groupName:serviceName:sender:)", [self, recipients, content, groupName, serviceName, sender]) }
+}
+extension INSetProfileInCarIntent {
+    public convenience init(defaultProfile: Int?) { self.init(); Behaviour.call("Intents.INSetProfileInCarIntent.init(defaultProfile:)", [self, defaultProfile]) }
+    public convenience init(profileLabel: String?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileLabel", profileLabel as String?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileLabel:)", [self, profileLabel]) }
+    public convenience init(profileLabel: String?, defaultProfile: Int?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileLabel", profileLabel as String?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileLabel:defaultProfile:)", [self, profileLabel, defaultProfile]) }
+    public convenience init(profileLabel: String?, isDefaultProfile: Bool?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileLabel", profileLabel as String?); _stubValues.set("INSetProfileInCarIntent.isDefaultProfile", isDefaultProfile as Bool?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileLabel:isDefaultProfile:)", [self, profileLabel, isDefaultProfile]) }
+    public convenience init(profileName: String?, defaultProfile: Int?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileName", profileName as String?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileName:defaultProfile:)", [self, profileName, defaultProfile]) }
+    public convenience init(profileNumber: Int?, defaultProfile: Int?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileNumber", profileNumber as Int?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileNumber:defaultProfile:)", [self, profileNumber, defaultProfile]) }
+    public convenience init(profileNumber: Int?, profileLabel: String?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileNumber", profileNumber as Int?); _stubValues.set("INSetProfileInCarIntent.profileLabel", profileLabel as String?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileNumber:profileLabel:)", [self, profileNumber, profileLabel]) }
+    public convenience init(profileNumber: Int?, profileLabel: String?, defaultProfile: Int?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileNumber", profileNumber as Int?); _stubValues.set("INSetProfileInCarIntent.profileLabel", profileLabel as String?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileNumber:profileLabel:defaultProfile:)", [self, profileNumber, profileLabel, defaultProfile]) }
+    public convenience init(profileNumber: Int?, profileLabel: String?, isDefaultProfile: Bool?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileNumber", profileNumber as Int?); _stubValues.set("INSetProfileInCarIntent.profileLabel", profileLabel as String?); _stubValues.set("INSetProfileInCarIntent.isDefaultProfile", isDefaultProfile as Bool?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileNumber:profileLabel:isDefaultProfile:)", [self, profileNumber, profileLabel, isDefaultProfile]) }
+    public convenience init(profileNumber: Int?, profileName: String?, defaultProfile: Int?) { self.init(); _stubValues.set("INSetProfileInCarIntent.profileNumber", profileNumber as Int?); _stubValues.set("INSetProfileInCarIntent.profileName", profileName as String?); Behaviour.call("Intents.INSetProfileInCarIntent.init(profileNumber:profileName:defaultProfile:)", [self, profileNumber, profileName, defaultProfile]) }
+}
+extension INSetRadioStationIntent {
+    public convenience init(radioType: INRadioType = .unknown, frequency: Double? = nil, stationName: String? = nil, channel: String? = nil, presetNumber: Int? = nil) { self.init(); _stubValues.set("INSetRadioStationIntent.radioType", radioType as INRadioType); _stubValues.set("INSetRadioStationIntent.frequency", frequency as Double?); _stubValues.set("INSetRadioStationIntent.stationName", stationName as String?); _stubValues.set("INSetRadioStationIntent.channel", channel as String?); _stubValues.set("INSetRadioStationIntent.presetNumber", presetNumber as Int?); Behaviour.call("Intents.INSetRadioStationIntent.init(radioType:frequency:stationName:channel:presetNumber:)", [self, radioType, frequency, stationName, channel, presetNumber]) }
+}
+extension INSetTaskAttributeIntent {
+    public convenience init(targetTask: INTask?, status: INTaskStatus, spatialEventTrigger: INSpatialEventTrigger?, temporalEventTrigger: INTemporalEventTrigger?) { self.init(); _stubValues.set("INSetTaskAttributeIntent.targetTask", targetTask as INTask?); _stubValues.set("INSetTaskAttributeIntent.status", status as INTaskStatus); _stubValues.set("INSetTaskAttributeIntent.spatialEventTrigger", spatialEventTrigger as INSpatialEventTrigger?); _stubValues.set("INSetTaskAttributeIntent.temporalEventTrigger", temporalEventTrigger as INTemporalEventTrigger?); Behaviour.call("Intents.INSetTaskAttributeIntent.init(targetTask:status:spatialEventTrigger:temporalEventTrigger:)", [self, targetTask, status, spatialEventTrigger, temporalEventTrigger]) }
+}
+extension INSnoozeTasksIntent {
+    public convenience init(tasks: [INTask]? = nil, nextTriggerTime: INDateComponentsRange? = nil, all: Bool? = nil) { self.init(); _stubValues.set("INSnoozeTasksIntent.tasks", tasks as [INTask]?); _stubValues.set("INSnoozeTasksIntent.nextTriggerTime", nextTriggerTime as INDateComponentsRange?); _stubValues.set("INSnoozeTasksIntent.all", all as Bool?); Behaviour.call("Intents.INSnoozeTasksIntent.init(tasks:nextTriggerTime:all:)", [self, tasks, nextTriggerTime, all]) }
+}
+extension INStartAudioCallIntent {
+    public convenience init(contacts: [INPerson]?) { self.init(); _stubValues.set("INStartAudioCallIntent.contacts", contacts as [INPerson]?); Behaviour.call("Intents.INStartAudioCallIntent.init(contacts:)", [self, contacts]) }
+}
+extension INStartCallIntent {
+    public convenience init(audioRoute: INCallAudioRoute, destinationType: INCallDestinationType, contacts: [INPerson]?, recordTypeForRedialing: INCallRecordType, callCapability: INCallCapability) { self.init(); _stubValues.set("INStartCallIntent.audioRoute", audioRoute as INCallAudioRoute); _stubValues.set("INStartCallIntent.destinationType", destinationType as INCallDestinationType); _stubValues.set("INStartCallIntent.contacts", contacts as [INPerson]?); _stubValues.set("INStartCallIntent.recordTypeForRedialing", recordTypeForRedialing as INCallRecordType); _stubValues.set("INStartCallIntent.callCapability", callCapability as INCallCapability); Behaviour.call("Intents.INStartCallIntent.init(audioRoute:destinationType:contacts:recordTypeForRedialing:callCapability:)", [self, audioRoute, destinationType, contacts, recordTypeForRedialing, callCapability]) }
+}
+extension INWorkoutNameIdentifier {
+    public static var run: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "run") }
+    public static var sit: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "sit") }
+    public static var steps: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "steps") }
+    public static var stand: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "stand") }
+    public static var move: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "move") }
+    public static var walk: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "walk") }
+    public static var yoga: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "yoga") }
+    public static var dance: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "dance") }
+    public static var crosstraining: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "crosstraining") }
+    public static var elliptical: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "elliptical") }
+    public static var rower: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "rower") }
+    public static var cycle: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "cycle") }
+    public static var stairs: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "stairs") }
+    public static var other: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "other") }
+    public static var indoorrun: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "indoorrun") }
+    public static var indoorcycle: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "indoorcycle") }
+    public static var indoorwalk: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "indoorwalk") }
+    public static var exercise: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "exercise") }
+    public static var hike: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "hike") }
+    public static var highIntensityIntervalTraining: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "highIntensityIntervalTraining") }
+    public static var swim: INWorkoutNameIdentifier { INWorkoutNameIdentifier(rawValue: "swim") }
+}
 extension NSExtensionContext {
     open var intent: INIntent? { get { Stub.answer(Behaviour.value("Intents.NSExtensionContext.intent", [self]), "Intents.NSExtensionContext.intent") } }
 }
 extension NSUserActivity {
     open var interaction: INInteraction? { get { Stub.answer(Behaviour.value("Intents.NSUserActivity.interaction", [self]), "Intents.NSUserActivity.interaction") } }
     open var suggestedInvocationPhrase: String? { get { Stub.answer(Behaviour.value("Intents.NSUserActivity.suggestedInvocationPhrase", [self]), "Intents.NSUserActivity.suggestedInvocationPhrase") } set { Behaviour.call("Intents.NSUserActivity.suggestedInvocationPhrase=", [self, newValue]) } }
+    open var shortcutAvailability: INShortcutAvailabilityOptions { get { Stub.answer(Behaviour.value("Intents.NSUserActivity.shortcutAvailability", [self]), "Intents.NSUserActivity.shortcutAvailability") } set { Behaviour.call("Intents.NSUserActivity.shortcutAvailability=", [self, newValue]) } }
+}
+extension INMediaDestination {
+    public var playlistName: String? { get { Stub.answer(Behaviour.value("Intents.INMediaDestination.playlistName", [self]), "Intents.INMediaDestination.playlistName") } }
+}
+extension INMediaDestination {
+    public var description: String { get { Stub.answer(Behaviour.value("Intents.INMediaDestination.description", [self]), "Intents.INMediaDestination.description") } }
+}
+extension INMediaDestination {
+    public var debugDescription: String { get { Stub.answer(Behaviour.value("Intents.INMediaDestination.debugDescription", [self]), "Intents.INMediaDestination.debugDescription") } }
+}
+extension INMediaDestination {
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Intents.INMediaDestination.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Intents.INMediaDestination.hashValue", [self]), "Intents.INMediaDestination.hashValue") } }
+}
+extension INMediaDestination {
+    public static func ==(a: INMediaDestination, b: INMediaDestination) -> Bool { Stub.equal(Behaviour.value("Intents.INMediaDestination.==(a:b:)", [a, b]), [a, b]) }
+}
+extension INShortcut {
+    public init?(intent: INIntent) { self = Stub.answer(Behaviour.value("Intents.INShortcut.init(intent:)", [intent]), "Intents.INShortcut.init(intent:)") }
+    public init(userActivity: NSUserActivity) { self = Stub.answer(Behaviour.value("Intents.INShortcut.init(userActivity:)", [userActivity]), "Intents.INShortcut.init(userActivity:)") }
+}
+extension INShortcut {
+    public var intent: INIntent? { get { Stub.answer(Behaviour.value("Intents.INShortcut.intent", [self]), "Intents.INShortcut.intent") } }
+    public var userActivity: NSUserActivity? { get { Stub.answer(Behaviour.value("Intents.INShortcut.userActivity", [self]), "Intents.INShortcut.userActivity") } }
+}
+extension INShortcut {
+    public var description: String { get { Stub.answer(Behaviour.value("Intents.INShortcut.description", [self]), "Intents.INShortcut.description") } }
+}
+extension INShortcut {
+    public var debugDescription: String { get { Stub.answer(Behaviour.value("Intents.INShortcut.debugDescription", [self]), "Intents.INShortcut.debugDescription") } }
+}
+extension INShortcut {
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Intents.INShortcut.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Intents.INShortcut.hashValue", [self]), "Intents.INShortcut.hashValue") } }
+}
+extension INShortcut {
+    public static func ==(a: INShortcut, b: INShortcut) -> Bool { Stub.equal(Behaviour.value("Intents.INShortcut.==(a:b:)", [a, b]), [a, b]) }
+}
+extension NSString {
+    public class func deferredLocalizedIntentsString(with format: String, _ args: any CVarArg...) -> NSString { Stub.answer(Behaviour.value("Intents.NSString.deferredLocalizedIntentsString(with:_:)", [format, args]), "Intents.NSString.deferredLocalizedIntentsString(with:_:)") }
+    public class func deferredLocalizedIntentsString(with format: String, table: String, _ args: any CVarArg...) -> NSString { Stub.answer(Behaviour.value("Intents.NSString.deferredLocalizedIntentsString(with:table:_:)", [format, table, args]), "Intents.NSString.deferredLocalizedIntentsString(with:table:_:)") }
+    public class func deferredLocalizedIntentsString(with format: String, table: String, arguments: CVaListPointer) -> NSString { Stub.answer(Behaviour.value("Intents.NSString.deferredLocalizedIntentsString(with:table:arguments:)", [format, table, arguments]), "Intents.NSString.deferredLocalizedIntentsString(with:table:arguments:)") }
 }

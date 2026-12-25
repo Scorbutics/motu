@@ -30,6 +30,7 @@ public enum CGImageAnimationStatus: OSStatus, @unchecked Sendable {
     case incompleteInputImage = -22143
     case allocationFailure = -22144
 }
+extension CGImageAnimationStatus: StubFirstCase { public static var stubDefault: CGImageAnimationStatus { .parameterError } }
 public class CGImageDestination {
     public let _stubValues = StubValues()
     public init() {}

@@ -156,7 +156,26 @@ for (const name of names) {
   };
   // `members` (frameworks.json): what motu adds inside a class, where a subclass can override it; written on
   // the class's own line, so the map's lines hold.
-  const withMembers = (text) => Object.entries(catalog.find((f) => f.name === name)?.members ?? {}).reduce((t, [type, own]) => t.replace(new RegExp(`^(.*\\bclass ${type}\\b[^{\\n]*\\{)$`, 'm'), (l) => `${l} ${own.join('; ')}`), text);
+  const withMembers = (text) => Object.entries(catalog.find((f) => f.name === name)?.members ?? {}).reduce((t, [type, own]) => t.replace(new RegExp(`^(.*\\bclass ${type}\\b[^{\\n]*\\{)$`, 'm'), (l) => `${l} ${own.join('; ')}`), adopted(based(ownRaw(text))));
+  // An enum whose raw values its interface leaves out: Swift's own (the case's name, its number), as asking for one by a raw
+  // value nobody knows would ask itself again, for ever.
+  const ownRaw = (text) => { let raw = false; return text.split('\n').map((l) => {
+    if (/^\s*(?:@\w+ )*public (?:indirect )?(?:enum|struct|class|extension)\b/.test(l)) raw = /\benum \w+: (?:Swift\.)?(?:String|U?Int\d*)\b/.test(l);
+    return raw && /^\s*public (?:init\?\(rawValue: [\w.]+\) \{ self = Stub\.answer|var rawValue: [\w.]+ \{ get \{ Stub\.answer)/.test(l) ? l.replace(/\S.*/, '// (Its raw value is not in the interface: Swift\'s own.)') : l; }).join('\n'); };
+  // `adopts` (frameworks.json): a class whose delegate methods its subclasses override, as Objective-C's class answers for
+  // the protocols it adopts: each protocol's defaults, written in the class too (at the protocol's own line).
+  const adopted = (text) => {
+    const adopts = Object.entries(catalog.find((f) => f.name === name)?.adopts ?? {}); if (!adopts.length) return text;
+    const lines = text.split('\n');
+    for (const [type, protocols] of adopts) {
+      const at = lines.findIndex((l) => new RegExp(`\\bopen class ${type}\\b[^{]*\\{$`).test(l)); if (at < 0) continue;
+      const own = protocols.flatMap((p) => { const from = lines.indexOf(`extension ${p} {`); return from < 0 ? [] : lines.slice(from + 1, lines.indexOf('}', from)).filter((l) => /^    public func /.test(l)).map((l) => l.trim().replace(/^public func/, 'open func')); });
+      lines[at] += ` ${own.join('; ')}`;
+    }
+    return lines.join('\n');
+  };
+  // `bases` (frameworks.json): a class that inherits one of Foundation's, which the interface alone cannot be made to.
+  const based = (text) => Object.entries(catalog.find((f) => f.name === name)?.bases ?? {}).reduce((t, [type, base]) => t.replace(new RegExp(`^(open class ${type}) \\{\\n(.*_stubValues.*\\n)    public init\\(\\) \\{\\}\\n`, 'm'), `$1: ${base}, @unchecked Sendable {\n$2    public convenience init() { self.init(string: "") }\n`), text);
   // The members kept by name bring the types they name, whose own members are then kept by name.
   for (let pass = 1; pass <= 4; pass++) {
     const gen = generate();

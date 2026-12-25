@@ -1145,7 +1145,7 @@ extension WKWebExtensionWindow {
     public func close(for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) { Behaviour.call("WebKit.WKWebExtensionWindow.close(for:completionHandler:)", [context, completionHandler]) }
     public func close(for context: WKWebExtensionContext) async throws { Behaviour.call("WebKit.WKWebExtensionWindow.close(for:)", [context]) }
 }
-@preconcurrency @MainActor open class WKWebView: UIView {
+@preconcurrency @MainActor open class WKWebView: UIView { public override init(frame: CGRect) { super.init(frame: frame) }
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { WKWebView() } }
     open var configuration: WKWebViewConfiguration { get { _stubValues.get("WKWebView.configuration", "WebKit.WKWebView.configuration", Behaviour.value("WebKit.WKWebView.configuration", [self])) } }

@@ -3,10 +3,25 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import MotuCoreGraphics
 
 open class CSImportExtension: NSObject {
     public let _stubValues = StubValues()
@@ -33,8 +48,9 @@ open class CSPerson: NSObject {
 }
 extension CSPerson: _StubMakeable {}
 public struct CSSearchQueryError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
     public static var errorDomain: String { get { Stub.statics.get("CSSearchQueryError.errorDomain", "CoreSpotlight.CSSearchQueryError.errorDomain", Behaviour.value("CoreSpotlight.CSSearchQueryError.errorDomain", [])) } }
     public static var unknown: CSSearchQueryError.Code { get { Stub.statics.get("CSSearchQueryError.unknown", "CoreSpotlight.CSSearchQueryError.unknown", Behaviour.value("CoreSpotlight.CSSearchQueryError.unknown", [])) } }
     public static var indexUnreachable: CSSearchQueryError.Code { get { Stub.statics.get("CSSearchQueryError.indexUnreachable", "CoreSpotlight.CSSearchQueryError.indexUnreachable", Behaviour.value("CoreSpotlight.CSSearchQueryError.indexUnreachable", [])) } }
@@ -105,8 +121,9 @@ extension CSSearchQuery.Results.Iterator: StubDefault { public static var stubDe
 extension CSSearchQuery.Results: StubDefault { public static var stubDefault: CSSearchQuery.Results { CSSearchQuery.Results() } }
 extension CSSearchQuery: _StubMakeable {}
 public struct CSIndexError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknownError }
     public static var errorDomain: String { get { Stub.statics.get("CSIndexError.errorDomain", "CoreSpotlight.CSIndexError.errorDomain", Behaviour.value("CoreSpotlight.CSIndexError.errorDomain", [])) } }
     public static var unknownError: CSIndexError.Code { get { Stub.statics.get("CSIndexError.unknownError", "CoreSpotlight.CSIndexError.unknownError", Behaviour.value("CoreSpotlight.CSIndexError.unknownError", [])) } }
     public static var indexUnavailableError: CSIndexError.Code { get { Stub.statics.get("CSIndexError.indexUnavailableError", "CoreSpotlight.CSIndexError.indexUnavailableError", Behaviour.value("CoreSpotlight.CSIndexError.indexUnavailableError", [])) } }
@@ -453,6 +470,7 @@ open class CSUserQuery: CSSearchQuery {
     public var suggestions: CSUserQuery.Suggestions { get { _stubValues.get("CSUserQuery.suggestions", "CoreSpotlight.CSUserQuery.suggestions", Behaviour.value("CoreSpotlight.CSUserQuery.suggestions", [self])) } }
     public func userEngaged(_ item: CSUserQuery.Item, visibleItems: [CSUserQuery.Item], interaction: CSUserQuery.UserInteractionKind) { Behaviour.call("CoreSpotlight.CSUserQuery.userEngaged(_:visibleItems:interaction:)", [self, item, visibleItems, interaction]) }
     public func userEngaged(_ suggestion: CSUserQuery.Suggestion, visibleSuggestions: [CSUserQuery.Suggestion], interaction: CSUserQuery.UserInteractionKind) { Behaviour.call("CoreSpotlight.CSUserQuery.userEngaged(_:visibleSuggestions:interaction:)", [self, suggestion, visibleSuggestions, interaction]) }
+    public override init(queryString: String, queryContext: CSSearchQueryContext?) { super.init(queryString: queryString, queryContext: queryContext) }
     public struct Item: Identifiable, Hashable, Equatable, Comparable, @unchecked Sendable {
         public init() {}
         public var id: String { get { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Item.id", [self]), "CoreSpotlight.CSUserQuery.Item.id") } }

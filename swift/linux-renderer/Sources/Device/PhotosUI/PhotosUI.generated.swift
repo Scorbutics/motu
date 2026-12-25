@@ -99,6 +99,8 @@ public struct PHPickerConfiguration: Equatable, Hashable, @unchecked Sendable {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerConfiguration.Update.hashValue", [self]), "PhotosUI.PHPickerConfiguration.Update.hashValue") } }
     }
 }
+extension PHPickerConfiguration.AssetRepresentationMode: StubFirstCase { public static var stubDefault: PHPickerConfiguration.AssetRepresentationMode { .automatic } }
+extension PHPickerConfiguration.Selection: StubFirstCase { public static var stubDefault: PHPickerConfiguration.Selection { .`default` } }
 extension PHPickerConfiguration.Update: StubDefault { public static var stubDefault: PHPickerConfiguration.Update { PHPickerConfiguration.Update() } }
 extension PHPickerConfiguration: StubDefault { public static var stubDefault: PHPickerConfiguration { PHPickerConfiguration() } }
 public struct PHPickerResult: Equatable, Hashable {

@@ -23,6 +23,34 @@ import FoundationNetworking
 #endif
 @_exported import MotuCoreGraphics
 
+open class AVAudioApplication: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioApplication() } }
+    open class var shared: AVAudioApplication { get { Stub.statics.get("AVAudioApplication.shared", "AVFAudio.AVAudioApplication.shared", Behaviour.value("AVFAudio.AVAudioApplication.shared", [])) } }
+    open func setInputMuted(_ muted: Bool) throws { Behaviour.call("AVFAudio.AVAudioApplication.setInputMuted(_:)", [self, muted]) }
+    open var isInputMuted: Bool { get { _stubValues.get("AVAudioApplication.isInputMuted", "AVFAudio.AVAudioApplication.isInputMuted", Behaviour.value("AVFAudio.AVAudioApplication.isInputMuted", [self])) } }
+    open var recordPermission: AVAudioApplication.recordPermission { get { _stubValues.get("AVAudioApplication.recordPermission", "AVFAudio.AVAudioApplication.recordPermission", Behaviour.value("AVFAudio.AVAudioApplication.recordPermission", [self])) } }
+    open class func requestRecordPermission(completionHandler response: @escaping (Bool) -> Void) { Behaviour.call("AVFAudio.AVAudioApplication.requestRecordPermission(completionHandler:)", [response]) }
+    open class func requestRecordPermission() async -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioApplication.requestRecordPermission()", []), "AVFAudio.AVAudioApplication.requestRecordPermission()") }
+    open var microphoneInjectionPermission: AVAudioApplication.MicrophoneInjectionPermission { get { _stubValues.get("AVAudioApplication.microphoneInjectionPermission", "AVFAudio.AVAudioApplication.microphoneInjectionPermission", Behaviour.value("AVFAudio.AVAudioApplication.microphoneInjectionPermission", [self])) } }
+    open class func requestMicrophoneInjectionPermission(completionHandler response: @escaping (AVAudioApplication.MicrophoneInjectionPermission) -> Void) { Behaviour.call("AVFAudio.AVAudioApplication.requestMicrophoneInjectionPermission(completionHandler:)", [response]) }
+    open class func requestMicrophoneInjectionPermission() async -> AVAudioApplication.MicrophoneInjectionPermission { Stub.answer(Behaviour.value("AVFAudio.AVAudioApplication.requestMicrophoneInjectionPermission()", []), "AVFAudio.AVAudioApplication.requestMicrophoneInjectionPermission()") }
+    public class var inputMuteStateChangeNotification: NSNotification.Name { get { Stub.statics.get("AVAudioApplication.inputMuteStateChangeNotification", "AVFAudio.AVAudioApplication.inputMuteStateChangeNotification", Behaviour.value("AVFAudio.AVAudioApplication.inputMuteStateChangeNotification", [])) } }
+    public class var muteStateKey: String { get { Stub.statics.get("AVAudioApplication.muteStateKey", "AVFAudio.AVAudioApplication.muteStateKey", Behaviour.value("AVFAudio.AVAudioApplication.muteStateKey", [])) } }
+    public enum recordPermission: Int, @unchecked Sendable {
+        case undetermined = 1970168948
+        case denied = 1684369017
+        case granted = 1735552628
+    }
+    public enum MicrophoneInjectionPermission: Int, @unchecked Sendable {
+        case serviceDisabled = 1936876659
+        case undetermined = 1970168948
+        case denied = 1684369017
+        case granted = 1735552628
+    }
+}
+extension AVAudioApplication: _StubMakeable {}
 open class AVAudioBuffer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -31,30 +59,376 @@ open class AVAudioBuffer: NSObject {
 }
 extension AVAudioBuffer: _StubMakeable {}
 open class AVAudioPCMBuffer: AVAudioBuffer {
+    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioPCMBuffer() } }
+    public init?(pcmFormat format: AVAudioFormat, frameCapacity: AVAudioFrameCount) { super.init(); _stubValues.set("AVAudioPCMBuffer.frameCapacity", frameCapacity as AVAudioFrameCount); Behaviour.call("AVFAudio.AVAudioPCMBuffer.init(pcmFormat:frameCapacity:)", [self, format, frameCapacity]) }
+    open var frameCapacity: AVAudioFrameCount { get { _stubValues.get("AVAudioPCMBuffer.frameCapacity", "AVFAudio.AVAudioPCMBuffer.frameCapacity", Behaviour.value("AVFAudio.AVAudioPCMBuffer.frameCapacity", [self])) } }
+    open var frameLength: AVAudioFrameCount { get { _stubValues.get("AVAudioPCMBuffer.frameLength", "AVFAudio.AVAudioPCMBuffer.frameLength", Behaviour.value("AVFAudio.AVAudioPCMBuffer.frameLength", [self])) } set { _stubValues.set("AVAudioPCMBuffer.frameLength", newValue); Behaviour.call("AVFAudio.AVAudioPCMBuffer.frameLength=", [self, newValue]) } }
     open var stride: Int { get { _stubValues.get("AVAudioPCMBuffer.stride", "AVFAudio.AVAudioPCMBuffer.stride", Behaviour.value("AVFAudio.AVAudioPCMBuffer.stride", [self])) } }
+    open var floatChannelData: UnsafePointer<UnsafeMutablePointer<Float>>? { get { _stubValues.get("AVAudioPCMBuffer.floatChannelData", "AVFAudio.AVAudioPCMBuffer.floatChannelData", Behaviour.value("AVFAudio.AVAudioPCMBuffer.floatChannelData", [self])) } }
+    open var int16ChannelData: UnsafePointer<UnsafeMutablePointer<Int16>>? { get { _stubValues.get("AVAudioPCMBuffer.int16ChannelData", "AVFAudio.AVAudioPCMBuffer.int16ChannelData", Behaviour.value("AVFAudio.AVAudioPCMBuffer.int16ChannelData", [self])) } }
+    open var int32ChannelData: UnsafePointer<UnsafeMutablePointer<Int32>>? { get { _stubValues.get("AVAudioPCMBuffer.int32ChannelData", "AVFAudio.AVAudioPCMBuffer.int32ChannelData", Behaviour.value("AVFAudio.AVAudioPCMBuffer.int32ChannelData", [self])) } }
+}
+open class AVAudioCompressedBuffer: AVAudioBuffer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioCompressedBuffer() } }
+    public init(format: AVAudioFormat, packetCapacity: AVAudioPacketCount, maximumPacketSize: Int) { super.init(); _stubValues.set("AVAudioBuffer.format", format as AVAudioFormat); _stubValues.set("AVAudioCompressedBuffer.packetCapacity", packetCapacity as AVAudioPacketCount); _stubValues.set("AVAudioCompressedBuffer.maximumPacketSize", maximumPacketSize as Int); Behaviour.call("AVFAudio.AVAudioCompressedBuffer.init(format:packetCapacity:maximumPacketSize:)", [self, format, packetCapacity, maximumPacketSize]) }
+    public init(format: AVAudioFormat, packetCapacity: AVAudioPacketCount) { super.init(); _stubValues.set("AVAudioBuffer.format", format as AVAudioFormat); _stubValues.set("AVAudioCompressedBuffer.packetCapacity", packetCapacity as AVAudioPacketCount); Behaviour.call("AVFAudio.AVAudioCompressedBuffer.init(format:packetCapacity:)", [self, format, packetCapacity]) }
+    open var packetCapacity: AVAudioPacketCount { get { _stubValues.get("AVAudioCompressedBuffer.packetCapacity", "AVFAudio.AVAudioCompressedBuffer.packetCapacity", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.packetCapacity", [self])) } }
+    open var packetCount: AVAudioPacketCount { get { _stubValues.get("AVAudioCompressedBuffer.packetCount", "AVFAudio.AVAudioCompressedBuffer.packetCount", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.packetCount", [self])) } set { _stubValues.set("AVAudioCompressedBuffer.packetCount", newValue); Behaviour.call("AVFAudio.AVAudioCompressedBuffer.packetCount=", [self, newValue]) } }
+    open var maximumPacketSize: Int { get { _stubValues.get("AVAudioCompressedBuffer.maximumPacketSize", "AVFAudio.AVAudioCompressedBuffer.maximumPacketSize", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.maximumPacketSize", [self])) } }
+    open var data: UnsafeMutableRawPointer { get { _stubValues.get("AVAudioCompressedBuffer.data", "AVFAudio.AVAudioCompressedBuffer.data", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.data", [self])) } }
+    open var byteCapacity: UInt32 { get { _stubValues.get("AVAudioCompressedBuffer.byteCapacity", "AVFAudio.AVAudioCompressedBuffer.byteCapacity", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.byteCapacity", [self])) } }
+    open var byteLength: UInt32 { get { _stubValues.get("AVAudioCompressedBuffer.byteLength", "AVFAudio.AVAudioCompressedBuffer.byteLength", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.byteLength", [self])) } set { _stubValues.set("AVAudioCompressedBuffer.byteLength", newValue); Behaviour.call("AVFAudio.AVAudioCompressedBuffer.byteLength=", [self, newValue]) } }
+}
+open class AVAudioChannelLayout: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioChannelLayout() } }
+    open func isEqual(_ object: Any) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioChannelLayout.isEqual(_:)", [self, object]), "AVFAudio.AVAudioChannelLayout.isEqual(_:)") }
+    open var channelCount: AVAudioChannelCount { get { _stubValues.get("AVAudioChannelLayout.channelCount", "AVFAudio.AVAudioChannelLayout.channelCount", Behaviour.value("AVFAudio.AVAudioChannelLayout.channelCount", [self])) } }
+}
+extension AVAudioChannelLayout: _StubMakeable {}
+open class AVAudioConnectionPoint: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioConnectionPoint() } }
+    public init(node: AVAudioNode, bus: AVAudioNodeBus) { super.init(); _stubValues.set("AVAudioConnectionPoint.node", node as AVAudioNode?); _stubValues.set("AVAudioConnectionPoint.bus", bus as AVAudioNodeBus); Behaviour.call("AVFAudio.AVAudioConnectionPoint.init(node:bus:)", [self, node, bus]) }
+    open var node: AVAudioNode? { get { _stubValues.get("AVAudioConnectionPoint.node", "AVFAudio.AVAudioConnectionPoint.node", Behaviour.value("AVFAudio.AVAudioConnectionPoint.node", [self])) } }
+    open var bus: AVAudioNodeBus { get { _stubValues.get("AVAudioConnectionPoint.bus", "AVFAudio.AVAudioConnectionPoint.bus", Behaviour.value("AVFAudio.AVAudioConnectionPoint.bus", [self])) } }
+}
+extension AVAudioConnectionPoint: _StubMakeable {}
+public enum AVAudioConverterPrimeMethod: Int, @unchecked Sendable {
+    case pre = 0
+    case normal = 1
+    case none = 2
+}
+public struct AVAudioConverterPrimeInfo {
+    public init() {}
+    public init(leadingFrames: AVAudioFrameCount, trailingFrames: AVAudioFrameCount) { self.leadingFrames = leadingFrames ; self.trailingFrames = trailingFrames }
+    public var leadingFrames: AVAudioFrameCount = Stub.value("AVFAudio.AVAudioConverterPrimeInfo.leadingFrames")
+    public var trailingFrames: AVAudioFrameCount = Stub.value("AVFAudio.AVAudioConverterPrimeInfo.trailingFrames")
+}
+extension AVAudioConverterPrimeInfo: StubDefault { public static var stubDefault: AVAudioConverterPrimeInfo { AVAudioConverterPrimeInfo() } }
+public enum AVAudioConverterInputStatus: Int, @unchecked Sendable {
+    case haveData = 0
+    case noDataNow = 1
+    case endOfStream = 2
+}
+public enum AVAudioConverterOutputStatus: Int, @unchecked Sendable {
+    case haveData = 0
+    case inputRanDry = 1
+    case endOfStream = 2
+    case error = 3
+}
+open class AVAudioConverter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioConverter() } }
+    public init?(from fromFormat: AVAudioFormat, to toFormat: AVAudioFormat) { super.init(); Behaviour.call("AVFAudio.AVAudioConverter.init(from:to:)", [self, fromFormat, toFormat]) }
+    open func reset() { Behaviour.call("AVFAudio.AVAudioConverter.reset()", [self]) }
+    open var inputFormat: AVAudioFormat { get { _stubValues.get("AVAudioConverter.inputFormat", "AVFAudio.AVAudioConverter.inputFormat", Behaviour.value("AVFAudio.AVAudioConverter.inputFormat", [self])) } }
+    open var outputFormat: AVAudioFormat { get { _stubValues.get("AVAudioConverter.outputFormat", "AVFAudio.AVAudioConverter.outputFormat", Behaviour.value("AVFAudio.AVAudioConverter.outputFormat", [self])) } }
+    open var channelMap: [NSNumber] { get { _stubValues.get("AVAudioConverter.channelMap", "AVFAudio.AVAudioConverter.channelMap", Behaviour.value("AVFAudio.AVAudioConverter.channelMap", [self])) } set { _stubValues.set("AVAudioConverter.channelMap", newValue); Behaviour.call("AVFAudio.AVAudioConverter.channelMap=", [self, newValue]) } }
+    open var magicCookie: Data? { get { _stubValues.get("AVAudioConverter.magicCookie", "AVFAudio.AVAudioConverter.magicCookie", Behaviour.value("AVFAudio.AVAudioConverter.magicCookie", [self])) } set { _stubValues.set("AVAudioConverter.magicCookie", newValue); Behaviour.call("AVFAudio.AVAudioConverter.magicCookie=", [self, newValue]) } }
+    open var downmix: Bool { get { _stubValues.get("AVAudioConverter.downmix", "AVFAudio.AVAudioConverter.downmix", Behaviour.value("AVFAudio.AVAudioConverter.downmix", [self])) } set { _stubValues.set("AVAudioConverter.downmix", newValue); Behaviour.call("AVFAudio.AVAudioConverter.downmix=", [self, newValue]) } }
+    open var dither: Bool { get { _stubValues.get("AVAudioConverter.dither", "AVFAudio.AVAudioConverter.dither", Behaviour.value("AVFAudio.AVAudioConverter.dither", [self])) } set { _stubValues.set("AVAudioConverter.dither", newValue); Behaviour.call("AVFAudio.AVAudioConverter.dither=", [self, newValue]) } }
+    open var sampleRateConverterQuality: Int { get { _stubValues.get("AVAudioConverter.sampleRateConverterQuality", "AVFAudio.AVAudioConverter.sampleRateConverterQuality", Behaviour.value("AVFAudio.AVAudioConverter.sampleRateConverterQuality", [self])) } set { _stubValues.set("AVAudioConverter.sampleRateConverterQuality", newValue); Behaviour.call("AVFAudio.AVAudioConverter.sampleRateConverterQuality=", [self, newValue]) } }
+    open var sampleRateConverterAlgorithm: String? { get { _stubValues.get("AVAudioConverter.sampleRateConverterAlgorithm", "AVFAudio.AVAudioConverter.sampleRateConverterAlgorithm", Behaviour.value("AVFAudio.AVAudioConverter.sampleRateConverterAlgorithm", [self])) } set { _stubValues.set("AVAudioConverter.sampleRateConverterAlgorithm", newValue); Behaviour.call("AVFAudio.AVAudioConverter.sampleRateConverterAlgorithm=", [self, newValue]) } }
+    open var primeMethod: AVAudioConverterPrimeMethod { get { _stubValues.get("AVAudioConverter.primeMethod", "AVFAudio.AVAudioConverter.primeMethod", Behaviour.value("AVFAudio.AVAudioConverter.primeMethod", [self])) } set { _stubValues.set("AVAudioConverter.primeMethod", newValue); Behaviour.call("AVFAudio.AVAudioConverter.primeMethod=", [self, newValue]) } }
+    open var primeInfo: AVAudioConverterPrimeInfo { get { _stubValues.get("AVAudioConverter.primeInfo", "AVFAudio.AVAudioConverter.primeInfo", Behaviour.value("AVFAudio.AVAudioConverter.primeInfo", [self])) } set { _stubValues.set("AVAudioConverter.primeInfo", newValue); Behaviour.call("AVFAudio.AVAudioConverter.primeInfo=", [self, newValue]) } }
+    open func convert(to outputBuffer: AVAudioPCMBuffer, from inputBuffer: AVAudioPCMBuffer) throws { Behaviour.call("AVFAudio.AVAudioConverter.convert(to:from:)", [self, outputBuffer, inputBuffer]) }
+    open func convert(to outputBuffer: AVAudioBuffer, error outError: NSErrorPointer, withInputFrom inputBlock: @escaping AVAudioConverterInputBlock) -> AVAudioConverterOutputStatus { Stub.answer(Behaviour.value("AVFAudio.AVAudioConverter.convert(to:error:withInputFrom:)", [self, outputBuffer, outError, inputBlock]), "AVFAudio.AVAudioConverter.convert(to:error:withInputFrom:)") }
+    open var bitRate: Int { get { _stubValues.get("AVAudioConverter.bitRate", "AVFAudio.AVAudioConverter.bitRate", Behaviour.value("AVFAudio.AVAudioConverter.bitRate", [self])) } set { _stubValues.set("AVAudioConverter.bitRate", newValue); Behaviour.call("AVFAudio.AVAudioConverter.bitRate=", [self, newValue]) } }
+    open var bitRateStrategy: String? { get { _stubValues.get("AVAudioConverter.bitRateStrategy", "AVFAudio.AVAudioConverter.bitRateStrategy", Behaviour.value("AVFAudio.AVAudioConverter.bitRateStrategy", [self])) } set { _stubValues.set("AVAudioConverter.bitRateStrategy", newValue); Behaviour.call("AVFAudio.AVAudioConverter.bitRateStrategy=", [self, newValue]) } }
+    open var maximumOutputPacketSize: Int { get { _stubValues.get("AVAudioConverter.maximumOutputPacketSize", "AVFAudio.AVAudioConverter.maximumOutputPacketSize", Behaviour.value("AVFAudio.AVAudioConverter.maximumOutputPacketSize", [self])) } }
+    open var availableEncodeBitRates: [NSNumber]? { get { _stubValues.get("AVAudioConverter.availableEncodeBitRates", "AVFAudio.AVAudioConverter.availableEncodeBitRates", Behaviour.value("AVFAudio.AVAudioConverter.availableEncodeBitRates", [self])) } }
+    open var applicableEncodeBitRates: [NSNumber]? { get { _stubValues.get("AVAudioConverter.applicableEncodeBitRates", "AVFAudio.AVAudioConverter.applicableEncodeBitRates", Behaviour.value("AVFAudio.AVAudioConverter.applicableEncodeBitRates", [self])) } }
+    open var availableEncodeSampleRates: [NSNumber]? { get { _stubValues.get("AVAudioConverter.availableEncodeSampleRates", "AVFAudio.AVAudioConverter.availableEncodeSampleRates", Behaviour.value("AVFAudio.AVAudioConverter.availableEncodeSampleRates", [self])) } }
+    open var applicableEncodeSampleRates: [NSNumber]? { get { _stubValues.get("AVAudioConverter.applicableEncodeSampleRates", "AVFAudio.AVAudioConverter.applicableEncodeSampleRates", Behaviour.value("AVFAudio.AVAudioConverter.applicableEncodeSampleRates", [self])) } }
+    open var availableEncodeChannelLayoutTags: [NSNumber]? { get { _stubValues.get("AVAudioConverter.availableEncodeChannelLayoutTags", "AVFAudio.AVAudioConverter.availableEncodeChannelLayoutTags", Behaviour.value("AVFAudio.AVAudioConverter.availableEncodeChannelLayoutTags", [self])) } }
+}
+extension AVAudioConverter: _StubMakeable {}
+public enum AVAudioEngineManualRenderingError: OSStatus, @unchecked Sendable {
+    case invalidMode = -80800
+    case initialized = -80801
+    case notRunning = -80802
+}
+extension AVAudioEngineManualRenderingError: StubFirstCase { public static var stubDefault: AVAudioEngineManualRenderingError { .invalidMode } }
+public enum AVAudioEngineManualRenderingStatus: Int, @unchecked Sendable {
+    case error = -1
+    case success = 0
+    case insufficientDataFromInputNode = 1
+    case cannotDoInCurrentContext = 2
+}
+public enum AVAudioEngineManualRenderingMode: Int, @unchecked Sendable {
+    case offline = 0
+    case realtime = 1
+}
+open class AVAudioEngine: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioEngine() } }
+    open func attach(_ node: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.attach(_:)", [self, node]) }
+    open func detach(_ node: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.detach(_:)", [self, node]) }
+    open func connect(_ node1: AVAudioNode, to node2: AVAudioNode, fromBus bus1: AVAudioNodeBus, toBus bus2: AVAudioNodeBus, format: AVAudioFormat?) { Behaviour.call("AVFAudio.AVAudioEngine.connect(_:to:fromBus:toBus:format:)", [self, node1, node2, bus1, bus2, format]) }
+    open func connect(_ node1: AVAudioNode, to node2: AVAudioNode, format: AVAudioFormat?) { Behaviour.call("AVFAudio.AVAudioEngine.connect(_:to:format:)", [self, node1, node2, format]) }
+    open func connect(_ sourceNode: AVAudioNode, to destNodes: [AVAudioConnectionPoint], fromBus sourceBus: AVAudioNodeBus, format: AVAudioFormat?) { Behaviour.call("AVFAudio.AVAudioEngine.connect(_:to:fromBus:format:)", [self, sourceNode, destNodes, sourceBus, format]) }
+    open func disconnectNodeInput(_ node: AVAudioNode, bus: AVAudioNodeBus) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectNodeInput(_:bus:)", [self, node, bus]) }
+    open func disconnectNodeInput(_ node: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectNodeInput(_:)", [self, node]) }
+    open func disconnectNodeOutput(_ node: AVAudioNode, bus: AVAudioNodeBus) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectNodeOutput(_:bus:)", [self, node, bus]) }
+    open func disconnectNodeOutput(_ node: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectNodeOutput(_:)", [self, node]) }
+    open func prepare() { Behaviour.call("AVFAudio.AVAudioEngine.prepare()", [self]) }
+    open func start() throws { Behaviour.call("AVFAudio.AVAudioEngine.start()", [self]) }
+    open func pause() { Behaviour.call("AVFAudio.AVAudioEngine.pause()", [self]) }
+    open func reset() { Behaviour.call("AVFAudio.AVAudioEngine.reset()", [self]) }
+    open func stop() { Behaviour.call("AVFAudio.AVAudioEngine.stop()", [self]) }
+    open func inputConnectionPoint(for node: AVAudioNode, inputBus bus: AVAudioNodeBus) -> AVAudioConnectionPoint? { Stub.answer(Behaviour.value("AVFAudio.AVAudioEngine.inputConnectionPoint(for:inputBus:)", [self, node, bus]), "AVFAudio.AVAudioEngine.inputConnectionPoint(for:inputBus:)") }
+    open func outputConnectionPoints(for node: AVAudioNode, outputBus bus: AVAudioNodeBus) -> [AVAudioConnectionPoint] { Stub.answer(Behaviour.value("AVFAudio.AVAudioEngine.outputConnectionPoints(for:outputBus:)", [self, node, bus]), "AVFAudio.AVAudioEngine.outputConnectionPoints(for:outputBus:)") }
+    open var outputNode: AVAudioOutputNode { get { _stubValues.get("AVAudioEngine.outputNode", "AVFAudio.AVAudioEngine.outputNode", Behaviour.value("AVFAudio.AVAudioEngine.outputNode", [self])) } }
+    open var inputNode: AVAudioInputNode { get { _stubValues.get("AVAudioEngine.inputNode", "AVFAudio.AVAudioEngine.inputNode", Behaviour.value("AVFAudio.AVAudioEngine.inputNode", [self])) } }
+    open var mainMixerNode: AVAudioMixerNode { get { _stubValues.get("AVAudioEngine.mainMixerNode", "AVFAudio.AVAudioEngine.mainMixerNode", Behaviour.value("AVFAudio.AVAudioEngine.mainMixerNode", [self])) } }
+    open var isRunning: Bool { get { _stubValues.get("AVAudioEngine.isRunning", "AVFAudio.AVAudioEngine.isRunning", Behaviour.value("AVFAudio.AVAudioEngine.isRunning", [self])) } }
+    open var isAutoShutdownEnabled: Bool { get { _stubValues.get("AVAudioEngine.isAutoShutdownEnabled", "AVFAudio.AVAudioEngine.isAutoShutdownEnabled", Behaviour.value("AVFAudio.AVAudioEngine.isAutoShutdownEnabled", [self])) } set { _stubValues.set("AVAudioEngine.isAutoShutdownEnabled", newValue); Behaviour.call("AVFAudio.AVAudioEngine.isAutoShutdownEnabled=", [self, newValue]) } }
+    open var attachedNodes: Set<AVAudioNode> { get { _stubValues.get("AVAudioEngine.attachedNodes", "AVFAudio.AVAudioEngine.attachedNodes", Behaviour.value("AVFAudio.AVAudioEngine.attachedNodes", [self])) } }
+    open func enableManualRenderingMode(_ mode: AVAudioEngineManualRenderingMode, format pcmFormat: AVAudioFormat, maximumFrameCount: AVAudioFrameCount) throws { Behaviour.call("AVFAudio.AVAudioEngine.enableManualRenderingMode(_:format:maximumFrameCount:)", [self, mode, pcmFormat, maximumFrameCount]) }
+    open func disableManualRenderingMode() { Behaviour.call("AVFAudio.AVAudioEngine.disableManualRenderingMode()", [self]) }
+    open func renderOffline(_ numberOfFrames: AVAudioFrameCount, to buffer: AVAudioPCMBuffer) throws -> AVAudioEngineManualRenderingStatus { Stub.answer(Behaviour.value("AVFAudio.AVAudioEngine.renderOffline(_:to:)", [self, numberOfFrames, buffer]), "AVFAudio.AVAudioEngine.renderOffline(_:to:)") }
+    open var isInManualRenderingMode: Bool { get { _stubValues.get("AVAudioEngine.isInManualRenderingMode", "AVFAudio.AVAudioEngine.isInManualRenderingMode", Behaviour.value("AVFAudio.AVAudioEngine.isInManualRenderingMode", [self])) } }
+    open var manualRenderingMode: AVAudioEngineManualRenderingMode { get { _stubValues.get("AVAudioEngine.manualRenderingMode", "AVFAudio.AVAudioEngine.manualRenderingMode", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingMode", [self])) } }
+    open var manualRenderingFormat: AVAudioFormat { get { _stubValues.get("AVAudioEngine.manualRenderingFormat", "AVFAudio.AVAudioEngine.manualRenderingFormat", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingFormat", [self])) } }
+    open var manualRenderingMaximumFrameCount: AVAudioFrameCount { get { _stubValues.get("AVAudioEngine.manualRenderingMaximumFrameCount", "AVFAudio.AVAudioEngine.manualRenderingMaximumFrameCount", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingMaximumFrameCount", [self])) } }
+    open var manualRenderingSampleTime: AVAudioFramePosition { get { _stubValues.get("AVAudioEngine.manualRenderingSampleTime", "AVFAudio.AVAudioEngine.manualRenderingSampleTime", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingSampleTime", [self])) } }
+    open func disconnectMIDI(_ sourceNode: AVAudioNode, from destinationNode: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectMIDI(_:from:)", [self, sourceNode, destinationNode]) }
+    open func disconnectMIDI(_ sourceNode: AVAudioNode, from destinationNodes: [AVAudioNode]) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectMIDI(_:from:)", [self, sourceNode, destinationNodes]) }
+    open func disconnectMIDIInput(_ node: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectMIDIInput(_:)", [self, node]) }
+    open func disconnectMIDIOutput(_ node: AVAudioNode) { Behaviour.call("AVFAudio.AVAudioEngine.disconnectMIDIOutput(_:)", [self, node]) }
+}
+extension AVAudioEngine: _StubMakeable {}
+public enum AVAudioEnvironmentDistanceAttenuationModel: Int, @unchecked Sendable {
+    case exponential = 1
+    case inverse = 2
+    case linear = 3
+}
+open class AVAudioEnvironmentDistanceAttenuationParameters: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioEnvironmentDistanceAttenuationParameters() } }
+    open var distanceAttenuationModel: AVAudioEnvironmentDistanceAttenuationModel { get { _stubValues.get("AVAudioEnvironmentDistanceAttenuationParameters.distanceAttenuationModel", "AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.distanceAttenuationModel", Behaviour.value("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.distanceAttenuationModel", [self])) } set { _stubValues.set("AVAudioEnvironmentDistanceAttenuationParameters.distanceAttenuationModel", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.distanceAttenuationModel=", [self, newValue]) } }
+    open var referenceDistance: Float { get { _stubValues.get("AVAudioEnvironmentDistanceAttenuationParameters.referenceDistance", "AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.referenceDistance", Behaviour.value("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.referenceDistance", [self])) } set { _stubValues.set("AVAudioEnvironmentDistanceAttenuationParameters.referenceDistance", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.referenceDistance=", [self, newValue]) } }
+    open var maximumDistance: Float { get { _stubValues.get("AVAudioEnvironmentDistanceAttenuationParameters.maximumDistance", "AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.maximumDistance", Behaviour.value("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.maximumDistance", [self])) } set { _stubValues.set("AVAudioEnvironmentDistanceAttenuationParameters.maximumDistance", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.maximumDistance=", [self, newValue]) } }
+    open var rolloffFactor: Float { get { _stubValues.get("AVAudioEnvironmentDistanceAttenuationParameters.rolloffFactor", "AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.rolloffFactor", Behaviour.value("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.rolloffFactor", [self])) } set { _stubValues.set("AVAudioEnvironmentDistanceAttenuationParameters.rolloffFactor", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentDistanceAttenuationParameters.rolloffFactor=", [self, newValue]) } }
+}
+extension AVAudioEnvironmentDistanceAttenuationParameters: _StubMakeable {}
+open class AVAudioEnvironmentReverbParameters: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioEnvironmentReverbParameters() } }
+    open var enable: Bool { get { _stubValues.get("AVAudioEnvironmentReverbParameters.enable", "AVFAudio.AVAudioEnvironmentReverbParameters.enable", Behaviour.value("AVFAudio.AVAudioEnvironmentReverbParameters.enable", [self])) } set { _stubValues.set("AVAudioEnvironmentReverbParameters.enable", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentReverbParameters.enable=", [self, newValue]) } }
+    open var level: Float { get { _stubValues.get("AVAudioEnvironmentReverbParameters.level", "AVFAudio.AVAudioEnvironmentReverbParameters.level", Behaviour.value("AVFAudio.AVAudioEnvironmentReverbParameters.level", [self])) } set { _stubValues.set("AVAudioEnvironmentReverbParameters.level", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentReverbParameters.level=", [self, newValue]) } }
+    open var filterParameters: AVAudioUnitEQFilterParameters { get { _stubValues.get("AVAudioEnvironmentReverbParameters.filterParameters", "AVFAudio.AVAudioEnvironmentReverbParameters.filterParameters", Behaviour.value("AVFAudio.AVAudioEnvironmentReverbParameters.filterParameters", [self])) } }
+    open func loadFactoryReverbPreset(_ preset: AVAudioUnitReverbPreset) { Behaviour.call("AVFAudio.AVAudioEnvironmentReverbParameters.loadFactoryReverbPreset(_:)", [self, preset]) }
+}
+extension AVAudioEnvironmentReverbParameters: _StubMakeable {}
+public enum AVAudioEnvironmentOutputType: Int, @unchecked Sendable {
+    case auto = 0
+    case headphones = 1
+    case builtInSpeakers = 2
+    case externalSpeakers = 3
+}
+open class AVAudioEnvironmentNode: AVAudioNode, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioEnvironmentNode() } }
+    open var outputType: AVAudioEnvironmentOutputType { get { _stubValues.get("AVAudioEnvironmentNode.outputType", "AVFAudio.AVAudioEnvironmentNode.outputType", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.outputType", [self])) } set { _stubValues.set("AVAudioEnvironmentNode.outputType", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentNode.outputType=", [self, newValue]) } }
+    open var outputVolume: Float { get { _stubValues.get("AVAudioEnvironmentNode.outputVolume", "AVFAudio.AVAudioEnvironmentNode.outputVolume", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.outputVolume", [self])) } set { _stubValues.set("AVAudioEnvironmentNode.outputVolume", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentNode.outputVolume=", [self, newValue]) } }
+    open var nextAvailableInputBus: AVAudioNodeBus { get { _stubValues.get("AVAudioEnvironmentNode.nextAvailableInputBus", "AVFAudio.AVAudioEnvironmentNode.nextAvailableInputBus", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.nextAvailableInputBus", [self])) } }
+    open var listenerPosition: AVAudio3DPoint { get { _stubValues.get("AVAudioEnvironmentNode.listenerPosition", "AVFAudio.AVAudioEnvironmentNode.listenerPosition", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.listenerPosition", [self])) } set { _stubValues.set("AVAudioEnvironmentNode.listenerPosition", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentNode.listenerPosition=", [self, newValue]) } }
+    open var listenerVectorOrientation: AVAudio3DVectorOrientation { get { _stubValues.get("AVAudioEnvironmentNode.listenerVectorOrientation", "AVFAudio.AVAudioEnvironmentNode.listenerVectorOrientation", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.listenerVectorOrientation", [self])) } set { _stubValues.set("AVAudioEnvironmentNode.listenerVectorOrientation", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentNode.listenerVectorOrientation=", [self, newValue]) } }
+    open var listenerAngularOrientation: AVAudio3DAngularOrientation { get { _stubValues.get("AVAudioEnvironmentNode.listenerAngularOrientation", "AVFAudio.AVAudioEnvironmentNode.listenerAngularOrientation", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.listenerAngularOrientation", [self])) } set { _stubValues.set("AVAudioEnvironmentNode.listenerAngularOrientation", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentNode.listenerAngularOrientation=", [self, newValue]) } }
+    open var distanceAttenuationParameters: AVAudioEnvironmentDistanceAttenuationParameters { get { _stubValues.get("AVAudioEnvironmentNode.distanceAttenuationParameters", "AVFAudio.AVAudioEnvironmentNode.distanceAttenuationParameters", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.distanceAttenuationParameters", [self])) } }
+    open var reverbParameters: AVAudioEnvironmentReverbParameters { get { _stubValues.get("AVAudioEnvironmentNode.reverbParameters", "AVFAudio.AVAudioEnvironmentNode.reverbParameters", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.reverbParameters", [self])) } }
+    open var applicableRenderingAlgorithms: [NSNumber] { get { _stubValues.get("AVAudioEnvironmentNode.applicableRenderingAlgorithms", "AVFAudio.AVAudioEnvironmentNode.applicableRenderingAlgorithms", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.applicableRenderingAlgorithms", [self])) } }
+    open var isListenerHeadTrackingEnabled: Bool { get { _stubValues.get("AVAudioEnvironmentNode.isListenerHeadTrackingEnabled", "AVFAudio.AVAudioEnvironmentNode.isListenerHeadTrackingEnabled", Behaviour.value("AVFAudio.AVAudioEnvironmentNode.isListenerHeadTrackingEnabled", [self])) } set { _stubValues.set("AVAudioEnvironmentNode.isListenerHeadTrackingEnabled", newValue); Behaviour.call("AVFAudio.AVAudioEnvironmentNode.isListenerHeadTrackingEnabled=", [self, newValue]) } }
+}
+open class AVAudioFile: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioFile() } }
+    public init(forReading fileURL: URL) throws { super.init(); Behaviour.call("AVFAudio.AVAudioFile.init(forReading:)", [self, fileURL]) }
+    public init(forReading fileURL: URL, commonFormat format: AVAudioCommonFormat, interleaved: Bool) throws { super.init(); Behaviour.call("AVFAudio.AVAudioFile.init(forReading:commonFormat:interleaved:)", [self, fileURL, format, interleaved]) }
+    public init(forWriting fileURL: URL, settings: [String : Any]) throws { super.init(); Behaviour.call("AVFAudio.AVAudioFile.init(forWriting:settings:)", [self, fileURL, settings]) }
+    public init(forWriting fileURL: URL, settings: [String : Any], commonFormat format: AVAudioCommonFormat, interleaved: Bool) throws { super.init(); Behaviour.call("AVFAudio.AVAudioFile.init(forWriting:settings:commonFormat:interleaved:)", [self, fileURL, settings, format, interleaved]) }
+    open func close() { Behaviour.call("AVFAudio.AVAudioFile.close()", [self]) }
+    open func read(into buffer: AVAudioPCMBuffer) throws { Behaviour.call("AVFAudio.AVAudioFile.read(into:)", [self, buffer]) }
+    open func read(into buffer: AVAudioPCMBuffer, frameCount frames: AVAudioFrameCount) throws { Behaviour.call("AVFAudio.AVAudioFile.read(into:frameCount:)", [self, buffer, frames]) }
+    open func write(from buffer: AVAudioPCMBuffer) throws { Behaviour.call("AVFAudio.AVAudioFile.write(from:)", [self, buffer]) }
+    open var isOpen: Bool { get { _stubValues.get("AVAudioFile.isOpen", "AVFAudio.AVAudioFile.isOpen", Behaviour.value("AVFAudio.AVAudioFile.isOpen", [self])) } }
+    open var url: URL { get { _stubValues.get("AVAudioFile.url", "AVFAudio.AVAudioFile.url", Behaviour.value("AVFAudio.AVAudioFile.url", [self])) } }
+    open var fileFormat: AVAudioFormat { get { _stubValues.get("AVAudioFile.fileFormat", "AVFAudio.AVAudioFile.fileFormat", Behaviour.value("AVFAudio.AVAudioFile.fileFormat", [self])) } }
+    open var processingFormat: AVAudioFormat { get { _stubValues.get("AVAudioFile.processingFormat", "AVFAudio.AVAudioFile.processingFormat", Behaviour.value("AVFAudio.AVAudioFile.processingFormat", [self])) } }
+    open var length: AVAudioFramePosition { get { _stubValues.get("AVAudioFile.length", "AVFAudio.AVAudioFile.length", Behaviour.value("AVFAudio.AVAudioFile.length", [self])) } }
+    open var framePosition: AVAudioFramePosition { get { _stubValues.get("AVAudioFile.framePosition", "AVFAudio.AVAudioFile.framePosition", Behaviour.value("AVFAudio.AVAudioFile.framePosition", [self])) } set { _stubValues.set("AVAudioFile.framePosition", newValue); Behaviour.call("AVFAudio.AVAudioFile.framePosition=", [self, newValue]) } }
+}
+extension AVAudioFile: _StubMakeable {}
+public enum AVAudioCommonFormat: UInt, @unchecked Sendable {
+    case otherFormat = 0
+    case pcmFormatFloat32 = 1
+    case pcmFormatFloat64 = 2
+    case pcmFormatInt16 = 3
+    case pcmFormatInt32 = 4
 }
 open class AVAudioFormat: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioFormat() } }
+    public init?(standardFormatWithSampleRate sampleRate: Double, channels: AVAudioChannelCount) { super.init(); Behaviour.call("AVFAudio.AVAudioFormat.init(standardFormatWithSampleRate:channels:)", [self, sampleRate, channels]) }
+    public init(standardFormatWithSampleRate sampleRate: Double, channelLayout layout: AVAudioChannelLayout) { super.init(); _stubValues.set("AVAudioFormat.channelLayout", layout as AVAudioChannelLayout?); Behaviour.call("AVFAudio.AVAudioFormat.init(standardFormatWithSampleRate:channelLayout:)", [self, sampleRate, layout]) }
+    public init?(commonFormat format: AVAudioCommonFormat, sampleRate: Double, channels: AVAudioChannelCount, interleaved: Bool) { super.init(); _stubValues.set("AVAudioFormat.commonFormat", format as AVAudioCommonFormat); _stubValues.set("AVAudioFormat.sampleRate", sampleRate as Double); Behaviour.call("AVFAudio.AVAudioFormat.init(commonFormat:sampleRate:channels:interleaved:)", [self, format, sampleRate, channels, interleaved]) }
+    public init(commonFormat format: AVAudioCommonFormat, sampleRate: Double, interleaved: Bool, channelLayout layout: AVAudioChannelLayout) { super.init(); _stubValues.set("AVAudioFormat.commonFormat", format as AVAudioCommonFormat); _stubValues.set("AVAudioFormat.sampleRate", sampleRate as Double); _stubValues.set("AVAudioFormat.channelLayout", layout as AVAudioChannelLayout?); Behaviour.call("AVFAudio.AVAudioFormat.init(commonFormat:sampleRate:interleaved:channelLayout:)", [self, format, sampleRate, interleaved, layout]) }
     public init?(settings: [String : Any]) { super.init(); _stubValues.set("AVAudioFormat.settings", settings as [String : Any]); Behaviour.call("AVFAudio.AVAudioFormat.init(settings:)", [self, settings]) }
     open func isEqual(_ object: Any) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioFormat.isEqual(_:)", [self, object]), "AVFAudio.AVAudioFormat.isEqual(_:)") }
+    open var isStandard: Bool { get { _stubValues.get("AVAudioFormat.isStandard", "AVFAudio.AVAudioFormat.isStandard", Behaviour.value("AVFAudio.AVAudioFormat.isStandard", [self])) } }
+    open var commonFormat: AVAudioCommonFormat { get { _stubValues.get("AVAudioFormat.commonFormat", "AVFAudio.AVAudioFormat.commonFormat", Behaviour.value("AVFAudio.AVAudioFormat.commonFormat", [self])) } }
+    open var channelCount: AVAudioChannelCount { get { _stubValues.get("AVAudioFormat.channelCount", "AVFAudio.AVAudioFormat.channelCount", Behaviour.value("AVFAudio.AVAudioFormat.channelCount", [self])) } }
+    open var sampleRate: Double { get { _stubValues.get("AVAudioFormat.sampleRate", "AVFAudio.AVAudioFormat.sampleRate", Behaviour.value("AVFAudio.AVAudioFormat.sampleRate", [self])) } }
+    open var isInterleaved: Bool { get { _stubValues.get("AVAudioFormat.isInterleaved", "AVFAudio.AVAudioFormat.isInterleaved", Behaviour.value("AVFAudio.AVAudioFormat.isInterleaved", [self])) } }
+    open var channelLayout: AVAudioChannelLayout? { get { _stubValues.get("AVAudioFormat.channelLayout", "AVFAudio.AVAudioFormat.channelLayout", Behaviour.value("AVFAudio.AVAudioFormat.channelLayout", [self])) } }
+    open var magicCookie: Data? { get { _stubValues.get("AVAudioFormat.magicCookie", "AVFAudio.AVAudioFormat.magicCookie", Behaviour.value("AVFAudio.AVAudioFormat.magicCookie", [self])) } set { _stubValues.set("AVAudioFormat.magicCookie", newValue); Behaviour.call("AVFAudio.AVAudioFormat.magicCookie=", [self, newValue]) } }
     open var settings: [String : Any] { get { _stubValues.get("AVAudioFormat.settings", "AVFAudio.AVAudioFormat.settings", Behaviour.value("AVFAudio.AVAudioFormat.settings", [self])) } }
 }
 extension AVAudioFormat: _StubMakeable {}
+public enum AVAudioVoiceProcessingSpeechActivityEvent: Int, @unchecked Sendable {
+    case started = 0
+    case ended = 1
+}
+public struct AVAudioVoiceProcessingOtherAudioDuckingConfiguration {
+    public init() {}
+    public init(enableAdvancedDucking: ObjCBool, duckingLevel: AVAudioVoiceProcessingOtherAudioDuckingConfiguration.Level) { self.enableAdvancedDucking = enableAdvancedDucking ; self.duckingLevel = duckingLevel }
+    public var enableAdvancedDucking: ObjCBool = Stub.value("AVFAudio.AVAudioVoiceProcessingOtherAudioDuckingConfiguration.enableAdvancedDucking")
+    public var duckingLevel: AVAudioVoiceProcessingOtherAudioDuckingConfiguration.Level = Stub.value("AVFAudio.AVAudioVoiceProcessingOtherAudioDuckingConfiguration.duckingLevel")
+    public enum Level: Int, @unchecked Sendable {
+        case `default` = 0
+        case min = 10
+        case mid = 20
+        case max = 30
+    }
+}
+extension AVAudioVoiceProcessingOtherAudioDuckingConfiguration: StubDefault { public static var stubDefault: AVAudioVoiceProcessingOtherAudioDuckingConfiguration { AVAudioVoiceProcessingOtherAudioDuckingConfiguration() } }
+open class AVAudioIONode: AVAudioNode {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioIONode() } }
+    open var presentationLatency: TimeInterval { get { _stubValues.get("AVAudioIONode.presentationLatency", "AVFAudio.AVAudioIONode.presentationLatency", Behaviour.value("AVFAudio.AVAudioIONode.presentationLatency", [self])) } }
+    open var isVoiceProcessingEnabled: Bool { get { _stubValues.get("AVAudioIONode.isVoiceProcessingEnabled", "AVFAudio.AVAudioIONode.isVoiceProcessingEnabled", Behaviour.value("AVFAudio.AVAudioIONode.isVoiceProcessingEnabled", [self])) } }
+    open func setVoiceProcessingEnabled(_ enabled: Bool) throws { Behaviour.call("AVFAudio.AVAudioIONode.setVoiceProcessingEnabled(_:)", [self, enabled]) }
+}
+open class AVAudioInputNode: AVAudioIONode, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioInputNode() } }
+    open var isVoiceProcessingBypassed: Bool { get { _stubValues.get("AVAudioInputNode.isVoiceProcessingBypassed", "AVFAudio.AVAudioInputNode.isVoiceProcessingBypassed", Behaviour.value("AVFAudio.AVAudioInputNode.isVoiceProcessingBypassed", [self])) } set { _stubValues.set("AVAudioInputNode.isVoiceProcessingBypassed", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.isVoiceProcessingBypassed=", [self, newValue]) } }
+    open var isVoiceProcessingAGCEnabled: Bool { get { _stubValues.get("AVAudioInputNode.isVoiceProcessingAGCEnabled", "AVFAudio.AVAudioInputNode.isVoiceProcessingAGCEnabled", Behaviour.value("AVFAudio.AVAudioInputNode.isVoiceProcessingAGCEnabled", [self])) } set { _stubValues.set("AVAudioInputNode.isVoiceProcessingAGCEnabled", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.isVoiceProcessingAGCEnabled=", [self, newValue]) } }
+    open var isVoiceProcessingInputMuted: Bool { get { _stubValues.get("AVAudioInputNode.isVoiceProcessingInputMuted", "AVFAudio.AVAudioInputNode.isVoiceProcessingInputMuted", Behaviour.value("AVFAudio.AVAudioInputNode.isVoiceProcessingInputMuted", [self])) } set { _stubValues.set("AVAudioInputNode.isVoiceProcessingInputMuted", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.isVoiceProcessingInputMuted=", [self, newValue]) } }
+    open func setMutedSpeechActivityEventListener(_ listenerBlock: ((AVAudioVoiceProcessingSpeechActivityEvent) -> Void)?) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioInputNode.setMutedSpeechActivityEventListener(_:)", [self, listenerBlock]), "AVFAudio.AVAudioInputNode.setMutedSpeechActivityEventListener(_:)") }
+    open var voiceProcessingOtherAudioDuckingConfiguration: AVAudioVoiceProcessingOtherAudioDuckingConfiguration { get { _stubValues.get("AVAudioInputNode.voiceProcessingOtherAudioDuckingConfiguration", "AVFAudio.AVAudioInputNode.voiceProcessingOtherAudioDuckingConfiguration", Behaviour.value("AVFAudio.AVAudioInputNode.voiceProcessingOtherAudioDuckingConfiguration", [self])) } set { _stubValues.set("AVAudioInputNode.voiceProcessingOtherAudioDuckingConfiguration", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.voiceProcessingOtherAudioDuckingConfiguration=", [self, newValue]) } }
+}
+open class AVAudioOutputNode: AVAudioIONode {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioOutputNode() } }
+}
+open class AVAudioMixerNode: AVAudioNode, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioMixerNode() } }
+    open var outputVolume: Float { get { _stubValues.get("AVAudioMixerNode.outputVolume", "AVFAudio.AVAudioMixerNode.outputVolume", Behaviour.value("AVFAudio.AVAudioMixerNode.outputVolume", [self])) } set { _stubValues.set("AVAudioMixerNode.outputVolume", newValue); Behaviour.call("AVFAudio.AVAudioMixerNode.outputVolume=", [self, newValue]) } }
+    open var nextAvailableInputBus: AVAudioNodeBus { get { _stubValues.get("AVAudioMixerNode.nextAvailableInputBus", "AVFAudio.AVAudioMixerNode.nextAvailableInputBus", Behaviour.value("AVFAudio.AVAudioMixerNode.nextAvailableInputBus", [self])) } }
+}
+public protocol AVAudioMixing: AnyObject, AVAudio3DMixing, AVAudioStereoMixing {
+    func destination(forMixer mixer: AVAudioNode, bus: AVAudioNodeBus) -> AVAudioMixingDestination?
+    var volume: Float { get set }
+}
+extension AVAudioMixing {
+    public func destination(forMixer mixer: AVAudioNode, bus: AVAudioNodeBus) -> AVAudioMixingDestination? { Stub.answer(Behaviour.value("AVFAudio.AVAudioMixing.destination(forMixer:bus:)", [mixer, bus]), "AVFAudio.AVAudioMixing.destination(forMixer:bus:)") }
+    public var volume: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioMixing.volume", [self]), "AVFAudio.AVAudioMixing.volume") } set { Behaviour.call("AVFAudio.AVAudioMixing.volume=", [self, newValue]) } }
+}
+public protocol AVAudioStereoMixing: AnyObject {
+    var pan: Float { get set }
+}
+extension AVAudioStereoMixing {
+    public var pan: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioStereoMixing.pan", [self]), "AVFAudio.AVAudioStereoMixing.pan") } set { Behaviour.call("AVFAudio.AVAudioStereoMixing.pan=", [self, newValue]) } }
+}
+public enum AVAudio3DMixingRenderingAlgorithm: Int, @unchecked Sendable {
+    case equalPowerPanning = 0
+    case sphericalHead = 1
+    case HRTF = 2
+    case soundField = 3
+    case stereoPassThrough = 5
+    case HRTFHQ = 6
+    case auto = 7
+}
+public enum AVAudio3DMixingSourceMode: Int, @unchecked Sendable {
+    case spatializeIfMono = 0
+    case bypass = 1
+    case pointSource = 2
+    case ambienceBed = 3
+}
+public enum AVAudio3DMixingPointSourceInHeadMode: Int, @unchecked Sendable {
+    case mono = 0
+    case bypass = 1
+}
+public protocol AVAudio3DMixing: AnyObject {
+    var renderingAlgorithm: AVAudio3DMixingRenderingAlgorithm { get set }
+    var sourceMode: AVAudio3DMixingSourceMode { get set }
+    var pointSourceInHeadMode: AVAudio3DMixingPointSourceInHeadMode { get set }
+    var rate: Float { get set }
+    var reverbBlend: Float { get set }
+    var obstruction: Float { get set }
+    var occlusion: Float { get set }
+    var position: AVAudio3DPoint { get set }
+}
+extension AVAudio3DMixing {
+    public var renderingAlgorithm: AVAudio3DMixingRenderingAlgorithm { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.renderingAlgorithm", [self]), "AVFAudio.AVAudio3DMixing.renderingAlgorithm") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.renderingAlgorithm=", [self, newValue]) } }
+    public var sourceMode: AVAudio3DMixingSourceMode { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.sourceMode", [self]), "AVFAudio.AVAudio3DMixing.sourceMode") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.sourceMode=", [self, newValue]) } }
+    public var pointSourceInHeadMode: AVAudio3DMixingPointSourceInHeadMode { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.pointSourceInHeadMode", [self]), "AVFAudio.AVAudio3DMixing.pointSourceInHeadMode") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.pointSourceInHeadMode=", [self, newValue]) } }
+    public var rate: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.rate", [self]), "AVFAudio.AVAudio3DMixing.rate") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.rate=", [self, newValue]) } }
+    public var reverbBlend: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.reverbBlend", [self]), "AVFAudio.AVAudio3DMixing.reverbBlend") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.reverbBlend=", [self, newValue]) } }
+    public var obstruction: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.obstruction", [self]), "AVFAudio.AVAudio3DMixing.obstruction") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.obstruction=", [self, newValue]) } }
+    public var occlusion: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.occlusion", [self]), "AVFAudio.AVAudio3DMixing.occlusion") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.occlusion=", [self, newValue]) } }
+    public var position: AVAudio3DPoint { get { Stub.answer(Behaviour.value("AVFAudio.AVAudio3DMixing.position", [self]), "AVFAudio.AVAudio3DMixing.position") } set { Behaviour.call("AVFAudio.AVAudio3DMixing.position=", [self, newValue]) } }
+}
+open class AVAudioMixingDestination: NSObject, AVAudioMixing {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioMixingDestination() } }
+    open var connectionPoint: AVAudioConnectionPoint { get { _stubValues.get("AVAudioMixingDestination.connectionPoint", "AVFAudio.AVAudioMixingDestination.connectionPoint", Behaviour.value("AVFAudio.AVAudioMixingDestination.connectionPoint", [self])) } }
+}
+extension AVAudioMixingDestination: _StubMakeable {}
+open class AVAudioNode: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioNode() } }
+    open func reset() { Behaviour.call("AVFAudio.AVAudioNode.reset()", [self]) }
+    open func inputFormat(forBus bus: AVAudioNodeBus) -> AVAudioFormat { Stub.answer(Behaviour.value("AVFAudio.AVAudioNode.inputFormat(forBus:)", [self, bus]), "AVFAudio.AVAudioNode.inputFormat(forBus:)") }
+    open func outputFormat(forBus bus: AVAudioNodeBus) -> AVAudioFormat { Stub.answer(Behaviour.value("AVFAudio.AVAudioNode.outputFormat(forBus:)", [self, bus]), "AVFAudio.AVAudioNode.outputFormat(forBus:)") }
+    open func name(forInputBus bus: AVAudioNodeBus) -> String? { Stub.answer(Behaviour.value("AVFAudio.AVAudioNode.name(forInputBus:)", [self, bus]), "AVFAudio.AVAudioNode.name(forInputBus:)") }
+    open func name(forOutputBus bus: AVAudioNodeBus) -> String? { Stub.answer(Behaviour.value("AVFAudio.AVAudioNode.name(forOutputBus:)", [self, bus]), "AVFAudio.AVAudioNode.name(forOutputBus:)") }
+    open func installTap(onBus bus: AVAudioNodeBus, bufferSize: AVAudioFrameCount, format: AVAudioFormat?, block tapBlock: @escaping AVAudioNodeTapBlock) { Behaviour.call("AVFAudio.AVAudioNode.installTap(onBus:bufferSize:format:block:)", [self, bus, bufferSize, format, tapBlock]) }
+    open func removeTap(onBus bus: AVAudioNodeBus) { Behaviour.call("AVFAudio.AVAudioNode.removeTap(onBus:)", [self, bus]) }
+    open var engine: AVAudioEngine? { get { _stubValues.get("AVAudioNode.engine", "AVFAudio.AVAudioNode.engine", Behaviour.value("AVFAudio.AVAudioNode.engine", [self])) } }
+    open var numberOfInputs: Int { get { _stubValues.get("AVAudioNode.numberOfInputs", "AVFAudio.AVAudioNode.numberOfInputs", Behaviour.value("AVFAudio.AVAudioNode.numberOfInputs", [self])) } }
+    open var numberOfOutputs: Int { get { _stubValues.get("AVAudioNode.numberOfOutputs", "AVFAudio.AVAudioNode.numberOfOutputs", Behaviour.value("AVFAudio.AVAudioNode.numberOfOutputs", [self])) } }
+    open var lastRenderTime: AVAudioTime? { get { _stubValues.get("AVAudioNode.lastRenderTime", "AVFAudio.AVAudioNode.lastRenderTime", Behaviour.value("AVFAudio.AVAudioNode.lastRenderTime", [self])) } }
+    open var latency: TimeInterval { get { _stubValues.get("AVAudioNode.latency", "AVFAudio.AVAudioNode.latency", Behaviour.value("AVFAudio.AVAudioNode.latency", [self])) } }
+    open var outputPresentationLatency: TimeInterval { get { _stubValues.get("AVAudioNode.outputPresentationLatency", "AVFAudio.AVAudioNode.outputPresentationLatency", Behaviour.value("AVFAudio.AVAudioNode.outputPresentationLatency", [self])) } }
+}
+extension AVAudioNode: _StubMakeable {}
 open class AVAudioPlayer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioPlayer() } }
     public init(contentsOf url: URL) throws { super.init(); Behaviour.call("AVFAudio.AVAudioPlayer.init(contentsOf:)", [self, url]) }
     public init(data: Data) throws { super.init(); _stubValues.set("AVAudioPlayer.data", data as Data?); Behaviour.call("AVFAudio.AVAudioPlayer.init(data:)", [self, data]) }
+    public init(contentsOf url: URL, fileTypeHint utiString: String?) throws { super.init(); Behaviour.call("AVFAudio.AVAudioPlayer.init(contentsOf:fileTypeHint:)", [self, url, utiString]) }
+    public init(data: Data, fileTypeHint utiString: String?) throws { super.init(); _stubValues.set("AVAudioPlayer.data", data as Data?); Behaviour.call("AVFAudio.AVAudioPlayer.init(data:fileTypeHint:)", [self, data, utiString]) }
     open func prepareToPlay() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.prepareToPlay()", [self]), "AVFAudio.AVAudioPlayer.prepareToPlay()") }
     open func play() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.play()", [self]), "AVFAudio.AVAudioPlayer.play()") }
     open func play(atTime time: TimeInterval) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.play(atTime:)", [self, time]), "AVFAudio.AVAudioPlayer.play(atTime:)") }
     open func pause() { Behaviour.call("AVFAudio.AVAudioPlayer.pause()", [self]) }
     open func stop() { Behaviour.call("AVFAudio.AVAudioPlayer.stop()", [self]) }
     open var isPlaying: Bool { get { _stubValues.get("AVAudioPlayer.isPlaying", "AVFAudio.AVAudioPlayer.isPlaying", Behaviour.value("AVFAudio.AVAudioPlayer.isPlaying", [self])) } }
+    open var numberOfChannels: Int { get { _stubValues.get("AVAudioPlayer.numberOfChannels", "AVFAudio.AVAudioPlayer.numberOfChannels", Behaviour.value("AVFAudio.AVAudioPlayer.numberOfChannels", [self])) } }
     open var duration: TimeInterval { get { _stubValues.get("AVAudioPlayer.duration", "AVFAudio.AVAudioPlayer.duration", Behaviour.value("AVFAudio.AVAudioPlayer.duration", [self])) } }
     open var delegate: (any AVAudioPlayerDelegate)? { get { _stubValues.get("AVAudioPlayer.delegate", "AVFAudio.AVAudioPlayer.delegate", Behaviour.value("AVFAudio.AVAudioPlayer.delegate", [self])) } set { _stubValues.set("AVAudioPlayer.delegate", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.delegate=", [self, newValue]) } }
     open var url: URL? { get { _stubValues.get("AVAudioPlayer.url", "AVFAudio.AVAudioPlayer.url", Behaviour.value("AVFAudio.AVAudioPlayer.url", [self])) } }
@@ -62,11 +436,18 @@ open class AVAudioPlayer: NSObject {
     open var pan: Float { get { _stubValues.get("AVAudioPlayer.pan", "AVFAudio.AVAudioPlayer.pan", Behaviour.value("AVFAudio.AVAudioPlayer.pan", [self])) } set { _stubValues.set("AVAudioPlayer.pan", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.pan=", [self, newValue]) } }
     open var volume: Float { get { _stubValues.get("AVAudioPlayer.volume", "AVFAudio.AVAudioPlayer.volume", Behaviour.value("AVFAudio.AVAudioPlayer.volume", [self])) } set { _stubValues.set("AVAudioPlayer.volume", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.volume=", [self, newValue]) } }
     open func setVolume(_ volume: Float, fadeDuration duration: TimeInterval) { Behaviour.call("AVFAudio.AVAudioPlayer.setVolume(_:fadeDuration:)", [self, volume, duration]) }
+    open var enableRate: Bool { get { _stubValues.get("AVAudioPlayer.enableRate", "AVFAudio.AVAudioPlayer.enableRate", Behaviour.value("AVFAudio.AVAudioPlayer.enableRate", [self])) } set { _stubValues.set("AVAudioPlayer.enableRate", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.enableRate=", [self, newValue]) } }
     open var rate: Float { get { _stubValues.get("AVAudioPlayer.rate", "AVFAudio.AVAudioPlayer.rate", Behaviour.value("AVFAudio.AVAudioPlayer.rate", [self])) } set { _stubValues.set("AVAudioPlayer.rate", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.rate=", [self, newValue]) } }
     open var currentTime: TimeInterval { get { _stubValues.get("AVAudioPlayer.currentTime", "AVFAudio.AVAudioPlayer.currentTime", Behaviour.value("AVFAudio.AVAudioPlayer.currentTime", [self])) } set { _stubValues.set("AVAudioPlayer.currentTime", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.currentTime=", [self, newValue]) } }
+    open var deviceCurrentTime: TimeInterval { get { _stubValues.get("AVAudioPlayer.deviceCurrentTime", "AVFAudio.AVAudioPlayer.deviceCurrentTime", Behaviour.value("AVFAudio.AVAudioPlayer.deviceCurrentTime", [self])) } }
     open var numberOfLoops: Int { get { _stubValues.get("AVAudioPlayer.numberOfLoops", "AVFAudio.AVAudioPlayer.numberOfLoops", Behaviour.value("AVFAudio.AVAudioPlayer.numberOfLoops", [self])) } set { _stubValues.set("AVAudioPlayer.numberOfLoops", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.numberOfLoops=", [self, newValue]) } }
     open var settings: [String : Any] { get { _stubValues.get("AVAudioPlayer.settings", "AVFAudio.AVAudioPlayer.settings", Behaviour.value("AVFAudio.AVAudioPlayer.settings", [self])) } }
     open var format: AVAudioFormat { get { _stubValues.get("AVAudioPlayer.format", "AVFAudio.AVAudioPlayer.format", Behaviour.value("AVFAudio.AVAudioPlayer.format", [self])) } }
+    open var isMeteringEnabled: Bool { get { _stubValues.get("AVAudioPlayer.isMeteringEnabled", "AVFAudio.AVAudioPlayer.isMeteringEnabled", Behaviour.value("AVFAudio.AVAudioPlayer.isMeteringEnabled", [self])) } set { _stubValues.set("AVAudioPlayer.isMeteringEnabled", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.isMeteringEnabled=", [self, newValue]) } }
+    open func updateMeters() { Behaviour.call("AVFAudio.AVAudioPlayer.updateMeters()", [self]) }
+    open func peakPower(forChannel channelNumber: Int) -> Float { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.peakPower(forChannel:)", [self, channelNumber]), "AVFAudio.AVAudioPlayer.peakPower(forChannel:)") }
+    open func averagePower(forChannel channelNumber: Int) -> Float { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.averagePower(forChannel:)", [self, channelNumber]), "AVFAudio.AVAudioPlayer.averagePower(forChannel:)") }
+    open var channelAssignments: [AVAudioSessionChannelDescription]? { get { _stubValues.get("AVAudioPlayer.channelAssignments", "AVFAudio.AVAudioPlayer.channelAssignments", Behaviour.value("AVFAudio.AVAudioPlayer.channelAssignments", [self])) } set { _stubValues.set("AVAudioPlayer.channelAssignments", newValue); Behaviour.call("AVFAudio.AVAudioPlayer.channelAssignments=", [self, newValue]) } }
 }
 extension AVAudioPlayer: _StubMakeable {}
 public protocol AVAudioPlayerDelegate: AnyObject {
@@ -81,21 +462,240 @@ extension AVAudioPlayerDelegate {
     public func audioPlayerBeginInterruption(_ player: AVAudioPlayer) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerBeginInterruption(_:)", [player]) }
     public func audioPlayerEndInterruption(_ player: AVAudioPlayer, withOptions flags: Int) { Behaviour.call("AVFAudio.AVAudioPlayerDelegate.audioPlayerEndInterruption(_:withOptions:)", [player, flags]) }
 }
+public struct AVAudioPlayerNodeBufferOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var loops: AVAudioPlayerNodeBufferOptions { AVAudioPlayerNodeBufferOptions(rawValue: 1 << 0) }
+    public static var interrupts: AVAudioPlayerNodeBufferOptions { AVAudioPlayerNodeBufferOptions(rawValue: 1 << 1) }
+    public static var interruptsAtLoop: AVAudioPlayerNodeBufferOptions { AVAudioPlayerNodeBufferOptions(rawValue: 1 << 2) }
+}
+public enum AVAudioPlayerNodeCompletionCallbackType: Int, @unchecked Sendable {
+    case dataConsumed = 0
+    case dataRendered = 1
+    case dataPlayedBack = 2
+}
+open class AVAudioPlayerNode: AVAudioNode, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioPlayerNode() } }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, completionHandler: AVAudioNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:completionHandler:)", [self, buffer, completionHandler]) }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer) async { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:)", [self, buffer]) }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType, completionHandler: AVAudioPlayerNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:completionCallbackType:completionHandler:)", [self, buffer, callbackType, completionHandler]) }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType) async -> AVAudioPlayerNodeCompletionCallbackType { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:completionCallbackType:)", [self, buffer, callbackType]), "AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:completionCallbackType:)") }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, at when: AVAudioTime?, options: AVAudioPlayerNodeBufferOptions = [], completionHandler: AVAudioNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:at:options:completionHandler:)", [self, buffer, when, options, completionHandler]) }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, at when: AVAudioTime?, options: AVAudioPlayerNodeBufferOptions = []) async { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:at:options:)", [self, buffer, when, options]) }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, at when: AVAudioTime?, options: AVAudioPlayerNodeBufferOptions = [], completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType, completionHandler: AVAudioPlayerNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:at:options:completionCallbackType:completionHandler:)", [self, buffer, when, options, callbackType, completionHandler]) }
+    open func scheduleBuffer(_ buffer: AVAudioPCMBuffer, at when: AVAudioTime?, options: AVAudioPlayerNodeBufferOptions = [], completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType) async -> AVAudioPlayerNodeCompletionCallbackType { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:at:options:completionCallbackType:)", [self, buffer, when, options, callbackType]), "AVFAudio.AVAudioPlayerNode.scheduleBuffer(_:at:options:completionCallbackType:)") }
+    open func scheduleFile(_ file: AVAudioFile, at when: AVAudioTime?, completionHandler: AVAudioNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleFile(_:at:completionHandler:)", [self, file, when, completionHandler]) }
+    open func scheduleFile(_ file: AVAudioFile, at when: AVAudioTime?) async { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleFile(_:at:)", [self, file, when]) }
+    open func scheduleFile(_ file: AVAudioFile, at when: AVAudioTime?, completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType, completionHandler: AVAudioPlayerNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleFile(_:at:completionCallbackType:completionHandler:)", [self, file, when, callbackType, completionHandler]) }
+    open func scheduleFile(_ file: AVAudioFile, at when: AVAudioTime?, completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType) async -> AVAudioPlayerNodeCompletionCallbackType { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayerNode.scheduleFile(_:at:completionCallbackType:)", [self, file, when, callbackType]), "AVFAudio.AVAudioPlayerNode.scheduleFile(_:at:completionCallbackType:)") }
+    open func scheduleSegment(_ file: AVAudioFile, startingFrame startFrame: AVAudioFramePosition, frameCount numberFrames: AVAudioFrameCount, at when: AVAudioTime?, completionHandler: AVAudioNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleSegment(_:startingFrame:frameCount:at:completionHandler:)", [self, file, startFrame, numberFrames, when, completionHandler]) }
+    open func scheduleSegment(_ file: AVAudioFile, startingFrame startFrame: AVAudioFramePosition, frameCount numberFrames: AVAudioFrameCount, at when: AVAudioTime?) async { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleSegment(_:startingFrame:frameCount:at:)", [self, file, startFrame, numberFrames, when]) }
+    open func scheduleSegment(_ file: AVAudioFile, startingFrame startFrame: AVAudioFramePosition, frameCount numberFrames: AVAudioFrameCount, at when: AVAudioTime?, completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType, completionHandler: AVAudioPlayerNodeCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVAudioPlayerNode.scheduleSegment(_:startingFrame:frameCount:at:completionCallbackType:completionHandler:)", [self, file, startFrame, numberFrames, when, callbackType, completionHandler]) }
+    open func scheduleSegment(_ file: AVAudioFile, startingFrame startFrame: AVAudioFramePosition, frameCount numberFrames: AVAudioFrameCount, at when: AVAudioTime?, completionCallbackType callbackType: AVAudioPlayerNodeCompletionCallbackType) async -> AVAudioPlayerNodeCompletionCallbackType { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayerNode.scheduleSegment(_:startingFrame:frameCount:at:completionCallbackType:)", [self, file, startFrame, numberFrames, when, callbackType]), "AVFAudio.AVAudioPlayerNode.scheduleSegment(_:startingFrame:frameCount:at:completionCallbackType:)") }
+    open func stop() { Behaviour.call("AVFAudio.AVAudioPlayerNode.stop()", [self]) }
+    open func prepare(withFrameCount frameCount: AVAudioFrameCount) { Behaviour.call("AVFAudio.AVAudioPlayerNode.prepare(withFrameCount:)", [self, frameCount]) }
+    open func play() { Behaviour.call("AVFAudio.AVAudioPlayerNode.play()", [self]) }
+    open func play(at when: AVAudioTime?) { Behaviour.call("AVFAudio.AVAudioPlayerNode.play(at:)", [self, when]) }
+    open func pause() { Behaviour.call("AVFAudio.AVAudioPlayerNode.pause()", [self]) }
+    open func nodeTime(forPlayerTime playerTime: AVAudioTime) -> AVAudioTime? { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayerNode.nodeTime(forPlayerTime:)", [self, playerTime]), "AVFAudio.AVAudioPlayerNode.nodeTime(forPlayerTime:)") }
+    open func playerTime(forNodeTime nodeTime: AVAudioTime) -> AVAudioTime? { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayerNode.playerTime(forNodeTime:)", [self, nodeTime]), "AVFAudio.AVAudioPlayerNode.playerTime(forNodeTime:)") }
+    open var isPlaying: Bool { get { _stubValues.get("AVAudioPlayerNode.isPlaying", "AVFAudio.AVAudioPlayerNode.isPlaying", Behaviour.value("AVFAudio.AVAudioPlayerNode.isPlaying", [self])) } }
+}
+open class AVAudioRecorder: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioRecorder() } }
+    public init(url: URL, settings: [String : Any]) throws { super.init(); _stubValues.set("AVAudioRecorder.url", url as URL); _stubValues.set("AVAudioRecorder.settings", settings as [String : Any]); Behaviour.call("AVFAudio.AVAudioRecorder.init(url:settings:)", [self, url, settings]) }
+    public init(url: URL, format: AVAudioFormat) throws { super.init(); _stubValues.set("AVAudioRecorder.url", url as URL); _stubValues.set("AVAudioRecorder.format", format as AVAudioFormat); Behaviour.call("AVFAudio.AVAudioRecorder.init(url:format:)", [self, url, format]) }
+    open func prepareToRecord() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.prepareToRecord()", [self]), "AVFAudio.AVAudioRecorder.prepareToRecord()") }
+    open func record() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.record()", [self]), "AVFAudio.AVAudioRecorder.record()") }
+    open func record(atTime time: TimeInterval) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.record(atTime:)", [self, time]), "AVFAudio.AVAudioRecorder.record(atTime:)") }
+    open func record(forDuration duration: TimeInterval) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.record(forDuration:)", [self, duration]), "AVFAudio.AVAudioRecorder.record(forDuration:)") }
+    open func record(atTime time: TimeInterval, forDuration duration: TimeInterval) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.record(atTime:forDuration:)", [self, time, duration]), "AVFAudio.AVAudioRecorder.record(atTime:forDuration:)") }
+    open func pause() { Behaviour.call("AVFAudio.AVAudioRecorder.pause()", [self]) }
+    open func stop() { Behaviour.call("AVFAudio.AVAudioRecorder.stop()", [self]) }
+    open func deleteRecording() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.deleteRecording()", [self]), "AVFAudio.AVAudioRecorder.deleteRecording()") }
+    open var isRecording: Bool { get { _stubValues.get("AVAudioRecorder.isRecording", "AVFAudio.AVAudioRecorder.isRecording", Behaviour.value("AVFAudio.AVAudioRecorder.isRecording", [self])) } }
+    open var url: URL { get { _stubValues.get("AVAudioRecorder.url", "AVFAudio.AVAudioRecorder.url", Behaviour.value("AVFAudio.AVAudioRecorder.url", [self])) } }
+    open var settings: [String : Any] { get { _stubValues.get("AVAudioRecorder.settings", "AVFAudio.AVAudioRecorder.settings", Behaviour.value("AVFAudio.AVAudioRecorder.settings", [self])) } }
+    open var format: AVAudioFormat { get { _stubValues.get("AVAudioRecorder.format", "AVFAudio.AVAudioRecorder.format", Behaviour.value("AVFAudio.AVAudioRecorder.format", [self])) } }
+    open var delegate: (any AVAudioRecorderDelegate)? { get { _stubValues.get("AVAudioRecorder.delegate", "AVFAudio.AVAudioRecorder.delegate", Behaviour.value("AVFAudio.AVAudioRecorder.delegate", [self])) } set { _stubValues.set("AVAudioRecorder.delegate", newValue); Behaviour.call("AVFAudio.AVAudioRecorder.delegate=", [self, newValue]) } }
+    open var currentTime: TimeInterval { get { _stubValues.get("AVAudioRecorder.currentTime", "AVFAudio.AVAudioRecorder.currentTime", Behaviour.value("AVFAudio.AVAudioRecorder.currentTime", [self])) } }
+    open var deviceCurrentTime: TimeInterval { get { _stubValues.get("AVAudioRecorder.deviceCurrentTime", "AVFAudio.AVAudioRecorder.deviceCurrentTime", Behaviour.value("AVFAudio.AVAudioRecorder.deviceCurrentTime", [self])) } }
+    open var isMeteringEnabled: Bool { get { _stubValues.get("AVAudioRecorder.isMeteringEnabled", "AVFAudio.AVAudioRecorder.isMeteringEnabled", Behaviour.value("AVFAudio.AVAudioRecorder.isMeteringEnabled", [self])) } set { _stubValues.set("AVAudioRecorder.isMeteringEnabled", newValue); Behaviour.call("AVFAudio.AVAudioRecorder.isMeteringEnabled=", [self, newValue]) } }
+    open func updateMeters() { Behaviour.call("AVFAudio.AVAudioRecorder.updateMeters()", [self]) }
+    open func peakPower(forChannel channelNumber: Int) -> Float { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.peakPower(forChannel:)", [self, channelNumber]), "AVFAudio.AVAudioRecorder.peakPower(forChannel:)") }
+    open func averagePower(forChannel channelNumber: Int) -> Float { Stub.answer(Behaviour.value("AVFAudio.AVAudioRecorder.averagePower(forChannel:)", [self, channelNumber]), "AVFAudio.AVAudioRecorder.averagePower(forChannel:)") }
+    open var channelAssignments: [AVAudioSessionChannelDescription]? { get { _stubValues.get("AVAudioRecorder.channelAssignments", "AVFAudio.AVAudioRecorder.channelAssignments", Behaviour.value("AVFAudio.AVAudioRecorder.channelAssignments", [self])) } set { _stubValues.set("AVAudioRecorder.channelAssignments", newValue); Behaviour.call("AVFAudio.AVAudioRecorder.channelAssignments=", [self, newValue]) } }
+}
+extension AVAudioRecorder: _StubMakeable {}
+public protocol AVAudioRecorderDelegate: AnyObject, Sendable {
+    func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool)
+    func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: (any Error)?)
+    func audioRecorderBeginInterruption(_ recorder: AVAudioRecorder)
+    func audioRecorderEndInterruption(_ recorder: AVAudioRecorder, withOptions flags: Int)
+}
+extension AVAudioRecorderDelegate {
+    public func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) { Behaviour.call("AVFAudio.AVAudioRecorderDelegate.audioRecorderDidFinishRecording(_:successfully:)", [recorder, flag]) }
+    public func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: (any Error)?) { Behaviour.call("AVFAudio.AVAudioRecorderDelegate.audioRecorderEncodeErrorDidOccur(_:error:)", [recorder, error]) }
+    public func audioRecorderBeginInterruption(_ recorder: AVAudioRecorder) { Behaviour.call("AVFAudio.AVAudioRecorderDelegate.audioRecorderBeginInterruption(_:)", [recorder]) }
+    public func audioRecorderEndInterruption(_ recorder: AVAudioRecorder, withOptions flags: Int) { Behaviour.call("AVFAudio.AVAudioRecorderDelegate.audioRecorderEndInterruption(_:withOptions:)", [recorder, flags]) }
+}
+public struct AVMusicSequenceLoadOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var smf_ChannelsToTracks: AVMusicSequenceLoadOptions { AVMusicSequenceLoadOptions(rawValue: 1 << 0) }
+}
+public struct _AVBeatRange {
+    public init() {}
+    public var start: AVMusicTimeStamp = Stub.value("AVFAudio._AVBeatRange.start")
+    public var length: AVMusicTimeStamp = Stub.value("AVFAudio._AVBeatRange.length")
+}
+extension _AVBeatRange: StubDefault { public static var stubDefault: _AVBeatRange { _AVBeatRange() } }
+open class AVAudioSequencer: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSequencer() } }
+    public init(audioEngine engine: AVAudioEngine) { super.init(); Behaviour.call("AVFAudio.AVAudioSequencer.init(audioEngine:)", [self, engine]) }
+    open func load(from fileURL: URL, options: AVMusicSequenceLoadOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSequencer.load(from:options:)", [self, fileURL, options]) }
+    open func load(from data: Data, options: AVMusicSequenceLoadOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSequencer.load(from:options:)", [self, data, options]) }
+    open func write(to fileURL: URL, smpteResolution resolution: Int, replaceExisting replace: Bool) throws { Behaviour.call("AVFAudio.AVAudioSequencer.write(to:smpteResolution:replaceExisting:)", [self, fileURL, resolution, replace]) }
+    open func data(withSMPTEResolution SMPTEResolution: Int, error outError: NSErrorPointer) -> Data { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.data(withSMPTEResolution:error:)", [self, SMPTEResolution, outError]), "AVFAudio.AVAudioSequencer.data(withSMPTEResolution:error:)") }
+    open func seconds(forBeats beats: AVMusicTimeStamp) -> TimeInterval { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.seconds(forBeats:)", [self, beats]), "AVFAudio.AVAudioSequencer.seconds(forBeats:)") }
+    open func beats(forSeconds seconds: TimeInterval) -> AVMusicTimeStamp { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.beats(forSeconds:)", [self, seconds]), "AVFAudio.AVAudioSequencer.beats(forSeconds:)") }
+    open func reverseEvents() { Behaviour.call("AVFAudio.AVAudioSequencer.reverseEvents()", [self]) }
+    open func createAndAppendTrack() -> AVMusicTrack { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.createAndAppendTrack()", [self]), "AVFAudio.AVAudioSequencer.createAndAppendTrack()") }
+    open func removeTrack(_ track: AVMusicTrack) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.removeTrack(_:)", [self, track]), "AVFAudio.AVAudioSequencer.removeTrack(_:)") }
+    open func setUserCallback(_ userCallback: AVAudioSequencerUserCallback?) { Behaviour.call("AVFAudio.AVAudioSequencer.setUserCallback(_:)", [self, userCallback]) }
+    open var tracks: [AVMusicTrack] { get { _stubValues.get("AVAudioSequencer.tracks", "AVFAudio.AVAudioSequencer.tracks", Behaviour.value("AVFAudio.AVAudioSequencer.tracks", [self])) } }
+    open var tempoTrack: AVMusicTrack { get { _stubValues.get("AVAudioSequencer.tempoTrack", "AVFAudio.AVAudioSequencer.tempoTrack", Behaviour.value("AVFAudio.AVAudioSequencer.tempoTrack", [self])) } }
+    open var userInfo: [String : Any] { get { _stubValues.get("AVAudioSequencer.userInfo", "AVFAudio.AVAudioSequencer.userInfo", Behaviour.value("AVFAudio.AVAudioSequencer.userInfo", [self])) } }
+    open var currentPositionInSeconds: TimeInterval { get { _stubValues.get("AVAudioSequencer.currentPositionInSeconds", "AVFAudio.AVAudioSequencer.currentPositionInSeconds", Behaviour.value("AVFAudio.AVAudioSequencer.currentPositionInSeconds", [self])) } set { _stubValues.set("AVAudioSequencer.currentPositionInSeconds", newValue); Behaviour.call("AVFAudio.AVAudioSequencer.currentPositionInSeconds=", [self, newValue]) } }
+    open var currentPositionInBeats: TimeInterval { get { _stubValues.get("AVAudioSequencer.currentPositionInBeats", "AVFAudio.AVAudioSequencer.currentPositionInBeats", Behaviour.value("AVFAudio.AVAudioSequencer.currentPositionInBeats", [self])) } set { _stubValues.set("AVAudioSequencer.currentPositionInBeats", newValue); Behaviour.call("AVFAudio.AVAudioSequencer.currentPositionInBeats=", [self, newValue]) } }
+    open var isPlaying: Bool { get { _stubValues.get("AVAudioSequencer.isPlaying", "AVFAudio.AVAudioSequencer.isPlaying", Behaviour.value("AVFAudio.AVAudioSequencer.isPlaying", [self])) } }
+    open var rate: Float { get { _stubValues.get("AVAudioSequencer.rate", "AVFAudio.AVAudioSequencer.rate", Behaviour.value("AVFAudio.AVAudioSequencer.rate", [self])) } set { _stubValues.set("AVAudioSequencer.rate", newValue); Behaviour.call("AVFAudio.AVAudioSequencer.rate=", [self, newValue]) } }
+    open func hostTime(forBeats inBeats: AVMusicTimeStamp, error outError: NSErrorPointer) -> UInt64 { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.hostTime(forBeats:error:)", [self, inBeats, outError]), "AVFAudio.AVAudioSequencer.hostTime(forBeats:error:)") }
+    open func beats(forHostTime inHostTime: UInt64, error outError: NSErrorPointer) -> AVMusicTimeStamp { Stub.answer(Behaviour.value("AVFAudio.AVAudioSequencer.beats(forHostTime:error:)", [self, inHostTime, outError]), "AVFAudio.AVAudioSequencer.beats(forHostTime:error:)") }
+    open func prepareToPlay() { Behaviour.call("AVFAudio.AVAudioSequencer.prepareToPlay()", [self]) }
+    open func start() throws { Behaviour.call("AVFAudio.AVAudioSequencer.start()", [self]) }
+    open func stop() { Behaviour.call("AVFAudio.AVAudioSequencer.stop()", [self]) }
+    public struct InfoDictionaryKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+}
+extension AVAudioSequencer: _StubMakeable {}
+open class AVMusicTrack: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMusicTrack() } }
+    open var destinationAudioUnit: AVAudioUnit? { get { _stubValues.get("AVMusicTrack.destinationAudioUnit", "AVFAudio.AVMusicTrack.destinationAudioUnit", Behaviour.value("AVFAudio.AVMusicTrack.destinationAudioUnit", [self])) } set { _stubValues.set("AVMusicTrack.destinationAudioUnit", newValue); Behaviour.call("AVFAudio.AVMusicTrack.destinationAudioUnit=", [self, newValue]) } }
+    open var loopRange: AVBeatRange { get { _stubValues.get("AVMusicTrack.loopRange", "AVFAudio.AVMusicTrack.loopRange", Behaviour.value("AVFAudio.AVMusicTrack.loopRange", [self])) } set { _stubValues.set("AVMusicTrack.loopRange", newValue); Behaviour.call("AVFAudio.AVMusicTrack.loopRange=", [self, newValue]) } }
+    open var isLoopingEnabled: Bool { get { _stubValues.get("AVMusicTrack.isLoopingEnabled", "AVFAudio.AVMusicTrack.isLoopingEnabled", Behaviour.value("AVFAudio.AVMusicTrack.isLoopingEnabled", [self])) } set { _stubValues.set("AVMusicTrack.isLoopingEnabled", newValue); Behaviour.call("AVFAudio.AVMusicTrack.isLoopingEnabled=", [self, newValue]) } }
+    open var numberOfLoops: Int { get { _stubValues.get("AVMusicTrack.numberOfLoops", "AVFAudio.AVMusicTrack.numberOfLoops", Behaviour.value("AVFAudio.AVMusicTrack.numberOfLoops", [self])) } set { _stubValues.set("AVMusicTrack.numberOfLoops", newValue); Behaviour.call("AVFAudio.AVMusicTrack.numberOfLoops=", [self, newValue]) } }
+    open var offsetTime: AVMusicTimeStamp { get { _stubValues.get("AVMusicTrack.offsetTime", "AVFAudio.AVMusicTrack.offsetTime", Behaviour.value("AVFAudio.AVMusicTrack.offsetTime", [self])) } set { _stubValues.set("AVMusicTrack.offsetTime", newValue); Behaviour.call("AVFAudio.AVMusicTrack.offsetTime=", [self, newValue]) } }
+    open var isMuted: Bool { get { _stubValues.get("AVMusicTrack.isMuted", "AVFAudio.AVMusicTrack.isMuted", Behaviour.value("AVFAudio.AVMusicTrack.isMuted", [self])) } set { _stubValues.set("AVMusicTrack.isMuted", newValue); Behaviour.call("AVFAudio.AVMusicTrack.isMuted=", [self, newValue]) } }
+    open var isSoloed: Bool { get { _stubValues.get("AVMusicTrack.isSoloed", "AVFAudio.AVMusicTrack.isSoloed", Behaviour.value("AVFAudio.AVMusicTrack.isSoloed", [self])) } set { _stubValues.set("AVMusicTrack.isSoloed", newValue); Behaviour.call("AVFAudio.AVMusicTrack.isSoloed=", [self, newValue]) } }
+    open var lengthInBeats: AVMusicTimeStamp { get { _stubValues.get("AVMusicTrack.lengthInBeats", "AVFAudio.AVMusicTrack.lengthInBeats", Behaviour.value("AVFAudio.AVMusicTrack.lengthInBeats", [self])) } set { _stubValues.set("AVMusicTrack.lengthInBeats", newValue); Behaviour.call("AVFAudio.AVMusicTrack.lengthInBeats=", [self, newValue]) } }
+    open var lengthInSeconds: TimeInterval { get { _stubValues.get("AVMusicTrack.lengthInSeconds", "AVFAudio.AVMusicTrack.lengthInSeconds", Behaviour.value("AVFAudio.AVMusicTrack.lengthInSeconds", [self])) } set { _stubValues.set("AVMusicTrack.lengthInSeconds", newValue); Behaviour.call("AVFAudio.AVMusicTrack.lengthInSeconds=", [self, newValue]) } }
+    open var timeResolution: Int { get { _stubValues.get("AVMusicTrack.timeResolution", "AVFAudio.AVMusicTrack.timeResolution", Behaviour.value("AVFAudio.AVMusicTrack.timeResolution", [self])) } }
+    open var usesAutomatedParameters: Bool { get { _stubValues.get("AVMusicTrack.usesAutomatedParameters", "AVFAudio.AVMusicTrack.usesAutomatedParameters", Behaviour.value("AVFAudio.AVMusicTrack.usesAutomatedParameters", [self])) } set { _stubValues.set("AVMusicTrack.usesAutomatedParameters", newValue); Behaviour.call("AVFAudio.AVMusicTrack.usesAutomatedParameters=", [self, newValue]) } }
+    open func addEvent(_ event: AVMusicEvent, at beat: AVMusicTimeStamp) { Behaviour.call("AVFAudio.AVMusicTrack.addEvent(_:at:)", [self, event, beat]) }
+    open func moveEvents(in range: AVBeatRange, by beatAmount: AVMusicTimeStamp) { Behaviour.call("AVFAudio.AVMusicTrack.moveEvents(in:by:)", [self, range, beatAmount]) }
+    open func clearEvents(in range: AVBeatRange) { Behaviour.call("AVFAudio.AVMusicTrack.clearEvents(in:)", [self, range]) }
+    open func cutEvents(in range: AVBeatRange) { Behaviour.call("AVFAudio.AVMusicTrack.cutEvents(in:)", [self, range]) }
+    open func copyEvents(in range: AVBeatRange, from sourceTrack: AVMusicTrack, insertAt insertStartBeat: AVMusicTimeStamp) { Behaviour.call("AVFAudio.AVMusicTrack.copyEvents(in:from:insertAt:)", [self, range, sourceTrack, insertStartBeat]) }
+    open func copyAndMergeEvents(in range: AVBeatRange, from sourceTrack: AVMusicTrack, mergeAt mergeStartBeat: AVMusicTimeStamp) { Behaviour.call("AVFAudio.AVMusicTrack.copyAndMergeEvents(in:from:mergeAt:)", [self, range, sourceTrack, mergeStartBeat]) }
+    open func enumerateEvents(in range: AVBeatRange, using block: (AVMusicEvent, UnsafeMutablePointer<AVMusicTimeStamp>, UnsafeMutablePointer<ObjCBool>) -> Void) { Behaviour.call("AVFAudio.AVMusicTrack.enumerateEvents(in:using:)", [self, range, "<closure>"]) }
+}
+extension AVMusicTrack: _StubMakeable {}
+public enum AVMusicTrackLoopCount: Int, @unchecked Sendable {
+    case forever = -1
+}
 open class AVAudioSession: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSession() } }
     open class func sharedInstance() -> AVAudioSession { Stub.answer(Behaviour.value("AVFAudio.AVAudioSession.sharedInstance()", []), "AVFAudio.AVAudioSession.sharedInstance()") }
+    open var availableCategories: [AVAudioSession.Category] { get { _stubValues.get("AVAudioSession.availableCategories", "AVFAudio.AVAudioSession.availableCategories", Behaviour.value("AVFAudio.AVAudioSession.availableCategories", [self])) } }
     open func setCategory(_ category: AVAudioSession.Category) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:)", [self, category]) }
     open func setCategory(_ category: AVAudioSession.Category, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:options:)", [self, category, options]) }
     open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:options:)", [self, category, mode, options]) }
     open func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, policy: AVAudioSession.RouteSharingPolicy, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:mode:policy:options:)", [self, category, mode, policy, options]) }
     open var category: AVAudioSession.Category { get { _stubValues.get("AVAudioSession.category", "AVFAudio.AVAudioSession.category", Behaviour.value("AVFAudio.AVAudioSession.category", [self])) } }
+    open var categoryOptions: AVAudioSession.CategoryOptions { get { _stubValues.get("AVAudioSession.categoryOptions", "AVFAudio.AVAudioSession.categoryOptions", Behaviour.value("AVFAudio.AVAudioSession.categoryOptions", [self])) } }
+    open var routeSharingPolicy: AVAudioSession.RouteSharingPolicy { get { _stubValues.get("AVAudioSession.routeSharingPolicy", "AVFAudio.AVAudioSession.routeSharingPolicy", Behaviour.value("AVFAudio.AVAudioSession.routeSharingPolicy", [self])) } }
+    open var availableModes: [AVAudioSession.Mode] { get { _stubValues.get("AVAudioSession.availableModes", "AVFAudio.AVAudioSession.availableModes", Behaviour.value("AVFAudio.AVAudioSession.availableModes", [self])) } }
+    open func setMode(_ mode: AVAudioSession.Mode) throws { Behaviour.call("AVFAudio.AVAudioSession.setMode(_:)", [self, mode]) }
     open var mode: AVAudioSession.Mode { get { _stubValues.get("AVAudioSession.mode", "AVFAudio.AVAudioSession.mode", Behaviour.value("AVFAudio.AVAudioSession.mode", [self])) } }
+    open func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws { Behaviour.call("AVFAudio.AVAudioSession.setAllowHapticsAndSystemSoundsDuringRecording(_:)", [self, inValue]) }
+    open var allowHapticsAndSystemSoundsDuringRecording: Bool { get { _stubValues.get("AVAudioSession.allowHapticsAndSystemSoundsDuringRecording", "AVFAudio.AVAudioSession.allowHapticsAndSystemSoundsDuringRecording", Behaviour.value("AVFAudio.AVAudioSession.allowHapticsAndSystemSoundsDuringRecording", [self])) } }
     open var recordPermission: AVAudioSession.RecordPermission { get { _stubValues.get("AVAudioSession.recordPermission", "AVFAudio.AVAudioSession.recordPermission", Behaviour.value("AVFAudio.AVAudioSession.recordPermission", [self])) } }
     open func requestRecordPermission(_ response: @escaping (Bool) -> Void) { Behaviour.call("AVFAudio.AVAudioSession.requestRecordPermission(_:)", [self, response]) }
+    open func overrideOutputAudioPort(_ portOverride: AVAudioSession.PortOverride) throws { Behaviour.call("AVFAudio.AVAudioSession.overrideOutputAudioPort(_:)", [self, portOverride]) }
+    open func setPreferredInput(_ inPort: AVAudioSessionPortDescription?) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredInput(_:)", [self, inPort]) }
+    open var preferredInput: AVAudioSessionPortDescription? { get { _stubValues.get("AVAudioSession.preferredInput", "AVFAudio.AVAudioSession.preferredInput", Behaviour.value("AVFAudio.AVAudioSession.preferredInput", [self])) } }
+    open func setPrefersNoInterruptionsFromSystemAlerts(_ inValue: Bool) throws { Behaviour.call("AVFAudio.AVAudioSession.setPrefersNoInterruptionsFromSystemAlerts(_:)", [self, inValue]) }
+    open var prefersNoInterruptionsFromSystemAlerts: Bool { get { _stubValues.get("AVAudioSession.prefersNoInterruptionsFromSystemAlerts", "AVFAudio.AVAudioSession.prefersNoInterruptionsFromSystemAlerts", Behaviour.value("AVFAudio.AVAudioSession.prefersNoInterruptionsFromSystemAlerts", [self])) } }
     open var renderingMode: AVAudioSession.RenderingMode { get { _stubValues.get("AVAudioSession.renderingMode", "AVFAudio.AVAudioSession.renderingMode", Behaviour.value("AVFAudio.AVAudioSession.renderingMode", [self])) } }
+    open func setPrefersEchoCancelledInput(_ value: Bool) throws { Behaviour.call("AVFAudio.AVAudioSession.setPrefersEchoCancelledInput(_:)", [self, value]) }
+    open var prefersEchoCancelledInput: Bool { get { _stubValues.get("AVAudioSession.prefersEchoCancelledInput", "AVFAudio.AVAudioSession.prefersEchoCancelledInput", Behaviour.value("AVFAudio.AVAudioSession.prefersEchoCancelledInput", [self])) } }
+    open var isEchoCancelledInputEnabled: Bool { get { _stubValues.get("AVAudioSession.isEchoCancelledInputEnabled", "AVFAudio.AVAudioSession.isEchoCancelledInputEnabled", Behaviour.value("AVFAudio.AVAudioSession.isEchoCancelledInputEnabled", [self])) } }
+    open var isEchoCancelledInputAvailable: Bool { get { _stubValues.get("AVAudioSession.isEchoCancelledInputAvailable", "AVFAudio.AVAudioSession.isEchoCancelledInputAvailable", Behaviour.value("AVFAudio.AVAudioSession.isEchoCancelledInputAvailable", [self])) } }
     open func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setActive(_:options:)", [self, active, options]) }
+    open func setPreferredSampleRate(_ sampleRate: Double) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredSampleRate(_:)", [self, sampleRate]) }
+    open var preferredSampleRate: Double { get { _stubValues.get("AVAudioSession.preferredSampleRate", "AVFAudio.AVAudioSession.preferredSampleRate", Behaviour.value("AVFAudio.AVAudioSession.preferredSampleRate", [self])) } }
+    open func setPreferredIOBufferDuration(_ duration: TimeInterval) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredIOBufferDuration(_:)", [self, duration]) }
+    open var preferredIOBufferDuration: TimeInterval { get { _stubValues.get("AVAudioSession.preferredIOBufferDuration", "AVFAudio.AVAudioSession.preferredIOBufferDuration", Behaviour.value("AVFAudio.AVAudioSession.preferredIOBufferDuration", [self])) } }
+    open func setPreferredInputNumberOfChannels(_ count: Int) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredInputNumberOfChannels(_:)", [self, count]) }
+    open var preferredInputNumberOfChannels: Int { get { _stubValues.get("AVAudioSession.preferredInputNumberOfChannels", "AVFAudio.AVAudioSession.preferredInputNumberOfChannels", Behaviour.value("AVFAudio.AVAudioSession.preferredInputNumberOfChannels", [self])) } }
+    open func setPreferredOutputNumberOfChannels(_ count: Int) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredOutputNumberOfChannels(_:)", [self, count]) }
+    open var preferredOutputNumberOfChannels: Int { get { _stubValues.get("AVAudioSession.preferredOutputNumberOfChannels", "AVFAudio.AVAudioSession.preferredOutputNumberOfChannels", Behaviour.value("AVFAudio.AVAudioSession.preferredOutputNumberOfChannels", [self])) } }
+    open func setPreferredInputOrientation(_ orientation: AVAudioSession.StereoOrientation) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredInputOrientation(_:)", [self, orientation]) }
+    open var preferredInputOrientation: AVAudioSession.StereoOrientation { get { _stubValues.get("AVAudioSession.preferredInputOrientation", "AVFAudio.AVAudioSession.preferredInputOrientation", Behaviour.value("AVFAudio.AVAudioSession.preferredInputOrientation", [self])) } }
+    open var inputOrientation: AVAudioSession.StereoOrientation { get { _stubValues.get("AVAudioSession.inputOrientation", "AVFAudio.AVAudioSession.inputOrientation", Behaviour.value("AVFAudio.AVAudioSession.inputOrientation", [self])) } }
+    open var maximumInputNumberOfChannels: Int { get { _stubValues.get("AVAudioSession.maximumInputNumberOfChannels", "AVFAudio.AVAudioSession.maximumInputNumberOfChannels", Behaviour.value("AVFAudio.AVAudioSession.maximumInputNumberOfChannels", [self])) } }
+    open var maximumOutputNumberOfChannels: Int { get { _stubValues.get("AVAudioSession.maximumOutputNumberOfChannels", "AVFAudio.AVAudioSession.maximumOutputNumberOfChannels", Behaviour.value("AVFAudio.AVAudioSession.maximumOutputNumberOfChannels", [self])) } }
+    open func setInputGain(_ gain: Float) throws { Behaviour.call("AVFAudio.AVAudioSession.setInputGain(_:)", [self, gain]) }
+    open var inputGain: Float { get { _stubValues.get("AVAudioSession.inputGain", "AVFAudio.AVAudioSession.inputGain", Behaviour.value("AVFAudio.AVAudioSession.inputGain", [self])) } }
+    open var isInputGainSettable: Bool { get { _stubValues.get("AVAudioSession.isInputGainSettable", "AVFAudio.AVAudioSession.isInputGainSettable", Behaviour.value("AVFAudio.AVAudioSession.isInputGainSettable", [self])) } }
+    open var isInputAvailable: Bool { get { _stubValues.get("AVAudioSession.isInputAvailable", "AVFAudio.AVAudioSession.isInputAvailable", Behaviour.value("AVFAudio.AVAudioSession.isInputAvailable", [self])) } }
+    open var inputDataSources: [AVAudioSessionDataSourceDescription]? { get { _stubValues.get("AVAudioSession.inputDataSources", "AVFAudio.AVAudioSession.inputDataSources", Behaviour.value("AVFAudio.AVAudioSession.inputDataSources", [self])) } }
+    open var inputDataSource: AVAudioSessionDataSourceDescription? { get { _stubValues.get("AVAudioSession.inputDataSource", "AVFAudio.AVAudioSession.inputDataSource", Behaviour.value("AVFAudio.AVAudioSession.inputDataSource", [self])) } }
+    open func setInputDataSource(_ dataSource: AVAudioSessionDataSourceDescription?) throws { Behaviour.call("AVFAudio.AVAudioSession.setInputDataSource(_:)", [self, dataSource]) }
+    open var outputDataSources: [AVAudioSessionDataSourceDescription]? { get { _stubValues.get("AVAudioSession.outputDataSources", "AVFAudio.AVAudioSession.outputDataSources", Behaviour.value("AVFAudio.AVAudioSession.outputDataSources", [self])) } }
+    open var outputDataSource: AVAudioSessionDataSourceDescription? { get { _stubValues.get("AVAudioSession.outputDataSource", "AVFAudio.AVAudioSession.outputDataSource", Behaviour.value("AVFAudio.AVAudioSession.outputDataSource", [self])) } }
+    open func setOutputDataSource(_ dataSource: AVAudioSessionDataSourceDescription?) throws { Behaviour.call("AVFAudio.AVAudioSession.setOutputDataSource(_:)", [self, dataSource]) }
+    open var sampleRate: Double { get { _stubValues.get("AVAudioSession.sampleRate", "AVFAudio.AVAudioSession.sampleRate", Behaviour.value("AVFAudio.AVAudioSession.sampleRate", [self])) } }
+    open var inputNumberOfChannels: Int { get { _stubValues.get("AVAudioSession.inputNumberOfChannels", "AVFAudio.AVAudioSession.inputNumberOfChannels", Behaviour.value("AVFAudio.AVAudioSession.inputNumberOfChannels", [self])) } }
+    open var outputNumberOfChannels: Int { get { _stubValues.get("AVAudioSession.outputNumberOfChannels", "AVFAudio.AVAudioSession.outputNumberOfChannels", Behaviour.value("AVFAudio.AVAudioSession.outputNumberOfChannels", [self])) } }
+    open var inputLatency: TimeInterval { get { _stubValues.get("AVAudioSession.inputLatency", "AVFAudio.AVAudioSession.inputLatency", Behaviour.value("AVFAudio.AVAudioSession.inputLatency", [self])) } }
+    open var outputLatency: TimeInterval { get { _stubValues.get("AVAudioSession.outputLatency", "AVFAudio.AVAudioSession.outputLatency", Behaviour.value("AVFAudio.AVAudioSession.outputLatency", [self])) } }
+    open var ioBufferDuration: TimeInterval { get { _stubValues.get("AVAudioSession.ioBufferDuration", "AVFAudio.AVAudioSession.ioBufferDuration", Behaviour.value("AVFAudio.AVAudioSession.ioBufferDuration", [self])) } }
+    open var supportedOutputChannelLayouts: [AVAudioChannelLayout] { get { _stubValues.get("AVAudioSession.supportedOutputChannelLayouts", "AVFAudio.AVAudioSession.supportedOutputChannelLayouts", Behaviour.value("AVFAudio.AVAudioSession.supportedOutputChannelLayouts", [self])) } }
+    open var isOtherAudioPlaying: Bool { get { _stubValues.get("AVAudioSession.isOtherAudioPlaying", "AVFAudio.AVAudioSession.isOtherAudioPlaying", Behaviour.value("AVFAudio.AVAudioSession.isOtherAudioPlaying", [self])) } }
+    open var secondaryAudioShouldBeSilencedHint: Bool { get { _stubValues.get("AVAudioSession.secondaryAudioShouldBeSilencedHint", "AVFAudio.AVAudioSession.secondaryAudioShouldBeSilencedHint", Behaviour.value("AVFAudio.AVAudioSession.secondaryAudioShouldBeSilencedHint", [self])) } }
+    open var outputVolume: Float { get { _stubValues.get("AVAudioSession.outputVolume", "AVFAudio.AVAudioSession.outputVolume", Behaviour.value("AVFAudio.AVAudioSession.outputVolume", [self])) } }
+    open var promptStyle: AVAudioSession.PromptStyle { get { _stubValues.get("AVAudioSession.promptStyle", "AVFAudio.AVAudioSession.promptStyle", Behaviour.value("AVFAudio.AVAudioSession.promptStyle", [self])) } }
+    open var availableInputs: [AVAudioSessionPortDescription]? { get { _stubValues.get("AVAudioSession.availableInputs", "AVFAudio.AVAudioSession.availableInputs", Behaviour.value("AVFAudio.AVAudioSession.availableInputs", [self])) } }
+    open var currentRoute: AVAudioSessionRouteDescription { get { _stubValues.get("AVAudioSession.currentRoute", "AVFAudio.AVAudioSession.currentRoute", Behaviour.value("AVFAudio.AVAudioSession.currentRoute", [self])) } }
+    open func setAggregatedIOPreference(_ inIOType: AVAudioSession.IOType) throws { Behaviour.call("AVFAudio.AVAudioSession.setAggregatedIOPreference(_:)", [self, inIOType]) }
+    open func setSupportsMultichannelContent(_ inValue: Bool) throws { Behaviour.call("AVFAudio.AVAudioSession.setSupportsMultichannelContent(_:)", [self, inValue]) }
+    open var supportsMultichannelContent: Bool { get { _stubValues.get("AVAudioSession.supportsMultichannelContent", "AVFAudio.AVAudioSession.supportsMultichannelContent", Behaviour.value("AVFAudio.AVAudioSession.supportsMultichannelContent", [self])) } }
+    open func setPrefersInterruptionOnRouteDisconnect(_ inValue: Bool) throws { Behaviour.call("AVFAudio.AVAudioSession.setPrefersInterruptionOnRouteDisconnect(_:)", [self, inValue]) }
+    open var prefersInterruptionOnRouteDisconnect: Bool { get { _stubValues.get("AVAudioSession.prefersInterruptionOnRouteDisconnect", "AVFAudio.AVAudioSession.prefersInterruptionOnRouteDisconnect", Behaviour.value("AVFAudio.AVAudioSession.prefersInterruptionOnRouteDisconnect", [self])) } }
+    open func setPreferredMicrophoneInjectionMode(_ inValue: AVAudioSession.MicrophoneInjectionMode) throws { Behaviour.call("AVFAudio.AVAudioSession.setPreferredMicrophoneInjectionMode(_:)", [self, inValue]) }
+    open var preferredMicrophoneInjectionMode: AVAudioSession.MicrophoneInjectionMode { get { _stubValues.get("AVAudioSession.preferredMicrophoneInjectionMode", "AVFAudio.AVAudioSession.preferredMicrophoneInjectionMode", Behaviour.value("AVFAudio.AVAudioSession.preferredMicrophoneInjectionMode", [self])) } }
+    open var isMicrophoneInjectionAvailable: Bool { get { _stubValues.get("AVAudioSession.isMicrophoneInjectionAvailable", "AVFAudio.AVAudioSession.isMicrophoneInjectionAvailable", Behaviour.value("AVFAudio.AVAudioSession.isMicrophoneInjectionAvailable", [self])) } }
+    public class var interruptionNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.interruptionNotification", "AVFAudio.AVAudioSession.interruptionNotification", Behaviour.value("AVFAudio.AVAudioSession.interruptionNotification", [])) } }
+    public class var routeChangeNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.routeChangeNotification", "AVFAudio.AVAudioSession.routeChangeNotification", Behaviour.value("AVFAudio.AVAudioSession.routeChangeNotification", [])) } }
+    public class var mediaServicesWereLostNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.mediaServicesWereLostNotification", "AVFAudio.AVAudioSession.mediaServicesWereLostNotification", Behaviour.value("AVFAudio.AVAudioSession.mediaServicesWereLostNotification", [])) } }
+    public class var mediaServicesWereResetNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.mediaServicesWereResetNotification", "AVFAudio.AVAudioSession.mediaServicesWereResetNotification", Behaviour.value("AVFAudio.AVAudioSession.mediaServicesWereResetNotification", [])) } }
+    public class var silenceSecondaryAudioHintNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.silenceSecondaryAudioHintNotification", "AVFAudio.AVAudioSession.silenceSecondaryAudioHintNotification", Behaviour.value("AVFAudio.AVAudioSession.silenceSecondaryAudioHintNotification", [])) } }
+    public class var spatialPlaybackCapabilitiesChangedNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.spatialPlaybackCapabilitiesChangedNotification", "AVFAudio.AVAudioSession.spatialPlaybackCapabilitiesChangedNotification", Behaviour.value("AVFAudio.AVAudioSession.spatialPlaybackCapabilitiesChangedNotification", [])) } }
+    public class var renderingModeChangeNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.renderingModeChangeNotification", "AVFAudio.AVAudioSession.renderingModeChangeNotification", Behaviour.value("AVFAudio.AVAudioSession.renderingModeChangeNotification", [])) } }
+    public class var renderingCapabilitiesChangeNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.renderingCapabilitiesChangeNotification", "AVFAudio.AVAudioSession.renderingCapabilitiesChangeNotification", Behaviour.value("AVFAudio.AVAudioSession.renderingCapabilitiesChangeNotification", [])) } }
+    public class var microphoneInjectionCapabilitiesChangeNotification: NSNotification.Name { get { Stub.statics.get("AVAudioSession.microphoneInjectionCapabilitiesChangeNotification", "AVFAudio.AVAudioSession.microphoneInjectionCapabilitiesChangeNotification", Behaviour.value("AVFAudio.AVAudioSession.microphoneInjectionCapabilitiesChangeNotification", [])) } }
     public struct Location: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
@@ -155,6 +755,12 @@ open class AVAudioSession: NSObject, @unchecked Sendable {
         public init(rawValue: UInt) { self.rawValue = rawValue }
         public static var shouldResume: AVAudioSession.InterruptionOptions { AVAudioSession.InterruptionOptions(rawValue: 1 << 0) }
     }
+    public enum InterruptionReason: UInt, @unchecked Sendable {
+        case `default` = 0
+        case appWasSuspended = 1
+        case builtInMicMuted = 2
+        case routeDisconnected = 4
+    }
     public struct SetActiveOptions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
@@ -206,6 +812,448 @@ open class AVAudioSession: NSObject, @unchecked Sendable {
     }
 }
 extension AVAudioSession: _StubMakeable {}
+open class AVAudioSessionChannelDescription: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSessionChannelDescription() } }
+    open var channelName: String { get { _stubValues.get("AVAudioSessionChannelDescription.channelName", "AVFAudio.AVAudioSessionChannelDescription.channelName", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.channelName", [self])) } }
+    open var owningPortUID: String { get { _stubValues.get("AVAudioSessionChannelDescription.owningPortUID", "AVFAudio.AVAudioSessionChannelDescription.owningPortUID", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.owningPortUID", [self])) } }
+    open var channelNumber: Int { get { _stubValues.get("AVAudioSessionChannelDescription.channelNumber", "AVFAudio.AVAudioSessionChannelDescription.channelNumber", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.channelNumber", [self])) } }
+}
+extension AVAudioSessionChannelDescription: _StubMakeable {}
+open class AVAudioSessionDataSourceDescription: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSessionDataSourceDescription() } }
+    open var dataSourceID: NSNumber { get { _stubValues.get("AVAudioSessionDataSourceDescription.dataSourceID", "AVFAudio.AVAudioSessionDataSourceDescription.dataSourceID", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.dataSourceID", [self])) } }
+    open var dataSourceName: String { get { _stubValues.get("AVAudioSessionDataSourceDescription.dataSourceName", "AVFAudio.AVAudioSessionDataSourceDescription.dataSourceName", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.dataSourceName", [self])) } }
+    open var location: AVAudioSession.Location? { get { _stubValues.get("AVAudioSessionDataSourceDescription.location", "AVFAudio.AVAudioSessionDataSourceDescription.location", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.location", [self])) } }
+    open var orientation: AVAudioSession.Orientation? { get { _stubValues.get("AVAudioSessionDataSourceDescription.orientation", "AVFAudio.AVAudioSessionDataSourceDescription.orientation", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.orientation", [self])) } }
+    open var supportedPolarPatterns: [AVAudioSession.PolarPattern]? { get { _stubValues.get("AVAudioSessionDataSourceDescription.supportedPolarPatterns", "AVFAudio.AVAudioSessionDataSourceDescription.supportedPolarPatterns", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.supportedPolarPatterns", [self])) } }
+    open var selectedPolarPattern: AVAudioSession.PolarPattern? { get { _stubValues.get("AVAudioSessionDataSourceDescription.selectedPolarPattern", "AVFAudio.AVAudioSessionDataSourceDescription.selectedPolarPattern", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.selectedPolarPattern", [self])) } }
+    open var preferredPolarPattern: AVAudioSession.PolarPattern? { get { _stubValues.get("AVAudioSessionDataSourceDescription.preferredPolarPattern", "AVFAudio.AVAudioSessionDataSourceDescription.preferredPolarPattern", Behaviour.value("AVFAudio.AVAudioSessionDataSourceDescription.preferredPolarPattern", [self])) } }
+    open func setPreferredPolarPattern(_ pattern: AVAudioSession.PolarPattern?) throws { Behaviour.call("AVFAudio.AVAudioSessionDataSourceDescription.setPreferredPolarPattern(_:)", [self, pattern]) }
+}
+extension AVAudioSessionDataSourceDescription: _StubMakeable {}
+open class AVAudioSessionPortDescription: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSessionPortDescription() } }
+    open var portType: AVAudioSession.Port { get { _stubValues.get("AVAudioSessionPortDescription.portType", "AVFAudio.AVAudioSessionPortDescription.portType", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.portType", [self])) } }
+    open var portName: String { get { _stubValues.get("AVAudioSessionPortDescription.portName", "AVFAudio.AVAudioSessionPortDescription.portName", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.portName", [self])) } }
+    open var uid: String { get { _stubValues.get("AVAudioSessionPortDescription.uid", "AVFAudio.AVAudioSessionPortDescription.uid", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.uid", [self])) } }
+    open var hasHardwareVoiceCallProcessing: Bool { get { _stubValues.get("AVAudioSessionPortDescription.hasHardwareVoiceCallProcessing", "AVFAudio.AVAudioSessionPortDescription.hasHardwareVoiceCallProcessing", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.hasHardwareVoiceCallProcessing", [self])) } }
+    open var isSpatialAudioEnabled: Bool { get { _stubValues.get("AVAudioSessionPortDescription.isSpatialAudioEnabled", "AVFAudio.AVAudioSessionPortDescription.isSpatialAudioEnabled", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.isSpatialAudioEnabled", [self])) } }
+    open var channels: [AVAudioSessionChannelDescription]? { get { _stubValues.get("AVAudioSessionPortDescription.channels", "AVFAudio.AVAudioSessionPortDescription.channels", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.channels", [self])) } }
+    open var dataSources: [AVAudioSessionDataSourceDescription]? { get { _stubValues.get("AVAudioSessionPortDescription.dataSources", "AVFAudio.AVAudioSessionPortDescription.dataSources", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.dataSources", [self])) } }
+    open var selectedDataSource: AVAudioSessionDataSourceDescription? { get { _stubValues.get("AVAudioSessionPortDescription.selectedDataSource", "AVFAudio.AVAudioSessionPortDescription.selectedDataSource", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.selectedDataSource", [self])) } }
+    open var preferredDataSource: AVAudioSessionDataSourceDescription? { get { _stubValues.get("AVAudioSessionPortDescription.preferredDataSource", "AVFAudio.AVAudioSessionPortDescription.preferredDataSource", Behaviour.value("AVFAudio.AVAudioSessionPortDescription.preferredDataSource", [self])) } }
+    open func setPreferredDataSource(_ dataSource: AVAudioSessionDataSourceDescription?) throws { Behaviour.call("AVFAudio.AVAudioSessionPortDescription.setPreferredDataSource(_:)", [self, dataSource]) }
+}
+extension AVAudioSessionPortDescription: _StubMakeable {}
+open class AVAudioSessionRouteDescription: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSessionRouteDescription() } }
+    open var inputs: [AVAudioSessionPortDescription] { get { _stubValues.get("AVAudioSessionRouteDescription.inputs", "AVFAudio.AVAudioSessionRouteDescription.inputs", Behaviour.value("AVFAudio.AVAudioSessionRouteDescription.inputs", [self])) } }
+    open var outputs: [AVAudioSessionPortDescription] { get { _stubValues.get("AVAudioSessionRouteDescription.outputs", "AVFAudio.AVAudioSessionRouteDescription.outputs", Behaviour.value("AVFAudio.AVAudioSessionRouteDescription.outputs", [self])) } }
+}
+extension AVAudioSessionRouteDescription: _StubMakeable {}
+public struct AVAudioSessionActivationOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+}
+public enum AVAudioQuality: Int, @unchecked Sendable {
+    case min = 0
+    case low = 32
+    case medium = 64
+    case high = 96
+    case max = 127
+}
+open class AVAudioSinkNode: AVAudioNode {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioSinkNode() } }
+}
+open class AVAudioSourceNode: AVAudioNode, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioSourceNode() } }
+}
+open class AVAudioTime: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioTime() } }
+    public init(hostTime: UInt64) { super.init(); _stubValues.set("AVAudioTime.hostTime", hostTime as UInt64); Behaviour.call("AVFAudio.AVAudioTime.init(hostTime:)", [self, hostTime]) }
+    public init(sampleTime: AVAudioFramePosition, atRate sampleRate: Double) { super.init(); _stubValues.set("AVAudioTime.sampleTime", sampleTime as AVAudioFramePosition); Behaviour.call("AVFAudio.AVAudioTime.init(sampleTime:atRate:)", [self, sampleTime, sampleRate]) }
+    public init(hostTime: UInt64, sampleTime: AVAudioFramePosition, atRate sampleRate: Double) { super.init(); _stubValues.set("AVAudioTime.hostTime", hostTime as UInt64); _stubValues.set("AVAudioTime.sampleTime", sampleTime as AVAudioFramePosition); Behaviour.call("AVFAudio.AVAudioTime.init(hostTime:sampleTime:atRate:)", [self, hostTime, sampleTime, sampleRate]) }
+    open class func hostTime(forSeconds seconds: TimeInterval) -> UInt64 { Stub.answer(Behaviour.value("AVFAudio.AVAudioTime.hostTime(forSeconds:)", [seconds]), "AVFAudio.AVAudioTime.hostTime(forSeconds:)") }
+    open class func seconds(forHostTime hostTime: UInt64) -> TimeInterval { Stub.answer(Behaviour.value("AVFAudio.AVAudioTime.seconds(forHostTime:)", [hostTime]), "AVFAudio.AVAudioTime.seconds(forHostTime:)") }
+    open func extrapolateTime(fromAnchor anchorTime: AVAudioTime) -> AVAudioTime? { Stub.answer(Behaviour.value("AVFAudio.AVAudioTime.extrapolateTime(fromAnchor:)", [self, anchorTime]), "AVFAudio.AVAudioTime.extrapolateTime(fromAnchor:)") }
+    open var isHostTimeValid: Bool { get { _stubValues.get("AVAudioTime.isHostTimeValid", "AVFAudio.AVAudioTime.isHostTimeValid", Behaviour.value("AVFAudio.AVAudioTime.isHostTimeValid", [self])) } }
+    open var hostTime: UInt64 { get { _stubValues.get("AVAudioTime.hostTime", "AVFAudio.AVAudioTime.hostTime", Behaviour.value("AVFAudio.AVAudioTime.hostTime", [self])) } }
+    open var isSampleTimeValid: Bool { get { _stubValues.get("AVAudioTime.isSampleTimeValid", "AVFAudio.AVAudioTime.isSampleTimeValid", Behaviour.value("AVFAudio.AVAudioTime.isSampleTimeValid", [self])) } }
+    open var sampleTime: AVAudioFramePosition { get { _stubValues.get("AVAudioTime.sampleTime", "AVFAudio.AVAudioTime.sampleTime", Behaviour.value("AVFAudio.AVAudioTime.sampleTime", [self])) } }
+    open var sampleRate: Double { get { _stubValues.get("AVAudioTime.sampleRate", "AVFAudio.AVAudioTime.sampleRate", Behaviour.value("AVFAudio.AVAudioTime.sampleRate", [self])) } }
+}
+extension AVAudioTime: _StubMakeable {}
+public struct AVAudio3DPoint {
+    public init() {}
+    public init(x: Float, y: Float, z: Float) { self.x = x ; self.y = y ; self.z = z }
+    public var x: Float = Stub.value("AVFAudio.AVAudio3DPoint.x")
+    public var y: Float = Stub.value("AVFAudio.AVAudio3DPoint.y")
+    public var z: Float = Stub.value("AVFAudio.AVAudio3DPoint.z")
+}
+extension AVAudio3DPoint: StubDefault { public static var stubDefault: AVAudio3DPoint { AVAudio3DPoint() } }
+public struct AVAudio3DVectorOrientation {
+    public init() {}
+    public init(forward: AVAudio3DVector, up: AVAudio3DVector) { self.forward = forward ; self.up = up }
+    public var forward: AVAudio3DVector = Stub.value("AVFAudio.AVAudio3DVectorOrientation.forward")
+    public var up: AVAudio3DVector = Stub.value("AVFAudio.AVAudio3DVectorOrientation.up")
+}
+extension AVAudio3DVectorOrientation: StubDefault { public static var stubDefault: AVAudio3DVectorOrientation { AVAudio3DVectorOrientation() } }
+public struct AVAudio3DAngularOrientation {
+    public init() {}
+    public init(yaw: Float, pitch: Float, roll: Float) { self.yaw = yaw ; self.pitch = pitch ; self.roll = roll }
+    public var yaw: Float = Stub.value("AVFAudio.AVAudio3DAngularOrientation.yaw")
+    public var pitch: Float = Stub.value("AVFAudio.AVAudio3DAngularOrientation.pitch")
+    public var roll: Float = Stub.value("AVFAudio.AVAudio3DAngularOrientation.roll")
+}
+extension AVAudio3DAngularOrientation: StubDefault { public static var stubDefault: AVAudio3DAngularOrientation { AVAudio3DAngularOrientation() } }
+open class AVAudioUnit: AVAudioNode {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnit() } }
+    open func loadPreset(at url: URL) throws { Behaviour.call("AVFAudio.AVAudioUnit.loadPreset(at:)", [self, url]) }
+    open var name: String { get { _stubValues.get("AVAudioUnit.name", "AVFAudio.AVAudioUnit.name", Behaviour.value("AVFAudio.AVAudioUnit.name", [self])) } }
+    open var manufacturerName: String { get { _stubValues.get("AVAudioUnit.manufacturerName", "AVFAudio.AVAudioUnit.manufacturerName", Behaviour.value("AVFAudio.AVAudioUnit.manufacturerName", [self])) } }
+    open var version: Int { get { _stubValues.get("AVAudioUnit.version", "AVFAudio.AVAudioUnit.version", Behaviour.value("AVFAudio.AVAudioUnit.version", [self])) } }
+}
+open class AVAudioUnitComponent: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioUnitComponent() } }
+    open var name: String { get { _stubValues.get("AVAudioUnitComponent.name", "AVFAudio.AVAudioUnitComponent.name", Behaviour.value("AVFAudio.AVAudioUnitComponent.name", [self])) } }
+    open var typeName: String { get { _stubValues.get("AVAudioUnitComponent.typeName", "AVFAudio.AVAudioUnitComponent.typeName", Behaviour.value("AVFAudio.AVAudioUnitComponent.typeName", [self])) } }
+    open var localizedTypeName: String { get { _stubValues.get("AVAudioUnitComponent.localizedTypeName", "AVFAudio.AVAudioUnitComponent.localizedTypeName", Behaviour.value("AVFAudio.AVAudioUnitComponent.localizedTypeName", [self])) } }
+    open var manufacturerName: String { get { _stubValues.get("AVAudioUnitComponent.manufacturerName", "AVFAudio.AVAudioUnitComponent.manufacturerName", Behaviour.value("AVFAudio.AVAudioUnitComponent.manufacturerName", [self])) } }
+    open var version: Int { get { _stubValues.get("AVAudioUnitComponent.version", "AVFAudio.AVAudioUnitComponent.version", Behaviour.value("AVFAudio.AVAudioUnitComponent.version", [self])) } }
+    open var versionString: String { get { _stubValues.get("AVAudioUnitComponent.versionString", "AVFAudio.AVAudioUnitComponent.versionString", Behaviour.value("AVFAudio.AVAudioUnitComponent.versionString", [self])) } }
+    open var isSandboxSafe: Bool { get { _stubValues.get("AVAudioUnitComponent.isSandboxSafe", "AVFAudio.AVAudioUnitComponent.isSandboxSafe", Behaviour.value("AVFAudio.AVAudioUnitComponent.isSandboxSafe", [self])) } }
+    open var hasMIDIInput: Bool { get { _stubValues.get("AVAudioUnitComponent.hasMIDIInput", "AVFAudio.AVAudioUnitComponent.hasMIDIInput", Behaviour.value("AVFAudio.AVAudioUnitComponent.hasMIDIInput", [self])) } }
+    open var hasMIDIOutput: Bool { get { _stubValues.get("AVAudioUnitComponent.hasMIDIOutput", "AVFAudio.AVAudioUnitComponent.hasMIDIOutput", Behaviour.value("AVFAudio.AVAudioUnitComponent.hasMIDIOutput", [self])) } }
+    open var allTagNames: [String] { get { _stubValues.get("AVAudioUnitComponent.allTagNames", "AVFAudio.AVAudioUnitComponent.allTagNames", Behaviour.value("AVFAudio.AVAudioUnitComponent.allTagNames", [self])) } }
+    open var passesAUVal: Bool { get { _stubValues.get("AVAudioUnitComponent.passesAUVal", "AVFAudio.AVAudioUnitComponent.passesAUVal", Behaviour.value("AVFAudio.AVAudioUnitComponent.passesAUVal", [self])) } }
+    open var configurationDictionary: [String : Any] { get { _stubValues.get("AVAudioUnitComponent.configurationDictionary", "AVFAudio.AVAudioUnitComponent.configurationDictionary", Behaviour.value("AVFAudio.AVAudioUnitComponent.configurationDictionary", [self])) } }
+}
+extension AVAudioUnitComponent: _StubMakeable {}
+open class AVAudioUnitComponentManager: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioUnitComponentManager() } }
+    open var tagNames: [String] { get { _stubValues.get("AVAudioUnitComponentManager.tagNames", "AVFAudio.AVAudioUnitComponentManager.tagNames", Behaviour.value("AVFAudio.AVAudioUnitComponentManager.tagNames", [self])) } }
+    open var standardLocalizedTagNames: [String] { get { _stubValues.get("AVAudioUnitComponentManager.standardLocalizedTagNames", "AVFAudio.AVAudioUnitComponentManager.standardLocalizedTagNames", Behaviour.value("AVFAudio.AVAudioUnitComponentManager.standardLocalizedTagNames", [self])) } }
+    open class func shared() -> Self { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitComponentManager.shared()", []), "AVFAudio.AVAudioUnitComponentManager.shared()") }
+    open func components(passingTest testHandler: @escaping (AVAudioUnitComponent, UnsafeMutablePointer<ObjCBool>) -> Bool) -> [AVAudioUnitComponent] { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitComponentManager.components(passingTest:)", [self, testHandler]), "AVFAudio.AVAudioUnitComponentManager.components(passingTest:)") }
+    public class var registrationsChangedNotification: NSNotification.Name { get { Stub.statics.get("AVAudioUnitComponentManager.registrationsChangedNotification", "AVFAudio.AVAudioUnitComponentManager.registrationsChangedNotification", Behaviour.value("AVFAudio.AVAudioUnitComponentManager.registrationsChangedNotification", [])) } }
+}
+extension AVAudioUnitComponentManager: _StubMakeable {}
+open class AVAudioUnitDelay: AVAudioUnitEffect {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitDelay() } }
+    open var delayTime: TimeInterval { get { _stubValues.get("AVAudioUnitDelay.delayTime", "AVFAudio.AVAudioUnitDelay.delayTime", Behaviour.value("AVFAudio.AVAudioUnitDelay.delayTime", [self])) } set { _stubValues.set("AVAudioUnitDelay.delayTime", newValue); Behaviour.call("AVFAudio.AVAudioUnitDelay.delayTime=", [self, newValue]) } }
+    open var feedback: Float { get { _stubValues.get("AVAudioUnitDelay.feedback", "AVFAudio.AVAudioUnitDelay.feedback", Behaviour.value("AVFAudio.AVAudioUnitDelay.feedback", [self])) } set { _stubValues.set("AVAudioUnitDelay.feedback", newValue); Behaviour.call("AVFAudio.AVAudioUnitDelay.feedback=", [self, newValue]) } }
+    open var lowPassCutoff: Float { get { _stubValues.get("AVAudioUnitDelay.lowPassCutoff", "AVFAudio.AVAudioUnitDelay.lowPassCutoff", Behaviour.value("AVFAudio.AVAudioUnitDelay.lowPassCutoff", [self])) } set { _stubValues.set("AVAudioUnitDelay.lowPassCutoff", newValue); Behaviour.call("AVFAudio.AVAudioUnitDelay.lowPassCutoff=", [self, newValue]) } }
+    open var wetDryMix: Float { get { _stubValues.get("AVAudioUnitDelay.wetDryMix", "AVFAudio.AVAudioUnitDelay.wetDryMix", Behaviour.value("AVFAudio.AVAudioUnitDelay.wetDryMix", [self])) } set { _stubValues.set("AVAudioUnitDelay.wetDryMix", newValue); Behaviour.call("AVFAudio.AVAudioUnitDelay.wetDryMix=", [self, newValue]) } }
+}
+public enum AVAudioUnitDistortionPreset: Int, @unchecked Sendable {
+    case drumsBitBrush = 0
+    case drumsBufferBeats = 1
+    case drumsLoFi = 2
+    case multiBrokenSpeaker = 3
+    case multiCellphoneConcert = 4
+    case multiDecimated1 = 5
+    case multiDecimated2 = 6
+    case multiDecimated3 = 7
+    case multiDecimated4 = 8
+    case multiDistortedFunk = 9
+    case multiDistortedCubed = 10
+    case multiDistortedSquared = 11
+    case multiEcho1 = 12
+    case multiEcho2 = 13
+    case multiEchoTight1 = 14
+    case multiEchoTight2 = 15
+    case multiEverythingIsBroken = 16
+    case speechAlienChatter = 17
+    case speechCosmicInterference = 18
+    case speechGoldenPi = 19
+    case speechRadioTower = 20
+    case speechWaves = 21
+}
+open class AVAudioUnitDistortion: AVAudioUnitEffect {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitDistortion() } }
+    open func loadFactoryPreset(_ preset: AVAudioUnitDistortionPreset) { Behaviour.call("AVFAudio.AVAudioUnitDistortion.loadFactoryPreset(_:)", [self, preset]) }
+    open var preGain: Float { get { _stubValues.get("AVAudioUnitDistortion.preGain", "AVFAudio.AVAudioUnitDistortion.preGain", Behaviour.value("AVFAudio.AVAudioUnitDistortion.preGain", [self])) } set { _stubValues.set("AVAudioUnitDistortion.preGain", newValue); Behaviour.call("AVFAudio.AVAudioUnitDistortion.preGain=", [self, newValue]) } }
+    open var wetDryMix: Float { get { _stubValues.get("AVAudioUnitDistortion.wetDryMix", "AVFAudio.AVAudioUnitDistortion.wetDryMix", Behaviour.value("AVFAudio.AVAudioUnitDistortion.wetDryMix", [self])) } set { _stubValues.set("AVAudioUnitDistortion.wetDryMix", newValue); Behaviour.call("AVFAudio.AVAudioUnitDistortion.wetDryMix=", [self, newValue]) } }
+}
+public enum AVAudioUnitEQFilterType: Int, @unchecked Sendable {
+    case parametric = 0
+    case lowPass = 1
+    case highPass = 2
+    case resonantLowPass = 3
+    case resonantHighPass = 4
+    case bandPass = 5
+    case bandStop = 6
+    case lowShelf = 7
+    case highShelf = 8
+    case resonantLowShelf = 9
+    case resonantHighShelf = 10
+}
+open class AVAudioUnitEQFilterParameters: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioUnitEQFilterParameters() } }
+    open var filterType: AVAudioUnitEQFilterType { get { _stubValues.get("AVAudioUnitEQFilterParameters.filterType", "AVFAudio.AVAudioUnitEQFilterParameters.filterType", Behaviour.value("AVFAudio.AVAudioUnitEQFilterParameters.filterType", [self])) } set { _stubValues.set("AVAudioUnitEQFilterParameters.filterType", newValue); Behaviour.call("AVFAudio.AVAudioUnitEQFilterParameters.filterType=", [self, newValue]) } }
+    open var frequency: Float { get { _stubValues.get("AVAudioUnitEQFilterParameters.frequency", "AVFAudio.AVAudioUnitEQFilterParameters.frequency", Behaviour.value("AVFAudio.AVAudioUnitEQFilterParameters.frequency", [self])) } set { _stubValues.set("AVAudioUnitEQFilterParameters.frequency", newValue); Behaviour.call("AVFAudio.AVAudioUnitEQFilterParameters.frequency=", [self, newValue]) } }
+    open var bandwidth: Float { get { _stubValues.get("AVAudioUnitEQFilterParameters.bandwidth", "AVFAudio.AVAudioUnitEQFilterParameters.bandwidth", Behaviour.value("AVFAudio.AVAudioUnitEQFilterParameters.bandwidth", [self])) } set { _stubValues.set("AVAudioUnitEQFilterParameters.bandwidth", newValue); Behaviour.call("AVFAudio.AVAudioUnitEQFilterParameters.bandwidth=", [self, newValue]) } }
+    open var gain: Float { get { _stubValues.get("AVAudioUnitEQFilterParameters.gain", "AVFAudio.AVAudioUnitEQFilterParameters.gain", Behaviour.value("AVFAudio.AVAudioUnitEQFilterParameters.gain", [self])) } set { _stubValues.set("AVAudioUnitEQFilterParameters.gain", newValue); Behaviour.call("AVFAudio.AVAudioUnitEQFilterParameters.gain=", [self, newValue]) } }
+    open var bypass: Bool { get { _stubValues.get("AVAudioUnitEQFilterParameters.bypass", "AVFAudio.AVAudioUnitEQFilterParameters.bypass", Behaviour.value("AVFAudio.AVAudioUnitEQFilterParameters.bypass", [self])) } set { _stubValues.set("AVAudioUnitEQFilterParameters.bypass", newValue); Behaviour.call("AVFAudio.AVAudioUnitEQFilterParameters.bypass=", [self, newValue]) } }
+}
+extension AVAudioUnitEQFilterParameters: _StubMakeable {}
+open class AVAudioUnitEffect: AVAudioUnit {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitEffect() } }
+    open var bypass: Bool { get { _stubValues.get("AVAudioUnitEffect.bypass", "AVFAudio.AVAudioUnitEffect.bypass", Behaviour.value("AVFAudio.AVAudioUnitEffect.bypass", [self])) } set { _stubValues.set("AVAudioUnitEffect.bypass", newValue); Behaviour.call("AVFAudio.AVAudioUnitEffect.bypass=", [self, newValue]) } }
+}
+open class AVAudioUnitGenerator: AVAudioUnit, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitGenerator() } }
+    open var bypass: Bool { get { _stubValues.get("AVAudioUnitGenerator.bypass", "AVFAudio.AVAudioUnitGenerator.bypass", Behaviour.value("AVFAudio.AVAudioUnitGenerator.bypass", [self])) } set { _stubValues.set("AVAudioUnitGenerator.bypass", newValue); Behaviour.call("AVFAudio.AVAudioUnitGenerator.bypass=", [self, newValue]) } }
+}
+open class AVAudioUnitMIDIInstrument: AVAudioUnit, AVAudioMixing {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitMIDIInstrument() } }
+    open func startNote(_ note: UInt8, withVelocity velocity: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.startNote(_:withVelocity:onChannel:)", [self, note, velocity, channel]) }
+    open func stopNote(_ note: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.stopNote(_:onChannel:)", [self, note, channel]) }
+    open func sendController(_ controller: UInt8, withValue value: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendController(_:withValue:onChannel:)", [self, controller, value, channel]) }
+    open func sendPitchBend(_ pitchbend: UInt16, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendPitchBend(_:onChannel:)", [self, pitchbend, channel]) }
+    open func sendPressure(_ pressure: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendPressure(_:onChannel:)", [self, pressure, channel]) }
+    open func sendPressure(forKey key: UInt8, withValue value: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendPressure(forKey:withValue:onChannel:)", [self, key, value, channel]) }
+    open func sendProgramChange(_ program: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendProgramChange(_:onChannel:)", [self, program, channel]) }
+    open func sendProgramChange(_ program: UInt8, bankMSB: UInt8, bankLSB: UInt8, onChannel channel: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendProgramChange(_:bankMSB:bankLSB:onChannel:)", [self, program, bankMSB, bankLSB, channel]) }
+    open func sendMIDIEvent(_ midiStatus: UInt8, data1: UInt8, data2: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendMIDIEvent(_:data1:data2:)", [self, midiStatus, data1, data2]) }
+    open func sendMIDIEvent(_ midiStatus: UInt8, data1: UInt8) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendMIDIEvent(_:data1:)", [self, midiStatus, data1]) }
+    open func sendMIDISysExEvent(_ midiData: Data) { Behaviour.call("AVFAudio.AVAudioUnitMIDIInstrument.sendMIDISysExEvent(_:)", [self, midiData]) }
+}
+public enum AVAudioUnitReverbPreset: Int, @unchecked Sendable {
+    case smallRoom = 0
+    case mediumRoom = 1
+    case largeRoom = 2
+    case mediumHall = 3
+    case largeHall = 4
+    case plate = 5
+    case mediumChamber = 6
+    case largeChamber = 7
+    case cathedral = 8
+    case largeRoom2 = 9
+    case mediumHall2 = 10
+    case mediumHall3 = 11
+    case largeHall2 = 12
+}
+open class AVAudioUnitReverb: AVAudioUnitEffect {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitReverb() } }
+    open func loadFactoryPreset(_ preset: AVAudioUnitReverbPreset) { Behaviour.call("AVFAudio.AVAudioUnitReverb.loadFactoryPreset(_:)", [self, preset]) }
+    open var wetDryMix: Float { get { _stubValues.get("AVAudioUnitReverb.wetDryMix", "AVFAudio.AVAudioUnitReverb.wetDryMix", Behaviour.value("AVFAudio.AVAudioUnitReverb.wetDryMix", [self])) } set { _stubValues.set("AVAudioUnitReverb.wetDryMix", newValue); Behaviour.call("AVFAudio.AVAudioUnitReverb.wetDryMix=", [self, newValue]) } }
+}
+open class AVAudioUnitSampler: AVAudioUnitMIDIInstrument {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitSampler() } }
+    open func loadSoundBankInstrument(at bankURL: URL, program: UInt8, bankMSB: UInt8, bankLSB: UInt8) throws { Behaviour.call("AVFAudio.AVAudioUnitSampler.loadSoundBankInstrument(at:program:bankMSB:bankLSB:)", [self, bankURL, program, bankMSB, bankLSB]) }
+    open func loadInstrument(at instrumentURL: URL) throws { Behaviour.call("AVFAudio.AVAudioUnitSampler.loadInstrument(at:)", [self, instrumentURL]) }
+    open func loadAudioFiles(at audioFiles: [URL]) throws { Behaviour.call("AVFAudio.AVAudioUnitSampler.loadAudioFiles(at:)", [self, audioFiles]) }
+    open var stereoPan: Float { get { _stubValues.get("AVAudioUnitSampler.stereoPan", "AVFAudio.AVAudioUnitSampler.stereoPan", Behaviour.value("AVFAudio.AVAudioUnitSampler.stereoPan", [self])) } set { _stubValues.set("AVAudioUnitSampler.stereoPan", newValue); Behaviour.call("AVFAudio.AVAudioUnitSampler.stereoPan=", [self, newValue]) } }
+    open var overallGain: Float { get { _stubValues.get("AVAudioUnitSampler.overallGain", "AVFAudio.AVAudioUnitSampler.overallGain", Behaviour.value("AVFAudio.AVAudioUnitSampler.overallGain", [self])) } set { _stubValues.set("AVAudioUnitSampler.overallGain", newValue); Behaviour.call("AVFAudio.AVAudioUnitSampler.overallGain=", [self, newValue]) } }
+    open var masterGain: Float { get { _stubValues.get("AVAudioUnitSampler.masterGain", "AVFAudio.AVAudioUnitSampler.masterGain", Behaviour.value("AVFAudio.AVAudioUnitSampler.masterGain", [self])) } set { _stubValues.set("AVAudioUnitSampler.masterGain", newValue); Behaviour.call("AVFAudio.AVAudioUnitSampler.masterGain=", [self, newValue]) } }
+    open var globalTuning: Float { get { _stubValues.get("AVAudioUnitSampler.globalTuning", "AVFAudio.AVAudioUnitSampler.globalTuning", Behaviour.value("AVFAudio.AVAudioUnitSampler.globalTuning", [self])) } set { _stubValues.set("AVAudioUnitSampler.globalTuning", newValue); Behaviour.call("AVFAudio.AVAudioUnitSampler.globalTuning=", [self, newValue]) } }
+}
+open class AVAudioUnitTimeEffect: AVAudioUnit {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitTimeEffect() } }
+    open var bypass: Bool { get { _stubValues.get("AVAudioUnitTimeEffect.bypass", "AVFAudio.AVAudioUnitTimeEffect.bypass", Behaviour.value("AVFAudio.AVAudioUnitTimeEffect.bypass", [self])) } set { _stubValues.set("AVAudioUnitTimeEffect.bypass", newValue); Behaviour.call("AVFAudio.AVAudioUnitTimeEffect.bypass=", [self, newValue]) } }
+}
+open class AVAudioUnitTimePitch: AVAudioUnitTimeEffect {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitTimePitch() } }
+    open var rate: Float { get { _stubValues.get("AVAudioUnitTimePitch.rate", "AVFAudio.AVAudioUnitTimePitch.rate", Behaviour.value("AVFAudio.AVAudioUnitTimePitch.rate", [self])) } set { _stubValues.set("AVAudioUnitTimePitch.rate", newValue); Behaviour.call("AVFAudio.AVAudioUnitTimePitch.rate=", [self, newValue]) } }
+    open var pitch: Float { get { _stubValues.get("AVAudioUnitTimePitch.pitch", "AVFAudio.AVAudioUnitTimePitch.pitch", Behaviour.value("AVFAudio.AVAudioUnitTimePitch.pitch", [self])) } set { _stubValues.set("AVAudioUnitTimePitch.pitch", newValue); Behaviour.call("AVFAudio.AVAudioUnitTimePitch.pitch=", [self, newValue]) } }
+    open var overlap: Float { get { _stubValues.get("AVAudioUnitTimePitch.overlap", "AVFAudio.AVAudioUnitTimePitch.overlap", Behaviour.value("AVFAudio.AVAudioUnitTimePitch.overlap", [self])) } set { _stubValues.set("AVAudioUnitTimePitch.overlap", newValue); Behaviour.call("AVFAudio.AVAudioUnitTimePitch.overlap=", [self, newValue]) } }
+}
+open class AVAudioUnitVarispeed: AVAudioUnitTimeEffect {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioUnitVarispeed() } }
+    open var rate: Float { get { _stubValues.get("AVAudioUnitVarispeed.rate", "AVFAudio.AVAudioUnitVarispeed.rate", Behaviour.value("AVFAudio.AVAudioUnitVarispeed.rate", [self])) } set { _stubValues.set("AVAudioUnitVarispeed.rate", newValue); Behaviour.call("AVFAudio.AVAudioUnitVarispeed.rate=", [self, newValue]) } }
+}
+open class AVMIDIPlayer: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMIDIPlayer() } }
+    public init(contentsOf inURL: URL, soundBankURL bankURL: URL?) throws { super.init(); Behaviour.call("AVFAudio.AVMIDIPlayer.init(contentsOf:soundBankURL:)", [self, inURL, bankURL]) }
+    public init(data: Data, soundBankURL bankURL: URL?) throws { super.init(); Behaviour.call("AVFAudio.AVMIDIPlayer.init(data:soundBankURL:)", [self, data, bankURL]) }
+    open func prepareToPlay() { Behaviour.call("AVFAudio.AVMIDIPlayer.prepareToPlay()", [self]) }
+    open func play(_ completionHandler: AVMIDIPlayerCompletionHandler? = nil) { Behaviour.call("AVFAudio.AVMIDIPlayer.play(_:)", [self, completionHandler]) }
+    open func play() async { Behaviour.call("AVFAudio.AVMIDIPlayer.play()", [self]) }
+    open func stop() { Behaviour.call("AVFAudio.AVMIDIPlayer.stop()", [self]) }
+    open var duration: TimeInterval { get { _stubValues.get("AVMIDIPlayer.duration", "AVFAudio.AVMIDIPlayer.duration", Behaviour.value("AVFAudio.AVMIDIPlayer.duration", [self])) } }
+    open var isPlaying: Bool { get { _stubValues.get("AVMIDIPlayer.isPlaying", "AVFAudio.AVMIDIPlayer.isPlaying", Behaviour.value("AVFAudio.AVMIDIPlayer.isPlaying", [self])) } }
+    open var rate: Float { get { _stubValues.get("AVMIDIPlayer.rate", "AVFAudio.AVMIDIPlayer.rate", Behaviour.value("AVFAudio.AVMIDIPlayer.rate", [self])) } set { _stubValues.set("AVMIDIPlayer.rate", newValue); Behaviour.call("AVFAudio.AVMIDIPlayer.rate=", [self, newValue]) } }
+    open var currentPosition: TimeInterval { get { _stubValues.get("AVMIDIPlayer.currentPosition", "AVFAudio.AVMIDIPlayer.currentPosition", Behaviour.value("AVFAudio.AVMIDIPlayer.currentPosition", [self])) } set { _stubValues.set("AVMIDIPlayer.currentPosition", newValue); Behaviour.call("AVFAudio.AVMIDIPlayer.currentPosition=", [self, newValue]) } }
+}
+extension AVMIDIPlayer: _StubMakeable {}
+open class AVMusicEvent: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMusicEvent() } }
+}
+extension AVMusicEvent: _StubMakeable {}
+open class AVMIDINoteEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDINoteEvent() } }
+    public init(channel: UInt32, key keyNum: UInt32, velocity: UInt32, duration: AVMusicTimeStamp) { super.init(); _stubValues.set("AVMIDINoteEvent.channel", channel as UInt32); _stubValues.set("AVMIDINoteEvent.key", keyNum as UInt32); _stubValues.set("AVMIDINoteEvent.velocity", velocity as UInt32); _stubValues.set("AVMIDINoteEvent.duration", duration as AVMusicTimeStamp); Behaviour.call("AVFAudio.AVMIDINoteEvent.init(channel:key:velocity:duration:)", [self, channel, keyNum, velocity, duration]) }
+    open var channel: UInt32 { get { _stubValues.get("AVMIDINoteEvent.channel", "AVFAudio.AVMIDINoteEvent.channel", Behaviour.value("AVFAudio.AVMIDINoteEvent.channel", [self])) } set { _stubValues.set("AVMIDINoteEvent.channel", newValue); Behaviour.call("AVFAudio.AVMIDINoteEvent.channel=", [self, newValue]) } }
+    open var key: UInt32 { get { _stubValues.get("AVMIDINoteEvent.key", "AVFAudio.AVMIDINoteEvent.key", Behaviour.value("AVFAudio.AVMIDINoteEvent.key", [self])) } set { _stubValues.set("AVMIDINoteEvent.key", newValue); Behaviour.call("AVFAudio.AVMIDINoteEvent.key=", [self, newValue]) } }
+    open var velocity: UInt32 { get { _stubValues.get("AVMIDINoteEvent.velocity", "AVFAudio.AVMIDINoteEvent.velocity", Behaviour.value("AVFAudio.AVMIDINoteEvent.velocity", [self])) } set { _stubValues.set("AVMIDINoteEvent.velocity", newValue); Behaviour.call("AVFAudio.AVMIDINoteEvent.velocity=", [self, newValue]) } }
+    open var duration: AVMusicTimeStamp { get { _stubValues.get("AVMIDINoteEvent.duration", "AVFAudio.AVMIDINoteEvent.duration", Behaviour.value("AVFAudio.AVMIDINoteEvent.duration", [self])) } set { _stubValues.set("AVMIDINoteEvent.duration", newValue); Behaviour.call("AVFAudio.AVMIDINoteEvent.duration=", [self, newValue]) } }
+}
+open class AVMIDIChannelEvent: AVMusicEvent {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIChannelEvent() } }
+    open var channel: UInt32 { get { _stubValues.get("AVMIDIChannelEvent.channel", "AVFAudio.AVMIDIChannelEvent.channel", Behaviour.value("AVFAudio.AVMIDIChannelEvent.channel", [self])) } set { _stubValues.set("AVMIDIChannelEvent.channel", newValue); Behaviour.call("AVFAudio.AVMIDIChannelEvent.channel=", [self, newValue]) } }
+}
+open class AVMIDIControlChangeEvent: AVMIDIChannelEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIControlChangeEvent() } }
+    public init(channel: UInt32, messageType: AVMIDIControlChangeEvent.MessageType, value: UInt32) { super.init(); _stubValues.set("AVMIDIChannelEvent.channel", channel as UInt32); _stubValues.set("AVMIDIControlChangeEvent.messageType", messageType as AVMIDIControlChangeEvent.MessageType); _stubValues.set("AVMIDIControlChangeEvent.value", value as UInt32); Behaviour.call("AVFAudio.AVMIDIControlChangeEvent.init(channel:messageType:value:)", [self, channel, messageType, value]) }
+    open var messageType: AVMIDIControlChangeEvent.MessageType { get { _stubValues.get("AVMIDIControlChangeEvent.messageType", "AVFAudio.AVMIDIControlChangeEvent.messageType", Behaviour.value("AVFAudio.AVMIDIControlChangeEvent.messageType", [self])) } }
+    open var value: UInt32 { get { _stubValues.get("AVMIDIControlChangeEvent.value", "AVFAudio.AVMIDIControlChangeEvent.value", Behaviour.value("AVFAudio.AVMIDIControlChangeEvent.value", [self])) } }
+    public enum MessageType: Int, @unchecked Sendable {
+        case bankSelect = 0
+        case modWheel = 1
+        case breath = 2
+        case foot = 4
+        case portamentoTime = 5
+        case dataEntry = 6
+        case volume = 7
+        case balance = 8
+        case pan = 10
+        case expression = 11
+        case sustain = 64
+        case portamento = 65
+        case sostenuto = 66
+        case soft = 67
+        case legatoPedal = 68
+        case hold2Pedal = 69
+        case filterResonance = 71
+        case releaseTime = 72
+        case attackTime = 73
+        case brightness = 74
+        case decayTime = 75
+        case vibratoRate = 76
+        case vibratoDepth = 77
+        case vibratoDelay = 78
+        case reverbLevel = 91
+        case chorusLevel = 93
+        case RPN_LSB = 100
+        case RPN_MSB = 101
+        case allSoundOff = 120
+        case resetAllControllers = 121
+        case allNotesOff = 123
+        case omniModeOff = 124
+        case omniModeOn = 125
+        case monoModeOn = 126
+        case monoModeOff = 127
+    }
+}
+open class AVMIDIPolyPressureEvent: AVMIDIChannelEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIPolyPressureEvent() } }
+    public init(channel: UInt32, key: UInt32, pressure: UInt32) { super.init(); _stubValues.set("AVMIDIChannelEvent.channel", channel as UInt32); _stubValues.set("AVMIDIPolyPressureEvent.key", key as UInt32); _stubValues.set("AVMIDIPolyPressureEvent.pressure", pressure as UInt32); Behaviour.call("AVFAudio.AVMIDIPolyPressureEvent.init(channel:key:pressure:)", [self, channel, key, pressure]) }
+    open var key: UInt32 { get { _stubValues.get("AVMIDIPolyPressureEvent.key", "AVFAudio.AVMIDIPolyPressureEvent.key", Behaviour.value("AVFAudio.AVMIDIPolyPressureEvent.key", [self])) } set { _stubValues.set("AVMIDIPolyPressureEvent.key", newValue); Behaviour.call("AVFAudio.AVMIDIPolyPressureEvent.key=", [self, newValue]) } }
+    open var pressure: UInt32 { get { _stubValues.get("AVMIDIPolyPressureEvent.pressure", "AVFAudio.AVMIDIPolyPressureEvent.pressure", Behaviour.value("AVFAudio.AVMIDIPolyPressureEvent.pressure", [self])) } set { _stubValues.set("AVMIDIPolyPressureEvent.pressure", newValue); Behaviour.call("AVFAudio.AVMIDIPolyPressureEvent.pressure=", [self, newValue]) } }
+}
+open class AVMIDIProgramChangeEvent: AVMIDIChannelEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIProgramChangeEvent() } }
+    public init(channel: UInt32, programNumber: UInt32) { super.init(); _stubValues.set("AVMIDIChannelEvent.channel", channel as UInt32); _stubValues.set("AVMIDIProgramChangeEvent.programNumber", programNumber as UInt32); Behaviour.call("AVFAudio.AVMIDIProgramChangeEvent.init(channel:programNumber:)", [self, channel, programNumber]) }
+    open var programNumber: UInt32 { get { _stubValues.get("AVMIDIProgramChangeEvent.programNumber", "AVFAudio.AVMIDIProgramChangeEvent.programNumber", Behaviour.value("AVFAudio.AVMIDIProgramChangeEvent.programNumber", [self])) } set { _stubValues.set("AVMIDIProgramChangeEvent.programNumber", newValue); Behaviour.call("AVFAudio.AVMIDIProgramChangeEvent.programNumber=", [self, newValue]) } }
+}
+open class AVMIDIChannelPressureEvent: AVMIDIChannelEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIChannelPressureEvent() } }
+    public init(channel: UInt32, pressure: UInt32) { super.init(); _stubValues.set("AVMIDIChannelEvent.channel", channel as UInt32); _stubValues.set("AVMIDIChannelPressureEvent.pressure", pressure as UInt32); Behaviour.call("AVFAudio.AVMIDIChannelPressureEvent.init(channel:pressure:)", [self, channel, pressure]) }
+    open var pressure: UInt32 { get { _stubValues.get("AVMIDIChannelPressureEvent.pressure", "AVFAudio.AVMIDIChannelPressureEvent.pressure", Behaviour.value("AVFAudio.AVMIDIChannelPressureEvent.pressure", [self])) } set { _stubValues.set("AVMIDIChannelPressureEvent.pressure", newValue); Behaviour.call("AVFAudio.AVMIDIChannelPressureEvent.pressure=", [self, newValue]) } }
+}
+open class AVMIDIPitchBendEvent: AVMIDIChannelEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIPitchBendEvent() } }
+    public init(channel: UInt32, value: UInt32) { super.init(); _stubValues.set("AVMIDIChannelEvent.channel", channel as UInt32); _stubValues.set("AVMIDIPitchBendEvent.value", value as UInt32); Behaviour.call("AVFAudio.AVMIDIPitchBendEvent.init(channel:value:)", [self, channel, value]) }
+    open var value: UInt32 { get { _stubValues.get("AVMIDIPitchBendEvent.value", "AVFAudio.AVMIDIPitchBendEvent.value", Behaviour.value("AVFAudio.AVMIDIPitchBendEvent.value", [self])) } set { _stubValues.set("AVMIDIPitchBendEvent.value", newValue); Behaviour.call("AVFAudio.AVMIDIPitchBendEvent.value=", [self, newValue]) } }
+}
+open class AVMIDISysexEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDISysexEvent() } }
+    public init(data: Data) { super.init(); Behaviour.call("AVFAudio.AVMIDISysexEvent.init(data:)", [self, data]) }
+    open var sizeInBytes: UInt32 { get { _stubValues.get("AVMIDISysexEvent.sizeInBytes", "AVFAudio.AVMIDISysexEvent.sizeInBytes", Behaviour.value("AVFAudio.AVMIDISysexEvent.sizeInBytes", [self])) } }
+}
+open class AVMIDIMetaEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMIDIMetaEvent() } }
+    public init(type: AVMIDIMetaEvent.EventType, data: Data) { super.init(); _stubValues.set("AVMIDIMetaEvent.type", type as AVMIDIMetaEvent.EventType); Behaviour.call("AVFAudio.AVMIDIMetaEvent.init(type:data:)", [self, type, data]) }
+    open var type: AVMIDIMetaEvent.EventType { get { _stubValues.get("AVMIDIMetaEvent.type", "AVFAudio.AVMIDIMetaEvent.type", Behaviour.value("AVFAudio.AVMIDIMetaEvent.type", [self])) } }
+    public enum EventType: Int, @unchecked Sendable {
+        case sequenceNumber = 0
+        case text = 1
+        case copyright = 2
+        case trackName = 3
+        case instrument = 4
+        case lyric = 5
+        case marker = 6
+        case cuePoint = 7
+        case midiChannel = 32
+        case midiPort = 33
+        case endOfTrack = 47
+        case tempo = 81
+        case smpteOffset = 84
+        case timeSignature = 88
+        case keySignature = 89
+        case proprietaryEvent = 127
+    }
+}
+open class AVMusicUserEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMusicUserEvent() } }
+    public init(data: Data) { super.init(); Behaviour.call("AVFAudio.AVMusicUserEvent.init(data:)", [self, data]) }
+    open var sizeInBytes: UInt32 { get { _stubValues.get("AVMusicUserEvent.sizeInBytes", "AVFAudio.AVMusicUserEvent.sizeInBytes", Behaviour.value("AVFAudio.AVMusicUserEvent.sizeInBytes", [self])) } }
+}
+open class AVExtendedNoteOnEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVExtendedNoteOnEvent() } }
+    public init(midiNote: Float, velocity: Float, groupID: UInt32, duration: AVMusicTimeStamp) { super.init(); _stubValues.set("AVExtendedNoteOnEvent.midiNote", midiNote as Float); _stubValues.set("AVExtendedNoteOnEvent.velocity", velocity as Float); _stubValues.set("AVExtendedNoteOnEvent.groupID", groupID as UInt32); _stubValues.set("AVExtendedNoteOnEvent.duration", duration as AVMusicTimeStamp); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.init(midiNote:velocity:groupID:duration:)", [self, midiNote, velocity, groupID, duration]) }
+    public init(midiNote: Float, velocity: Float, instrumentID: UInt32, groupID: UInt32, duration: AVMusicTimeStamp) { super.init(); _stubValues.set("AVExtendedNoteOnEvent.midiNote", midiNote as Float); _stubValues.set("AVExtendedNoteOnEvent.velocity", velocity as Float); _stubValues.set("AVExtendedNoteOnEvent.instrumentID", instrumentID as UInt32); _stubValues.set("AVExtendedNoteOnEvent.groupID", groupID as UInt32); _stubValues.set("AVExtendedNoteOnEvent.duration", duration as AVMusicTimeStamp); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.init(midiNote:velocity:instrumentID:groupID:duration:)", [self, midiNote, velocity, instrumentID, groupID, duration]) }
+    open var midiNote: Float { get { _stubValues.get("AVExtendedNoteOnEvent.midiNote", "AVFAudio.AVExtendedNoteOnEvent.midiNote", Behaviour.value("AVFAudio.AVExtendedNoteOnEvent.midiNote", [self])) } set { _stubValues.set("AVExtendedNoteOnEvent.midiNote", newValue); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.midiNote=", [self, newValue]) } }
+    open var velocity: Float { get { _stubValues.get("AVExtendedNoteOnEvent.velocity", "AVFAudio.AVExtendedNoteOnEvent.velocity", Behaviour.value("AVFAudio.AVExtendedNoteOnEvent.velocity", [self])) } set { _stubValues.set("AVExtendedNoteOnEvent.velocity", newValue); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.velocity=", [self, newValue]) } }
+    open var instrumentID: UInt32 { get { _stubValues.get("AVExtendedNoteOnEvent.instrumentID", "AVFAudio.AVExtendedNoteOnEvent.instrumentID", Behaviour.value("AVFAudio.AVExtendedNoteOnEvent.instrumentID", [self])) } set { _stubValues.set("AVExtendedNoteOnEvent.instrumentID", newValue); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.instrumentID=", [self, newValue]) } }
+    open var groupID: UInt32 { get { _stubValues.get("AVExtendedNoteOnEvent.groupID", "AVFAudio.AVExtendedNoteOnEvent.groupID", Behaviour.value("AVFAudio.AVExtendedNoteOnEvent.groupID", [self])) } set { _stubValues.set("AVExtendedNoteOnEvent.groupID", newValue); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.groupID=", [self, newValue]) } }
+    open var duration: AVMusicTimeStamp { get { _stubValues.get("AVExtendedNoteOnEvent.duration", "AVFAudio.AVExtendedNoteOnEvent.duration", Behaviour.value("AVFAudio.AVExtendedNoteOnEvent.duration", [self])) } set { _stubValues.set("AVExtendedNoteOnEvent.duration", newValue); Behaviour.call("AVFAudio.AVExtendedNoteOnEvent.duration=", [self, newValue]) } }
+    public class var defaultInstrument: UInt32 { get { Stub.statics.get("AVExtendedNoteOnEvent.defaultInstrument", "AVFAudio.AVExtendedNoteOnEvent.defaultInstrument", Behaviour.value("AVFAudio.AVExtendedNoteOnEvent.defaultInstrument", [])) } }
+}
+open class AVParameterEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVParameterEvent() } }
+    public init(parameterID: UInt32, scope: UInt32, element: UInt32, value: Float) { super.init(); _stubValues.set("AVParameterEvent.parameterID", parameterID as UInt32); _stubValues.set("AVParameterEvent.scope", scope as UInt32); _stubValues.set("AVParameterEvent.element", element as UInt32); _stubValues.set("AVParameterEvent.value", value as Float); Behaviour.call("AVFAudio.AVParameterEvent.init(parameterID:scope:element:value:)", [self, parameterID, scope, element, value]) }
+    open var parameterID: UInt32 { get { _stubValues.get("AVParameterEvent.parameterID", "AVFAudio.AVParameterEvent.parameterID", Behaviour.value("AVFAudio.AVParameterEvent.parameterID", [self])) } set { _stubValues.set("AVParameterEvent.parameterID", newValue); Behaviour.call("AVFAudio.AVParameterEvent.parameterID=", [self, newValue]) } }
+    open var scope: UInt32 { get { _stubValues.get("AVParameterEvent.scope", "AVFAudio.AVParameterEvent.scope", Behaviour.value("AVFAudio.AVParameterEvent.scope", [self])) } set { _stubValues.set("AVParameterEvent.scope", newValue); Behaviour.call("AVFAudio.AVParameterEvent.scope=", [self, newValue]) } }
+    open var element: UInt32 { get { _stubValues.get("AVParameterEvent.element", "AVFAudio.AVParameterEvent.element", Behaviour.value("AVFAudio.AVParameterEvent.element", [self])) } set { _stubValues.set("AVParameterEvent.element", newValue); Behaviour.call("AVFAudio.AVParameterEvent.element=", [self, newValue]) } }
+    open var value: Float { get { _stubValues.get("AVParameterEvent.value", "AVFAudio.AVParameterEvent.value", Behaviour.value("AVFAudio.AVParameterEvent.value", [self])) } set { _stubValues.set("AVParameterEvent.value", newValue); Behaviour.call("AVFAudio.AVParameterEvent.value=", [self, newValue]) } }
+}
+open class AVAUPresetEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAUPresetEvent() } }
+    public init(scope: UInt32, element: UInt32, dictionary presetDictionary: [AnyHashable : Any]) { super.init(); _stubValues.set("AVAUPresetEvent.scope", scope as UInt32); _stubValues.set("AVAUPresetEvent.element", element as UInt32); Behaviour.call("AVFAudio.AVAUPresetEvent.init(scope:element:dictionary:)", [self, scope, element, presetDictionary]) }
+    open var scope: UInt32 { get { _stubValues.get("AVAUPresetEvent.scope", "AVFAudio.AVAUPresetEvent.scope", Behaviour.value("AVFAudio.AVAUPresetEvent.scope", [self])) } set { _stubValues.set("AVAUPresetEvent.scope", newValue); Behaviour.call("AVFAudio.AVAUPresetEvent.scope=", [self, newValue]) } }
+    open var element: UInt32 { get { _stubValues.get("AVAUPresetEvent.element", "AVFAudio.AVAUPresetEvent.element", Behaviour.value("AVFAudio.AVAUPresetEvent.element", [self])) } set { _stubValues.set("AVAUPresetEvent.element", newValue); Behaviour.call("AVFAudio.AVAUPresetEvent.element=", [self, newValue]) } }
+    open var presetDictionary: [AnyHashable : Any] { get { _stubValues.get("AVAUPresetEvent.presetDictionary", "AVFAudio.AVAUPresetEvent.presetDictionary", Behaviour.value("AVFAudio.AVAUPresetEvent.presetDictionary", [self])) } }
+}
+open class AVExtendedTempoEvent: AVMusicEvent {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVExtendedTempoEvent() } }
+    public init(tempo: Double) { super.init(); _stubValues.set("AVExtendedTempoEvent.tempo", tempo as Double); Behaviour.call("AVFAudio.AVExtendedTempoEvent.init(tempo:)", [self, tempo]) }
+    open var tempo: Double { get { _stubValues.get("AVExtendedTempoEvent.tempo", "AVFAudio.AVExtendedTempoEvent.tempo", Behaviour.value("AVFAudio.AVExtendedTempoEvent.tempo", [self])) } set { _stubValues.set("AVExtendedTempoEvent.tempo", newValue); Behaviour.call("AVFAudio.AVExtendedTempoEvent.tempo=", [self, newValue]) } }
+}
 public enum AVSpeechBoundary: Int, @unchecked Sendable {
     case immediate = 0
     case word = 1
@@ -224,6 +1272,8 @@ open class AVSpeechSynthesisVoice: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisVoice() } }
+    open class func speechVoices() -> [AVSpeechSynthesisVoice] { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.speechVoices()", []), "AVFAudio.AVSpeechSynthesisVoice.speechVoices()") }
+    open class func currentLanguageCode() -> String { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.currentLanguageCode()", []), "AVFAudio.AVSpeechSynthesisVoice.currentLanguageCode()") }
     public init?(language languageCode: String?) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisVoice.init(language:)", [self, languageCode]) }
     public init?(identifier: String) { super.init(); _stubValues.set("AVSpeechSynthesisVoice.identifier", identifier as String); Behaviour.call("AVFAudio.AVSpeechSynthesisVoice.init(identifier:)", [self, identifier]) }
     open var language: String { get { _stubValues.get("AVSpeechSynthesisVoice.language", "AVFAudio.AVSpeechSynthesisVoice.language", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.language", [self])) } }
@@ -231,6 +1281,8 @@ open class AVSpeechSynthesisVoice: NSObject, @unchecked Sendable {
     open var name: String { get { _stubValues.get("AVSpeechSynthesisVoice.name", "AVFAudio.AVSpeechSynthesisVoice.name", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.name", [self])) } }
     open var quality: AVSpeechSynthesisVoiceQuality { get { _stubValues.get("AVSpeechSynthesisVoice.quality", "AVFAudio.AVSpeechSynthesisVoice.quality", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.quality", [self])) } }
     open var gender: AVSpeechSynthesisVoiceGender { get { _stubValues.get("AVSpeechSynthesisVoice.gender", "AVFAudio.AVSpeechSynthesisVoice.gender", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.gender", [self])) } }
+    open var audioFileSettings: [String : Any] { get { _stubValues.get("AVSpeechSynthesisVoice.audioFileSettings", "AVFAudio.AVSpeechSynthesisVoice.audioFileSettings", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.audioFileSettings", [self])) } }
+    open var voiceTraits: AVSpeechSynthesisVoice.Traits { get { _stubValues.get("AVSpeechSynthesisVoice.voiceTraits", "AVFAudio.AVSpeechSynthesisVoice.voiceTraits", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.voiceTraits", [self])) } }
     public struct Traits: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
         public init(rawValue: UInt) { self.rawValue = rawValue }
@@ -245,9 +1297,16 @@ open class AVSpeechUtterance: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechUtterance() } }
     public init(string: String) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(string:)", [self, string]) }
     public init(attributedString string: NSAttributedString) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(attributedString:)", [self, string]) }
+    public init?(ssmlRepresentation string: String) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(ssmlRepresentation:)", [self, string]) }
     open var voice: AVSpeechSynthesisVoice? { get { _stubValues.get("AVSpeechUtterance.voice", "AVFAudio.AVSpeechUtterance.voice", Behaviour.value("AVFAudio.AVSpeechUtterance.voice", [self])) } set { _stubValues.set("AVSpeechUtterance.voice", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.voice=", [self, newValue]) } }
+    open var speechString: String { get { _stubValues.get("AVSpeechUtterance.speechString", "AVFAudio.AVSpeechUtterance.speechString", Behaviour.value("AVFAudio.AVSpeechUtterance.speechString", [self])) } }
+    open var attributedSpeechString: NSAttributedString { get { _stubValues.get("AVSpeechUtterance.attributedSpeechString", "AVFAudio.AVSpeechUtterance.attributedSpeechString", Behaviour.value("AVFAudio.AVSpeechUtterance.attributedSpeechString", [self])) } }
     open var rate: Float { get { _stubValues.get("AVSpeechUtterance.rate", "AVFAudio.AVSpeechUtterance.rate", Behaviour.value("AVFAudio.AVSpeechUtterance.rate", [self])) } set { _stubValues.set("AVSpeechUtterance.rate", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.rate=", [self, newValue]) } }
+    open var pitchMultiplier: Float { get { _stubValues.get("AVSpeechUtterance.pitchMultiplier", "AVFAudio.AVSpeechUtterance.pitchMultiplier", Behaviour.value("AVFAudio.AVSpeechUtterance.pitchMultiplier", [self])) } set { _stubValues.set("AVSpeechUtterance.pitchMultiplier", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.pitchMultiplier=", [self, newValue]) } }
     open var volume: Float { get { _stubValues.get("AVSpeechUtterance.volume", "AVFAudio.AVSpeechUtterance.volume", Behaviour.value("AVFAudio.AVSpeechUtterance.volume", [self])) } set { _stubValues.set("AVSpeechUtterance.volume", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.volume=", [self, newValue]) } }
+    open var prefersAssistiveTechnologySettings: Bool { get { _stubValues.get("AVSpeechUtterance.prefersAssistiveTechnologySettings", "AVFAudio.AVSpeechUtterance.prefersAssistiveTechnologySettings", Behaviour.value("AVFAudio.AVSpeechUtterance.prefersAssistiveTechnologySettings", [self])) } set { _stubValues.set("AVSpeechUtterance.prefersAssistiveTechnologySettings", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.prefersAssistiveTechnologySettings=", [self, newValue]) } }
+    open var preUtteranceDelay: TimeInterval { get { _stubValues.get("AVSpeechUtterance.preUtteranceDelay", "AVFAudio.AVSpeechUtterance.preUtteranceDelay", Behaviour.value("AVFAudio.AVSpeechUtterance.preUtteranceDelay", [self])) } set { _stubValues.set("AVSpeechUtterance.preUtteranceDelay", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.preUtteranceDelay=", [self, newValue]) } }
+    open var postUtteranceDelay: TimeInterval { get { _stubValues.get("AVSpeechUtterance.postUtteranceDelay", "AVFAudio.AVSpeechUtterance.postUtteranceDelay", Behaviour.value("AVFAudio.AVSpeechUtterance.postUtteranceDelay", [self])) } set { _stubValues.set("AVSpeechUtterance.postUtteranceDelay", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.postUtteranceDelay=", [self, newValue]) } }
 }
 extension AVSpeechUtterance: _StubMakeable {}
 open class AVSpeechSynthesizer: NSObject {
@@ -258,7 +1317,18 @@ open class AVSpeechSynthesizer: NSObject {
     open var isSpeaking: Bool { get { _stubValues.get("AVSpeechSynthesizer.isSpeaking", "AVFAudio.AVSpeechSynthesizer.isSpeaking", Behaviour.value("AVFAudio.AVSpeechSynthesizer.isSpeaking", [self])) } }
     open var isPaused: Bool { get { _stubValues.get("AVSpeechSynthesizer.isPaused", "AVFAudio.AVSpeechSynthesizer.isPaused", Behaviour.value("AVFAudio.AVSpeechSynthesizer.isPaused", [self])) } }
     open func speak(_ utterance: AVSpeechUtterance) { Behaviour.call("AVFAudio.AVSpeechSynthesizer.speak(_:)", [self, utterance]) }
+    open func write(_ utterance: AVSpeechUtterance, toBufferCallback bufferCallback: @escaping AVSpeechSynthesizer.BufferCallback) { Behaviour.call("AVFAudio.AVSpeechSynthesizer.write(_:toBufferCallback:)", [self, utterance, bufferCallback]) }
+    open func write(_ utterance: AVSpeechUtterance, toBufferCallback bufferCallback: @escaping AVSpeechSynthesizer.BufferCallback, toMarkerCallback markerCallback: @escaping AVSpeechSynthesizer.MarkerCallback) { Behaviour.call("AVFAudio.AVSpeechSynthesizer.write(_:toBufferCallback:toMarkerCallback:)", [self, utterance, bufferCallback, markerCallback]) }
     open func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesizer.stopSpeaking(at:)", [self, boundary]), "AVFAudio.AVSpeechSynthesizer.stopSpeaking(at:)") }
+    open func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesizer.pauseSpeaking(at:)", [self, boundary]), "AVFAudio.AVSpeechSynthesizer.pauseSpeaking(at:)") }
+    open func continueSpeaking() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesizer.continueSpeaking()", [self]), "AVFAudio.AVSpeechSynthesizer.continueSpeaking()") }
+    open var outputChannels: [AVAudioSessionChannelDescription]? { get { _stubValues.get("AVSpeechSynthesizer.outputChannels", "AVFAudio.AVSpeechSynthesizer.outputChannels", Behaviour.value("AVFAudio.AVSpeechSynthesizer.outputChannels", [self])) } set { _stubValues.set("AVSpeechSynthesizer.outputChannels", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesizer.outputChannels=", [self, newValue]) } }
+    open var usesApplicationAudioSession: Bool { get { _stubValues.get("AVSpeechSynthesizer.usesApplicationAudioSession", "AVFAudio.AVSpeechSynthesizer.usesApplicationAudioSession", Behaviour.value("AVFAudio.AVSpeechSynthesizer.usesApplicationAudioSession", [self])) } set { _stubValues.set("AVSpeechSynthesizer.usesApplicationAudioSession", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesizer.usesApplicationAudioSession=", [self, newValue]) } }
+    open var mixToTelephonyUplink: Bool { get { _stubValues.get("AVSpeechSynthesizer.mixToTelephonyUplink", "AVFAudio.AVSpeechSynthesizer.mixToTelephonyUplink", Behaviour.value("AVFAudio.AVSpeechSynthesizer.mixToTelephonyUplink", [self])) } set { _stubValues.set("AVSpeechSynthesizer.mixToTelephonyUplink", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesizer.mixToTelephonyUplink=", [self, newValue]) } }
+    open class func requestPersonalVoiceAuthorization(completionHandler handler: @escaping (AVSpeechSynthesizer.PersonalVoiceAuthorizationStatus) -> Void) { Behaviour.call("AVFAudio.AVSpeechSynthesizer.requestPersonalVoiceAuthorization(completionHandler:)", [handler]) }
+    open class func requestPersonalVoiceAuthorization() async -> AVSpeechSynthesizer.PersonalVoiceAuthorizationStatus { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesizer.requestPersonalVoiceAuthorization()", []), "AVFAudio.AVSpeechSynthesizer.requestPersonalVoiceAuthorization()") }
+    open class var personalVoiceAuthorizationStatus: AVSpeechSynthesizer.PersonalVoiceAuthorizationStatus { get { Stub.statics.get("AVSpeechSynthesizer.personalVoiceAuthorizationStatus", "AVFAudio.AVSpeechSynthesizer.personalVoiceAuthorizationStatus", Behaviour.value("AVFAudio.AVSpeechSynthesizer.personalVoiceAuthorizationStatus", [])) } }
+    public class var availableVoicesDidChangeNotification: NSNotification.Name { get { Stub.statics.get("AVSpeechSynthesizer.availableVoicesDidChangeNotification", "AVFAudio.AVSpeechSynthesizer.availableVoicesDidChangeNotification", Behaviour.value("AVFAudio.AVSpeechSynthesizer.availableVoicesDidChangeNotification", [])) } }
     public enum PersonalVoiceAuthorizationStatus: UInt, @unchecked Sendable {
         case notDetermined = 0
         case denied = 1
@@ -290,7 +1360,16 @@ open class AVSpeechSynthesisMarker: NSObject, @unchecked Sendable {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisMarker() } }
     open var mark: AVSpeechSynthesisMarker.Mark { get { _stubValues.get("AVSpeechSynthesisMarker.mark", "AVFAudio.AVSpeechSynthesisMarker.mark", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.mark", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.mark", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.mark=", [self, newValue]) } }
+    open var byteSampleOffset: Int { get { _stubValues.get("AVSpeechSynthesisMarker.byteSampleOffset", "AVFAudio.AVSpeechSynthesisMarker.byteSampleOffset", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.byteSampleOffset", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.byteSampleOffset", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.byteSampleOffset=", [self, newValue]) } }
     open var textRange: NSRange { get { _stubValues.get("AVSpeechSynthesisMarker.textRange", "AVFAudio.AVSpeechSynthesisMarker.textRange", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.textRange", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.textRange", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.textRange=", [self, newValue]) } }
+    open var bookmarkName: String { get { _stubValues.get("AVSpeechSynthesisMarker.bookmarkName", "AVFAudio.AVSpeechSynthesisMarker.bookmarkName", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.bookmarkName", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.bookmarkName", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.bookmarkName=", [self, newValue]) } }
+    open var phoneme: String { get { _stubValues.get("AVSpeechSynthesisMarker.phoneme", "AVFAudio.AVSpeechSynthesisMarker.phoneme", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.phoneme", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.phoneme", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.phoneme=", [self, newValue]) } }
+    public init(markerType type: AVSpeechSynthesisMarker.Mark, forTextRange range: NSRange, atByteSampleOffset byteSampleOffset: Int) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.init(markerType:forTextRange:atByteSampleOffset:)", [self, type, range, byteSampleOffset]) }
+    public init(wordRange range: NSRange, atByteSampleOffset byteSampleOffset: Int) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.init(wordRange:atByteSampleOffset:)", [self, range, byteSampleOffset]) }
+    public init(sentenceRange range: NSRange, atByteSampleOffset byteSampleOffset: Int) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.init(sentenceRange:atByteSampleOffset:)", [self, range, byteSampleOffset]) }
+    public init(paragraphRange range: NSRange, atByteSampleOffset byteSampleOffset: Int) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.init(paragraphRange:atByteSampleOffset:)", [self, range, byteSampleOffset]) }
+    public init(phonemeString phoneme: String, atByteSampleOffset byteSampleOffset: Int) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.init(phonemeString:atByteSampleOffset:)", [self, phoneme, byteSampleOffset]) }
+    public init(bookmarkName mark: String, atByteSampleOffset byteSampleOffset: Int) { super.init(); _stubValues.set("AVSpeechSynthesisMarker.bookmarkName", mark as String); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.init(bookmarkName:atByteSampleOffset:)", [self, mark, byteSampleOffset]) }
     public enum Mark: Int, @unchecked Sendable {
         case phoneme = 0
         case word = 1
@@ -300,6 +1379,91 @@ open class AVSpeechSynthesisMarker: NSObject, @unchecked Sendable {
     }
 }
 extension AVSpeechSynthesisMarker: _StubMakeable {}
+open class AVSpeechSynthesisProviderVoice: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisProviderVoice() } }
+    open var name: String { get { _stubValues.get("AVSpeechSynthesisProviderVoice.name", "AVFAudio.AVSpeechSynthesisProviderVoice.name", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.name", [self])) } }
+    open var identifier: String { get { _stubValues.get("AVSpeechSynthesisProviderVoice.identifier", "AVFAudio.AVSpeechSynthesisProviderVoice.identifier", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.identifier", [self])) } }
+    open var primaryLanguages: [String] { get { _stubValues.get("AVSpeechSynthesisProviderVoice.primaryLanguages", "AVFAudio.AVSpeechSynthesisProviderVoice.primaryLanguages", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.primaryLanguages", [self])) } }
+    open var supportedLanguages: [String] { get { _stubValues.get("AVSpeechSynthesisProviderVoice.supportedLanguages", "AVFAudio.AVSpeechSynthesisProviderVoice.supportedLanguages", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.supportedLanguages", [self])) } }
+    open var voiceSize: Int64 { get { _stubValues.get("AVSpeechSynthesisProviderVoice.voiceSize", "AVFAudio.AVSpeechSynthesisProviderVoice.voiceSize", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.voiceSize", [self])) } set { _stubValues.set("AVSpeechSynthesisProviderVoice.voiceSize", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderVoice.voiceSize=", [self, newValue]) } }
+    open var version: String { get { _stubValues.get("AVSpeechSynthesisProviderVoice.version", "AVFAudio.AVSpeechSynthesisProviderVoice.version", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.version", [self])) } set { _stubValues.set("AVSpeechSynthesisProviderVoice.version", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderVoice.version=", [self, newValue]) } }
+    open var gender: AVSpeechSynthesisVoiceGender { get { _stubValues.get("AVSpeechSynthesisProviderVoice.gender", "AVFAudio.AVSpeechSynthesisProviderVoice.gender", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.gender", [self])) } set { _stubValues.set("AVSpeechSynthesisProviderVoice.gender", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderVoice.gender=", [self, newValue]) } }
+    open var age: Int { get { _stubValues.get("AVSpeechSynthesisProviderVoice.age", "AVFAudio.AVSpeechSynthesisProviderVoice.age", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderVoice.age", [self])) } set { _stubValues.set("AVSpeechSynthesisProviderVoice.age", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderVoice.age=", [self, newValue]) } }
+    public init(name: String, identifier: String, primaryLanguages: [String], supportedLanguages: [String]) { super.init(); _stubValues.set("AVSpeechSynthesisProviderVoice.name", name as String); _stubValues.set("AVSpeechSynthesisProviderVoice.identifier", identifier as String); _stubValues.set("AVSpeechSynthesisProviderVoice.primaryLanguages", primaryLanguages as [String]); _stubValues.set("AVSpeechSynthesisProviderVoice.supportedLanguages", supportedLanguages as [String]); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderVoice.init(name:identifier:primaryLanguages:supportedLanguages:)", [self, name, identifier, primaryLanguages, supportedLanguages]) }
+    open class func updateSpeechVoices() { Behaviour.call("AVFAudio.AVSpeechSynthesisProviderVoice.updateSpeechVoices()", []) }
+}
+extension AVSpeechSynthesisProviderVoice: _StubMakeable {}
+open class AVSpeechSynthesisProviderRequest: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisProviderRequest() } }
+    open var ssmlRepresentation: String { get { _stubValues.get("AVSpeechSynthesisProviderRequest.ssmlRepresentation", "AVFAudio.AVSpeechSynthesisProviderRequest.ssmlRepresentation", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderRequest.ssmlRepresentation", [self])) } }
+    open var voice: AVSpeechSynthesisProviderVoice { get { _stubValues.get("AVSpeechSynthesisProviderRequest.voice", "AVFAudio.AVSpeechSynthesisProviderRequest.voice", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderRequest.voice", [self])) } }
+    public init(ssmlRepresentation text: String, voice: AVSpeechSynthesisProviderVoice) { super.init(); _stubValues.set("AVSpeechSynthesisProviderRequest.ssmlRepresentation", text as String); _stubValues.set("AVSpeechSynthesisProviderRequest.voice", voice as AVSpeechSynthesisProviderVoice); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderRequest.init(ssmlRepresentation:voice:)", [self, text, voice]) }
+}
+extension AVSpeechSynthesisProviderRequest: _StubMakeable {}
+open class AVSpeechSynthesisProviderAudioUnit {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisProviderAudioUnit() } }
+    open var speechVoices: [AVSpeechSynthesisProviderVoice] { get { _stubValues.get("AVSpeechSynthesisProviderAudioUnit.speechVoices", "AVFAudio.AVSpeechSynthesisProviderAudioUnit.speechVoices", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderAudioUnit.speechVoices", [self])) } set { _stubValues.set("AVSpeechSynthesisProviderAudioUnit.speechVoices", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderAudioUnit.speechVoices=", [self, newValue]) } }
+    open var speechSynthesisOutputMetadataBlock: AVSpeechSynthesisProviderOutputBlock? { get { _stubValues.get("AVSpeechSynthesisProviderAudioUnit.speechSynthesisOutputMetadataBlock", "AVFAudio.AVSpeechSynthesisProviderAudioUnit.speechSynthesisOutputMetadataBlock", Behaviour.value("AVFAudio.AVSpeechSynthesisProviderAudioUnit.speechSynthesisOutputMetadataBlock", [self])) } set { _stubValues.set("AVSpeechSynthesisProviderAudioUnit.speechSynthesisOutputMetadataBlock", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisProviderAudioUnit.speechSynthesisOutputMetadataBlock=", [self, newValue]) } }
+    open func synthesizeSpeechRequest(_ speechRequest: AVSpeechSynthesisProviderRequest) { Behaviour.call("AVFAudio.AVSpeechSynthesisProviderAudioUnit.synthesizeSpeechRequest(_:)", [self, speechRequest]) }
+    open func cancelSpeechRequest() { Behaviour.call("AVFAudio.AVSpeechSynthesisProviderAudioUnit.cancelSpeechRequest()", [self]) }
+}
+extension AVSpeechSynthesisProviderAudioUnit: _StubMakeable {}
+public typealias AVAudioConverterInputBlock = (AVAudioPacketCount, UnsafeMutablePointer<AVAudioConverterInputStatus>) -> AVAudioBuffer?
+public var AVAUDIOENGINE_HAVE_MUSICPLAYER: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOENGINE_HAVE_MUSICPLAYER", []), "AVFAudio.AVAUDIOENGINE_HAVE_MUSICPLAYER") } }
+public var AVAUDIOENGINE_HAVE_AUAUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOENGINE_HAVE_AUAUDIOUNIT", []), "AVFAudio.AVAUDIOENGINE_HAVE_AUAUDIOUNIT") } }
+extension NSNotification.Name {
+    public static var AVAudioEngineConfigurationChange: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.AVAudioEngineConfigurationChange", "AVFAudio.NSNotification.Name.AVAudioEngineConfigurationChange", Behaviour.value("AVFAudio.NSNotification.Name.AVAudioEngineConfigurationChange", [])) } }
+}
+public var AVAUDIOFORMAT_HAVE_CMFORMATDESCRIPTION: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOFORMAT_HAVE_CMFORMATDESCRIPTION", []), "AVFAudio.AVAUDIOFORMAT_HAVE_CMFORMATDESCRIPTION") } }
+public var AVAUDIOIONODE_HAVE_AUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOIONODE_HAVE_AUDIOUNIT", []), "AVFAudio.AVAUDIOIONODE_HAVE_AUDIOUNIT") } }
+public var AVAUDIONODE_HAVE_AUAUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIONODE_HAVE_AUAUDIOUNIT", []), "AVFAudio.AVAUDIONODE_HAVE_AUAUDIOUNIT") } }
+public typealias AVAudioNodeTapBlock = (AVAudioPCMBuffer, AVAudioTime) -> Void
+public typealias AVAudioPlayerNodeCompletionHandler = (AVAudioPlayerNodeCompletionCallbackType) -> Void
+public typealias AVBeatRange = _AVBeatRange
+public func AVMakeBeatRange(_ startBeat: AVMusicTimeStamp, _ lengthInBeats: AVMusicTimeStamp) -> AVBeatRange { Stub.answer(Behaviour.value("AVFAudio.AVMakeBeatRange(_:_:)", [startBeat, lengthInBeats]), "AVFAudio.AVMakeBeatRange(_:_:)") }
+extension AVAudioSequencer.InfoDictionaryKey {
+    public static var album: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "album") }
+    public static var approximateDurationInSeconds: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "approximateDurationInSeconds") }
+    public static var artist: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "artist") }
+    public static var channelLayout: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "channelLayout") }
+    public static var comments: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "comments") }
+    public static var composer: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "composer") }
+    public static var copyright: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "copyright") }
+    public static var encodingApplication: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "encodingApplication") }
+    public static var genre: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "genre") }
+    public static var ISRC: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "ISRC") }
+    public static var keySignature: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "keySignature") }
+    public static var lyricist: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "lyricist") }
+    public static var nominalBitRate: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "nominalBitRate") }
+    public static var recordedDate: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "recordedDate") }
+    public static var sourceBitDepth: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "sourceBitDepth") }
+    public static var sourceEncoder: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "sourceEncoder") }
+    public static var subTitle: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "subTitle") }
+    public static var tempo: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "tempo") }
+    public static var timeSignature: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "timeSignature") }
+    public static var title: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "title") }
+    public static var trackNumber: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "trackNumber") }
+    public static var year: AVAudioSequencer.InfoDictionaryKey { AVAudioSequencer.InfoDictionaryKey(rawValue: "year") }
+}
+public typealias AVAudioSequencerUserCallback = (AVMusicTrack, Data, AVMusicTimeStamp) -> Void
+public var AVMusicTimeStampEndOfTrack: Double { get { Stub.answer(Behaviour.value("AVFAudio.AVMusicTimeStampEndOfTrack", []), "AVFAudio.AVMusicTimeStampEndOfTrack") } }
+public typealias AVMusicEventEnumerationBlock = (AVMusicEvent, UnsafeMutablePointer<AVMusicTimeStamp>, UnsafeMutablePointer<ObjCBool>) -> Void
+public var AVAudioSessionSpatialAudioEnabledKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionSpatialAudioEnabledKey", []), "AVFAudio.AVAudioSessionSpatialAudioEnabledKey") } }
+public var AVAudioSessionInterruptionTypeKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionInterruptionTypeKey", []), "AVFAudio.AVAudioSessionInterruptionTypeKey") } }
+public var AVAudioSessionInterruptionOptionKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionInterruptionOptionKey", []), "AVFAudio.AVAudioSessionInterruptionOptionKey") } }
+public var AVAudioSessionInterruptionReasonKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionInterruptionReasonKey", []), "AVFAudio.AVAudioSessionInterruptionReasonKey") } }
+public var AVAudioSessionInterruptionWasSuspendedKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionInterruptionWasSuspendedKey", []), "AVFAudio.AVAudioSessionInterruptionWasSuspendedKey") } }
+public var AVAudioSessionRouteChangeReasonKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionRouteChangeReasonKey", []), "AVFAudio.AVAudioSessionRouteChangeReasonKey") } }
+public var AVAudioSessionRouteChangePreviousRouteKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionRouteChangePreviousRouteKey", []), "AVFAudio.AVAudioSessionRouteChangePreviousRouteKey") } }
+public var AVAudioSessionSilenceSecondaryAudioHintTypeKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionSilenceSecondaryAudioHintTypeKey", []), "AVFAudio.AVAudioSessionSilenceSecondaryAudioHintTypeKey") } }
+public var AVAudioSessionRenderingModeNewRenderingModeKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionRenderingModeNewRenderingModeKey", []), "AVFAudio.AVAudioSessionRenderingModeNewRenderingModeKey") } }
+public var AVAudioSessionMicrophoneInjectionIsAvailableKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioSessionMicrophoneInjectionIsAvailableKey", []), "AVFAudio.AVAudioSessionMicrophoneInjectionIsAvailableKey") } }
 extension AVAudioSession.Location {
     public static var upper: AVAudioSession.Location { AVAudioSession.Location(rawValue: "upper") }
     public static var lower: AVAudioSession.Location { AVAudioSession.Location(rawValue: "lower") }
@@ -361,3 +1525,66 @@ extension AVAudioSession.Mode {
     public static var spokenAudio: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "spokenAudio") }
     public static var voicePrompt: AVAudioSession.Mode { AVAudioSession.Mode(rawValue: "voicePrompt") }
 }
+public var AVFormatIDKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVFormatIDKey", []), "AVFAudio.AVFormatIDKey") } }
+public var AVSampleRateKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateKey", []), "AVFAudio.AVSampleRateKey") } }
+public var AVNumberOfChannelsKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVNumberOfChannelsKey", []), "AVFAudio.AVNumberOfChannelsKey") } }
+public var AVLinearPCMBitDepthKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVLinearPCMBitDepthKey", []), "AVFAudio.AVLinearPCMBitDepthKey") } }
+public var AVLinearPCMIsBigEndianKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVLinearPCMIsBigEndianKey", []), "AVFAudio.AVLinearPCMIsBigEndianKey") } }
+public var AVLinearPCMIsFloatKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVLinearPCMIsFloatKey", []), "AVFAudio.AVLinearPCMIsFloatKey") } }
+public var AVLinearPCMIsNonInterleaved: String { get { Stub.answer(Behaviour.value("AVFAudio.AVLinearPCMIsNonInterleaved", []), "AVFAudio.AVLinearPCMIsNonInterleaved") } }
+public var AVAudioFileTypeKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioFileTypeKey", []), "AVFAudio.AVAudioFileTypeKey") } }
+public var AVEncoderAudioQualityKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVEncoderAudioQualityKey", []), "AVFAudio.AVEncoderAudioQualityKey") } }
+public var AVEncoderAudioQualityForVBRKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVEncoderAudioQualityForVBRKey", []), "AVFAudio.AVEncoderAudioQualityForVBRKey") } }
+public var AVEncoderBitRateKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVEncoderBitRateKey", []), "AVFAudio.AVEncoderBitRateKey") } }
+public var AVEncoderBitRatePerChannelKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVEncoderBitRatePerChannelKey", []), "AVFAudio.AVEncoderBitRatePerChannelKey") } }
+public var AVEncoderBitRateStrategyKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVEncoderBitRateStrategyKey", []), "AVFAudio.AVEncoderBitRateStrategyKey") } }
+public var AVEncoderBitDepthHintKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVEncoderBitDepthHintKey", []), "AVFAudio.AVEncoderBitDepthHintKey") } }
+public var AVSampleRateConverterAlgorithmKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithmKey", []), "AVFAudio.AVSampleRateConverterAlgorithmKey") } }
+public var AVSampleRateConverterAudioQualityKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAudioQualityKey", []), "AVFAudio.AVSampleRateConverterAudioQualityKey") } }
+public var AVChannelLayoutKey: String { get { Stub.answer(Behaviour.value("AVFAudio.AVChannelLayoutKey", []), "AVFAudio.AVChannelLayoutKey") } }
+public var AVAudioBitRateStrategy_Constant: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioBitRateStrategy_Constant", []), "AVFAudio.AVAudioBitRateStrategy_Constant") } }
+public var AVAudioBitRateStrategy_LongTermAverage: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioBitRateStrategy_LongTermAverage", []), "AVFAudio.AVAudioBitRateStrategy_LongTermAverage") } }
+public var AVAudioBitRateStrategy_VariableConstrained: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioBitRateStrategy_VariableConstrained", []), "AVFAudio.AVAudioBitRateStrategy_VariableConstrained") } }
+public var AVAudioBitRateStrategy_Variable: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioBitRateStrategy_Variable", []), "AVFAudio.AVAudioBitRateStrategy_Variable") } }
+public var AVSampleRateConverterAlgorithm_Normal: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithm_Normal", []), "AVFAudio.AVSampleRateConverterAlgorithm_Normal") } }
+public var AVSampleRateConverterAlgorithm_Mastering: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithm_Mastering", []), "AVFAudio.AVSampleRateConverterAlgorithm_Mastering") } }
+public var AVSampleRateConverterAlgorithm_MinimumPhase: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithm_MinimumPhase", []), "AVFAudio.AVSampleRateConverterAlgorithm_MinimumPhase") } }
+public typealias AVAudioFramePosition = Int64
+public typealias AVAudioFrameCount = UInt32
+public typealias AVAudioPacketCount = UInt32
+public typealias AVAudioChannelCount = UInt32
+public typealias AVAudioNodeCompletionHandler = () -> Void
+public typealias AVAudioNodeBus = Int
+public typealias AVMusicTimeStamp = Double
+public func AVAudioMake3DPoint(_ x: Float, _ y: Float, _ z: Float) -> AVAudio3DPoint { Stub.answer(Behaviour.value("AVFAudio.AVAudioMake3DPoint(_:_:_:)", [x, y, z]), "AVFAudio.AVAudioMake3DPoint(_:_:_:)") }
+public typealias AVAudio3DVector = AVAudio3DPoint
+public func AVAudioMake3DVector(_ x: Float, _ y: Float, _ z: Float) -> AVAudio3DVector { Stub.answer(Behaviour.value("AVFAudio.AVAudioMake3DVector(_:_:_:)", [x, y, z]), "AVFAudio.AVAudioMake3DVector(_:_:_:)") }
+public func AVAudioMake3DVectorOrientation(_ forward: AVAudio3DVector, _ up: AVAudio3DVector) -> AVAudio3DVectorOrientation { Stub.answer(Behaviour.value("AVFAudio.AVAudioMake3DVectorOrientation(_:_:)", [forward, up]), "AVFAudio.AVAudioMake3DVectorOrientation(_:_:)") }
+public func AVAudioMake3DAngularOrientation(_ yaw: Float, _ pitch: Float, _ roll: Float) -> AVAudio3DAngularOrientation { Stub.answer(Behaviour.value("AVFAudio.AVAudioMake3DAngularOrientation(_:_:_:)", [yaw, pitch, roll]), "AVFAudio.AVAudioMake3DAngularOrientation(_:_:_:)") }
+public var AVAUDIOUNIT_HAVE_AUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOUNIT_HAVE_AUDIOUNIT", []), "AVFAudio.AVAUDIOUNIT_HAVE_AUDIOUNIT") } }
+public var AVAUDIOUNITCOMPONENT_HAVE_AUDIOCOMPONENT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOUNITCOMPONENT_HAVE_AUDIOCOMPONENT", []), "AVFAudio.AVAUDIOUNITCOMPONENT_HAVE_AUDIOCOMPONENT") } }
+public var AVAudioUnitTypeOutput: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeOutput", []), "AVFAudio.AVAudioUnitTypeOutput") } }
+public var AVAudioUnitTypeMusicDevice: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeMusicDevice", []), "AVFAudio.AVAudioUnitTypeMusicDevice") } }
+public var AVAudioUnitTypeMusicEffect: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeMusicEffect", []), "AVFAudio.AVAudioUnitTypeMusicEffect") } }
+public var AVAudioUnitTypeFormatConverter: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeFormatConverter", []), "AVFAudio.AVAudioUnitTypeFormatConverter") } }
+public var AVAudioUnitTypeEffect: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeEffect", []), "AVFAudio.AVAudioUnitTypeEffect") } }
+public var AVAudioUnitTypeMixer: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeMixer", []), "AVFAudio.AVAudioUnitTypeMixer") } }
+public var AVAudioUnitTypePanner: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypePanner", []), "AVFAudio.AVAudioUnitTypePanner") } }
+public var AVAudioUnitTypeGenerator: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeGenerator", []), "AVFAudio.AVAudioUnitTypeGenerator") } }
+public var AVAudioUnitTypeOfflineEffect: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeOfflineEffect", []), "AVFAudio.AVAudioUnitTypeOfflineEffect") } }
+public var AVAudioUnitTypeMIDIProcessor: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitTypeMIDIProcessor", []), "AVFAudio.AVAudioUnitTypeMIDIProcessor") } }
+public var AVAudioUnitManufacturerNameApple: String { get { Stub.answer(Behaviour.value("AVFAudio.AVAudioUnitManufacturerNameApple", []), "AVFAudio.AVAudioUnitManufacturerNameApple") } }
+extension NSNotification.Name {
+    public static var AVAudioUnitComponentTagsDidChange: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.AVAudioUnitComponentTagsDidChange", "AVFAudio.NSNotification.Name.AVAudioUnitComponentTagsDidChange", Behaviour.value("AVFAudio.NSNotification.Name.AVAudioUnitComponentTagsDidChange", [])) } }
+}
+public typealias AVMIDIPlayerCompletionHandler = () -> Void
+public var AVSpeechUtteranceMinimumSpeechRate: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVSpeechUtteranceMinimumSpeechRate", []), "AVFAudio.AVSpeechUtteranceMinimumSpeechRate") } }
+public var AVSpeechUtteranceMaximumSpeechRate: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVSpeechUtteranceMaximumSpeechRate", []), "AVFAudio.AVSpeechUtteranceMaximumSpeechRate") } }
+public var AVSpeechUtteranceDefaultSpeechRate: Float { get { Stub.answer(Behaviour.value("AVFAudio.AVSpeechUtteranceDefaultSpeechRate", []), "AVFAudio.AVSpeechUtteranceDefaultSpeechRate") } }
+public var AVSpeechSynthesisVoiceIdentifierAlex: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesisVoiceIdentifierAlex", []), "AVFAudio.AVSpeechSynthesisVoiceIdentifierAlex") } }
+public var AVSpeechSynthesisIPANotationAttribute: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSpeechSynthesisIPANotationAttribute", []), "AVFAudio.AVSpeechSynthesisIPANotationAttribute") } }
+extension AVSpeechSynthesizer {
+    public typealias BufferCallback = (AVAudioBuffer) -> Void
+    public typealias MarkerCallback = ([AVSpeechSynthesisMarker]) -> Void
+}
+public typealias AVSpeechSynthesisProviderOutputBlock = ([AVSpeechSynthesisMarker], AVSpeechSynthesisProviderRequest) -> Void

@@ -44,6 +44,7 @@ public class UTTypeReference: NSObject, @unchecked Sendable {
     open func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.conforms(to:)") }
     open func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSupertype(of:)") }
     open func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTTypeReference.isSubtype(of:)") }
+    open var supertypes: Set<UTType> { get { _stubValues.get("UTTypeReference.supertypes", "UniformTypeIdentifiers.UTTypeReference.supertypes", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.supertypes", [self])) } }
     open class func types(tag: String, tagClass: String, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTTypeReference.types(tag:tagClass:conformingTo:)") }
     open var tags: [String : [String]] { get { _stubValues.get("UTTypeReference.tags", "UniformTypeIdentifiers.UTTypeReference.tags", Behaviour.value("UniformTypeIdentifiers.UTTypeReference.tags", [self])) } }
 }
@@ -96,9 +97,9 @@ extension UTTagClass {
     public init(from decoder: any Decoder) throws { self.init(rawValue: Stub.value("UniformTypeIdentifiers.UTTagClass.init(from:)")) }
 }
 extension UTType {
-    public init?(_ identifier: String) { self = Stub.value("UniformTypeIdentifiers.UTType.init(_:)") }
-    public init?(filenameExtension: String, conformingTo supertype: UTType = .data) { self = Stub.value("UniformTypeIdentifiers.UTType.init(filenameExtension:conformingTo:)") }
-    public init?(mimeType: String, conformingTo supertype: UTType = .data) { self = Stub.value("UniformTypeIdentifiers.UTType.init(mimeType:conformingTo:)") }
+    public init?(_ identifier: String) { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(_:)", [identifier]), "UniformTypeIdentifiers.UTType.init(_:)") }
+    public init?(filenameExtension: String, conformingTo supertype: UTType = .data) { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(filenameExtension:conformingTo:)", [filenameExtension, supertype]), "UniformTypeIdentifiers.UTType.init(filenameExtension:conformingTo:)") }
+    public init?(mimeType: String, conformingTo supertype: UTType = .data) { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(mimeType:conformingTo:)", [mimeType, supertype]), "UniformTypeIdentifiers.UTType.init(mimeType:conformingTo:)") }
     public var identifier: String { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.identifier", [self]), "UniformTypeIdentifiers.UTType.identifier") } }
     public var preferredFilenameExtension: String? { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.preferredFilenameExtension", [self]), "UniformTypeIdentifiers.UTType.preferredFilenameExtension") } }
     public var preferredMIMEType: String? { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.preferredMIMEType", [self]), "UniformTypeIdentifiers.UTType.preferredMIMEType") } }
@@ -113,14 +114,15 @@ extension UTType {
     public func conforms(to type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.conforms(to:)", [self, type]), "UniformTypeIdentifiers.UTType.conforms(to:)") }
     public func isSupertype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.isSupertype(of:)", [self, type]), "UniformTypeIdentifiers.UTType.isSupertype(of:)") }
     public func isSubtype(of type: UTType) -> Bool { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.isSubtype(of:)", [self, type]), "UniformTypeIdentifiers.UTType.isSubtype(of:)") }
+    public var supertypes: Set<UTType> { get { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.supertypes", [self]), "UniformTypeIdentifiers.UTType.supertypes") } }
 }
 extension UTType {
-    public init?(tag: String, tagClass: UTTagClass, conformingTo supertype: UTType?) { self = Stub.value("UniformTypeIdentifiers.UTType.init(tag:tagClass:conformingTo:)") }
+    public init?(tag: String, tagClass: UTTagClass, conformingTo supertype: UTType?) { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTType.init(tag:tagClass:conformingTo:)") }
     public static func types(tag: String, tagClass: UTTagClass, conformingTo supertype: UTType?) -> [UTType] { Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.types(tag:tagClass:conformingTo:)", [tag, tagClass, supertype]), "UniformTypeIdentifiers.UTType.types(tag:tagClass:conformingTo:)") }
 }
 extension UTType {
-    public init(exportedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.value("UniformTypeIdentifiers.UTType.init(exportedAs:conformingTo:)") }
-    public init(importedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.value("UniformTypeIdentifiers.UTType.init(importedAs:conformingTo:)") }
+    public init(exportedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(exportedAs:conformingTo:)", [identifier, parentType]), "UniformTypeIdentifiers.UTType.init(exportedAs:conformingTo:)") }
+    public init(importedAs identifier: String, conformingTo parentType: UTType? = nil) { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(importedAs:conformingTo:)", [identifier, parentType]), "UniformTypeIdentifiers.UTType.init(importedAs:conformingTo:)") }
 }
 extension UTType {
     public static func ==(lhs: UTType, rhs: UTType) -> Bool { Stub.equal(Behaviour.value("UniformTypeIdentifiers.UTType.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
@@ -136,7 +138,7 @@ extension UTType {
 }
 extension UTType {
     public func encode(to encoder: any Encoder) throws { Behaviour.call("UniformTypeIdentifiers.UTType.encode(to:)", [self, encoder]) }
-    public init(from decoder: any Decoder) throws { self = Stub.value("UniformTypeIdentifiers.UTType.init(from:)") }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("UniformTypeIdentifiers.UTType.init(from:)", [decoder]), "UniformTypeIdentifiers.UTType.init(from:)") }
 }
 extension UTType {
     public static var item: UTType { get { Stub.statics.get("UTType.item", "UniformTypeIdentifiers.UTType.item", Behaviour.value("UniformTypeIdentifiers.UTType.item", [])) } }

@@ -10,15 +10,14 @@
  "interfaces": [
   "UniformTypeIdentifiers.synthesized.swift"
  ],
- "summary": "UniformTypeIdentifiers (whole): 3 types, 238 declarations written of 3 types",
+ "summary": "UniformTypeIdentifiers (whole): 3 types, 240 declarations written of 3 types",
  "whole": true,
- "used": 12,
+ "used": 14,
  "dropped": {
   "NSItemProvider.init(contentsOf:contentType:openInPlace:coordinated:visibility:)": "cannot find type 'NSItemProviderRepresentationVisibility' in scope",
   "NSItemProvider.registerDataRepresentation(for:visibility:loadHandler:)": "cannot find type 'NSItemProviderRepresentationVisibility' in scope",
   "NSItemProvider.registerFileRepresentation(for:visibility:openInPlace:loadHandler:)": "cannot find type 'NSItemProviderRepresentationVisibility' in scope",
-  "UTType.supertypes": "type 'UTType' does not conform to protocol 'Hashable'",
-  "UTType.tags": "type 'UTTagClass' does not conform to protocol 'Hashable'",
-  "UTTypeReference.supertypes": "type 'UTType' does not conform to protocol 'Hashable'"
+  "UTType.tags": "invalid redeclaration of 'tags'",
+  "again: UTType.tags": "invalid redeclaration of 'tags'"
  }
 }

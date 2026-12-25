@@ -7,6 +7,8 @@ import AppleAdditions
 import typealias AppleAdditions.CFString
 import typealias AppleAdditions.CFDictionary
 import typealias AppleAdditions.CFAttributedString
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFError
 
 public final class CTFont: NSObject, MotuFont, @unchecked Sendable {
     public let motuFace: MotuFontFace
@@ -70,3 +72,43 @@ public func CTFrameDraw(_ frame: CTFrame, _ context: CGContext) {
     context.motuDraw(frame.string, in: box)
     context.restoreGState()
 }
+
+// MARK: - An attributed string's keys, which are UIKit's
+
+public let kCTFontAttributeName: CFString = NSString(string: "NSFont"), kCTForegroundColorAttributeName: CFString = NSString(string: "NSColor"), kCTKernAttributeName: CFString = NSString(string: "NSKern")
+public let kCTParagraphStyleAttributeName: CFString = NSString(string: "NSParagraphStyle"), kCTUnderlineStyleAttributeName: CFString = NSString(string: "NSUnderline")
+
+// MARK: - Fonts an app registers as it runs
+
+public enum CTFontManagerScope: UInt32, Sendable { case none = 0, process, persistent, session; public static var user: Self { .persistent } }
+public let kCTFontManagerErrorDomain: CFString = NSString(string: "com.apple.CoreText.CTFontManagerErrorDomain")
+public enum CTFontManagerError: Int, Sendable { case fileNotFound = 101, insufficientPermissions = 102, unrecognizedFormat = 103, invalidFontData = 104, alreadyRegistered = 105, notRegistered = 201, inUse = 202, systemRequired = 203 }
+
+/// The engine's list of the app's own fonts (`OPENSWIFTUI_FONTS`, by file), read whenever a font is asked for by name.
+private enum AppFonts {
+    static let lock = NSLock()
+    static func change(_ url: URL, adding: Bool) -> CTFontManagerError? {
+        lock.withLock {
+            let path = url.standardizedFileURL.path
+            var files = (getenv("OPENSWIFTUI_FONTS").map { String(cString: $0) } ?? "").split(separator: ":").map(String.init)
+            let there = files.contains { URL(fileURLWithPath: $0).standardizedFileURL.path == path }
+            if adding {
+                guard FileManager.default.fileExists(atPath: path) else { return .fileNotFound }
+                guard !there else { return .alreadyRegistered }
+                files.append(path)
+            } else {
+                guard there else { return .notRegistered }
+                files.removeAll { URL(fileURLWithPath: $0).standardizedFileURL.path == path }
+            }
+            setenv("OPENSWIFTUI_FONTS", files.joined(separator: ":"), 1)
+            return nil
+        }
+    }
+}
+private func told(_ problem: CTFontManagerError?, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool {
+    guard let problem else { return true }
+    error?.pointee = .passRetained(NSError(domain: "com.apple.CoreText.CTFontManagerErrorDomain", code: problem.rawValue))
+    return false
+}
+@discardableResult public func CTFontManagerRegisterFontsForURL(_ url: CFURL, _ scope: CTFontManagerScope, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool { told(AppFonts.change(url as URL, adding: true), error) }
+@discardableResult public func CTFontManagerUnregisterFontsForURL(_ url: CFURL, _ scope: CTFontManagerScope, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool { told(AppFonts.change(url as URL, adding: false), error) }

@@ -23,7 +23,228 @@ import FoundationNetworking
 #endif
 @_exported import MotuCoreGraphics
 
+final public class CKSyncEngine: Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { Stub.made { CKSyncEngine() } }
+    public init(_ configuration: CKSyncEngine.Configuration) { Behaviour.call("CloudKit.CKSyncEngine.init(_:)", [self, configuration]) }
+    public var database: CKDatabase { get { _stubValues.get("CKSyncEngine.database", "CloudKit.CKSyncEngine.database", Behaviour.value("CloudKit.CKSyncEngine.database", [self])) } }
+    public var state: CKSyncEngine.State { get { _stubValues.get("CKSyncEngine.state", "CloudKit.CKSyncEngine.state", Behaviour.value("CloudKit.CKSyncEngine.state", [self])) } }
+    final public func fetchChanges(_ options: CKSyncEngine.FetchChangesOptions = .init()) async throws { Behaviour.call("CloudKit.CKSyncEngine.fetchChanges(_:)", [self, options]) }
+    final public func sendChanges(_ options: CKSyncEngine.SendChangesOptions = .init()) async throws { Behaviour.call("CloudKit.CKSyncEngine.sendChanges(_:)", [self, options]) }
+    final public func cancelOperations() async { Behaviour.call("CloudKit.CKSyncEngine.cancelOperations()", [self]) }
+    public var description: String { get { _stubValues.get("CKSyncEngine.description", "CloudKit.CKSyncEngine.description", Behaviour.value("CloudKit.CKSyncEngine.description", [self])) } }
+    public struct Configuration: Sendable {
+        public init() {}
+        public var database: CKDatabase = Stub.value("CloudKit.CKSyncEngine.Configuration.database")
+        public var stateSerialization: CKSyncEngine.State.Serialization? = Stub.value("CloudKit.CKSyncEngine.Configuration.stateSerialization")
+        public var delegate: any CKSyncEngineDelegate = Stub.value("CloudKit.CKSyncEngine.Configuration.delegate")
+        public var automaticallySync: Bool = Stub.value("CloudKit.CKSyncEngine.Configuration.automaticallySync")
+        public var subscriptionID: CKSubscription.ID? = Stub.value("CloudKit.CKSyncEngine.Configuration.subscriptionID")
+        public init(database: CKDatabase, stateSerialization: CKSyncEngine.State.Serialization?, delegate: any CKSyncEngineDelegate) { self.database = database ; self.stateSerialization = stateSerialization ; self.delegate = delegate }
+    }
+    public enum Event: Sendable {
+        case stateUpdate(CKSyncEngine.Event.StateUpdate)
+        case accountChange(CKSyncEngine.Event.AccountChange)
+        case fetchedDatabaseChanges(CKSyncEngine.Event.FetchedDatabaseChanges)
+        case fetchedRecordZoneChanges(CKSyncEngine.Event.FetchedRecordZoneChanges)
+        case sentDatabaseChanges(CKSyncEngine.Event.SentDatabaseChanges)
+        case sentRecordZoneChanges(CKSyncEngine.Event.SentRecordZoneChanges)
+        case willFetchChanges(CKSyncEngine.Event.WillFetchChanges)
+        case willFetchRecordZoneChanges(CKSyncEngine.Event.WillFetchRecordZoneChanges)
+        case didFetchRecordZoneChanges(CKSyncEngine.Event.DidFetchRecordZoneChanges)
+        case didFetchChanges(CKSyncEngine.Event.DidFetchChanges)
+        case willSendChanges(CKSyncEngine.Event.WillSendChanges)
+        case didSendChanges(CKSyncEngine.Event.DidSendChanges)
+        public struct StateUpdate: Sendable {
+            public init() {}
+            public var stateSerialization: CKSyncEngine.State.Serialization = Stub.value("CloudKit.CKSyncEngine.Event.StateUpdate.stateSerialization")
+        }
+        public struct AccountChange: Sendable {
+            public init() {}
+            public var changeType: CKSyncEngine.Event.AccountChange.ChangeType = Stub.value("CloudKit.CKSyncEngine.Event.AccountChange.changeType")
+            public enum ChangeType: Sendable {
+                case signIn(currentUser: CKRecord.ID)
+                case signOut(previousUser: CKRecord.ID)
+                case switchAccounts(previousUser: CKRecord.ID, currentUser: CKRecord.ID)
+            }
+        }
+        public struct FetchedDatabaseChanges: Sendable {
+            public init() {}
+            public var modifications: [CKDatabase.DatabaseChange.Modification] = Stub.value("CloudKit.CKSyncEngine.Event.FetchedDatabaseChanges.modifications")
+            public var deletions: [CKDatabase.DatabaseChange.Deletion] = Stub.value("CloudKit.CKSyncEngine.Event.FetchedDatabaseChanges.deletions")
+        }
+        public struct FetchedRecordZoneChanges: Sendable {
+            public init() {}
+            public var modifications: [CKDatabase.RecordZoneChange.Modification] = Stub.value("CloudKit.CKSyncEngine.Event.FetchedRecordZoneChanges.modifications")
+            public var deletions: [CKDatabase.RecordZoneChange.Deletion] = Stub.value("CloudKit.CKSyncEngine.Event.FetchedRecordZoneChanges.deletions")
+        }
+        public struct SentDatabaseChanges: Sendable {
+            public init() {}
+            public var savedZones: [CKRecordZone] = Stub.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.savedZones")
+            public var failedZoneSaves: [CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave] = Stub.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.failedZoneSaves")
+            public var deletedZoneIDs: [CKRecordZone.ID] = Stub.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.deletedZoneIDs")
+            public var failedZoneDeletes: [CKRecordZone.ID : CKError] = Stub.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.failedZoneDeletes")
+            public struct FailedZoneSave: Sendable {
+                public init() {}
+                public var zone: CKRecordZone = Stub.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave.zone")
+                public var error: CKError = Stub.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave.error")
+            }
+        }
+        public struct SentRecordZoneChanges: Sendable {
+            public init() {}
+            public var savedRecords: [CKRecord] = Stub.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.savedRecords")
+            public var failedRecordSaves: [CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave] = Stub.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.failedRecordSaves")
+            public var deletedRecordIDs: [CKRecord.ID] = Stub.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.deletedRecordIDs")
+            public var failedRecordDeletes: [CKRecord.ID : CKError] = Stub.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.failedRecordDeletes")
+            public struct FailedRecordSave: Sendable {
+                public init() {}
+                public var record: CKRecord = Stub.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave.record")
+                public var error: CKError = Stub.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave.error")
+            }
+        }
+        public struct WillFetchChanges: Sendable {
+            public init() {}
+            public var context: CKSyncEngine.FetchChangesContext = Stub.value("CloudKit.CKSyncEngine.Event.WillFetchChanges.context")
+        }
+        public struct WillFetchRecordZoneChanges: Sendable {
+            public init() {}
+            public var zoneID: CKRecordZone.ID = Stub.value("CloudKit.CKSyncEngine.Event.WillFetchRecordZoneChanges.zoneID")
+        }
+        public struct DidFetchRecordZoneChanges: Sendable {
+            public init() {}
+            public var zoneID: CKRecordZone.ID = Stub.value("CloudKit.CKSyncEngine.Event.DidFetchRecordZoneChanges.zoneID")
+            public var error: CKError? = Stub.value("CloudKit.CKSyncEngine.Event.DidFetchRecordZoneChanges.error")
+        }
+        public struct DidFetchChanges: Sendable {
+            public init() {}
+            public var context: CKSyncEngine.FetchChangesContext = Stub.value("CloudKit.CKSyncEngine.Event.DidFetchChanges.context")
+        }
+        public struct WillSendChanges: Sendable {
+            public init() {}
+            public var context: CKSyncEngine.SendChangesContext = Stub.value("CloudKit.CKSyncEngine.Event.WillSendChanges.context")
+        }
+        public struct DidSendChanges: Sendable {
+            public init() {}
+            public var context: CKSyncEngine.SendChangesContext = Stub.value("CloudKit.CKSyncEngine.Event.DidSendChanges.context")
+        }
+    }
+    public struct RecordZoneChangeBatch: Sendable {
+        public init() {}
+        public var recordsToSave: [CKRecord] = Stub.value("CloudKit.CKSyncEngine.RecordZoneChangeBatch.recordsToSave")
+        public var recordIDsToDelete: [CKRecord.ID] = Stub.value("CloudKit.CKSyncEngine.RecordZoneChangeBatch.recordIDsToDelete")
+        public var atomicByZone: Bool = Stub.value("CloudKit.CKSyncEngine.RecordZoneChangeBatch.atomicByZone")
+        public init?(pendingChanges: [CKSyncEngine.PendingRecordZoneChange], recordProvider: @Sendable (CKRecord.ID) async -> CKRecord?) async {}
+        public init(recordsToSave: [CKRecord] = [], recordIDsToDelete: [CKRecord.ID] = [], atomicByZone: Bool = false) { self.recordsToSave = recordsToSave ; self.recordIDsToDelete = recordIDsToDelete ; self.atomicByZone = atomicByZone }
+    }
+    final public class State: Sendable {
+        public let _stubValues = StubValues()
+        public init() {}
+        nonisolated public class func _stubMake() -> Any { Stub.made { State() } }
+        public var pendingRecordZoneChanges: [CKSyncEngine.PendingRecordZoneChange] { get { _stubValues.get("CKSyncEngine.State.pendingRecordZoneChanges", "CloudKit.CKSyncEngine.State.pendingRecordZoneChanges", Behaviour.value("CloudKit.CKSyncEngine.State.pendingRecordZoneChanges", [self])) } }
+        public var pendingDatabaseChanges: [CKSyncEngine.PendingDatabaseChange] { get { _stubValues.get("CKSyncEngine.State.pendingDatabaseChanges", "CloudKit.CKSyncEngine.State.pendingDatabaseChanges", Behaviour.value("CloudKit.CKSyncEngine.State.pendingDatabaseChanges", [self])) } }
+        public var hasPendingUntrackedChanges: Bool { get { _stubValues.get("CKSyncEngine.State.hasPendingUntrackedChanges", "CloudKit.CKSyncEngine.State.hasPendingUntrackedChanges", Behaviour.value("CloudKit.CKSyncEngine.State.hasPendingUntrackedChanges", [self])) } set { _stubValues.set("CKSyncEngine.State.hasPendingUntrackedChanges", newValue); Behaviour.call("CloudKit.CKSyncEngine.State.hasPendingUntrackedChanges=", [self, newValue]) } }
+        public var zoneIDsWithUnfetchedServerChanges: [CKRecordZone.ID] { get { _stubValues.get("CKSyncEngine.State.zoneIDsWithUnfetchedServerChanges", "CloudKit.CKSyncEngine.State.zoneIDsWithUnfetchedServerChanges", Behaviour.value("CloudKit.CKSyncEngine.State.zoneIDsWithUnfetchedServerChanges", [self])) } }
+        final public func add(pendingRecordZoneChanges: [CKSyncEngine.PendingRecordZoneChange]) { Behaviour.call("CloudKit.CKSyncEngine.State.add(pendingRecordZoneChanges:)", [self, pendingRecordZoneChanges]) }
+        final public func remove(pendingRecordZoneChanges: [CKSyncEngine.PendingRecordZoneChange]) { Behaviour.call("CloudKit.CKSyncEngine.State.remove(pendingRecordZoneChanges:)", [self, pendingRecordZoneChanges]) }
+        final public func add(pendingDatabaseChanges: [CKSyncEngine.PendingDatabaseChange]) { Behaviour.call("CloudKit.CKSyncEngine.State.add(pendingDatabaseChanges:)", [self, pendingDatabaseChanges]) }
+        final public func remove(pendingDatabaseChanges: [CKSyncEngine.PendingDatabaseChange]) { Behaviour.call("CloudKit.CKSyncEngine.State.remove(pendingDatabaseChanges:)", [self, pendingDatabaseChanges]) }
+        public struct Serialization: Codable, Sendable {
+            public init() {}
+            public func encode(to encoder: any Encoder) throws { Behaviour.call("CloudKit.CKSyncEngine.State.Serialization.encode(to:)", [self, encoder]) }
+            public init(from decoder: any Decoder) throws {}
+        }
+    }
+    public enum PendingRecordZoneChange: Sendable {
+        case saveRecord(CKRecord.ID)
+        case deleteRecord(CKRecord.ID)
+    }
+    public enum PendingDatabaseChange: Sendable {
+        case saveZone(CKRecordZone)
+        case deleteZone(CKRecordZone.ID)
+    }
+    public struct FetchChangesOptions: Sendable {
+        public init() {}
+        public var scope: CKSyncEngine.FetchChangesOptions.Scope = Stub.value("CloudKit.CKSyncEngine.FetchChangesOptions.scope")
+        public var operationGroup: CKOperationGroup = Stub.value("CloudKit.CKSyncEngine.FetchChangesOptions.operationGroup")
+        public var prioritizedZoneIDs: [CKRecordZone.ID] = Stub.value("CloudKit.CKSyncEngine.FetchChangesOptions.prioritizedZoneIDs")
+        public init(scope: CKSyncEngine.FetchChangesOptions.Scope = .all, operationGroup: CKOperationGroup? = nil) { self.scope = scope }
+        public enum Scope: Sendable {
+            case all
+            case allExcluding([CKRecordZone.ID])
+            case zoneIDs([CKRecordZone.ID])
+            public func contains(_ zoneID: CKRecordZone.ID) -> Bool { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.FetchChangesOptions.Scope.contains(_:)", [self, zoneID]), "CloudKit.CKSyncEngine.FetchChangesOptions.Scope.contains(_:)") }
+        }
+    }
+    public struct FetchChangesContext: Sendable {
+        public init() {}
+        public var reason: CKSyncEngine.SyncReason = Stub.value("CloudKit.CKSyncEngine.FetchChangesContext.reason")
+        public var options: CKSyncEngine.FetchChangesOptions = Stub.value("CloudKit.CKSyncEngine.FetchChangesContext.options")
+    }
+    public struct SendChangesOptions: Sendable {
+        public init() {}
+        public var scope: CKSyncEngine.SendChangesOptions.Scope = Stub.value("CloudKit.CKSyncEngine.SendChangesOptions.scope")
+        public var operationGroup: CKOperationGroup = Stub.value("CloudKit.CKSyncEngine.SendChangesOptions.operationGroup")
+        public init(scope: CKSyncEngine.SendChangesOptions.Scope = .all, operationGroup: CKOperationGroup? = nil) { self.scope = scope }
+        public enum Scope: Sendable {
+            case all
+            case allExcluding([CKRecordZone.ID])
+            case zoneIDs([CKRecordZone.ID])
+            case recordIDs([CKRecord.ID])
+            public func contains(_ recordID: CKRecord.ID) -> Bool { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SendChangesOptions.Scope.contains(_:)", [self, recordID]), "CloudKit.CKSyncEngine.SendChangesOptions.Scope.contains(_:)") }
+            public func contains(_ pendingChange: CKSyncEngine.PendingRecordZoneChange) -> Bool { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SendChangesOptions.Scope.contains(_:)", [self, pendingChange]), "CloudKit.CKSyncEngine.SendChangesOptions.Scope.contains(_:)") }
+        }
+    }
+    public struct SendChangesContext: Sendable {
+        public init() {}
+        public var reason: CKSyncEngine.SyncReason = Stub.value("CloudKit.CKSyncEngine.SendChangesContext.reason")
+        public var options: CKSyncEngine.SendChangesOptions = Stub.value("CloudKit.CKSyncEngine.SendChangesContext.options")
+    }
+    public enum SyncReason: Sendable {
+        case scheduled
+        case manual
+        public static func ==(a: CKSyncEngine.SyncReason, b: CKSyncEngine.SyncReason) -> Bool { Stub.equal(Behaviour.value("CloudKit.CKSyncEngine.SyncReason.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("CloudKit.CKSyncEngine.SyncReason.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SyncReason.hashValue", [self]), "CloudKit.CKSyncEngine.SyncReason.hashValue") } }
+    }
+}
+extension CKSyncEngine.Configuration: StubDefault { public static var stubDefault: CKSyncEngine.Configuration { CKSyncEngine.Configuration() } }
+extension CKSyncEngine.Event.StateUpdate: StubDefault { public static var stubDefault: CKSyncEngine.Event.StateUpdate { CKSyncEngine.Event.StateUpdate() } }
+extension CKSyncEngine.Event.AccountChange: StubDefault { public static var stubDefault: CKSyncEngine.Event.AccountChange { CKSyncEngine.Event.AccountChange() } }
+extension CKSyncEngine.Event.FetchedDatabaseChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.FetchedDatabaseChanges { CKSyncEngine.Event.FetchedDatabaseChanges() } }
+extension CKSyncEngine.Event.FetchedRecordZoneChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.FetchedRecordZoneChanges { CKSyncEngine.Event.FetchedRecordZoneChanges() } }
+extension CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave: StubDefault { public static var stubDefault: CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave { CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave() } }
+extension CKSyncEngine.Event.SentDatabaseChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.SentDatabaseChanges { CKSyncEngine.Event.SentDatabaseChanges() } }
+extension CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave: StubDefault { public static var stubDefault: CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave { CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave() } }
+extension CKSyncEngine.Event.SentRecordZoneChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.SentRecordZoneChanges { CKSyncEngine.Event.SentRecordZoneChanges() } }
+extension CKSyncEngine.Event.WillFetchChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.WillFetchChanges { CKSyncEngine.Event.WillFetchChanges() } }
+extension CKSyncEngine.Event.WillFetchRecordZoneChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.WillFetchRecordZoneChanges { CKSyncEngine.Event.WillFetchRecordZoneChanges() } }
+extension CKSyncEngine.Event.DidFetchRecordZoneChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.DidFetchRecordZoneChanges { CKSyncEngine.Event.DidFetchRecordZoneChanges() } }
+extension CKSyncEngine.Event.DidFetchChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.DidFetchChanges { CKSyncEngine.Event.DidFetchChanges() } }
+extension CKSyncEngine.Event.WillSendChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.WillSendChanges { CKSyncEngine.Event.WillSendChanges() } }
+extension CKSyncEngine.Event.DidSendChanges: StubDefault { public static var stubDefault: CKSyncEngine.Event.DidSendChanges { CKSyncEngine.Event.DidSendChanges() } }
+extension CKSyncEngine.RecordZoneChangeBatch: StubDefault { public static var stubDefault: CKSyncEngine.RecordZoneChangeBatch { CKSyncEngine.RecordZoneChangeBatch() } }
+extension CKSyncEngine.State.Serialization: StubDefault { public static var stubDefault: CKSyncEngine.State.Serialization { CKSyncEngine.State.Serialization() } }
+extension CKSyncEngine.State: _StubMakeable {}
+extension CKSyncEngine.FetchChangesOptions.Scope: StubFirstCase { public static var stubDefault: CKSyncEngine.FetchChangesOptions.Scope { .all } }
+extension CKSyncEngine.FetchChangesOptions: StubDefault { public static var stubDefault: CKSyncEngine.FetchChangesOptions { CKSyncEngine.FetchChangesOptions() } }
+extension CKSyncEngine.FetchChangesContext: StubDefault { public static var stubDefault: CKSyncEngine.FetchChangesContext { CKSyncEngine.FetchChangesContext() } }
+extension CKSyncEngine.SendChangesOptions.Scope: StubFirstCase { public static var stubDefault: CKSyncEngine.SendChangesOptions.Scope { .all } }
+extension CKSyncEngine.SendChangesOptions: StubDefault { public static var stubDefault: CKSyncEngine.SendChangesOptions { CKSyncEngine.SendChangesOptions() } }
+extension CKSyncEngine.SendChangesContext: StubDefault { public static var stubDefault: CKSyncEngine.SendChangesContext { CKSyncEngine.SendChangesContext() } }
+extension CKSyncEngine.SyncReason: StubFirstCase { public static var stubDefault: CKSyncEngine.SyncReason { .scheduled } }
+extension CKSyncEngine: _StubMakeable {}
 public protocol CKRecordValueProtocol {
+}
+public protocol CKSyncEngineDelegate: AnyObject, Sendable {
+    func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async
+    func nextRecordZoneChangeBatch(_ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch?
+    func nextFetchChangesOptions(_ context: CKSyncEngine.FetchChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.FetchChangesOptions
+}
+extension CKSyncEngineDelegate {
+    public func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async { Behaviour.call("CloudKit.CKSyncEngineDelegate.handleEvent(_:syncEngine:)", [event, syncEngine]) }
+    public func nextRecordZoneChangeBatch(_ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch? { Stub.answer(Behaviour.value("CloudKit.CKSyncEngineDelegate.nextRecordZoneChangeBatch(_:syncEngine:)", [context, syncEngine]), "CloudKit.CKSyncEngineDelegate.nextRecordZoneChangeBatch(_:syncEngine:)") }
+    public func nextFetchChangesOptions(_ context: CKSyncEngine.FetchChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.FetchChangesOptions { Stub.answer(Behaviour.value("CloudKit.CKSyncEngineDelegate.nextFetchChangesOptions(_:syncEngine:)", [context, syncEngine]), "CloudKit.CKSyncEngineDelegate.nextFetchChangesOptions(_:syncEngine:)") }
 }
 public struct CKRecordKeyValueIterator: IteratorProtocol {
     public init() {}
@@ -31,6 +252,39 @@ public struct CKRecordKeyValueIterator: IteratorProtocol {
     public typealias Element = (CKRecord.FieldKey, any CKRecordValueProtocol)
 }
 extension CKRecordKeyValueIterator: StubDefault { public static var stubDefault: CKRecordKeyValueIterator { CKRecordKeyValueIterator() } }
+open class CKAcceptSharesOperation: CKOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKAcceptSharesOperation() } }
+    public convenience init(shareMetadatas: [CKShare.Metadata]) { self.init(); _stubValues.set("CKAcceptSharesOperation.shareMetadatas", shareMetadatas as [CKShare.Metadata]?); Behaviour.call("CloudKit.CKAcceptSharesOperation.init(shareMetadatas:)", [self, shareMetadatas]) }
+    open var shareMetadatas: [CKShare.Metadata]? { get { _stubValues.get("CKAcceptSharesOperation.shareMetadatas", "CloudKit.CKAcceptSharesOperation.shareMetadatas", Behaviour.value("CloudKit.CKAcceptSharesOperation.shareMetadatas", [self])) } set { _stubValues.set("CKAcceptSharesOperation.shareMetadatas", newValue); Behaviour.call("CloudKit.CKAcceptSharesOperation.shareMetadatas=", [self, newValue]) } }
+    open var perShareCompletionBlock: ((CKShare.Metadata, CKShare?, (any Error)?) -> Void)? { get { _stubValues.get("CKAcceptSharesOperation.perShareCompletionBlock", "CloudKit.CKAcceptSharesOperation.perShareCompletionBlock", Behaviour.value("CloudKit.CKAcceptSharesOperation.perShareCompletionBlock", [self])) } set { _stubValues.set("CKAcceptSharesOperation.perShareCompletionBlock", newValue); Behaviour.call("CloudKit.CKAcceptSharesOperation.perShareCompletionBlock=", [self, newValue]) } }
+    open var acceptSharesCompletionBlock: (((any Error)?) -> Void)? { get { _stubValues.get("CKAcceptSharesOperation.acceptSharesCompletionBlock", "CloudKit.CKAcceptSharesOperation.acceptSharesCompletionBlock", Behaviour.value("CloudKit.CKAcceptSharesOperation.acceptSharesCompletionBlock", [self])) } set { _stubValues.set("CKAcceptSharesOperation.acceptSharesCompletionBlock", newValue); Behaviour.call("CloudKit.CKAcceptSharesOperation.acceptSharesCompletionBlock=", [self, newValue]) } }
+    public var perShareResultBlock: ((_ metadata: CKShare.Metadata, _ metadataResult: Result<CKShare, any Error>) -> Void)? { get { _stubValues.get("CKAcceptSharesOperation.perShareResultBlock", "CloudKit.CKAcceptSharesOperation.perShareResultBlock", Behaviour.value("CloudKit.CKAcceptSharesOperation.perShareResultBlock", [self])) } set { _stubValues.set("CKAcceptSharesOperation.perShareResultBlock", newValue); Behaviour.call("CloudKit.CKAcceptSharesOperation.perShareResultBlock=", [self, newValue]) } }
+    public var acceptSharesResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKAcceptSharesOperation.acceptSharesResultBlock", "CloudKit.CKAcceptSharesOperation.acceptSharesResultBlock", Behaviour.value("CloudKit.CKAcceptSharesOperation.acceptSharesResultBlock", [self])) } set { _stubValues.set("CKAcceptSharesOperation.acceptSharesResultBlock", newValue); Behaviour.call("CloudKit.CKAcceptSharesOperation.acceptSharesResultBlock=", [self, newValue]) } }
+}
+public struct CKSharingParticipantAccessOption: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var anyoneWithLink: CKSharingParticipantAccessOption { CKSharingParticipantAccessOption(rawValue: 1 << 0) }
+    public static var specifiedRecipientsOnly: CKSharingParticipantAccessOption { CKSharingParticipantAccessOption(rawValue: 1 << 1) }
+    public static var any: CKSharingParticipantAccessOption { CKSharingParticipantAccessOption(rawValue: 1 << 2) }
+}
+public struct CKSharingParticipantPermissionOption: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var readOnly: CKSharingParticipantPermissionOption { CKSharingParticipantPermissionOption(rawValue: 1 << 0) }
+    public static var readWrite: CKSharingParticipantPermissionOption { CKSharingParticipantPermissionOption(rawValue: 1 << 1) }
+    public static var any: CKSharingParticipantPermissionOption { CKSharingParticipantPermissionOption(rawValue: 1 << 2) }
+}
+open class CKAllowedSharingOptions: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKAllowedSharingOptions() } }
+    public init(allowedParticipantPermissionOptions: CKSharingParticipantPermissionOption, allowedParticipantAccessOptions: CKSharingParticipantAccessOption) { super.init(); _stubValues.set("CKAllowedSharingOptions.allowedParticipantPermissionOptions", allowedParticipantPermissionOptions as CKSharingParticipantPermissionOption); _stubValues.set("CKAllowedSharingOptions.allowedParticipantAccessOptions", allowedParticipantAccessOptions as CKSharingParticipantAccessOption); Behaviour.call("CloudKit.CKAllowedSharingOptions.init(allowedParticipantPermissionOptions:allowedParticipantAccessOptions:)", [self, allowedParticipantPermissionOptions, allowedParticipantAccessOptions]) }
+    open var allowedParticipantPermissionOptions: CKSharingParticipantPermissionOption { get { _stubValues.get("CKAllowedSharingOptions.allowedParticipantPermissionOptions", "CloudKit.CKAllowedSharingOptions.allowedParticipantPermissionOptions", Behaviour.value("CloudKit.CKAllowedSharingOptions.allowedParticipantPermissionOptions", [self])) } set { _stubValues.set("CKAllowedSharingOptions.allowedParticipantPermissionOptions", newValue); Behaviour.call("CloudKit.CKAllowedSharingOptions.allowedParticipantPermissionOptions=", [self, newValue]) } }
+    open var allowedParticipantAccessOptions: CKSharingParticipantAccessOption { get { _stubValues.get("CKAllowedSharingOptions.allowedParticipantAccessOptions", "CloudKit.CKAllowedSharingOptions.allowedParticipantAccessOptions", Behaviour.value("CloudKit.CKAllowedSharingOptions.allowedParticipantAccessOptions", [self])) } set { _stubValues.set("CKAllowedSharingOptions.allowedParticipantAccessOptions", newValue); Behaviour.call("CloudKit.CKAllowedSharingOptions.allowedParticipantAccessOptions=", [self, newValue]) } }
+    open class var standard: CKAllowedSharingOptions { get { Stub.statics.get("CKAllowedSharingOptions.standard", "CloudKit.CKAllowedSharingOptions.standard", Behaviour.value("CloudKit.CKAllowedSharingOptions.standard", [])) } }
+}
+extension CKAllowedSharingOptions: _StubMakeable {}
 open class CKAsset: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -46,19 +300,62 @@ open class CKContainer: NSObject, @unchecked Sendable {
     public init(identifier containerIdentifier: String) { super.init(); Behaviour.call("CloudKit.CKContainer.init(identifier:)", [self, containerIdentifier]) }
     open var containerIdentifier: String? { get { _stubValues.get("CKContainer.containerIdentifier", "CloudKit.CKContainer.containerIdentifier", Behaviour.value("CloudKit.CKContainer.containerIdentifier", [self])) } }
     open func add(_ operation: CKOperation) { Behaviour.call("CloudKit.CKContainer.add(_:)", [self, operation]) }
+    @available(swift 4.2) @preconcurrency public func fetchAllLongLivedOperationIDs(completionHandler: @escaping @Sendable ([CKOperation.ID]?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchAllLongLivedOperationIDs(completionHandler:)", [self, completionHandler]) }
+    public func allLongLivedOperationIDs() async throws -> [CKOperation.ID] { Stub.answer(Behaviour.value("CloudKit.CKContainer.allLongLivedOperationIDs()", [self]), "CloudKit.CKContainer.allLongLivedOperationIDs()") }
+    @available(swift 4.2) @preconcurrency public func fetchLongLivedOperation(withID operationID: CKOperation.ID, completionHandler: @escaping @Sendable (CKOperation?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchLongLivedOperation(withID:completionHandler:)", [self, operationID, completionHandler]) }
+    public func longLivedOperation(for operationID: CKOperation.ID) async throws -> CKOperation? { Stub.answer(Behaviour.value("CloudKit.CKContainer.longLivedOperation(for:)", [self, operationID]), "CloudKit.CKContainer.longLivedOperation(for:)") }
+    @discardableResult public func configuredWith<R>(configuration: CKOperation.Configuration? = nil, group: CKOperationGroup? = nil, body: (_ configuredContainer: CKContainer) throws -> R) rethrows -> R { Stub.answer(Behaviour.value("CloudKit.CKContainer.configuredWith(configuration:group:body:)", [self, configuration, group, "<closure>"]), "CloudKit.CKContainer.configuredWith(configuration:group:body:)") }
+    @discardableResult @preconcurrency public func configuredWith<R>(configuration: CKOperation.Configuration? = nil, group: CKOperationGroup? = nil, body: @Sendable (_ configuredContainer: CKContainer) async throws -> R) async rethrows -> R { Stub.answer(Behaviour.value("CloudKit.CKContainer.configuredWith(configuration:group:body:)", [self, configuration, group, "<closure>"]), "CloudKit.CKContainer.configuredWith(configuration:group:body:)") }
+    @preconcurrency public func discoverUserIdentities(forEmailAddresses emails: [String], completionHandler: @escaping @Sendable (Result<[String : CKUserIdentity], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverUserIdentities(forEmailAddresses:completionHandler:)", [self, emails, completionHandler]) }
+    public func userIdentities(forEmailAddresses emails: [String]) async throws -> [String : CKUserIdentity] { Stub.answer(Behaviour.value("CloudKit.CKContainer.userIdentities(forEmailAddresses:)", [self, emails]), "CloudKit.CKContainer.userIdentities(forEmailAddresses:)") }
+    @preconcurrency public func discoverUserIdentities(forPhoneNumbers phoneNumbers: [String], completionHandler: @escaping @Sendable (Result<[String : CKUserIdentity], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverUserIdentities(forPhoneNumbers:completionHandler:)", [self, phoneNumbers, completionHandler]) }
+    public func userIdentities(forPhoneNumbers phoneNumbers: [String]) async throws -> [String : CKUserIdentity] { Stub.answer(Behaviour.value("CloudKit.CKContainer.userIdentities(forPhoneNumbers:)", [self, phoneNumbers]), "CloudKit.CKContainer.userIdentities(forPhoneNumbers:)") }
+    @preconcurrency public func discoverUserIdentities(forUserRecordIDs userRecordIDs: [CKRecord.ID], completionHandler: @escaping @Sendable (Result<[CKRecord.ID : CKUserIdentity], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverUserIdentities(forUserRecordIDs:completionHandler:)", [self, userRecordIDs, completionHandler]) }
+    public func userIdentities(forUserRecordIDs userRecordIDs: [CKRecord.ID]) async throws -> [CKRecord.ID : CKUserIdentity] { Stub.answer(Behaviour.value("CloudKit.CKContainer.userIdentities(forUserRecordIDs:)", [self, userRecordIDs]), "CloudKit.CKContainer.userIdentities(forUserRecordIDs:)") }
+    @preconcurrency public func fetchShareParticipants(forEmailAddresses emails: [String], completionHandler: @escaping @Sendable (Result<[String : Result<CKShare.Participant, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareParticipants(forEmailAddresses:completionHandler:)", [self, emails, completionHandler]) }
+    public func shareParticipants(forEmailAddresses emails: [String]) async throws -> [String : Result<CKShare.Participant, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareParticipants(forEmailAddresses:)", [self, emails]), "CloudKit.CKContainer.shareParticipants(forEmailAddresses:)") }
+    @preconcurrency public func fetchShareParticipants(forPhoneNumbers phoneNumbers: [String], completionHandler: @escaping @Sendable (Result<[String : Result<CKShare.Participant, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareParticipants(forPhoneNumbers:completionHandler:)", [self, phoneNumbers, completionHandler]) }
+    public func shareParticipants(forPhoneNumbers phoneNumbers: [String]) async throws -> [String : Result<CKShare.Participant, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareParticipants(forPhoneNumbers:)", [self, phoneNumbers]), "CloudKit.CKContainer.shareParticipants(forPhoneNumbers:)") }
+    @preconcurrency public func fetchShareParticipants(forUserRecordIDs userRecordIDs: [CKRecord.ID], completionHandler: @escaping @Sendable (Result<[CKRecord.ID : Result<CKShare.Participant, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareParticipants(forUserRecordIDs:completionHandler:)", [self, userRecordIDs, completionHandler]) }
+    public func shareParticipants(forUserRecordIDs userRecordIDs: [CKRecord.ID]) async throws -> [CKRecord.ID : Result<CKShare.Participant, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareParticipants(forUserRecordIDs:)", [self, userRecordIDs]), "CloudKit.CKContainer.shareParticipants(forUserRecordIDs:)") }
+    @preconcurrency public func fetchShareMetadatas(for urls: [URL], completionHandler: @escaping @Sendable (Result<[URL : Result<CKShare.Metadata, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareMetadatas(for:completionHandler:)", [self, urls, completionHandler]) }
+    public func shareMetadatas(for urls: [URL]) async throws -> [URL : Result<CKShare.Metadata, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareMetadatas(for:)", [self, urls]), "CloudKit.CKContainer.shareMetadatas(for:)") }
     @preconcurrency public func accept(_ metadatas: [CKShare.Metadata], completionHandler: @escaping @Sendable (Result<[CKShare.Metadata : Result<CKShare, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKContainer.accept(_:completionHandler:)", [self, metadatas, completionHandler]) }
     public func accept(_ metadatas: [CKShare.Metadata]) async throws -> [CKShare.Metadata : Result<CKShare, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKContainer.accept(_:)", [self, metadatas]), "CloudKit.CKContainer.accept(_:)") }
     open var privateCloudDatabase: CKDatabase { get { _stubValues.get("CKContainer.privateCloudDatabase", "CloudKit.CKContainer.privateCloudDatabase", Behaviour.value("CloudKit.CKContainer.privateCloudDatabase", [self])) } }
     open var publicCloudDatabase: CKDatabase { get { _stubValues.get("CKContainer.publicCloudDatabase", "CloudKit.CKContainer.publicCloudDatabase", Behaviour.value("CloudKit.CKContainer.publicCloudDatabase", [self])) } }
+    open var sharedCloudDatabase: CKDatabase { get { _stubValues.get("CKContainer.sharedCloudDatabase", "CloudKit.CKContainer.sharedCloudDatabase", Behaviour.value("CloudKit.CKContainer.sharedCloudDatabase", [self])) } }
     open func database(with databaseScope: CKDatabase.Scope) -> CKDatabase { Stub.answer(Behaviour.value("CloudKit.CKContainer.database(with:)", [self, databaseScope]), "CloudKit.CKContainer.database(with:)") }
     open func accountStatus(completionHandler: @escaping @Sendable (CKAccountStatus, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.accountStatus(completionHandler:)", [self, completionHandler]) }
     open func accountStatus() async throws -> CKAccountStatus { Stub.answer(Behaviour.value("CloudKit.CKContainer.accountStatus()", [self]), "CloudKit.CKContainer.accountStatus()") }
+    open func status(forApplicationPermission applicationPermission: CKContainer.ApplicationPermissions, completionHandler: @escaping @Sendable (CKContainer.ApplicationPermissionStatus, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.status(forApplicationPermission:completionHandler:)", [self, applicationPermission, completionHandler]) }
+    open func applicationPermissionStatus(for applicationPermission: CKContainer.ApplicationPermissions) async throws -> CKContainer.ApplicationPermissionStatus { Stub.answer(Behaviour.value("CloudKit.CKContainer.applicationPermissionStatus(for:)", [self, applicationPermission]), "CloudKit.CKContainer.applicationPermissionStatus(for:)") }
+    open func requestApplicationPermission(_ applicationPermission: CKContainer.ApplicationPermissions, completionHandler: @escaping @Sendable (CKContainer.ApplicationPermissionStatus, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.requestApplicationPermission(_:completionHandler:)", [self, applicationPermission, completionHandler]) }
+    open func requestApplicationPermission(_ applicationPermission: CKContainer.ApplicationPermissions) async throws -> CKContainer.ApplicationPermissionStatus { Stub.answer(Behaviour.value("CloudKit.CKContainer.requestApplicationPermission(_:)", [self, applicationPermission]), "CloudKit.CKContainer.requestApplicationPermission(_:)") }
     open func fetchUserRecordID(completionHandler: @escaping @Sendable (CKRecord.ID?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchUserRecordID(completionHandler:)", [self, completionHandler]) }
+    open func userRecordID() async throws -> CKRecord.ID { Stub.answer(Behaviour.value("CloudKit.CKContainer.userRecordID()", [self]), "CloudKit.CKContainer.userRecordID()") }
+    open func discoverAllIdentities(completionHandler: @escaping @Sendable ([CKUserIdentity]?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverAllIdentities(completionHandler:)", [self, completionHandler]) }
+    open func allUserIdentitiesFromContacts() async throws -> [CKUserIdentity] { Stub.answer(Behaviour.value("CloudKit.CKContainer.allUserIdentitiesFromContacts()", [self]), "CloudKit.CKContainer.allUserIdentitiesFromContacts()") }
+    open func discoverUserIdentity(withEmailAddress email: String, completionHandler: @escaping @Sendable (CKUserIdentity?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverUserIdentity(withEmailAddress:completionHandler:)", [self, email, completionHandler]) }
+    open func userIdentity(forEmailAddress email: String) async throws -> CKUserIdentity? { Stub.answer(Behaviour.value("CloudKit.CKContainer.userIdentity(forEmailAddress:)", [self, email]), "CloudKit.CKContainer.userIdentity(forEmailAddress:)") }
+    open func discoverUserIdentity(withPhoneNumber phoneNumber: String, completionHandler: @escaping @Sendable (CKUserIdentity?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverUserIdentity(withPhoneNumber:completionHandler:)", [self, phoneNumber, completionHandler]) }
+    open func userIdentity(forPhoneNumber phoneNumber: String) async throws -> CKUserIdentity? { Stub.answer(Behaviour.value("CloudKit.CKContainer.userIdentity(forPhoneNumber:)", [self, phoneNumber]), "CloudKit.CKContainer.userIdentity(forPhoneNumber:)") }
+    open func discoverUserIdentity(withUserRecordID userRecordID: CKRecord.ID, completionHandler: @escaping @Sendable (CKUserIdentity?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.discoverUserIdentity(withUserRecordID:completionHandler:)", [self, userRecordID, completionHandler]) }
+    open func userIdentity(forUserRecordID userRecordID: CKRecord.ID) async throws -> CKUserIdentity? { Stub.answer(Behaviour.value("CloudKit.CKContainer.userIdentity(forUserRecordID:)", [self, userRecordID]), "CloudKit.CKContainer.userIdentity(forUserRecordID:)") }
+    open func fetchShareParticipant(withEmailAddress emailAddress: String, completionHandler: @escaping @Sendable (CKShare.Participant?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareParticipant(withEmailAddress:completionHandler:)", [self, emailAddress, completionHandler]) }
+    open func shareParticipant(forEmailAddress emailAddress: String) async throws -> CKShare.Participant { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareParticipant(forEmailAddress:)", [self, emailAddress]), "CloudKit.CKContainer.shareParticipant(forEmailAddress:)") }
+    open func fetchShareParticipant(withPhoneNumber phoneNumber: String, completionHandler: @escaping @Sendable (CKShare.Participant?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareParticipant(withPhoneNumber:completionHandler:)", [self, phoneNumber, completionHandler]) }
+    open func shareParticipant(forPhoneNumber phoneNumber: String) async throws -> CKShare.Participant { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareParticipant(forPhoneNumber:)", [self, phoneNumber]), "CloudKit.CKContainer.shareParticipant(forPhoneNumber:)") }
+    open func fetchShareParticipant(withUserRecordID userRecordID: CKRecord.ID, completionHandler: @escaping @Sendable (CKShare.Participant?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareParticipant(withUserRecordID:completionHandler:)", [self, userRecordID, completionHandler]) }
+    open func shareParticipant(forUserRecordID userRecordID: CKRecord.ID) async throws -> CKShare.Participant { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareParticipant(forUserRecordID:)", [self, userRecordID]), "CloudKit.CKContainer.shareParticipant(forUserRecordID:)") }
+    open func fetchShareMetadata(with url: URL, completionHandler: @escaping @Sendable (CKShare.Metadata?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.fetchShareMetadata(with:completionHandler:)", [self, url, completionHandler]) }
+    open func shareMetadata(for url: URL) async throws -> CKShare.Metadata { Stub.answer(Behaviour.value("CloudKit.CKContainer.shareMetadata(for:)", [self, url]), "CloudKit.CKContainer.shareMetadata(for:)") }
     open func accept(_ metadata: CKShare.Metadata, completionHandler: @escaping @Sendable (CKShare?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKContainer.accept(_:completionHandler:)", [self, metadata, completionHandler]) }
     open func accept(_ metadata: CKShare.Metadata) async throws -> CKShare { Stub.answer(Behaviour.value("CloudKit.CKContainer.accept(_:)", [self, metadata]), "CloudKit.CKContainer.accept(_:)") }
     @available(swift 4.2) public enum Application {
         @available(swift 4.2) public typealias Permissions = CKContainer.ApplicationPermissions
         @available(swift 4.2) public typealias PermissionStatus = CKContainer.ApplicationPermissionStatus
+        @available(swift 4.2) public typealias PermissionBlock = CKContainer.ApplicationPermissionBlock
     }
     public struct ApplicationPermissions: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
@@ -85,27 +382,52 @@ open class CKDatabase: NSObject, @unchecked Sendable {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CKDatabase() } }
     open func add(_ operation: CKDatabaseOperation) { Behaviour.call("CloudKit.CKDatabase.add(_:)", [self, operation]) }
+    open var databaseScope: CKDatabase.Scope { get { _stubValues.get("CKDatabase.databaseScope", "CloudKit.CKDatabase.databaseScope", Behaviour.value("CloudKit.CKDatabase.databaseScope", [self])) } }
     public func records(matching query: CKQuery, inZoneWith zoneID: CKRecordZone.ID?) async throws -> [CKRecord] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.records(matching:inZoneWith:)", [self, query, zoneID]), "CloudKit.CKDatabase.records(matching:inZoneWith:)") }
     @available(swift 4.2) @preconcurrency public func fetch(withSubscriptionID subscriptionID: CKSubscription.ID, completionHandler: @escaping @Sendable (CKSubscription?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withSubscriptionID:completionHandler:)", [self, subscriptionID, completionHandler]) }
     public func subscription(for subscriptionID: CKSubscription.ID) async throws -> CKSubscription { Stub.answer(Behaviour.value("CloudKit.CKDatabase.subscription(for:)", [self, subscriptionID]), "CloudKit.CKDatabase.subscription(for:)") }
     @available(swift 4.2) @preconcurrency public func delete(withSubscriptionID subscriptionID: CKSubscription.ID, completionHandler: @escaping @Sendable (String?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.delete(withSubscriptionID:completionHandler:)", [self, subscriptionID, completionHandler]) }
+    @discardableResult public func deleteSubscription(withID subscriptionID: CKSubscription.ID) async throws -> CKSubscription.ID { Stub.answer(Behaviour.value("CloudKit.CKDatabase.deleteSubscription(withID:)", [self, subscriptionID]), "CloudKit.CKDatabase.deleteSubscription(withID:)") }
+    @discardableResult public func configuredWith<R>(configuration: CKOperation.Configuration? = nil, group: CKOperationGroup? = nil, body: (_ configuredDatabase: CKDatabase) throws -> R) rethrows -> R { Stub.answer(Behaviour.value("CloudKit.CKDatabase.configuredWith(configuration:group:body:)", [self, configuration, group, "<closure>"]), "CloudKit.CKDatabase.configuredWith(configuration:group:body:)") }
+    @discardableResult @preconcurrency public func configuredWith<R>(configuration: CKOperation.Configuration? = nil, group: CKOperationGroup? = nil, body: @Sendable (_ configuredDatabase: CKDatabase) async throws -> R) async rethrows -> R { Stub.answer(Behaviour.value("CloudKit.CKDatabase.configuredWith(configuration:group:body:)", [self, configuration, group, "<closure>"]), "CloudKit.CKDatabase.configuredWith(configuration:group:body:)") }
     @preconcurrency public func fetch(withRecordIDs recordIDs: [CKRecord.ID], desiredKeys: [CKRecord.FieldKey]? = nil, completionHandler: @escaping @Sendable (Result<[CKRecord.ID : Result<CKRecord, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withRecordIDs:desiredKeys:completionHandler:)", [self, recordIDs, desiredKeys, completionHandler]) }
     public func records(for ids: [CKRecord.ID], desiredKeys: [CKRecord.FieldKey]? = nil) async throws -> [CKRecord.ID : Result<CKRecord, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.records(for:desiredKeys:)", [self, ids, desiredKeys]), "CloudKit.CKDatabase.records(for:desiredKeys:)") }
+    @preconcurrency public func modifyRecords(saving recordsToSave: [CKRecord], deleting recordIDsToDelete: [CKRecord.ID], savePolicy: CKModifyRecordsOperation.RecordSavePolicy = .ifServerRecordUnchanged, atomically: Bool = true, completionHandler: @escaping @Sendable (Result<(saveResults: [CKRecord.ID : Result<CKRecord, any Error>], deleteResults: [CKRecord.ID : Result<Void, any Error>]), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.modifyRecords(saving:deleting:savePolicy:atomically:completionHandler:)", [self, recordsToSave, recordIDsToDelete, savePolicy, atomically, completionHandler]) }
+    public func modifyRecords(saving recordsToSave: [CKRecord], deleting recordIDsToDelete: [CKRecord.ID], savePolicy: CKModifyRecordsOperation.RecordSavePolicy = .ifServerRecordUnchanged, atomically: Bool = true) async throws -> (saveResults: [CKRecord.ID : Result<CKRecord, any Error>], deleteResults: [CKRecord.ID : Result<Void, any Error>]) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.modifyRecords(saving:deleting:savePolicy:atomically:)", [self, recordsToSave, recordIDsToDelete, savePolicy, atomically]), "CloudKit.CKDatabase.modifyRecords(saving:deleting:savePolicy:atomically:)") }
+    @preconcurrency public func fetch(withQuery query: CKQuery, inZoneWith zoneID: CKRecordZone.ID? = nil, desiredKeys: [CKRecord.FieldKey]? = nil, resultsLimit: Int = CKQueryOperation.maximumResults, completionHandler: @escaping @Sendable (Result<(matchResults: [(CKRecord.ID, Result<CKRecord, any Error>)], queryCursor: CKQueryOperation.Cursor?), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withQuery:inZoneWith:desiredKeys:resultsLimit:completionHandler:)", [self, query, zoneID, desiredKeys, resultsLimit, completionHandler]) }
+    @preconcurrency public func fetch(withCursor queryCursor: CKQueryOperation.Cursor, desiredKeys: [CKRecord.FieldKey]? = nil, resultsLimit: Int = CKQueryOperation.maximumResults, completionHandler: @escaping @Sendable (Result<(matchResults: [(CKRecord.ID, Result<CKRecord, any Error>)], queryCursor: CKQueryOperation.Cursor?), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withCursor:desiredKeys:resultsLimit:completionHandler:)", [self, queryCursor, desiredKeys, resultsLimit, completionHandler]) }
+    public func records(matching query: CKQuery, inZoneWith zoneID: CKRecordZone.ID? = nil, desiredKeys: [CKRecord.FieldKey]? = nil, resultsLimit: Int = CKQueryOperation.maximumResults) async throws -> (matchResults: [(CKRecord.ID, Result<CKRecord, any Error>)], queryCursor: CKQueryOperation.Cursor?) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.records(matching:inZoneWith:desiredKeys:resultsLimit:)", [self, query, zoneID, desiredKeys, resultsLimit]), "CloudKit.CKDatabase.records(matching:inZoneWith:desiredKeys:resultsLimit:)") }
+    public func records(continuingMatchFrom queryCursor: CKQueryOperation.Cursor, desiredKeys: [CKRecord.FieldKey]? = nil, resultsLimit: Int = CKQueryOperation.maximumResults) async throws -> (matchResults: [(CKRecord.ID, Result<CKRecord, any Error>)], queryCursor: CKQueryOperation.Cursor?) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.records(continuingMatchFrom:desiredKeys:resultsLimit:)", [self, queryCursor, desiredKeys, resultsLimit]), "CloudKit.CKDatabase.records(continuingMatchFrom:desiredKeys:resultsLimit:)") }
     @preconcurrency public func fetch(withRecordZoneIDs zoneIDs: [CKRecordZone.ID], completionHandler: @escaping @Sendable (Result<[CKRecordZone.ID : Result<CKRecordZone, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withRecordZoneIDs:completionHandler:)", [self, zoneIDs, completionHandler]) }
+    public func recordZones(for ids: [CKRecordZone.ID]) async throws -> [CKRecordZone.ID : Result<CKRecordZone, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.recordZones(for:)", [self, ids]), "CloudKit.CKDatabase.recordZones(for:)") }
+    @preconcurrency public func modifyRecordZones(saving recordZonesToSave: [CKRecordZone], deleting recordZoneIDsToDelete: [CKRecordZone.ID], completionHandler: @escaping @Sendable (Result<(saveResults: [CKRecordZone.ID : Result<CKRecordZone, any Error>], deleteResults: [CKRecordZone.ID : Result<Void, any Error>]), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.modifyRecordZones(saving:deleting:completionHandler:)", [self, recordZonesToSave, recordZoneIDsToDelete, completionHandler]) }
+    public func modifyRecordZones(saving recordZonesToSave: [CKRecordZone], deleting recordZoneIDsToDelete: [CKRecordZone.ID]) async throws -> (saveResults: [CKRecordZone.ID : Result<CKRecordZone, any Error>], deleteResults: [CKRecordZone.ID : Result<Void, any Error>]) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.modifyRecordZones(saving:deleting:)", [self, recordZonesToSave, recordZoneIDsToDelete]), "CloudKit.CKDatabase.modifyRecordZones(saving:deleting:)") }
     @preconcurrency public func fetch(withSubscriptionIDs subscriptionIDs: [CKSubscription.ID], completionHandler: @escaping @Sendable (Result<[CKSubscription.ID : Result<CKSubscription, any Error>], any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withSubscriptionIDs:completionHandler:)", [self, subscriptionIDs, completionHandler]) }
     public func subscriptions(for ids: [CKSubscription.ID]) async throws -> [CKSubscription.ID : Result<CKSubscription, any Error>] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.subscriptions(for:)", [self, ids]), "CloudKit.CKDatabase.subscriptions(for:)") }
+    @preconcurrency public func modifySubscriptions(saving subscriptionsToSave: [CKSubscription], deleting subscriptionIDsToDelete: [CKSubscription.ID], completionHandler: @escaping @Sendable (Result<(saveResults: [CKSubscription.ID : Result<CKSubscription, any Error>], deleteResults: [CKSubscription.ID : Result<Void, any Error>]), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.modifySubscriptions(saving:deleting:completionHandler:)", [self, subscriptionsToSave, subscriptionIDsToDelete, completionHandler]) }
+    public func modifySubscriptions(saving subscriptionsToSave: [CKSubscription], deleting subscriptionIDsToDelete: [CKSubscription.ID]) async throws -> (saveResults: [CKSubscription.ID : Result<CKSubscription, any Error>], deleteResults: [CKSubscription.ID : Result<Void, any Error>]) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.modifySubscriptions(saving:deleting:)", [self, subscriptionsToSave, subscriptionIDsToDelete]), "CloudKit.CKDatabase.modifySubscriptions(saving:deleting:)") }
+    @preconcurrency public func fetchDatabaseChanges(since changeToken: CKServerChangeToken?, resultsLimit: Int? = nil, completionHandler: @escaping @Sendable (Result<(modifications: [CKDatabase.DatabaseChange.Modification], deletions: [CKDatabase.DatabaseChange.Deletion], changeToken: CKServerChangeToken, moreComing: Bool), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetchDatabaseChanges(since:resultsLimit:completionHandler:)", [self, changeToken, resultsLimit, completionHandler]) }
+    public func databaseChanges(since changeToken: CKServerChangeToken?, resultsLimit: Int? = nil) async throws -> (modifications: [CKDatabase.DatabaseChange.Modification], deletions: [CKDatabase.DatabaseChange.Deletion], changeToken: CKServerChangeToken, moreComing: Bool) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.databaseChanges(since:resultsLimit:)", [self, changeToken, resultsLimit]), "CloudKit.CKDatabase.databaseChanges(since:resultsLimit:)") }
+    @preconcurrency public func fetchRecordZoneChanges(inZoneWith zoneID: CKRecordZone.ID, since changeToken: CKServerChangeToken?, desiredKeys: [CKRecord.FieldKey]? = nil, resultsLimit: Int? = nil, completionHandler: @escaping @Sendable (Result<(modificationResultsByID: [CKRecord.ID : Result<CKDatabase.RecordZoneChange.Modification, any Error>], deletions: [CKDatabase.RecordZoneChange.Deletion], changeToken: CKServerChangeToken, moreComing: Bool), any Error>) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetchRecordZoneChanges(inZoneWith:since:desiredKeys:resultsLimit:completionHandler:)", [self, zoneID, changeToken, desiredKeys, resultsLimit, completionHandler]) }
+    public func recordZoneChanges(inZoneWith zoneID: CKRecordZone.ID, since changeToken: CKServerChangeToken?, desiredKeys: [CKRecord.FieldKey]? = nil, resultsLimit: Int? = nil) async throws -> (modificationResultsByID: [CKRecord.ID : Result<CKDatabase.RecordZoneChange.Modification, any Error>], deletions: [CKDatabase.RecordZoneChange.Deletion], changeToken: CKServerChangeToken, moreComing: Bool) { Stub.answer(Behaviour.value("CloudKit.CKDatabase.recordZoneChanges(inZoneWith:since:desiredKeys:resultsLimit:)", [self, zoneID, changeToken, desiredKeys, resultsLimit]), "CloudKit.CKDatabase.recordZoneChanges(inZoneWith:since:desiredKeys:resultsLimit:)") }
     open func fetch(withRecordID recordID: CKRecord.ID, completionHandler: @escaping @Sendable (CKRecord?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withRecordID:completionHandler:)", [self, recordID, completionHandler]) }
     open func record(for recordID: CKRecord.ID) async throws -> CKRecord { Stub.answer(Behaviour.value("CloudKit.CKDatabase.record(for:)", [self, recordID]), "CloudKit.CKDatabase.record(for:)") }
     open func save(_ record: CKRecord, completionHandler: @escaping @Sendable (CKRecord?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.save(_:completionHandler:)", [self, record, completionHandler]) }
     open func save(_ record: CKRecord) async throws -> CKRecord { Stub.answer(Behaviour.value("CloudKit.CKDatabase.save(_:)", [self, record]), "CloudKit.CKDatabase.save(_:)") }
     open func delete(withRecordID recordID: CKRecord.ID, completionHandler: @escaping @Sendable (CKRecord.ID?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.delete(withRecordID:completionHandler:)", [self, recordID, completionHandler]) }
+    open func deleteRecord(withID recordID: CKRecord.ID) async throws -> CKRecord.ID { Stub.answer(Behaviour.value("CloudKit.CKDatabase.deleteRecord(withID:)", [self, recordID]), "CloudKit.CKDatabase.deleteRecord(withID:)") }
     open func perform(_ query: CKQuery, inZoneWith zoneID: CKRecordZone.ID?, completionHandler: @escaping @Sendable ([CKRecord]?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.perform(_:inZoneWith:completionHandler:)", [self, query, zoneID, completionHandler]) }
     open func perform(_ query: CKQuery, inZoneWith zoneID: CKRecordZone.ID?) async throws -> [CKRecord] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.perform(_:inZoneWith:)", [self, query, zoneID]), "CloudKit.CKDatabase.perform(_:inZoneWith:)") }
+    open func fetchAllRecordZones(completionHandler: @escaping @Sendable ([CKRecordZone]?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetchAllRecordZones(completionHandler:)", [self, completionHandler]) }
+    open func allRecordZones() async throws -> [CKRecordZone] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.allRecordZones()", [self]), "CloudKit.CKDatabase.allRecordZones()") }
     open func fetch(withRecordZoneID zoneID: CKRecordZone.ID, completionHandler: @escaping @Sendable (CKRecordZone?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withRecordZoneID:completionHandler:)", [self, zoneID, completionHandler]) }
+    open func recordZone(for zoneID: CKRecordZone.ID) async throws -> CKRecordZone { Stub.answer(Behaviour.value("CloudKit.CKDatabase.recordZone(for:)", [self, zoneID]), "CloudKit.CKDatabase.recordZone(for:)") }
     open func save(_ zone: CKRecordZone, completionHandler: @escaping @Sendable (CKRecordZone?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.save(_:completionHandler:)", [self, zone, completionHandler]) }
     open func save(_ zone: CKRecordZone) async throws -> CKRecordZone { Stub.answer(Behaviour.value("CloudKit.CKDatabase.save(_:)", [self, zone]), "CloudKit.CKDatabase.save(_:)") }
     open func delete(withRecordZoneID zoneID: CKRecordZone.ID, completionHandler: @escaping @Sendable (CKRecordZone.ID?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.delete(withRecordZoneID:completionHandler:)", [self, zoneID, completionHandler]) }
+    open func deleteRecordZone(withID zoneID: CKRecordZone.ID) async throws -> CKRecordZone.ID { Stub.answer(Behaviour.value("CloudKit.CKDatabase.deleteRecordZone(withID:)", [self, zoneID]), "CloudKit.CKDatabase.deleteRecordZone(withID:)") }
     open func fetchAllSubscriptions(completionHandler: @escaping @Sendable ([CKSubscription]?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetchAllSubscriptions(completionHandler:)", [self, completionHandler]) }
+    open func allSubscriptions() async throws -> [CKSubscription] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.allSubscriptions()", [self]), "CloudKit.CKDatabase.allSubscriptions()") }
     open func save(_ subscription: CKSubscription, completionHandler: @escaping @Sendable (CKSubscription?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.save(_:completionHandler:)", [self, subscription, completionHandler]) }
     open func save(_ subscription: CKSubscription) async throws -> CKSubscription { Stub.answer(Behaviour.value("CloudKit.CKDatabase.save(_:)", [self, subscription]), "CloudKit.CKDatabase.save(_:)") }
     public enum DatabaseChange {
@@ -146,6 +468,7 @@ open class CKDatabase: NSObject, @unchecked Sendable {
     }
 }
 extension CKDatabase.DatabaseChange.Modification: StubDefault { public static var stubDefault: CKDatabase.DatabaseChange.Modification { CKDatabase.DatabaseChange.Modification() } }
+extension CKDatabase.DatabaseChange.Deletion.Reason: StubFirstCase { public static var stubDefault: CKDatabase.DatabaseChange.Deletion.Reason { .deleted } }
 extension CKDatabase.DatabaseChange.Deletion: StubDefault { public static var stubDefault: CKDatabase.DatabaseChange.Deletion { CKDatabase.DatabaseChange.Deletion() } }
 extension CKDatabase.RecordZoneChange.Modification: StubDefault { public static var stubDefault: CKDatabase.RecordZoneChange.Modification { CKDatabase.RecordZoneChange.Modification() } }
 extension CKDatabase.RecordZoneChange.Deletion: StubDefault { public static var stubDefault: CKDatabase.RecordZoneChange.Deletion { CKDatabase.RecordZoneChange.Deletion() } }
@@ -153,6 +476,20 @@ extension CKDatabase: _StubMakeable {}
 open class CKDatabaseOperation: CKOperation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { CKDatabaseOperation() } }
     open var database: CKDatabase? { get { _stubValues.get("CKDatabaseOperation.database", "CloudKit.CKDatabaseOperation.database", Behaviour.value("CloudKit.CKDatabaseOperation.database", [self])) } set { _stubValues.set("CKDatabaseOperation.database", newValue); Behaviour.call("CloudKit.CKDatabaseOperation.database=", [self, newValue]) } }
+}
+open class CKDiscoverAllUserIdentitiesOperation: CKOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKDiscoverAllUserIdentitiesOperation() } }
+    open var userIdentityDiscoveredBlock: ((CKUserIdentity) -> Void)? { get { _stubValues.get("CKDiscoverAllUserIdentitiesOperation.userIdentityDiscoveredBlock", "CloudKit.CKDiscoverAllUserIdentitiesOperation.userIdentityDiscoveredBlock", Behaviour.value("CloudKit.CKDiscoverAllUserIdentitiesOperation.userIdentityDiscoveredBlock", [self])) } set { _stubValues.set("CKDiscoverAllUserIdentitiesOperation.userIdentityDiscoveredBlock", newValue); Behaviour.call("CloudKit.CKDiscoverAllUserIdentitiesOperation.userIdentityDiscoveredBlock=", [self, newValue]) } }
+    open var discoverAllUserIdentitiesCompletionBlock: (((any Error)?) -> Void)? { get { _stubValues.get("CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesCompletionBlock", "CloudKit.CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesCompletionBlock", Behaviour.value("CloudKit.CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesCompletionBlock", [self])) } set { _stubValues.set("CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesCompletionBlock", newValue); Behaviour.call("CloudKit.CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesCompletionBlock=", [self, newValue]) } }
+    public var discoverAllUserIdentitiesResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesResultBlock", "CloudKit.CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesResultBlock", Behaviour.value("CloudKit.CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesResultBlock", [self])) } set { _stubValues.set("CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesResultBlock", newValue); Behaviour.call("CloudKit.CKDiscoverAllUserIdentitiesOperation.discoverAllUserIdentitiesResultBlock=", [self, newValue]) } }
+}
+open class CKDiscoverUserIdentitiesOperation: CKOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKDiscoverUserIdentitiesOperation() } }
+    public convenience init(userIdentityLookupInfos: [CKUserIdentity.LookupInfo]) { self.init(); _stubValues.set("CKDiscoverUserIdentitiesOperation.userIdentityLookupInfos", userIdentityLookupInfos as [CKUserIdentity.LookupInfo]); Behaviour.call("CloudKit.CKDiscoverUserIdentitiesOperation.init(userIdentityLookupInfos:)", [self, userIdentityLookupInfos]) }
+    open var userIdentityLookupInfos: [CKUserIdentity.LookupInfo] { get { _stubValues.get("CKDiscoverUserIdentitiesOperation.userIdentityLookupInfos", "CloudKit.CKDiscoverUserIdentitiesOperation.userIdentityLookupInfos", Behaviour.value("CloudKit.CKDiscoverUserIdentitiesOperation.userIdentityLookupInfos", [self])) } set { _stubValues.set("CKDiscoverUserIdentitiesOperation.userIdentityLookupInfos", newValue); Behaviour.call("CloudKit.CKDiscoverUserIdentitiesOperation.userIdentityLookupInfos=", [self, newValue]) } }
+    open var userIdentityDiscoveredBlock: ((CKUserIdentity, CKUserIdentity.LookupInfo) -> Void)? { get { _stubValues.get("CKDiscoverUserIdentitiesOperation.userIdentityDiscoveredBlock", "CloudKit.CKDiscoverUserIdentitiesOperation.userIdentityDiscoveredBlock", Behaviour.value("CloudKit.CKDiscoverUserIdentitiesOperation.userIdentityDiscoveredBlock", [self])) } set { _stubValues.set("CKDiscoverUserIdentitiesOperation.userIdentityDiscoveredBlock", newValue); Behaviour.call("CloudKit.CKDiscoverUserIdentitiesOperation.userIdentityDiscoveredBlock=", [self, newValue]) } }
+    open var discoverUserIdentitiesCompletionBlock: (((any Error)?) -> Void)? { get { _stubValues.get("CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesCompletionBlock", "CloudKit.CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesCompletionBlock", Behaviour.value("CloudKit.CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesCompletionBlock", [self])) } set { _stubValues.set("CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesCompletionBlock", newValue); Behaviour.call("CloudKit.CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesCompletionBlock=", [self, newValue]) } }
+    public var discoverUserIdentitiesResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesResultBlock", "CloudKit.CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesResultBlock", Behaviour.value("CloudKit.CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesResultBlock", [self])) } set { _stubValues.set("CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesResultBlock", newValue); Behaviour.call("CloudKit.CKDiscoverUserIdentitiesOperation.discoverUserIdentitiesResultBlock=", [self, newValue]) } }
 }
 public struct CKError: Hashable, Swift.Error {
     public let code: Code
@@ -235,12 +572,150 @@ public struct CKError: Hashable, Swift.Error {
     }
 }
 extension CKError: StubDefault { public static var stubDefault: CKError { CKError() } }
+open class CKFetchDatabaseChangesOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchDatabaseChangesOperation() } }
+    public convenience init(previousServerChangeToken: CKServerChangeToken?) { self.init(); _stubValues.set("CKFetchDatabaseChangesOperation.previousServerChangeToken", previousServerChangeToken as CKServerChangeToken?); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.init(previousServerChangeToken:)", [self, previousServerChangeToken]) }
+    open var previousServerChangeToken: CKServerChangeToken? { get { _stubValues.get("CKFetchDatabaseChangesOperation.previousServerChangeToken", "CloudKit.CKFetchDatabaseChangesOperation.previousServerChangeToken", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.previousServerChangeToken", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.previousServerChangeToken", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.previousServerChangeToken=", [self, newValue]) } }
+    open var resultsLimit: Int { get { _stubValues.get("CKFetchDatabaseChangesOperation.resultsLimit", "CloudKit.CKFetchDatabaseChangesOperation.resultsLimit", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.resultsLimit", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.resultsLimit", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.resultsLimit=", [self, newValue]) } }
+    open var fetchAllChanges: Bool { get { _stubValues.get("CKFetchDatabaseChangesOperation.fetchAllChanges", "CloudKit.CKFetchDatabaseChangesOperation.fetchAllChanges", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.fetchAllChanges", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.fetchAllChanges", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.fetchAllChanges=", [self, newValue]) } }
+    open var recordZoneWithIDChangedBlock: ((CKRecordZone.ID) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.recordZoneWithIDChangedBlock", "CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDChangedBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDChangedBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.recordZoneWithIDChangedBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDChangedBlock=", [self, newValue]) } }
+    open var recordZoneWithIDWasDeletedBlock: ((CKRecordZone.ID) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedBlock", "CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedBlock=", [self, newValue]) } }
+    open var recordZoneWithIDWasPurgedBlock: ((CKRecordZone.ID) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.recordZoneWithIDWasPurgedBlock", "CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasPurgedBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasPurgedBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.recordZoneWithIDWasPurgedBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasPurgedBlock=", [self, newValue]) } }
+    open var recordZoneWithIDWasDeletedDueToUserEncryptedDataResetBlock: ((CKRecordZone.ID) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedDueToUserEncryptedDataResetBlock", "CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedDueToUserEncryptedDataResetBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedDueToUserEncryptedDataResetBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedDueToUserEncryptedDataResetBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.recordZoneWithIDWasDeletedDueToUserEncryptedDataResetBlock=", [self, newValue]) } }
+    open var changeTokenUpdatedBlock: ((CKServerChangeToken) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.changeTokenUpdatedBlock", "CloudKit.CKFetchDatabaseChangesOperation.changeTokenUpdatedBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.changeTokenUpdatedBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.changeTokenUpdatedBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.changeTokenUpdatedBlock=", [self, newValue]) } }
+    open var fetchDatabaseChangesCompletionBlock: ((CKServerChangeToken?, Bool, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.fetchDatabaseChangesCompletionBlock", "CloudKit.CKFetchDatabaseChangesOperation.fetchDatabaseChangesCompletionBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.fetchDatabaseChangesCompletionBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.fetchDatabaseChangesCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.fetchDatabaseChangesCompletionBlock=", [self, newValue]) } }
+    public var fetchDatabaseChangesResultBlock: ((_ operationResult: Result<(serverChangeToken: CKServerChangeToken, moreComing: Bool), any Error>) -> Void)? { get { _stubValues.get("CKFetchDatabaseChangesOperation.fetchDatabaseChangesResultBlock", "CloudKit.CKFetchDatabaseChangesOperation.fetchDatabaseChangesResultBlock", Behaviour.value("CloudKit.CKFetchDatabaseChangesOperation.fetchDatabaseChangesResultBlock", [self])) } set { _stubValues.set("CKFetchDatabaseChangesOperation.fetchDatabaseChangesResultBlock", newValue); Behaviour.call("CloudKit.CKFetchDatabaseChangesOperation.fetchDatabaseChangesResultBlock=", [self, newValue]) } }
+}
+open class CKFetchRecordChangesOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchRecordChangesOperation() } }
+    public convenience init(recordZoneID: CKRecordZone.ID, previousServerChangeToken: CKServerChangeToken?) { self.init(); _stubValues.set("CKFetchRecordChangesOperation.recordZoneID", recordZoneID as CKRecordZone.ID?); _stubValues.set("CKFetchRecordChangesOperation.previousServerChangeToken", previousServerChangeToken as CKServerChangeToken?); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.init(recordZoneID:previousServerChangeToken:)", [self, recordZoneID, previousServerChangeToken]) }
+    open var recordZoneID: CKRecordZone.ID? { get { _stubValues.get("CKFetchRecordChangesOperation.recordZoneID", "CloudKit.CKFetchRecordChangesOperation.recordZoneID", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.recordZoneID", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.recordZoneID", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.recordZoneID=", [self, newValue]) } }
+    open var previousServerChangeToken: CKServerChangeToken? { get { _stubValues.get("CKFetchRecordChangesOperation.previousServerChangeToken", "CloudKit.CKFetchRecordChangesOperation.previousServerChangeToken", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.previousServerChangeToken", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.previousServerChangeToken", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.previousServerChangeToken=", [self, newValue]) } }
+    open var resultsLimit: Int { get { _stubValues.get("CKFetchRecordChangesOperation.resultsLimit", "CloudKit.CKFetchRecordChangesOperation.resultsLimit", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.resultsLimit", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.resultsLimit", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.resultsLimit=", [self, newValue]) } }
+    open var desiredKeys: [String]? { get { _stubValues.get("CKFetchRecordChangesOperation.desiredKeys", "CloudKit.CKFetchRecordChangesOperation.desiredKeys", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.desiredKeys", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.desiredKeys", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.desiredKeys=", [self, newValue]) } }
+    open var recordChangedBlock: ((CKRecord) -> Void)? { get { _stubValues.get("CKFetchRecordChangesOperation.recordChangedBlock", "CloudKit.CKFetchRecordChangesOperation.recordChangedBlock", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.recordChangedBlock", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.recordChangedBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.recordChangedBlock=", [self, newValue]) } }
+    open var recordWithIDWasDeletedBlock: ((CKRecord.ID) -> Void)? { get { _stubValues.get("CKFetchRecordChangesOperation.recordWithIDWasDeletedBlock", "CloudKit.CKFetchRecordChangesOperation.recordWithIDWasDeletedBlock", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.recordWithIDWasDeletedBlock", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.recordWithIDWasDeletedBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.recordWithIDWasDeletedBlock=", [self, newValue]) } }
+    open var moreComing: Bool { get { _stubValues.get("CKFetchRecordChangesOperation.moreComing", "CloudKit.CKFetchRecordChangesOperation.moreComing", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.moreComing", [self])) } }
+    open var fetchRecordChangesCompletionBlock: ((CKServerChangeToken?, Data?, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchRecordChangesOperation.fetchRecordChangesCompletionBlock", "CloudKit.CKFetchRecordChangesOperation.fetchRecordChangesCompletionBlock", Behaviour.value("CloudKit.CKFetchRecordChangesOperation.fetchRecordChangesCompletionBlock", [self])) } set { _stubValues.set("CKFetchRecordChangesOperation.fetchRecordChangesCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordChangesOperation.fetchRecordChangesCompletionBlock=", [self, newValue]) } }
+}
+open class CKFetchRecordZoneChangesOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchRecordZoneChangesOperation() } }
+    open var recordZoneIDs: [CKRecordZone.ID]? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordZoneIDs", "CloudKit.CKFetchRecordZoneChangesOperation.recordZoneIDs", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneIDs", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordZoneIDs", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneIDs=", [self, newValue]) } }
+    open var configurationsByRecordZoneID: [CKRecordZone.ID : CKFetchRecordZoneChangesOperation.ZoneConfiguration]? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.configurationsByRecordZoneID", "CloudKit.CKFetchRecordZoneChangesOperation.configurationsByRecordZoneID", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.configurationsByRecordZoneID", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.configurationsByRecordZoneID", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.configurationsByRecordZoneID=", [self, newValue]) } }
+    open var fetchAllChanges: Bool { get { _stubValues.get("CKFetchRecordZoneChangesOperation.fetchAllChanges", "CloudKit.CKFetchRecordZoneChangesOperation.fetchAllChanges", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.fetchAllChanges", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.fetchAllChanges", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.fetchAllChanges=", [self, newValue]) } }
+    open var recordChangedBlock: ((CKRecord) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordChangedBlock", "CloudKit.CKFetchRecordZoneChangesOperation.recordChangedBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordChangedBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordChangedBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordChangedBlock=", [self, newValue]) } }
+    open var recordZoneChangeTokensUpdatedBlock: ((CKRecordZone.ID, CKServerChangeToken?, Data?) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordZoneChangeTokensUpdatedBlock", "CloudKit.CKFetchRecordZoneChangesOperation.recordZoneChangeTokensUpdatedBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneChangeTokensUpdatedBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordZoneChangeTokensUpdatedBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneChangeTokensUpdatedBlock=", [self, newValue]) } }
+    open var recordZoneFetchCompletionBlock: ((CKRecordZone.ID, CKServerChangeToken?, Data?, Bool, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordZoneFetchCompletionBlock", "CloudKit.CKFetchRecordZoneChangesOperation.recordZoneFetchCompletionBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneFetchCompletionBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordZoneFetchCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneFetchCompletionBlock=", [self, newValue]) } }
+    open var fetchRecordZoneChangesCompletionBlock: (((any Error)?) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesCompletionBlock", "CloudKit.CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesCompletionBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesCompletionBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesCompletionBlock=", [self, newValue]) } }
+    @available(swift 4.2) public var recordWithIDWasDeletedBlock: ((_ recordID: CKRecord.ID, _ recordType: CKRecord.RecordType) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordWithIDWasDeletedBlock", "CloudKit.CKFetchRecordZoneChangesOperation.recordWithIDWasDeletedBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordWithIDWasDeletedBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordWithIDWasDeletedBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordWithIDWasDeletedBlock=", [self, newValue]) } }
+    public var recordWasChangedBlock: ((_ recordID: CKRecord.ID, _ recordResult: Result<CKRecord, any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordWasChangedBlock", "CloudKit.CKFetchRecordZoneChangesOperation.recordWasChangedBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordWasChangedBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordWasChangedBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordWasChangedBlock=", [self, newValue]) } }
+    public var recordZoneFetchResultBlock: ((_ recordZoneID: CKRecordZone.ID, _ fetchChangesResult: Result<(serverChangeToken: CKServerChangeToken, clientChangeTokenData: Data?, moreComing: Bool), any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.recordZoneFetchResultBlock", "CloudKit.CKFetchRecordZoneChangesOperation.recordZoneFetchResultBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneFetchResultBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.recordZoneFetchResultBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.recordZoneFetchResultBlock=", [self, newValue]) } }
+    public var fetchRecordZoneChangesResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesResultBlock", "CloudKit.CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesResultBlock", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesResultBlock", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesResultBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.fetchRecordZoneChangesResultBlock=", [self, newValue]) } }
+    open var optionsByRecordZoneID: [CKRecordZone.ID : CKFetchRecordZoneChangesOperation.ZoneOptions]? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.optionsByRecordZoneID", "CloudKit.CKFetchRecordZoneChangesOperation.optionsByRecordZoneID", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.optionsByRecordZoneID", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.optionsByRecordZoneID", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.optionsByRecordZoneID=", [self, newValue]) } }
+    open class ZoneConfiguration: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ZoneConfiguration() } }
+        open var previousServerChangeToken: CKServerChangeToken? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.ZoneConfiguration.previousServerChangeToken", "CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.previousServerChangeToken", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.previousServerChangeToken", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneConfiguration.previousServerChangeToken", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.previousServerChangeToken=", [self, newValue]) } }
+        open var resultsLimit: Int { get { _stubValues.get("CKFetchRecordZoneChangesOperation.ZoneConfiguration.resultsLimit", "CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.resultsLimit", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.resultsLimit", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneConfiguration.resultsLimit", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.resultsLimit=", [self, newValue]) } }
+        @available(swift 4.2) public var desiredKeys: [CKRecord.FieldKey]? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.ZoneConfiguration.desiredKeys", "CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.desiredKeys", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.desiredKeys", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneConfiguration.desiredKeys", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.desiredKeys=", [self, newValue]) } }
+    }
+    open class ZoneOptions: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ZoneOptions() } }
+        open var previousServerChangeToken: CKServerChangeToken? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.ZoneOptions.previousServerChangeToken", "CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.previousServerChangeToken", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.previousServerChangeToken", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneOptions.previousServerChangeToken", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.previousServerChangeToken=", [self, newValue]) } }
+        open var resultsLimit: Int { get { _stubValues.get("CKFetchRecordZoneChangesOperation.ZoneOptions.resultsLimit", "CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.resultsLimit", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.resultsLimit", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneOptions.resultsLimit", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.resultsLimit=", [self, newValue]) } }
+        open var desiredKeys: [String]? { get { _stubValues.get("CKFetchRecordZoneChangesOperation.ZoneOptions.desiredKeys", "CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.desiredKeys", Behaviour.value("CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.desiredKeys", [self])) } set { _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneOptions.desiredKeys", newValue); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneOptions.desiredKeys=", [self, newValue]) } }
+    }
+}
+extension CKFetchRecordZoneChangesOperation.ZoneConfiguration: _StubMakeable {}
+extension CKFetchRecordZoneChangesOperation.ZoneOptions: _StubMakeable {}
+open class CKFetchRecordZonesOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchRecordZonesOperation() } }
+    open class func fetchAllRecordZonesOperation() -> Self { Stub.answer(Behaviour.value("CloudKit.CKFetchRecordZonesOperation.fetchAllRecordZonesOperation()", []), "CloudKit.CKFetchRecordZonesOperation.fetchAllRecordZonesOperation()") }
+    public convenience init(recordZoneIDs zoneIDs: [CKRecordZone.ID]) { self.init(); _stubValues.set("CKFetchRecordZonesOperation.recordZoneIDs", zoneIDs as [CKRecordZone.ID]?); Behaviour.call("CloudKit.CKFetchRecordZonesOperation.init(recordZoneIDs:)", [self, zoneIDs]) }
+    open var recordZoneIDs: [CKRecordZone.ID]? { get { _stubValues.get("CKFetchRecordZonesOperation.recordZoneIDs", "CloudKit.CKFetchRecordZonesOperation.recordZoneIDs", Behaviour.value("CloudKit.CKFetchRecordZonesOperation.recordZoneIDs", [self])) } set { _stubValues.set("CKFetchRecordZonesOperation.recordZoneIDs", newValue); Behaviour.call("CloudKit.CKFetchRecordZonesOperation.recordZoneIDs=", [self, newValue]) } }
+    open var fetchRecordZonesCompletionBlock: (([CKRecordZone.ID : CKRecordZone]?, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchRecordZonesOperation.fetchRecordZonesCompletionBlock", "CloudKit.CKFetchRecordZonesOperation.fetchRecordZonesCompletionBlock", Behaviour.value("CloudKit.CKFetchRecordZonesOperation.fetchRecordZonesCompletionBlock", [self])) } set { _stubValues.set("CKFetchRecordZonesOperation.fetchRecordZonesCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZonesOperation.fetchRecordZonesCompletionBlock=", [self, newValue]) } }
+    public var perRecordZoneResultBlock: ((_ recordZoneID: CKRecordZone.ID, _ recordZoneResult: Result<CKRecordZone, any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordZonesOperation.perRecordZoneResultBlock", "CloudKit.CKFetchRecordZonesOperation.perRecordZoneResultBlock", Behaviour.value("CloudKit.CKFetchRecordZonesOperation.perRecordZoneResultBlock", [self])) } set { _stubValues.set("CKFetchRecordZonesOperation.perRecordZoneResultBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZonesOperation.perRecordZoneResultBlock=", [self, newValue]) } }
+    public var fetchRecordZonesResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordZonesOperation.fetchRecordZonesResultBlock", "CloudKit.CKFetchRecordZonesOperation.fetchRecordZonesResultBlock", Behaviour.value("CloudKit.CKFetchRecordZonesOperation.fetchRecordZonesResultBlock", [self])) } set { _stubValues.set("CKFetchRecordZonesOperation.fetchRecordZonesResultBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordZonesOperation.fetchRecordZonesResultBlock=", [self, newValue]) } }
+}
+open class CKFetchRecordsOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchRecordsOperation() } }
+    public convenience init(recordIDs: [CKRecord.ID]) { self.init(); _stubValues.set("CKFetchRecordsOperation.recordIDs", recordIDs as [CKRecord.ID]?); Behaviour.call("CloudKit.CKFetchRecordsOperation.init(recordIDs:)", [self, recordIDs]) }
+    open class func fetchCurrentUserRecordOperation() -> Self { Stub.answer(Behaviour.value("CloudKit.CKFetchRecordsOperation.fetchCurrentUserRecordOperation()", []), "CloudKit.CKFetchRecordsOperation.fetchCurrentUserRecordOperation()") }
+    open var recordIDs: [CKRecord.ID]? { get { _stubValues.get("CKFetchRecordsOperation.recordIDs", "CloudKit.CKFetchRecordsOperation.recordIDs", Behaviour.value("CloudKit.CKFetchRecordsOperation.recordIDs", [self])) } set { _stubValues.set("CKFetchRecordsOperation.recordIDs", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.recordIDs=", [self, newValue]) } }
+    open var perRecordProgressBlock: ((CKRecord.ID, Double) -> Void)? { get { _stubValues.get("CKFetchRecordsOperation.perRecordProgressBlock", "CloudKit.CKFetchRecordsOperation.perRecordProgressBlock", Behaviour.value("CloudKit.CKFetchRecordsOperation.perRecordProgressBlock", [self])) } set { _stubValues.set("CKFetchRecordsOperation.perRecordProgressBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.perRecordProgressBlock=", [self, newValue]) } }
+    open var perRecordCompletionBlock: ((CKRecord?, CKRecord.ID?, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchRecordsOperation.perRecordCompletionBlock", "CloudKit.CKFetchRecordsOperation.perRecordCompletionBlock", Behaviour.value("CloudKit.CKFetchRecordsOperation.perRecordCompletionBlock", [self])) } set { _stubValues.set("CKFetchRecordsOperation.perRecordCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.perRecordCompletionBlock=", [self, newValue]) } }
+    open var fetchRecordsCompletionBlock: (([CKRecord.ID : CKRecord]?, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchRecordsOperation.fetchRecordsCompletionBlock", "CloudKit.CKFetchRecordsOperation.fetchRecordsCompletionBlock", Behaviour.value("CloudKit.CKFetchRecordsOperation.fetchRecordsCompletionBlock", [self])) } set { _stubValues.set("CKFetchRecordsOperation.fetchRecordsCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.fetchRecordsCompletionBlock=", [self, newValue]) } }
+    @available(swift 4.2) public var desiredKeys: [CKRecord.FieldKey]? { get { _stubValues.get("CKFetchRecordsOperation.desiredKeys", "CloudKit.CKFetchRecordsOperation.desiredKeys", Behaviour.value("CloudKit.CKFetchRecordsOperation.desiredKeys", [self])) } set { _stubValues.set("CKFetchRecordsOperation.desiredKeys", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.desiredKeys=", [self, newValue]) } }
+    public var perRecordResultBlock: ((_ recordID: CKRecord.ID, _ recordResult: Result<CKRecord, any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordsOperation.perRecordResultBlock", "CloudKit.CKFetchRecordsOperation.perRecordResultBlock", Behaviour.value("CloudKit.CKFetchRecordsOperation.perRecordResultBlock", [self])) } set { _stubValues.set("CKFetchRecordsOperation.perRecordResultBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.perRecordResultBlock=", [self, newValue]) } }
+    public var fetchRecordsResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKFetchRecordsOperation.fetchRecordsResultBlock", "CloudKit.CKFetchRecordsOperation.fetchRecordsResultBlock", Behaviour.value("CloudKit.CKFetchRecordsOperation.fetchRecordsResultBlock", [self])) } set { _stubValues.set("CKFetchRecordsOperation.fetchRecordsResultBlock", newValue); Behaviour.call("CloudKit.CKFetchRecordsOperation.fetchRecordsResultBlock=", [self, newValue]) } }
+}
+open class CKFetchShareMetadataOperation: CKOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchShareMetadataOperation() } }
+    public convenience init(shareURLs: [URL]) { self.init(); _stubValues.set("CKFetchShareMetadataOperation.shareURLs", shareURLs as [URL]?); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.init(shareURLs:)", [self, shareURLs]) }
+    open var shareURLs: [URL]? { get { _stubValues.get("CKFetchShareMetadataOperation.shareURLs", "CloudKit.CKFetchShareMetadataOperation.shareURLs", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.shareURLs", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.shareURLs", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.shareURLs=", [self, newValue]) } }
+    open var shouldFetchRootRecord: Bool { get { _stubValues.get("CKFetchShareMetadataOperation.shouldFetchRootRecord", "CloudKit.CKFetchShareMetadataOperation.shouldFetchRootRecord", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.shouldFetchRootRecord", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.shouldFetchRootRecord", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.shouldFetchRootRecord=", [self, newValue]) } }
+    open var perShareMetadataBlock: ((URL, CKShare.Metadata?, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchShareMetadataOperation.perShareMetadataBlock", "CloudKit.CKFetchShareMetadataOperation.perShareMetadataBlock", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.perShareMetadataBlock", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.perShareMetadataBlock", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.perShareMetadataBlock=", [self, newValue]) } }
+    open var fetchShareMetadataCompletionBlock: (((any Error)?) -> Void)? { get { _stubValues.get("CKFetchShareMetadataOperation.fetchShareMetadataCompletionBlock", "CloudKit.CKFetchShareMetadataOperation.fetchShareMetadataCompletionBlock", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.fetchShareMetadataCompletionBlock", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.fetchShareMetadataCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.fetchShareMetadataCompletionBlock=", [self, newValue]) } }
+    @available(swift 4.2) public var rootRecordDesiredKeys: [CKRecord.FieldKey]? { get { _stubValues.get("CKFetchShareMetadataOperation.rootRecordDesiredKeys", "CloudKit.CKFetchShareMetadataOperation.rootRecordDesiredKeys", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.rootRecordDesiredKeys", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.rootRecordDesiredKeys", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.rootRecordDesiredKeys=", [self, newValue]) } }
+    public var perShareMetadataResultBlock: ((_ shareURL: URL, _ shareMetadataResult: Result<CKShare.Metadata, any Error>) -> Void)? { get { _stubValues.get("CKFetchShareMetadataOperation.perShareMetadataResultBlock", "CloudKit.CKFetchShareMetadataOperation.perShareMetadataResultBlock", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.perShareMetadataResultBlock", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.perShareMetadataResultBlock", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.perShareMetadataResultBlock=", [self, newValue]) } }
+    public var fetchShareMetadataResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKFetchShareMetadataOperation.fetchShareMetadataResultBlock", "CloudKit.CKFetchShareMetadataOperation.fetchShareMetadataResultBlock", Behaviour.value("CloudKit.CKFetchShareMetadataOperation.fetchShareMetadataResultBlock", [self])) } set { _stubValues.set("CKFetchShareMetadataOperation.fetchShareMetadataResultBlock", newValue); Behaviour.call("CloudKit.CKFetchShareMetadataOperation.fetchShareMetadataResultBlock=", [self, newValue]) } }
+}
+open class CKFetchShareParticipantsOperation: CKOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchShareParticipantsOperation() } }
+    public convenience init(userIdentityLookupInfos: [CKUserIdentity.LookupInfo]) { self.init(); _stubValues.set("CKFetchShareParticipantsOperation.userIdentityLookupInfos", userIdentityLookupInfos as [CKUserIdentity.LookupInfo]?); Behaviour.call("CloudKit.CKFetchShareParticipantsOperation.init(userIdentityLookupInfos:)", [self, userIdentityLookupInfos]) }
+    open var userIdentityLookupInfos: [CKUserIdentity.LookupInfo]? { get { _stubValues.get("CKFetchShareParticipantsOperation.userIdentityLookupInfos", "CloudKit.CKFetchShareParticipantsOperation.userIdentityLookupInfos", Behaviour.value("CloudKit.CKFetchShareParticipantsOperation.userIdentityLookupInfos", [self])) } set { _stubValues.set("CKFetchShareParticipantsOperation.userIdentityLookupInfos", newValue); Behaviour.call("CloudKit.CKFetchShareParticipantsOperation.userIdentityLookupInfos=", [self, newValue]) } }
+    open var shareParticipantFetchedBlock: ((CKShare.Participant) -> Void)? { get { _stubValues.get("CKFetchShareParticipantsOperation.shareParticipantFetchedBlock", "CloudKit.CKFetchShareParticipantsOperation.shareParticipantFetchedBlock", Behaviour.value("CloudKit.CKFetchShareParticipantsOperation.shareParticipantFetchedBlock", [self])) } set { _stubValues.set("CKFetchShareParticipantsOperation.shareParticipantFetchedBlock", newValue); Behaviour.call("CloudKit.CKFetchShareParticipantsOperation.shareParticipantFetchedBlock=", [self, newValue]) } }
+    open var fetchShareParticipantsCompletionBlock: (((any Error)?) -> Void)? { get { _stubValues.get("CKFetchShareParticipantsOperation.fetchShareParticipantsCompletionBlock", "CloudKit.CKFetchShareParticipantsOperation.fetchShareParticipantsCompletionBlock", Behaviour.value("CloudKit.CKFetchShareParticipantsOperation.fetchShareParticipantsCompletionBlock", [self])) } set { _stubValues.set("CKFetchShareParticipantsOperation.fetchShareParticipantsCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchShareParticipantsOperation.fetchShareParticipantsCompletionBlock=", [self, newValue]) } }
+    public var perShareParticipantResultBlock: ((_ lookupInfo: CKUserIdentity.LookupInfo, _ shareParticipantResult: Result<CKShare.Participant, any Error>) -> Void)? { get { _stubValues.get("CKFetchShareParticipantsOperation.perShareParticipantResultBlock", "CloudKit.CKFetchShareParticipantsOperation.perShareParticipantResultBlock", Behaviour.value("CloudKit.CKFetchShareParticipantsOperation.perShareParticipantResultBlock", [self])) } set { _stubValues.set("CKFetchShareParticipantsOperation.perShareParticipantResultBlock", newValue); Behaviour.call("CloudKit.CKFetchShareParticipantsOperation.perShareParticipantResultBlock=", [self, newValue]) } }
+    public var fetchShareParticipantsResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKFetchShareParticipantsOperation.fetchShareParticipantsResultBlock", "CloudKit.CKFetchShareParticipantsOperation.fetchShareParticipantsResultBlock", Behaviour.value("CloudKit.CKFetchShareParticipantsOperation.fetchShareParticipantsResultBlock", [self])) } set { _stubValues.set("CKFetchShareParticipantsOperation.fetchShareParticipantsResultBlock", newValue); Behaviour.call("CloudKit.CKFetchShareParticipantsOperation.fetchShareParticipantsResultBlock=", [self, newValue]) } }
+}
+open class CKFetchSubscriptionsOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchSubscriptionsOperation() } }
+    open class func fetchAllSubscriptionsOperation() -> Self { Stub.answer(Behaviour.value("CloudKit.CKFetchSubscriptionsOperation.fetchAllSubscriptionsOperation()", []), "CloudKit.CKFetchSubscriptionsOperation.fetchAllSubscriptionsOperation()") }
+    @available(swift 4.2) public var subscriptionIDs: [CKSubscription.ID]? { get { _stubValues.get("CKFetchSubscriptionsOperation.subscriptionIDs", "CloudKit.CKFetchSubscriptionsOperation.subscriptionIDs", Behaviour.value("CloudKit.CKFetchSubscriptionsOperation.subscriptionIDs", [self])) } set { _stubValues.set("CKFetchSubscriptionsOperation.subscriptionIDs", newValue); Behaviour.call("CloudKit.CKFetchSubscriptionsOperation.subscriptionIDs=", [self, newValue]) } }
+    public var perSubscriptionResultBlock: ((_ subscriptionID: CKSubscription.ID, _ subscriptionResult: Result<CKSubscription, any Error>) -> Void)? { get { _stubValues.get("CKFetchSubscriptionsOperation.perSubscriptionResultBlock", "CloudKit.CKFetchSubscriptionsOperation.perSubscriptionResultBlock", Behaviour.value("CloudKit.CKFetchSubscriptionsOperation.perSubscriptionResultBlock", [self])) } set { _stubValues.set("CKFetchSubscriptionsOperation.perSubscriptionResultBlock", newValue); Behaviour.call("CloudKit.CKFetchSubscriptionsOperation.perSubscriptionResultBlock=", [self, newValue]) } }
+    @available(swift 4.2) public var fetchSubscriptionCompletionBlock: ((_ subscriptionsBySubscriptionID: [CKSubscription.ID : CKSubscription]?, _ operationError: (any Error)?) -> Void)? { get { _stubValues.get("CKFetchSubscriptionsOperation.fetchSubscriptionCompletionBlock", "CloudKit.CKFetchSubscriptionsOperation.fetchSubscriptionCompletionBlock", Behaviour.value("CloudKit.CKFetchSubscriptionsOperation.fetchSubscriptionCompletionBlock", [self])) } set { _stubValues.set("CKFetchSubscriptionsOperation.fetchSubscriptionCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchSubscriptionsOperation.fetchSubscriptionCompletionBlock=", [self, newValue]) } }
+    public var fetchSubscriptionsResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKFetchSubscriptionsOperation.fetchSubscriptionsResultBlock", "CloudKit.CKFetchSubscriptionsOperation.fetchSubscriptionsResultBlock", Behaviour.value("CloudKit.CKFetchSubscriptionsOperation.fetchSubscriptionsResultBlock", [self])) } set { _stubValues.set("CKFetchSubscriptionsOperation.fetchSubscriptionsResultBlock", newValue); Behaviour.call("CloudKit.CKFetchSubscriptionsOperation.fetchSubscriptionsResultBlock=", [self, newValue]) } }
+}
+open class CKFetchWebAuthTokenOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchWebAuthTokenOperation() } }
+    public convenience init(apiToken APIToken: String) { self.init(); _stubValues.set("CKFetchWebAuthTokenOperation.apiToken", APIToken as String?); Behaviour.call("CloudKit.CKFetchWebAuthTokenOperation.init(apiToken:)", [self, APIToken]) }
+    open var apiToken: String? { get { _stubValues.get("CKFetchWebAuthTokenOperation.apiToken", "CloudKit.CKFetchWebAuthTokenOperation.apiToken", Behaviour.value("CloudKit.CKFetchWebAuthTokenOperation.apiToken", [self])) } set { _stubValues.set("CKFetchWebAuthTokenOperation.apiToken", newValue); Behaviour.call("CloudKit.CKFetchWebAuthTokenOperation.apiToken=", [self, newValue]) } }
+    open var fetchWebAuthTokenCompletionBlock: ((String?, (any Error)?) -> Void)? { get { _stubValues.get("CKFetchWebAuthTokenOperation.fetchWebAuthTokenCompletionBlock", "CloudKit.CKFetchWebAuthTokenOperation.fetchWebAuthTokenCompletionBlock", Behaviour.value("CloudKit.CKFetchWebAuthTokenOperation.fetchWebAuthTokenCompletionBlock", [self])) } set { _stubValues.set("CKFetchWebAuthTokenOperation.fetchWebAuthTokenCompletionBlock", newValue); Behaviour.call("CloudKit.CKFetchWebAuthTokenOperation.fetchWebAuthTokenCompletionBlock=", [self, newValue]) } }
+    public var fetchWebAuthTokenResultBlock: ((_ operationResult: Result<String, any Error>) -> Void)? { get { _stubValues.get("CKFetchWebAuthTokenOperation.fetchWebAuthTokenResultBlock", "CloudKit.CKFetchWebAuthTokenOperation.fetchWebAuthTokenResultBlock", Behaviour.value("CloudKit.CKFetchWebAuthTokenOperation.fetchWebAuthTokenResultBlock", [self])) } set { _stubValues.set("CKFetchWebAuthTokenOperation.fetchWebAuthTokenResultBlock", newValue); Behaviour.call("CloudKit.CKFetchWebAuthTokenOperation.fetchWebAuthTokenResultBlock=", [self, newValue]) } }
+}
+open class CKLocationSortDescriptor {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKLocationSortDescriptor() } }
+    required public init(coder aDecoder: NSCoder) { Behaviour.call("CloudKit.CKLocationSortDescriptor.init(coder:)", [self, aDecoder]) }
+}
+extension CKLocationSortDescriptor: _StubMakeable {}
+open class CKModifyRecordZonesOperation: CKDatabaseOperation {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKModifyRecordZonesOperation() } }
+    open var recordZonesToSave: [CKRecordZone]? { get { _stubValues.get("CKModifyRecordZonesOperation.recordZonesToSave", "CloudKit.CKModifyRecordZonesOperation.recordZonesToSave", Behaviour.value("CloudKit.CKModifyRecordZonesOperation.recordZonesToSave", [self])) } set { _stubValues.set("CKModifyRecordZonesOperation.recordZonesToSave", newValue); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.recordZonesToSave=", [self, newValue]) } }
+    open var recordZoneIDsToDelete: [CKRecordZone.ID]? { get { _stubValues.get("CKModifyRecordZonesOperation.recordZoneIDsToDelete", "CloudKit.CKModifyRecordZonesOperation.recordZoneIDsToDelete", Behaviour.value("CloudKit.CKModifyRecordZonesOperation.recordZoneIDsToDelete", [self])) } set { _stubValues.set("CKModifyRecordZonesOperation.recordZoneIDsToDelete", newValue); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.recordZoneIDsToDelete=", [self, newValue]) } }
+    open var modifyRecordZonesCompletionBlock: (([CKRecordZone]?, [CKRecordZone.ID]?, (any Error)?) -> Void)? { get { _stubValues.get("CKModifyRecordZonesOperation.modifyRecordZonesCompletionBlock", "CloudKit.CKModifyRecordZonesOperation.modifyRecordZonesCompletionBlock", Behaviour.value("CloudKit.CKModifyRecordZonesOperation.modifyRecordZonesCompletionBlock", [self])) } set { _stubValues.set("CKModifyRecordZonesOperation.modifyRecordZonesCompletionBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.modifyRecordZonesCompletionBlock=", [self, newValue]) } }
+    public var perRecordZoneSaveBlock: ((_ recordZoneID: CKRecordZone.ID, _ saveResult: Result<CKRecordZone, any Error>) -> Void)? { get { _stubValues.get("CKModifyRecordZonesOperation.perRecordZoneSaveBlock", "CloudKit.CKModifyRecordZonesOperation.perRecordZoneSaveBlock", Behaviour.value("CloudKit.CKModifyRecordZonesOperation.perRecordZoneSaveBlock", [self])) } set { _stubValues.set("CKModifyRecordZonesOperation.perRecordZoneSaveBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.perRecordZoneSaveBlock=", [self, newValue]) } }
+    public var perRecordZoneDeleteBlock: ((_ recordZoneID: CKRecordZone.ID, _ deleteResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKModifyRecordZonesOperation.perRecordZoneDeleteBlock", "CloudKit.CKModifyRecordZonesOperation.perRecordZoneDeleteBlock", Behaviour.value("CloudKit.CKModifyRecordZonesOperation.perRecordZoneDeleteBlock", [self])) } set { _stubValues.set("CKModifyRecordZonesOperation.perRecordZoneDeleteBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.perRecordZoneDeleteBlock=", [self, newValue]) } }
+    public var modifyRecordZonesResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKModifyRecordZonesOperation.modifyRecordZonesResultBlock", "CloudKit.CKModifyRecordZonesOperation.modifyRecordZonesResultBlock", Behaviour.value("CloudKit.CKModifyRecordZonesOperation.modifyRecordZonesResultBlock", [self])) } set { _stubValues.set("CKModifyRecordZonesOperation.modifyRecordZonesResultBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.modifyRecordZonesResultBlock=", [self, newValue]) } }
+}
 open class CKModifyRecordsOperation: CKDatabaseOperation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { CKModifyRecordsOperation() } }
     open var recordsToSave: [CKRecord]? { get { _stubValues.get("CKModifyRecordsOperation.recordsToSave", "CloudKit.CKModifyRecordsOperation.recordsToSave", Behaviour.value("CloudKit.CKModifyRecordsOperation.recordsToSave", [self])) } set { _stubValues.set("CKModifyRecordsOperation.recordsToSave", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.recordsToSave=", [self, newValue]) } }
     open var recordIDsToDelete: [CKRecord.ID]? { get { _stubValues.get("CKModifyRecordsOperation.recordIDsToDelete", "CloudKit.CKModifyRecordsOperation.recordIDsToDelete", Behaviour.value("CloudKit.CKModifyRecordsOperation.recordIDsToDelete", [self])) } set { _stubValues.set("CKModifyRecordsOperation.recordIDsToDelete", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.recordIDsToDelete=", [self, newValue]) } }
     open var savePolicy: CKModifyRecordsOperation.RecordSavePolicy { get { _stubValues.get("CKModifyRecordsOperation.savePolicy", "CloudKit.CKModifyRecordsOperation.savePolicy", Behaviour.value("CloudKit.CKModifyRecordsOperation.savePolicy", [self])) } set { _stubValues.set("CKModifyRecordsOperation.savePolicy", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.savePolicy=", [self, newValue]) } }
+    open var clientChangeTokenData: Data? { get { _stubValues.get("CKModifyRecordsOperation.clientChangeTokenData", "CloudKit.CKModifyRecordsOperation.clientChangeTokenData", Behaviour.value("CloudKit.CKModifyRecordsOperation.clientChangeTokenData", [self])) } set { _stubValues.set("CKModifyRecordsOperation.clientChangeTokenData", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.clientChangeTokenData=", [self, newValue]) } }
+    open var isAtomic: Bool { get { _stubValues.get("CKModifyRecordsOperation.isAtomic", "CloudKit.CKModifyRecordsOperation.isAtomic", Behaviour.value("CloudKit.CKModifyRecordsOperation.isAtomic", [self])) } set { _stubValues.set("CKModifyRecordsOperation.isAtomic", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.isAtomic=", [self, newValue]) } }
+    open var perRecordProgressBlock: ((CKRecord, Double) -> Void)? { get { _stubValues.get("CKModifyRecordsOperation.perRecordProgressBlock", "CloudKit.CKModifyRecordsOperation.perRecordProgressBlock", Behaviour.value("CloudKit.CKModifyRecordsOperation.perRecordProgressBlock", [self])) } set { _stubValues.set("CKModifyRecordsOperation.perRecordProgressBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.perRecordProgressBlock=", [self, newValue]) } }
+    open var perRecordCompletionBlock: ((CKRecord, (any Error)?) -> Void)? { get { _stubValues.get("CKModifyRecordsOperation.perRecordCompletionBlock", "CloudKit.CKModifyRecordsOperation.perRecordCompletionBlock", Behaviour.value("CloudKit.CKModifyRecordsOperation.perRecordCompletionBlock", [self])) } set { _stubValues.set("CKModifyRecordsOperation.perRecordCompletionBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.perRecordCompletionBlock=", [self, newValue]) } }
     open var modifyRecordsCompletionBlock: (([CKRecord]?, [CKRecord.ID]?, (any Error)?) -> Void)? { get { _stubValues.get("CKModifyRecordsOperation.modifyRecordsCompletionBlock", "CloudKit.CKModifyRecordsOperation.modifyRecordsCompletionBlock", Behaviour.value("CloudKit.CKModifyRecordsOperation.modifyRecordsCompletionBlock", [self])) } set { _stubValues.set("CKModifyRecordsOperation.modifyRecordsCompletionBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.modifyRecordsCompletionBlock=", [self, newValue]) } }
+    public var perRecordSaveBlock: ((_ recordID: CKRecord.ID, _ saveResult: Result<CKRecord, any Error>) -> Void)? { get { _stubValues.get("CKModifyRecordsOperation.perRecordSaveBlock", "CloudKit.CKModifyRecordsOperation.perRecordSaveBlock", Behaviour.value("CloudKit.CKModifyRecordsOperation.perRecordSaveBlock", [self])) } set { _stubValues.set("CKModifyRecordsOperation.perRecordSaveBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.perRecordSaveBlock=", [self, newValue]) } }
+    public var perRecordDeleteBlock: ((_ recordID: CKRecord.ID, _ deleteResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKModifyRecordsOperation.perRecordDeleteBlock", "CloudKit.CKModifyRecordsOperation.perRecordDeleteBlock", Behaviour.value("CloudKit.CKModifyRecordsOperation.perRecordDeleteBlock", [self])) } set { _stubValues.set("CKModifyRecordsOperation.perRecordDeleteBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.perRecordDeleteBlock=", [self, newValue]) } }
+    public var modifyRecordsResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKModifyRecordsOperation.modifyRecordsResultBlock", "CloudKit.CKModifyRecordsOperation.modifyRecordsResultBlock", Behaviour.value("CloudKit.CKModifyRecordsOperation.modifyRecordsResultBlock", [self])) } set { _stubValues.set("CKModifyRecordsOperation.modifyRecordsResultBlock", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.modifyRecordsResultBlock=", [self, newValue]) } }
     public enum RecordSavePolicy: Int, @unchecked Sendable {
         case ifServerRecordUnchanged = 0
         case changedKeys = 1
@@ -251,19 +726,33 @@ open class CKModifySubscriptionsOperation: CKDatabaseOperation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { CKModifySubscriptionsOperation() } }
     open var subscriptionsToSave: [CKSubscription]? { get { _stubValues.get("CKModifySubscriptionsOperation.subscriptionsToSave", "CloudKit.CKModifySubscriptionsOperation.subscriptionsToSave", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.subscriptionsToSave", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.subscriptionsToSave", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.subscriptionsToSave=", [self, newValue]) } }
     @available(swift 4.2) public var subscriptionIDsToDelete: [CKSubscription.ID]? { get { _stubValues.get("CKModifySubscriptionsOperation.subscriptionIDsToDelete", "CloudKit.CKModifySubscriptionsOperation.subscriptionIDsToDelete", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.subscriptionIDsToDelete", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.subscriptionIDsToDelete", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.subscriptionIDsToDelete=", [self, newValue]) } }
+    public var perSubscriptionSaveBlock: ((_ subscriptionID: CKSubscription.ID, _ saveResult: Result<CKSubscription, any Error>) -> Void)? { get { _stubValues.get("CKModifySubscriptionsOperation.perSubscriptionSaveBlock", "CloudKit.CKModifySubscriptionsOperation.perSubscriptionSaveBlock", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.perSubscriptionSaveBlock", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.perSubscriptionSaveBlock", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.perSubscriptionSaveBlock=", [self, newValue]) } }
+    public var perSubscriptionDeleteBlock: ((_ subscriptionID: CKSubscription.ID, _ deleteResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKModifySubscriptionsOperation.perSubscriptionDeleteBlock", "CloudKit.CKModifySubscriptionsOperation.perSubscriptionDeleteBlock", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.perSubscriptionDeleteBlock", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.perSubscriptionDeleteBlock", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.perSubscriptionDeleteBlock=", [self, newValue]) } }
+    public var modifySubscriptionsCompletionBlock: ((_ savedSubscriptions: [CKSubscription]?, _ deletedSubscriptionIDs: [CKSubscription.ID]?, _ operationError: (any Error)?) -> Void)? { get { _stubValues.get("CKModifySubscriptionsOperation.modifySubscriptionsCompletionBlock", "CloudKit.CKModifySubscriptionsOperation.modifySubscriptionsCompletionBlock", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.modifySubscriptionsCompletionBlock", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.modifySubscriptionsCompletionBlock", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.modifySubscriptionsCompletionBlock=", [self, newValue]) } }
+    public var modifySubscriptionsResultBlock: ((_ operationResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKModifySubscriptionsOperation.modifySubscriptionsResultBlock", "CloudKit.CKModifySubscriptionsOperation.modifySubscriptionsResultBlock", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.modifySubscriptionsResultBlock", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.modifySubscriptionsResultBlock", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.modifySubscriptionsResultBlock=", [self, newValue]) } }
 }
 open class CKNotification: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CKNotification() } }
     public convenience init?(fromRemoteNotificationDictionary notificationDictionary: [AnyHashable : Any]) { self.init(); Behaviour.call("CloudKit.CKNotification.init(fromRemoteNotificationDictionary:)", [self, notificationDictionary]) }
+    open var notificationType: CKNotification.NotificationType { get { _stubValues.get("CKNotification.notificationType", "CloudKit.CKNotification.notificationType", Behaviour.value("CloudKit.CKNotification.notificationType", [self])) } }
     open var notificationID: CKNotification.ID? { get { _stubValues.get("CKNotification.notificationID", "CloudKit.CKNotification.notificationID", Behaviour.value("CloudKit.CKNotification.notificationID", [self])) } }
     open var containerIdentifier: String? { get { _stubValues.get("CKNotification.containerIdentifier", "CloudKit.CKNotification.containerIdentifier", Behaviour.value("CloudKit.CKNotification.containerIdentifier", [self])) } }
+    open var subscriptionOwnerUserRecordID: CKRecord.ID? { get { _stubValues.get("CKNotification.subscriptionOwnerUserRecordID", "CloudKit.CKNotification.subscriptionOwnerUserRecordID", Behaviour.value("CloudKit.CKNotification.subscriptionOwnerUserRecordID", [self])) } }
+    open var isPruned: Bool { get { _stubValues.get("CKNotification.isPruned", "CloudKit.CKNotification.isPruned", Behaviour.value("CloudKit.CKNotification.isPruned", [self])) } }
     @available(swift 4.2) public var subscriptionID: CKSubscription.ID? { get { _stubValues.get("CKNotification.subscriptionID", "CloudKit.CKNotification.subscriptionID", Behaviour.value("CloudKit.CKNotification.subscriptionID", [self])) } }
+    open var alertBody: String? { get { _stubValues.get("CKNotification.alertBody", "CloudKit.CKNotification.alertBody", Behaviour.value("CloudKit.CKNotification.alertBody", [self])) } }
     open var alertLocalizationKey: String? { get { _stubValues.get("CKNotification.alertLocalizationKey", "CloudKit.CKNotification.alertLocalizationKey", Behaviour.value("CloudKit.CKNotification.alertLocalizationKey", [self])) } }
+    open var alertLocalizationArgs: [String]? { get { _stubValues.get("CKNotification.alertLocalizationArgs", "CloudKit.CKNotification.alertLocalizationArgs", Behaviour.value("CloudKit.CKNotification.alertLocalizationArgs", [self])) } }
     open var title: String? { get { _stubValues.get("CKNotification.title", "CloudKit.CKNotification.title", Behaviour.value("CloudKit.CKNotification.title", [self])) } }
     open var titleLocalizationKey: String? { get { _stubValues.get("CKNotification.titleLocalizationKey", "CloudKit.CKNotification.titleLocalizationKey", Behaviour.value("CloudKit.CKNotification.titleLocalizationKey", [self])) } }
+    open var titleLocalizationArgs: [String]? { get { _stubValues.get("CKNotification.titleLocalizationArgs", "CloudKit.CKNotification.titleLocalizationArgs", Behaviour.value("CloudKit.CKNotification.titleLocalizationArgs", [self])) } }
     open var subtitle: String? { get { _stubValues.get("CKNotification.subtitle", "CloudKit.CKNotification.subtitle", Behaviour.value("CloudKit.CKNotification.subtitle", [self])) } }
+    open var subtitleLocalizationKey: String? { get { _stubValues.get("CKNotification.subtitleLocalizationKey", "CloudKit.CKNotification.subtitleLocalizationKey", Behaviour.value("CloudKit.CKNotification.subtitleLocalizationKey", [self])) } }
+    open var subtitleLocalizationArgs: [String]? { get { _stubValues.get("CKNotification.subtitleLocalizationArgs", "CloudKit.CKNotification.subtitleLocalizationArgs", Behaviour.value("CloudKit.CKNotification.subtitleLocalizationArgs", [self])) } }
+    open var alertActionLocalizationKey: String? { get { _stubValues.get("CKNotification.alertActionLocalizationKey", "CloudKit.CKNotification.alertActionLocalizationKey", Behaviour.value("CloudKit.CKNotification.alertActionLocalizationKey", [self])) } }
+    open var alertLaunchImage: String? { get { _stubValues.get("CKNotification.alertLaunchImage", "CloudKit.CKNotification.alertLaunchImage", Behaviour.value("CloudKit.CKNotification.alertLaunchImage", [self])) } }
     open var badge: NSNumber? { get { _stubValues.get("CKNotification.badge", "CloudKit.CKNotification.badge", Behaviour.value("CloudKit.CKNotification.badge", [self])) } }
     open var soundName: String? { get { _stubValues.get("CKNotification.soundName", "CloudKit.CKNotification.soundName", Behaviour.value("CloudKit.CKNotification.soundName", [self])) } }
     open var category: String? { get { _stubValues.get("CKNotification.category", "CloudKit.CKNotification.category", Behaviour.value("CloudKit.CKNotification.category", [self])) } }
@@ -281,15 +770,38 @@ open class CKNotification: NSObject, @unchecked Sendable {
 }
 extension CKNotification.ID: _StubMakeable {}
 extension CKNotification: _StubMakeable {}
+open class CKQueryNotification: CKNotification, @unchecked Sendable {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKQueryNotification() } }
+    open var queryNotificationReason: CKQueryNotification.Reason { get { _stubValues.get("CKQueryNotification.queryNotificationReason", "CloudKit.CKQueryNotification.queryNotificationReason", Behaviour.value("CloudKit.CKQueryNotification.queryNotificationReason", [self])) } }
+    open var recordFields: [String : Any]? { get { _stubValues.get("CKQueryNotification.recordFields", "CloudKit.CKQueryNotification.recordFields", Behaviour.value("CloudKit.CKQueryNotification.recordFields", [self])) } }
+    open var recordID: CKRecord.ID? { get { _stubValues.get("CKQueryNotification.recordID", "CloudKit.CKQueryNotification.recordID", Behaviour.value("CloudKit.CKQueryNotification.recordID", [self])) } }
+    open var databaseScope: CKDatabase.Scope { get { _stubValues.get("CKQueryNotification.databaseScope", "CloudKit.CKQueryNotification.databaseScope", Behaviour.value("CloudKit.CKQueryNotification.databaseScope", [self])) } }
+    public enum Reason: Int, @unchecked Sendable {
+        case recordCreated = 1
+        case recordUpdated = 2
+        case recordDeleted = 3
+    }
+}
+open class CKRecordZoneNotification: CKNotification, @unchecked Sendable {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKRecordZoneNotification() } }
+    open var recordZoneID: CKRecordZone.ID? { get { _stubValues.get("CKRecordZoneNotification.recordZoneID", "CloudKit.CKRecordZoneNotification.recordZoneID", Behaviour.value("CloudKit.CKRecordZoneNotification.recordZoneID", [self])) } }
+    open var databaseScope: CKDatabase.Scope { get { _stubValues.get("CKRecordZoneNotification.databaseScope", "CloudKit.CKRecordZoneNotification.databaseScope", Behaviour.value("CloudKit.CKRecordZoneNotification.databaseScope", [self])) } }
+}
+open class CKDatabaseNotification: CKNotification, @unchecked Sendable {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKDatabaseNotification() } }
+    open var databaseScope: CKDatabase.Scope { get { _stubValues.get("CKDatabaseNotification.databaseScope", "CloudKit.CKDatabaseNotification.databaseScope", Behaviour.value("CloudKit.CKDatabaseNotification.databaseScope", [self])) } }
+}
 open class CKOperation {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated open class func _stubMake() -> Any { Stub.made { CKOperation() } }
     open var configuration: CKOperation.Configuration! { get { _stubValues.get("CKOperation.configuration", "CloudKit.CKOperation.configuration", Behaviour.value("CloudKit.CKOperation.configuration", [self])) } set { _stubValues.set("CKOperation.configuration", newValue); Behaviour.call("CloudKit.CKOperation.configuration=", [self, newValue]) } }
     open var group: CKOperationGroup? { get { _stubValues.get("CKOperation.group", "CloudKit.CKOperation.group", Behaviour.value("CloudKit.CKOperation.group", [self])) } set { _stubValues.set("CKOperation.group", newValue); Behaviour.call("CloudKit.CKOperation.group=", [self, newValue]) } }
+    open var longLivedOperationWasPersistedBlock: (() -> Void)? { get { _stubValues.get("CKOperation.longLivedOperationWasPersistedBlock", "CloudKit.CKOperation.longLivedOperationWasPersistedBlock", Behaviour.value("CloudKit.CKOperation.longLivedOperationWasPersistedBlock", [self])) } set { _stubValues.set("CKOperation.longLivedOperationWasPersistedBlock", newValue); Behaviour.call("CloudKit.CKOperation.longLivedOperationWasPersistedBlock=", [self, newValue]) } }
     @available(swift 4.2) public var operationID: CKOperation.ID { get { _stubValues.get("CKOperation.operationID", "CloudKit.CKOperation.operationID", Behaviour.value("CloudKit.CKOperation.operationID", [self])) } }
     open var container: CKContainer? { get { _stubValues.get("CKOperation.container", "CloudKit.CKOperation.container", Behaviour.value("CloudKit.CKOperation.container", [self])) } set { _stubValues.set("CKOperation.container", newValue); Behaviour.call("CloudKit.CKOperation.container=", [self, newValue]) } }
     open var allowsCellularAccess: Bool { get { _stubValues.get("CKOperation.allowsCellularAccess", "CloudKit.CKOperation.allowsCellularAccess", Behaviour.value("CloudKit.CKOperation.allowsCellularAccess", [self])) } set { _stubValues.set("CKOperation.allowsCellularAccess", newValue); Behaviour.call("CloudKit.CKOperation.allowsCellularAccess=", [self, newValue]) } }
+    open var isLongLived: Bool { get { _stubValues.get("CKOperation.isLongLived", "CloudKit.CKOperation.isLongLived", Behaviour.value("CloudKit.CKOperation.isLongLived", [self])) } set { _stubValues.set("CKOperation.isLongLived", newValue); Behaviour.call("CloudKit.CKOperation.isLongLived=", [self, newValue]) } }
     open var timeoutIntervalForRequest: TimeInterval { get { _stubValues.get("CKOperation.timeoutIntervalForRequest", "CloudKit.CKOperation.timeoutIntervalForRequest", Behaviour.value("CloudKit.CKOperation.timeoutIntervalForRequest", [self])) } set { _stubValues.set("CKOperation.timeoutIntervalForRequest", newValue); Behaviour.call("CloudKit.CKOperation.timeoutIntervalForRequest=", [self, newValue]) } }
     open var timeoutIntervalForResource: TimeInterval { get { _stubValues.get("CKOperation.timeoutIntervalForResource", "CloudKit.CKOperation.timeoutIntervalForResource", Behaviour.value("CloudKit.CKOperation.timeoutIntervalForResource", [self])) } set { _stubValues.set("CKOperation.timeoutIntervalForResource", newValue); Behaviour.call("CloudKit.CKOperation.timeoutIntervalForResource=", [self, newValue]) } }
     open class Configuration: NSObject {
@@ -299,6 +811,7 @@ open class CKOperation {
         open var container: CKContainer? { get { _stubValues.get("CKOperation.Configuration.container", "CloudKit.CKOperation.Configuration.container", Behaviour.value("CloudKit.CKOperation.Configuration.container", [self])) } set { _stubValues.set("CKOperation.Configuration.container", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.container=", [self, newValue]) } }
         open var qualityOfService: QualityOfService { get { _stubValues.get("CKOperation.Configuration.qualityOfService", "CloudKit.CKOperation.Configuration.qualityOfService", Behaviour.value("CloudKit.CKOperation.Configuration.qualityOfService", [self])) } set { _stubValues.set("CKOperation.Configuration.qualityOfService", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.qualityOfService=", [self, newValue]) } }
         open var allowsCellularAccess: Bool { get { _stubValues.get("CKOperation.Configuration.allowsCellularAccess", "CloudKit.CKOperation.Configuration.allowsCellularAccess", Behaviour.value("CloudKit.CKOperation.Configuration.allowsCellularAccess", [self])) } set { _stubValues.set("CKOperation.Configuration.allowsCellularAccess", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.allowsCellularAccess=", [self, newValue]) } }
+        open var isLongLived: Bool { get { _stubValues.get("CKOperation.Configuration.isLongLived", "CloudKit.CKOperation.Configuration.isLongLived", Behaviour.value("CloudKit.CKOperation.Configuration.isLongLived", [self])) } set { _stubValues.set("CKOperation.Configuration.isLongLived", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.isLongLived=", [self, newValue]) } }
         open var timeoutIntervalForRequest: TimeInterval { get { _stubValues.get("CKOperation.Configuration.timeoutIntervalForRequest", "CloudKit.CKOperation.Configuration.timeoutIntervalForRequest", Behaviour.value("CloudKit.CKOperation.Configuration.timeoutIntervalForRequest", [self])) } set { _stubValues.set("CKOperation.Configuration.timeoutIntervalForRequest", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.timeoutIntervalForRequest=", [self, newValue]) } }
         open var timeoutIntervalForResource: TimeInterval { get { _stubValues.get("CKOperation.Configuration.timeoutIntervalForResource", "CloudKit.CKOperation.Configuration.timeoutIntervalForResource", Behaviour.value("CloudKit.CKOperation.Configuration.timeoutIntervalForResource", [self])) } set { _stubValues.set("CKOperation.Configuration.timeoutIntervalForResource", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.timeoutIntervalForResource=", [self, newValue]) } }
     }
@@ -310,9 +823,22 @@ open class CKOperationGroup: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CKOperationGroup() } }
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKOperationGroup.init(coder:)", [self, aDecoder]) }
+    open var operationGroupID: String { get { _stubValues.get("CKOperationGroup.operationGroupID", "CloudKit.CKOperationGroup.operationGroupID", Behaviour.value("CloudKit.CKOperationGroup.operationGroupID", [self])) } }
     open var defaultConfiguration: CKOperation.Configuration! { get { _stubValues.get("CKOperationGroup.defaultConfiguration", "CloudKit.CKOperationGroup.defaultConfiguration", Behaviour.value("CloudKit.CKOperationGroup.defaultConfiguration", [self])) } set { _stubValues.set("CKOperationGroup.defaultConfiguration", newValue); Behaviour.call("CloudKit.CKOperationGroup.defaultConfiguration=", [self, newValue]) } }
     open var name: String? { get { _stubValues.get("CKOperationGroup.name", "CloudKit.CKOperationGroup.name", Behaviour.value("CloudKit.CKOperationGroup.name", [self])) } set { _stubValues.set("CKOperationGroup.name", newValue); Behaviour.call("CloudKit.CKOperationGroup.name=", [self, newValue]) } }
     open var quantity: Int { get { _stubValues.get("CKOperationGroup.quantity", "CloudKit.CKOperationGroup.quantity", Behaviour.value("CloudKit.CKOperationGroup.quantity", [self])) } set { _stubValues.set("CKOperationGroup.quantity", newValue); Behaviour.call("CloudKit.CKOperationGroup.quantity=", [self, newValue]) } }
+    open var expectedSendSize: CKOperationGroup.TransferSize { get { _stubValues.get("CKOperationGroup.expectedSendSize", "CloudKit.CKOperationGroup.expectedSendSize", Behaviour.value("CloudKit.CKOperationGroup.expectedSendSize", [self])) } set { _stubValues.set("CKOperationGroup.expectedSendSize", newValue); Behaviour.call("CloudKit.CKOperationGroup.expectedSendSize=", [self, newValue]) } }
+    open var expectedReceiveSize: CKOperationGroup.TransferSize { get { _stubValues.get("CKOperationGroup.expectedReceiveSize", "CloudKit.CKOperationGroup.expectedReceiveSize", Behaviour.value("CloudKit.CKOperationGroup.expectedReceiveSize", [self])) } set { _stubValues.set("CKOperationGroup.expectedReceiveSize", newValue); Behaviour.call("CloudKit.CKOperationGroup.expectedReceiveSize=", [self, newValue]) } }
+    public enum TransferSize: Int, @unchecked Sendable {
+        case unknown = 0
+        case kilobytes = 1
+        case megabytes = 2
+        case tensOfMegabytes = 3
+        case hundredsOfMegabytes = 4
+        case gigabytes = 5
+        case tensOfGigabytes = 6
+        case hundredsOfGigabytes = 7
+    }
 }
 extension CKOperationGroup: _StubMakeable {}
 open class CKQuery: NSObject {
@@ -332,6 +858,13 @@ open class CKQueryOperation: CKDatabaseOperation {
     open var query: CKQuery? { get { _stubValues.get("CKQueryOperation.query", "CloudKit.CKQueryOperation.query", Behaviour.value("CloudKit.CKQueryOperation.query", [self])) } set { _stubValues.set("CKQueryOperation.query", newValue); Behaviour.call("CloudKit.CKQueryOperation.query=", [self, newValue]) } }
     open var cursor: CKQueryOperation.Cursor? { get { _stubValues.get("CKQueryOperation.cursor", "CloudKit.CKQueryOperation.cursor", Behaviour.value("CloudKit.CKQueryOperation.cursor", [self])) } set { _stubValues.set("CKQueryOperation.cursor", newValue); Behaviour.call("CloudKit.CKQueryOperation.cursor=", [self, newValue]) } }
     open var zoneID: CKRecordZone.ID? { get { _stubValues.get("CKQueryOperation.zoneID", "CloudKit.CKQueryOperation.zoneID", Behaviour.value("CloudKit.CKQueryOperation.zoneID", [self])) } set { _stubValues.set("CKQueryOperation.zoneID", newValue); Behaviour.call("CloudKit.CKQueryOperation.zoneID=", [self, newValue]) } }
+    open var resultsLimit: Int { get { _stubValues.get("CKQueryOperation.resultsLimit", "CloudKit.CKQueryOperation.resultsLimit", Behaviour.value("CloudKit.CKQueryOperation.resultsLimit", [self])) } set { _stubValues.set("CKQueryOperation.resultsLimit", newValue); Behaviour.call("CloudKit.CKQueryOperation.resultsLimit=", [self, newValue]) } }
+    open var recordFetchedBlock: ((CKRecord) -> Void)? { get { _stubValues.get("CKQueryOperation.recordFetchedBlock", "CloudKit.CKQueryOperation.recordFetchedBlock", Behaviour.value("CloudKit.CKQueryOperation.recordFetchedBlock", [self])) } set { _stubValues.set("CKQueryOperation.recordFetchedBlock", newValue); Behaviour.call("CloudKit.CKQueryOperation.recordFetchedBlock=", [self, newValue]) } }
+    open var queryCompletionBlock: ((CKQueryOperation.Cursor?, (any Error)?) -> Void)? { get { _stubValues.get("CKQueryOperation.queryCompletionBlock", "CloudKit.CKQueryOperation.queryCompletionBlock", Behaviour.value("CloudKit.CKQueryOperation.queryCompletionBlock", [self])) } set { _stubValues.set("CKQueryOperation.queryCompletionBlock", newValue); Behaviour.call("CloudKit.CKQueryOperation.queryCompletionBlock=", [self, newValue]) } }
+    public class var maximumResults: Int { get { Stub.statics.get("CKQueryOperation.maximumResults", "CloudKit.CKQueryOperation.maximumResults", Behaviour.value("CloudKit.CKQueryOperation.maximumResults", [])) } }
+    @available(swift 4.2) public var desiredKeys: [CKRecord.FieldKey]? { get { _stubValues.get("CKQueryOperation.desiredKeys", "CloudKit.CKQueryOperation.desiredKeys", Behaviour.value("CloudKit.CKQueryOperation.desiredKeys", [self])) } set { _stubValues.set("CKQueryOperation.desiredKeys", newValue); Behaviour.call("CloudKit.CKQueryOperation.desiredKeys=", [self, newValue]) } }
+    public var recordMatchedBlock: ((_ recordID: CKRecord.ID, _ recordResult: Result<CKRecord, any Error>) -> Void)? { get { _stubValues.get("CKQueryOperation.recordMatchedBlock", "CloudKit.CKQueryOperation.recordMatchedBlock", Behaviour.value("CloudKit.CKQueryOperation.recordMatchedBlock", [self])) } set { _stubValues.set("CKQueryOperation.recordMatchedBlock", newValue); Behaviour.call("CloudKit.CKQueryOperation.recordMatchedBlock=", [self, newValue]) } }
+    public var queryResultBlock: ((_ operationResult: Result<CKQueryOperation.Cursor?, any Error>) -> Void)? { get { _stubValues.get("CKQueryOperation.queryResultBlock", "CloudKit.CKQueryOperation.queryResultBlock", Behaviour.value("CloudKit.CKQueryOperation.queryResultBlock", [self])) } set { _stubValues.set("CKQueryOperation.queryResultBlock", newValue); Behaviour.call("CloudKit.CKQueryOperation.queryResultBlock=", [self, newValue]) } }
     open class Cursor: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
@@ -346,24 +879,34 @@ open class CKRecord: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CKRecord() } }
     open var recordID: CKRecord.ID { get { _stubValues.get("CKRecord.recordID", "CloudKit.CKRecord.recordID", Behaviour.value("CloudKit.CKRecord.recordID", [self])) } }
+    open var recordChangeTag: String? { get { _stubValues.get("CKRecord.recordChangeTag", "CloudKit.CKRecord.recordChangeTag", Behaviour.value("CloudKit.CKRecord.recordChangeTag", [self])) } }
     open var creatorUserRecordID: CKRecord.ID? { get { _stubValues.get("CKRecord.creatorUserRecordID", "CloudKit.CKRecord.creatorUserRecordID", Behaviour.value("CloudKit.CKRecord.creatorUserRecordID", [self])) } }
     open var creationDate: Date? { get { _stubValues.get("CKRecord.creationDate", "CloudKit.CKRecord.creationDate", Behaviour.value("CloudKit.CKRecord.creationDate", [self])) } }
+    open var lastModifiedUserRecordID: CKRecord.ID? { get { _stubValues.get("CKRecord.lastModifiedUserRecordID", "CloudKit.CKRecord.lastModifiedUserRecordID", Behaviour.value("CloudKit.CKRecord.lastModifiedUserRecordID", [self])) } }
     open var modificationDate: Date? { get { _stubValues.get("CKRecord.modificationDate", "CloudKit.CKRecord.modificationDate", Behaviour.value("CloudKit.CKRecord.modificationDate", [self])) } }
+    open func allTokens() -> [String] { Stub.answer(Behaviour.value("CloudKit.CKRecord.allTokens()", [self]), "CloudKit.CKRecord.allTokens()") }
     open subscript(key: String) -> (any __CKRecordObjCValue)? { get { Stub.value("CloudKit.CKRecord.subscript(key:)") } }
+    open func encodeSystemFields(with coder: NSCoder) { Behaviour.call("CloudKit.CKRecord.encodeSystemFields(with:)", [self, coder]) }
     open var share: CKRecord.Reference? { get { _stubValues.get("CKRecord.share", "CloudKit.CKRecord.share", Behaviour.value("CloudKit.CKRecord.share", [self])) } }
     open var parent: CKRecord.Reference? { get { _stubValues.get("CKRecord.parent", "CloudKit.CKRecord.parent", Behaviour.value("CloudKit.CKRecord.parent", [self])) } set { _stubValues.set("CKRecord.parent", newValue); Behaviour.call("CloudKit.CKRecord.parent=", [self, newValue]) } }
+    open func setParent(_ parentRecord: CKRecord?) { Behaviour.call("CloudKit.CKRecord.setParent(_:)", [self, parentRecord]) }
+    open func setParent(_ parentRecordID: CKRecord.ID?) { Behaviour.call("CloudKit.CKRecord.setParent(_:)", [self, parentRecordID]) }
     public func makeIterator() -> CKRecordKeyValueIterator { Stub.answer(Behaviour.value("CloudKit.CKRecord.makeIterator()", [self]), "CloudKit.CKRecord.makeIterator()") }
     @available(swift 4.2) public var recordType: CKRecord.RecordType { get { _stubValues.get("CKRecord.recordType", "CloudKit.CKRecord.recordType", Behaviour.value("CloudKit.CKRecord.recordType", [self])) } }
     @available(swift 4.2) public func object(forKey key: CKRecord.FieldKey) -> (any __CKRecordObjCValue)? { Stub.answer(Behaviour.value("CloudKit.CKRecord.object(forKey:)", [self, key]), "CloudKit.CKRecord.object(forKey:)") }
     @available(swift 4.2) public func setObject(_ object: (any __CKRecordObjCValue)?, forKey key: CKRecord.FieldKey) { Behaviour.call("CloudKit.CKRecord.setObject(_:forKey:)", [self, object, key]) }
     @available(swift 4.2) public func allKeys() -> [CKRecord.FieldKey] { Stub.answer(Behaviour.value("CloudKit.CKRecord.allKeys()", [self]), "CloudKit.CKRecord.allKeys()") }
+    @available(swift 4.2) public func changedKeys() -> [CKRecord.FieldKey] { Stub.answer(Behaviour.value("CloudKit.CKRecord.changedKeys()", [self]), "CloudKit.CKRecord.changedKeys()") }
+    open var encryptedValues: any CKRecordKeyValueSetting & Sendable { get { _stubValues.get("CKRecord.encryptedValues", "CloudKit.CKRecord.encryptedValues", Behaviour.value("CloudKit.CKRecord.encryptedValues", [self])) } }
     @available(swift 4.2) public enum SystemType {
+        public static var userRecord: CKRecord.RecordType { get { Stub.statics.get("CKRecord.SystemType.userRecord", "CloudKit.CKRecord.SystemType.userRecord", Behaviour.value("CloudKit.CKRecord.SystemType.userRecord", [])) } }
         public static var share: CKRecord.RecordType { get { Stub.statics.get("CKRecord.SystemType.share", "CloudKit.CKRecord.SystemType.share", Behaviour.value("CloudKit.CKRecord.SystemType.share", [])) } }
     }
     @available(swift 4.2) public enum SystemFieldKey {
         public static var recordID: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.recordID", "CloudKit.CKRecord.SystemFieldKey.recordID", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.recordID", [])) } }
         public static var creatorUserRecordID: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.creatorUserRecordID", "CloudKit.CKRecord.SystemFieldKey.creatorUserRecordID", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.creatorUserRecordID", [])) } }
         public static var creationDate: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.creationDate", "CloudKit.CKRecord.SystemFieldKey.creationDate", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.creationDate", [])) } }
+        public static var lastModifiedUserRecordID: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.lastModifiedUserRecordID", "CloudKit.CKRecord.SystemFieldKey.lastModifiedUserRecordID", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.lastModifiedUserRecordID", [])) } }
         public static var modificationDate: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.modificationDate", "CloudKit.CKRecord.SystemFieldKey.modificationDate", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.modificationDate", [])) } }
         public static var parent: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.parent", "CloudKit.CKRecord.SystemFieldKey.parent", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.parent", [])) } }
         public static var share: CKRecord.FieldKey { get { Stub.statics.get("CKRecord.SystemFieldKey.share", "CloudKit.CKRecord.SystemFieldKey.share", Behaviour.value("CloudKit.CKRecord.SystemFieldKey.share", [])) } }
@@ -411,7 +954,9 @@ open class CKRecordZone: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CKRecordZone() } }
+    open class func `default`() -> CKRecordZone { Stub.answer(Behaviour.value("CloudKit.CKRecordZone.`default`()", []), "CloudKit.CKRecordZone.`default`()") }
     public init(zoneName: String) { super.init(); Behaviour.call("CloudKit.CKRecordZone.init(zoneName:)", [self, zoneName]) }
+    public init(zoneID: CKRecordZone.ID) { super.init(); _stubValues.set("CKRecordZone.zoneID", zoneID as CKRecordZone.ID); Behaviour.call("CloudKit.CKRecordZone.init(zoneID:)", [self, zoneID]) }
     open var zoneID: CKRecordZone.ID { get { _stubValues.get("CKRecordZone.zoneID", "CloudKit.CKRecordZone.zoneID", Behaviour.value("CloudKit.CKRecordZone.zoneID", [self])) } }
     open var capabilities: CKRecordZone.Capabilities { get { _stubValues.get("CKRecordZone.capabilities", "CloudKit.CKRecordZone.capabilities", Behaviour.value("CloudKit.CKRecordZone.capabilities", [self])) } }
     open var share: CKRecord.Reference? { get { _stubValues.get("CKRecordZone.share", "CloudKit.CKRecordZone.share", Behaviour.value("CloudKit.CKRecordZone.share", [self])) } }
@@ -430,23 +975,56 @@ open class CKRecordZone: NSObject {
         open var zoneName: String { get { _stubValues.get("CKRecordZone.ID.zoneName", "CloudKit.CKRecordZone.ID.zoneName", Behaviour.value("CloudKit.CKRecordZone.ID.zoneName", [self])) } }
         open var ownerName: String { get { _stubValues.get("CKRecordZone.ID.ownerName", "CloudKit.CKRecordZone.ID.ownerName", Behaviour.value("CloudKit.CKRecordZone.ID.ownerName", [self])) } }
         public static var `default`: CKRecordZone.ID { get { Stub.statics.get("CKRecordZone.ID.`default`", "CloudKit.CKRecordZone.ID.`default`", Behaviour.value("CloudKit.CKRecordZone.ID.`default`", [])) } }
+        public static var defaultZoneName: String { get { Stub.statics.get("CKRecordZone.ID.defaultZoneName", "CloudKit.CKRecordZone.ID.defaultZoneName", Behaviour.value("CloudKit.CKRecordZone.ID.defaultZoneName", [])) } }
     }
 }
 extension CKRecordZone.ID: _StubMakeable {}
 extension CKRecordZone: _StubMakeable {}
+open class CKServerChangeToken: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKServerChangeToken() } }
+}
+extension CKServerChangeToken: _StubMakeable {}
 open class CKShare: CKRecord {
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { CKShare() } }
+    public convenience init(rootRecord: CKRecord) { self.init(); Behaviour.call("CloudKit.CKShare.init(rootRecord:)", [self, rootRecord]) }
+    public init(rootRecord: CKRecord, shareID: CKRecord.ID) { super.init(); Behaviour.call("CloudKit.CKShare.init(rootRecord:shareID:)", [self, rootRecord, shareID]) }
+    public init(recordZoneID: CKRecordZone.ID) { super.init(); Behaviour.call("CloudKit.CKShare.init(recordZoneID:)", [self, recordZoneID]) }
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKShare.init(coder:)", [self, aDecoder]) }
+    open var publicPermission: CKShare.ParticipantPermission { get { _stubValues.get("CKShare.publicPermission", "CloudKit.CKShare.publicPermission", Behaviour.value("CloudKit.CKShare.publicPermission", [self])) } set { _stubValues.set("CKShare.publicPermission", newValue); Behaviour.call("CloudKit.CKShare.publicPermission=", [self, newValue]) } }
     open var url: URL? { get { _stubValues.get("CKShare.url", "CloudKit.CKShare.url", Behaviour.value("CloudKit.CKShare.url", [self])) } }
     open var participants: [CKShare.Participant] { get { _stubValues.get("CKShare.participants", "CloudKit.CKShare.participants", Behaviour.value("CloudKit.CKShare.participants", [self])) } }
     open var owner: CKShare.Participant { get { _stubValues.get("CKShare.owner", "CloudKit.CKShare.owner", Behaviour.value("CloudKit.CKShare.owner", [self])) } }
+    open var currentUserParticipant: CKShare.Participant? { get { _stubValues.get("CKShare.currentUserParticipant", "CloudKit.CKShare.currentUserParticipant", Behaviour.value("CloudKit.CKShare.currentUserParticipant", [self])) } }
+    open func addParticipant(_ participant: CKShare.Participant) { Behaviour.call("CloudKit.CKShare.addParticipant(_:)", [self, participant]) }
+    open func removeParticipant(_ participant: CKShare.Participant) { Behaviour.call("CloudKit.CKShare.removeParticipant(_:)", [self, participant]) }
+    @available(swift 4.2) public enum SystemFieldKey {
+        public static var title: CKRecord.FieldKey { get { Stub.statics.get("CKShare.SystemFieldKey.title", "CloudKit.CKShare.SystemFieldKey.title", Behaviour.value("CloudKit.CKShare.SystemFieldKey.title", [])) } }
+        public static var thumbnailImageData: CKRecord.FieldKey { get { Stub.statics.get("CKShare.SystemFieldKey.thumbnailImageData", "CloudKit.CKShare.SystemFieldKey.thumbnailImageData", Behaviour.value("CloudKit.CKShare.SystemFieldKey.thumbnailImageData", [])) } }
+        public static var shareType: CKRecord.FieldKey { get { Stub.statics.get("CKShare.SystemFieldKey.shareType", "CloudKit.CKShare.SystemFieldKey.shareType", Behaviour.value("CloudKit.CKShare.SystemFieldKey.shareType", [])) } }
+    }
     open class Metadata: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { Stub.made { Metadata() } }
         open var containerIdentifier: String { get { _stubValues.get("CKShare.Metadata.containerIdentifier", "CloudKit.CKShare.Metadata.containerIdentifier", Behaviour.value("CloudKit.CKShare.Metadata.containerIdentifier", [self])) } }
         open var share: CKShare { get { _stubValues.get("CKShare.Metadata.share", "CloudKit.CKShare.Metadata.share", Behaviour.value("CloudKit.CKShare.Metadata.share", [self])) } }
+        open var hierarchicalRootRecordID: CKRecord.ID? { get { _stubValues.get("CKShare.Metadata.hierarchicalRootRecordID", "CloudKit.CKShare.Metadata.hierarchicalRootRecordID", Behaviour.value("CloudKit.CKShare.Metadata.hierarchicalRootRecordID", [self])) } }
+        open var participantRole: CKShare.ParticipantRole { get { _stubValues.get("CKShare.Metadata.participantRole", "CloudKit.CKShare.Metadata.participantRole", Behaviour.value("CloudKit.CKShare.Metadata.participantRole", [self])) } }
+        open var participantStatus: CKShare.ParticipantAcceptanceStatus { get { _stubValues.get("CKShare.Metadata.participantStatus", "CloudKit.CKShare.Metadata.participantStatus", Behaviour.value("CloudKit.CKShare.Metadata.participantStatus", [self])) } }
+        open var participantPermission: CKShare.ParticipantPermission { get { _stubValues.get("CKShare.Metadata.participantPermission", "CloudKit.CKShare.Metadata.participantPermission", Behaviour.value("CloudKit.CKShare.Metadata.participantPermission", [self])) } }
+        open var ownerIdentity: CKUserIdentity { get { _stubValues.get("CKShare.Metadata.ownerIdentity", "CloudKit.CKShare.Metadata.ownerIdentity", Behaviour.value("CloudKit.CKShare.Metadata.ownerIdentity", [self])) } }
+        open var rootRecord: CKRecord? { get { _stubValues.get("CKShare.Metadata.rootRecord", "CloudKit.CKShare.Metadata.rootRecord", Behaviour.value("CloudKit.CKShare.Metadata.rootRecord", [self])) } }
+        open var participantType: CKShare.ParticipantType { get { _stubValues.get("CKShare.Metadata.participantType", "CloudKit.CKShare.Metadata.participantType", Behaviour.value("CloudKit.CKShare.Metadata.participantType", [self])) } }
+        open var rootRecordID: CKRecord.ID { get { _stubValues.get("CKShare.Metadata.rootRecordID", "CloudKit.CKShare.Metadata.rootRecordID", Behaviour.value("CloudKit.CKShare.Metadata.rootRecordID", [self])) } }
+    }
+    public enum ParticipantAcceptanceStatus: Int, @unchecked Sendable {
+        case unknown = 0
+        case pending = 1
+        case accepted = 2
+        case removed = 3
     }
     public enum ParticipantPermission: Int, @unchecked Sendable {
         case unknown = 0
@@ -470,9 +1048,12 @@ open class CKShare: CKRecord {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { Stub.made { Participant() } }
+        open var userIdentity: CKUserIdentity { get { _stubValues.get("CKShare.Participant.userIdentity", "CloudKit.CKShare.Participant.userIdentity", Behaviour.value("CloudKit.CKShare.Participant.userIdentity", [self])) } }
         open var role: CKShare.ParticipantRole { get { _stubValues.get("CKShare.Participant.role", "CloudKit.CKShare.Participant.role", Behaviour.value("CloudKit.CKShare.Participant.role", [self])) } set { _stubValues.set("CKShare.Participant.role", newValue); Behaviour.call("CloudKit.CKShare.Participant.role=", [self, newValue]) } }
         open var type: CKShare.ParticipantType { get { _stubValues.get("CKShare.Participant.type", "CloudKit.CKShare.Participant.type", Behaviour.value("CloudKit.CKShare.Participant.type", [self])) } set { _stubValues.set("CKShare.Participant.type", newValue); Behaviour.call("CloudKit.CKShare.Participant.type=", [self, newValue]) } }
+        open var acceptanceStatus: CKShare.ParticipantAcceptanceStatus { get { _stubValues.get("CKShare.Participant.acceptanceStatus", "CloudKit.CKShare.Participant.acceptanceStatus", Behaviour.value("CloudKit.CKShare.Participant.acceptanceStatus", [self])) } }
         open var permission: CKShare.ParticipantPermission { get { _stubValues.get("CKShare.Participant.permission", "CloudKit.CKShare.Participant.permission", Behaviour.value("CloudKit.CKShare.Participant.permission", [self])) } set { _stubValues.set("CKShare.Participant.permission", newValue); Behaviour.call("CloudKit.CKShare.Participant.permission=", [self, newValue]) } }
+        @available(swift 4.2) public var participantID: CKShare.Participant.ID { get { _stubValues.get("CKShare.Participant.participantID", "CloudKit.CKShare.Participant.participantID", Behaviour.value("CloudKit.CKShare.Participant.participantID", [self])) } }
     }
 }
 extension CKShare.Metadata: _StubMakeable {}
@@ -481,19 +1062,31 @@ open class CKSubscription: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CKSubscription() } }
+    open var subscriptionType: CKSubscription.SubscriptionType { get { _stubValues.get("CKSubscription.subscriptionType", "CloudKit.CKSubscription.subscriptionType", Behaviour.value("CloudKit.CKSubscription.subscriptionType", [self])) } }
     open var notificationInfo: CKSubscription.NotificationInfo? { get { _stubValues.get("CKSubscription.notificationInfo", "CloudKit.CKSubscription.notificationInfo", Behaviour.value("CloudKit.CKSubscription.notificationInfo", [self])) } set { _stubValues.set("CKSubscription.notificationInfo", newValue); Behaviour.call("CloudKit.CKSubscription.notificationInfo=", [self, newValue]) } }
     @available(swift 4.2) public var subscriptionID: CKSubscription.ID { get { _stubValues.get("CKSubscription.subscriptionID", "CloudKit.CKSubscription.subscriptionID", Behaviour.value("CloudKit.CKSubscription.subscriptionID", [self])) } }
     open class NotificationInfo: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { Stub.made { NotificationInfo() } }
+        open var alertBody: String? { get { _stubValues.get("CKSubscription.NotificationInfo.alertBody", "CloudKit.CKSubscription.NotificationInfo.alertBody", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.alertBody", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.alertBody", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.alertBody=", [self, newValue]) } }
         open var alertLocalizationKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.alertLocalizationKey", "CloudKit.CKSubscription.NotificationInfo.alertLocalizationKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.alertLocalizationKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.alertLocalizationKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.alertLocalizationKey=", [self, newValue]) } }
         open var title: String? { get { _stubValues.get("CKSubscription.NotificationInfo.title", "CloudKit.CKSubscription.NotificationInfo.title", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.title", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.title", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.title=", [self, newValue]) } }
         open var titleLocalizationKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.titleLocalizationKey", "CloudKit.CKSubscription.NotificationInfo.titleLocalizationKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.titleLocalizationKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.titleLocalizationKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.titleLocalizationKey=", [self, newValue]) } }
         open var subtitle: String? { get { _stubValues.get("CKSubscription.NotificationInfo.subtitle", "CloudKit.CKSubscription.NotificationInfo.subtitle", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.subtitle", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.subtitle", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.subtitle=", [self, newValue]) } }
+        open var subtitleLocalizationKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.subtitleLocalizationKey", "CloudKit.CKSubscription.NotificationInfo.subtitleLocalizationKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.subtitleLocalizationKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.subtitleLocalizationKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.subtitleLocalizationKey=", [self, newValue]) } }
+        open var alertActionLocalizationKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.alertActionLocalizationKey", "CloudKit.CKSubscription.NotificationInfo.alertActionLocalizationKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.alertActionLocalizationKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.alertActionLocalizationKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.alertActionLocalizationKey=", [self, newValue]) } }
+        open var alertLaunchImage: String? { get { _stubValues.get("CKSubscription.NotificationInfo.alertLaunchImage", "CloudKit.CKSubscription.NotificationInfo.alertLaunchImage", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.alertLaunchImage", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.alertLaunchImage", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.alertLaunchImage=", [self, newValue]) } }
         open var soundName: String? { get { _stubValues.get("CKSubscription.NotificationInfo.soundName", "CloudKit.CKSubscription.NotificationInfo.soundName", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.soundName", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.soundName", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.soundName=", [self, newValue]) } }
+        open var shouldBadge: Bool { get { _stubValues.get("CKSubscription.NotificationInfo.shouldBadge", "CloudKit.CKSubscription.NotificationInfo.shouldBadge", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.shouldBadge", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.shouldBadge", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.shouldBadge=", [self, newValue]) } }
         open var shouldSendContentAvailable: Bool { get { _stubValues.get("CKSubscription.NotificationInfo.shouldSendContentAvailable", "CloudKit.CKSubscription.NotificationInfo.shouldSendContentAvailable", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.shouldSendContentAvailable", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.shouldSendContentAvailable", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.shouldSendContentAvailable=", [self, newValue]) } }
+        open var shouldSendMutableContent: Bool { get { _stubValues.get("CKSubscription.NotificationInfo.shouldSendMutableContent", "CloudKit.CKSubscription.NotificationInfo.shouldSendMutableContent", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.shouldSendMutableContent", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.shouldSendMutableContent", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.shouldSendMutableContent=", [self, newValue]) } }
         open var category: String? { get { _stubValues.get("CKSubscription.NotificationInfo.category", "CloudKit.CKSubscription.NotificationInfo.category", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.category", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.category", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.category=", [self, newValue]) } }
+        open var collapseIDKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.collapseIDKey", "CloudKit.CKSubscription.NotificationInfo.collapseIDKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.collapseIDKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.collapseIDKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.collapseIDKey=", [self, newValue]) } }
+        @available(swift 4.2) public var alertLocalizationArgs: [CKRecord.FieldKey]? { get { _stubValues.get("CKSubscription.NotificationInfo.alertLocalizationArgs", "CloudKit.CKSubscription.NotificationInfo.alertLocalizationArgs", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.alertLocalizationArgs", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.alertLocalizationArgs", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.alertLocalizationArgs=", [self, newValue]) } }
+        @available(swift 4.2) public var titleLocalizationArgs: [CKRecord.FieldKey]? { get { _stubValues.get("CKSubscription.NotificationInfo.titleLocalizationArgs", "CloudKit.CKSubscription.NotificationInfo.titleLocalizationArgs", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.titleLocalizationArgs", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.titleLocalizationArgs", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.titleLocalizationArgs=", [self, newValue]) } }
+        @available(swift 4.2) public var subtitleLocalizationArgs: [CKRecord.FieldKey]? { get { _stubValues.get("CKSubscription.NotificationInfo.subtitleLocalizationArgs", "CloudKit.CKSubscription.NotificationInfo.subtitleLocalizationArgs", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.subtitleLocalizationArgs", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.subtitleLocalizationArgs", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.subtitleLocalizationArgs=", [self, newValue]) } }
+        @available(swift 4.2) public var desiredKeys: [CKRecord.FieldKey]? { get { _stubValues.get("CKSubscription.NotificationInfo.desiredKeys", "CloudKit.CKSubscription.NotificationInfo.desiredKeys", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.desiredKeys", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.desiredKeys", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.desiredKeys=", [self, newValue]) } }
     }
     public enum SubscriptionType: Int, @unchecked Sendable {
         case query = 1
@@ -509,6 +1102,7 @@ open class CKQuerySubscription: CKSubscription {
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKQuerySubscription.init(coder:)", [self, aDecoder]) }
     open var predicate: NSPredicate { get { _stubValues.get("CKQuerySubscription.predicate", "CloudKit.CKQuerySubscription.predicate", Behaviour.value("CloudKit.CKQuerySubscription.predicate", [self])) } }
     open var zoneID: CKRecordZone.ID? { get { _stubValues.get("CKQuerySubscription.zoneID", "CloudKit.CKQuerySubscription.zoneID", Behaviour.value("CloudKit.CKQuerySubscription.zoneID", [self])) } set { _stubValues.set("CKQuerySubscription.zoneID", newValue); Behaviour.call("CloudKit.CKQuerySubscription.zoneID=", [self, newValue]) } }
+    open var querySubscriptionOptions: CKQuerySubscription.Options { get { _stubValues.get("CKQuerySubscription.querySubscriptionOptions", "CloudKit.CKQuerySubscription.querySubscriptionOptions", Behaviour.value("CloudKit.CKQuerySubscription.querySubscriptionOptions", [self])) } }
     @available(swift 4.2) public var recordType: CKRecord.RecordType? { get { _stubValues.get("CKQuerySubscription.recordType", "CloudKit.CKQuerySubscription.recordType", Behaviour.value("CloudKit.CKQuerySubscription.recordType", [self])) } }
     public struct Options: OptionSet, @unchecked Sendable {
         public let rawValue: UInt
@@ -519,11 +1113,180 @@ open class CKQuerySubscription: CKSubscription {
         public static var firesOnce: CKQuerySubscription.Options { CKQuerySubscription.Options(rawValue: 1 << 3) }
     }
 }
-extension CKSubscription.NotificationInfo {
-    convenience public init(alertBody: Swift.String? = nil, alertLocalizationKey: Swift.String? = nil, alertLocalizationArgs: [CloudKit.CKRecord.FieldKey] = [], title: Swift.String? = nil, titleLocalizationKey: Swift.String? = nil, titleLocalizationArgs: [CloudKit.CKRecord.FieldKey] = [], subtitle: Swift.String? = nil, subtitleLocalizationKey: Swift.String? = nil, subtitleLocalizationArgs: [CloudKit.CKRecord.FieldKey] = [], alertActionLocalizationKey: Swift.String? = nil, alertLaunchImage: Swift.String? = nil, soundName: Swift.String? = nil, desiredKeys: [CloudKit.CKRecord.FieldKey] = [], shouldBadge: Swift.Bool = false, shouldSendContentAvailable: Swift.Bool = false, shouldSendMutableContent: Swift.Bool = false, category: Swift.String? = nil, collapseIDKey: Swift.String? = nil) { self.init(); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.init(alertBody:alertLocalizationKey:alertLocalizationArgs:title:titleLocalizationKey:titleLocalizationArgs:subtitle:subtitleLocalizationKey:subtitleLocalizationArgs:alertActionLocalizationKey:alertLaunchImage:soundName:desiredKeys:shouldBadge:shouldSendContentAvailable:shouldSendMutableContent:category:collapseIDKey:)", [self, alertBody, alertLocalizationKey, alertLocalizationArgs, title, titleLocalizationKey, titleLocalizationArgs, subtitle, subtitleLocalizationKey, subtitleLocalizationArgs, alertActionLocalizationKey, alertLaunchImage, soundName, desiredKeys, shouldBadge, shouldSendContentAvailable, shouldSendMutableContent, category, collapseIDKey]) }
+open class CKRecordZoneSubscription: CKSubscription {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKRecordZoneSubscription() } }
+    public convenience init(zoneID: CKRecordZone.ID) { self.init(); _stubValues.set("CKRecordZoneSubscription.zoneID", zoneID as CKRecordZone.ID); Behaviour.call("CloudKit.CKRecordZoneSubscription.init(zoneID:)", [self, zoneID]) }
+    required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKRecordZoneSubscription.init(coder:)", [self, aDecoder]) }
+    open var zoneID: CKRecordZone.ID { get { _stubValues.get("CKRecordZoneSubscription.zoneID", "CloudKit.CKRecordZoneSubscription.zoneID", Behaviour.value("CloudKit.CKRecordZoneSubscription.zoneID", [self])) } }
+    @available(swift 4.2) public var recordType: CKRecord.RecordType? { get { _stubValues.get("CKRecordZoneSubscription.recordType", "CloudKit.CKRecordZoneSubscription.recordType", Behaviour.value("CloudKit.CKRecordZoneSubscription.recordType", [self])) } set { _stubValues.set("CKRecordZoneSubscription.recordType", newValue); Behaviour.call("CloudKit.CKRecordZoneSubscription.recordType=", [self, newValue]) } }
 }
+open class CKDatabaseSubscription: CKSubscription {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKDatabaseSubscription() } }
+    required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKDatabaseSubscription.init(coder:)", [self, aDecoder]) }
+    @available(swift 4.2) public var recordType: CKRecord.RecordType? { get { _stubValues.get("CKDatabaseSubscription.recordType", "CloudKit.CKDatabaseSubscription.recordType", Behaviour.value("CloudKit.CKDatabaseSubscription.recordType", [self])) } set { _stubValues.set("CKDatabaseSubscription.recordType", newValue); Behaviour.call("CloudKit.CKDatabaseSubscription.recordType=", [self, newValue]) } }
+}
+public enum CKSyncEngineSyncReason: Int, @unchecked Sendable {
+    case scheduled = 0
+    case manual = 1
+}
+public enum CKSyncEngineEventType: Int, @unchecked Sendable {
+    case stateUpdate = 0
+    case accountChange = 1
+    case fetchedDatabaseChanges = 2
+    case fetchedRecordZoneChanges = 3
+    case sentDatabaseChanges = 4
+    case sentRecordZoneChanges = 5
+    case willFetchChanges = 6
+    case willFetchRecordZoneChanges = 7
+    case didFetchRecordZoneChanges = 8
+    case didFetchChanges = 9
+    case willSendChanges = 10
+    case didSendChanges = 11
+}
+public enum CKSyncEngineAccountChangeType: Int, @unchecked Sendable {
+    case signIn = 0
+    case signOut = 1
+    case switchAccounts = 2
+}
+public enum CKSyncEngineZoneDeletionReason: Int, @unchecked Sendable {
+    case deleted = 0
+    case purged = 1
+    case encryptedDataReset = 2
+}
+public enum CKSyncEnginePendingRecordZoneChangeType: Int, @unchecked Sendable {
+    case saveRecord = 0
+    case deleteRecord = 1
+}
+public enum CKSyncEnginePendingDatabaseChangeType: Int, @unchecked Sendable {
+    case saveZone = 0
+    case deleteZone = 1
+}
+open class CKSystemSharingUIObserver: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKSystemSharingUIObserver() } }
+    public init(container: CKContainer) { super.init(); Behaviour.call("CloudKit.CKSystemSharingUIObserver.init(container:)", [self, container]) }
+    @preconcurrency public var systemSharingUIDidSaveShareBlock: (@Sendable (_ recordID: CKRecord.ID, _ saveResult: Result<CKShare, any Error>) -> Void)? { get { _stubValues.get("CKSystemSharingUIObserver.systemSharingUIDidSaveShareBlock", "CloudKit.CKSystemSharingUIObserver.systemSharingUIDidSaveShareBlock", Behaviour.value("CloudKit.CKSystemSharingUIObserver.systemSharingUIDidSaveShareBlock", [self])) } set { _stubValues.set("CKSystemSharingUIObserver.systemSharingUIDidSaveShareBlock", newValue); Behaviour.call("CloudKit.CKSystemSharingUIObserver.systemSharingUIDidSaveShareBlock=", [self, newValue]) } }
+    @preconcurrency public var systemSharingUIDidStopSharingBlock: (@Sendable (_ recordID: CKRecord.ID, _ deleteResult: Result<Void, any Error>) -> Void)? { get { _stubValues.get("CKSystemSharingUIObserver.systemSharingUIDidStopSharingBlock", "CloudKit.CKSystemSharingUIObserver.systemSharingUIDidStopSharingBlock", Behaviour.value("CloudKit.CKSystemSharingUIObserver.systemSharingUIDidStopSharingBlock", [self])) } set { _stubValues.set("CKSystemSharingUIObserver.systemSharingUIDidStopSharingBlock", newValue); Behaviour.call("CloudKit.CKSystemSharingUIObserver.systemSharingUIDidStopSharingBlock=", [self, newValue]) } }
+}
+extension CKSystemSharingUIObserver: _StubMakeable {}
+open class CKUserIdentity: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKUserIdentity() } }
+    open var userRecordID: CKRecord.ID? { get { _stubValues.get("CKUserIdentity.userRecordID", "CloudKit.CKUserIdentity.userRecordID", Behaviour.value("CloudKit.CKUserIdentity.userRecordID", [self])) } }
+    open var lookupInfo: CKUserIdentity.LookupInfo? { get { _stubValues.get("CKUserIdentity.lookupInfo", "CloudKit.CKUserIdentity.lookupInfo", Behaviour.value("CloudKit.CKUserIdentity.lookupInfo", [self])) } }
+    open var nameComponents: PersonNameComponents? { get { _stubValues.get("CKUserIdentity.nameComponents", "CloudKit.CKUserIdentity.nameComponents", Behaviour.value("CloudKit.CKUserIdentity.nameComponents", [self])) } }
+    open var hasiCloudAccount: Bool { get { _stubValues.get("CKUserIdentity.hasiCloudAccount", "CloudKit.CKUserIdentity.hasiCloudAccount", Behaviour.value("CloudKit.CKUserIdentity.hasiCloudAccount", [self])) } }
+    open var contactIdentifiers: [String] { get { _stubValues.get("CKUserIdentity.contactIdentifiers", "CloudKit.CKUserIdentity.contactIdentifiers", Behaviour.value("CloudKit.CKUserIdentity.contactIdentifiers", [self])) } }
+    open class LookupInfo: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { Stub.made { LookupInfo() } }
+        public init(emailAddress: String) { super.init(); _stubValues.set("CKUserIdentity.LookupInfo.emailAddress", emailAddress as String?); Behaviour.call("CloudKit.CKUserIdentity.LookupInfo.init(emailAddress:)", [self, emailAddress]) }
+        public init(phoneNumber: String) { super.init(); _stubValues.set("CKUserIdentity.LookupInfo.phoneNumber", phoneNumber as String?); Behaviour.call("CloudKit.CKUserIdentity.LookupInfo.init(phoneNumber:)", [self, phoneNumber]) }
+        public init(userRecordID: CKRecord.ID) { super.init(); _stubValues.set("CKUserIdentity.LookupInfo.userRecordID", userRecordID as CKRecord.ID?); Behaviour.call("CloudKit.CKUserIdentity.LookupInfo.init(userRecordID:)", [self, userRecordID]) }
+        open class func lookupInfos(withEmails emails: [String]) -> [CKUserIdentity.LookupInfo] { Stub.answer(Behaviour.value("CloudKit.CKUserIdentity.LookupInfo.lookupInfos(withEmails:)", [emails]), "CloudKit.CKUserIdentity.LookupInfo.lookupInfos(withEmails:)") }
+        open class func lookupInfos(withPhoneNumbers phoneNumbers: [String]) -> [CKUserIdentity.LookupInfo] { Stub.answer(Behaviour.value("CloudKit.CKUserIdentity.LookupInfo.lookupInfos(withPhoneNumbers:)", [phoneNumbers]), "CloudKit.CKUserIdentity.LookupInfo.lookupInfos(withPhoneNumbers:)") }
+        open class func lookupInfos(with recordIDs: [CKRecord.ID]) -> [CKUserIdentity.LookupInfo] { Stub.answer(Behaviour.value("CloudKit.CKUserIdentity.LookupInfo.lookupInfos(with:)", [recordIDs]), "CloudKit.CKUserIdentity.LookupInfo.lookupInfos(with:)") }
+        open var emailAddress: String? { get { _stubValues.get("CKUserIdentity.LookupInfo.emailAddress", "CloudKit.CKUserIdentity.LookupInfo.emailAddress", Behaviour.value("CloudKit.CKUserIdentity.LookupInfo.emailAddress", [self])) } }
+        open var phoneNumber: String? { get { _stubValues.get("CKUserIdentity.LookupInfo.phoneNumber", "CloudKit.CKUserIdentity.LookupInfo.phoneNumber", Behaviour.value("CloudKit.CKUserIdentity.LookupInfo.phoneNumber", [self])) } }
+        open var userRecordID: CKRecord.ID? { get { _stubValues.get("CKUserIdentity.LookupInfo.userRecordID", "CloudKit.CKUserIdentity.LookupInfo.userRecordID", Behaviour.value("CloudKit.CKUserIdentity.LookupInfo.userRecordID", [self])) } }
+    }
+}
+extension CKUserIdentity.LookupInfo: _StubMakeable {}
+extension CKUserIdentity: _StubMakeable {}
+extension NSItemProvider {
+    public func registerCKShare(container: CloudKit.CKContainer, allowedSharingOptions: CloudKit.CKAllowedSharingOptions = CKAllowedSharingOptions.standard, preparationHandler: @escaping @Sendable () async throws -> CloudKit.CKShare) { Behaviour.call("CloudKit.NSItemProvider.registerCKShare(container:allowedSharingOptions:preparationHandler:)", [self, container, allowedSharingOptions, preparationHandler]) }
+    public func registerCKShare(_ share: CloudKit.CKShare, container: CloudKit.CKContainer, allowedSharingOptions: CloudKit.CKAllowedSharingOptions = CKAllowedSharingOptions.standard) { Behaviour.call("CloudKit.NSItemProvider.registerCKShare(_:container:allowedSharingOptions:)", [self, share, container, allowedSharingOptions]) }
+}
+extension CKRecordZone.ID {
+    convenience public init(zoneName: Swift.String = CKRecordZone.ID.defaultZoneName, ownerName: Swift.String = CKCurrentUserDefaultName) { self.init(); Behaviour.call("CloudKit.CKRecordZone.ID.init(zoneName:ownerName:)", [self, zoneName, ownerName]) }
+    convenience public init(zoneName: Swift.String = CKRecordZone.ID.defaultZoneName, ownerName: Swift.String? = CKOwnerDefaultName) { self.init(); Behaviour.call("CloudKit.CKRecordZone.ID.init(zoneName:ownerName:)", [self, zoneName, ownerName]) }
+}
+@available(swift, obsoleted: 4.2, renamed: "CKRecordZone.ID.defaultZoneName") public var CKRecordZoneDefaultName: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordZoneDefaultName", []), "CloudKit.CKRecordZoneDefaultName") } }
+@available(swift, obsoleted: 4.2, renamed: "CKRecord.SystemType.share") public var CKRecordTypeShare: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordTypeShare", []), "CloudKit.CKRecordTypeShare") } }
+@available(swift, obsoleted: 4.2, renamed: "CKShare.SystemFieldKey.title") public var CKShareTitleKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKShareTitleKey", []), "CloudKit.CKShareTitleKey") } }
+@available(swift, obsoleted: 4.2, renamed: "CKShare.SystemFieldKey.thumbnailImageData") public var CKShareThumbnailImageDataKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKShareThumbnailImageDataKey", []), "CloudKit.CKShareThumbnailImageDataKey") } }
+@available(swift, obsoleted: 4.2, renamed: "CKShare.SystemFieldKey.shareType") public var CKShareTypeKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKShareTypeKey", []), "CloudKit.CKShareTypeKey") } }
+public typealias CKRecordValue = CloudKit.__CKRecordObjCValue
+extension CKSyncEngine.Configuration {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Configuration.description", [self]), "CloudKit.CKSyncEngine.Configuration.description") } }
+}
+extension CKFetchRecordZoneChangesOperation {
+    @available(swift 4.2) convenience public init(recordZoneIDs: [CloudKit.CKRecordZone.ID]? = nil, configurationsByRecordZoneID: [CloudKit.CKRecordZone.ID : CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration]? = nil) { self.init(); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.init(recordZoneIDs:configurationsByRecordZoneID:)", [self, recordZoneIDs, configurationsByRecordZoneID]) }
+}
+extension CKFetchRecordZoneChangesOperation.ZoneConfiguration {
+    @available(swift 4.2) convenience public init(previousServerChangeToken: CloudKit.CKServerChangeToken? = nil, resultsLimit: Swift.Int? = nil, desiredKeys: [CloudKit.CKRecord.FieldKey]? = nil) { self.init(); _stubValues.set("CKFetchRecordZoneChangesOperation.ZoneConfiguration.desiredKeys", desiredKeys as [CloudKit.CKRecord.FieldKey]?); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.ZoneConfiguration.init(previousServerChangeToken:resultsLimit:desiredKeys:)", [self, previousServerChangeToken, resultsLimit, desiredKeys]) }
+}
+extension CKDatabaseSubscription {
+    @available(swift 4.2) convenience public init(subscriptionID: CloudKit.CKSubscription.ID) { self.init(); _stubValues.set("CKSubscription.subscriptionID", subscriptionID as CloudKit.CKSubscription.ID); Behaviour.call("CloudKit.CKDatabaseSubscription.init(subscriptionID:)", [self, subscriptionID]) }
+}
+extension CKSyncEngine.Event {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.description", [self]), "CloudKit.CKSyncEngine.Event.description") } }
+}
+extension CKSyncEngine.Event.StateUpdate {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.StateUpdate.description", [self]), "CloudKit.CKSyncEngine.Event.StateUpdate.description") } }
+}
+extension CKSyncEngine.Event.AccountChange {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.AccountChange.description", [self]), "CloudKit.CKSyncEngine.Event.AccountChange.description") } }
+}
+extension CKSyncEngine.Event.AccountChange.ChangeType {
+    public static func ==(a: CloudKit.CKSyncEngine.Event.AccountChange.ChangeType, b: CloudKit.CKSyncEngine.Event.AccountChange.ChangeType) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKSyncEngine.Event.AccountChange.ChangeType.==(a:b:)", [a, b]), [a, b]) }
+}
+extension CKSyncEngine.Event.FetchedDatabaseChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.FetchedDatabaseChanges.description", [self]), "CloudKit.CKSyncEngine.Event.FetchedDatabaseChanges.description") } }
+}
+extension CKSyncEngine.Event.FetchedRecordZoneChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.FetchedRecordZoneChanges.description", [self]), "CloudKit.CKSyncEngine.Event.FetchedRecordZoneChanges.description") } }
+}
+extension CKSyncEngine.Event.SentDatabaseChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.description", [self]), "CloudKit.CKSyncEngine.Event.SentDatabaseChanges.description") } }
+}
+extension CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave.description", [self]), "CloudKit.CKSyncEngine.Event.SentDatabaseChanges.FailedZoneSave.description") } }
+}
+extension CKSyncEngine.Event.SentRecordZoneChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.description", [self]), "CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.description") } }
+}
+extension CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave.description", [self]), "CloudKit.CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave.description") } }
+}
+extension CKSyncEngine.Event.WillFetchChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.WillFetchChanges.description", [self]), "CloudKit.CKSyncEngine.Event.WillFetchChanges.description") } }
+}
+extension CKSyncEngine.Event.WillFetchRecordZoneChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.WillFetchRecordZoneChanges.description", [self]), "CloudKit.CKSyncEngine.Event.WillFetchRecordZoneChanges.description") } }
+}
+extension CKSyncEngine.Event.DidFetchRecordZoneChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.DidFetchRecordZoneChanges.description", [self]), "CloudKit.CKSyncEngine.Event.DidFetchRecordZoneChanges.description") } }
+}
+extension CKSyncEngine.Event.DidFetchChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.DidFetchChanges.description", [self]), "CloudKit.CKSyncEngine.Event.DidFetchChanges.description") } }
+}
+extension CKSyncEngine.Event.WillSendChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.WillSendChanges.description", [self]), "CloudKit.CKSyncEngine.Event.WillSendChanges.description") } }
+}
+extension CKSyncEngine.Event.DidSendChanges {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Event.DidSendChanges.description", [self]), "CloudKit.CKSyncEngine.Event.DidSendChanges.description") } }
+}
+extension CKRecordZoneSubscription {
+    @available(swift 4.2) convenience public init(zoneID: CloudKit.CKRecordZone.ID, subscriptionID: CloudKit.CKSubscription.ID) { self.init(); _stubValues.set("CKSubscription.subscriptionID", subscriptionID as CloudKit.CKSubscription.ID); Behaviour.call("CloudKit.CKRecordZoneSubscription.init(zoneID:subscriptionID:)", [self, zoneID, subscriptionID]) }
+}
+extension CKSubscription.NotificationInfo {
+    convenience public init(alertBody: Swift.String? = nil, alertLocalizationKey: Swift.String? = nil, alertLocalizationArgs: [CloudKit.CKRecord.FieldKey] = [], title: Swift.String? = nil, titleLocalizationKey: Swift.String? = nil, titleLocalizationArgs: [CloudKit.CKRecord.FieldKey] = [], subtitle: Swift.String? = nil, subtitleLocalizationKey: Swift.String? = nil, subtitleLocalizationArgs: [CloudKit.CKRecord.FieldKey] = [], alertActionLocalizationKey: Swift.String? = nil, alertLaunchImage: Swift.String? = nil, soundName: Swift.String? = nil, desiredKeys: [CloudKit.CKRecord.FieldKey] = [], shouldBadge: Swift.Bool = false, shouldSendContentAvailable: Swift.Bool = false, shouldSendMutableContent: Swift.Bool = false, category: Swift.String? = nil, collapseIDKey: Swift.String? = nil) { self.init(); _stubValues.set("CKSubscription.NotificationInfo.alertLocalizationArgs", alertLocalizationArgs as [CloudKit.CKRecord.FieldKey]?); _stubValues.set("CKSubscription.NotificationInfo.titleLocalizationArgs", titleLocalizationArgs as [CloudKit.CKRecord.FieldKey]?); _stubValues.set("CKSubscription.NotificationInfo.subtitleLocalizationArgs", subtitleLocalizationArgs as [CloudKit.CKRecord.FieldKey]?); _stubValues.set("CKSubscription.NotificationInfo.desiredKeys", desiredKeys as [CloudKit.CKRecord.FieldKey]?); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.init(alertBody:alertLocalizationKey:alertLocalizationArgs:title:titleLocalizationKey:titleLocalizationArgs:subtitle:subtitleLocalizationKey:subtitleLocalizationArgs:alertActionLocalizationKey:alertLaunchImage:soundName:desiredKeys:shouldBadge:shouldSendContentAvailable:shouldSendMutableContent:category:collapseIDKey:)", [self, alertBody, alertLocalizationKey, alertLocalizationArgs, title, titleLocalizationKey, titleLocalizationArgs, subtitle, subtitleLocalizationKey, subtitleLocalizationArgs, alertActionLocalizationKey, alertLaunchImage, soundName, desiredKeys, shouldBadge, shouldSendContentAvailable, shouldSendMutableContent, category, collapseIDKey]) }
+}
+@available(swift 4.2) public typealias CKContainer_Application_Permissions = CloudKit.CKContainer.ApplicationPermissions
+@available(swift 4.2) public typealias CKContainer_Application_PermissionStatus = CloudKit.CKContainer.ApplicationPermissionStatus
+@available(swift 4.2) public typealias CKContainer_Application_PermissionBlock = CloudKit.CKContainer.ApplicationPermissionBlock
 extension CKRecord.Reference {
     @available(swift 4.2) public typealias Action = CloudKit.CKRecord.ReferenceAction
+}
+@available(swift 4.2) public typealias CKRecord_Reference_Action = CloudKit.CKRecord.ReferenceAction
+extension CKSyncEngine.RecordZoneChangeBatch {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.RecordZoneChangeBatch.description", [self]), "CloudKit.CKSyncEngine.RecordZoneChangeBatch.description") } }
 }
 extension CKDatabase.DatabaseChange.Modification {
     public static func ==(a: CloudKit.CKDatabase.DatabaseChange.Modification, b: CloudKit.CKDatabase.DatabaseChange.Modification) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKDatabase.DatabaseChange.Modification.==(a:b:)", [a, b]), [a, b]) }
@@ -547,6 +1310,7 @@ extension CKDatabase.RecordZoneChange.Deletion {
 }
 extension CKQuerySubscription {
     @available(swift 4.2) convenience public init(recordType: CloudKit.CKRecord.RecordType, predicate: Foundation.NSPredicate, options querySubscriptionOptions: CloudKit.CKQuerySubscription.Options = [.firesOnRecordCreation, .firesOnRecordUpdate, .firesOnRecordDeletion]) { self.init(); _stubValues.set("CKQuerySubscription.recordType", recordType as CloudKit.CKRecord.RecordType?); Behaviour.call("CloudKit.CKQuerySubscription.init(recordType:predicate:options:)", [self, recordType, predicate, querySubscriptionOptions]) }
+    convenience public init(recordType: CloudKit.CKRecord.RecordType, predicate: Foundation.NSPredicate, subscriptionID: CloudKit.CKSubscription.ID, options querySubscriptionOptions: CloudKit.CKQuerySubscription.Options = [.firesOnRecordCreation, .firesOnRecordUpdate, .firesOnRecordDeletion]) { self.init(); _stubValues.set("CKQuerySubscription.recordType", recordType as CloudKit.CKRecord.RecordType?); _stubValues.set("CKSubscription.subscriptionID", subscriptionID as CloudKit.CKSubscription.ID); Behaviour.call("CloudKit.CKQuerySubscription.init(recordType:predicate:subscriptionID:options:)", [self, recordType, predicate, subscriptionID, querySubscriptionOptions]) }
 }
 extension CKModifySubscriptionsOperation {
     @available(swift 4.2) convenience public init(subscriptionsToSave: [CloudKit.CKSubscription]? = nil, subscriptionIDsToDelete: [CloudKit.CKSubscription.ID]? = nil) { self.init(); _stubValues.set("CKModifySubscriptionsOperation.subscriptionIDsToDelete", subscriptionIDsToDelete as [CloudKit.CKSubscription.ID]?); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.init(subscriptionsToSave:subscriptionIDsToDelete:)", [self, subscriptionsToSave, subscriptionIDsToDelete]) }
@@ -554,18 +1318,69 @@ extension CKModifySubscriptionsOperation {
 extension CKQuery {
     @available(swift 4.2) convenience public init(recordType: CloudKit.CKRecord.RecordType, predicate: Foundation.NSPredicate) { self.init(); _stubValues.set("CKQuery.recordType", recordType as CloudKit.CKRecord.RecordType); Behaviour.call("CloudKit.CKQuery.init(recordType:predicate:)", [self, recordType, predicate]) }
 }
+extension CKFetchSubscriptionsOperation {
+    @available(swift 4.2) convenience public init(subscriptionIDs: [CloudKit.CKSubscription.ID]) { self.init(); _stubValues.set("CKFetchSubscriptionsOperation.subscriptionIDs", subscriptionIDs as [CloudKit.CKSubscription.ID]?); Behaviour.call("CloudKit.CKFetchSubscriptionsOperation.init(subscriptionIDs:)", [self, subscriptionIDs]) }
+}
+extension CKSyncEngine.PendingRecordZoneChange {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.PendingRecordZoneChange.description", [self]), "CloudKit.CKSyncEngine.PendingRecordZoneChange.description") } }
+    public static func ==(a: CloudKit.CKSyncEngine.PendingRecordZoneChange, b: CloudKit.CKSyncEngine.PendingRecordZoneChange) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKSyncEngine.PendingRecordZoneChange.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKSyncEngine.PendingRecordZoneChange.hash(into:)", [self, hasher]) }
+    public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.PendingRecordZoneChange.hashValue", [self]), "CloudKit.CKSyncEngine.PendingRecordZoneChange.hashValue") } }
+}
+extension CKSyncEngine.PendingDatabaseChange {
+    public static func ==(lhs: CloudKit.CKSyncEngine.PendingDatabaseChange, rhs: CloudKit.CKSyncEngine.PendingDatabaseChange) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKSyncEngine.PendingDatabaseChange.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.PendingDatabaseChange.description", [self]), "CloudKit.CKSyncEngine.PendingDatabaseChange.description") } }
+    public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("CloudKit.CKSyncEngine.PendingDatabaseChange.hash(into:)", [self, hasher]) }
+    public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.PendingDatabaseChange.hashValue", [self]), "CloudKit.CKSyncEngine.PendingDatabaseChange.hashValue") } }
+}
 extension CKShare.Participant {
+    @available(swift 4.2) public typealias AcceptanceStatus = CloudKit.CKShare.ParticipantAcceptanceStatus
     @available(swift 4.2) public typealias Permission = CloudKit.CKShare.ParticipantPermission
     @available(swift 4.2) public typealias Role = CloudKit.CKShare.ParticipantRole
+    @available(swift 4.2) public typealias ParticipantType = CloudKit.CKShare.ParticipantType
 }
 extension CKShare.Participant {
     @available(swift 4.2) public typealias ID = Swift.String
+}
+@available(swift 4.2) public typealias CKShare_Participant_AcceptanceStatus = CloudKit.CKShare.ParticipantAcceptanceStatus
+@available(swift 4.2) public typealias CKShare_Participant_Permission = CloudKit.CKShare.ParticipantPermission
+@available(swift 4.2) public typealias CKShare_Participant_Role = CloudKit.CKShare.ParticipantRole
+@available(swift 4.2) public typealias CKShare_Participant_ParticipantType = CloudKit.CKShare.ParticipantType
+extension CKSyncEngine.FetchChangesOptions {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.FetchChangesOptions.description", [self]), "CloudKit.CKSyncEngine.FetchChangesOptions.description") } }
+}
+extension CKSyncEngine.FetchChangesOptions.Scope {
+    public static func ==(a: CloudKit.CKSyncEngine.FetchChangesOptions.Scope, b: CloudKit.CKSyncEngine.FetchChangesOptions.Scope) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKSyncEngine.FetchChangesOptions.Scope.==(a:b:)", [a, b]), [a, b]) }
+}
+extension CKSyncEngine.SendChangesOptions {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SendChangesOptions.description", [self]), "CloudKit.CKSyncEngine.SendChangesOptions.description") } }
+}
+extension CKSyncEngine.SendChangesOptions.Scope {
+    public static func ==(a: CloudKit.CKSyncEngine.SendChangesOptions.Scope, b: CloudKit.CKSyncEngine.SendChangesOptions.Scope) -> Swift.Bool { Stub.equal(Behaviour.value("CloudKit.CKSyncEngine.SendChangesOptions.Scope.==(a:b:)", [a, b]), [a, b]) }
+}
+extension CKSyncEngine.SendChangesContext {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SendChangesContext.description", [self]), "CloudKit.CKSyncEngine.SendChangesContext.description") } }
+}
+extension CKSyncEngine.FetchChangesContext {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.FetchChangesContext.description", [self]), "CloudKit.CKSyncEngine.FetchChangesContext.description") } }
+}
+extension CKSyncEngine.SyncReason {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SyncReason.description", [self]), "CloudKit.CKSyncEngine.SyncReason.description") } }
+}
+extension CKSyncEngine.SendChangesOptions.Scope {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.SendChangesOptions.Scope.description", [self]), "CloudKit.CKSyncEngine.SendChangesOptions.Scope.description") } }
+}
+extension CKSyncEngine.FetchChangesOptions.Scope {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.FetchChangesOptions.Scope.description", [self]), "CloudKit.CKSyncEngine.FetchChangesOptions.Scope.description") } }
 }
 extension CKRecord.ID {
     @available(swift 4.2) convenience public init(recordName: Swift.String = UUID().uuidString, zoneID: CloudKit.CKRecordZone.ID = CKRecordZone.ID.default) { self.init(); Behaviour.call("CloudKit.CKRecord.ID.init(recordName:zoneID:)", [self, recordName, zoneID]) }
 }
 extension CKModifyRecordsOperation {
     @available(swift 4.2) convenience public init(recordsToSave: [CloudKit.CKRecord]? = nil, recordIDsToDelete: [CloudKit.CKRecord.ID]? = nil) { self.init(); Behaviour.call("CloudKit.CKModifyRecordsOperation.init(recordsToSave:recordIDsToDelete:)", [self, recordsToSave, recordIDsToDelete]) }
+}
+extension CKModifyRecordZonesOperation {
+    @available(swift 4.2) convenience public init(recordZonesToSave: [CloudKit.CKRecordZone]? = nil, recordZoneIDsToDelete: [CloudKit.CKRecordZone.ID]? = nil) { self.init(); Behaviour.call("CloudKit.CKModifyRecordZonesOperation.init(recordZonesToSave:recordZoneIDsToDelete:)", [self, recordZonesToSave, recordZoneIDsToDelete]) }
 }
 extension CKSubscription {
     @available(swift 4.2) public typealias ID = Swift.String
@@ -575,6 +1390,7 @@ extension CKError {
     public var ancestorRecord: CloudKit.CKRecord? { get { Stub.answer(Behaviour.value("CloudKit.CKError.ancestorRecord", [self]), "CloudKit.CKError.ancestorRecord") } }
     public var serverRecord: CloudKit.CKRecord? { get { Stub.answer(Behaviour.value("CloudKit.CKError.serverRecord", [self]), "CloudKit.CKError.serverRecord") } }
     public var clientRecord: CloudKit.CKRecord? { get { Stub.answer(Behaviour.value("CloudKit.CKError.clientRecord", [self]), "CloudKit.CKError.clientRecord") } }
+    public var retryAfterSeconds: Swift.Double? { get { Stub.answer(Behaviour.value("CloudKit.CKError.retryAfterSeconds", [self]), "CloudKit.CKError.retryAfterSeconds") } }
 }
 extension CKRecord {
     public typealias Element = (CloudKit.CKRecord.FieldKey, any CloudKit.CKRecordValueProtocol)
@@ -583,13 +1399,31 @@ extension CKRecord {
 extension CKRecord {
     public typealias RecordType = Swift.String
     public typealias FieldKey = Swift.String
+    @available(swift, introduced: 4.2, deprecated: 4.2, message: "Use init(recordType:recordID:) + CKRecord.ID(zoneID:) instead") convenience public init(recordType: CloudKit.CKRecord.RecordType, zoneID: CloudKit.CKRecordZone.ID) { self.init(); _stubValues.set("CKRecord.recordType", recordType as CloudKit.CKRecord.RecordType); Behaviour.call("CloudKit.CKRecord.init(recordType:zoneID:)", [self, recordType, zoneID]) }
     @available(swift 4.2) convenience public init(recordType: CloudKit.CKRecord.RecordType, recordID: CloudKit.CKRecord.ID = CKRecord.ID()) { self.init(); _stubValues.set("CKRecord.recordType", recordType as CloudKit.CKRecord.RecordType); Behaviour.call("CloudKit.CKRecord.init(recordType:recordID:)", [self, recordType, recordID]) }
 }
+@available(swift, obsoleted: 4.2, renamed: "CKRecord.SystemType.userRecord") public var CKRecordTypeUserRecord: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordTypeUserRecord", []), "CloudKit.CKRecordTypeUserRecord") } }
+@available(swift, obsoleted: 4.2, renamed: "CKRecord.SystemFieldKey.parent") public var CKRecordParentKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordParentKey", []), "CloudKit.CKRecordParentKey") } }
+@available(swift, obsoleted: 4.2, renamed: "CKRecord.SystemFieldKey.share") public var CKRecordShareKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordShareKey", []), "CloudKit.CKRecordShareKey") } }
 extension CKOperation {
     public typealias ID = Swift.String
 }
+public var CKCurrentUserDefaultName: String { get { Stub.answer(Behaviour.value("CloudKit.CKCurrentUserDefaultName", []), "CloudKit.CKCurrentUserDefaultName") } }
+public var CKOwnerDefaultName: String { get { Stub.answer(Behaviour.value("CloudKit.CKOwnerDefaultName", []), "CloudKit.CKOwnerDefaultName") } }
 extension NSNotification.Name {
     public static var CKAccountChanged: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.CKAccountChanged", "CloudKit.NSNotification.Name.CKAccountChanged", Behaviour.value("CloudKit.NSNotification.Name.CKAccountChanged", [])) } }
 }
+extension CKContainer {
+    public typealias ApplicationPermissionBlock = (CKContainer.ApplicationPermissionStatus, (any Error)?) -> Void
+}
 public var CKErrorDomain: String { get { Stub.answer(Behaviour.value("CloudKit.CKErrorDomain", []), "CloudKit.CKErrorDomain") } }
 public var CKPartialErrorsByItemIDKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKPartialErrorsByItemIDKey", []), "CloudKit.CKPartialErrorsByItemIDKey") } }
+public var CKRecordChangedErrorAncestorRecordKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordChangedErrorAncestorRecordKey", []), "CloudKit.CKRecordChangedErrorAncestorRecordKey") } }
+public var CKRecordChangedErrorServerRecordKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordChangedErrorServerRecordKey", []), "CloudKit.CKRecordChangedErrorServerRecordKey") } }
+public var CKRecordChangedErrorClientRecordKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordChangedErrorClientRecordKey", []), "CloudKit.CKRecordChangedErrorClientRecordKey") } }
+public var CKErrorUserDidResetEncryptedDataKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKErrorUserDidResetEncryptedDataKey", []), "CloudKit.CKErrorUserDidResetEncryptedDataKey") } }
+public var CKErrorRetryAfterKey: String { get { Stub.answer(Behaviour.value("CloudKit.CKErrorRetryAfterKey", []), "CloudKit.CKErrorRetryAfterKey") } }
+extension CKFetchRecordZoneChangesOperation {
+    public convenience init(recordZoneIDs: [CKRecordZone.ID], optionsByRecordZoneID: [CKRecordZone.ID : CKFetchRecordZoneChangesOperation.ZoneOptions]? = nil) { self.init(); _stubValues.set("CKFetchRecordZoneChangesOperation.recordZoneIDs", recordZoneIDs as [CKRecordZone.ID]?); _stubValues.set("CKFetchRecordZoneChangesOperation.optionsByRecordZoneID", optionsByRecordZoneID as [CKRecordZone.ID : CKFetchRecordZoneChangesOperation.ZoneOptions]?); Behaviour.call("CloudKit.CKFetchRecordZoneChangesOperation.init(recordZoneIDs:optionsByRecordZoneID:)", [self, recordZoneIDs, optionsByRecordZoneID]) }
+}
+public var CKRecordNameZoneWideShare: String { get { Stub.answer(Behaviour.value("CloudKit.CKRecordNameZoneWideShare", []), "CloudKit.CKRecordNameZoneWideShare") } }

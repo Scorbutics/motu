@@ -10,7 +10,7 @@
  "interfaces": [
   "CoreMedia.synthesized.swift"
  ],
- "summary": "CoreMedia (whole): 87 types, 1919 declarations written of 87 types",
+ "summary": "CoreMedia (whole): 87 types, 1932 declarations written of 87 types",
  "whole": true,
  "used": 1,
  "dropped": {
@@ -50,7 +50,6 @@
   "CMFormatDescription.audioChannelLayout": "cannot find type 'ManagedAudioChannelLayout' in scope",
   "CMFormatDescription.audioFormatList": "cannot find type 'AudioFormatListItem' in scope",
   "CMFormatDescription.audioStreamBasicDescription": "cannot find type 'AudioStreamBasicDescription' in scope",
-  "CMFormatDescription.matchesImageBuffer(_:)": "cannot find type 'CVImageBuffer' in scope",
   "CMFormatDescription.mostCompatibleFormat": "cannot find type 'AudioFormatListItem' in scope",
   "CMFormatDescription.richestDecodableFormat": "cannot find type 'AudioFormatListItem' in scope",
   "CMFormatDescription: Hashable": "type 'CMFormatDescription' does not conform to protocol 'Hashable'",
@@ -63,7 +62,6 @@
   "CMMemoryPool: Hashable": "type 'CMMemoryPool' does not conform to protocol 'Hashable'",
   "CMSampleBuffer.audioStreamPacketDescriptions()": "cannot find type 'AudioStreamPacketDescription' in scope",
   "CMSampleBuffer.copyPCMData(fromRange:into:)": "cannot find type 'AudioBufferList' in scope",
-  "CMSampleBuffer.imageBuffer": "cannot find type 'CVImageBuffer' in scope",
   "CMSampleBuffer.setDataBuffer(fromAudioBufferList:blockBufferMemoryAllocator:flags:)": "cannot find type 'AudioBufferList' in scope",
   "CMSampleBuffer.withAudioBufferList(blockBufferMemoryAllocator:flags:body:)": "cannot find type 'UnsafeMutableAudioBufferListPointer' in scope",
   "CMSampleBuffer.withUnsafeAudioStreamPacketDescriptions(_:)": "cannot find type 'AudioStreamPacketDescription' in scope",
@@ -73,13 +71,10 @@
   "CMSampleBufferCallForEachSample(_:callback:refcon:)": "'(CMSampleBuffer, CMItemCount, UnsafeMutableRawPointer?) -> OSStatus' (aka '(CMSampleBuffer, Int, Optional<UnsafeMutableRawPointer>) -> Int32') is not representable in Objective-C, so it cannot be used with '@convention(c)'",
   "CMSampleBufferCopyPCMDataIntoAudioBufferList(_:at:frameCount:into:)": "cannot find type 'AudioBufferList' in scope",
   "CMSampleBufferCreate(allocator:dataBuffer:dataReady:makeDataReadyCallback:refcon:formatDescription:sampleCount:sampleTimingEntryCount:sampleTimingArray:sampleSizeEntryCount:sampleSizeArray:sampleBufferOut:)": "cannot find type 'CMSampleBufferMakeDataReadyCallback' in scope",
-  "CMSampleBufferCreateForImageBuffer(allocator:imageBuffer:dataReady:makeDataReadyCallback:refcon:formatDescription:sampleTiming:sampleBufferOut:)": "cannot find type 'CVImageBuffer' in scope",
-  "CMSampleBufferCreateForImageBufferWithMakeDataReadyHandler(_:_:_:_:_:_:_:)": "cannot find type 'CVImageBuffer' in scope",
-  "CMSampleBufferCreateReadyWithImageBuffer(allocator:imageBuffer:formatDescription:sampleTiming:sampleBufferOut:)": "cannot find type 'CVImageBuffer' in scope",
+  "CMSampleBufferCreateForImageBuffer(allocator:imageBuffer:dataReady:makeDataReadyCallback:refcon:formatDescription:sampleTiming:sampleBufferOut:)": "cannot find type 'CMSampleBufferMakeDataReadyCallback' in scope",
   "CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(_:bufferListSizeNeededOut:bufferListOut:bufferListSize:blockBufferAllocator:blockBufferMemoryAllocator:flags:blockBufferOut:)": "cannot find type 'AudioBufferList' in scope",
   "CMSampleBufferGetAudioStreamPacketDescriptions(_:allocatedSize:packetDescriptionsOut:packetDescriptionsSizeNeededOut:)": "cannot find type 'AudioStreamPacketDescription' in scope",
   "CMSampleBufferGetAudioStreamPacketDescriptionsPtr(_:packetDescriptionsPointerOut:sizeOut:)": "cannot find type 'AudioStreamPacketDescription' in scope",
-  "CMSampleBufferGetImageBuffer(_:)": "cannot find type 'CVImageBuffer' in scope",
   "CMSampleBufferInvalidateCallback": "'(CMSampleBuffer, UInt64) -> Void' is not representable in Objective-C, so it cannot be used with '@convention(c)'",
   "CMSampleBufferMakeDataReadyCallback": "'(CMSampleBuffer, UnsafeMutableRawPointer?) -> OSStatus' (aka '(CMSampleBuffer, Optional<UnsafeMutableRawPointer>) -> Int32') is not representable in Objective-C, so it cannot be used with '@convention(c)'",
   "CMSampleBufferSetDataBufferFromAudioBufferList(_:blockBufferAllocator:blockBufferMemoryAllocator:flags:bufferList:)": "cannot find type 'AudioBufferList' in scope",
@@ -91,10 +86,7 @@
   "CMSoundDescriptionFlavor.mobile3GPFamily": "cannot convert value of type 'Int' to expected argument type 'CFString' (aka 'NSString')",
   "CMSoundDescriptionFlavor.quickTimeMovie": "cannot convert value of type 'Int' to expected argument type 'CFString' (aka 'NSString')",
   "CMSoundDescriptionFlavor.quickTimeMovieV2": "cannot convert value of type 'Int' to expected argument type 'CFString' (aka 'NSString')",
-  "CMTaggedBuffer.Buffer.pixelBuffer": "cannot find type 'CVPixelBuffer' in scope",
-  "CMTaggedBuffer.init(tags:pixelBuffer:)": "cannot find type 'CVPixelBuffer' in scope",
   "CMTextFormatDescriptionGetDefaultStyle(_:localFontIDOut:boldOut:italicOut:underlineOut:fontSizeOut:colorComponentsOut:)": "cannot find type 'DarwinBoolean' in scope",
-  "CMTextFormatDescriptionGetFontName(_:localFontID:fontNameOut:)": "cannot find type 'AutoreleasingUnsafeMutablePointer' in scope",
   "CMTimebase: Comparable": "type 'CMTimebase' does not conform to protocol 'Equatable'",
   "CMTimebase: Equatable": "type 'CMTimebase' does not conform to protocol 'Equatable'",
   "CMTimebase: Hashable": "type 'CMTimebase' does not conform to protocol 'Hashable'",
@@ -102,9 +94,6 @@
   "CMTimebaseRemoveTimerDispatchSource(_:timerSource:)": "cannot find type 'dispatch_source_t' in scope",
   "CMTimebaseSetTimerDispatchSourceNextFireTime(_:timerSource:fireTime:flags:)": "cannot find type 'dispatch_source_t' in scope",
   "CMTimebaseSetTimerDispatchSourceToFireImmediately(_:timerSource:)": "cannot find type 'dispatch_source_t' in scope",
-  "CMVideoFormatDescriptionCreateForImageBuffer(allocator:imageBuffer:formatDescriptionOut:)": "cannot find type 'CVImageBuffer' in scope",
-  "CMVideoFormatDescriptionMatchesImageBuffer(_:imageBuffer:)": "cannot find type 'CVImageBuffer' in scope",
-  "extension CVBuffer": "cannot find type 'CVBuffer' in scope",
   "kCMTagProjectionTypeHalfEquirectangular": "cannot find type '__CMTag' in scope"
  }
 }

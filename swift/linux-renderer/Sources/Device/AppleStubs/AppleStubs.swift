@@ -19,6 +19,9 @@ public protocol _StubMakeable {
 public protocol StubDefault {
     static var stubDefault: Self { get }
 }
+/// An enum, whose empty value is its first case: a guess, which is said once (`Stub.value`). An app that asks for a button's
+/// corner style reads on, where it stopped before.
+public protocol StubFirstCase: StubDefault {}
 
 extension Bool: StubDefault { public static var stubDefault: Bool { false } }
 extension Dictionary: StubDefault { public static var stubDefault: Self { [:] } }
@@ -39,7 +42,7 @@ public enum Stub {
 
     /// The empty value of `T`; a symbol whose type has none stops the app, saying which.
     public static func value<T>(_ symbol: String) -> T {
-        if let value: T = empty() { return value }
+        if let value: T = empty() { if T.self is any StubFirstCase.Type { guessed(symbol, value) }; return value }
         unanswered(symbol)
     }
 
@@ -74,6 +77,13 @@ public enum Stub {
             func field<E: Equatable>(_ v: E) -> Bool { (q.value as? E) == v }
             return field(value)
         }
+    }
+
+    private static let guesses = Guesses()
+    private final class Guesses: @unchecked Sendable { let lock = NSLock(); var said: Set<String> = [] }
+    private static func guessed(_ symbol: String, _ value: Any) {
+        guard guesses.lock.withLock({ guesses.said.insert(symbol).inserted }) else { return }
+        FileHandle.standardError.write(Data("\(symbol): the Linux stub has no answer for this; .\(value) is a guess\n".utf8))
     }
 
     public static func unanswered(_ symbol: String) -> Never {

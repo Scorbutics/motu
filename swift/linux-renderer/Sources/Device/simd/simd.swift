@@ -292,3 +292,7 @@ public func simd_slerp<T>(_ a: Quaternion<T>, _ b: Quaternion<T>, _ t: T) -> Qua
     let angle = acos(cosine), s = Foundation.sin(angle)
     return a * T(Foundation.sin((1 - Double(t)) * angle) / s) + to * T(Foundation.sin(Double(t) * angle) / s)
 }
+
+/// 0 below the first edge, 1 above the second, and 3t² − 2t³ between, as documented.
+public func simd_smoothstep(_ low: Float, _ high: Float, _ x: Float) -> Float { let t = Swift.min(Swift.max((x - low) / (high - low), 0), 1); return t * t * (3 - 2 * t) }
+public func simd_smoothstep(_ low: Double, _ high: Double, _ x: Double) -> Double { let t = Swift.min(Swift.max((x - low) / (high - low), 0), 1); return t * t * (3 - 2 * t) }

@@ -288,6 +288,7 @@ public typealias CFURL = NSURL
 public typealias CFNumber = NSNumber
 public typealias CFBoolean = NSNumber
 public typealias CFError = NSError
+public typealias CFDate = NSDate
 public typealias CFTimeInterval = Double
 public typealias CFPropertyList = AnyObject
 nonisolated(unsafe) public let kCFBundleVersionKey: CFString! = "CFBundleVersion", kCFBundleNameKey: CFString! = "CFBundleName", kCFBundleIdentifierKey: CFString! = "CFBundleIdentifier", kCFBundleExecutableKey: CFString! = "CFBundleExecutable"

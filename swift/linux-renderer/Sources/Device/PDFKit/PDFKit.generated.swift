@@ -21,8 +21,8 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
-@_exported import MotuCoreGraphics
 @_exported import UIKit
+@_exported import MotuCoreGraphics
 
 open class PDFAction: NSObject {
     public let _stubValues = StubValues()
@@ -283,6 +283,7 @@ open class PDFDocument: NSObject {
     public init?(url: URL) { super.init(); Behaviour.call("PDFKit.PDFDocument.init(url:)", [self, url]) }
     public init?(data: Data) { super.init(); Behaviour.call("PDFKit.PDFDocument.init(data:)", [self, data]) }
     open var documentURL: URL? { get { _stubValues.get("PDFDocument.documentURL", "PDFKit.PDFDocument.documentURL", Behaviour.value("PDFKit.PDFDocument.documentURL", [self])) } }
+    open var documentRef: CGPDFDocument? { get { _stubValues.get("PDFDocument.documentRef", "PDFKit.PDFDocument.documentRef", Behaviour.value("PDFKit.PDFDocument.documentRef", [self])) } }
     open var documentAttributes: [AnyHashable : Any]? { get { _stubValues.get("PDFDocument.documentAttributes", "PDFKit.PDFDocument.documentAttributes", Behaviour.value("PDFKit.PDFDocument.documentAttributes", [self])) } set { _stubValues.set("PDFDocument.documentAttributes", newValue); Behaviour.call("PDFKit.PDFDocument.documentAttributes=", [self, newValue]) } }
     open var majorVersion: Int { get { _stubValues.get("PDFDocument.majorVersion", "PDFKit.PDFDocument.majorVersion", Behaviour.value("PDFKit.PDFDocument.majorVersion", [self])) } }
     open var minorVersion: Int { get { _stubValues.get("PDFDocument.minorVersion", "PDFKit.PDFDocument.minorVersion", Behaviour.value("PDFKit.PDFDocument.minorVersion", [self])) } }
@@ -394,6 +395,7 @@ open class PDFPage: NSObject {
     public init?(image: UIImage, options: [PDFPage.ImageInitializationOption : Any] = [:]) { super.init(); Behaviour.call("PDFKit.PDFPage.init(image:options:)", [self, image, options]) }
     public convenience init?(image: UIImage) { self.init(); Behaviour.call("PDFKit.PDFPage.init(image:)", [self, image]) }
     open var document: PDFDocument? { get { _stubValues.get("PDFPage.document", "PDFKit.PDFPage.document", Behaviour.value("PDFKit.PDFPage.document", [self])) } }
+    open var pageRef: CGPDFPage? { get { _stubValues.get("PDFPage.pageRef", "PDFKit.PDFPage.pageRef", Behaviour.value("PDFKit.PDFPage.pageRef", [self])) } }
     open var label: String? { get { _stubValues.get("PDFPage.label", "PDFKit.PDFPage.label", Behaviour.value("PDFKit.PDFPage.label", [self])) } }
     open func bounds(for box: PDFDisplayBox) -> CGRect { Stub.answer(Behaviour.value("PDFKit.PDFPage.bounds(for:)", [self, box]), "PDFKit.PDFPage.bounds(for:)") }
     open func setBounds(_ bounds: CGRect, for box: PDFDisplayBox) { Behaviour.call("PDFKit.PDFPage.setBounds(_:for:)", [self, bounds, box]) }
@@ -489,7 +491,7 @@ public enum PDFInterpolationQuality: Int, @unchecked Sendable {
     case low = 1
     case high = 2
 }
-open class PDFView: UIView, UIGestureRecognizerDelegate {
+open class PDFView: UIView, UIGestureRecognizerDelegate, UIFindInteractionDelegate {
     nonisolated open override class func _stubMake() -> Any { Stub.made { PDFView() } }
     open var document: PDFDocument? { get { _stubValues.get("PDFView.document", "PDFKit.PDFView.document", Behaviour.value("PDFKit.PDFView.document", [self])) } set { _stubValues.set("PDFView.document", newValue); Behaviour.call("PDFKit.PDFView.document=", [self, newValue]) } }
     open var canGoToFirstPage: Bool { get { _stubValues.get("PDFView.canGoToFirstPage", "PDFKit.PDFView.canGoToFirstPage", Behaviour.value("PDFKit.PDFView.canGoToFirstPage", [self])) } }
@@ -538,12 +540,12 @@ open class PDFView: UIView, UIGestureRecognizerDelegate {
     open var currentSelection: PDFSelection? { get { _stubValues.get("PDFView.currentSelection", "PDFKit.PDFView.currentSelection", Behaviour.value("PDFKit.PDFView.currentSelection", [self])) } set { _stubValues.set("PDFView.currentSelection", newValue); Behaviour.call("PDFKit.PDFView.currentSelection=", [self, newValue]) } }
     open func setCurrentSelection(_ selection: PDFSelection?, animate: Bool) { Behaviour.call("PDFKit.PDFView.setCurrentSelection(_:animate:)", [self, selection, animate]) }
     open func clearSelection() { Behaviour.call("PDFKit.PDFView.clearSelection()", [self]) }
-    open func selectAll(_ sender: Any?) { Behaviour.call("PDFKit.PDFView.selectAll(_:)", [self, sender]) }
+    open override func selectAll(_ sender: Any?) { Behaviour.call("PDFKit.PDFView.selectAll(_:)", [self, sender]) }
     open func scrollSelectionToVisible(_ sender: Any?) { Behaviour.call("PDFKit.PDFView.scrollSelectionToVisible(_:)", [self, sender]) }
     open var highlightedSelections: [PDFSelection]? { get { _stubValues.get("PDFView.highlightedSelections", "PDFKit.PDFView.highlightedSelections", Behaviour.value("PDFKit.PDFView.highlightedSelections", [self])) } set { _stubValues.set("PDFView.highlightedSelections", newValue); Behaviour.call("PDFKit.PDFView.highlightedSelections=", [self, newValue]) } }
     open func draw(_ page: PDFPage, to context: CGContext) { Behaviour.call("PDFKit.PDFView.draw(_:to:)", [self, page, context]) }
     open func drawPagePost(_ page: PDFPage, to context: CGContext) { Behaviour.call("PDFKit.PDFView.drawPagePost(_:to:)", [self, page, context]) }
-    open func copy(_ sender: Any?) { Behaviour.call("PDFKit.PDFView.copy(_:)", [self, sender]) }
+    open override func copy(_ sender: Any?) { Behaviour.call("PDFKit.PDFView.copy(_:)", [self, sender]) }
     open func page(for point: CGPoint, nearest: Bool) -> PDFPage? { Stub.answer(Behaviour.value("PDFKit.PDFView.page(for:nearest:)", [self, point, nearest]), "PDFKit.PDFView.page(for:nearest:)") }
     open var documentView: UIView? { get { _stubValues.get("PDFView.documentView", "PDFKit.PDFView.documentView", Behaviour.value("PDFKit.PDFView.documentView", [self])) } }
     open func layoutDocumentView() { Behaviour.call("PDFKit.PDFView.layoutDocumentView()", [self]) }
@@ -552,6 +554,7 @@ open class PDFView: UIView, UIGestureRecognizerDelegate {
     open var visiblePages: [PDFPage] { get { _stubValues.get("PDFView.visiblePages", "PDFKit.PDFView.visiblePages", Behaviour.value("PDFKit.PDFView.visiblePages", [self])) } }
     open var enableDataDetectors: Bool { get { _stubValues.get("PDFView.enableDataDetectors", "PDFKit.PDFView.enableDataDetectors", Behaviour.value("PDFKit.PDFView.enableDataDetectors", [self])) } set { _stubValues.set("PDFView.enableDataDetectors", newValue); Behaviour.call("PDFKit.PDFView.enableDataDetectors=", [self, newValue]) } }
     open var isInMarkupMode: Bool { get { _stubValues.get("PDFView.isInMarkupMode", "PDFKit.PDFView.isInMarkupMode", Behaviour.value("PDFKit.PDFView.isInMarkupMode", [self])) } set { _stubValues.set("PDFView.isInMarkupMode", newValue); Behaviour.call("PDFKit.PDFView.isInMarkupMode=", [self, newValue]) } }
+    open var findInteraction: UIFindInteraction { get { _stubValues.get("PDFView.findInteraction", "PDFKit.PDFView.findInteraction", Behaviour.value("PDFKit.PDFView.findInteraction", [self])) } }
     open var isFindInteractionEnabled: Bool { get { _stubValues.get("PDFView.isFindInteractionEnabled", "PDFKit.PDFView.isFindInteractionEnabled", Behaviour.value("PDFKit.PDFView.isFindInteractionEnabled", [self])) } set { _stubValues.set("PDFView.isFindInteractionEnabled", newValue); Behaviour.call("PDFKit.PDFView.isFindInteractionEnabled=", [self, newValue]) } }
 }
 public protocol PDFViewDelegate: AnyObject {

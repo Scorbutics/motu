@@ -11,15 +11,12 @@
   "PDFKit.swiftinterface",
   "PDFKit.synthesized.swift"
  ],
- "summary": "PDFKit (whole): 46 types, 568 declarations written of 46 types",
+ "summary": "PDFKit (whole): 46 types, 571 declarations written of 46 types",
  "whole": true,
  "used": 8,
  "dropped": {
-  "PDFDocument.documentRef": "cannot find type 'CGPDFDocument' in scope",
-  "PDFPage.pageRef": "cannot find type 'CGPDFPage' in scope",
   "PDFView.backgroundColor": "cannot override mutable property 'backgroundColor' of type 'UIColor?' with covariant type 'UIColor'",
   "PDFView.convert(_:from:)": "method does not override any method from its superclass",
-  "PDFView.convert(_:to:)": "method does not override any method from its superclass",
-  "PDFView.findInteraction": "cannot find type 'UIFindInteraction' in scope"
+  "PDFView.convert(_:to:)": "method does not override any method from its superclass"
  }
 }

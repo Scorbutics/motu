@@ -39,9 +39,9 @@ public class NWProtocolWebSocket: NWProtocol {
         case close
         case ping
         case pong
-        public init?(rawValue: UInt8) { self = Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.Opcode.init(rawValue:)", [rawValue]), "Network.NWProtocolWebSocket.Opcode.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = UInt8
-        public var rawValue: UInt8 { get { Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.Opcode.rawValue", [self]), "Network.NWProtocolWebSocket.Opcode.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
     public enum CloseCode: Equatable, Sendable {
         case protocolCode(NWProtocolWebSocket.CloseCode.Defined)
@@ -62,9 +62,9 @@ public class NWProtocolWebSocket: NWProtocol {
             case mandatoryExtension
             case internalServerError
             case tlsHandshake
-            public init?(rawValue: UInt16) { self = Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.CloseCode.Defined.init(rawValue:)", [rawValue]), "Network.NWProtocolWebSocket.CloseCode.Defined.init(rawValue:)") }
+            // (Its raw value is not in the interface: Swift's own.)
             public typealias RawValue = UInt16
-            public var rawValue: UInt16 { get { Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.CloseCode.Defined.rawValue", [self]), "Network.NWProtocolWebSocket.CloseCode.Defined.rawValue") } }
+            // (Its raw value is not in the interface: Swift's own.)
         }
     }
     public class Options: NWProtocolOptions {
@@ -103,6 +103,8 @@ public class NWProtocolWebSocket: NWProtocol {
         }
     }
 }
+extension NWProtocolWebSocket.Version: StubFirstCase { public static var stubDefault: NWProtocolWebSocket.Version { .version13 } }
+extension NWProtocolWebSocket.Response.Status: StubFirstCase { public static var stubDefault: NWProtocolWebSocket.Response.Status { .accept } }
 extension NWProtocolWebSocket.Response: StubDefault { public static var stubDefault: NWProtocolWebSocket.Response { NWProtocolWebSocket.Response() } }
 public class NWProtocolTLS: NWProtocol {
     nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolTLS() } }
@@ -179,7 +181,10 @@ final public class NWBrowser: CustomDebugStringConvertible {
         public static func ==(a: NWBrowser.State, b: NWBrowser.State) -> Bool { Stub.equal(Behaviour.value("Network.NWBrowser.State.==(a:b:)", [a, b]), [a, b]) }
     }
 }
+extension NWBrowser.Result.Metadata: StubFirstCase { public static var stubDefault: NWBrowser.Result.Metadata { .none } }
+extension NWBrowser.Result.Change: StubFirstCase { public static var stubDefault: NWBrowser.Result.Change { .identical } }
 extension NWBrowser.Result: StubDefault { public static var stubDefault: NWBrowser.Result { NWBrowser.Result() } }
+extension NWBrowser.State: StubFirstCase { public static var stubDefault: NWBrowser.State { .setup } }
 extension NWBrowser: _StubMakeable {}
 public protocol IPAddress: Sendable {
     var rawValue: Data { get }
@@ -253,9 +258,9 @@ public struct IPv6Address: IPAddress, Hashable, CustomDebugStringConvertible {
         case siteLocal
         case organizationLocal
         case global
-        public init?(rawValue: UInt8) { self = Stub.answer(Behaviour.value("Network.IPv6Address.Scope.init(rawValue:)", [rawValue]), "Network.IPv6Address.Scope.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = UInt8
-        public var rawValue: UInt8 { get { Stub.answer(Behaviour.value("Network.IPv6Address.Scope.rawValue", [self]), "Network.IPv6Address.Scope.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
 extension IPv6Address: StubDefault { public static var stubDefault: IPv6Address { IPv6Address() } }
@@ -285,24 +290,6 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
         public typealias UnicodeScalarLiteralType = NWEndpoint.Host.StringLiteralType
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWEndpoint.Host.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.hashValue", [self]), "Network.NWEndpoint.Host.hashValue") } }
-    }
-    public struct Port: Hashable, CustomDebugStringConvertible, ExpressibleByIntegerLiteral, RawRepresentable, Sendable {
-        public let rawValue: UInt16
-        public init(rawValue: UInt16) { self.rawValue = rawValue }
-        public typealias IntegerLiteralType = UInt16
-        public static var any: NWEndpoint.Port { NWEndpoint.Port(rawValue: 1) }
-        public static var ssh: NWEndpoint.Port { NWEndpoint.Port(rawValue: 2) }
-        public static var smtp: NWEndpoint.Port { NWEndpoint.Port(rawValue: 3) }
-        public static var http: NWEndpoint.Port { NWEndpoint.Port(rawValue: 4) }
-        public static var pop: NWEndpoint.Port { NWEndpoint.Port(rawValue: 5) }
-        public static var imap: NWEndpoint.Port { NWEndpoint.Port(rawValue: 6) }
-        public static var https: NWEndpoint.Port { NWEndpoint.Port(rawValue: 7) }
-        public static var imaps: NWEndpoint.Port { NWEndpoint.Port(rawValue: 8) }
-        public static var socks: NWEndpoint.Port { NWEndpoint.Port(rawValue: 9) }
-        public init?(_ service: String) { self.init(rawValue: Stub.value("Network.NWEndpoint.Port.init(_:)")) }
-        public init(integerLiteral value: NWEndpoint.Port.IntegerLiteralType) { self.init(rawValue: Stub.value("Network.NWEndpoint.Port.init(integerLiteral:)")) }
-        public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Port.debugDescription", [self]), "Network.NWEndpoint.Port.debugDescription") } }
-        public typealias RawValue = UInt16
     }
 }
 public class NWProtocolQUIC: NWProtocol {
@@ -359,7 +346,9 @@ public class NWProtocolQUIC: NWProtocol {
         }
     }
 }
+extension NWProtocolQUIC.Options.Direction: StubFirstCase { public static var stubDefault: NWProtocolQUIC.Options.Direction { .bidirectional } }
 extension NWProtocolQUIC.ApplicationError: StubDefault { public static var stubDefault: NWProtocolQUIC.ApplicationError { NWProtocolQUIC.ApplicationError() } }
+extension NWProtocolQUIC.Metadata.KeepAliveBehavior: StubFirstCase { public static var stubDefault: NWProtocolQUIC.Metadata.KeepAliveBehavior { .on } }
 public enum NWError: Swift.Error, CustomDebugStringConvertible, Equatable {
     case posix(POSIXErrorCode)
     case tls(OSStatus)
@@ -415,6 +404,7 @@ final public class NWListener: CustomDebugStringConvertible {
     }
 }
 extension NWListener.Service: StubDefault { public static var stubDefault: NWListener.Service { NWListener.Service() } }
+extension NWListener.State: StubFirstCase { public static var stubDefault: NWListener.State { .setup } }
 extension NWListener: _StubMakeable {}
 public struct NWInterface: Hashable, CustomDebugStringConvertible, Sendable {
     public init() {}
@@ -467,6 +457,10 @@ public struct NWInterface: Hashable, CustomDebugStringConvertible, Sendable {
         }
     }
 }
+extension NWInterface.InterfaceType: StubFirstCase { public static var stubDefault: NWInterface.InterfaceType { .other } }
+extension NWInterface.RadioType.WiFi: StubFirstCase { public static var stubDefault: NWInterface.RadioType.WiFi { .b } }
+extension NWInterface.RadioType.Cellular.NewRadio5GVariant: StubFirstCase { public static var stubDefault: NWInterface.RadioType.Cellular.NewRadio5GVariant { .sub6GHz } }
+extension NWInterface.RadioType.Cellular: StubFirstCase { public static var stubDefault: NWInterface.RadioType.Cellular { .lte } }
 extension NWInterface: StubDefault { public static var stubDefault: NWInterface { NWInterface() } }
 public struct NWPath: Equatable, CustomDebugStringConvertible, Sendable {
     public init() {}
@@ -503,6 +497,8 @@ public struct NWPath: Equatable, CustomDebugStringConvertible, Sendable {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWPath.UnsatisfiedReason.hashValue", [self]), "Network.NWPath.UnsatisfiedReason.hashValue") } }
     }
 }
+extension NWPath.Status: StubFirstCase { public static var stubDefault: NWPath.Status { .satisfied } }
+extension NWPath.UnsatisfiedReason: StubFirstCase { public static var stubDefault: NWPath.UnsatisfiedReason { .notAvailable } }
 extension NWPath: StubDefault { public static var stubDefault: NWPath { NWPath() } }
 final public class NWPathMonitor {
     public let _stubValues = StubValues()
@@ -562,6 +558,7 @@ final public class NWEthernetChannel: Swift.CustomDebugStringConvertible {
         public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("Network.NWEthernetChannel.EthernetAddress.hashValue", [self]), "Network.NWEthernetChannel.EthernetAddress.hashValue") } }
     }
 }
+extension NWEthernetChannel.State: StubFirstCase { public static var stubDefault: NWEthernetChannel.State { .setup } }
 extension NWEthernetChannel.EthernetAddress: StubDefault { public static var stubDefault: NWEthernetChannel.EthernetAddress { NWEthernetChannel.EthernetAddress() } }
 extension NWEthernetChannel: _StubMakeable {}
 public class NWProtocolIP: NWProtocol {
@@ -609,6 +606,9 @@ public class NWProtocolIP: NWProtocol {
         public var receiveTime: UInt64 { get { _stubValues.get("NWProtocolIP.Metadata.receiveTime", "Network.NWProtocolIP.Metadata.receiveTime", Behaviour.value("Network.NWProtocolIP.Metadata.receiveTime", [self])) } }
     }
 }
+extension NWProtocolIP.Options.Version: StubFirstCase { public static var stubDefault: NWProtocolIP.Options.Version { .any } }
+extension NWProtocolIP.Options.AddressPreference: StubFirstCase { public static var stubDefault: NWProtocolIP.Options.AddressPreference { .`default` } }
+extension NWProtocolIP.ECN: StubFirstCase { public static var stubDefault: NWProtocolIP.ECN { .nonECT } }
 public class NWProtocolDefinition: Equatable, CustomDebugStringConvertible, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
@@ -692,7 +692,9 @@ public class NWProtocolFramer: NWProtocol {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolFramer.StartResult.hashValue", [self]), "Network.NWProtocolFramer.StartResult.hashValue") } }
     }
 }
+extension NWProtocolFramer.Instance.WakeupTime: StubFirstCase { public static var stubDefault: NWProtocolFramer.Instance.WakeupTime { .forever } }
 extension NWProtocolFramer.Instance: _StubMakeable {}
+extension NWProtocolFramer.StartResult: StubFirstCase { public static var stubDefault: NWProtocolFramer.StartResult { .ready } }
 public protocol NWProtocolFramerImplementation: AnyObject {
     static var label: String { get }
     func start(framer: NWProtocolFramer.Instance) -> NWProtocolFramer.StartResult
@@ -886,7 +888,11 @@ final public class NWConnection: CustomDebugStringConvertible {
         @preconcurrency public func collect(queue: DispatchQueue, completion: @escaping @Sendable (_ report: NWConnection.DataTransferReport) -> Void) { Behaviour.call("Network.NWConnection.PendingDataTransferReport.collect(queue:completion:)", [self, queue, completion]) }
     }
 }
+extension NWConnection.State: StubFirstCase { public static var stubDefault: NWConnection.State { .setup } }
 extension NWConnection.ContentContext: _StubMakeable {}
+extension NWConnection.SendCompletion: StubFirstCase { public static var stubDefault: NWConnection.SendCompletion { .idempotent } }
+extension NWConnection.EstablishmentReport.Resolution.Source: StubFirstCase { public static var stubDefault: NWConnection.EstablishmentReport.Resolution.Source { .query } }
+extension NWConnection.EstablishmentReport.Resolution.DNSProtocol: StubFirstCase { public static var stubDefault: NWConnection.EstablishmentReport.Resolution.DNSProtocol { .unknown } }
 extension NWConnection.EstablishmentReport.Resolution: StubDefault { public static var stubDefault: NWConnection.EstablishmentReport.Resolution { NWConnection.EstablishmentReport.Resolution() } }
 extension NWConnection.EstablishmentReport.Handshake: StubDefault { public static var stubDefault: NWConnection.EstablishmentReport.Handshake { NWConnection.EstablishmentReport.Handshake() } }
 extension NWConnection.EstablishmentReport: StubDefault { public static var stubDefault: NWConnection.EstablishmentReport { NWConnection.EstablishmentReport() } }
@@ -956,8 +962,10 @@ final public class NWConnectionGroup: CustomDebugStringConvertible {
         public func reply(content: Data?, message: NWConnectionGroup.Message = .default) { Behaviour.call("Network.NWConnectionGroup.Message.reply(content:message:)", [self, content, message]) }
         public func extractConnection() -> NWConnection? { Stub.answer(Behaviour.value("Network.NWConnectionGroup.Message.extractConnection()", [self]), "Network.NWConnectionGroup.Message.extractConnection()") }
         public init(nw: nw_content_context_t) { super.init(); Behaviour.call("Network.NWConnectionGroup.Message.init(nw:)", [self, nw]) }
+        public override init(identifier: String, expiration: UInt64 = 0, priority: Double = 0.5, isFinal: Bool = false, antecedent: NWConnection.ContentContext? = nil, metadata: [NWProtocolMetadata]? = []) { super.init(identifier: identifier, expiration: expiration, priority: priority, isFinal: isFinal, antecedent: antecedent, metadata: metadata) }
     }
 }
+extension NWConnectionGroup.State: StubFirstCase { public static var stubDefault: NWConnectionGroup.State { .setup } }
 extension NWConnectionGroup: _StubMakeable {}
 public struct NWTXTRecord: Sendable {
     public init() {}
@@ -987,6 +995,7 @@ public struct NWTXTRecord: Sendable {
         public static func <(lhs: NWTXTRecord.Index, rhs: NWTXTRecord.Index) -> Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.Index.<(lhs:rhs:)", [lhs, rhs]), "Network.NWTXTRecord.Index.<(lhs:rhs:)") }
     }
 }
+extension NWTXTRecord.Entry: StubFirstCase { public static var stubDefault: NWTXTRecord.Entry { .none } }
 extension NWTXTRecord.Index: StubDefault { public static var stubDefault: NWTXTRecord.Index { NWTXTRecord.Index() } }
 extension NWTXTRecord: StubDefault { public static var stubDefault: NWTXTRecord { NWTXTRecord() } }
 final public class NWParameters: CustomDebugStringConvertible {
@@ -1086,8 +1095,12 @@ final public class NWParameters: CustomDebugStringConvertible {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.Attribution.hashValue", [self]), "Network.NWParameters.Attribution.hashValue") } }
     }
 }
+extension NWParameters.ServiceClass: StubFirstCase { public static var stubDefault: NWParameters.ServiceClass { .bestEffort } }
+extension NWParameters.MultipathServiceType: StubFirstCase { public static var stubDefault: NWParameters.MultipathServiceType { .disabled } }
+extension NWParameters.ExpiredDNSBehavior: StubFirstCase { public static var stubDefault: NWParameters.ExpiredDNSBehavior { .systemDefault } }
 extension NWParameters.ProtocolStack: _StubMakeable {}
 extension NWParameters.PrivacyContext: _StubMakeable {}
+extension NWParameters.Attribution: StubFirstCase { public static var stubDefault: NWParameters.Attribution { .developer } }
 extension NWParameters: _StubMakeable {}
 public struct ProxyConfiguration: CustomDebugStringConvertible, Sendable {
     public init() {}

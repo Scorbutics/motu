@@ -3,6 +3,20 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -11,6 +25,7 @@ import SwiftUI
 @_exported import AVFoundation
 @_exported import TipKit
 @_exported import UIKit
+@_exported import MotuCoreGraphics
 
 public enum AVCaptureEventPhase: UInt, @unchecked Sendable {
     case began = 0
@@ -34,8 +49,9 @@ extension AVCaptureEvent: _StubMakeable {}
 }
 extension AVCaptureEventInteraction: _StubMakeable {}
 public struct AVKitError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
     public static var errorDomain: String { get { Stub.statics.get("AVKitError.errorDomain", "AVKit.AVKitError.errorDomain", Behaviour.value("AVKit.AVKitError.errorDomain", [])) } }
     public static var unknown: AVKitError.Code { get { Stub.statics.get("AVKitError.unknown", "AVKit.AVKitError.unknown", Behaviour.value("AVKit.AVKitError.unknown", [])) } }
     public static var pictureInPictureStartFailed: AVKitError.Code { get { Stub.statics.get("AVKitError.pictureInPictureStartFailed", "AVKit.AVKitError.pictureInPictureStartFailed", Behaviour.value("AVKit.AVKitError.pictureInPictureStartFailed", [])) } }
@@ -71,7 +87,9 @@ open class AVPictureInPictureController: NSObject {
     open class var pictureInPictureButtonStartImage: UIImage { get { Stub.statics.get("AVPictureInPictureController.pictureInPictureButtonStartImage", "AVKit.AVPictureInPictureController.pictureInPictureButtonStartImage", Behaviour.value("AVKit.AVPictureInPictureController.pictureInPictureButtonStartImage", [])) } }
     open class var pictureInPictureButtonStopImage: UIImage { get { Stub.statics.get("AVPictureInPictureController.pictureInPictureButtonStopImage", "AVKit.AVPictureInPictureController.pictureInPictureButtonStopImage", Behaviour.value("AVKit.AVPictureInPictureController.pictureInPictureButtonStopImage", [])) } }
     public init(contentSource: AVPictureInPictureController.ContentSource) { super.init(); _stubValues.set("AVPictureInPictureController.contentSource", contentSource as AVPictureInPictureController.ContentSource?); Behaviour.call("AVKit.AVPictureInPictureController.init(contentSource:)", [self, contentSource]) }
+    public convenience init?(playerLayer: AVPlayerLayer) { self.init(); _stubValues.set("AVPictureInPictureController.playerLayer", playerLayer as AVPlayerLayer); Behaviour.call("AVKit.AVPictureInPictureController.init(playerLayer:)", [self, playerLayer]) }
     open var contentSource: AVPictureInPictureController.ContentSource? { get { _stubValues.get("AVPictureInPictureController.contentSource", "AVKit.AVPictureInPictureController.contentSource", Behaviour.value("AVKit.AVPictureInPictureController.contentSource", [self])) } set { _stubValues.set("AVPictureInPictureController.contentSource", newValue); Behaviour.call("AVKit.AVPictureInPictureController.contentSource=", [self, newValue]) } }
+    open var playerLayer: AVPlayerLayer { get { _stubValues.get("AVPictureInPictureController.playerLayer", "AVKit.AVPictureInPictureController.playerLayer", Behaviour.value("AVKit.AVPictureInPictureController.playerLayer", [self])) } }
     open var delegate: (any AVPictureInPictureControllerDelegate)? { get { _stubValues.get("AVPictureInPictureController.delegate", "AVKit.AVPictureInPictureController.delegate", Behaviour.value("AVKit.AVPictureInPictureController.delegate", [self])) } set { _stubValues.set("AVPictureInPictureController.delegate", newValue); Behaviour.call("AVKit.AVPictureInPictureController.delegate=", [self, newValue]) } }
     open func startPictureInPicture() { Behaviour.call("AVKit.AVPictureInPictureController.startPictureInPicture()", [self]) }
     open func stopPictureInPicture() { Behaviour.call("AVKit.AVPictureInPictureController.stopPictureInPicture()", [self]) }
@@ -85,6 +103,8 @@ open class AVPictureInPictureController: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { Stub.made { ContentSource() } }
+        public init(playerLayer: AVPlayerLayer) { super.init(); _stubValues.set("AVPictureInPictureController.ContentSource.playerLayer", playerLayer as AVPlayerLayer?); Behaviour.call("AVKit.AVPictureInPictureController.ContentSource.init(playerLayer:)", [self, playerLayer]) }
+        open var playerLayer: AVPlayerLayer? { get { _stubValues.get("AVPictureInPictureController.ContentSource.playerLayer", "AVKit.AVPictureInPictureController.ContentSource.playerLayer", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.playerLayer", [self])) } }
         open var sampleBufferDisplayLayer: AVSampleBufferDisplayLayer? { get { _stubValues.get("AVPictureInPictureController.ContentSource.sampleBufferDisplayLayer", "AVKit.AVPictureInPictureController.ContentSource.sampleBufferDisplayLayer", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.sampleBufferDisplayLayer", [self])) } }
         open var sampleBufferPlaybackDelegate: (any AVPictureInPictureSampleBufferPlaybackDelegate)? { get { _stubValues.get("AVPictureInPictureController.ContentSource.sampleBufferPlaybackDelegate", "AVKit.AVPictureInPictureController.ContentSource.sampleBufferPlaybackDelegate", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.sampleBufferPlaybackDelegate", [self])) } }
         open var activeVideoCallSourceView: UIView? { get { _stubValues.get("AVPictureInPictureController.ContentSource.activeVideoCallSourceView", "AVKit.AVPictureInPictureController.ContentSource.activeVideoCallSourceView", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.activeVideoCallSourceView", [self])) } }

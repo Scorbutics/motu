@@ -197,6 +197,7 @@ public enum ActivityFamily: Equatable {
     case small
     case medium
 }
+extension ActivityFamily: StubFirstCase { public static var stubDefault: ActivityFamily { .small } }
 public struct SupportedActivityFamiliesEnvironmentKey {
     public init() {}
     public static var defaultValue: Set<ActivityFamily> { get { Stub.statics.get("SupportedActivityFamiliesEnvironmentKey.defaultValue", "WidgetKit.SupportedActivityFamiliesEnvironmentKey.defaultValue", Behaviour.value("WidgetKit.SupportedActivityFamiliesEnvironmentKey.defaultValue", [])) } }
@@ -235,7 +236,7 @@ public struct DynamicIslandExpandedRegion<Content> where Content : View {
     public var description: String { get { Stub.answer(Behaviour.value("WidgetKit.WidgetFamily.description", [self]), "WidgetKit.WidgetFamily.description") } }
     public init?(rawValue: Int) { self = Stub.value("WidgetKit.WidgetFamily.init(rawValue:)") }
     public typealias RawValue = Int
-    public var rawValue: Int { get { Stub.answer(Behaviour.value("WidgetKit.WidgetFamily.rawValue", [self]), "WidgetKit.WidgetFamily.rawValue") } }
+    // (Its raw value is not in the interface: Swift's own.)
 }
 public struct WidgetRenderingMode: Equatable, CustomStringConvertible {
     public init() {}
@@ -285,6 +286,8 @@ extension ControlValueProvider {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.hashValue", [self]), "WidgetKit.ActivityPreviewViewKind.DynamicIslandPreviewViewState.hashValue") } }
     }
 }
+extension ActivityPreviewViewKind.DynamicIslandPreviewViewState: StubFirstCase { public static var stubDefault: ActivityPreviewViewKind.DynamicIslandPreviewViewState { .compact } }
+extension ActivityPreviewViewKind: StubFirstCase { public static var stubDefault: ActivityPreviewViewKind { .content } }
 public struct ControlPushInfo {
     public init() {}
     public var token: Data = Stub.value("WidgetKit.ControlPushInfo.token")

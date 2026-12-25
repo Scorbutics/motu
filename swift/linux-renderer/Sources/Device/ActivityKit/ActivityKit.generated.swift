@@ -20,6 +20,7 @@ public enum ActivityStyle {
     public func hash(into hasher: inout Hasher) { Behaviour.call("ActivityKit.ActivityStyle.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityStyle.hashValue", [self]), "ActivityKit.ActivityStyle.hashValue") } }
 }
+extension ActivityStyle: StubFirstCase { public static var stubDefault: ActivityStyle { .standard } }
 public class Activity<Attributes>: Identifiable where Attributes : ActivityAttributes {
     public let _stubValues = StubValues()
     public init() {}
@@ -119,6 +120,7 @@ public enum ActivityState: Sendable, Codable, Hashable {
     public var hashValue: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityState.hashValue", [self]), "ActivityKit.ActivityState.hashValue") } }
     public init(from decoder: any Decoder) throws { self = Stub.value("ActivityKit.ActivityState.init(from:)") }
 }
+extension ActivityState: StubFirstCase { public static var stubDefault: ActivityState { .active } }
 public struct ActivityContent<State> where State : Decodable, State : Encodable, State : Hashable {
     public init() {}
     public var state: State = Stub.value("ActivityKit.ActivityContent.state")
@@ -207,6 +209,7 @@ public enum ActivityAuthorizationError: CustomNSError, LocalizedError {
     public func hash(into hasher: inout Hasher) { Behaviour.call("ActivityKit.ActivityAuthorizationError.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("ActivityKit.ActivityAuthorizationError.hashValue", [self]), "ActivityKit.ActivityAuthorizationError.hashValue") } }
 }
+extension ActivityAuthorizationError: StubFirstCase { public static var stubDefault: ActivityAuthorizationError { .attributesTooLarge } }
 public struct PushType: Equatable {
     public init() {}
     public static var token: PushType { get { Stub.statics.get("PushType.token", "ActivityKit.PushType.token", Behaviour.value("ActivityKit.PushType.token", [])) } }

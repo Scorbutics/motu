@@ -122,6 +122,7 @@ open class UIHostingController<Content: View>: UIViewController, MotuViewHosting
         self.rootView = rootView
         super.init()
     }
+    public init?(coder: NSCoder, rootView: Content) { self.rootView = rootView; super.init(coder: coder) }
     public required init?(coder: NSCoder) { nil }
 }
 

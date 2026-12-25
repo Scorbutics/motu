@@ -12,6 +12,8 @@ enum Behaviour {
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "Network.NWPathMonitor.currentPath": path
+        case "Network.NWEndpoint.Host.init(stringLiteral:)", "Network.NWEndpoint.Host.init(_:)": (arguments.first as? String).map { NWEndpoint.Host.name($0, nil) }
+        case "Network.NWEndpoint.Host.debugDescription": if case let .name(name, _)? = arguments.first as? NWEndpoint.Host { name } else { nil }
         default: nil
         }
     }
@@ -30,6 +32,3 @@ enum Behaviour {
         return path
     }
 }
-
-// What a path made empty holds before the monitor fills it in.
-extension NWPath.Status: StubDefault { public static var stubDefault: Self { .unsatisfied } }

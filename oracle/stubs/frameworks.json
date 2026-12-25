@@ -1,7 +1,7 @@
 {
   "about": "The Apple frameworks beside SwiftUI that motu stubs on Linux (docs/proposals/ios-apple-stubs.md). The oracle's interfaces job exports each one's public interface from the pinned SDK (an artifact, never committed); generate.mjs keeps what the mined apps use. Kind A draws in a frame, B is a device or service (knobs and witnesses), C is computation done for real. `apps`: how many of the 30 mined apps import it (oracle/coverage/apps.txt); the held-out apps' causes are listed whatever their count. `equivalent`: an open-source module used instead of a generated stub. `exports`: frameworks it re-exports (an app importing it sees theirs). `keep`: symbols motu's own code reads or another stub's API names, generated whatever their use. `swiftUI`: it declares SwiftUI views (they draw nothing) and is built on SwiftUI. `leave`: declarations motu writes itself. `hand`: motu's own, written by hand from the interface (Sources/Device/<F>/<F>.swift), never generated. `members`: declarations written inside a class (a protocol's, which UIKit's own class implements and a subclass overrides). `imports`: frameworks its declarations name though its interface does not import them.",
   "frameworks": [
-    { "name": "UIKit", "kind": "A", "apps": 20, "members": { "UIView": ["open func display(_ layer: CALayer) {}", "open func draw(_ layer: CALayer, in ctx: CGContext) {}", "open func layerWillDraw(_ layer: CALayer) {}", "open func layoutSublayers(of layer: CALayer) {}", "open func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}"], "UIViewController": ["open func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}", "open func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {}", "open func willTransition(to newCollection: UITraitCollection, with coordinator: any UIViewControllerTransitionCoordinator) {}", "open func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer) {}"] }, "leave": ["NSValue.cgRectValue", "NSValue.cgPointValue", "NSValue.cgSizeValue", "NSValue.init(cgRect:)", "NSValue.init(cgPoint:)", "NSValue.init(cgSize:)", "IndexPath.init(item:section:)", "IndexPath.init(row:section:)", "IndexPath.item", "IndexPath.row", "IndexPath.section", "Foundation.IndexPath.init(item:section:)", "Foundation.IndexPath.init(row:section:)", "Foundation.IndexPath.item", "Foundation.IndexPath.row", "Foundation.IndexPath.section"], "keep": [
+    { "name": "UIKit", "kind": "A", "apps": 20, "bases": { "NSTextStorage": "NSMutableAttributedString" }, "adopts": { "UIResponder": ["UIResponderStandardEditActions"], "UITableViewController": ["UITableViewDelegate", "UITableViewDataSource", "UIScrollViewDelegate"], "UICollectionViewController": ["UICollectionViewDelegate", "UICollectionViewDataSource", "UIScrollViewDelegate"] }, "members": { "UIColor": ["public required convenience init?(coder: NSCoder) { guard coder.containsValue(forKey: \"UIRed\") else { return nil }; self.init(red: coder.decodeDouble(forKey: \"UIRed\"), green: coder.decodeDouble(forKey: \"UIGreen\"), blue: coder.decodeDouble(forKey: \"UIBlue\"), alpha: coder.decodeDouble(forKey: \"UIAlpha\")) }", "open func encode(with coder: NSCoder) { var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0; _ = getRed(&r, green: &g, blue: &b, alpha: &a); coder.encode(Double(r), forKey: \"UIRed\"); coder.encode(Double(g), forKey: \"UIGreen\"); coder.encode(Double(b), forKey: \"UIBlue\"); coder.encode(Double(a), forKey: \"UIAlpha\") }"], "NSMutableParagraphStyle": ["open override var tabStops: [NSTextTab] { get { _stubValues.get(\"NSMutableParagraphStyle.tabStops\", \"UIKit.NSMutableParagraphStyle.tabStops\", Behaviour.value(\"UIKit.NSMutableParagraphStyle.tabStops\", [self])) } set { _stubValues.set(\"NSMutableParagraphStyle.tabStops\", newValue) } }"], "UIView": ["open func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {}", "open func display(_ layer: CALayer) {}", "open func draw(_ layer: CALayer, in ctx: CGContext) {}", "open func layerWillDraw(_ layer: CALayer) {}", "open func layoutSublayers(of layer: CALayer) {}", "open func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}"], "UIViewController": ["open func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {}", "open func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}", "open func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {}", "open func willTransition(to newCollection: UITraitCollection, with coordinator: any UIViewControllerTransitionCoordinator) {}", "open func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer) {}"] }, "leave": ["NSValue.cgRectValue", "NSValue.cgPointValue", "NSValue.cgSizeValue", "NSValue.init(cgRect:)", "NSValue.init(cgPoint:)", "NSValue.init(cgSize:)", "IndexPath.init(item:section:)", "IndexPath.init(row:section:)", "IndexPath.item", "IndexPath.row", "IndexPath.section", "Foundation.IndexPath.init(item:section:)", "Foundation.IndexPath.init(row:section:)", "Foundation.IndexPath.item", "Foundation.IndexPath.row", "Foundation.IndexPath.section"], "keep": [
       "UILabel", "UILabel.text", "UILabel.numberOfLines", "UILabel.textAlignment", "UILabel.font", "UILabel.textColor",
       "UIImageView", "UIImageView.init(image:)", "UIImageView.image", "UIView.contentMode",
       "UIImage", "UIImage.init(systemName:)", "UIImage.init(named:)", "UIPasteboard.string",
@@ -15,7 +15,7 @@
     { "name": "UserNotifications", "kind": "B", "apps": 11 },
     { "name": "CoreGraphics", "kind": "C", "apps": 10, "equivalent": "OpenCoreGraphics" },
     { "name": "AppIntents", "hand": true, "kind": "B", "apps": 10 },
-    { "name": "StoreKit", "kind": "B", "apps": 9 },
+    { "name": "StoreKit", "swiftUI": true, "leave": ["VerificationResult.jwsRepresentation", "VerificationResult.headerData", "VerificationResult.payloadData", "VerificationResult.signatureData", "VerificationResult.signedData", "VerificationResult.signedDate", "VerificationResult.deviceVerification", "VerificationResult.deviceVerificationNonce"], "kind": "B", "apps": 9 },
     { "name": "AVFAudio", "kind": "B", "apps": 0, "about": "AVFoundation's audio (AVAudioSession, AVAudioPlayer, AVSpeechSynthesizer), which AVFoundation re-exports; keep: the session, the player and the speech synthesizer, whose behaviour the stub has (the mined apps credit their types, not their members)", "keep": [
       "AVAudioSession.sharedInstance()", "AVAudioSession.setCategory(_:mode:options:)", "AVAudioSession.setActive(_:options:)", "AVAudioSession.category", "AVAudioSession.recordPermission", "AVAudioSession.requestRecordPermission(_:)",
       "AVAudioPlayer.init(contentsOf:)", "AVAudioPlayer.play()", "AVAudioPlayer.pause()", "AVAudioPlayer.stop()", "AVAudioPlayer.isPlaying",
@@ -26,7 +26,7 @@
     ] },
     { "name": "AVFoundation", "kind": "B", "apps": 9, "exports": ["AVFAudio"], "imports": ["ImageIO", "QuartzCore"], "members": { "AVCaptureDevice": ["open class func `default`(for mediaType: AVMediaType) -> AVCaptureDevice? { nil }", "open class func `default`(_ deviceType: AVCaptureDevice.DeviceType, for mediaType: AVMediaType?, position: AVCaptureDevice.Position) -> AVCaptureDevice? { nil }"] } },
     { "name": "CoreData", "kind": "C", "apps": 8 },
-    { "name": "WebKit", "kind": "A", "apps": 7, "imports": ["UIKit"] },
+    { "name": "WebKit", "members": { "WKWebView": ["public override init(frame: CGRect) { super.init(frame: frame) }"] }, "kind": "A", "apps": 7, "imports": ["UIKit"] },
     { "name": "CryptoKit", "kind": "C", "apps": 7 },
     { "name": "Charts", "hand": true, "swiftUI": true, "kind": "A", "apps": 7 },
     { "name": "OSLog", "kind": "B", "apps": 5 },
@@ -39,7 +39,7 @@
     { "name": "ImageIO", "kind": "C", "apps": 4 },
     { "name": "CoreSpotlight", "kind": "B", "apps": 4 },
     { "name": "CloudKit", "kind": "B", "apps": 4, "keep": ["CKPartialErrorsByItemIDKey", "CKErrorDomain"] },
-    { "name": "AuthenticationServices", "swiftUI": true, "kind": "B", "apps": 4 },
+    { "name": "AuthenticationServices", "swiftUI": true, "leave": ["SignInWithAppleButton", "View.signInWithAppleButtonStyle(_:)"], "kind": "B", "apps": 4 },
     { "name": "Vision", "leave": ["VNRequest.results"], "kind": "B", "apps": 3 },
     { "name": "Security", "kind": "C", "apps": 3, "equivalent": "Sources/Device/Security (by hand)" },
     { "name": "QuartzCore", "kind": "A", "apps": 3 },
@@ -57,10 +57,36 @@
     { "name": "CoreHaptics", "kind": "B", "apps": 2 },
     { "name": "CoreTransferable", "kind": "C", "apps": 2 },
     { "name": "AudioToolbox", "kind": "B", "apps": 2 },
-    { "name": "Network", "kind": "B", "apps": 2 },
+    { "name": "Network", "leave": ["NWEndpoint.Port"], "kind": "B", "apps": 2 },
     { "name": "QuickLook", "swiftUI": true, "kind": "A", "apps": 2 },
     { "name": "GameKit", "kind": "B", "apps": 0, "heldOut": true },
-    { "name": "Speech", "kind": "B", "apps": 0, "heldOut": true, "imports": ["AVFAudio"], "importsWhy": "its API names AVFAudio's AVAudioPCMBuffer and AVAudioFormat, which its synthesized interface does not import" }
+    { "name": "Speech", "kind": "B", "apps": 0, "heldOut": true, "imports": ["AVFAudio"], "importsWhy": "its API names AVFAudio's AVAudioPCMBuffer and AVAudioFormat, which its synthesized interface does not import" },
+    {"name": "CoreVideo", "kind": "B", "apps": 1},
+    {"name": "CoreBluetooth", "kind": "B", "apps": 5},
+    {"name": "CoreML", "kind": "B", "apps": 3, "imports": ["CoreVideo"]},
+    {"name": "Contacts", "kind": "B", "apps": 2},
+    {"name": "Metal", "kind": "B", "apps": 2},
+    {"name": "DeviceCheck", "kind": "B", "apps": 1},
+    {"name": "EventKit", "kind": "B", "apps": 1},
+    {"name": "NaturalLanguage", "kind": "B", "apps": 1},
+    {"name": "AppTrackingTransparency", "kind": "B", "apps": 0},
+    {"name": "AdSupport", "kind": "B", "apps": 0},
+    {"name": "CoreTelephony", "kind": "B", "apps": 0},
+    {"name": "MultipeerConnectivity", "kind": "B", "apps": 0},
+    {"name": "CoreNFC", "kind": "B", "apps": 1},
+    {"name": "JavaScriptCore", "kind": "B", "apps": 1},
+    {"name": "GameController", "kind": "B", "apps": 0},
+    {"name": "MessageUI", "kind": "A", "apps": 8, "imports": ["UIKit"]},
+    {"name": "MediaPlayer", "kind": "B", "apps": 5, "imports": ["UIKit", "AVFoundation"]},
+    {"name": "PencilKit", "swiftUI": true, "kind": "A", "apps": 4, "imports": ["UIKit"]},
+    {"name": "ContactsUI", "swiftUI": true, "kind": "A", "apps": 1, "imports": ["UIKit", "Contacts"]},
+    {"name": "EventKitUI", "kind": "A", "apps": 0, "imports": ["UIKit", "EventKit"]},
+    {"name": "PassKit", "swiftUI": true, "kind": "A", "apps": 1, "imports": ["UIKit", "Contacts"]},
+    {"name": "MetalKit", "kind": "A", "apps": 1, "imports": ["UIKit", "Metal"]},
+    {"name": "CoreLocationUI", "swiftUI": true, "kind": "A", "apps": 1, "imports": ["UIKit", "CoreLocation"]},
+    {"name": "SpriteKit", "swiftUI": true, "kind": "A", "apps": 1, "imports": ["UIKit"]},
+    {"name": "Translation", "swiftUI": true, "kind": "A", "apps": 2},
+    {"name": "MusicKit", "swiftUI": true, "kind": "B", "apps": 1}
   ],
-  "requested": ["MessageUI", "CoreBluetooth", "MediaPlayer", "PencilKit", "Compression", "CoreML", "Contacts", "ContactsUI", "Translation", "Metal", "MetalKit", "CoreNFC", "EventKit", "EventKitUI", "NaturalLanguage", "SpriteKit", "SceneKit", "CoreLocationUI", "DeviceCheck", "PassKit", "MusicKit", "CoreVideo", "JavaScriptCore", "CarPlay", "AppTrackingTransparency", "AdSupport", "CoreTelephony", "MetricKit", "MultipeerConnectivity", "NetworkExtension", "GameController", "SoundAnalysis", "ShazamKit", "HealthKit", "HealthKitUI", "WatchConnectivity", "VisionKit", "FamilyControls", "ManagedSettings", "DeviceActivity", "RealityKit", "ARKit", "WeatherKit", "UserNotificationsUI", "SystemConfiguration", "Accelerate"]
+  "requested": ["Compression", "SceneKit", "CarPlay", "MetricKit", "NetworkExtension", "SoundAnalysis", "ShazamKit", "HealthKit", "HealthKitUI", "WatchConnectivity", "VisionKit", "FamilyControls", "ManagedSettings", "DeviceActivity", "RealityKit", "ARKit", "WeatherKit", "UserNotificationsUI", "SystemConfiguration", "Accelerate"]
 }

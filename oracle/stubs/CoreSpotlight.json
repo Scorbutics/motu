@@ -11,10 +11,12 @@
   "CoreSpotlight.swiftinterface",
   "CoreSpotlight.synthesized.swift"
  ],
- "summary": "CoreSpotlight (whole): 32 types, 422 declarations written of 32 types",
+ "summary": "CoreSpotlight (whole): 32 types, 420 declarations written of 32 types",
  "whole": true,
  "used": 0,
  "dropped": {
+  "CSIndexError.init(_nsError:)": "return from initializer without initializing all stored properties",
+  "CSSearchQueryError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "CSSearchableIndex.fetchData(forBundleIdentifier:itemIdentifier:contentType:)": "cannot find type 'UTType' in scope",
   "CSSearchableIndex.fetchData(forBundleIdentifier:itemIdentifier:contentType:completionHandler:)": "cannot find type 'UTType' in scope",
   "CSSearchableItemAttributeSet.init(contentType:)": "cannot find type 'UTType' in scope",

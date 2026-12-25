@@ -1,10 +1,7 @@
+import AppleAdditions
 import Foundation
 
-public struct NSKeyValueObservingOptions: OptionSet, Sendable {
-    public let rawValue: UInt
-    public init(rawValue: UInt) { self.rawValue = rawValue }
-    public static let new = Self(rawValue: 1), old = Self(rawValue: 2), initial = Self(rawValue: 4), prior = Self(rawValue: 8)
-}
+public typealias NSKeyValueObservingOptions = AppleAdditions.NSKeyValueObservingOptions
 
 /// An object's property, observed. LINUX HAS NO KEY-VALUE OBSERVING: the value there is comes (`.initial`), and
 /// no change after it.

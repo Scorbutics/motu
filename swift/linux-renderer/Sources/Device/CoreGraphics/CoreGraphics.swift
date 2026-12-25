@@ -232,3 +232,15 @@ extension CGPath {
         return rule == .evenOdd ? winding & 1 != 0 : winding != 0
     }
 }
+
+extension CGColorSpace {
+    /// By a name an app writes itself: its `CFString` is Foundation's.
+    public convenience init?(name: NSString) {
+        guard let name = CFStringCreateWithCString(nil, "\(name)", CFStringBuiltInEncodings.UTF8.rawValue) else { return nil }
+        self.init(name: name)
+    }
+}
+
+/// Passed as a function (`reduce(.null, CGRectUnion)`).
+public func CGRectUnion(_ a: CGRect, _ b: CGRect) -> CGRect { a.union(b) }
+public func CGRectIntersection(_ a: CGRect, _ b: CGRect) -> CGRect { a.intersection(b) }

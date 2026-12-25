@@ -69,6 +69,13 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
     open func willSave() {}
     open func didSave() {}
     open func prepareForDeletion() {}
+    /// Asked before a save; the model's own rules are not looked at here.
+    open func validateForInsert() throws {}
+    open func validateForUpdate() throws {}
+    open func validateForDelete() throws {}
+    open func awake(fromSnapshotEvents flags: NSSnapshotEventType) {}
+    open func willTurnIntoFault() {}
+    open func didTurnIntoFault() {}
     open func willAccessValue(forKey key: String?) {}
     open func didAccessValue(forKey key: String?) {}
     open func willChangeValue(forKey key: String) {}
@@ -682,4 +689,10 @@ open class NSCoreDataCoreSpotlightDelegate: NSObject {
     open func indexName() -> String? { nil }
     public func startSpotlightIndexing() { isIndexingEnabled = true }
     public func stopSpotlightIndexing() { isIndexingEnabled = false }
+}
+
+public struct NSSnapshotEventType: OptionSet, Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static let undoInsertion = Self(rawValue: 2), undoDeletion = Self(rawValue: 4), undoUpdate = Self(rawValue: 8), rollback = Self(rawValue: 16), refresh = Self(rawValue: 32), mergePolicy = Self(rawValue: 64)
 }

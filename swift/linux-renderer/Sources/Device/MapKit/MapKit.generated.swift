@@ -1201,6 +1201,7 @@ public enum MapUserTrackingMode {
     public func hash(into hasher: inout Hasher) { Behaviour.call("MapKit.MapUserTrackingMode.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("MapKit.MapUserTrackingMode.hashValue", [self]), "MapKit.MapUserTrackingMode.hashValue") } }
 }
+extension MapUserTrackingMode: StubFirstCase { public static var stubDefault: MapUserTrackingMode { .none } }
 extension NSNotification.Name {
     public static var MKAnnotationCalloutInfoDidChange: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.MKAnnotationCalloutInfoDidChange", "MapKit.NSNotification.Name.MKAnnotationCalloutInfoDidChange", Behaviour.value("MapKit.NSNotification.Name.MKAnnotationCalloutInfoDidChange", [])) } }
 }

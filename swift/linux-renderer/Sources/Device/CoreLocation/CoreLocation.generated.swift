@@ -480,6 +480,7 @@ public struct CLLocationUpdate: Sendable {
         }
     }
 }
+extension CLLocationUpdate.LiveConfiguration: StubFirstCase { public static var stubDefault: CLLocationUpdate.LiveConfiguration { .`default` } }
 extension CLLocationUpdate.Updates.Iterator: StubDefault { public static var stubDefault: CLLocationUpdate.Updates.Iterator { CLLocationUpdate.Updates.Iterator() } }
 extension CLLocationUpdate.Updates: StubDefault { public static var stubDefault: CLLocationUpdate.Updates { CLLocationUpdate.Updates() } }
 extension CLLocationUpdate: StubDefault { public static var stubDefault: CLLocationUpdate { CLLocationUpdate() } }
@@ -527,6 +528,7 @@ final public class CLServiceSession: Sendable {
 extension CLServiceSession.Diagnostic: StubDefault { public static var stubDefault: CLServiceSession.Diagnostic { CLServiceSession.Diagnostic() } }
 extension CLServiceSession.Diagnostics.Iterator: StubDefault { public static var stubDefault: CLServiceSession.Diagnostics.Iterator { CLServiceSession.Diagnostics.Iterator() } }
 extension CLServiceSession.Diagnostics: _StubMakeable {}
+extension CLServiceSession.AuthorizationRequirement: StubFirstCase { public static var stubDefault: CLServiceSession.AuthorizationRequirement { .none } }
 extension CLServiceSession: _StubMakeable {}
 public typealias CLBeaconMajorValue = UInt16
 public typealias CLBeaconMinorValue = UInt16

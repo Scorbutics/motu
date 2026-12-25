@@ -79,7 +79,9 @@ private final class Keychain: @unchecked Sendable {
 
     func add(_ attributes: CFDictionary) -> OSStatus {
         lock.lock(); defer { lock.unlock() }
-        let item = fields(attributes).filter { $0.key == "v_Data" || !Self.options.contains($0.key) }
+        var item = fields(attributes).filter { $0.key == "v_Data" || !Self.options.contains($0.key) }
+        // An app's own group, where it names none: its team's prefix (none here, so zeros) and its identifier.
+        if item["agrp"] == nil { item["agrp"] = "0000000000.\(Bundle.main.bundleIdentifier ?? "app")" }
         guard item["class"] != nil else { return errSecParam }
         if items.contains(where: { old in Self.primary.allSatisfy { same(old[$0], item[$0]) } }) { return errSecDuplicateItem }
         items.append(item)

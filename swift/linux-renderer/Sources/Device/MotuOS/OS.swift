@@ -74,6 +74,12 @@ public func os_log(_ message: StaticString, dso: UnsafeRawPointer? = nil, log: O
     let format = "\(message)".replacingOccurrences(of: "%\\{[^}]*\\}", with: "%", options: .regularExpression)
     Logger(log).log(level: type, OSLogMessage(stringLiteral: String(format: format, arguments: args)))
 }
+/// A type before the C function's format string.
+public func os_log(_ type: OSLogType, dso: UnsafeRawPointer? = nil, log: OSLog = .default, _ message: StaticString, _ args: CVarArg...) {
+    let format = "\(message)".replacingOccurrences(of: "%\\{[^}]*\\}", with: "%", options: .regularExpression)
+    Logger(log).log(level: type, OSLogMessage(stringLiteral: String(format: format, arguments: args)))
+}
+@_disfavoredOverload
 public func os_log(_ type: OSLogType, dso: UnsafeRawPointer? = nil, log: OSLog = .default, _ message: OSLogMessage) { Logger(log).log(level: type, message) }
 
 // MARK: - Signposts
@@ -124,5 +130,7 @@ public struct OSAllocatedUnfairLock<State>: @unchecked Sendable {
     public init(initialState: State) { box = Box(initialState) }
     public init(uncheckedState: State) { box = Box(uncheckedState) }
     public func withLock<R>(_ body: (inout State) throws -> R) rethrows -> R { box.lock.lock(); defer { box.lock.unlock() }; return try body(&box.state) }
+    public func withLockUnchecked<R>(_ body: (inout State) throws -> R) rethrows -> R { try withLock(body) }
+    public func withLockIfAvailable<R>(_ body: (inout State) throws -> R) rethrows -> R? { guard box.lock.try() else { return nil }; defer { box.lock.unlock() }; return try body(&box.state) }
 }
 extension OSAllocatedUnfairLock where State == Void { public init() { self.init(initialState: ()) } }

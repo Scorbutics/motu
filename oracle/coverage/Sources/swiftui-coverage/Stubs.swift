@@ -437,7 +437,8 @@ final class StubWriter {
     /// Extensions a type needs, written after the top-level type it is in (Swift wants them at file scope).
     private var fileScope: [String] = []
 
-    private func emit(_ line: String, _ depth: Int) { lines.append(String(repeating: "    ", count: depth) + line) }
+    // (A declaration printed over several lines is as many lines: the map tells the generator which ones do not compile.)
+    private func emit(_ line: String, _ depth: Int) { for (n, l) in line.split(separator: "\n", omittingEmptySubsequences: false).enumerated() { lines.append((n == 0 ? String(repeating: "    ", count: depth) : "") + l) } }
 
     private func record(_ id: String, from: Int) { map.append(["id": .string(id), "from": .int(from), "to": .int(lines.count)]) }
 
@@ -889,6 +890,12 @@ final class StubWriter {
         emit("}", depth)
         if keyword == "class", isRootClass(id) { fileScope.append("extension \(id): _StubMakeable {}") }
         if keyword == "struct", rawType(id) == nil, !isGeneric(id) { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
+        // An enum's first case that carries nothing, for what is asked of an app's stand-in and nobody answers (an enum of numbers
+        // has its zero).
+        if let e = node.as(EnumDeclSyntax.self), !isGeneric(id), !["Int", "UInt", "Int8", "UInt8", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Double", "Float"].contains(e.inheritanceClause?.inheritedTypes.first.map { simpleName($0.type.trimmedDescription) } ?? ""),
+           let first = e.memberBlock.members.lazy.compactMap({ $0.decl.as(EnumCaseDeclSyntax.self) }).flatMap(\.elements).first(where: { $0.parameterClause == nil && kept.contains("\(id).\($0.name.text)") })?.name.text {
+            fileScope.append("extension \(id): StubFirstCase { public static var stubDefault: \(id) { .\(first) } }")
+        }
         if depth == 0 { for line in fileScope { emit(line, 0) }; fileScope = [] }
         record(id, from: start)
         // A protocol's optional requirements: required here, with a default that does nothing. An

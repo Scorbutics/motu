@@ -24,6 +24,8 @@ import FoundationNetworking
 @_exported import AVFoundation
 @_exported import CoreImage
 @_exported import CoreMedia
+@_exported import CoreML
+@_exported import CoreVideo
 @_exported import MotuImageIO
 @_exported import MotuCoreGraphics
 
@@ -80,6 +82,7 @@ final public class DetectHumanBodyPose3DRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanBodyPose3DRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanBodyPose3DRequest.Revision.init(from:)") }
     }
 }
+extension DetectHumanBodyPose3DRequest.Revision: StubFirstCase { public static var stubDefault: DetectHumanBodyPose3DRequest.Revision { .revision1 } }
 extension DetectHumanBodyPose3DRequest: _StubMakeable {}
 public protocol StatefulRequest: VisionRequest {
     var minimumLatencyFrameCount: Int { get }
@@ -110,6 +113,7 @@ public struct DetectDocumentSegmentationRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectDocumentSegmentationRequest.Revision.init(from:)", [decoder]), "Vision.DetectDocumentSegmentationRequest.Revision.init(from:)") }
     }
 }
+extension DetectDocumentSegmentationRequest.Revision: StubFirstCase { public static var stubDefault: DetectDocumentSegmentationRequest.Revision { .revision1 } }
 extension DetectDocumentSegmentationRequest: StubDefault { public static var stubDefault: DetectDocumentSegmentationRequest { DetectDocumentSegmentationRequest() } }
 final public class ImageRequestHandler: @unchecked Sendable {
     public let _stubValues = StubValues()
@@ -118,6 +122,8 @@ final public class ImageRequestHandler: @unchecked Sendable {
     public convenience init(_ imageURL: URL, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, imageURL, orientation]) }
     public convenience init(_ image: CGImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, image, orientation]) }
     public convenience init(_ image: CIImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, image, orientation]) }
+    public convenience init(_ pixelBuffer: CVPixelBuffer, depthData: AVDepthData? = nil, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:depthData:orientation:)", [self, pixelBuffer, depthData, orientation]) }
+    public convenience init(_ sampleBuffer: CMSampleBuffer, depthData: AVDepthData? = nil, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:depthData:orientation:)", [self, sampleBuffer, depthData, orientation]) }
     public convenience init(_ data: Data, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, data, orientation]) }
 }
 extension ImageRequestHandler: _StubMakeable {}
@@ -186,6 +192,7 @@ public struct GeneratePersonInstanceMaskRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.Revision.init(from:)", [decoder]), "Vision.GeneratePersonInstanceMaskRequest.Revision.init(from:)") }
     }
 }
+extension GeneratePersonInstanceMaskRequest.Revision: StubFirstCase { public static var stubDefault: GeneratePersonInstanceMaskRequest.Revision { .revision1 } }
 extension GeneratePersonInstanceMaskRequest: StubDefault { public static var stubDefault: GeneratePersonInstanceMaskRequest { GeneratePersonInstanceMaskRequest() } }
 public struct RecognizedText: Equatable, Hashable, @unchecked Sendable, CustomStringConvertible {
     public init() {}
@@ -220,6 +227,7 @@ public struct CalculateImageAestheticsScoresRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.Revision.init(from:)", [decoder]), "Vision.CalculateImageAestheticsScoresRequest.Revision.init(from:)") }
     }
 }
+extension CalculateImageAestheticsScoresRequest.Revision: StubFirstCase { public static var stubDefault: CalculateImageAestheticsScoresRequest.Revision { .revision1 } }
 extension CalculateImageAestheticsScoresRequest: StubDefault { public static var stubDefault: CalculateImageAestheticsScoresRequest { CalculateImageAestheticsScoresRequest() } }
 public enum ComputeStage: Codable, Equatable, Hashable, Sendable {
     case main
@@ -230,6 +238,7 @@ public enum ComputeStage: Codable, Equatable, Hashable, Sendable {
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ComputeStage.hashValue", [self]), "Vision.ComputeStage.hashValue") } }
     public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ComputeStage.init(from:)", [decoder]), "Vision.ComputeStage.init(from:)") }
 }
+extension ComputeStage: StubFirstCase { public static var stubDefault: ComputeStage { .main } }
 public struct DetectHumanHandPoseRequest {
     public init() {}
     public typealias Result = [HumanHandPoseObservation]
@@ -254,6 +263,7 @@ public struct DetectHumanHandPoseRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanHandPoseRequest.Revision.init(from:)") }
     }
 }
+extension DetectHumanHandPoseRequest.Revision: StubFirstCase { public static var stubDefault: DetectHumanHandPoseRequest.Revision { .revision1 } }
 extension DetectHumanHandPoseRequest: StubDefault { public static var stubDefault: DetectHumanHandPoseRequest { DetectHumanHandPoseRequest() } }
 public struct ImageCoordinateConversionHelpers {
     public init() {}
@@ -283,10 +293,16 @@ extension ImageProcessingRequest {
     public var regionOfInterest: NormalizedRect { get { Stub.answer(Behaviour.value("Vision.ImageProcessingRequest.regionOfInterest", [self]), "Vision.ImageProcessingRequest.regionOfInterest") } set { Behaviour.call("Vision.ImageProcessingRequest.regionOfInterest=", [self, newValue]) } }
 }
 public protocol VisionRequest: CustomStringConvertible, Hashable, Sendable {
+    var supportedComputeStageDevices: [ComputeStage : [MLComputeDevice]] { get }
+    func computeDevice(for computeStage: ComputeStage) -> MLComputeDevice?
+    mutating func setComputeDevice(_ computeDevice: MLComputeDevice?, for computeStage: ComputeStage)
     var descriptor: RequestDescriptor { get }
     associatedtype Result
 }
 extension VisionRequest {
+    public var supportedComputeStageDevices: [ComputeStage : [MLComputeDevice]] { get { Stub.answer(Behaviour.value("Vision.VisionRequest.supportedComputeStageDevices", [self]), "Vision.VisionRequest.supportedComputeStageDevices") } }
+    public func computeDevice(for computeStage: ComputeStage) -> MLComputeDevice? { Stub.answer(Behaviour.value("Vision.VisionRequest.computeDevice(for:)", [computeStage]), "Vision.VisionRequest.computeDevice(for:)") }
+    public mutating func setComputeDevice(_ computeDevice: MLComputeDevice?, for computeStage: ComputeStage) { Behaviour.call("Vision.VisionRequest.setComputeDevice(_:for:)", [computeDevice, computeStage]) }
     public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.VisionRequest.descriptor", [self]), "Vision.VisionRequest.descriptor") } }
 }
 public struct InstanceMaskObservation: VisionObservation, @unchecked Sendable {
@@ -297,6 +313,9 @@ public struct InstanceMaskObservation: VisionObservation, @unchecked Sendable {
     public var confidence: Float = Stub.value("Vision.InstanceMaskObservation.confidence")
     public var timeRange: CMTimeRange? = Stub.value("Vision.InstanceMaskObservation.timeRange")
     public var description: String { get { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.description", [self]), "Vision.InstanceMaskObservation.description") } }
+    public func generateMask(for instances: IndexSet) throws -> CVPixelBuffer { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.generateMask(for:)", [self, instances]), "Vision.InstanceMaskObservation.generateMask(for:)") }
+    public func generateMaskedImage(for instances: IndexSet, imageFrom requestHandler: ImageRequestHandler, croppedToInstancesExtent: Bool = false) throws -> CVPixelBuffer { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.generateMaskedImage(for:imageFrom:croppedToInstancesExtent:)", [self, instances, requestHandler, croppedToInstancesExtent]), "Vision.InstanceMaskObservation.generateMaskedImage(for:imageFrom:croppedToInstancesExtent:)") }
+    public func generateScaledMask(for instances: IndexSet, scaledToImageFrom requestHandler: ImageRequestHandler) throws -> CVPixelBuffer { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.generateScaledMask(for:scaledToImageFrom:)", [self, instances, requestHandler]), "Vision.InstanceMaskObservation.generateScaledMask(for:scaledToImageFrom:)") }
     public func instanceAtPoint(_ point: NormalizedPoint) -> IndexSet { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.instanceAtPoint(_:)", [self, point]), "Vision.InstanceMaskObservation.instanceAtPoint(_:)") }
     public static func ==(lhs: InstanceMaskObservation, rhs: InstanceMaskObservation) -> Bool { Stub.equal(Behaviour.value("Vision.InstanceMaskObservation.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.InstanceMaskObservation.originatingRequestDescriptor")
@@ -364,6 +383,7 @@ final public class DetectTrajectoriesRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectTrajectoriesRequest.Revision.init(from:)", [decoder]), "Vision.DetectTrajectoriesRequest.Revision.init(from:)") }
     }
 }
+extension DetectTrajectoriesRequest.Revision: StubFirstCase { public static var stubDefault: DetectTrajectoriesRequest.Revision { .revision1 } }
 extension DetectTrajectoriesRequest: _StubMakeable {}
 public protocol TargetedRequest: VisionRequest {
 }
@@ -372,6 +392,11 @@ final public class TargetedImageRequestHandler: Sendable {
     public init() {}
     nonisolated public class func _stubMake() -> Any { Stub.made { TargetedImageRequestHandler() } }
     public convenience init(sourceURL: URL, targetURL: URL, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(sourceURL:targetURL:orientation:)", [self, sourceURL, targetURL, orientation]) }
+    public convenience init(source: CGImage, target: CGImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(source:target:orientation:)", [self, source, target, orientation]) }
+    public convenience init(source: CIImage, target: CIImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(source:target:orientation:)", [self, source, target, orientation]) }
+    public convenience init(source: CVPixelBuffer, target: CVPixelBuffer, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(source:target:orientation:)", [self, source, target, orientation]) }
+    public convenience init(source: CMSampleBuffer, target: CMSampleBuffer, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(source:target:orientation:)", [self, source, target, orientation]) }
+    public convenience init(source: Data, target: Data, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(source:target:orientation:)", [self, source, target, orientation]) }
 }
 extension TargetedImageRequestHandler: _StubMakeable {}
 final public class TrackObjectRequest {
@@ -397,6 +422,7 @@ final public class TrackObjectRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackObjectRequest.Revision.init(from:)", [decoder]), "Vision.TrackObjectRequest.Revision.init(from:)") }
     }
 }
+extension TrackObjectRequest.Revision: StubFirstCase { public static var stubDefault: TrackObjectRequest.Revision { .revision2 } }
 extension TrackObjectRequest: _StubMakeable {}
 public struct ImageTranslationAlignmentObservation: VisionObservation {
     public init() {}
@@ -435,6 +461,7 @@ public struct DetectAnimalBodyPoseRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.Revision.init(from:)", [decoder]), "Vision.DetectAnimalBodyPoseRequest.Revision.init(from:)") }
     }
 }
+extension DetectAnimalBodyPoseRequest.Revision: StubFirstCase { public static var stubDefault: DetectAnimalBodyPoseRequest.Revision { .revision1 } }
 extension DetectAnimalBodyPoseRequest: StubDefault { public static var stubDefault: DetectAnimalBodyPoseRequest { DetectAnimalBodyPoseRequest() } }
 public struct DetectFaceCaptureQualityRequest {
     public init() {}
@@ -458,6 +485,7 @@ public struct DetectFaceCaptureQualityRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.Revision.init(from:)", [decoder]), "Vision.DetectFaceCaptureQualityRequest.Revision.init(from:)") }
     }
 }
+extension DetectFaceCaptureQualityRequest.Revision: StubFirstCase { public static var stubDefault: DetectFaceCaptureQualityRequest.Revision { .revision3 } }
 extension DetectFaceCaptureQualityRequest: StubDefault { public static var stubDefault: DetectFaceCaptureQualityRequest { DetectFaceCaptureQualityRequest() } }
 final public class TrackOpticalFlowRequest {
     public let _stubValues = StubValues()
@@ -497,6 +525,8 @@ final public class TrackOpticalFlowRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackOpticalFlowRequest.ComputationAccuracy.init(from:)", [decoder]), "Vision.TrackOpticalFlowRequest.ComputationAccuracy.init(from:)") }
     }
 }
+extension TrackOpticalFlowRequest.Revision: StubFirstCase { public static var stubDefault: TrackOpticalFlowRequest.Revision { .revision1 } }
+extension TrackOpticalFlowRequest.ComputationAccuracy: StubFirstCase { public static var stubDefault: TrackOpticalFlowRequest.ComputationAccuracy { .low } }
 extension TrackOpticalFlowRequest: _StubMakeable {}
 public struct ImageAestheticsScoresObservation: VisionObservation {
     public init() {}
@@ -543,6 +573,7 @@ final public class VideoProcessor: Sendable {
 extension VideoProcessor: _StubMakeable {}
 public struct HumanBodyPoseObservation: VisionObservation, PoseProviding {
     public init() {}
+    public var keypoints: MLMultiArray { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.keypoints", [self]), "Vision.HumanBodyPoseObservation.keypoints") } }
     public func allJoints(in groupName: HumanBodyPoseObservation.PoseJointsGroupName? = nil) -> [HumanBodyPoseObservation.PoseJointName : Joint] { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.allJoints(in:)", [self, groupName]), "Vision.HumanBodyPoseObservation.allJoints(in:)") }
     public var uuid: UUID = Stub.value("Vision.HumanBodyPoseObservation.uuid")
     public var confidence: Float = Stub.value("Vision.HumanBodyPoseObservation.confidence")
@@ -575,9 +606,9 @@ public struct HumanBodyPoseObservation: VisionObservation, PoseProviding {
         case rightHip
         case rightKnee
         case rightAnkle
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPoseObservation.JointName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointName.rawValue", [self]), "Vision.HumanBodyPoseObservation.JointName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
     public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
         case face
@@ -586,13 +617,15 @@ public struct HumanBodyPoseObservation: VisionObservation, PoseProviding {
         case rightArm
         case leftLeg
         case rightLeg
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPoseObservation.JointsGroupName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias AllCases = [HumanBodyPoseObservation.JointsGroupName]
         public typealias RawValue = String
         nonisolated public static var allCases: [HumanBodyPoseObservation.JointsGroupName] { get { Stub.statics.get("HumanBodyPoseObservation.JointsGroupName.allCases", "Vision.HumanBodyPoseObservation.JointsGroupName.allCases", Behaviour.value("Vision.HumanBodyPoseObservation.JointsGroupName.allCases", [])) } }
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointsGroupName.rawValue", [self]), "Vision.HumanBodyPoseObservation.JointsGroupName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension HumanBodyPoseObservation.JointName: StubFirstCase { public static var stubDefault: HumanBodyPoseObservation.JointName { .leftEar } }
+extension HumanBodyPoseObservation.JointsGroupName: StubFirstCase { public static var stubDefault: HumanBodyPoseObservation.JointsGroupName { .face } }
 extension HumanBodyPoseObservation: StubDefault { public static var stubDefault: HumanBodyPoseObservation { HumanBodyPoseObservation() } }
 public struct RecognizedTextObservation: VisionObservation, QuadrilateralProviding {
     public init() {}
@@ -643,6 +676,7 @@ public struct BarcodeObservation: VisionObservation, QuadrilateralProviding {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.BarcodeObservation.CompositeType.init(from:)", [decoder]), "Vision.BarcodeObservation.CompositeType.init(from:)") }
     }
 }
+extension BarcodeObservation.CompositeType: StubFirstCase { public static var stubDefault: BarcodeObservation.CompositeType { .gs1TypeA } }
 extension BarcodeObservation: StubDefault { public static var stubDefault: BarcodeObservation { BarcodeObservation() } }
 public struct TextObservation: VisionObservation, QuadrilateralProviding {
     public init() {}
@@ -696,6 +730,8 @@ final public class TrackRectangleRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackRectangleRequest.TrackingLevel.init(from:)", [decoder]), "Vision.TrackRectangleRequest.TrackingLevel.init(from:)") }
     }
 }
+extension TrackRectangleRequest.Revision: StubFirstCase { public static var stubDefault: TrackRectangleRequest.Revision { .revision1 } }
+extension TrackRectangleRequest.TrackingLevel: StubFirstCase { public static var stubDefault: TrackRectangleRequest.TrackingLevel { .accurate } }
 extension TrackRectangleRequest: _StubMakeable {}
 public struct DetectTextRectanglesRequest {
     public init() {}
@@ -719,6 +755,7 @@ public struct DetectTextRectanglesRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectTextRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectTextRectanglesRequest.Revision.init(from:)") }
     }
 }
+extension DetectTextRectanglesRequest.Revision: StubFirstCase { public static var stubDefault: DetectTextRectanglesRequest.Revision { .revision1 } }
 extension DetectTextRectanglesRequest: StubDefault { public static var stubDefault: DetectTextRectanglesRequest { DetectTextRectanglesRequest() } }
 public struct RecognizedObjectObservation: VisionObservation, BoundingBoxProviding {
     public init() {}
@@ -770,6 +807,8 @@ final public class GeneratePersonSegmentationRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GeneratePersonSegmentationRequest.QualityLevel.init(from:)", [decoder]), "Vision.GeneratePersonSegmentationRequest.QualityLevel.init(from:)") }
     }
 }
+extension GeneratePersonSegmentationRequest.Revision: StubFirstCase { public static var stubDefault: GeneratePersonSegmentationRequest.Revision { .revision1 } }
+extension GeneratePersonSegmentationRequest.QualityLevel: StubFirstCase { public static var stubDefault: GeneratePersonSegmentationRequest.QualityLevel { .accurate } }
 extension GeneratePersonSegmentationRequest: _StubMakeable {}
 public struct PixelBufferObservation: @unchecked Sendable {
     public init() {}
@@ -821,6 +860,7 @@ public struct DetectFaceRectanglesRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectFaceRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectFaceRectanglesRequest.Revision.init(from:)") }
     }
 }
+extension DetectFaceRectanglesRequest.Revision: StubFirstCase { public static var stubDefault: DetectFaceRectanglesRequest.Revision { .revision3 } }
 extension DetectFaceRectanglesRequest: StubDefault { public static var stubDefault: DetectFaceRectanglesRequest { DetectFaceRectanglesRequest() } }
 public struct DetectHumanRectanglesRequest {
     public init() {}
@@ -844,6 +884,7 @@ public struct DetectHumanRectanglesRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanRectanglesRequest.Revision.init(from:)") }
     }
 }
+extension DetectHumanRectanglesRequest.Revision: StubFirstCase { public static var stubDefault: DetectHumanRectanglesRequest.Revision { .revision2 } }
 extension DetectHumanRectanglesRequest: StubDefault { public static var stubDefault: DetectHumanRectanglesRequest { DetectHumanRectanglesRequest() } }
 public protocol PoseProviding {
     associatedtype PoseJointName : Decodable, Encodable, Hashable, RawRepresentable where Self.PoseJointName.RawValue == String
@@ -873,6 +914,7 @@ public enum ImageCropAndScaleAction: CaseIterable, Codable, Equatable, Hashable,
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ImageCropAndScaleAction.hashValue", [self]), "Vision.ImageCropAndScaleAction.hashValue") } }
     public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ImageCropAndScaleAction.init(from:)", [decoder]), "Vision.ImageCropAndScaleAction.init(from:)") }
 }
+extension ImageCropAndScaleAction: StubFirstCase { public static var stubDefault: ImageCropAndScaleAction { .centerCrop } }
 public struct ImagePixelDimensions {
     public init() {}
 }
@@ -886,6 +928,7 @@ public enum Chirality: Codable, Equatable, Hashable, Sendable {
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.Chirality.hashValue", [self]), "Vision.Chirality.hashValue") } }
     public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.Chirality.init(from:)", [decoder]), "Vision.Chirality.init(from:)") }
 }
+extension Chirality: StubFirstCase { public static var stubDefault: Chirality { .left } }
 public enum BarcodeSymbology: CaseIterable, Codable, Equatable, Hashable, Sendable {
     case aztec
     case code39
@@ -919,6 +962,7 @@ public enum BarcodeSymbology: CaseIterable, Codable, Equatable, Hashable, Sendab
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.BarcodeSymbology.hashValue", [self]), "Vision.BarcodeSymbology.hashValue") } }
     public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.BarcodeSymbology.init(from:)", [decoder]), "Vision.BarcodeSymbology.init(from:)") }
 }
+extension BarcodeSymbology: StubFirstCase { public static var stubDefault: BarcodeSymbology { .aztec } }
 public enum ElementType: Codable, Equatable, Hashable, Sendable {
     case float
     case double
@@ -928,6 +972,7 @@ public enum ElementType: Codable, Equatable, Hashable, Sendable {
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ElementType.hashValue", [self]), "Vision.ElementType.hashValue") } }
     public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ElementType.init(from:)", [decoder]), "Vision.ElementType.init(from:)") }
 }
+extension ElementType: StubFirstCase { public static var stubDefault: ElementType { .float } }
 public protocol QuadrilateralProviding: BoundingBoxProviding {
     var topLeft: NormalizedPoint { get }
     var topRight: NormalizedPoint { get }
@@ -962,6 +1007,7 @@ public struct GenerateImageFeaturePrintRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.Revision.init(from:)", [decoder]), "Vision.GenerateImageFeaturePrintRequest.Revision.init(from:)") }
     }
 }
+extension GenerateImageFeaturePrintRequest.Revision: StubFirstCase { public static var stubDefault: GenerateImageFeaturePrintRequest.Revision { .revision2 } }
 extension GenerateImageFeaturePrintRequest: StubDefault { public static var stubDefault: GenerateImageFeaturePrintRequest { GenerateImageFeaturePrintRequest() } }
 public struct HumanBodyPose3DObservation: VisionObservation {
     public init() {}
@@ -1007,9 +1053,9 @@ public struct HumanBodyPose3DObservation: VisionObservation {
         case rightAnkle
         case root
         case spine
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPose3DObservation.JointName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointName.rawValue", [self]), "Vision.HumanBodyPose3DObservation.JointName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
     public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
         case head
@@ -1018,13 +1064,16 @@ public struct HumanBodyPose3DObservation: VisionObservation {
         case rightArm
         case rightLeg
         case torso
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPose3DObservation.JointsGroupName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias AllCases = [HumanBodyPose3DObservation.JointsGroupName]
         public typealias RawValue = String
         nonisolated public static var allCases: [HumanBodyPose3DObservation.JointsGroupName] { get { Stub.statics.get("HumanBodyPose3DObservation.JointsGroupName.allCases", "Vision.HumanBodyPose3DObservation.JointsGroupName.allCases", Behaviour.value("Vision.HumanBodyPose3DObservation.JointsGroupName.allCases", [])) } }
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointsGroupName.rawValue", [self]), "Vision.HumanBodyPose3DObservation.JointsGroupName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension HumanBodyPose3DObservation.EstimationTechnique: StubFirstCase { public static var stubDefault: HumanBodyPose3DObservation.EstimationTechnique { .reference } }
+extension HumanBodyPose3DObservation.JointName: StubFirstCase { public static var stubDefault: HumanBodyPose3DObservation.JointName { .topHead } }
+extension HumanBodyPose3DObservation.JointsGroupName: StubFirstCase { public static var stubDefault: HumanBodyPose3DObservation.JointsGroupName { .head } }
 extension HumanBodyPose3DObservation: StubDefault { public static var stubDefault: HumanBodyPose3DObservation { HumanBodyPose3DObservation() } }
 public struct DetectFaceLandmarksRequest {
     public init() {}
@@ -1048,6 +1097,7 @@ public struct DetectFaceLandmarksRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectFaceLandmarksRequest.Revision.init(from:)", [decoder]), "Vision.DetectFaceLandmarksRequest.Revision.init(from:)") }
     }
 }
+extension DetectFaceLandmarksRequest.Revision: StubFirstCase { public static var stubDefault: DetectFaceLandmarksRequest.Revision { .revision3 } }
 extension DetectFaceLandmarksRequest: StubDefault { public static var stubDefault: DetectFaceLandmarksRequest { DetectFaceLandmarksRequest() } }
 public struct GenerateAttentionBasedSaliencyImageRequest {
     public init() {}
@@ -1070,6 +1120,7 @@ public struct GenerateAttentionBasedSaliencyImageRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.init(from:)", [decoder]), "Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.init(from:)") }
     }
 }
+extension GenerateAttentionBasedSaliencyImageRequest.Revision: StubFirstCase { public static var stubDefault: GenerateAttentionBasedSaliencyImageRequest.Revision { .revision2 } }
 extension GenerateAttentionBasedSaliencyImageRequest: StubDefault { public static var stubDefault: GenerateAttentionBasedSaliencyImageRequest { GenerateAttentionBasedSaliencyImageRequest() } }
 public struct AnimalBodyPoseObservation: VisionObservation, PoseProviding {
     public init() {}
@@ -1109,9 +1160,9 @@ public struct AnimalBodyPoseObservation: VisionObservation, PoseProviding {
         case tailTop
         case tailMiddle
         case tailBottom
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointName.init(rawValue:)", [rawValue]), "Vision.AnimalBodyPoseObservation.JointName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointName.rawValue", [self]), "Vision.AnimalBodyPoseObservation.JointName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
     public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
         case forelegs
@@ -1119,13 +1170,15 @@ public struct AnimalBodyPoseObservation: VisionObservation, PoseProviding {
         case hindlegs
         case tail
         case trunk
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.AnimalBodyPoseObservation.JointsGroupName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias AllCases = [AnimalBodyPoseObservation.JointsGroupName]
         public typealias RawValue = String
         nonisolated public static var allCases: [AnimalBodyPoseObservation.JointsGroupName] { get { Stub.statics.get("AnimalBodyPoseObservation.JointsGroupName.allCases", "Vision.AnimalBodyPoseObservation.JointsGroupName.allCases", Behaviour.value("Vision.AnimalBodyPoseObservation.JointsGroupName.allCases", [])) } }
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointsGroupName.rawValue", [self]), "Vision.AnimalBodyPoseObservation.JointsGroupName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension AnimalBodyPoseObservation.JointName: StubFirstCase { public static var stubDefault: AnimalBodyPoseObservation.JointName { .leftEarTop } }
+extension AnimalBodyPoseObservation.JointsGroupName: StubFirstCase { public static var stubDefault: AnimalBodyPoseObservation.JointsGroupName { .forelegs } }
 extension AnimalBodyPoseObservation: StubDefault { public static var stubDefault: AnimalBodyPoseObservation { AnimalBodyPoseObservation() } }
 public struct GenerateForegroundInstanceMaskRequest {
     public init() {}
@@ -1148,6 +1201,7 @@ public struct GenerateForegroundInstanceMaskRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.Revision.init(from:)", [decoder]), "Vision.GenerateForegroundInstanceMaskRequest.Revision.init(from:)") }
     }
 }
+extension GenerateForegroundInstanceMaskRequest.Revision: StubFirstCase { public static var stubDefault: GenerateForegroundInstanceMaskRequest.Revision { .revision1 } }
 extension GenerateForegroundInstanceMaskRequest: StubDefault { public static var stubDefault: GenerateForegroundInstanceMaskRequest { GenerateForegroundInstanceMaskRequest() } }
 public protocol VisionObservation: CustomStringConvertible, Decodable, Encodable, Hashable, Sendable {
     var uuid: UUID { get }
@@ -1188,6 +1242,7 @@ public struct DetectRectanglesRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectRectanglesRequest.Revision.init(from:)") }
     }
 }
+extension DetectRectanglesRequest.Revision: StubFirstCase { public static var stubDefault: DetectRectanglesRequest.Revision { .revision1 } }
 extension DetectRectanglesRequest: StubDefault { public static var stubDefault: DetectRectanglesRequest { DetectRectanglesRequest() } }
 public struct RecognizeTextRequest {
     public init() {}
@@ -1228,6 +1283,8 @@ public struct RecognizeTextRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.RecognitionLevel.init(from:)", [decoder]), "Vision.RecognizeTextRequest.RecognitionLevel.init(from:)") }
     }
 }
+extension RecognizeTextRequest.Revision: StubFirstCase { public static var stubDefault: RecognizeTextRequest.Revision { .revision3 } }
+extension RecognizeTextRequest.RecognitionLevel: StubFirstCase { public static var stubDefault: RecognizeTextRequest.RecognitionLevel { .accurate } }
 extension RecognizeTextRequest: StubDefault { public static var stubDefault: RecognizeTextRequest { RecognizeTextRequest() } }
 public struct ClassifyImageRequest {
     public init() {}
@@ -1252,9 +1309,11 @@ public struct ClassifyImageRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.Revision.init(from:)", [decoder]), "Vision.ClassifyImageRequest.Revision.init(from:)") }
     }
 }
+extension ClassifyImageRequest.Revision: StubFirstCase { public static var stubDefault: ClassifyImageRequest.Revision { .revision2 } }
 extension ClassifyImageRequest: StubDefault { public static var stubDefault: ClassifyImageRequest { ClassifyImageRequest() } }
 public struct CoreMLModelContainer: Equatable, @unchecked Sendable, Hashable {
     public init() {}
+    public init(model: MLModel, featureProvider: (any MLFeatureProvider)? = nil) throws {}
     public var inputImageFeatureName: String = Stub.value("Vision.CoreMLModelContainer.inputImageFeatureName")
     public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CoreMLModelContainer.hash(into:)", [self, hasher]) }
     public static func ==(lhs: CoreMLModelContainer, rhs: CoreMLModelContainer) -> Bool { Stub.equal(Behaviour.value("Vision.CoreMLModelContainer.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
@@ -1269,6 +1328,7 @@ public struct CoreMLRequest {
     public var supportedIdentifiers: [String]? { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.supportedIdentifiers", [self]), "Vision.CoreMLRequest.supportedIdentifiers") } }
     public var cropAndScaleAction: ImageCropAndScaleAction = Stub.value("Vision.CoreMLRequest.cropAndScaleAction")
     public var regionOfInterest: NormalizedRect = Stub.value("Vision.CoreMLRequest.regionOfInterest")
+    public var supportedComputeStageDevices: [ComputeStage : [MLComputeDevice]] { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.supportedComputeStageDevices", [self]), "Vision.CoreMLRequest.supportedComputeStageDevices") } }
     public var revision: CoreMLRequest.Revision = Stub.value("Vision.CoreMLRequest.revision")
     public static var supportedRevisions: [CoreMLRequest.Revision] { get { Stub.statics.get("CoreMLRequest.supportedRevisions", "Vision.CoreMLRequest.supportedRevisions", Behaviour.value("Vision.CoreMLRequest.supportedRevisions", [])) } }
     public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.descriptor", [self]), "Vision.CoreMLRequest.descriptor") } }
@@ -1285,6 +1345,7 @@ public struct CoreMLRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.CoreMLRequest.Revision.init(from:)", [decoder]), "Vision.CoreMLRequest.Revision.init(from:)") }
     }
 }
+extension CoreMLRequest.Revision: StubFirstCase { public static var stubDefault: CoreMLRequest.Revision { .revision1 } }
 extension CoreMLRequest: StubDefault { public static var stubDefault: CoreMLRequest { CoreMLRequest() } }
 public struct ClassificationObservation: VisionObservation, @unchecked Sendable {
     public init() {}
@@ -1398,11 +1459,13 @@ public struct RecognizeAnimalsRequest {
     public enum Animal: String, Sendable, Equatable, Codable, Hashable {
         case dog
         case cat
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Animal.init(rawValue:)", [rawValue]), "Vision.RecognizeAnimalsRequest.Animal.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Animal.rawValue", [self]), "Vision.RecognizeAnimalsRequest.Animal.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension RecognizeAnimalsRequest.Revision: StubFirstCase { public static var stubDefault: RecognizeAnimalsRequest.Revision { .revision2 } }
+extension RecognizeAnimalsRequest.Animal: StubFirstCase { public static var stubDefault: RecognizeAnimalsRequest.Animal { .dog } }
 extension RecognizeAnimalsRequest: StubDefault { public static var stubDefault: RecognizeAnimalsRequest { RecognizeAnimalsRequest() } }
 public struct NormalizedRect: Equatable, Hashable, Codable, Sendable, CustomStringConvertible {
     public init() {}
@@ -1483,6 +1546,7 @@ public struct DetectBarcodesRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.Revision.init(from:)", [decoder]), "Vision.DetectBarcodesRequest.Revision.init(from:)") }
     }
 }
+extension DetectBarcodesRequest.Revision: StubFirstCase { public static var stubDefault: DetectBarcodesRequest.Revision { .revision4 } }
 extension DetectBarcodesRequest: StubDefault { public static var stubDefault: DetectBarcodesRequest { DetectBarcodesRequest() } }
 final public class TrackTranslationalImageRegistrationRequest {
     public let _stubValues = StubValues()
@@ -1490,6 +1554,7 @@ final public class TrackTranslationalImageRegistrationRequest {
     nonisolated public class func _stubMake() -> Any { Stub.made { TrackTranslationalImageRegistrationRequest() } }
     public typealias Result = ImageTranslationAlignmentObservation
     public init(_ revision: TrackTranslationalImageRegistrationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
+    public var supportedComputeStageDevices: [ComputeStage : [MLComputeDevice]] { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.supportedComputeStageDevices", "Vision.TrackTranslationalImageRegistrationRequest.supportedComputeStageDevices", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.supportedComputeStageDevices", [self])) } }
     public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.regionOfInterest", "Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackTranslationalImageRegistrationRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest=", [self, newValue]) } }
     public var minimumLatencyFrameCount: Int { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.minimumLatencyFrameCount", "Vision.TrackTranslationalImageRegistrationRequest.minimumLatencyFrameCount", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.minimumLatencyFrameCount", [self])) } }
     public var frameAnalysisSpacing: CMTime { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.frameAnalysisSpacing", "Vision.TrackTranslationalImageRegistrationRequest.frameAnalysisSpacing", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.frameAnalysisSpacing", [self])) } }
@@ -1507,11 +1572,13 @@ final public class TrackTranslationalImageRegistrationRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.Revision.init(from:)", [decoder]), "Vision.TrackTranslationalImageRegistrationRequest.Revision.init(from:)") }
     }
 }
+extension TrackTranslationalImageRegistrationRequest.Revision: StubFirstCase { public static var stubDefault: TrackTranslationalImageRegistrationRequest.Revision { .revision1 } }
 extension TrackTranslationalImageRegistrationRequest: _StubMakeable {}
 public struct HumanHandPoseObservation: VisionObservation, PoseProviding {
     public init() {}
     public var chirality: HumanHandPoseObservation.Chirality? = Stub.value("Vision.HumanHandPoseObservation.chirality")
     public func allJoints(in groupName: HumanHandPoseObservation.PoseJointsGroupName? = nil) -> [HumanHandPoseObservation.PoseJointName : Joint] { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.allJoints(in:)", [self, groupName]), "Vision.HumanHandPoseObservation.allJoints(in:)") }
+    public var keypoints: MLMultiArray { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.keypoints", [self]), "Vision.HumanHandPoseObservation.keypoints") } }
     public var uuid: UUID = Stub.value("Vision.HumanHandPoseObservation.uuid")
     public var confidence: Float = Stub.value("Vision.HumanHandPoseObservation.confidence")
     public var timeRange: CMTimeRange? = Stub.value("Vision.HumanHandPoseObservation.timeRange")
@@ -1552,9 +1619,9 @@ public struct HumanHandPoseObservation: VisionObservation, PoseProviding {
         case littlePIP
         case littleMCP
         case wrist
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointName.init(rawValue:)", [rawValue]), "Vision.HumanHandPoseObservation.JointName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointName.rawValue", [self]), "Vision.HumanHandPoseObservation.JointName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
     public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
         case thumb
@@ -1562,13 +1629,16 @@ public struct HumanHandPoseObservation: VisionObservation, PoseProviding {
         case littleFinger
         case middleFinger
         case ringFinger
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.HumanHandPoseObservation.JointsGroupName.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias AllCases = [HumanHandPoseObservation.JointsGroupName]
         public typealias RawValue = String
         nonisolated public static var allCases: [HumanHandPoseObservation.JointsGroupName] { get { Stub.statics.get("HumanHandPoseObservation.JointsGroupName.allCases", "Vision.HumanHandPoseObservation.JointsGroupName.allCases", Behaviour.value("Vision.HumanHandPoseObservation.JointsGroupName.allCases", [])) } }
-        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointsGroupName.rawValue", [self]), "Vision.HumanHandPoseObservation.JointsGroupName.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension HumanHandPoseObservation.Chirality: StubFirstCase { public static var stubDefault: HumanHandPoseObservation.Chirality { .left } }
+extension HumanHandPoseObservation.JointName: StubFirstCase { public static var stubDefault: HumanHandPoseObservation.JointName { .thumbTip } }
+extension HumanHandPoseObservation.JointsGroupName: StubFirstCase { public static var stubDefault: HumanHandPoseObservation.JointsGroupName { .thumb } }
 extension HumanHandPoseObservation: StubDefault { public static var stubDefault: HumanHandPoseObservation { HumanHandPoseObservation() } }
 final public class TrackHomographicImageRegistrationRequest {
     public let _stubValues = StubValues()
@@ -1593,6 +1663,7 @@ final public class TrackHomographicImageRegistrationRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.Revision.init(from:)", [decoder]), "Vision.TrackHomographicImageRegistrationRequest.Revision.init(from:)") }
     }
 }
+extension TrackHomographicImageRegistrationRequest.Revision: StubFirstCase { public static var stubDefault: TrackHomographicImageRegistrationRequest.Revision { .revision1 } }
 extension TrackHomographicImageRegistrationRequest: _StubMakeable {}
 public struct GenerateObjectnessBasedSaliencyImageRequest {
     public init() {}
@@ -1615,6 +1686,7 @@ public struct GenerateObjectnessBasedSaliencyImageRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.init(from:)", [decoder]), "Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.init(from:)") }
     }
 }
+extension GenerateObjectnessBasedSaliencyImageRequest.Revision: StubFirstCase { public static var stubDefault: GenerateObjectnessBasedSaliencyImageRequest.Revision { .revision2 } }
 extension GenerateObjectnessBasedSaliencyImageRequest: StubDefault { public static var stubDefault: GenerateObjectnessBasedSaliencyImageRequest { GenerateObjectnessBasedSaliencyImageRequest() } }
 public struct DetectHumanBodyPoseRequest {
     public init() {}
@@ -1640,6 +1712,7 @@ public struct DetectHumanBodyPoseRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanBodyPoseRequest.Revision.init(from:)") }
     }
 }
+extension DetectHumanBodyPoseRequest.Revision: StubFirstCase { public static var stubDefault: DetectHumanBodyPoseRequest.Revision { .revision2 } }
 extension DetectHumanBodyPoseRequest: StubDefault { public static var stubDefault: DetectHumanBodyPoseRequest { DetectHumanBodyPoseRequest() } }
 public struct OpticalFlowObservation: @unchecked Sendable {
     public init() {}
@@ -1743,6 +1816,7 @@ public struct FaceObservation: VisionObservation, BoundingBoxProviding {
     }
 }
 extension FaceObservation.CaptureQuality: StubDefault { public static var stubDefault: FaceObservation.CaptureQuality { FaceObservation.CaptureQuality() } }
+extension FaceObservation.Landmarks2D.Region.PointsClassification: StubFirstCase { public static var stubDefault: FaceObservation.Landmarks2D.Region.PointsClassification { .closedPath } }
 extension FaceObservation.Landmarks2D.Region: StubDefault { public static var stubDefault: FaceObservation.Landmarks2D.Region { FaceObservation.Landmarks2D.Region() } }
 extension FaceObservation.Landmarks2D: StubDefault { public static var stubDefault: FaceObservation.Landmarks2D { FaceObservation.Landmarks2D() } }
 extension FaceObservation: StubDefault { public static var stubDefault: FaceObservation { FaceObservation() } }
@@ -1753,6 +1827,7 @@ public enum CoordinateOrigin {
     public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CoordinateOrigin.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CoordinateOrigin.hashValue", [self]), "Vision.CoordinateOrigin.hashValue") } }
 }
+extension CoordinateOrigin: StubFirstCase { public static var stubDefault: CoordinateOrigin { .upperLeft } }
 public struct NormalizedPoint: Hashable, Equatable, Codable, Sendable, CustomStringConvertible {
     public init() {}
     public init(x: CGFloat, y: CGFloat) {}
@@ -1795,10 +1870,12 @@ public struct DetectHorizonRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHorizonRequest.Revision.init(from:)", [decoder]), "Vision.DetectHorizonRequest.Revision.init(from:)") }
     }
 }
+extension DetectHorizonRequest.Revision: StubFirstCase { public static var stubDefault: DetectHorizonRequest.Revision { .revision1 } }
 extension DetectHorizonRequest: StubDefault { public static var stubDefault: DetectHorizonRequest { DetectHorizonRequest() } }
 public struct CoreMLFeatureValueObservation: VisionObservation {
     public init() {}
     public var featureName: String = Stub.value("Vision.CoreMLFeatureValueObservation.featureName")
+    public var featureValue: MLSendableFeatureValue = Stub.value("Vision.CoreMLFeatureValueObservation.featureValue")
     public var uuid: UUID = Stub.value("Vision.CoreMLFeatureValueObservation.uuid")
     public var confidence: Float = Stub.value("Vision.CoreMLFeatureValueObservation.confidence")
     public var timeRange: CMTimeRange? = Stub.value("Vision.CoreMLFeatureValueObservation.timeRange")
@@ -1820,6 +1897,7 @@ public enum VisionError: Swift.Error {
     case operationFailed(String)
     case outOfBoundsError(String)
     case outOfMemory(String)
+    case pixelBufferCreationFailed(CVReturn)
     case requestCancelled(String)
     case timeout(String)
     case timeStampNotFound(String)
@@ -1864,6 +1942,7 @@ public struct DetectContoursRequest {
         public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectContoursRequest.Revision.init(from:)", [decoder]), "Vision.DetectContoursRequest.Revision.init(from:)") }
     }
 }
+extension DetectContoursRequest.Revision: StubFirstCase { public static var stubDefault: DetectContoursRequest.Revision { .revision1 } }
 extension DetectContoursRequest: StubDefault { public static var stubDefault: DetectContoursRequest { DetectContoursRequest() } }
 public struct HorizonObservation: VisionObservation {
     public init() {}
@@ -1893,7 +1972,9 @@ open class VNCoreMLModel: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { VNCoreMLModel() } }
+    public convenience init(for model: MLModel) throws { self.init(); Behaviour.call("Vision.VNCoreMLModel.init(for:)", [self, model]) }
     open var inputImageFeatureName: String { get { _stubValues.get("VNCoreMLModel.inputImageFeatureName", "Vision.VNCoreMLModel.inputImageFeatureName", Behaviour.value("Vision.VNCoreMLModel.inputImageFeatureName", [self])) } set { _stubValues.set("VNCoreMLModel.inputImageFeatureName", newValue); Behaviour.call("Vision.VNCoreMLModel.inputImageFeatureName=", [self, newValue]) } }
+    open var featureProvider: (any MLFeatureProvider)? { get { _stubValues.get("VNCoreMLModel.featureProvider", "Vision.VNCoreMLModel.featureProvider", Behaviour.value("Vision.VNCoreMLModel.featureProvider", [self])) } set { _stubValues.set("VNCoreMLModel.featureProvider", newValue); Behaviour.call("Vision.VNCoreMLModel.featureProvider=", [self, newValue]) } }
 }
 extension VNCoreMLModel: _StubMakeable {}
 open class VNCoreMLRequest: VNImageBasedRequest {
@@ -2303,10 +2384,12 @@ open class VNRecognizedObjectObservation: VNDetectedObjectObservation {
 }
 open class VNCoreMLFeatureValueObservation: VNObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNCoreMLFeatureValueObservation() } }
+    open var featureValue: MLFeatureValue { get { _stubValues.get("VNCoreMLFeatureValueObservation.featureValue", "Vision.VNCoreMLFeatureValueObservation.featureValue", Behaviour.value("Vision.VNCoreMLFeatureValueObservation.featureValue", [self])) } }
     open var featureName: String { get { _stubValues.get("VNCoreMLFeatureValueObservation.featureName", "Vision.VNCoreMLFeatureValueObservation.featureName", Behaviour.value("Vision.VNCoreMLFeatureValueObservation.featureName", [self])) } }
 }
 open class VNPixelBufferObservation: VNObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNPixelBufferObservation() } }
+    open var pixelBuffer: CVPixelBuffer { get { _stubValues.get("VNPixelBufferObservation.pixelBuffer", "Vision.VNPixelBufferObservation.pixelBuffer", Behaviour.value("Vision.VNPixelBufferObservation.pixelBuffer", [self])) } }
     open var featureName: String? { get { _stubValues.get("VNPixelBufferObservation.featureName", "Vision.VNPixelBufferObservation.featureName", Behaviour.value("Vision.VNPixelBufferObservation.featureName", [self])) } }
 }
 open class VNRectangleObservation: VNDetectedObjectObservation {
@@ -2394,6 +2477,7 @@ open class VNRecognizedPointsObservation: VNObservation {
     open var availableGroupKeys: [VNRecognizedPointGroupKey] { get { _stubValues.get("VNRecognizedPointsObservation.availableGroupKeys", "Vision.VNRecognizedPointsObservation.availableGroupKeys", Behaviour.value("Vision.VNRecognizedPointsObservation.availableGroupKeys", [self])) } }
     open func recognizedPoint(forKey pointKey: VNRecognizedPointKey) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.recognizedPoint(forKey:)", [self, pointKey]), "Vision.VNRecognizedPointsObservation.recognizedPoint(forKey:)") }
     open func recognizedPoints(forGroupKey groupKey: VNRecognizedPointGroupKey) throws -> [VNRecognizedPointKey : VNRecognizedPoint] { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.recognizedPoints(forGroupKey:)", [self, groupKey]), "Vision.VNRecognizedPointsObservation.recognizedPoints(forGroupKey:)") }
+    open func keypointsMultiArray() throws -> MLMultiArray { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.keypointsMultiArray()", [self]), "Vision.VNRecognizedPointsObservation.keypointsMultiArray()") }
 }
 open class VNHumanObservation: VNDetectedObjectObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanObservation() } }
@@ -2401,7 +2485,11 @@ open class VNHumanObservation: VNDetectedObjectObservation {
 }
 open class VNInstanceMaskObservation: VNObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNInstanceMaskObservation() } }
+    open var instanceMask: CVPixelBuffer { get { _stubValues.get("VNInstanceMaskObservation.instanceMask", "Vision.VNInstanceMaskObservation.instanceMask", Behaviour.value("Vision.VNInstanceMaskObservation.instanceMask", [self])) } }
     open var allInstances: IndexSet { get { _stubValues.get("VNInstanceMaskObservation.allInstances", "Vision.VNInstanceMaskObservation.allInstances", Behaviour.value("Vision.VNInstanceMaskObservation.allInstances", [self])) } }
+    open func generateMask(forInstances instances: IndexSet) throws -> CVPixelBuffer { Stub.answer(Behaviour.value("Vision.VNInstanceMaskObservation.generateMask(forInstances:)", [self, instances]), "Vision.VNInstanceMaskObservation.generateMask(forInstances:)") }
+    open func generateMaskedImage(ofInstances instances: IndexSet, from requestHandler: VNImageRequestHandler, croppedToInstancesExtent cropResult: Bool) throws -> CVPixelBuffer { Stub.answer(Behaviour.value("Vision.VNInstanceMaskObservation.generateMaskedImage(ofInstances:from:croppedToInstancesExtent:)", [self, instances, requestHandler, cropResult]), "Vision.VNInstanceMaskObservation.generateMaskedImage(ofInstances:from:croppedToInstancesExtent:)") }
+    open func generateScaledMaskForImage(forInstances instances: IndexSet, from requestHandler: VNImageRequestHandler) throws -> CVPixelBuffer { Stub.answer(Behaviour.value("Vision.VNInstanceMaskObservation.generateScaledMaskForImage(forInstances:from:)", [self, instances, requestHandler]), "Vision.VNInstanceMaskObservation.generateScaledMaskForImage(forInstances:from:)") }
 }
 open class VNAnimalBodyPoseObservation: VNRecognizedPointsObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNAnimalBodyPoseObservation() } }
@@ -2496,6 +2584,9 @@ open class VNRequest: NSObject {
     open class var defaultRevision: Int { get { Stub.statics.get("VNRequest.defaultRevision", "Vision.VNRequest.defaultRevision", Behaviour.value("Vision.VNRequest.defaultRevision", [])) } }
     open class var currentRevision: Int { get { Stub.statics.get("VNRequest.currentRevision", "Vision.VNRequest.currentRevision", Behaviour.value("Vision.VNRequest.currentRevision", [])) } }
     open func cancel() { Behaviour.call("Vision.VNRequest.cancel()", [self]) }
+    public var supportedComputeStageDevices: [VNComputeStage : [MLComputeDevice]] { get { _stubValues.get("VNRequest.supportedComputeStageDevices", "Vision.VNRequest.supportedComputeStageDevices", Behaviour.value("Vision.VNRequest.supportedComputeStageDevices", [self])) } }
+    public func computeDevice(for computeStage: VNComputeStage) -> MLComputeDevice? { Stub.answer(Behaviour.value("Vision.VNRequest.computeDevice(for:)", [self, computeStage]), "Vision.VNRequest.computeDevice(for:)") }
+    public func setComputeDevice(_ computeDevice: MLComputeDevice?, for computeStage: VNComputeStage) { Behaviour.call("Vision.VNRequest.setComputeDevice(_:for:)", [self, computeDevice, computeStage]) }
 }
 extension VNRequest: _StubMakeable {}
 open class VNImageBasedRequest: VNRequest {
@@ -2518,6 +2609,9 @@ open class VNImageRequestHandler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { VNImageRequestHandler() } }
+    public init(cvPixelBuffer pixelBuffer: CVPixelBuffer, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cvPixelBuffer:options:)", [self, pixelBuffer, options]) }
+    public init(cvPixelBuffer pixelBuffer: CVPixelBuffer, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cvPixelBuffer:orientation:options:)", [self, pixelBuffer, orientation, options]) }
+    public init(cvPixelBuffer pixelBuffer: CVPixelBuffer, depthData: AVDepthData, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cvPixelBuffer:depthData:orientation:options:)", [self, pixelBuffer, depthData, orientation, options]) }
     public init(cgImage image: CGImage, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cgImage:options:)", [self, image, options]) }
     public init(cgImage image: CGImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cgImage:orientation:options:)", [self, image, orientation, options]) }
     public init(ciImage image: CIImage, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(ciImage:options:)", [self, image, options]) }
@@ -2536,10 +2630,18 @@ open class VNSequenceRequestHandler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { VNSequenceRequestHandler() } }
+    open func perform(_ requests: [VNRequest], on pixelBuffer: CVPixelBuffer) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:)", [self, requests, pixelBuffer]) }
+    open func perform(_ requests: [VNRequest], on pixelBuffer: CVPixelBuffer, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:orientation:)", [self, requests, pixelBuffer, orientation]) }
+    open func perform(_ requests: [VNRequest], on image: CGImage) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:)", [self, requests, image]) }
+    open func perform(_ requests: [VNRequest], on image: CGImage, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:orientation:)", [self, requests, image, orientation]) }
+    open func perform(_ requests: [VNRequest], on image: CIImage) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:)", [self, requests, image]) }
+    open func perform(_ requests: [VNRequest], on image: CIImage, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:orientation:)", [self, requests, image, orientation]) }
     open func perform(_ requests: [VNRequest], onImageURL imageURL: URL) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageURL:)", [self, requests, imageURL]) }
     open func perform(_ requests: [VNRequest], onImageURL imageURL: URL, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageURL:orientation:)", [self, requests, imageURL, orientation]) }
     open func perform(_ requests: [VNRequest], onImageData imageData: Data) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageData:)", [self, requests, imageData]) }
     open func perform(_ requests: [VNRequest], onImageData imageData: Data, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageData:orientation:)", [self, requests, imageData, orientation]) }
+    open func perform(_ requests: [VNRequest], on sampleBuffer: CMSampleBuffer) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:)", [self, requests, sampleBuffer]) }
+    open func perform(_ requests: [VNRequest], on sampleBuffer: CMSampleBuffer, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:on:orientation:)", [self, requests, sampleBuffer, orientation]) }
 }
 extension VNSequenceRequestHandler: _StubMakeable {}
 public protocol VNRequestRevisionProviding: AnyObject {
@@ -2559,6 +2661,8 @@ open class VNStatefulRequest: VNImageBasedRequest {
 open class VNTargetedImageRequest: VNImageBasedRequest {
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNTargetedImageRequest() } }
+    public init(targetedCVPixelBuffer pixelBuffer: CVPixelBuffer, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCVPixelBuffer:options:completionHandler:)", [self, pixelBuffer, options, completionHandler]) }
+    public init(targetedCVPixelBuffer pixelBuffer: CVPixelBuffer, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCVPixelBuffer:orientation:options:completionHandler:)", [self, pixelBuffer, orientation, options, completionHandler]) }
     public init(targetedCGImage cgImage: CGImage, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCGImage:options:completionHandler:)", [self, cgImage, options, completionHandler]) }
     public init(targetedCGImage cgImage: CGImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCGImage:orientation:options:completionHandler:)", [self, cgImage, orientation, options, completionHandler]) }
     public init(targetedCIImage ciImage: CIImage, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCIImage:options:completionHandler:)", [self, ciImage, options, completionHandler]) }

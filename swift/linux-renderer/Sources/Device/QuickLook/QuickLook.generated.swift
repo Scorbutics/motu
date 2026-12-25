@@ -39,6 +39,7 @@ public struct PreviewSession: Swift.Sendable {
         case didClose
     }
 }
+extension PreviewSession.Event: StubFirstCase { public static var stubDefault: PreviewSession.Event { .didOpen } }
 extension PreviewSession: StubDefault { public static var stubDefault: PreviewSession { PreviewSession() } }
 open class QLFilePreviewRequest: NSObject {
     public let _stubValues = StubValues()

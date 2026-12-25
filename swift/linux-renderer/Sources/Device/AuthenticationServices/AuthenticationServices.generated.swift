@@ -895,6 +895,7 @@ public struct ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput {
         case write(Data)
     }
 }
+extension ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.Operation: StubFirstCase { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.Operation { .read } }
 extension ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput { ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput() } }
 public struct ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput {
     public init() {}
@@ -920,6 +921,7 @@ public struct ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement.hashValue", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement.hashValue") } }
     }
 }
+extension ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement: StubFirstCase { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement { .required } }
 extension ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput { ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput() } }
 public struct ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput {
     public init() {}
@@ -1122,9 +1124,9 @@ public enum ASImportableCredential: Codable, Hashable, Sendable {
             case sha1
             case sha256
             case sha512
-            public init?(rawValue: String) { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.TOTP.Algorithm.init(rawValue:)", [rawValue]), "AuthenticationServices.ASImportableCredential.TOTP.Algorithm.init(rawValue:)") }
+            // (Its raw value is not in the interface: Swift's own.)
             public typealias RawValue = String
-            public var rawValue: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.TOTP.Algorithm.rawValue", [self]), "AuthenticationServices.ASImportableCredential.TOTP.Algorithm.rawValue") } }
+            // (Its raw value is not in the interface: Swift's own.)
         }
     }
     public struct Note: Codable, Hashable, Sendable {
@@ -1141,6 +1143,7 @@ public enum ASImportableCredential: Codable, Hashable, Sendable {
 extension ASImportableCredential.BasicAuthentication: StubDefault { public static var stubDefault: ASImportableCredential.BasicAuthentication { ASImportableCredential.BasicAuthentication() } }
 extension ASImportableCredential.Passkey: StubDefault { public static var stubDefault: ASImportableCredential.Passkey { ASImportableCredential.Passkey() } }
 extension ASImportableCredential.CreditCard: StubDefault { public static var stubDefault: ASImportableCredential.CreditCard { ASImportableCredential.CreditCard() } }
+extension ASImportableCredential.TOTP.Algorithm: StubFirstCase { public static var stubDefault: ASImportableCredential.TOTP.Algorithm { .sha1 } }
 extension ASImportableCredential.TOTP: StubDefault { public static var stubDefault: ASImportableCredential.TOTP { ASImportableCredential.TOTP() } }
 extension ASImportableCredential.Note: StubDefault { public static var stubDefault: ASImportableCredential.Note { ASImportableCredential.Note() } }
 public struct ASImportableEditableField: Codable, Hashable, Sendable {
@@ -1162,11 +1165,12 @@ public struct ASImportableEditableField: Codable, Hashable, Sendable {
         case number
         case boolean
         case date
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableEditableField.FieldType.init(rawValue:)", [rawValue]), "AuthenticationServices.ASImportableEditableField.FieldType.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableEditableField.FieldType.rawValue", [self]), "AuthenticationServices.ASImportableEditableField.FieldType.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension ASImportableEditableField.FieldType: StubFirstCase { public static var stubDefault: ASImportableEditableField.FieldType { .string } }
 extension ASImportableEditableField: StubDefault { public static var stubDefault: ASImportableEditableField { ASImportableEditableField() } }
 public struct ASImportableItem: Codable, Hashable, Sendable {
     public init() {}
@@ -1188,11 +1192,12 @@ public struct ASImportableItem: Codable, Hashable, Sendable {
         case login
         case document
         case identity
-        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableItem.ItemType.init(rawValue:)", [rawValue]), "AuthenticationServices.ASImportableItem.ItemType.init(rawValue:)") }
+        // (Its raw value is not in the interface: Swift's own.)
         public typealias RawValue = String
-        public var rawValue: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableItem.ItemType.rawValue", [self]), "AuthenticationServices.ASImportableItem.ItemType.rawValue") } }
+        // (Its raw value is not in the interface: Swift's own.)
     }
 }
+extension ASImportableItem.ItemType: StubFirstCase { public static var stubDefault: ASImportableItem.ItemType { .login } }
 extension ASImportableItem: StubDefault { public static var stubDefault: ASImportableItem { ASImportableItem() } }
 public struct ASImportableLinkedItem: Codable, Hashable, Sendable {
     public init() {}
@@ -1225,6 +1230,7 @@ public enum ASPasskeyCredentialExtensionInput {
     case assertion(ASPasskeyAssertionCredentialExtensionInput)
     case registration(ASPasskeyRegistrationCredentialExtensionInput)
 }
+extension ASPasskeyCredentialExtensionInput: StubFirstCase { public static var stubDefault: ASPasskeyCredentialExtensionInput { .none } }
 public struct ASPasskeyRegistrationCredentialExtensionInput {
     public init() {}
     public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredentialExtensionInput.largeBlob", [self]), "AuthenticationServices.ASPasskeyRegistrationCredentialExtensionInput.largeBlob") } }
@@ -1253,6 +1259,7 @@ public struct ASPublicKeyCredentialClientData: Sendable {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPublicKeyCredentialClientData.CrossOriginValue.hashValue", [self]), "AuthenticationServices.ASPublicKeyCredentialClientData.CrossOriginValue.hashValue") } }
     }
 }
+extension ASPublicKeyCredentialClientData.CrossOriginValue: StubFirstCase { public static var stubDefault: ASPublicKeyCredentialClientData.CrossOriginValue { .crossOrigin } }
 extension ASPublicKeyCredentialClientData: StubDefault { public static var stubDefault: ASPublicKeyCredentialClientData { ASPublicKeyCredentialClientData() } }
 public enum ASAuthorizationResult: Sendable {
     case password(ASPasswordCredential)
@@ -1272,26 +1279,6 @@ public enum ASAuthorizationResult: Sendable {
     @preconcurrency @MainActor public func performAutoFillAssistedRequest(_ request: ASAuthorizationRequest) async throws -> ASAuthorizationResult { Stub.answer(Behaviour.value("AuthenticationServices.AuthorizationController.performAutoFillAssistedRequest(_:)", [self, request]), "AuthenticationServices.AuthorizationController.performAutoFillAssistedRequest(_:)") }
 }
 extension AuthorizationController: StubDefault { public static var stubDefault: AuthorizationController { AuthorizationController() } }
-@MainActor @preconcurrency public struct SignInWithAppleButton {
-    public init() {}
-    nonisolated public init(_ label: SignInWithAppleButton.Label = .signIn, onRequest: @escaping (ASAuthorizationAppleIDRequest) -> Void, onCompletion: @escaping (Result<ASAuthorization, any Error>) -> Void) {}
-    @MainActor @preconcurrency public var body: some View { EmptyView() }
-    public struct Label {
-        public init() {}
-        public static var signIn: SignInWithAppleButton.Label { get { Stub.statics.get("SignInWithAppleButton.Label.signIn", "AuthenticationServices.SignInWithAppleButton.Label.signIn", Behaviour.value("AuthenticationServices.SignInWithAppleButton.Label.signIn", [])) } }
-        public static var `continue`: SignInWithAppleButton.Label { get { Stub.statics.get("SignInWithAppleButton.Label.`continue`", "AuthenticationServices.SignInWithAppleButton.Label.`continue`", Behaviour.value("AuthenticationServices.SignInWithAppleButton.Label.`continue`", [])) } }
-        public static var signUp: SignInWithAppleButton.Label { get { Stub.statics.get("SignInWithAppleButton.Label.signUp", "AuthenticationServices.SignInWithAppleButton.Label.signUp", Behaviour.value("AuthenticationServices.SignInWithAppleButton.Label.signUp", [])) } }
-    }
-    public struct Style {
-        public init() {}
-        public static var black: SignInWithAppleButton.Style { get { Stub.statics.get("SignInWithAppleButton.Style.black", "AuthenticationServices.SignInWithAppleButton.Style.black", Behaviour.value("AuthenticationServices.SignInWithAppleButton.Style.black", [])) } }
-        public static var white: SignInWithAppleButton.Style { get { Stub.statics.get("SignInWithAppleButton.Style.white", "AuthenticationServices.SignInWithAppleButton.Style.white", Behaviour.value("AuthenticationServices.SignInWithAppleButton.Style.white", [])) } }
-        public static var whiteOutline: SignInWithAppleButton.Style { get { Stub.statics.get("SignInWithAppleButton.Style.whiteOutline", "AuthenticationServices.SignInWithAppleButton.Style.whiteOutline", Behaviour.value("AuthenticationServices.SignInWithAppleButton.Style.whiteOutline", [])) } }
-    }
-}
-extension SignInWithAppleButton.Label: StubDefault { public static var stubDefault: SignInWithAppleButton.Label { SignInWithAppleButton.Label() } }
-extension SignInWithAppleButton.Style: StubDefault { public static var stubDefault: SignInWithAppleButton.Style { SignInWithAppleButton.Style() } }
-extension SignInWithAppleButton: StubDefault { public static var stubDefault: SignInWithAppleButton { SignInWithAppleButton() } }
 @preconcurrency @MainActor public struct WebAuthenticationSession {
     public init() {}
     @preconcurrency @MainActor public func authenticate(using url: URL, callbackURLScheme: String, preferredBrowserSession: WebAuthenticationSession.BrowserSession? = nil) async throws -> URL { Stub.answer(Behaviour.value("AuthenticationServices.WebAuthenticationSession.authenticate(using:callbackURLScheme:preferredBrowserSession:)", [self, url, callbackURLScheme, preferredBrowserSession]), "AuthenticationServices.WebAuthenticationSession.authenticate(using:callbackURLScheme:preferredBrowserSession:)") }
@@ -1381,7 +1368,4 @@ extension EnvironmentValues {
 }
 extension EnvironmentValues {
     public var authorizationController: AuthorizationController { get { Stub.answer(Behaviour.value("AuthenticationServices.EnvironmentValues.authorizationController", [self]), "AuthenticationServices.EnvironmentValues.authorizationController") } }
-}
-extension View {
-    nonisolated public func signInWithAppleButtonStyle(_ style: SignInWithAppleButton.Style) -> some View { self }
 }

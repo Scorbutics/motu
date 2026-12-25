@@ -11,16 +11,15 @@
   "AVKit.swiftinterface",
   "AVKit.synthesized.swift"
  ],
- "summary": "AVKit (whole): 18 types, 169 declarations written of 19 types",
+ "summary": "AVKit (whole): 18 types, 172 declarations written of 19 types",
  "whole": true,
- "used": 7,
+ "used": 9,
  "dropped": {
-  "AVPictureInPictureController.ContentSource.init(playerLayer:)": "cannot find type 'AVPlayerLayer' in scope",
-  "AVPictureInPictureController.ContentSource.playerLayer": "cannot find type 'AVPlayerLayer' in scope",
-  "AVPictureInPictureController.init(playerLayer:)": "cannot find type 'AVPlayerLayer' in scope",
-  "AVPictureInPictureController.playerLayer": "cannot find type 'AVPlayerLayer' in scope",
+  "AVKitError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "AVRoutePickerView.customRoutingController": "cannot find type 'AVCustomRoutingController' in scope",
   "VideoPlayer": "type 'VideoPlayer<VideoOverlay>' does not conform to protocol 'View'",
-  "VideoPlayer.Body": "'some' types are only permitted in properties, subscripts, and functions"
+  "VideoPlayer.Body": "'some' types are only permitted in properties, subscripts, and functions",
+  "again: VideoPlayer": "invalid redeclaration of 'VideoPlayer'",
+  "extension VideoPlayer": "'VideoPlayer' is ambiguous for type lookup in this context"
  }
 }

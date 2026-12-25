@@ -3,5 +3,2836 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+@_exported import MotuCoreGraphics
 
+public enum AUAudioUnitBusType: Int, @unchecked Sendable {
+    case input = 1
+    case output = 2
+}
+public struct AUHostTransportStateFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var changed: AUHostTransportStateFlags { AUHostTransportStateFlags(rawValue: 1 << 0) }
+    public static var moving: AUHostTransportStateFlags { AUHostTransportStateFlags(rawValue: 1 << 1) }
+    public static var recording: AUHostTransportStateFlags { AUHostTransportStateFlags(rawValue: 1 << 2) }
+    public static var cycling: AUHostTransportStateFlags { AUHostTransportStateFlags(rawValue: 1 << 3) }
+}
+open class AUAudioUnit: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AUAudioUnit() } }
+    public init(componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = []) throws { super.init(); _stubValues.set("AUAudioUnit.componentDescription", componentDescription as AudioComponentDescription); Behaviour.call("AudioToolbox.AUAudioUnit.init(componentDescription:options:)", [self, componentDescription, options]) }
+    public convenience init(componentDescription: AudioComponentDescription) throws { self.init(); _stubValues.set("AUAudioUnit.componentDescription", componentDescription as AudioComponentDescription); Behaviour.call("AudioToolbox.AUAudioUnit.init(componentDescription:)", [self, componentDescription]) }
+    open class func instantiate(with componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = [], completionHandler: @escaping (AUAudioUnit?, (any Error)?) -> Void) { Behaviour.call("AudioToolbox.AUAudioUnit.instantiate(with:options:completionHandler:)", [componentDescription, options, completionHandler]) }
+    open class func instantiate(with componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = []) async throws -> AUAudioUnit { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnit.instantiate(with:options:)", [componentDescription, options]), "AudioToolbox.AUAudioUnit.instantiate(with:options:)") }
+    open var componentDescription: AudioComponentDescription { get { _stubValues.get("AUAudioUnit.componentDescription", "AudioToolbox.AUAudioUnit.componentDescription", Behaviour.value("AudioToolbox.AUAudioUnit.componentDescription", [self])) } }
+    open var component: AudioComponent { get { _stubValues.get("AUAudioUnit.component", "AudioToolbox.AUAudioUnit.component", Behaviour.value("AudioToolbox.AUAudioUnit.component", [self])) } }
+    open var componentName: String? { get { _stubValues.get("AUAudioUnit.componentName", "AudioToolbox.AUAudioUnit.componentName", Behaviour.value("AudioToolbox.AUAudioUnit.componentName", [self])) } }
+    open var audioUnitName: String? { get { _stubValues.get("AUAudioUnit.audioUnitName", "AudioToolbox.AUAudioUnit.audioUnitName", Behaviour.value("AudioToolbox.AUAudioUnit.audioUnitName", [self])) } }
+    open var manufacturerName: String? { get { _stubValues.get("AUAudioUnit.manufacturerName", "AudioToolbox.AUAudioUnit.manufacturerName", Behaviour.value("AudioToolbox.AUAudioUnit.manufacturerName", [self])) } }
+    open var audioUnitShortName: String? { get { _stubValues.get("AUAudioUnit.audioUnitShortName", "AudioToolbox.AUAudioUnit.audioUnitShortName", Behaviour.value("AudioToolbox.AUAudioUnit.audioUnitShortName", [self])) } }
+    open var componentVersion: UInt32 { get { _stubValues.get("AUAudioUnit.componentVersion", "AudioToolbox.AUAudioUnit.componentVersion", Behaviour.value("AudioToolbox.AUAudioUnit.componentVersion", [self])) } }
+    open func allocateRenderResources() throws { Behaviour.call("AudioToolbox.AUAudioUnit.allocateRenderResources()", [self]) }
+    open func deallocateRenderResources() { Behaviour.call("AudioToolbox.AUAudioUnit.deallocateRenderResources()", [self]) }
+    open var renderResourcesAllocated: Bool { get { _stubValues.get("AUAudioUnit.renderResourcesAllocated", "AudioToolbox.AUAudioUnit.renderResourcesAllocated", Behaviour.value("AudioToolbox.AUAudioUnit.renderResourcesAllocated", [self])) } }
+    open func reset() { Behaviour.call("AudioToolbox.AUAudioUnit.reset()", [self]) }
+    open var inputBusses: AUAudioUnitBusArray { get { _stubValues.get("AUAudioUnit.inputBusses", "AudioToolbox.AUAudioUnit.inputBusses", Behaviour.value("AudioToolbox.AUAudioUnit.inputBusses", [self])) } }
+    open var outputBusses: AUAudioUnitBusArray { get { _stubValues.get("AUAudioUnit.outputBusses", "AudioToolbox.AUAudioUnit.outputBusses", Behaviour.value("AudioToolbox.AUAudioUnit.outputBusses", [self])) } }
+    open var scheduleParameterBlock: AUScheduleParameterBlock { get { _stubValues.get("AUAudioUnit.scheduleParameterBlock", "AudioToolbox.AUAudioUnit.scheduleParameterBlock", Behaviour.value("AudioToolbox.AUAudioUnit.scheduleParameterBlock", [self])) } }
+    open func removeRenderObserver(_ token: Int) { Behaviour.call("AudioToolbox.AUAudioUnit.removeRenderObserver(_:)", [self, token]) }
+    open var maximumFramesToRender: AUAudioFrameCount { get { _stubValues.get("AUAudioUnit.maximumFramesToRender", "AudioToolbox.AUAudioUnit.maximumFramesToRender", Behaviour.value("AudioToolbox.AUAudioUnit.maximumFramesToRender", [self])) } set { _stubValues.set("AUAudioUnit.maximumFramesToRender", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.maximumFramesToRender=", [self, newValue]) } }
+    open var parameterTree: AUParameterTree? { get { _stubValues.get("AUAudioUnit.parameterTree", "AudioToolbox.AUAudioUnit.parameterTree", Behaviour.value("AudioToolbox.AUAudioUnit.parameterTree", [self])) } set { _stubValues.set("AUAudioUnit.parameterTree", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.parameterTree=", [self, newValue]) } }
+    open func parametersForOverview(withCount count: Int) -> [NSNumber] { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnit.parametersForOverview(withCount:)", [self, count]), "AudioToolbox.AUAudioUnit.parametersForOverview(withCount:)") }
+    open var allParameterValues: Bool { get { _stubValues.get("AUAudioUnit.allParameterValues", "AudioToolbox.AUAudioUnit.allParameterValues", Behaviour.value("AudioToolbox.AUAudioUnit.allParameterValues", [self])) } }
+    open var isMusicDeviceOrEffect: Bool { get { _stubValues.get("AUAudioUnit.isMusicDeviceOrEffect", "AudioToolbox.AUAudioUnit.isMusicDeviceOrEffect", Behaviour.value("AudioToolbox.AUAudioUnit.isMusicDeviceOrEffect", [self])) } }
+    open var virtualMIDICableCount: Int { get { _stubValues.get("AUAudioUnit.virtualMIDICableCount", "AudioToolbox.AUAudioUnit.virtualMIDICableCount", Behaviour.value("AudioToolbox.AUAudioUnit.virtualMIDICableCount", [self])) } }
+    open var scheduleMIDIEventBlock: AUScheduleMIDIEventBlock? { get { _stubValues.get("AUAudioUnit.scheduleMIDIEventBlock", "AudioToolbox.AUAudioUnit.scheduleMIDIEventBlock", Behaviour.value("AudioToolbox.AUAudioUnit.scheduleMIDIEventBlock", [self])) } }
+    open var midiOutputNames: [String] { get { _stubValues.get("AUAudioUnit.midiOutputNames", "AudioToolbox.AUAudioUnit.midiOutputNames", Behaviour.value("AudioToolbox.AUAudioUnit.midiOutputNames", [self])) } }
+    open var providesUserInterface: Bool { get { _stubValues.get("AUAudioUnit.providesUserInterface", "AudioToolbox.AUAudioUnit.providesUserInterface", Behaviour.value("AudioToolbox.AUAudioUnit.providesUserInterface", [self])) } }
+    open var midiOutputEventBlock: AUMIDIOutputEventBlock? { get { _stubValues.get("AUAudioUnit.midiOutputEventBlock", "AudioToolbox.AUAudioUnit.midiOutputEventBlock", Behaviour.value("AudioToolbox.AUAudioUnit.midiOutputEventBlock", [self])) } set { _stubValues.set("AUAudioUnit.midiOutputEventBlock", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.midiOutputEventBlock=", [self, newValue]) } }
+    open var fullState: [String : Any]? { get { _stubValues.get("AUAudioUnit.fullState", "AudioToolbox.AUAudioUnit.fullState", Behaviour.value("AudioToolbox.AUAudioUnit.fullState", [self])) } set { _stubValues.set("AUAudioUnit.fullState", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.fullState=", [self, newValue]) } }
+    open var fullStateForDocument: [String : Any]? { get { _stubValues.get("AUAudioUnit.fullStateForDocument", "AudioToolbox.AUAudioUnit.fullStateForDocument", Behaviour.value("AudioToolbox.AUAudioUnit.fullStateForDocument", [self])) } set { _stubValues.set("AUAudioUnit.fullStateForDocument", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.fullStateForDocument=", [self, newValue]) } }
+    open var factoryPresets: [AUAudioUnitPreset]? { get { _stubValues.get("AUAudioUnit.factoryPresets", "AudioToolbox.AUAudioUnit.factoryPresets", Behaviour.value("AudioToolbox.AUAudioUnit.factoryPresets", [self])) } }
+    open var userPresets: [AUAudioUnitPreset] { get { _stubValues.get("AUAudioUnit.userPresets", "AudioToolbox.AUAudioUnit.userPresets", Behaviour.value("AudioToolbox.AUAudioUnit.userPresets", [self])) } }
+    open func saveUserPreset(_ userPreset: AUAudioUnitPreset) throws { Behaviour.call("AudioToolbox.AUAudioUnit.saveUserPreset(_:)", [self, userPreset]) }
+    open func deleteUserPreset(_ userPreset: AUAudioUnitPreset) throws { Behaviour.call("AudioToolbox.AUAudioUnit.deleteUserPreset(_:)", [self, userPreset]) }
+    open func presetState(for userPreset: AUAudioUnitPreset) throws -> [String : Any] { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnit.presetState(for:)", [self, userPreset]), "AudioToolbox.AUAudioUnit.presetState(for:)") }
+    open var supportsUserPresets: Bool { get { _stubValues.get("AUAudioUnit.supportsUserPresets", "AudioToolbox.AUAudioUnit.supportsUserPresets", Behaviour.value("AudioToolbox.AUAudioUnit.supportsUserPresets", [self])) } }
+    open var currentPreset: AUAudioUnitPreset? { get { _stubValues.get("AUAudioUnit.currentPreset", "AudioToolbox.AUAudioUnit.currentPreset", Behaviour.value("AudioToolbox.AUAudioUnit.currentPreset", [self])) } set { _stubValues.set("AUAudioUnit.currentPreset", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.currentPreset=", [self, newValue]) } }
+    open var latency: TimeInterval { get { _stubValues.get("AUAudioUnit.latency", "AudioToolbox.AUAudioUnit.latency", Behaviour.value("AudioToolbox.AUAudioUnit.latency", [self])) } }
+    open var tailTime: TimeInterval { get { _stubValues.get("AUAudioUnit.tailTime", "AudioToolbox.AUAudioUnit.tailTime", Behaviour.value("AudioToolbox.AUAudioUnit.tailTime", [self])) } }
+    open var renderQuality: Int { get { _stubValues.get("AUAudioUnit.renderQuality", "AudioToolbox.AUAudioUnit.renderQuality", Behaviour.value("AudioToolbox.AUAudioUnit.renderQuality", [self])) } set { _stubValues.set("AUAudioUnit.renderQuality", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.renderQuality=", [self, newValue]) } }
+    open var shouldBypassEffect: Bool { get { _stubValues.get("AUAudioUnit.shouldBypassEffect", "AudioToolbox.AUAudioUnit.shouldBypassEffect", Behaviour.value("AudioToolbox.AUAudioUnit.shouldBypassEffect", [self])) } set { _stubValues.set("AUAudioUnit.shouldBypassEffect", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.shouldBypassEffect=", [self, newValue]) } }
+    open var canProcessInPlace: Bool { get { _stubValues.get("AUAudioUnit.canProcessInPlace", "AudioToolbox.AUAudioUnit.canProcessInPlace", Behaviour.value("AudioToolbox.AUAudioUnit.canProcessInPlace", [self])) } }
+    open var isRenderingOffline: Bool { get { _stubValues.get("AUAudioUnit.isRenderingOffline", "AudioToolbox.AUAudioUnit.isRenderingOffline", Behaviour.value("AudioToolbox.AUAudioUnit.isRenderingOffline", [self])) } set { _stubValues.set("AUAudioUnit.isRenderingOffline", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.isRenderingOffline=", [self, newValue]) } }
+    open var channelCapabilities: [NSNumber]? { get { _stubValues.get("AUAudioUnit.channelCapabilities", "AudioToolbox.AUAudioUnit.channelCapabilities", Behaviour.value("AudioToolbox.AUAudioUnit.channelCapabilities", [self])) } }
+    open var musicalContextBlock: AUHostMusicalContextBlock? { get { _stubValues.get("AUAudioUnit.musicalContextBlock", "AudioToolbox.AUAudioUnit.musicalContextBlock", Behaviour.value("AudioToolbox.AUAudioUnit.musicalContextBlock", [self])) } set { _stubValues.set("AUAudioUnit.musicalContextBlock", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.musicalContextBlock=", [self, newValue]) } }
+    open var transportStateBlock: AUHostTransportStateBlock? { get { _stubValues.get("AUAudioUnit.transportStateBlock", "AudioToolbox.AUAudioUnit.transportStateBlock", Behaviour.value("AudioToolbox.AUAudioUnit.transportStateBlock", [self])) } set { _stubValues.set("AUAudioUnit.transportStateBlock", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.transportStateBlock=", [self, newValue]) } }
+    open var contextName: String? { get { _stubValues.get("AUAudioUnit.contextName", "AudioToolbox.AUAudioUnit.contextName", Behaviour.value("AudioToolbox.AUAudioUnit.contextName", [self])) } set { _stubValues.set("AUAudioUnit.contextName", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.contextName=", [self, newValue]) } }
+    open var migrateFromPlugin: [Any] { get { _stubValues.get("AUAudioUnit.migrateFromPlugin", "AudioToolbox.AUAudioUnit.migrateFromPlugin", Behaviour.value("AudioToolbox.AUAudioUnit.migrateFromPlugin", [self])) } }
+    open var supportsMPE: Bool { get { _stubValues.get("AUAudioUnit.supportsMPE", "AudioToolbox.AUAudioUnit.supportsMPE", Behaviour.value("AudioToolbox.AUAudioUnit.supportsMPE", [self])) } }
+    open var channelMap: [NSNumber]? { get { _stubValues.get("AUAudioUnit.channelMap", "AudioToolbox.AUAudioUnit.channelMap", Behaviour.value("AudioToolbox.AUAudioUnit.channelMap", [self])) } set { _stubValues.set("AUAudioUnit.channelMap", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.channelMap=", [self, newValue]) } }
+    open func messageChannel(for channelName: String) -> any AUMessageChannel { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnit.messageChannel(for:)", [self, channelName]), "AudioToolbox.AUAudioUnit.messageChannel(for:)") }
+    open var canPerformInput: Bool { get { _stubValues.get("AUAudioUnit.canPerformInput", "AudioToolbox.AUAudioUnit.canPerformInput", Behaviour.value("AudioToolbox.AUAudioUnit.canPerformInput", [self])) } }
+    open var canPerformOutput: Bool { get { _stubValues.get("AUAudioUnit.canPerformOutput", "AudioToolbox.AUAudioUnit.canPerformOutput", Behaviour.value("AudioToolbox.AUAudioUnit.canPerformOutput", [self])) } }
+    open var isInputEnabled: Bool { get { _stubValues.get("AUAudioUnit.isInputEnabled", "AudioToolbox.AUAudioUnit.isInputEnabled", Behaviour.value("AudioToolbox.AUAudioUnit.isInputEnabled", [self])) } set { _stubValues.set("AUAudioUnit.isInputEnabled", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.isInputEnabled=", [self, newValue]) } }
+    open var isOutputEnabled: Bool { get { _stubValues.get("AUAudioUnit.isOutputEnabled", "AudioToolbox.AUAudioUnit.isOutputEnabled", Behaviour.value("AudioToolbox.AUAudioUnit.isOutputEnabled", [self])) } set { _stubValues.set("AUAudioUnit.isOutputEnabled", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.isOutputEnabled=", [self, newValue]) } }
+    open var isRunning: Bool { get { _stubValues.get("AUAudioUnit.isRunning", "AudioToolbox.AUAudioUnit.isRunning", Behaviour.value("AudioToolbox.AUAudioUnit.isRunning", [self])) } }
+    open func startHardware() throws { Behaviour.call("AudioToolbox.AUAudioUnit.startHardware()", [self]) }
+    open func stopHardware() { Behaviour.call("AudioToolbox.AUAudioUnit.stopHardware()", [self]) }
+    open class func registerSubclass(_ cls: AnyClass, as componentDescription: AudioComponentDescription, name: String, version: UInt32) { Behaviour.call("AudioToolbox.AUAudioUnit.registerSubclass(_:as:name:version:)", [cls, componentDescription, name, version]) }
+    open var midiOutputBufferSizeHint: Int { get { _stubValues.get("AUAudioUnit.midiOutputBufferSizeHint", "AudioToolbox.AUAudioUnit.midiOutputBufferSizeHint", Behaviour.value("AudioToolbox.AUAudioUnit.midiOutputBufferSizeHint", [self])) } set { _stubValues.set("AUAudioUnit.midiOutputBufferSizeHint", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.midiOutputBufferSizeHint=", [self, newValue]) } }
+    open func setRenderResourcesAllocated(_ flag: Bool) { Behaviour.call("AudioToolbox.AUAudioUnit.setRenderResourcesAllocated(_:)", [self, flag]) }
+}
+extension AUAudioUnit: _StubMakeable {}
+open class AUAudioUnitBusArray: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AUAudioUnitBusArray() } }
+    public init(audioUnit owner: AUAudioUnit, busType: AUAudioUnitBusType, busses busArray: [AUAudioUnitBus]) { super.init(); _stubValues.set("AUAudioUnitBusArray.busType", busType as AUAudioUnitBusType); Behaviour.call("AudioToolbox.AUAudioUnitBusArray.init(audioUnit:busType:busses:)", [self, owner, busType, busArray]) }
+    public convenience init(audioUnit owner: AUAudioUnit, busType: AUAudioUnitBusType) { self.init(); _stubValues.set("AUAudioUnitBusArray.busType", busType as AUAudioUnitBusType); Behaviour.call("AudioToolbox.AUAudioUnitBusArray.init(audioUnit:busType:)", [self, owner, busType]) }
+    open var count: Int { get { _stubValues.get("AUAudioUnitBusArray.count", "AudioToolbox.AUAudioUnitBusArray.count", Behaviour.value("AudioToolbox.AUAudioUnitBusArray.count", [self])) } }
+    open subscript(index: Int) -> AUAudioUnitBus { get { Stub.value("AudioToolbox.AUAudioUnitBusArray.subscript(index:)") } }
+    open var isCountChangeable: Bool { get { _stubValues.get("AUAudioUnitBusArray.isCountChangeable", "AudioToolbox.AUAudioUnitBusArray.isCountChangeable", Behaviour.value("AudioToolbox.AUAudioUnitBusArray.isCountChangeable", [self])) } }
+    open func setBusCount(_ count: Int) throws { Behaviour.call("AudioToolbox.AUAudioUnitBusArray.setBusCount(_:)", [self, count]) }
+    open func addObserver(toAllBusses observer: NSObject, forKeyPath keyPath: String, options: NSKeyValueObservingOptions = [], context: UnsafeMutableRawPointer?) { Behaviour.call("AudioToolbox.AUAudioUnitBusArray.addObserver(toAllBusses:forKeyPath:options:context:)", [self, observer, keyPath, options, context]) }
+    open func removeObserver(fromAllBusses observer: NSObject, forKeyPath keyPath: String, context: UnsafeMutableRawPointer?) { Behaviour.call("AudioToolbox.AUAudioUnitBusArray.removeObserver(fromAllBusses:forKeyPath:context:)", [self, observer, keyPath, context]) }
+    open var ownerAudioUnit: AUAudioUnit { get { _stubValues.get("AUAudioUnitBusArray.ownerAudioUnit", "AudioToolbox.AUAudioUnitBusArray.ownerAudioUnit", Behaviour.value("AudioToolbox.AUAudioUnitBusArray.ownerAudioUnit", [self])) } }
+    open var busType: AUAudioUnitBusType { get { _stubValues.get("AUAudioUnitBusArray.busType", "AudioToolbox.AUAudioUnitBusArray.busType", Behaviour.value("AudioToolbox.AUAudioUnitBusArray.busType", [self])) } }
+    open func replaceBusses(_ busArray: [AUAudioUnitBus]) { Behaviour.call("AudioToolbox.AUAudioUnitBusArray.replaceBusses(_:)", [self, busArray]) }
+}
+extension AUAudioUnitBusArray: _StubMakeable {}
+open class AUAudioUnitBus: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AUAudioUnitBus() } }
+    open var shouldAllocateBuffer: Bool { get { _stubValues.get("AUAudioUnitBus.shouldAllocateBuffer", "AudioToolbox.AUAudioUnitBus.shouldAllocateBuffer", Behaviour.value("AudioToolbox.AUAudioUnitBus.shouldAllocateBuffer", [self])) } set { _stubValues.set("AUAudioUnitBus.shouldAllocateBuffer", newValue); Behaviour.call("AudioToolbox.AUAudioUnitBus.shouldAllocateBuffer=", [self, newValue]) } }
+    open var isEnabled: Bool { get { _stubValues.get("AUAudioUnitBus.isEnabled", "AudioToolbox.AUAudioUnitBus.isEnabled", Behaviour.value("AudioToolbox.AUAudioUnitBus.isEnabled", [self])) } set { _stubValues.set("AUAudioUnitBus.isEnabled", newValue); Behaviour.call("AudioToolbox.AUAudioUnitBus.isEnabled=", [self, newValue]) } }
+    open var name: String? { get { _stubValues.get("AUAudioUnitBus.name", "AudioToolbox.AUAudioUnitBus.name", Behaviour.value("AudioToolbox.AUAudioUnitBus.name", [self])) } set { _stubValues.set("AUAudioUnitBus.name", newValue); Behaviour.call("AudioToolbox.AUAudioUnitBus.name=", [self, newValue]) } }
+    open var index: Int { get { _stubValues.get("AUAudioUnitBus.index", "AudioToolbox.AUAudioUnitBus.index", Behaviour.value("AudioToolbox.AUAudioUnitBus.index", [self])) } }
+    open var busType: AUAudioUnitBusType { get { _stubValues.get("AUAudioUnitBus.busType", "AudioToolbox.AUAudioUnitBus.busType", Behaviour.value("AudioToolbox.AUAudioUnitBus.busType", [self])) } }
+    open var ownerAudioUnit: AUAudioUnit { get { _stubValues.get("AUAudioUnitBus.ownerAudioUnit", "AudioToolbox.AUAudioUnitBus.ownerAudioUnit", Behaviour.value("AudioToolbox.AUAudioUnitBus.ownerAudioUnit", [self])) } }
+    open var supportedChannelLayoutTags: [NSNumber]? { get { _stubValues.get("AUAudioUnitBus.supportedChannelLayoutTags", "AudioToolbox.AUAudioUnitBus.supportedChannelLayoutTags", Behaviour.value("AudioToolbox.AUAudioUnitBus.supportedChannelLayoutTags", [self])) } }
+    open var contextPresentationLatency: TimeInterval { get { _stubValues.get("AUAudioUnitBus.contextPresentationLatency", "AudioToolbox.AUAudioUnitBus.contextPresentationLatency", Behaviour.value("AudioToolbox.AUAudioUnitBus.contextPresentationLatency", [self])) } set { _stubValues.set("AUAudioUnitBus.contextPresentationLatency", newValue); Behaviour.call("AudioToolbox.AUAudioUnitBus.contextPresentationLatency=", [self, newValue]) } }
+    open var supportedChannelCounts: [NSNumber]? { get { _stubValues.get("AUAudioUnitBus.supportedChannelCounts", "AudioToolbox.AUAudioUnitBus.supportedChannelCounts", Behaviour.value("AudioToolbox.AUAudioUnitBus.supportedChannelCounts", [self])) } set { _stubValues.set("AUAudioUnitBus.supportedChannelCounts", newValue); Behaviour.call("AudioToolbox.AUAudioUnitBus.supportedChannelCounts=", [self, newValue]) } }
+    open var maximumChannelCount: AUAudioChannelCount { get { _stubValues.get("AUAudioUnitBus.maximumChannelCount", "AudioToolbox.AUAudioUnitBus.maximumChannelCount", Behaviour.value("AudioToolbox.AUAudioUnitBus.maximumChannelCount", [self])) } set { _stubValues.set("AUAudioUnitBus.maximumChannelCount", newValue); Behaviour.call("AudioToolbox.AUAudioUnitBus.maximumChannelCount=", [self, newValue]) } }
+}
+extension AUAudioUnitBus: _StubMakeable {}
+open class AUAudioUnitPreset: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AUAudioUnitPreset() } }
+    open var number: Int { get { _stubValues.get("AUAudioUnitPreset.number", "AudioToolbox.AUAudioUnitPreset.number", Behaviour.value("AudioToolbox.AUAudioUnitPreset.number", [self])) } set { _stubValues.set("AUAudioUnitPreset.number", newValue); Behaviour.call("AudioToolbox.AUAudioUnitPreset.number=", [self, newValue]) } }
+    open var name: String { get { _stubValues.get("AUAudioUnitPreset.name", "AudioToolbox.AUAudioUnitPreset.name", Behaviour.value("AudioToolbox.AUAudioUnitPreset.name", [self])) } set { _stubValues.set("AUAudioUnitPreset.name", newValue); Behaviour.call("AudioToolbox.AUAudioUnitPreset.name=", [self, newValue]) } }
+}
+extension AUAudioUnitPreset: _StubMakeable {}
+public protocol AUMessageChannel: AnyObject {
+    func callAudioUnit(_ message: [AnyHashable : Any]) -> [AnyHashable : Any]
+    var callHostBlock: CallHostBlock? { get set }
+}
+extension AUMessageChannel {
+    public func callAudioUnit(_ message: [AnyHashable : Any]) -> [AnyHashable : Any] { Stub.answer(Behaviour.value("AudioToolbox.AUMessageChannel.callAudioUnit(_:)", [message]), "AudioToolbox.AUMessageChannel.callAudioUnit(_:)") }
+    public var callHostBlock: CallHostBlock? { get { Stub.answer(Behaviour.value("AudioToolbox.AUMessageChannel.callHostBlock", [self]), "AudioToolbox.AUMessageChannel.callHostBlock") } set { Behaviour.call("AudioToolbox.AUMessageChannel.callHostBlock=", [self, newValue]) } }
+}
+public enum AURenderEventType: UInt8, @unchecked Sendable {
+    case parameter = 1
+    case parameterRamp = 2
+    case MIDI = 8
+    case midiSysEx = 9
+    case midiEventList = 10
+}
+public struct AURenderEventHeader {
+    public init() {}
+    public init(next: UnsafeMutablePointer<AURenderEvent>?, eventSampleTime: AUEventSampleTime, eventType: AURenderEventType, reserved: UInt8) { self.next = next ; self.eventSampleTime = eventSampleTime ; self.eventType = eventType ; self.reserved = reserved }
+    public var next: UnsafeMutablePointer<AURenderEvent>? = Stub.value("AudioToolbox.AURenderEventHeader.next")
+    public var eventSampleTime: AUEventSampleTime = Stub.value("AudioToolbox.AURenderEventHeader.eventSampleTime")
+    public var eventType: AURenderEventType = Stub.value("AudioToolbox.AURenderEventHeader.eventType")
+    public var reserved: UInt8 = Stub.value("AudioToolbox.AURenderEventHeader.reserved")
+}
+extension AURenderEventHeader: StubDefault { public static var stubDefault: AURenderEventHeader { AURenderEventHeader() } }
+public struct AUParameterEvent {
+    public init() {}
+    public init(next: UnsafeMutablePointer<AURenderEvent>?, eventSampleTime: AUEventSampleTime, eventType: AURenderEventType, reserved: (UInt8, UInt8, UInt8), rampDurationSampleFrames: AUAudioFrameCount, parameterAddress: AUParameterAddress, value: AUValue) { self.next = next ; self.eventSampleTime = eventSampleTime ; self.eventType = eventType ; self.reserved = reserved ; self.rampDurationSampleFrames = rampDurationSampleFrames ; self.parameterAddress = parameterAddress ; self.value = value }
+    public var next: UnsafeMutablePointer<AURenderEvent>? = Stub.value("AudioToolbox.AUParameterEvent.next")
+    public var eventSampleTime: AUEventSampleTime = Stub.value("AudioToolbox.AUParameterEvent.eventSampleTime")
+    public var eventType: AURenderEventType = Stub.value("AudioToolbox.AUParameterEvent.eventType")
+    public var reserved: (UInt8, UInt8, UInt8) = Stub.value("AudioToolbox.AUParameterEvent.reserved")
+    public var rampDurationSampleFrames: AUAudioFrameCount = Stub.value("AudioToolbox.AUParameterEvent.rampDurationSampleFrames")
+    public var parameterAddress: AUParameterAddress = Stub.value("AudioToolbox.AUParameterEvent.parameterAddress")
+    public var value: AUValue = Stub.value("AudioToolbox.AUParameterEvent.value")
+}
+extension AUParameterEvent: StubDefault { public static var stubDefault: AUParameterEvent { AUParameterEvent() } }
+public struct AUMIDIEvent {
+    public init() {}
+    public init(next: UnsafeMutablePointer<AURenderEvent>?, eventSampleTime: AUEventSampleTime, eventType: AURenderEventType, reserved: UInt8, length: UInt16, cable: UInt8, data: (UInt8, UInt8, UInt8)) { self.next = next ; self.eventSampleTime = eventSampleTime ; self.eventType = eventType ; self.reserved = reserved ; self.length = length ; self.cable = cable ; self.data = data }
+    public var next: UnsafeMutablePointer<AURenderEvent>? = Stub.value("AudioToolbox.AUMIDIEvent.next")
+    public var eventSampleTime: AUEventSampleTime = Stub.value("AudioToolbox.AUMIDIEvent.eventSampleTime")
+    public var eventType: AURenderEventType = Stub.value("AudioToolbox.AUMIDIEvent.eventType")
+    public var reserved: UInt8 = Stub.value("AudioToolbox.AUMIDIEvent.reserved")
+    public var length: UInt16 = Stub.value("AudioToolbox.AUMIDIEvent.length")
+    public var cable: UInt8 = Stub.value("AudioToolbox.AUMIDIEvent.cable")
+    public var data: (UInt8, UInt8, UInt8) = Stub.value("AudioToolbox.AUMIDIEvent.data")
+}
+extension AUMIDIEvent: StubDefault { public static var stubDefault: AUMIDIEvent { AUMIDIEvent() } }
+public struct AUMIDIEventList {
+    public init() {}
+    public var next: UnsafeMutablePointer<AURenderEvent>? = Stub.value("AudioToolbox.AUMIDIEventList.next")
+    public var eventSampleTime: AUEventSampleTime = Stub.value("AudioToolbox.AUMIDIEventList.eventSampleTime")
+    public var eventType: AURenderEventType = Stub.value("AudioToolbox.AUMIDIEventList.eventType")
+    public var reserved: UInt8 = Stub.value("AudioToolbox.AUMIDIEventList.reserved")
+    public var cable: UInt8 = Stub.value("AudioToolbox.AUMIDIEventList.cable")
+}
+extension AUMIDIEventList: StubDefault { public static var stubDefault: AUMIDIEventList { AUMIDIEventList() } }
+public struct AURenderEvent {
+    public init(head: AURenderEventHeader) { self.head = head }
+    public init(parameter: AUParameterEvent) { self.parameter = parameter }
+    public init(MIDI: AUMIDIEvent) { self.MIDI = MIDI }
+    public init(MIDIEventsList: AUMIDIEventList) { self.MIDIEventsList = MIDIEventsList }
+    public init() {}
+    public var head: AURenderEventHeader = Stub.value("AudioToolbox.AURenderEvent.head")
+    public var parameter: AUParameterEvent = Stub.value("AudioToolbox.AURenderEvent.parameter")
+    public var MIDI: AUMIDIEvent = Stub.value("AudioToolbox.AURenderEvent.MIDI")
+    public var MIDIEventsList: AUMIDIEventList = Stub.value("AudioToolbox.AURenderEvent.MIDIEventsList")
+}
+extension AURenderEvent: StubDefault { public static var stubDefault: AURenderEvent { AURenderEvent() } }
+open class AUAudioUnitV2Bridge: AUAudioUnit {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AUAudioUnitV2Bridge() } }
+    open var audioUnit: AudioUnit { get { _stubValues.get("AUAudioUnitV2Bridge.audioUnit", "AudioToolbox.AUAudioUnitV2Bridge.audioUnit", Behaviour.value("AudioToolbox.AUAudioUnitV2Bridge.audioUnit", [self])) } }
+}
+public protocol AUAudioUnitFactory: AnyObject {
+    func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit
+}
+extension AUAudioUnitFactory {
+    public func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnitFactory.createAudioUnit(with:)", [desc]), "AudioToolbox.AUAudioUnitFactory.createAudioUnit(with:)") }
+}
+public struct AudioUnitRenderActionFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var unitRenderAction_PreRender: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 0) }
+    public static var unitRenderAction_PostRender: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 1) }
+    public static var unitRenderAction_OutputIsSilence: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 2) }
+    public static var offlineUnitRenderAction_Preflight: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 3) }
+    public static var offlineUnitRenderAction_Render: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 4) }
+    public static var offlineUnitRenderAction_Complete: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 5) }
+    public static var unitRenderAction_PostRenderError: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 6) }
+    public static var unitRenderAction_DoNotCheckRenderArgs: AudioUnitRenderActionFlags { AudioUnitRenderActionFlags(rawValue: 1 << 7) }
+}
+public enum AUParameterEventType: UInt32, @unchecked Sendable {
+    case parameterEvent_Immediate = 1
+    case parameterEvent_Ramped = 2
+}
+public struct AudioUnitParameterEvent {
+    public init() {}
+    public init(scope: AudioUnitScope, element: AudioUnitElement, parameter: AudioUnitParameterID, eventType: AUParameterEventType, eventValues: AudioUnitParameterEvent.__Unnamed_union_eventValues) { self.scope = scope ; self.element = element ; self.parameter = parameter ; self.eventType = eventType ; self.eventValues = eventValues }
+    public var scope: AudioUnitScope = Stub.value("AudioToolbox.AudioUnitParameterEvent.scope")
+    public var element: AudioUnitElement = Stub.value("AudioToolbox.AudioUnitParameterEvent.element")
+    public var parameter: AudioUnitParameterID = Stub.value("AudioToolbox.AudioUnitParameterEvent.parameter")
+    public var eventType: AUParameterEventType = Stub.value("AudioToolbox.AudioUnitParameterEvent.eventType")
+    public var eventValues: AudioUnitParameterEvent.__Unnamed_union_eventValues = Stub.value("AudioToolbox.AudioUnitParameterEvent.eventValues")
+    public struct __Unnamed_union_eventValues {
+        public init() {}
+        public var ramp: AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.ramp")
+        public var immediate: AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_immediate = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.immediate")
+        public struct __Unnamed_struct_ramp {
+            public init() {}
+            public var startBufferOffset: Int32 = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp.startBufferOffset")
+            public var durationInFrames: UInt32 = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp.durationInFrames")
+            public var startValue: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp.startValue")
+            public var endValue: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp.endValue")
+        }
+        public struct __Unnamed_struct_immediate {
+            public init() {}
+            public var bufferOffset: UInt32 = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_immediate.bufferOffset")
+            public var value: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_immediate.value")
+        }
+    }
+}
+extension AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp: StubDefault { public static var stubDefault: AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp { AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_ramp() } }
+extension AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_immediate: StubDefault { public static var stubDefault: AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_immediate { AudioUnitParameterEvent.__Unnamed_union_eventValues.__Unnamed_struct_immediate() } }
+extension AudioUnitParameterEvent.__Unnamed_union_eventValues: StubDefault { public static var stubDefault: AudioUnitParameterEvent.__Unnamed_union_eventValues { AudioUnitParameterEvent.__Unnamed_union_eventValues() } }
+extension AudioUnitParameterEvent: StubDefault { public static var stubDefault: AudioUnitParameterEvent { AudioUnitParameterEvent() } }
+public struct AudioUnitParameter {
+    public init() {}
+    public init(mAudioUnit: AudioUnit, mParameterID: AudioUnitParameterID, mScope: AudioUnitScope, mElement: AudioUnitElement) { self.mAudioUnit = mAudioUnit ; self.mParameterID = mParameterID ; self.mScope = mScope ; self.mElement = mElement }
+    public var mAudioUnit: AudioUnit = Stub.value("AudioToolbox.AudioUnitParameter.mAudioUnit")
+    public var mParameterID: AudioUnitParameterID = Stub.value("AudioToolbox.AudioUnitParameter.mParameterID")
+    public var mScope: AudioUnitScope = Stub.value("AudioToolbox.AudioUnitParameter.mScope")
+    public var mElement: AudioUnitElement = Stub.value("AudioToolbox.AudioUnitParameter.mElement")
+}
+extension AudioUnitParameter: StubDefault { public static var stubDefault: AudioUnitParameter { AudioUnitParameter() } }
+public struct AudioUnitProperty {
+    public init() {}
+    public init(mAudioUnit: AudioUnit, mPropertyID: AudioUnitPropertyID, mScope: AudioUnitScope, mElement: AudioUnitElement) { self.mAudioUnit = mAudioUnit ; self.mPropertyID = mPropertyID ; self.mScope = mScope ; self.mElement = mElement }
+    public var mAudioUnit: AudioUnit = Stub.value("AudioToolbox.AudioUnitProperty.mAudioUnit")
+    public var mPropertyID: AudioUnitPropertyID = Stub.value("AudioToolbox.AudioUnitProperty.mPropertyID")
+    public var mScope: AudioUnitScope = Stub.value("AudioToolbox.AudioUnitProperty.mScope")
+    public var mElement: AudioUnitElement = Stub.value("AudioToolbox.AudioUnitProperty.mElement")
+}
+extension AudioUnitProperty: StubDefault { public static var stubDefault: AudioUnitProperty { AudioUnitProperty() } }
+public struct AudioUnitNodeConnection {
+    public init() {}
+    public init(sourceNode: AUNode, sourceOutputNumber: UInt32, destNode: AUNode, destInputNumber: UInt32) { self.sourceNode = sourceNode ; self.sourceOutputNumber = sourceOutputNumber ; self.destNode = destNode ; self.destInputNumber = destInputNumber }
+    public var sourceNode: AUNode = Stub.value("AudioToolbox.AudioUnitNodeConnection.sourceNode")
+    public var sourceOutputNumber: UInt32 = Stub.value("AudioToolbox.AudioUnitNodeConnection.sourceOutputNumber")
+    public var destNode: AUNode = Stub.value("AudioToolbox.AudioUnitNodeConnection.destNode")
+    public var destInputNumber: UInt32 = Stub.value("AudioToolbox.AudioUnitNodeConnection.destInputNumber")
+}
+extension AudioUnitNodeConnection: StubDefault { public static var stubDefault: AudioUnitNodeConnection { AudioUnitNodeConnection() } }
+public struct AUNodeRenderCallback {
+    public init() {}
+    public init(destNode: AUNode, destInputNumber: AudioUnitElement, cback: AURenderCallbackStruct) { self.destNode = destNode ; self.destInputNumber = destInputNumber ; self.cback = cback }
+    public var destNode: AUNode = Stub.value("AudioToolbox.AUNodeRenderCallback.destNode")
+    public var destInputNumber: AudioUnitElement = Stub.value("AudioToolbox.AUNodeRenderCallback.destInputNumber")
+    public var cback: AURenderCallbackStruct = Stub.value("AudioToolbox.AUNodeRenderCallback.cback")
+}
+extension AUNodeRenderCallback: StubDefault { public static var stubDefault: AUNodeRenderCallback { AUNodeRenderCallback() } }
+public struct AUNodeInteraction {
+    public init() {}
+    public init(nodeInteractionType: UInt32, nodeInteraction: AUNodeInteraction.__Unnamed_union_nodeInteraction) { self.nodeInteractionType = nodeInteractionType ; self.nodeInteraction = nodeInteraction }
+    public var nodeInteractionType: UInt32 = Stub.value("AudioToolbox.AUNodeInteraction.nodeInteractionType")
+    public var nodeInteraction: AUNodeInteraction.__Unnamed_union_nodeInteraction = Stub.value("AudioToolbox.AUNodeInteraction.nodeInteraction")
+    public struct __Unnamed_union_nodeInteraction {
+        public init() {}
+        public var connection: AUNodeConnection = Stub.value("AudioToolbox.AUNodeInteraction.__Unnamed_union_nodeInteraction.connection")
+        public var inputCallback: AUNodeRenderCallback = Stub.value("AudioToolbox.AUNodeInteraction.__Unnamed_union_nodeInteraction.inputCallback")
+    }
+}
+extension AUNodeInteraction.__Unnamed_union_nodeInteraction: StubDefault { public static var stubDefault: AUNodeInteraction.__Unnamed_union_nodeInteraction { AUNodeInteraction.__Unnamed_union_nodeInteraction() } }
+extension AUNodeInteraction: StubDefault { public static var stubDefault: AUNodeInteraction { AUNodeInteraction() } }
+public enum AUParameterAutomationEventType: UInt32, @unchecked Sendable {
+    case value = 0
+    case touch = 1
+    case release = 2
+}
+public struct AURecordedParameterEvent {
+    public init() {}
+    public init(hostTime: UInt64, address: AUParameterAddress, value: AUValue) { self.hostTime = hostTime ; self.address = address ; self.value = value }
+    public var hostTime: UInt64 = Stub.value("AudioToolbox.AURecordedParameterEvent.hostTime")
+    public var address: AUParameterAddress = Stub.value("AudioToolbox.AURecordedParameterEvent.address")
+    public var value: AUValue = Stub.value("AudioToolbox.AURecordedParameterEvent.value")
+}
+extension AURecordedParameterEvent: StubDefault { public static var stubDefault: AURecordedParameterEvent { AURecordedParameterEvent() } }
+public struct AUParameterAutomationEvent {
+    public init() {}
+    public init(hostTime: UInt64, address: AUParameterAddress, value: AUValue, eventType: AUParameterAutomationEventType, reserved: UInt64) { self.hostTime = hostTime ; self.address = address ; self.value = value ; self.eventType = eventType ; self.reserved = reserved }
+    public var hostTime: UInt64 = Stub.value("AudioToolbox.AUParameterAutomationEvent.hostTime")
+    public var address: AUParameterAddress = Stub.value("AudioToolbox.AUParameterAutomationEvent.address")
+    public var value: AUValue = Stub.value("AudioToolbox.AUParameterAutomationEvent.value")
+    public var eventType: AUParameterAutomationEventType = Stub.value("AudioToolbox.AUParameterAutomationEvent.eventType")
+    public var reserved: UInt64 = Stub.value("AudioToolbox.AUParameterAutomationEvent.reserved")
+}
+extension AUParameterAutomationEvent: StubDefault { public static var stubDefault: AUParameterAutomationEvent { AUParameterAutomationEvent() } }
+open class AUParameterNode: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AUParameterNode() } }
+    open var identifier: String { get { _stubValues.get("AUParameterNode.identifier", "AudioToolbox.AUParameterNode.identifier", Behaviour.value("AudioToolbox.AUParameterNode.identifier", [self])) } }
+    open var keyPath: String { get { _stubValues.get("AUParameterNode.keyPath", "AudioToolbox.AUParameterNode.keyPath", Behaviour.value("AudioToolbox.AUParameterNode.keyPath", [self])) } }
+    open var displayName: String { get { _stubValues.get("AUParameterNode.displayName", "AudioToolbox.AUParameterNode.displayName", Behaviour.value("AudioToolbox.AUParameterNode.displayName", [self])) } }
+    open func displayName(withLength maximumLength: Int) -> String { Stub.answer(Behaviour.value("AudioToolbox.AUParameterNode.displayName(withLength:)", [self, maximumLength]), "AudioToolbox.AUParameterNode.displayName(withLength:)") }
+    open func token(byAddingParameterObserver observer: @escaping AUParameterObserver) -> AUParameterObserverToken { Stub.answer(Behaviour.value("AudioToolbox.AUParameterNode.token(byAddingParameterObserver:)", [self, observer]), "AudioToolbox.AUParameterNode.token(byAddingParameterObserver:)") }
+    open func token(byAddingParameterRecordingObserver observer: @escaping AUParameterRecordingObserver) -> AUParameterObserverToken { Stub.answer(Behaviour.value("AudioToolbox.AUParameterNode.token(byAddingParameterRecordingObserver:)", [self, observer]), "AudioToolbox.AUParameterNode.token(byAddingParameterRecordingObserver:)") }
+    open func token(byAddingParameterAutomationObserver observer: @escaping AUParameterAutomationObserver) -> AUParameterObserverToken { Stub.answer(Behaviour.value("AudioToolbox.AUParameterNode.token(byAddingParameterAutomationObserver:)", [self, observer]), "AudioToolbox.AUParameterNode.token(byAddingParameterAutomationObserver:)") }
+    open func removeParameterObserver(_ token: AUParameterObserverToken) { Behaviour.call("AudioToolbox.AUParameterNode.removeParameterObserver(_:)", [self, token]) }
+    open var implementorValueObserver: AUImplementorValueObserver { get { _stubValues.get("AUParameterNode.implementorValueObserver", "AudioToolbox.AUParameterNode.implementorValueObserver", Behaviour.value("AudioToolbox.AUParameterNode.implementorValueObserver", [self])) } set { _stubValues.set("AUParameterNode.implementorValueObserver", newValue); Behaviour.call("AudioToolbox.AUParameterNode.implementorValueObserver=", [self, newValue]) } }
+    open var implementorValueProvider: AUImplementorValueProvider { get { _stubValues.get("AUParameterNode.implementorValueProvider", "AudioToolbox.AUParameterNode.implementorValueProvider", Behaviour.value("AudioToolbox.AUParameterNode.implementorValueProvider", [self])) } set { _stubValues.set("AUParameterNode.implementorValueProvider", newValue); Behaviour.call("AudioToolbox.AUParameterNode.implementorValueProvider=", [self, newValue]) } }
+    open var implementorStringFromValueCallback: AUImplementorStringFromValueCallback { get { _stubValues.get("AUParameterNode.implementorStringFromValueCallback", "AudioToolbox.AUParameterNode.implementorStringFromValueCallback", Behaviour.value("AudioToolbox.AUParameterNode.implementorStringFromValueCallback", [self])) } set { _stubValues.set("AUParameterNode.implementorStringFromValueCallback", newValue); Behaviour.call("AudioToolbox.AUParameterNode.implementorStringFromValueCallback=", [self, newValue]) } }
+    open var implementorValueFromStringCallback: AUImplementorValueFromStringCallback { get { _stubValues.get("AUParameterNode.implementorValueFromStringCallback", "AudioToolbox.AUParameterNode.implementorValueFromStringCallback", Behaviour.value("AudioToolbox.AUParameterNode.implementorValueFromStringCallback", [self])) } set { _stubValues.set("AUParameterNode.implementorValueFromStringCallback", newValue); Behaviour.call("AudioToolbox.AUParameterNode.implementorValueFromStringCallback=", [self, newValue]) } }
+    open var implementorDisplayNameWithLengthCallback: AUImplementorDisplayNameWithLengthCallback { get { _stubValues.get("AUParameterNode.implementorDisplayNameWithLengthCallback", "AudioToolbox.AUParameterNode.implementorDisplayNameWithLengthCallback", Behaviour.value("AudioToolbox.AUParameterNode.implementorDisplayNameWithLengthCallback", [self])) } set { _stubValues.set("AUParameterNode.implementorDisplayNameWithLengthCallback", newValue); Behaviour.call("AudioToolbox.AUParameterNode.implementorDisplayNameWithLengthCallback=", [self, newValue]) } }
+}
+extension AUParameterNode: _StubMakeable {}
+open class AUParameterGroup: AUParameterNode {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AUParameterGroup() } }
+    open var children: [AUParameterNode] { get { _stubValues.get("AUParameterGroup.children", "AudioToolbox.AUParameterGroup.children", Behaviour.value("AudioToolbox.AUParameterGroup.children", [self])) } }
+    open var allParameters: [AUParameter] { get { _stubValues.get("AUParameterGroup.allParameters", "AudioToolbox.AUParameterGroup.allParameters", Behaviour.value("AudioToolbox.AUParameterGroup.allParameters", [self])) } }
+}
+open class AUParameterTree: AUParameterGroup {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AUParameterTree() } }
+    open func parameter(withAddress address: AUParameterAddress) -> AUParameter? { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.parameter(withAddress:)", [self, address]), "AudioToolbox.AUParameterTree.parameter(withAddress:)") }
+    open func parameter(withID paramID: AudioUnitParameterID, scope: AudioUnitScope, element: AudioUnitElement) -> AUParameter? { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.parameter(withID:scope:element:)", [self, paramID, scope, element]), "AudioToolbox.AUParameterTree.parameter(withID:scope:element:)") }
+    open class func createParameter(withIdentifier identifier: String, name: String, address: AUParameterAddress, min: AUValue, max: AUValue, unit: AudioUnitParameterUnit, unitName: String?, flags: AudioUnitParameterOptions = [], valueStrings: [String]?, dependentParameters: [NSNumber]?) -> AUParameter { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.createParameter(withIdentifier:name:address:min:max:unit:unitName:flags:valueStrings:dependentParameters:)", [identifier, name, address, min, max, unit, unitName, flags, valueStrings, dependentParameters]), "AudioToolbox.AUParameterTree.createParameter(withIdentifier:name:address:min:max:unit:unitName:flags:valueStrings:dependentParameters:)") }
+    open class func createGroup(withIdentifier identifier: String, name: String, children: [AUParameterNode]) -> AUParameterGroup { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.createGroup(withIdentifier:name:children:)", [identifier, name, children]), "AudioToolbox.AUParameterTree.createGroup(withIdentifier:name:children:)") }
+    open class func createGroupTemplate(_ children: [AUParameterNode]) -> AUParameterGroup { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.createGroupTemplate(_:)", [children]), "AudioToolbox.AUParameterTree.createGroupTemplate(_:)") }
+    open class func createGroup(fromTemplate templateGroup: AUParameterGroup, identifier: String, name: String, addressOffset: AUParameterAddress) -> AUParameterGroup { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.createGroup(fromTemplate:identifier:name:addressOffset:)", [templateGroup, identifier, name, addressOffset]), "AudioToolbox.AUParameterTree.createGroup(fromTemplate:identifier:name:addressOffset:)") }
+    open class func createTree(withChildren children: [AUParameterNode]) -> AUParameterTree { Stub.answer(Behaviour.value("AudioToolbox.AUParameterTree.createTree(withChildren:)", [children]), "AudioToolbox.AUParameterTree.createTree(withChildren:)") }
+}
+open class AUParameter: AUParameterNode {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AUParameter() } }
+    open var minValue: AUValue { get { _stubValues.get("AUParameter.minValue", "AudioToolbox.AUParameter.minValue", Behaviour.value("AudioToolbox.AUParameter.minValue", [self])) } }
+    open var maxValue: AUValue { get { _stubValues.get("AUParameter.maxValue", "AudioToolbox.AUParameter.maxValue", Behaviour.value("AudioToolbox.AUParameter.maxValue", [self])) } }
+    open var unit: AudioUnitParameterUnit { get { _stubValues.get("AUParameter.unit", "AudioToolbox.AUParameter.unit", Behaviour.value("AudioToolbox.AUParameter.unit", [self])) } }
+    open var unitName: String? { get { _stubValues.get("AUParameter.unitName", "AudioToolbox.AUParameter.unitName", Behaviour.value("AudioToolbox.AUParameter.unitName", [self])) } }
+    open var flags: AudioUnitParameterOptions { get { _stubValues.get("AUParameter.flags", "AudioToolbox.AUParameter.flags", Behaviour.value("AudioToolbox.AUParameter.flags", [self])) } }
+    open var address: AUParameterAddress { get { _stubValues.get("AUParameter.address", "AudioToolbox.AUParameter.address", Behaviour.value("AudioToolbox.AUParameter.address", [self])) } }
+    open var valueStrings: [String]? { get { _stubValues.get("AUParameter.valueStrings", "AudioToolbox.AUParameter.valueStrings", Behaviour.value("AudioToolbox.AUParameter.valueStrings", [self])) } }
+    open var dependentParameters: [NSNumber]? { get { _stubValues.get("AUParameter.dependentParameters", "AudioToolbox.AUParameter.dependentParameters", Behaviour.value("AudioToolbox.AUParameter.dependentParameters", [self])) } }
+    open var value: AUValue { get { _stubValues.get("AUParameter.value", "AudioToolbox.AUParameter.value", Behaviour.value("AudioToolbox.AUParameter.value", [self])) } set { _stubValues.set("AUParameter.value", newValue); Behaviour.call("AudioToolbox.AUParameter.value=", [self, newValue]) } }
+    open func setValue(_ value: AUValue, originator: AUParameterObserverToken?) { Behaviour.call("AudioToolbox.AUParameter.setValue(_:originator:)", [self, value, originator]) }
+    open func setValue(_ value: AUValue, originator: AUParameterObserverToken?, atHostTime hostTime: UInt64) { Behaviour.call("AudioToolbox.AUParameter.setValue(_:originator:atHostTime:)", [self, value, originator, hostTime]) }
+    open func setValue(_ value: AUValue, originator: AUParameterObserverToken?, atHostTime hostTime: UInt64, eventType: AUParameterAutomationEventType) { Behaviour.call("AudioToolbox.AUParameter.setValue(_:originator:atHostTime:eventType:)", [self, value, originator, hostTime, eventType]) }
+    open func string(fromValue value: UnsafePointer<AUValue>?) -> String { Stub.answer(Behaviour.value("AudioToolbox.AUParameter.string(fromValue:)", [self, value]), "AudioToolbox.AUParameter.string(fromValue:)") }
+    open func value(from string: String) -> AUValue { Stub.answer(Behaviour.value("AudioToolbox.AUParameter.value(from:)", [self, string]), "AudioToolbox.AUParameter.value(from:)") }
+}
+public struct AudioCodecMagicCookieInfo {
+    public init() {}
+    public init(mMagicCookieSize: UInt32, mMagicCookie: UnsafeRawPointer?) { self.mMagicCookieSize = mMagicCookieSize ; self.mMagicCookie = mMagicCookie }
+    public var mMagicCookieSize: UInt32 = Stub.value("AudioToolbox.AudioCodecMagicCookieInfo.mMagicCookieSize")
+    public var mMagicCookie: UnsafeRawPointer? = Stub.value("AudioToolbox.AudioCodecMagicCookieInfo.mMagicCookie")
+}
+extension AudioCodecMagicCookieInfo: StubDefault { public static var stubDefault: AudioCodecMagicCookieInfo { AudioCodecMagicCookieInfo() } }
+public struct AudioCodecPrimeInfo {
+    public init() {}
+    public init(leadingFrames: UInt32, trailingFrames: UInt32) { self.leadingFrames = leadingFrames ; self.trailingFrames = trailingFrames }
+    public var leadingFrames: UInt32 = Stub.value("AudioToolbox.AudioCodecPrimeInfo.leadingFrames")
+    public var trailingFrames: UInt32 = Stub.value("AudioToolbox.AudioCodecPrimeInfo.trailingFrames")
+}
+extension AudioCodecPrimeInfo: StubDefault { public static var stubDefault: AudioCodecPrimeInfo { AudioCodecPrimeInfo() } }
+public struct AudioSettingsFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var expertParameter: AudioSettingsFlags { AudioSettingsFlags(rawValue: 1 << 0) }
+    public static var invisibleParameter: AudioSettingsFlags { AudioSettingsFlags(rawValue: 1 << 1) }
+    public static var metaParameter: AudioSettingsFlags { AudioSettingsFlags(rawValue: 1 << 2) }
+    public static var userInterfaceParameter: AudioSettingsFlags { AudioSettingsFlags(rawValue: 1 << 3) }
+}
+public struct AudioComponentFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var unsearchable: AudioComponentFlags { AudioComponentFlags(rawValue: 1 << 0) }
+    public static var sandboxSafe: AudioComponentFlags { AudioComponentFlags(rawValue: 1 << 1) }
+    public static var isV3AudioUnit: AudioComponentFlags { AudioComponentFlags(rawValue: 1 << 2) }
+    public static var requiresAsyncInstantiation: AudioComponentFlags { AudioComponentFlags(rawValue: 1 << 3) }
+    public static var canLoadInProcess: AudioComponentFlags { AudioComponentFlags(rawValue: 1 << 4) }
+}
+public struct AudioComponentInstantiationOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var loadOutOfProcess: AudioComponentInstantiationOptions { AudioComponentInstantiationOptions(rawValue: 1 << 0) }
+    public static var loadedRemotely: AudioComponentInstantiationOptions { AudioComponentInstantiationOptions(rawValue: 1 << 1) }
+}
+public struct AudioComponentDescription {
+    public init() {}
+    public init(componentType: OSType, componentSubType: OSType, componentManufacturer: OSType, componentFlags: UInt32, componentFlagsMask: UInt32) { self.componentType = componentType ; self.componentSubType = componentSubType ; self.componentManufacturer = componentManufacturer ; self.componentFlags = componentFlags ; self.componentFlagsMask = componentFlagsMask }
+    public var componentType: OSType = Stub.value("AudioToolbox.AudioComponentDescription.componentType")
+    public var componentSubType: OSType = Stub.value("AudioToolbox.AudioComponentDescription.componentSubType")
+    public var componentManufacturer: OSType = Stub.value("AudioToolbox.AudioComponentDescription.componentManufacturer")
+    public var componentFlags: UInt32 = Stub.value("AudioToolbox.AudioComponentDescription.componentFlags")
+    public var componentFlagsMask: UInt32 = Stub.value("AudioToolbox.AudioComponentDescription.componentFlagsMask")
+}
+extension AudioComponentDescription: StubDefault { public static var stubDefault: AudioComponentDescription { AudioComponentDescription() } }
+public struct AudioComponentPlugInInterface {
+    public init() {}
+    public init(Open: @convention(c) (UnsafeMutableRawPointer, AudioComponentInstance) -> OSStatus, Close: @convention(c) (UnsafeMutableRawPointer) -> OSStatus, Lookup: @convention(c) (Int16) -> AudioComponentMethod?, reserved: UnsafeMutableRawPointer?) { self.Open = Open ; self.Close = Close ; self.Lookup = Lookup ; self.reserved = reserved }
+    public var Open: @convention(c) (UnsafeMutableRawPointer, AudioComponentInstance) -> OSStatus = Stub.value("AudioToolbox.AudioComponentPlugInInterface.Open")
+    public var Close: @convention(c) (UnsafeMutableRawPointer) -> OSStatus = Stub.value("AudioToolbox.AudioComponentPlugInInterface.Close")
+    public var Lookup: @convention(c) (Int16) -> AudioComponentMethod? = Stub.value("AudioToolbox.AudioComponentPlugInInterface.Lookup")
+    public var reserved: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.AudioComponentPlugInInterface.reserved")
+}
+extension AudioComponentPlugInInterface: StubDefault { public static var stubDefault: AudioComponentPlugInInterface { AudioComponentPlugInInterface() } }
+public enum AudioComponentValidationResult: UInt32, @unchecked Sendable {
+    case unknown = 0
+    case passed = 1
+    case failed = 2
+    case timedOut = 3
+    case unauthorizedError_Open = 4
+    case unauthorizedError_Init = 5
+}
+public struct AudioConverterPrimeInfo {
+    public init() {}
+    public init(leadingFrames: UInt32, trailingFrames: UInt32) { self.leadingFrames = leadingFrames ; self.trailingFrames = trailingFrames }
+    public var leadingFrames: UInt32 = Stub.value("AudioToolbox.AudioConverterPrimeInfo.leadingFrames")
+    public var trailingFrames: UInt32 = Stub.value("AudioToolbox.AudioConverterPrimeInfo.trailingFrames")
+}
+extension AudioConverterPrimeInfo: StubDefault { public static var stubDefault: AudioConverterPrimeInfo { AudioConverterPrimeInfo() } }
+public struct AudioConverterOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var unbuffered: AudioConverterOptions { AudioConverterOptions(rawValue: 1 << 0) }
+}
+public struct AudioFileFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var eraseFile: AudioFileFlags { AudioFileFlags(rawValue: 1 << 0) }
+    public static var dontPageAlignAudioData: AudioFileFlags { AudioFileFlags(rawValue: 1 << 1) }
+}
+public enum AudioFilePermissions: Int8, @unchecked Sendable {
+    case readPermission = 1
+    case writePermission = 2
+    case readWritePermission = 3
+}
+public struct AudioFile_SMPTE_Time {
+    public init() {}
+    public init(mHours: Int8, mMinutes: UInt8, mSeconds: UInt8, mFrames: UInt8, mSubFrameSampleOffset: UInt32) { self.mHours = mHours ; self.mMinutes = mMinutes ; self.mSeconds = mSeconds ; self.mFrames = mFrames ; self.mSubFrameSampleOffset = mSubFrameSampleOffset }
+    public var mHours: Int8 = Stub.value("AudioToolbox.AudioFile_SMPTE_Time.mHours")
+    public var mMinutes: UInt8 = Stub.value("AudioToolbox.AudioFile_SMPTE_Time.mMinutes")
+    public var mSeconds: UInt8 = Stub.value("AudioToolbox.AudioFile_SMPTE_Time.mSeconds")
+    public var mFrames: UInt8 = Stub.value("AudioToolbox.AudioFile_SMPTE_Time.mFrames")
+    public var mSubFrameSampleOffset: UInt32 = Stub.value("AudioToolbox.AudioFile_SMPTE_Time.mSubFrameSampleOffset")
+}
+extension AudioFile_SMPTE_Time: StubDefault { public static var stubDefault: AudioFile_SMPTE_Time { AudioFile_SMPTE_Time() } }
+public struct AudioFileMarker {
+    public init() {}
+    public init(mFramePosition: Float64, mName: Unmanaged<CFString>?, mMarkerID: Int32, mSMPTETime: AudioFile_SMPTE_Time, mType: UInt32, mReserved: UInt16, mChannel: UInt16) { self.mFramePosition = mFramePosition ; self.mName = mName ; self.mMarkerID = mMarkerID ; self.mSMPTETime = mSMPTETime ; self.mType = mType ; self.mReserved = mReserved ; self.mChannel = mChannel }
+    public var mFramePosition: Float64 = Stub.value("AudioToolbox.AudioFileMarker.mFramePosition")
+    public var mName: Unmanaged<CFString>? = Stub.value("AudioToolbox.AudioFileMarker.mName")
+    public var mMarkerID: Int32 = Stub.value("AudioToolbox.AudioFileMarker.mMarkerID")
+    public var mSMPTETime: AudioFile_SMPTE_Time = Stub.value("AudioToolbox.AudioFileMarker.mSMPTETime")
+    public var mType: UInt32 = Stub.value("AudioToolbox.AudioFileMarker.mType")
+    public var mReserved: UInt16 = Stub.value("AudioToolbox.AudioFileMarker.mReserved")
+    public var mChannel: UInt16 = Stub.value("AudioToolbox.AudioFileMarker.mChannel")
+}
+extension AudioFileMarker: StubDefault { public static var stubDefault: AudioFileMarker { AudioFileMarker() } }
+public struct AudioFileMarkerList {
+    public init() {}
+    public init(mSMPTE_TimeType: UInt32, mNumberMarkers: UInt32, mMarkers: AudioFileMarker) { self.mSMPTE_TimeType = mSMPTE_TimeType ; self.mNumberMarkers = mNumberMarkers ; self.mMarkers = mMarkers }
+    public var mSMPTE_TimeType: UInt32 = Stub.value("AudioToolbox.AudioFileMarkerList.mSMPTE_TimeType")
+    public var mNumberMarkers: UInt32 = Stub.value("AudioToolbox.AudioFileMarkerList.mNumberMarkers")
+    public var mMarkers: AudioFileMarker = Stub.value("AudioToolbox.AudioFileMarkerList.mMarkers")
+}
+extension AudioFileMarkerList: StubDefault { public static var stubDefault: AudioFileMarkerList { AudioFileMarkerList() } }
+public struct AudioFileRegionFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var loopEnable: AudioFileRegionFlags { AudioFileRegionFlags(rawValue: 1 << 0) }
+    public static var playForward: AudioFileRegionFlags { AudioFileRegionFlags(rawValue: 1 << 1) }
+    public static var playBackward: AudioFileRegionFlags { AudioFileRegionFlags(rawValue: 1 << 2) }
+}
+public struct AudioFileRegion {
+    public init() {}
+    public init(mRegionID: UInt32, mName: Unmanaged<CFString>, mFlags: AudioFileRegionFlags, mNumberMarkers: UInt32, mMarkers: AudioFileMarker) { self.mRegionID = mRegionID ; self.mName = mName ; self.mFlags = mFlags ; self.mNumberMarkers = mNumberMarkers ; self.mMarkers = mMarkers }
+    public var mRegionID: UInt32 = Stub.value("AudioToolbox.AudioFileRegion.mRegionID")
+    public var mName: Unmanaged<CFString> = Stub.value("AudioToolbox.AudioFileRegion.mName")
+    public var mFlags: AudioFileRegionFlags = Stub.value("AudioToolbox.AudioFileRegion.mFlags")
+    public var mNumberMarkers: UInt32 = Stub.value("AudioToolbox.AudioFileRegion.mNumberMarkers")
+    public var mMarkers: AudioFileMarker = Stub.value("AudioToolbox.AudioFileRegion.mMarkers")
+}
+extension AudioFileRegion: StubDefault { public static var stubDefault: AudioFileRegion { AudioFileRegion() } }
+public struct AudioFileRegionList {
+    public init() {}
+    public init(mSMPTE_TimeType: UInt32, mNumberRegions: UInt32, mRegions: AudioFileRegion) { self.mSMPTE_TimeType = mSMPTE_TimeType ; self.mNumberRegions = mNumberRegions ; self.mRegions = mRegions }
+    public var mSMPTE_TimeType: UInt32 = Stub.value("AudioToolbox.AudioFileRegionList.mSMPTE_TimeType")
+    public var mNumberRegions: UInt32 = Stub.value("AudioToolbox.AudioFileRegionList.mNumberRegions")
+    public var mRegions: AudioFileRegion = Stub.value("AudioToolbox.AudioFileRegionList.mRegions")
+}
+extension AudioFileRegionList: StubDefault { public static var stubDefault: AudioFileRegionList { AudioFileRegionList() } }
+public struct AudioFramePacketTranslation {
+    public init() {}
+    public init(mFrame: Int64, mPacket: Int64, mFrameOffsetInPacket: UInt32) { self.mFrame = mFrame ; self.mPacket = mPacket ; self.mFrameOffsetInPacket = mFrameOffsetInPacket }
+    public var mFrame: Int64 = Stub.value("AudioToolbox.AudioFramePacketTranslation.mFrame")
+    public var mPacket: Int64 = Stub.value("AudioToolbox.AudioFramePacketTranslation.mPacket")
+    public var mFrameOffsetInPacket: UInt32 = Stub.value("AudioToolbox.AudioFramePacketTranslation.mFrameOffsetInPacket")
+}
+extension AudioFramePacketTranslation: StubDefault { public static var stubDefault: AudioFramePacketTranslation { AudioFramePacketTranslation() } }
+public struct AudioBytePacketTranslationFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var bytePacketTranslationFlag_IsEstimate: AudioBytePacketTranslationFlags { AudioBytePacketTranslationFlags(rawValue: 1 << 0) }
+}
+public struct AudioBytePacketTranslation {
+    public init() {}
+    public init(mByte: Int64, mPacket: Int64, mByteOffsetInPacket: UInt32, mFlags: AudioBytePacketTranslationFlags) { self.mByte = mByte ; self.mPacket = mPacket ; self.mByteOffsetInPacket = mByteOffsetInPacket ; self.mFlags = mFlags }
+    public var mByte: Int64 = Stub.value("AudioToolbox.AudioBytePacketTranslation.mByte")
+    public var mPacket: Int64 = Stub.value("AudioToolbox.AudioBytePacketTranslation.mPacket")
+    public var mByteOffsetInPacket: UInt32 = Stub.value("AudioToolbox.AudioBytePacketTranslation.mByteOffsetInPacket")
+    public var mFlags: AudioBytePacketTranslationFlags = Stub.value("AudioToolbox.AudioBytePacketTranslation.mFlags")
+}
+extension AudioBytePacketTranslation: StubDefault { public static var stubDefault: AudioBytePacketTranslation { AudioBytePacketTranslation() } }
+public struct AudioFilePacketTableInfo {
+    public init() {}
+    public init(mNumberValidFrames: Int64, mPrimingFrames: Int32, mRemainderFrames: Int32) { self.mNumberValidFrames = mNumberValidFrames ; self.mPrimingFrames = mPrimingFrames ; self.mRemainderFrames = mRemainderFrames }
+    public var mNumberValidFrames: Int64 = Stub.value("AudioToolbox.AudioFilePacketTableInfo.mNumberValidFrames")
+    public var mPrimingFrames: Int32 = Stub.value("AudioToolbox.AudioFilePacketTableInfo.mPrimingFrames")
+    public var mRemainderFrames: Int32 = Stub.value("AudioToolbox.AudioFilePacketTableInfo.mRemainderFrames")
+}
+extension AudioFilePacketTableInfo: StubDefault { public static var stubDefault: AudioFilePacketTableInfo { AudioFilePacketTableInfo() } }
+public struct AudioPacketRangeByteCountTranslation {
+    public init() {}
+    public init(mPacket: Int64, mPacketCount: Int64, mByteCountUpperBound: Int64) { self.mPacket = mPacket ; self.mPacketCount = mPacketCount ; self.mByteCountUpperBound = mByteCountUpperBound }
+    public var mPacket: Int64 = Stub.value("AudioToolbox.AudioPacketRangeByteCountTranslation.mPacket")
+    public var mPacketCount: Int64 = Stub.value("AudioToolbox.AudioPacketRangeByteCountTranslation.mPacketCount")
+    public var mByteCountUpperBound: Int64 = Stub.value("AudioToolbox.AudioPacketRangeByteCountTranslation.mByteCountUpperBound")
+}
+extension AudioPacketRangeByteCountTranslation: StubDefault { public static var stubDefault: AudioPacketRangeByteCountTranslation { AudioPacketRangeByteCountTranslation() } }
+public struct AudioPacketRollDistanceTranslation {
+    public init() {}
+    public init(mPacket: Int64, mRollDistance: Int64) { self.mPacket = mPacket ; self.mRollDistance = mRollDistance }
+    public var mPacket: Int64 = Stub.value("AudioToolbox.AudioPacketRollDistanceTranslation.mPacket")
+    public var mRollDistance: Int64 = Stub.value("AudioToolbox.AudioPacketRollDistanceTranslation.mRollDistance")
+}
+extension AudioPacketRollDistanceTranslation: StubDefault { public static var stubDefault: AudioPacketRollDistanceTranslation { AudioPacketRollDistanceTranslation() } }
+public struct AudioIndependentPacketTranslation {
+    public init() {}
+    public init(mPacket: Int64, mIndependentlyDecodablePacket: Int64) { self.mPacket = mPacket ; self.mIndependentlyDecodablePacket = mIndependentlyDecodablePacket }
+    public var mPacket: Int64 = Stub.value("AudioToolbox.AudioIndependentPacketTranslation.mPacket")
+    public var mIndependentlyDecodablePacket: Int64 = Stub.value("AudioToolbox.AudioIndependentPacketTranslation.mIndependentlyDecodablePacket")
+}
+extension AudioIndependentPacketTranslation: StubDefault { public static var stubDefault: AudioIndependentPacketTranslation { AudioIndependentPacketTranslation() } }
+public struct AudioPacketDependencyInfoTranslation {
+    public init() {}
+    public init(mPacket: Int64, mIsIndependentlyDecodable: UInt32, mNumberPrerollPackets: UInt32) { self.mPacket = mPacket ; self.mIsIndependentlyDecodable = mIsIndependentlyDecodable ; self.mNumberPrerollPackets = mNumberPrerollPackets }
+    public var mPacket: Int64 = Stub.value("AudioToolbox.AudioPacketDependencyInfoTranslation.mPacket")
+    public var mIsIndependentlyDecodable: UInt32 = Stub.value("AudioToolbox.AudioPacketDependencyInfoTranslation.mIsIndependentlyDecodable")
+    public var mNumberPrerollPackets: UInt32 = Stub.value("AudioToolbox.AudioPacketDependencyInfoTranslation.mNumberPrerollPackets")
+}
+extension AudioPacketDependencyInfoTranslation: StubDefault { public static var stubDefault: AudioPacketDependencyInfoTranslation { AudioPacketDependencyInfoTranslation() } }
+public struct AudioFileTypeAndFormatID {
+    public init() {}
+    public init(mFileType: AudioFileTypeID, mFormatID: UInt32) { self.mFileType = mFileType ; self.mFormatID = mFormatID }
+    public var mFileType: AudioFileTypeID = Stub.value("AudioToolbox.AudioFileTypeAndFormatID.mFileType")
+    public var mFormatID: UInt32 = Stub.value("AudioToolbox.AudioFileTypeAndFormatID.mFormatID")
+}
+extension AudioFileTypeAndFormatID: StubDefault { public static var stubDefault: AudioFileTypeAndFormatID { AudioFileTypeAndFormatID() } }
+public struct AudioFileStreamPropertyFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var propertyIsCached: AudioFileStreamPropertyFlags { AudioFileStreamPropertyFlags(rawValue: 1 << 0) }
+    public static var cacheProperty: AudioFileStreamPropertyFlags { AudioFileStreamPropertyFlags(rawValue: 1 << 1) }
+}
+public struct AudioFileStreamParseFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var discontinuity: AudioFileStreamParseFlags { AudioFileStreamParseFlags(rawValue: 1 << 0) }
+}
+public struct AudioFileStreamSeekFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var offsetIsEstimated: AudioFileStreamSeekFlags { AudioFileStreamSeekFlags(rawValue: 1 << 0) }
+}
+public enum AudioPanningMode: UInt32, @unchecked Sendable {
+    case panningMode_SoundField = 3
+    case panningMode_VectorBasedPanning = 4
+}
+public struct AudioPanningInfo {
+    public init() {}
+    public var mPanningMode: AudioPanningMode = Stub.value("AudioToolbox.AudioPanningInfo.mPanningMode")
+    public var mCoordinateFlags: UInt32 = Stub.value("AudioToolbox.AudioPanningInfo.mCoordinateFlags")
+    public var mCoordinates: (Float32, Float32, Float32) = Stub.value("AudioToolbox.AudioPanningInfo.mCoordinates")
+    public var mGainScale: Float32 = Stub.value("AudioToolbox.AudioPanningInfo.mGainScale")
+}
+extension AudioPanningInfo: StubDefault { public static var stubDefault: AudioPanningInfo { AudioPanningInfo() } }
+public enum AudioBalanceFadeType: UInt32, @unchecked Sendable {
+    case maxUnityGain = 0
+    case equalPower = 1
+}
+public struct AudioBalanceFade {
+    public init() {}
+    public var mLeftRightBalance: Float32 = Stub.value("AudioToolbox.AudioBalanceFade.mLeftRightBalance")
+    public var mBackFrontFade: Float32 = Stub.value("AudioToolbox.AudioBalanceFade.mBackFrontFade")
+    public var mType: AudioBalanceFadeType = Stub.value("AudioToolbox.AudioBalanceFade.mType")
+}
+extension AudioBalanceFade: StubDefault { public static var stubDefault: AudioBalanceFade { AudioBalanceFade() } }
+public struct AudioFormatInfo {
+    public init() {}
+    public var mMagicCookie: UnsafeRawPointer = Stub.value("AudioToolbox.AudioFormatInfo.mMagicCookie")
+    public var mMagicCookieSize: UInt32 = Stub.value("AudioToolbox.AudioFormatInfo.mMagicCookieSize")
+}
+extension AudioFormatInfo: StubDefault { public static var stubDefault: AudioFormatInfo { AudioFormatInfo() } }
+public struct ExtendedAudioFormatInfo {
+    public init() {}
+    public var mMagicCookie: UnsafeRawPointer? = Stub.value("AudioToolbox.ExtendedAudioFormatInfo.mMagicCookie")
+    public var mMagicCookieSize: UInt32 = Stub.value("AudioToolbox.ExtendedAudioFormatInfo.mMagicCookieSize")
+}
+extension ExtendedAudioFormatInfo: StubDefault { public static var stubDefault: ExtendedAudioFormatInfo { ExtendedAudioFormatInfo() } }
+public struct AudioQueueProcessingTapFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var preEffects: AudioQueueProcessingTapFlags { AudioQueueProcessingTapFlags(rawValue: 1 << 0) }
+    public static var postEffects: AudioQueueProcessingTapFlags { AudioQueueProcessingTapFlags(rawValue: 1 << 1) }
+    public static var siphon: AudioQueueProcessingTapFlags { AudioQueueProcessingTapFlags(rawValue: 1 << 2) }
+    public static var startOfStream: AudioQueueProcessingTapFlags { AudioQueueProcessingTapFlags(rawValue: 1 << 3) }
+    public static var endOfStream: AudioQueueProcessingTapFlags { AudioQueueProcessingTapFlags(rawValue: 1 << 4) }
+}
+public struct AudioQueueBuffer {
+    public init() {}
+    public var mAudioDataBytesCapacity: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueBuffer.mAudioDataBytesCapacity", [self]), "AudioToolbox.AudioQueueBuffer.mAudioDataBytesCapacity") } }
+    public var mAudioData: UnsafeMutableRawPointer { get { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueBuffer.mAudioData", [self]), "AudioToolbox.AudioQueueBuffer.mAudioData") } }
+    public var mAudioDataByteSize: UInt32 = Stub.value("AudioToolbox.AudioQueueBuffer.mAudioDataByteSize")
+    public var mUserData: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.AudioQueueBuffer.mUserData")
+    public var mPacketDescriptionCapacity: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueBuffer.mPacketDescriptionCapacity", [self]), "AudioToolbox.AudioQueueBuffer.mPacketDescriptionCapacity") } }
+    public var mPacketDescriptionCount: UInt32 = Stub.value("AudioToolbox.AudioQueueBuffer.mPacketDescriptionCount")
+}
+extension AudioQueueBuffer: StubDefault { public static var stubDefault: AudioQueueBuffer { AudioQueueBuffer() } }
+public struct AudioQueueParameterEvent {
+    public init() {}
+    public init(mID: AudioQueueParameterID, mValue: AudioQueueParameterValue) { self.mID = mID ; self.mValue = mValue }
+    public var mID: AudioQueueParameterID = Stub.value("AudioToolbox.AudioQueueParameterEvent.mID")
+    public var mValue: AudioQueueParameterValue = Stub.value("AudioToolbox.AudioQueueParameterEvent.mValue")
+}
+extension AudioQueueParameterEvent: StubDefault { public static var stubDefault: AudioQueueParameterEvent { AudioQueueParameterEvent() } }
+public struct AudioQueueLevelMeterState {
+    public init() {}
+    public init(mAveragePower: Float32, mPeakPower: Float32) { self.mAveragePower = mAveragePower ; self.mPeakPower = mPeakPower }
+    public var mAveragePower: Float32 = Stub.value("AudioToolbox.AudioQueueLevelMeterState.mAveragePower")
+    public var mPeakPower: Float32 = Stub.value("AudioToolbox.AudioQueueLevelMeterState.mPeakPower")
+}
+extension AudioQueueLevelMeterState: StubDefault { public static var stubDefault: AudioQueueLevelMeterState { AudioQueueLevelMeterState() } }
+public struct AudioQueueChannelAssignment {
+    public init() {}
+    public init(mDeviceUID: Unmanaged<CFString>, mChannelNumber: UInt32) { self.mDeviceUID = mDeviceUID ; self.mChannelNumber = mChannelNumber }
+    public var mDeviceUID: Unmanaged<CFString> = Stub.value("AudioToolbox.AudioQueueChannelAssignment.mDeviceUID")
+    public var mChannelNumber: UInt32 = Stub.value("AudioToolbox.AudioQueueChannelAssignment.mChannelNumber")
+}
+extension AudioQueueChannelAssignment: StubDefault { public static var stubDefault: AudioQueueChannelAssignment { AudioQueueChannelAssignment() } }
+public struct AudioUnitConnection {
+    public init() {}
+    public init(sourceAudioUnit: AudioUnit?, sourceOutputNumber: UInt32, destInputNumber: UInt32) { self.sourceAudioUnit = sourceAudioUnit ; self.sourceOutputNumber = sourceOutputNumber ; self.destInputNumber = destInputNumber }
+    public var sourceAudioUnit: AudioUnit? = Stub.value("AudioToolbox.AudioUnitConnection.sourceAudioUnit")
+    public var sourceOutputNumber: UInt32 = Stub.value("AudioToolbox.AudioUnitConnection.sourceOutputNumber")
+    public var destInputNumber: UInt32 = Stub.value("AudioToolbox.AudioUnitConnection.destInputNumber")
+}
+extension AudioUnitConnection: StubDefault { public static var stubDefault: AudioUnitConnection { AudioUnitConnection() } }
+public struct AUChannelInfo {
+    public init() {}
+    public init(inChannels: Int16, outChannels: Int16) { self.inChannels = inChannels ; self.outChannels = outChannels }
+    public var inChannels: Int16 = Stub.value("AudioToolbox.AUChannelInfo.inChannels")
+    public var outChannels: Int16 = Stub.value("AudioToolbox.AUChannelInfo.outChannels")
+}
+extension AUChannelInfo: StubDefault { public static var stubDefault: AUChannelInfo { AUChannelInfo() } }
+public struct AudioUnitExternalBuffer {
+    public init() {}
+    public init(buffer: UnsafeMutablePointer<UInt8>, size: UInt32) { self.buffer = buffer ; self.size = size }
+    public var buffer: UnsafeMutablePointer<UInt8> = Stub.value("AudioToolbox.AudioUnitExternalBuffer.buffer")
+    public var size: UInt32 = Stub.value("AudioToolbox.AudioUnitExternalBuffer.size")
+}
+extension AudioUnitExternalBuffer: StubDefault { public static var stubDefault: AudioUnitExternalBuffer { AudioUnitExternalBuffer() } }
+public struct AURenderCallbackStruct {
+    public init() {}
+    public var inputProcRefCon: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.AURenderCallbackStruct.inputProcRefCon")
+}
+extension AURenderCallbackStruct: StubDefault { public static var stubDefault: AURenderCallbackStruct { AURenderCallbackStruct() } }
+public struct AUPreset {
+    public init() {}
+    public init(presetNumber: Int32, presetName: Unmanaged<CFString>?) { self.presetNumber = presetNumber ; self.presetName = presetName }
+    public var presetNumber: Int32 = Stub.value("AudioToolbox.AUPreset.presetNumber")
+    public var presetName: Unmanaged<CFString>? = Stub.value("AudioToolbox.AUPreset.presetName")
+}
+extension AUPreset: StubDefault { public static var stubDefault: AUPreset { AUPreset() } }
+public struct AudioUnitFrequencyResponseBin {
+    public init() {}
+    public init(mFrequency: Float64, mMagnitude: Float64) { self.mFrequency = mFrequency ; self.mMagnitude = mMagnitude }
+    public var mFrequency: Float64 = Stub.value("AudioToolbox.AudioUnitFrequencyResponseBin.mFrequency")
+    public var mMagnitude: Float64 = Stub.value("AudioToolbox.AudioUnitFrequencyResponseBin.mMagnitude")
+}
+extension AudioUnitFrequencyResponseBin: StubDefault { public static var stubDefault: AudioUnitFrequencyResponseBin { AudioUnitFrequencyResponseBin() } }
+public struct HostCallbackInfo {
+    public init() {}
+    public var hostUserData: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.HostCallbackInfo.hostUserData")
+    public var beatAndTempoProc: HostCallback_GetBeatAndTempo? = Stub.value("AudioToolbox.HostCallbackInfo.beatAndTempoProc")
+    public var musicalTimeLocationProc: HostCallback_GetMusicalTimeLocation? = Stub.value("AudioToolbox.HostCallbackInfo.musicalTimeLocationProc")
+}
+extension HostCallbackInfo: StubDefault { public static var stubDefault: HostCallbackInfo { HostCallbackInfo() } }
+public struct AUDependentParameter {
+    public init() {}
+    public init(mScope: AudioUnitScope, mParameterID: AudioUnitParameterID) { self.mScope = mScope ; self.mParameterID = mParameterID }
+    public var mScope: AudioUnitScope = Stub.value("AudioToolbox.AUDependentParameter.mScope")
+    public var mParameterID: AudioUnitParameterID = Stub.value("AudioToolbox.AUDependentParameter.mParameterID")
+}
+extension AUDependentParameter: StubDefault { public static var stubDefault: AUDependentParameter { AUDependentParameter() } }
+public struct AUMIDIOutputCallbackStruct {
+    public init() {}
+    public var userData: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.AUMIDIOutputCallbackStruct.userData")
+}
+extension AUMIDIOutputCallbackStruct: StubDefault { public static var stubDefault: AUMIDIOutputCallbackStruct { AUMIDIOutputCallbackStruct() } }
+public struct AUInputSamplesInOutputCallbackStruct {
+    public init() {}
+    public var userData: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.AUInputSamplesInOutputCallbackStruct.userData")
+}
+extension AUInputSamplesInOutputCallbackStruct: StubDefault { public static var stubDefault: AUInputSamplesInOutputCallbackStruct { AUInputSamplesInOutputCallbackStruct() } }
+public struct AudioUnitParameterHistoryInfo {
+    public init() {}
+    public init(updatesPerSecond: Float32, historyDurationInSeconds: Float32) { self.updatesPerSecond = updatesPerSecond ; self.historyDurationInSeconds = historyDurationInSeconds }
+    public var updatesPerSecond: Float32 = Stub.value("AudioToolbox.AudioUnitParameterHistoryInfo.updatesPerSecond")
+    public var historyDurationInSeconds: Float32 = Stub.value("AudioToolbox.AudioUnitParameterHistoryInfo.historyDurationInSeconds")
+}
+extension AudioUnitParameterHistoryInfo: StubDefault { public static var stubDefault: AudioUnitParameterHistoryInfo { AudioUnitParameterHistoryInfo() } }
+public enum AudioUnitParameterUnit: UInt32, @unchecked Sendable {
+    case generic = 0
+    case indexed = 1
+    case boolean = 2
+    case percent = 3
+    case seconds = 4
+    case sampleFrames = 5
+    case phase = 6
+    case rate = 7
+    case hertz = 8
+    case cents = 9
+    case relativeSemiTones = 10
+    case midiNoteNumber = 11
+    case midiController = 12
+    case decibels = 13
+    case linearGain = 14
+    case degrees = 15
+    case equalPowerCrossfade = 16
+    case mixerFaderCurve1 = 17
+    case pan = 18
+    case meters = 19
+    case absoluteCents = 20
+    case octaves = 21
+    case BPM = 22
+    case beats = 23
+    case milliseconds = 24
+    case ratio = 25
+    case customUnit = 26
+    case midi2Controller = 27
+}
+public struct AudioUnitParameterOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var flag_CFNameRelease: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 0) }
+    public static var flag_OmitFromPresets: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 1) }
+    public static var flag_PlotHistory: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 2) }
+    public static var flag_MeterReadOnly: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 3) }
+    public static var flag_DisplayMask: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 4) }
+    public static var flag_DisplaySquareRoot: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 5) }
+    public static var flag_DisplaySquared: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 6) }
+    public static var flag_DisplayCubed: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 7) }
+    public static var flag_DisplayCubeRoot: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 8) }
+    public static var flag_DisplayExponential: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 9) }
+    public static var flag_HasClump: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 10) }
+    public static var flag_ValuesHaveStrings: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 11) }
+    public static var flag_DisplayLogarithmic: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 12) }
+    public static var flag_IsHighResolution: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 13) }
+    public static var flag_NonRealTime: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 14) }
+    public static var flag_CanRamp: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 15) }
+    public static var flag_ExpertMode: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 16) }
+    public static var flag_HasCFNameString: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 17) }
+    public static var flag_IsGlobalMeta: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 18) }
+    public static var flag_IsElementMeta: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 19) }
+    public static var flag_IsReadable: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 20) }
+    public static var flag_IsWritable: AudioUnitParameterOptions { AudioUnitParameterOptions(rawValue: 1 << 21) }
+}
+public struct AudioUnitParameterInfo {
+    public init() {}
+    public init(name: (CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar), unitName: Unmanaged<CFString>?, clumpID: UInt32, cfNameString: Unmanaged<CFString>?, unit: AudioUnitParameterUnit, minValue: AudioUnitParameterValue, maxValue: AudioUnitParameterValue, defaultValue: AudioUnitParameterValue, flags: AudioUnitParameterOptions) { self.name = name ; self.unitName = unitName ; self.clumpID = clumpID ; self.cfNameString = cfNameString ; self.unit = unit ; self.minValue = minValue ; self.maxValue = maxValue ; self.defaultValue = defaultValue ; self.flags = flags }
+    public var name: (CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar) = Stub.value("AudioToolbox.AudioUnitParameterInfo.name")
+    public var unitName: Unmanaged<CFString>? = Stub.value("AudioToolbox.AudioUnitParameterInfo.unitName")
+    public var clumpID: UInt32 = Stub.value("AudioToolbox.AudioUnitParameterInfo.clumpID")
+    public var cfNameString: Unmanaged<CFString>? = Stub.value("AudioToolbox.AudioUnitParameterInfo.cfNameString")
+    public var unit: AudioUnitParameterUnit = Stub.value("AudioToolbox.AudioUnitParameterInfo.unit")
+    public var minValue: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterInfo.minValue")
+    public var maxValue: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterInfo.maxValue")
+    public var defaultValue: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterInfo.defaultValue")
+    public var flags: AudioUnitParameterOptions = Stub.value("AudioToolbox.AudioUnitParameterInfo.flags")
+}
+extension AudioUnitParameterInfo: StubDefault { public static var stubDefault: AudioUnitParameterInfo { AudioUnitParameterInfo() } }
+public struct AudioUnitParameterNameInfo {
+    public init() {}
+    public init(inID: AudioUnitParameterID, inDesiredLength: Int32, outName: Unmanaged<CFString>?) { self.inID = inID ; self.inDesiredLength = inDesiredLength ; self.outName = outName }
+    public var inID: AudioUnitParameterID = Stub.value("AudioToolbox.AudioUnitParameterNameInfo.inID")
+    public var inDesiredLength: Int32 = Stub.value("AudioToolbox.AudioUnitParameterNameInfo.inDesiredLength")
+    public var outName: Unmanaged<CFString>? = Stub.value("AudioToolbox.AudioUnitParameterNameInfo.outName")
+}
+extension AudioUnitParameterNameInfo: StubDefault { public static var stubDefault: AudioUnitParameterNameInfo { AudioUnitParameterNameInfo() } }
+public struct AudioUnitParameterStringFromValue {
+    public init() {}
+    public init(inParamID: AudioUnitParameterID, inValue: UnsafePointer<AudioUnitParameterValue>, outString: Unmanaged<CFString>?) { self.inParamID = inParamID ; self.inValue = inValue ; self.outString = outString }
+    public var inParamID: AudioUnitParameterID = Stub.value("AudioToolbox.AudioUnitParameterStringFromValue.inParamID")
+    public var inValue: UnsafePointer<AudioUnitParameterValue> = Stub.value("AudioToolbox.AudioUnitParameterStringFromValue.inValue")
+    public var outString: Unmanaged<CFString>? = Stub.value("AudioToolbox.AudioUnitParameterStringFromValue.outString")
+}
+extension AudioUnitParameterStringFromValue: StubDefault { public static var stubDefault: AudioUnitParameterStringFromValue { AudioUnitParameterStringFromValue() } }
+public struct AudioUnitParameterValueFromString {
+    public init() {}
+    public init(inParamID: AudioUnitParameterID, inString: Unmanaged<CFString>, outValue: AudioUnitParameterValue) { self.inParamID = inParamID ; self.inString = inString ; self.outValue = outValue }
+    public var inParamID: AudioUnitParameterID = Stub.value("AudioToolbox.AudioUnitParameterValueFromString.inParamID")
+    public var inString: Unmanaged<CFString> = Stub.value("AudioToolbox.AudioUnitParameterValueFromString.inString")
+    public var outValue: AudioUnitParameterValue = Stub.value("AudioToolbox.AudioUnitParameterValueFromString.outValue")
+}
+extension AudioUnitParameterValueFromString: StubDefault { public static var stubDefault: AudioUnitParameterValueFromString { AudioUnitParameterValueFromString() } }
+public enum AudioUnitRemoteControlEvent: UInt32, @unchecked Sendable {
+    case togglePlayPause = 1
+    case toggleRecord = 2
+    case rewind = 3
+}
+public struct AudioOutputUnitMIDICallbacks {
+    public init() {}
+    public init(userData: UnsafeMutableRawPointer?, MIDIEventProc: @convention(c) (UnsafeMutableRawPointer?, UInt32, UInt32, UInt32, UInt32) -> Void, MIDISysExProc: @convention(c) (UnsafeMutableRawPointer?, UnsafePointer<UInt8>, UInt32) -> Void) { self.userData = userData ; self.MIDIEventProc = MIDIEventProc ; self.MIDISysExProc = MIDISysExProc }
+    public var userData: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.AudioOutputUnitMIDICallbacks.userData")
+    public var MIDIEventProc: @convention(c) (UnsafeMutableRawPointer?, UInt32, UInt32, UInt32, UInt32) -> Void = Stub.value("AudioToolbox.AudioOutputUnitMIDICallbacks.MIDIEventProc")
+    public var MIDISysExProc: @convention(c) (UnsafeMutableRawPointer?, UnsafePointer<UInt8>, UInt32) -> Void = Stub.value("AudioToolbox.AudioOutputUnitMIDICallbacks.MIDISysExProc")
+}
+extension AudioOutputUnitMIDICallbacks: StubDefault { public static var stubDefault: AudioOutputUnitMIDICallbacks { AudioOutputUnitMIDICallbacks() } }
+public struct AudioOutputUnitStartAtTimeParams {
+    public init() {}
+    public var mFlags: UInt32 = Stub.value("AudioToolbox.AudioOutputUnitStartAtTimeParams.mFlags")
+}
+extension AudioOutputUnitStartAtTimeParams: StubDefault { public static var stubDefault: AudioOutputUnitStartAtTimeParams { AudioOutputUnitStartAtTimeParams() } }
+public enum AUVoiceIOSpeechActivityEvent: UInt32, @unchecked Sendable {
+    case hasStarted = 0
+    case hasEnded = 1
+}
+public enum AUVoiceIOOtherAudioDuckingLevel: UInt32, @unchecked Sendable {
+    case `default` = 0
+    case min = 10
+    case mid = 20
+    case max = 30
+}
+public struct AUVoiceIOOtherAudioDuckingConfiguration {
+    public init() {}
+    public var mDuckingLevel: AUVoiceIOOtherAudioDuckingLevel = Stub.value("AudioToolbox.AUVoiceIOOtherAudioDuckingConfiguration.mDuckingLevel")
+}
+extension AUVoiceIOOtherAudioDuckingConfiguration: StubDefault { public static var stubDefault: AUVoiceIOOtherAudioDuckingConfiguration { AUVoiceIOOtherAudioDuckingConfiguration() } }
+public struct AudioUnitMeterClipping {
+    public init() {}
+    public var peakValueSinceLastCall: Float32 = Stub.value("AudioToolbox.AudioUnitMeterClipping.peakValueSinceLastCall")
+}
+extension AudioUnitMeterClipping: StubDefault { public static var stubDefault: AudioUnitMeterClipping { AudioUnitMeterClipping() } }
+public enum AUSpatializationAlgorithm: UInt32, @unchecked Sendable {
+    case spatializationAlgorithm_EqualPowerPanning = 0
+    case spatializationAlgorithm_SphericalHead = 1
+    case spatializationAlgorithm_HRTF = 2
+    case spatializationAlgorithm_SoundField = 3
+    case spatializationAlgorithm_VectorBasedPanning = 4
+    case spatializationAlgorithm_StereoPassThrough = 5
+    case spatializationAlgorithm_HRTFHQ = 6
+    case spatializationAlgorithm_UseOutputType = 7
+}
+public enum AUSpatialMixerSourceMode: UInt32, @unchecked Sendable {
+    case spatialMixerSourceMode_SpatializeIfMono = 0
+    case spatialMixerSourceMode_Bypass = 1
+    case spatialMixerSourceMode_PointSource = 2
+    case spatialMixerSourceMode_AmbienceBed = 3
+}
+public enum AUReverbRoomType: UInt32, @unchecked Sendable {
+    case reverbRoomType_SmallRoom = 0
+    case reverbRoomType_MediumRoom = 1
+    case reverbRoomType_LargeRoom = 2
+    case reverbRoomType_MediumHall = 3
+    case reverbRoomType_LargeHall = 4
+    case reverbRoomType_Plate = 5
+    case reverbRoomType_MediumChamber = 6
+    case reverbRoomType_LargeChamber = 7
+    case reverbRoomType_Cathedral = 8
+    case reverbRoomType_LargeRoom2 = 9
+    case reverbRoomType_MediumHall2 = 10
+    case reverbRoomType_MediumHall3 = 11
+    case reverbRoomType_LargeHall2 = 12
+}
+public enum AUSpatialMixerAttenuationCurve: UInt32, @unchecked Sendable {
+    case spatialMixerAttenuationCurve_Power = 0
+    case spatialMixerAttenuationCurve_Exponential = 1
+    case spatialMixerAttenuationCurve_Inverse = 2
+    case spatialMixerAttenuationCurve_Linear = 3
+}
+public struct MixerDistanceParams {
+    public init() {}
+    public init(mReferenceDistance: Float32, mMaxDistance: Float32, mMaxAttenuation: Float32) { self.mReferenceDistance = mReferenceDistance ; self.mMaxDistance = mMaxDistance ; self.mMaxAttenuation = mMaxAttenuation }
+    public var mReferenceDistance: Float32 = Stub.value("AudioToolbox.MixerDistanceParams.mReferenceDistance")
+    public var mMaxDistance: Float32 = Stub.value("AudioToolbox.MixerDistanceParams.mMaxDistance")
+    public var mMaxAttenuation: Float32 = Stub.value("AudioToolbox.MixerDistanceParams.mMaxAttenuation")
+}
+extension MixerDistanceParams: StubDefault { public static var stubDefault: MixerDistanceParams { MixerDistanceParams() } }
+public struct AUSpatialMixerRenderingFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var spatialMixerRenderingFlags_InterAuralDelay: AUSpatialMixerRenderingFlags { AUSpatialMixerRenderingFlags(rawValue: 1 << 0) }
+    public static var spatialMixerRenderingFlags_DistanceAttenuation: AUSpatialMixerRenderingFlags { AUSpatialMixerRenderingFlags(rawValue: 1 << 1) }
+}
+public enum AUSpatialMixerPersonalizedHRTFMode: UInt32, @unchecked Sendable {
+    case off = 0
+    case on = 1
+    case auto = 2
+}
+public enum AUSpatialMixerOutputType: UInt32, @unchecked Sendable {
+    case spatialMixerOutputType_Headphones = 1
+    case spatialMixerOutputType_BuiltInSpeakers = 2
+    case spatialMixerOutputType_ExternalSpeakers = 3
+}
+public enum AUSpatialMixerPointSourceInHeadMode: UInt32, @unchecked Sendable {
+    case spatialMixerPointSourceInHeadMode_Mono = 0
+    case spatialMixerPointSourceInHeadMode_Bypass = 1
+}
+public struct AU3DMixerRenderingFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var k3DMixerRenderingFlags_InterAuralDelay: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 0) }
+    public static var k3DMixerRenderingFlags_DopplerShift: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 1) }
+    public static var k3DMixerRenderingFlags_DistanceAttenuation: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 2) }
+    public static var k3DMixerRenderingFlags_DistanceFilter: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 3) }
+    public static var k3DMixerRenderingFlags_DistanceDiffusion: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 4) }
+    public static var k3DMixerRenderingFlags_LinearDistanceAttenuation: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 5) }
+    public static var k3DMixerRenderingFlags_ConstantReverbBlend: AU3DMixerRenderingFlags { AU3DMixerRenderingFlags(rawValue: 1 << 6) }
+}
+public enum AU3DMixerAttenuationCurve: UInt32, @unchecked Sendable {
+    case k3DMixerAttenuationCurve_Power = 0
+    case k3DMixerAttenuationCurve_Exponential = 1
+    case k3DMixerAttenuationCurve_Inverse = 2
+    case k3DMixerAttenuationCurve_Linear = 3
+}
+public struct AUScheduledAudioSliceFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var scheduledAudioSliceFlag_Complete: AUScheduledAudioSliceFlags { AUScheduledAudioSliceFlags(rawValue: 1 << 0) }
+    public static var scheduledAudioSliceFlag_BeganToRender: AUScheduledAudioSliceFlags { AUScheduledAudioSliceFlags(rawValue: 1 << 1) }
+    public static var scheduledAudioSliceFlag_BeganToRenderLate: AUScheduledAudioSliceFlags { AUScheduledAudioSliceFlags(rawValue: 1 << 2) }
+    public static var scheduledAudioSliceFlag_Loop: AUScheduledAudioSliceFlags { AUScheduledAudioSliceFlags(rawValue: 1 << 3) }
+    public static var scheduledAudioSliceFlag_Interrupt: AUScheduledAudioSliceFlags { AUScheduledAudioSliceFlags(rawValue: 1 << 4) }
+    public static var scheduledAudioSliceFlag_InterruptAtLoop: AUScheduledAudioSliceFlags { AUScheduledAudioSliceFlags(rawValue: 1 << 5) }
+}
+public struct ScheduledAudioSlice {
+    public init() {}
+    public var mCompletionProcUserData: UnsafeMutableRawPointer = Stub.value("AudioToolbox.ScheduledAudioSlice.mCompletionProcUserData")
+    public var mFlags: AUScheduledAudioSliceFlags = Stub.value("AudioToolbox.ScheduledAudioSlice.mFlags")
+    public var mReserved: UInt32 = Stub.value("AudioToolbox.ScheduledAudioSlice.mReserved")
+    public var mReserved2: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.ScheduledAudioSlice.mReserved2")
+    public var mNumberFrames: UInt32 = Stub.value("AudioToolbox.ScheduledAudioSlice.mNumberFrames")
+}
+extension ScheduledAudioSlice: StubDefault { public static var stubDefault: ScheduledAudioSlice { ScheduledAudioSlice() } }
+public struct ScheduledAudioFileRegion {
+    public init() {}
+    public var mCompletionProcUserData: UnsafeMutableRawPointer? = Stub.value("AudioToolbox.ScheduledAudioFileRegion.mCompletionProcUserData")
+    public var mAudioFile: OpaquePointer = Stub.value("AudioToolbox.ScheduledAudioFileRegion.mAudioFile")
+    public var mLoopCount: UInt32 = Stub.value("AudioToolbox.ScheduledAudioFileRegion.mLoopCount")
+    public var mStartFrame: Int64 = Stub.value("AudioToolbox.ScheduledAudioFileRegion.mStartFrame")
+    public var mFramesToPlay: UInt32 = Stub.value("AudioToolbox.ScheduledAudioFileRegion.mFramesToPlay")
+}
+extension ScheduledAudioFileRegion: StubDefault { public static var stubDefault: ScheduledAudioFileRegion { ScheduledAudioFileRegion() } }
+public struct AUSamplerInstrumentData {
+    public init() {}
+    public init(fileURL: Unmanaged<CFURL>, instrumentType: UInt8, bankMSB: UInt8, bankLSB: UInt8, presetID: UInt8) { self.fileURL = fileURL ; self.instrumentType = instrumentType ; self.bankMSB = bankMSB ; self.bankLSB = bankLSB ; self.presetID = presetID }
+    public var fileURL: Unmanaged<CFURL> = Stub.value("AudioToolbox.AUSamplerInstrumentData.fileURL")
+    public var instrumentType: UInt8 = Stub.value("AudioToolbox.AUSamplerInstrumentData.instrumentType")
+    public var bankMSB: UInt8 = Stub.value("AudioToolbox.AUSamplerInstrumentData.bankMSB")
+    public var bankLSB: UInt8 = Stub.value("AudioToolbox.AUSamplerInstrumentData.bankLSB")
+    public var presetID: UInt8 = Stub.value("AudioToolbox.AUSamplerInstrumentData.presetID")
+}
+extension AUSamplerInstrumentData: StubDefault { public static var stubDefault: AUSamplerInstrumentData { AUSamplerInstrumentData() } }
+public struct AUSamplerBankPresetData {
+    public init() {}
+    public init(bankURL: Unmanaged<CFURL>, bankMSB: UInt8, bankLSB: UInt8, presetID: UInt8, reserved: UInt8) { self.bankURL = bankURL ; self.bankMSB = bankMSB ; self.bankLSB = bankLSB ; self.presetID = presetID ; self.reserved = reserved }
+    public var bankURL: Unmanaged<CFURL> = Stub.value("AudioToolbox.AUSamplerBankPresetData.bankURL")
+    public var bankMSB: UInt8 = Stub.value("AudioToolbox.AUSamplerBankPresetData.bankMSB")
+    public var bankLSB: UInt8 = Stub.value("AudioToolbox.AUSamplerBankPresetData.bankLSB")
+    public var presetID: UInt8 = Stub.value("AudioToolbox.AUSamplerBankPresetData.presetID")
+    public var reserved: UInt8 = Stub.value("AudioToolbox.AUSamplerBankPresetData.reserved")
+}
+extension AUSamplerBankPresetData: StubDefault { public static var stubDefault: AUSamplerBankPresetData { AUSamplerBankPresetData() } }
+public enum AudioUnitEventType: UInt32, @unchecked Sendable {
+    case parameterValueChange = 0
+    case beginParameterChangeGesture = 1
+    case endParameterChangeGesture = 2
+    case propertyChange = 3
+}
+public struct AudioUnitEvent {
+    public init() {}
+    public init(mEventType: AudioUnitEventType, mArgument: AudioUnitEvent.__Unnamed_union_mArgument) { self.mEventType = mEventType ; self.mArgument = mArgument }
+    public var mEventType: AudioUnitEventType = Stub.value("AudioToolbox.AudioUnitEvent.mEventType")
+    public var mArgument: AudioUnitEvent.__Unnamed_union_mArgument = Stub.value("AudioToolbox.AudioUnitEvent.mArgument")
+    public struct __Unnamed_union_mArgument {
+        public init() {}
+        public var mParameter: AudioUnitParameter = Stub.value("AudioToolbox.AudioUnitEvent.__Unnamed_union_mArgument.mParameter")
+        public var mProperty: AudioUnitProperty = Stub.value("AudioToolbox.AudioUnitEvent.__Unnamed_union_mArgument.mProperty")
+    }
+}
+extension AudioUnitEvent.__Unnamed_union_mArgument: StubDefault { public static var stubDefault: AudioUnitEvent.__Unnamed_union_mArgument { AudioUnitEvent.__Unnamed_union_mArgument() } }
+extension AudioUnitEvent: StubDefault { public static var stubDefault: AudioUnitEvent { AudioUnitEvent() } }
+public struct CAFFileHeader {
+    public init() {}
+    public init(mFileType: UInt32, mFileVersion: UInt16, mFileFlags: UInt16) { self.mFileType = mFileType ; self.mFileVersion = mFileVersion ; self.mFileFlags = mFileFlags }
+    public var mFileType: UInt32 = Stub.value("AudioToolbox.CAFFileHeader.mFileType")
+    public var mFileVersion: UInt16 = Stub.value("AudioToolbox.CAFFileHeader.mFileVersion")
+    public var mFileFlags: UInt16 = Stub.value("AudioToolbox.CAFFileHeader.mFileFlags")
+}
+extension CAFFileHeader: StubDefault { public static var stubDefault: CAFFileHeader { CAFFileHeader() } }
+public struct CAFChunkHeader {
+    public init() {}
+    public init(mChunkType: UInt32, mChunkSize: Int64) { self.mChunkType = mChunkType ; self.mChunkSize = mChunkSize }
+    public var mChunkType: UInt32 = Stub.value("AudioToolbox.CAFChunkHeader.mChunkType")
+    public var mChunkSize: Int64 = Stub.value("AudioToolbox.CAFChunkHeader.mChunkSize")
+}
+extension CAFChunkHeader: StubDefault { public static var stubDefault: CAFChunkHeader { CAFChunkHeader() } }
+public struct CAF_UUID_ChunkHeader {
+    public init() {}
+    public init(mHeader: CAFChunkHeader, mUUID: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)) { self.mHeader = mHeader ; self.mUUID = mUUID }
+    public var mHeader: CAFChunkHeader = Stub.value("AudioToolbox.CAF_UUID_ChunkHeader.mHeader")
+    public var mUUID: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8) = Stub.value("AudioToolbox.CAF_UUID_ChunkHeader.mUUID")
+}
+extension CAF_UUID_ChunkHeader: StubDefault { public static var stubDefault: CAF_UUID_ChunkHeader { CAF_UUID_ChunkHeader() } }
+public struct CAFFormatFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var linearPCMFormatFlagIsFloat: CAFFormatFlags { CAFFormatFlags(rawValue: 1 << 0) }
+    public static var linearPCMFormatFlagIsLittleEndian: CAFFormatFlags { CAFFormatFlags(rawValue: 1 << 1) }
+}
+public struct CAFAudioDescription {
+    public init() {}
+    public init(mSampleRate: Float64, mFormatID: UInt32, mFormatFlags: CAFFormatFlags, mBytesPerPacket: UInt32, mFramesPerPacket: UInt32, mChannelsPerFrame: UInt32, mBitsPerChannel: UInt32) { self.mSampleRate = mSampleRate ; self.mFormatID = mFormatID ; self.mFormatFlags = mFormatFlags ; self.mBytesPerPacket = mBytesPerPacket ; self.mFramesPerPacket = mFramesPerPacket ; self.mChannelsPerFrame = mChannelsPerFrame ; self.mBitsPerChannel = mBitsPerChannel }
+    public var mSampleRate: Float64 = Stub.value("AudioToolbox.CAFAudioDescription.mSampleRate")
+    public var mFormatID: UInt32 = Stub.value("AudioToolbox.CAFAudioDescription.mFormatID")
+    public var mFormatFlags: CAFFormatFlags = Stub.value("AudioToolbox.CAFAudioDescription.mFormatFlags")
+    public var mBytesPerPacket: UInt32 = Stub.value("AudioToolbox.CAFAudioDescription.mBytesPerPacket")
+    public var mFramesPerPacket: UInt32 = Stub.value("AudioToolbox.CAFAudioDescription.mFramesPerPacket")
+    public var mChannelsPerFrame: UInt32 = Stub.value("AudioToolbox.CAFAudioDescription.mChannelsPerFrame")
+    public var mBitsPerChannel: UInt32 = Stub.value("AudioToolbox.CAFAudioDescription.mBitsPerChannel")
+}
+extension CAFAudioDescription: StubDefault { public static var stubDefault: CAFAudioDescription { CAFAudioDescription() } }
+public struct CAFAudioFormatListItem {
+    public init() {}
+    public init(mFormat: CAFAudioDescription, mChannelLayoutTag: UInt32) { self.mFormat = mFormat ; self.mChannelLayoutTag = mChannelLayoutTag }
+    public var mFormat: CAFAudioDescription = Stub.value("AudioToolbox.CAFAudioFormatListItem.mFormat")
+    public var mChannelLayoutTag: UInt32 = Stub.value("AudioToolbox.CAFAudioFormatListItem.mChannelLayoutTag")
+}
+extension CAFAudioFormatListItem: StubDefault { public static var stubDefault: CAFAudioFormatListItem { CAFAudioFormatListItem() } }
+public struct CAFPacketTableHeader {
+    public init() {}
+    public init(mNumberPackets: Int64, mNumberValidFrames: Int64, mPrimingFrames: Int32, mRemainderFrames: Int32, mPacketDescriptions: UInt8) { self.mNumberPackets = mNumberPackets ; self.mNumberValidFrames = mNumberValidFrames ; self.mPrimingFrames = mPrimingFrames ; self.mRemainderFrames = mRemainderFrames ; self.mPacketDescriptions = mPacketDescriptions }
+    public var mNumberPackets: Int64 = Stub.value("AudioToolbox.CAFPacketTableHeader.mNumberPackets")
+    public var mNumberValidFrames: Int64 = Stub.value("AudioToolbox.CAFPacketTableHeader.mNumberValidFrames")
+    public var mPrimingFrames: Int32 = Stub.value("AudioToolbox.CAFPacketTableHeader.mPrimingFrames")
+    public var mRemainderFrames: Int32 = Stub.value("AudioToolbox.CAFPacketTableHeader.mRemainderFrames")
+    public var mPacketDescriptions: UInt8 = Stub.value("AudioToolbox.CAFPacketTableHeader.mPacketDescriptions")
+}
+extension CAFPacketTableHeader: StubDefault { public static var stubDefault: CAFPacketTableHeader { CAFPacketTableHeader() } }
+public struct CAFDataChunk {
+    public init() {}
+    public init(mEditCount: UInt32, mData: UInt8) { self.mEditCount = mEditCount ; self.mData = mData }
+    public var mEditCount: UInt32 = Stub.value("AudioToolbox.CAFDataChunk.mEditCount")
+    public var mData: UInt8 = Stub.value("AudioToolbox.CAFDataChunk.mData")
+}
+extension CAFDataChunk: StubDefault { public static var stubDefault: CAFDataChunk { CAFDataChunk() } }
+public struct CAF_SMPTE_Time {
+    public init() {}
+    public init(mHours: Int8, mMinutes: Int8, mSeconds: Int8, mFrames: Int8, mSubFrameSampleOffset: UInt32) { self.mHours = mHours ; self.mMinutes = mMinutes ; self.mSeconds = mSeconds ; self.mFrames = mFrames ; self.mSubFrameSampleOffset = mSubFrameSampleOffset }
+    public var mHours: Int8 = Stub.value("AudioToolbox.CAF_SMPTE_Time.mHours")
+    public var mMinutes: Int8 = Stub.value("AudioToolbox.CAF_SMPTE_Time.mMinutes")
+    public var mSeconds: Int8 = Stub.value("AudioToolbox.CAF_SMPTE_Time.mSeconds")
+    public var mFrames: Int8 = Stub.value("AudioToolbox.CAF_SMPTE_Time.mFrames")
+    public var mSubFrameSampleOffset: UInt32 = Stub.value("AudioToolbox.CAF_SMPTE_Time.mSubFrameSampleOffset")
+}
+extension CAF_SMPTE_Time: StubDefault { public static var stubDefault: CAF_SMPTE_Time { CAF_SMPTE_Time() } }
+public struct CAFMarker {
+    public init() {}
+    public init(mType: UInt32, mFramePosition: Float64, mMarkerID: UInt32, mSMPTETime: CAF_SMPTE_Time, mChannel: UInt32) { self.mType = mType ; self.mFramePosition = mFramePosition ; self.mMarkerID = mMarkerID ; self.mSMPTETime = mSMPTETime ; self.mChannel = mChannel }
+    public var mType: UInt32 = Stub.value("AudioToolbox.CAFMarker.mType")
+    public var mFramePosition: Float64 = Stub.value("AudioToolbox.CAFMarker.mFramePosition")
+    public var mMarkerID: UInt32 = Stub.value("AudioToolbox.CAFMarker.mMarkerID")
+    public var mSMPTETime: CAF_SMPTE_Time = Stub.value("AudioToolbox.CAFMarker.mSMPTETime")
+    public var mChannel: UInt32 = Stub.value("AudioToolbox.CAFMarker.mChannel")
+}
+extension CAFMarker: StubDefault { public static var stubDefault: CAFMarker { CAFMarker() } }
+public struct CAFMarkerChunk {
+    public init() {}
+    public init(mSMPTE_TimeType: UInt32, mNumberMarkers: UInt32, mMarkers: CAFMarker) { self.mSMPTE_TimeType = mSMPTE_TimeType ; self.mNumberMarkers = mNumberMarkers ; self.mMarkers = mMarkers }
+    public var mSMPTE_TimeType: UInt32 = Stub.value("AudioToolbox.CAFMarkerChunk.mSMPTE_TimeType")
+    public var mNumberMarkers: UInt32 = Stub.value("AudioToolbox.CAFMarkerChunk.mNumberMarkers")
+    public var mMarkers: CAFMarker = Stub.value("AudioToolbox.CAFMarkerChunk.mMarkers")
+}
+extension CAFMarkerChunk: StubDefault { public static var stubDefault: CAFMarkerChunk { CAFMarkerChunk() } }
+public struct CAFRegionFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var loopEnable: CAFRegionFlags { CAFRegionFlags(rawValue: 1 << 0) }
+    public static var playForward: CAFRegionFlags { CAFRegionFlags(rawValue: 1 << 1) }
+    public static var playBackward: CAFRegionFlags { CAFRegionFlags(rawValue: 1 << 2) }
+}
+public struct CAFRegion {
+    public init() {}
+    public init(mRegionID: UInt32, mFlags: CAFRegionFlags, mNumberMarkers: UInt32, mMarkers: CAFMarker) { self.mRegionID = mRegionID ; self.mFlags = mFlags ; self.mNumberMarkers = mNumberMarkers ; self.mMarkers = mMarkers }
+    public var mRegionID: UInt32 = Stub.value("AudioToolbox.CAFRegion.mRegionID")
+    public var mFlags: CAFRegionFlags = Stub.value("AudioToolbox.CAFRegion.mFlags")
+    public var mNumberMarkers: UInt32 = Stub.value("AudioToolbox.CAFRegion.mNumberMarkers")
+    public var mMarkers: CAFMarker = Stub.value("AudioToolbox.CAFRegion.mMarkers")
+}
+extension CAFRegion: StubDefault { public static var stubDefault: CAFRegion { CAFRegion() } }
+public struct CAFRegionChunk {
+    public init() {}
+    public init(mSMPTE_TimeType: UInt32, mNumberRegions: UInt32, mRegions: CAFRegion) { self.mSMPTE_TimeType = mSMPTE_TimeType ; self.mNumberRegions = mNumberRegions ; self.mRegions = mRegions }
+    public var mSMPTE_TimeType: UInt32 = Stub.value("AudioToolbox.CAFRegionChunk.mSMPTE_TimeType")
+    public var mNumberRegions: UInt32 = Stub.value("AudioToolbox.CAFRegionChunk.mNumberRegions")
+    public var mRegions: CAFRegion = Stub.value("AudioToolbox.CAFRegionChunk.mRegions")
+}
+extension CAFRegionChunk: StubDefault { public static var stubDefault: CAFRegionChunk { CAFRegionChunk() } }
+public struct CAFInstrumentChunk {
+    public init() {}
+    public init(mBaseNote: Float32, mMIDILowNote: UInt8, mMIDIHighNote: UInt8, mMIDILowVelocity: UInt8, mMIDIHighVelocity: UInt8, mdBGain: Float32, mStartRegionID: UInt32, mSustainRegionID: UInt32, mReleaseRegionID: UInt32, mInstrumentID: UInt32) { self.mBaseNote = mBaseNote ; self.mMIDILowNote = mMIDILowNote ; self.mMIDIHighNote = mMIDIHighNote ; self.mMIDILowVelocity = mMIDILowVelocity ; self.mMIDIHighVelocity = mMIDIHighVelocity ; self.mdBGain = mdBGain ; self.mStartRegionID = mStartRegionID ; self.mSustainRegionID = mSustainRegionID ; self.mReleaseRegionID = mReleaseRegionID ; self.mInstrumentID = mInstrumentID }
+    public var mBaseNote: Float32 = Stub.value("AudioToolbox.CAFInstrumentChunk.mBaseNote")
+    public var mMIDILowNote: UInt8 = Stub.value("AudioToolbox.CAFInstrumentChunk.mMIDILowNote")
+    public var mMIDIHighNote: UInt8 = Stub.value("AudioToolbox.CAFInstrumentChunk.mMIDIHighNote")
+    public var mMIDILowVelocity: UInt8 = Stub.value("AudioToolbox.CAFInstrumentChunk.mMIDILowVelocity")
+    public var mMIDIHighVelocity: UInt8 = Stub.value("AudioToolbox.CAFInstrumentChunk.mMIDIHighVelocity")
+    public var mdBGain: Float32 = Stub.value("AudioToolbox.CAFInstrumentChunk.mdBGain")
+    public var mStartRegionID: UInt32 = Stub.value("AudioToolbox.CAFInstrumentChunk.mStartRegionID")
+    public var mSustainRegionID: UInt32 = Stub.value("AudioToolbox.CAFInstrumentChunk.mSustainRegionID")
+    public var mReleaseRegionID: UInt32 = Stub.value("AudioToolbox.CAFInstrumentChunk.mReleaseRegionID")
+    public var mInstrumentID: UInt32 = Stub.value("AudioToolbox.CAFInstrumentChunk.mInstrumentID")
+}
+extension CAFInstrumentChunk: StubDefault { public static var stubDefault: CAFInstrumentChunk { CAFInstrumentChunk() } }
+public struct CAFStringID {
+    public init() {}
+    public init(mStringID: UInt32, mStringStartByteOffset: Int64) { self.mStringID = mStringID ; self.mStringStartByteOffset = mStringStartByteOffset }
+    public var mStringID: UInt32 = Stub.value("AudioToolbox.CAFStringID.mStringID")
+    public var mStringStartByteOffset: Int64 = Stub.value("AudioToolbox.CAFStringID.mStringStartByteOffset")
+}
+extension CAFStringID: StubDefault { public static var stubDefault: CAFStringID { CAFStringID() } }
+public struct CAFStrings {
+    public init() {}
+    public init(mNumEntries: UInt32, mStringsIDs: CAFStringID) { self.mNumEntries = mNumEntries ; self.mStringsIDs = mStringsIDs }
+    public var mNumEntries: UInt32 = Stub.value("AudioToolbox.CAFStrings.mNumEntries")
+    public var mStringsIDs: CAFStringID = Stub.value("AudioToolbox.CAFStrings.mStringsIDs")
+}
+extension CAFStrings: StubDefault { public static var stubDefault: CAFStrings { CAFStrings() } }
+public struct CAFInfoStrings {
+    public init() {}
+    public init(mNumEntries: UInt32) { self.mNumEntries = mNumEntries }
+    public var mNumEntries: UInt32 = Stub.value("AudioToolbox.CAFInfoStrings.mNumEntries")
+}
+extension CAFInfoStrings: StubDefault { public static var stubDefault: CAFInfoStrings { CAFInfoStrings() } }
+public struct CAFPositionPeak {
+    public init() {}
+    public init(mValue: Float32, mFrameNumber: UInt64) { self.mValue = mValue ; self.mFrameNumber = mFrameNumber }
+    public var mValue: Float32 = Stub.value("AudioToolbox.CAFPositionPeak.mValue")
+    public var mFrameNumber: UInt64 = Stub.value("AudioToolbox.CAFPositionPeak.mFrameNumber")
+}
+extension CAFPositionPeak: StubDefault { public static var stubDefault: CAFPositionPeak { CAFPositionPeak() } }
+public struct CAFPeakChunk {
+    public init() {}
+    public init(mEditCount: UInt32, mPeaks: CAFPositionPeak) { self.mEditCount = mEditCount ; self.mPeaks = mPeaks }
+    public var mEditCount: UInt32 = Stub.value("AudioToolbox.CAFPeakChunk.mEditCount")
+    public var mPeaks: CAFPositionPeak = Stub.value("AudioToolbox.CAFPeakChunk.mPeaks")
+}
+extension CAFPeakChunk: StubDefault { public static var stubDefault: CAFPeakChunk { CAFPeakChunk() } }
+public struct CAFOverviewSample {
+    public init() {}
+    public init(mMinValue: Int16, mMaxValue: Int16) { self.mMinValue = mMinValue ; self.mMaxValue = mMaxValue }
+    public var mMinValue: Int16 = Stub.value("AudioToolbox.CAFOverviewSample.mMinValue")
+    public var mMaxValue: Int16 = Stub.value("AudioToolbox.CAFOverviewSample.mMaxValue")
+}
+extension CAFOverviewSample: StubDefault { public static var stubDefault: CAFOverviewSample { CAFOverviewSample() } }
+public struct CAFOverviewChunk {
+    public init() {}
+    public init(mEditCount: UInt32, mNumFramesPerOVWSample: UInt32, mData: CAFOverviewSample) { self.mEditCount = mEditCount ; self.mNumFramesPerOVWSample = mNumFramesPerOVWSample ; self.mData = mData }
+    public var mEditCount: UInt32 = Stub.value("AudioToolbox.CAFOverviewChunk.mEditCount")
+    public var mNumFramesPerOVWSample: UInt32 = Stub.value("AudioToolbox.CAFOverviewChunk.mNumFramesPerOVWSample")
+    public var mData: CAFOverviewSample = Stub.value("AudioToolbox.CAFOverviewChunk.mData")
+}
+extension CAFOverviewChunk: StubDefault { public static var stubDefault: CAFOverviewChunk { CAFOverviewChunk() } }
+public struct CAFUMIDChunk {
+    public init() {}
+    public init(mBytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)) { self.mBytes = mBytes }
+    public var mBytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8) = Stub.value("AudioToolbox.CAFUMIDChunk.mBytes")
+}
+extension CAFUMIDChunk: StubDefault { public static var stubDefault: CAFUMIDChunk { CAFUMIDChunk() } }
+public struct MusicDeviceStdNoteParams {
+    public init() {}
+    public init(argCount: UInt32, mPitch: Float32, mVelocity: Float32) { self.argCount = argCount ; self.mPitch = mPitch ; self.mVelocity = mVelocity }
+    public var argCount: UInt32 = Stub.value("AudioToolbox.MusicDeviceStdNoteParams.argCount")
+    public var mPitch: Float32 = Stub.value("AudioToolbox.MusicDeviceStdNoteParams.mPitch")
+    public var mVelocity: Float32 = Stub.value("AudioToolbox.MusicDeviceStdNoteParams.mVelocity")
+}
+extension MusicDeviceStdNoteParams: StubDefault { public static var stubDefault: MusicDeviceStdNoteParams { MusicDeviceStdNoteParams() } }
+public struct NoteParamsControlValue {
+    public init() {}
+    public init(mID: AudioUnitParameterID, mValue: AudioUnitParameterValue) { self.mID = mID ; self.mValue = mValue }
+    public var mID: AudioUnitParameterID = Stub.value("AudioToolbox.NoteParamsControlValue.mID")
+    public var mValue: AudioUnitParameterValue = Stub.value("AudioToolbox.NoteParamsControlValue.mValue")
+}
+extension NoteParamsControlValue: StubDefault { public static var stubDefault: NoteParamsControlValue { NoteParamsControlValue() } }
+public struct MusicDeviceNoteParams {
+    public init() {}
+    public init(argCount: UInt32, mPitch: Float32, mVelocity: Float32, mControls: NoteParamsControlValue) { self.argCount = argCount ; self.mPitch = mPitch ; self.mVelocity = mVelocity ; self.mControls = mControls }
+    public var argCount: UInt32 = Stub.value("AudioToolbox.MusicDeviceNoteParams.argCount")
+    public var mPitch: Float32 = Stub.value("AudioToolbox.MusicDeviceNoteParams.mPitch")
+    public var mVelocity: Float32 = Stub.value("AudioToolbox.MusicDeviceNoteParams.mVelocity")
+    public var mControls: NoteParamsControlValue = Stub.value("AudioToolbox.MusicDeviceNoteParams.mControls")
+}
+extension MusicDeviceNoteParams: StubDefault { public static var stubDefault: MusicDeviceNoteParams { MusicDeviceNoteParams() } }
+public struct MusicSequenceLoadFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var smf_PreserveTracks: MusicSequenceLoadFlags { MusicSequenceLoadFlags(rawValue: 1 << 0) }
+    public static var smf_ChannelsToTracks: MusicSequenceLoadFlags { MusicSequenceLoadFlags(rawValue: 1 << 1) }
+}
+public enum MusicSequenceType: UInt32, @unchecked Sendable {
+    case beats = 1650811252
+    case seconds = 1936024435
+    case samples = 1935764848
+}
+public enum MusicSequenceFileTypeID: UInt32, @unchecked Sendable {
+    case anyType = 0
+    case midiType = 1835623529
+    case iMelodyType = 1768777068
+}
+public struct MusicSequenceFileFlags: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static var eraseFile: MusicSequenceFileFlags { MusicSequenceFileFlags(rawValue: 1 << 0) }
+}
+public struct MIDINoteMessage {
+    public init() {}
+    public init(channel: UInt8, note: UInt8, velocity: UInt8, releaseVelocity: UInt8, duration: Float32) { self.channel = channel ; self.note = note ; self.velocity = velocity ; self.releaseVelocity = releaseVelocity ; self.duration = duration }
+    public var channel: UInt8 = Stub.value("AudioToolbox.MIDINoteMessage.channel")
+    public var note: UInt8 = Stub.value("AudioToolbox.MIDINoteMessage.note")
+    public var velocity: UInt8 = Stub.value("AudioToolbox.MIDINoteMessage.velocity")
+    public var releaseVelocity: UInt8 = Stub.value("AudioToolbox.MIDINoteMessage.releaseVelocity")
+    public var duration: Float32 = Stub.value("AudioToolbox.MIDINoteMessage.duration")
+}
+extension MIDINoteMessage: StubDefault { public static var stubDefault: MIDINoteMessage { MIDINoteMessage() } }
+public struct MIDIChannelMessage {
+    public init() {}
+    public init(status: UInt8, data1: UInt8, data2: UInt8, reserved: UInt8) { self.status = status ; self.data1 = data1 ; self.data2 = data2 ; self.reserved = reserved }
+    public var status: UInt8 = Stub.value("AudioToolbox.MIDIChannelMessage.status")
+    public var data1: UInt8 = Stub.value("AudioToolbox.MIDIChannelMessage.data1")
+    public var data2: UInt8 = Stub.value("AudioToolbox.MIDIChannelMessage.data2")
+    public var reserved: UInt8 = Stub.value("AudioToolbox.MIDIChannelMessage.reserved")
+}
+extension MIDIChannelMessage: StubDefault { public static var stubDefault: MIDIChannelMessage { MIDIChannelMessage() } }
+public struct MIDIRawData {
+    public init() {}
+    public init(length: UInt32, data: UInt8) { self.length = length ; self.data = data }
+    public var length: UInt32 = Stub.value("AudioToolbox.MIDIRawData.length")
+    public var data: UInt8 = Stub.value("AudioToolbox.MIDIRawData.data")
+}
+extension MIDIRawData: StubDefault { public static var stubDefault: MIDIRawData { MIDIRawData() } }
+public struct MIDIMetaEvent {
+    public init() {}
+    public init(metaEventType: UInt8, unused1: UInt8, unused2: UInt8, unused3: UInt8, dataLength: UInt32, data: UInt8) { self.metaEventType = metaEventType ; self.unused1 = unused1 ; self.unused2 = unused2 ; self.unused3 = unused3 ; self.dataLength = dataLength ; self.data = data }
+    public var metaEventType: UInt8 = Stub.value("AudioToolbox.MIDIMetaEvent.metaEventType")
+    public var unused1: UInt8 = Stub.value("AudioToolbox.MIDIMetaEvent.unused1")
+    public var unused2: UInt8 = Stub.value("AudioToolbox.MIDIMetaEvent.unused2")
+    public var unused3: UInt8 = Stub.value("AudioToolbox.MIDIMetaEvent.unused3")
+    public var dataLength: UInt32 = Stub.value("AudioToolbox.MIDIMetaEvent.dataLength")
+    public var data: UInt8 = Stub.value("AudioToolbox.MIDIMetaEvent.data")
+}
+extension MIDIMetaEvent: StubDefault { public static var stubDefault: MIDIMetaEvent { MIDIMetaEvent() } }
+public struct MusicEventUserData {
+    public init() {}
+    public init(length: UInt32, data: UInt8) { self.length = length ; self.data = data }
+    public var length: UInt32 = Stub.value("AudioToolbox.MusicEventUserData.length")
+    public var data: UInt8 = Stub.value("AudioToolbox.MusicEventUserData.data")
+}
+extension MusicEventUserData: StubDefault { public static var stubDefault: MusicEventUserData { MusicEventUserData() } }
+public struct ExtendedNoteOnEvent {
+    public init() {}
+    public init(instrumentID: MusicDeviceInstrumentID, groupID: MusicDeviceGroupID, duration: Float32, extendedParams: MusicDeviceNoteParams) { self.instrumentID = instrumentID ; self.groupID = groupID ; self.duration = duration ; self.extendedParams = extendedParams }
+    public var instrumentID: MusicDeviceInstrumentID = Stub.value("AudioToolbox.ExtendedNoteOnEvent.instrumentID")
+    public var groupID: MusicDeviceGroupID = Stub.value("AudioToolbox.ExtendedNoteOnEvent.groupID")
+    public var duration: Float32 = Stub.value("AudioToolbox.ExtendedNoteOnEvent.duration")
+    public var extendedParams: MusicDeviceNoteParams = Stub.value("AudioToolbox.ExtendedNoteOnEvent.extendedParams")
+}
+extension ExtendedNoteOnEvent: StubDefault { public static var stubDefault: ExtendedNoteOnEvent { ExtendedNoteOnEvent() } }
+public struct ParameterEvent {
+    public init() {}
+    public init(parameterID: AudioUnitParameterID, scope: AudioUnitScope, element: AudioUnitElement, value: AudioUnitParameterValue) { self.parameterID = parameterID ; self.scope = scope ; self.element = element ; self.value = value }
+    public var parameterID: AudioUnitParameterID = Stub.value("AudioToolbox.ParameterEvent.parameterID")
+    public var scope: AudioUnitScope = Stub.value("AudioToolbox.ParameterEvent.scope")
+    public var element: AudioUnitElement = Stub.value("AudioToolbox.ParameterEvent.element")
+    public var value: AudioUnitParameterValue = Stub.value("AudioToolbox.ParameterEvent.value")
+}
+extension ParameterEvent: StubDefault { public static var stubDefault: ParameterEvent { ParameterEvent() } }
+public struct ExtendedTempoEvent {
+    public init() {}
+    public init(bpm: Float64) { self.bpm = bpm }
+    public var bpm: Float64 = Stub.value("AudioToolbox.ExtendedTempoEvent.bpm")
+}
+extension ExtendedTempoEvent: StubDefault { public static var stubDefault: ExtendedTempoEvent { ExtendedTempoEvent() } }
+public struct AUPresetEvent {
+    public init() {}
+    public init(scope: AudioUnitScope, element: AudioUnitElement, preset: Unmanaged<CFPropertyList>) { self.scope = scope ; self.element = element ; self.preset = preset }
+    public var scope: AudioUnitScope = Stub.value("AudioToolbox.AUPresetEvent.scope")
+    public var element: AudioUnitElement = Stub.value("AudioToolbox.AUPresetEvent.element")
+    public var preset: Unmanaged<CFPropertyList> = Stub.value("AudioToolbox.AUPresetEvent.preset")
+}
+extension AUPresetEvent: StubDefault { public static var stubDefault: AUPresetEvent { AUPresetEvent() } }
+public struct CABarBeatTime {
+    public init() {}
+    public init(bar: Int32, beat: UInt16, subbeat: UInt16, subbeatDivisor: UInt16, reserved: UInt16) { self.bar = bar ; self.beat = beat ; self.subbeat = subbeat ; self.subbeatDivisor = subbeatDivisor ; self.reserved = reserved }
+    public var bar: Int32 = Stub.value("AudioToolbox.CABarBeatTime.bar")
+    public var beat: UInt16 = Stub.value("AudioToolbox.CABarBeatTime.beat")
+    public var subbeat: UInt16 = Stub.value("AudioToolbox.CABarBeatTime.subbeat")
+    public var subbeatDivisor: UInt16 = Stub.value("AudioToolbox.CABarBeatTime.subbeatDivisor")
+    public var reserved: UInt16 = Stub.value("AudioToolbox.CABarBeatTime.reserved")
+}
+extension CABarBeatTime: StubDefault { public static var stubDefault: CABarBeatTime { CABarBeatTime() } }
+public struct MusicTrackLoopInfo {
+    public init() {}
+    public init(loopDuration: MusicTimeStamp, numberOfLoops: Int32) { self.loopDuration = loopDuration ; self.numberOfLoops = numberOfLoops }
+    public var loopDuration: MusicTimeStamp = Stub.value("AudioToolbox.MusicTrackLoopInfo.loopDuration")
+    public var numberOfLoops: Int32 = Stub.value("AudioToolbox.MusicTrackLoopInfo.numberOfLoops")
+}
+extension MusicTrackLoopInfo: StubDefault { public static var stubDefault: MusicTrackLoopInfo { MusicTrackLoopInfo() } }
+public var AUDIO_TOOLBOX_VERSION: Int32 { get { Stub.answer(Behaviour.value("AudioToolbox.AUDIO_TOOLBOX_VERSION", []), "AudioToolbox.AUDIO_TOOLBOX_VERSION") } }
+public func CopyNameFromSoundBank(_ inURL: CFURL, _ outName: UnsafeMutablePointer<Unmanaged<CFString>?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.CopyNameFromSoundBank(_:_:)", [inURL, outName]), "AudioToolbox.CopyNameFromSoundBank(_:_:)") }
+public func CopyInstrumentInfoFromSoundBank(_ inURL: CFURL, _ outInstrumentInfo: UnsafeMutablePointer<Unmanaged<CFArray>?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.CopyInstrumentInfoFromSoundBank(_:_:)", [inURL, outInstrumentInfo]), "AudioToolbox.CopyInstrumentInfoFromSoundBank(_:_:)") }
+public var kInstrumentInfoKey_Name: String { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentInfoKey_Name", []), "AudioToolbox.kInstrumentInfoKey_Name") } }
+public var kInstrumentInfoKey_MSB: String { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentInfoKey_MSB", []), "AudioToolbox.kInstrumentInfoKey_MSB") } }
+public var kInstrumentInfoKey_LSB: String { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentInfoKey_LSB", []), "AudioToolbox.kInstrumentInfoKey_LSB") } }
+public var kInstrumentInfoKey_Program: String { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentInfoKey_Program", []), "AudioToolbox.kInstrumentInfoKey_Program") } }
+public typealias MIDIChannelNumber = UInt8
+public typealias AUAudioUnitStatus = OSStatus
+public var AUEventSampleTimeImmediate: AUEventSampleTime { get { Stub.answer(Behaviour.value("AudioToolbox.AUEventSampleTimeImmediate", []), "AudioToolbox.AUEventSampleTimeImmediate") } }
+public typealias AUAudioFrameCount = UInt32
+public typealias AUAudioChannelCount = UInt32
+public typealias AUScheduleParameterBlock = (AUEventSampleTime, AUAudioFrameCount, AUParameterAddress, AUValue) -> Void
+public typealias AUScheduleMIDIEventBlock = (AUEventSampleTime, UInt8, Int, UnsafePointer<UInt8>) -> Void
+public typealias AUMIDIOutputEventBlock = (AUEventSampleTime, UInt8, Int, UnsafePointer<UInt8>) -> OSStatus
+public typealias AUHostMusicalContextBlock = (UnsafeMutablePointer<Double>?, UnsafeMutablePointer<Double>?, UnsafeMutablePointer<Int>?, UnsafeMutablePointer<Double>?, UnsafeMutablePointer<Int>?, UnsafeMutablePointer<Double>?) -> Bool
+public typealias AUHostTransportStateBlock = (UnsafeMutablePointer<AUHostTransportStateFlags>?, UnsafeMutablePointer<Double>?, UnsafeMutablePointer<Double>?, UnsafeMutablePointer<Double>?) -> Bool
+public typealias CallHostBlock = ([AnyHashable : Any]) -> [AnyHashable : Any]
+public typealias AUImplementorValueObserver = (AUParameter, AUValue) -> Void
+public typealias AUImplementorValueProvider = (AUParameter) -> AUValue
+public typealias AUImplementorStringFromValueCallback = (AUParameter, UnsafePointer<AUValue>?) -> String
+public typealias AUImplementorValueFromStringCallback = (AUParameter, String) -> AUValue
+public typealias AUImplementorDisplayNameWithLengthCallback = (AUParameterNode, Int) -> String
+public var AU_SUPPORT_INTERAPP_AUDIO: Int32 { get { Stub.answer(Behaviour.value("AudioToolbox.AU_SUPPORT_INTERAPP_AUDIO", []), "AudioToolbox.AU_SUPPORT_INTERAPP_AUDIO") } }
+public typealias AudioUnit = AudioComponentInstance
+public var kAudioUnitType_Output: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_Output", []), "AudioToolbox.kAudioUnitType_Output") } }
+public var kAudioUnitType_MusicDevice: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_MusicDevice", []), "AudioToolbox.kAudioUnitType_MusicDevice") } }
+public var kAudioUnitType_MusicEffect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_MusicEffect", []), "AudioToolbox.kAudioUnitType_MusicEffect") } }
+public var kAudioUnitType_FormatConverter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_FormatConverter", []), "AudioToolbox.kAudioUnitType_FormatConverter") } }
+public var kAudioUnitType_Effect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_Effect", []), "AudioToolbox.kAudioUnitType_Effect") } }
+public var kAudioUnitType_Mixer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_Mixer", []), "AudioToolbox.kAudioUnitType_Mixer") } }
+public var kAudioUnitType_Panner: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_Panner", []), "AudioToolbox.kAudioUnitType_Panner") } }
+public var kAudioUnitType_Generator: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_Generator", []), "AudioToolbox.kAudioUnitType_Generator") } }
+public var kAudioUnitType_OfflineEffect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_OfflineEffect", []), "AudioToolbox.kAudioUnitType_OfflineEffect") } }
+public var kAudioUnitType_MIDIProcessor: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_MIDIProcessor", []), "AudioToolbox.kAudioUnitType_MIDIProcessor") } }
+public var kAudioUnitType_SpeechSynthesizer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_SpeechSynthesizer", []), "AudioToolbox.kAudioUnitType_SpeechSynthesizer") } }
+public var kAudioUnitType_RemoteEffect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_RemoteEffect", []), "AudioToolbox.kAudioUnitType_RemoteEffect") } }
+public var kAudioUnitType_RemoteGenerator: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_RemoteGenerator", []), "AudioToolbox.kAudioUnitType_RemoteGenerator") } }
+public var kAudioUnitType_RemoteInstrument: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_RemoteInstrument", []), "AudioToolbox.kAudioUnitType_RemoteInstrument") } }
+public var kAudioUnitType_RemoteMusicEffect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitType_RemoteMusicEffect", []), "AudioToolbox.kAudioUnitType_RemoteMusicEffect") } }
+public var kAudioUnitManufacturer_Apple: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitManufacturer_Apple", []), "AudioToolbox.kAudioUnitManufacturer_Apple") } }
+public var kAudioUnitSubType_GenericOutput: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_GenericOutput", []), "AudioToolbox.kAudioUnitSubType_GenericOutput") } }
+public var kAudioUnitSubType_VoiceProcessingIO: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_VoiceProcessingIO", []), "AudioToolbox.kAudioUnitSubType_VoiceProcessingIO") } }
+public var kAudioUnitSubType_RemoteIO: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_RemoteIO", []), "AudioToolbox.kAudioUnitSubType_RemoteIO") } }
+public var kAudioUnitSubType_Sampler: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Sampler", []), "AudioToolbox.kAudioUnitSubType_Sampler") } }
+public var kAudioUnitSubType_MIDISynth: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_MIDISynth", []), "AudioToolbox.kAudioUnitSubType_MIDISynth") } }
+public var kAudioUnitSubType_AUConverter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AUConverter", []), "AudioToolbox.kAudioUnitSubType_AUConverter") } }
+public var kAudioUnitSubType_Varispeed: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Varispeed", []), "AudioToolbox.kAudioUnitSubType_Varispeed") } }
+public var kAudioUnitSubType_DeferredRenderer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_DeferredRenderer", []), "AudioToolbox.kAudioUnitSubType_DeferredRenderer") } }
+public var kAudioUnitSubType_Splitter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Splitter", []), "AudioToolbox.kAudioUnitSubType_Splitter") } }
+public var kAudioUnitSubType_MultiSplitter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_MultiSplitter", []), "AudioToolbox.kAudioUnitSubType_MultiSplitter") } }
+public var kAudioUnitSubType_Merger: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Merger", []), "AudioToolbox.kAudioUnitSubType_Merger") } }
+public var kAudioUnitSubType_NewTimePitch: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_NewTimePitch", []), "AudioToolbox.kAudioUnitSubType_NewTimePitch") } }
+public var kAudioUnitSubType_AUiPodTimeOther: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AUiPodTimeOther", []), "AudioToolbox.kAudioUnitSubType_AUiPodTimeOther") } }
+public var kAudioUnitSubType_RoundTripAAC: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_RoundTripAAC", []), "AudioToolbox.kAudioUnitSubType_RoundTripAAC") } }
+public var kAudioUnitSubType_TimePitch: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_TimePitch", []), "AudioToolbox.kAudioUnitSubType_TimePitch") } }
+public var kAudioUnitSubType_AUiPodTime: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AUiPodTime", []), "AudioToolbox.kAudioUnitSubType_AUiPodTime") } }
+public var kAudioUnitSubType_PeakLimiter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_PeakLimiter", []), "AudioToolbox.kAudioUnitSubType_PeakLimiter") } }
+public var kAudioUnitSubType_DynamicsProcessor: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_DynamicsProcessor", []), "AudioToolbox.kAudioUnitSubType_DynamicsProcessor") } }
+public var kAudioUnitSubType_LowPassFilter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_LowPassFilter", []), "AudioToolbox.kAudioUnitSubType_LowPassFilter") } }
+public var kAudioUnitSubType_HighPassFilter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_HighPassFilter", []), "AudioToolbox.kAudioUnitSubType_HighPassFilter") } }
+public var kAudioUnitSubType_BandPassFilter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_BandPassFilter", []), "AudioToolbox.kAudioUnitSubType_BandPassFilter") } }
+public var kAudioUnitSubType_HighShelfFilter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_HighShelfFilter", []), "AudioToolbox.kAudioUnitSubType_HighShelfFilter") } }
+public var kAudioUnitSubType_LowShelfFilter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_LowShelfFilter", []), "AudioToolbox.kAudioUnitSubType_LowShelfFilter") } }
+public var kAudioUnitSubType_ParametricEQ: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_ParametricEQ", []), "AudioToolbox.kAudioUnitSubType_ParametricEQ") } }
+public var kAudioUnitSubType_Distortion: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Distortion", []), "AudioToolbox.kAudioUnitSubType_Distortion") } }
+public var kAudioUnitSubType_Delay: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Delay", []), "AudioToolbox.kAudioUnitSubType_Delay") } }
+public var kAudioUnitSubType_SampleDelay: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_SampleDelay", []), "AudioToolbox.kAudioUnitSubType_SampleDelay") } }
+public var kAudioUnitSubType_NBandEQ: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_NBandEQ", []), "AudioToolbox.kAudioUnitSubType_NBandEQ") } }
+public var kAudioUnitSubType_Reverb2: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_Reverb2", []), "AudioToolbox.kAudioUnitSubType_Reverb2") } }
+public var kAudioUnitSubType_AUSoundIsolation: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AUSoundIsolation", []), "AudioToolbox.kAudioUnitSubType_AUSoundIsolation") } }
+public var kAudioUnitSubType_AUiPodEQ: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AUiPodEQ", []), "AudioToolbox.kAudioUnitSubType_AUiPodEQ") } }
+public var kAudioUnitSubType_MultiChannelMixer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_MultiChannelMixer", []), "AudioToolbox.kAudioUnitSubType_MultiChannelMixer") } }
+public var kAudioUnitSubType_MatrixMixer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_MatrixMixer", []), "AudioToolbox.kAudioUnitSubType_MatrixMixer") } }
+public var kAudioUnitSubType_SpatialMixer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_SpatialMixer", []), "AudioToolbox.kAudioUnitSubType_SpatialMixer") } }
+@available(*, deprecated, message: "renamed to kAudioUnitSubType_SpatialMixer") public var kAudioUnitSubType_AU3DMixerEmbedded: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AU3DMixerEmbedded", []), "AudioToolbox.kAudioUnitSubType_AU3DMixerEmbedded") } }
+public var kAudioUnitSubType_ScheduledSoundPlayer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_ScheduledSoundPlayer", []), "AudioToolbox.kAudioUnitSubType_ScheduledSoundPlayer") } }
+public var kAudioUnitSubType_AudioFilePlayer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSubType_AudioFilePlayer", []), "AudioToolbox.kAudioUnitSubType_AudioFilePlayer") } }
+public var kAudioUnitErr_InvalidProperty: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidProperty", []), "AudioToolbox.kAudioUnitErr_InvalidProperty") } }
+public var kAudioUnitErr_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidParameter", []), "AudioToolbox.kAudioUnitErr_InvalidParameter") } }
+public var kAudioUnitErr_InvalidElement: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidElement", []), "AudioToolbox.kAudioUnitErr_InvalidElement") } }
+public var kAudioUnitErr_NoConnection: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_NoConnection", []), "AudioToolbox.kAudioUnitErr_NoConnection") } }
+public var kAudioUnitErr_FailedInitialization: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_FailedInitialization", []), "AudioToolbox.kAudioUnitErr_FailedInitialization") } }
+public var kAudioUnitErr_TooManyFramesToProcess: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_TooManyFramesToProcess", []), "AudioToolbox.kAudioUnitErr_TooManyFramesToProcess") } }
+public var kAudioUnitErr_InvalidFile: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidFile", []), "AudioToolbox.kAudioUnitErr_InvalidFile") } }
+public var kAudioUnitErr_UnknownFileType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_UnknownFileType", []), "AudioToolbox.kAudioUnitErr_UnknownFileType") } }
+public var kAudioUnitErr_FileNotSpecified: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_FileNotSpecified", []), "AudioToolbox.kAudioUnitErr_FileNotSpecified") } }
+public var kAudioUnitErr_FormatNotSupported: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_FormatNotSupported", []), "AudioToolbox.kAudioUnitErr_FormatNotSupported") } }
+public var kAudioUnitErr_Uninitialized: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_Uninitialized", []), "AudioToolbox.kAudioUnitErr_Uninitialized") } }
+public var kAudioUnitErr_InvalidScope: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidScope", []), "AudioToolbox.kAudioUnitErr_InvalidScope") } }
+public var kAudioUnitErr_PropertyNotWritable: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_PropertyNotWritable", []), "AudioToolbox.kAudioUnitErr_PropertyNotWritable") } }
+public var kAudioUnitErr_CannotDoInCurrentContext: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_CannotDoInCurrentContext", []), "AudioToolbox.kAudioUnitErr_CannotDoInCurrentContext") } }
+public var kAudioUnitErr_InvalidPropertyValue: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidPropertyValue", []), "AudioToolbox.kAudioUnitErr_InvalidPropertyValue") } }
+public var kAudioUnitErr_PropertyNotInUse: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_PropertyNotInUse", []), "AudioToolbox.kAudioUnitErr_PropertyNotInUse") } }
+public var kAudioUnitErr_Initialized: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_Initialized", []), "AudioToolbox.kAudioUnitErr_Initialized") } }
+public var kAudioUnitErr_InvalidOfflineRender: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidOfflineRender", []), "AudioToolbox.kAudioUnitErr_InvalidOfflineRender") } }
+public var kAudioUnitErr_Unauthorized: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_Unauthorized", []), "AudioToolbox.kAudioUnitErr_Unauthorized") } }
+public var kAudioUnitErr_MIDIOutputBufferFull: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_MIDIOutputBufferFull", []), "AudioToolbox.kAudioUnitErr_MIDIOutputBufferFull") } }
+public var kAudioComponentErr_InstanceTimedOut: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_InstanceTimedOut", []), "AudioToolbox.kAudioComponentErr_InstanceTimedOut") } }
+public var kAudioComponentErr_InstanceInvalidated: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_InstanceInvalidated", []), "AudioToolbox.kAudioComponentErr_InstanceInvalidated") } }
+public var kAudioUnitErr_RenderTimeout: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_RenderTimeout", []), "AudioToolbox.kAudioUnitErr_RenderTimeout") } }
+public var kAudioUnitErr_ExtensionNotFound: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_ExtensionNotFound", []), "AudioToolbox.kAudioUnitErr_ExtensionNotFound") } }
+public var kAudioUnitErr_InvalidParameterValue: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidParameterValue", []), "AudioToolbox.kAudioUnitErr_InvalidParameterValue") } }
+public var kAudioUnitErr_InvalidFilePath: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InvalidFilePath", []), "AudioToolbox.kAudioUnitErr_InvalidFilePath") } }
+public var kAudioUnitErr_MissingKey: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_MissingKey", []), "AudioToolbox.kAudioUnitErr_MissingKey") } }
+public var kAudioUnitErr_ComponentManagerNotSupported: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_ComponentManagerNotSupported", []), "AudioToolbox.kAudioUnitErr_ComponentManagerNotSupported") } }
+public var kAudioUnitErr_MultipleVoiceProcessors: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_MultipleVoiceProcessors", []), "AudioToolbox.kAudioUnitErr_MultipleVoiceProcessors") } }
+public var kAudioComponentErr_DuplicateDescription: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_DuplicateDescription", []), "AudioToolbox.kAudioComponentErr_DuplicateDescription") } }
+public var kAudioComponentErr_UnsupportedType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_UnsupportedType", []), "AudioToolbox.kAudioComponentErr_UnsupportedType") } }
+public var kAudioComponentErr_TooManyInstances: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_TooManyInstances", []), "AudioToolbox.kAudioComponentErr_TooManyInstances") } }
+public var kAudioComponentErr_NotPermitted: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_NotPermitted", []), "AudioToolbox.kAudioComponentErr_NotPermitted") } }
+public var kAudioComponentErr_InitializationTimedOut: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_InitializationTimedOut", []), "AudioToolbox.kAudioComponentErr_InitializationTimedOut") } }
+public var kAudioComponentErr_InvalidFormat: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentErr_InvalidFormat", []), "AudioToolbox.kAudioComponentErr_InvalidFormat") } }
+public typealias AudioUnitPropertyID = UInt32
+public typealias AudioUnitScope = UInt32
+public typealias AudioUnitElement = UInt32
+public typealias AudioUnitParameterID = UInt32
+public typealias AudioUnitParameterValue = Float32
+public typealias AudioUnitPropertyListenerProc = @convention(c) (UnsafeMutableRawPointer, AudioUnit, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement) -> Void
+public var kAudioComponentRegistrationsChangedNotification: CFString { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentRegistrationsChangedNotification", []), "AudioToolbox.kAudioComponentRegistrationsChangedNotification") } }
+public var kAudioComponentInstanceInvalidationNotification: CFString { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentInstanceInvalidationNotification", []), "AudioToolbox.kAudioComponentInstanceInvalidationNotification") } }
+public func AudioUnitInitialize(_ inUnit: AudioUnit) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitInitialize(_:)", [inUnit]), "AudioToolbox.AudioUnitInitialize(_:)") }
+public func AudioUnitUninitialize(_ inUnit: AudioUnit) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitUninitialize(_:)", [inUnit]), "AudioToolbox.AudioUnitUninitialize(_:)") }
+public func AudioUnitGetProperty(_ inUnit: AudioUnit, _ inID: AudioUnitPropertyID, _ inScope: AudioUnitScope, _ inElement: AudioUnitElement, _ outData: UnsafeMutableRawPointer, _ ioDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitGetProperty(_:_:_:_:_:_:)", [inUnit, inID, inScope, inElement, outData, ioDataSize]), "AudioToolbox.AudioUnitGetProperty(_:_:_:_:_:_:)") }
+public func AudioUnitSetProperty(_ inUnit: AudioUnit, _ inID: AudioUnitPropertyID, _ inScope: AudioUnitScope, _ inElement: AudioUnitElement, _ inData: UnsafeRawPointer?, _ inDataSize: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitSetProperty(_:_:_:_:_:_:)", [inUnit, inID, inScope, inElement, inData, inDataSize]), "AudioToolbox.AudioUnitSetProperty(_:_:_:_:_:_:)") }
+public func AudioUnitAddPropertyListener(_ inUnit: AudioUnit, _ inID: AudioUnitPropertyID, _ inProc: AudioUnitPropertyListenerProc, _ inProcUserData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitAddPropertyListener(_:_:_:_:)", [inUnit, inID, inProc, inProcUserData]), "AudioToolbox.AudioUnitAddPropertyListener(_:_:_:_:)") }
+public func AudioUnitRemovePropertyListenerWithUserData(_ inUnit: AudioUnit, _ inID: AudioUnitPropertyID, _ inProc: AudioUnitPropertyListenerProc, _ inProcUserData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitRemovePropertyListenerWithUserData(_:_:_:_:)", [inUnit, inID, inProc, inProcUserData]), "AudioToolbox.AudioUnitRemovePropertyListenerWithUserData(_:_:_:_:)") }
+public func AudioUnitGetParameter(_ inUnit: AudioUnit, _ inID: AudioUnitParameterID, _ inScope: AudioUnitScope, _ inElement: AudioUnitElement, _ outValue: UnsafeMutablePointer<AudioUnitParameterValue>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitGetParameter(_:_:_:_:_:)", [inUnit, inID, inScope, inElement, outValue]), "AudioToolbox.AudioUnitGetParameter(_:_:_:_:_:)") }
+public func AudioUnitSetParameter(_ inUnit: AudioUnit, _ inID: AudioUnitParameterID, _ inScope: AudioUnitScope, _ inElement: AudioUnitElement, _ inValue: AudioUnitParameterValue, _ inBufferOffsetInFrames: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitSetParameter(_:_:_:_:_:_:)", [inUnit, inID, inScope, inElement, inValue, inBufferOffsetInFrames]), "AudioToolbox.AudioUnitSetParameter(_:_:_:_:_:_:)") }
+public func AudioUnitScheduleParameters(_ inUnit: AudioUnit, _ inParameterEvent: UnsafePointer<AudioUnitParameterEvent>, _ inNumParamEvents: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitScheduleParameters(_:_:_:)", [inUnit, inParameterEvent, inNumParamEvents]), "AudioToolbox.AudioUnitScheduleParameters(_:_:_:)") }
+public func AudioUnitReset(_ inUnit: AudioUnit, _ inScope: AudioUnitScope, _ inElement: AudioUnitElement) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitReset(_:_:_:)", [inUnit, inScope, inElement]), "AudioToolbox.AudioUnitReset(_:_:_:)") }
+public func AudioOutputUnitPublish(_ inDesc: UnsafePointer<AudioComponentDescription>, _ inName: CFString, _ inVersion: UInt32, _ inOutputUnit: AudioUnit) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioOutputUnitPublish(_:_:_:_:)", [inDesc, inName, inVersion, inOutputUnit]), "AudioToolbox.AudioOutputUnitPublish(_:_:_:_:)") }
+public func AudioComponentGetLastActiveTime(_ comp: AudioComponent) -> CFAbsoluteTime { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentGetLastActiveTime(_:)", [comp]), "AudioToolbox.AudioComponentGetLastActiveTime(_:)") }
+public func AudioUnitExtensionSetComponentList(_ extensionIdentifier: CFString, _ audioComponentInfo: CFArray?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitExtensionSetComponentList(_:_:)", [extensionIdentifier, audioComponentInfo]), "AudioToolbox.AudioUnitExtensionSetComponentList(_:_:)") }
+public func AudioUnitExtensionCopyComponentList(_ extensionIdentifier: CFString) -> Unmanaged<CFArray>? { Stub.answer(Behaviour.value("AudioToolbox.AudioUnitExtensionCopyComponentList(_:)", [extensionIdentifier]), "AudioToolbox.AudioUnitExtensionCopyComponentList(_:)") }
+public var kAudioUnitRange: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitRange", []), "AudioToolbox.kAudioUnitRange") } }
+public var kAudioUnitInitializeSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitInitializeSelect", []), "AudioToolbox.kAudioUnitInitializeSelect") } }
+public var kAudioUnitUninitializeSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitUninitializeSelect", []), "AudioToolbox.kAudioUnitUninitializeSelect") } }
+public var kAudioUnitGetPropertyInfoSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitGetPropertyInfoSelect", []), "AudioToolbox.kAudioUnitGetPropertyInfoSelect") } }
+public var kAudioUnitGetPropertySelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitGetPropertySelect", []), "AudioToolbox.kAudioUnitGetPropertySelect") } }
+public var kAudioUnitSetPropertySelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSetPropertySelect", []), "AudioToolbox.kAudioUnitSetPropertySelect") } }
+public var kAudioUnitAddPropertyListenerSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitAddPropertyListenerSelect", []), "AudioToolbox.kAudioUnitAddPropertyListenerSelect") } }
+public var kAudioUnitRemovePropertyListenerSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitRemovePropertyListenerSelect", []), "AudioToolbox.kAudioUnitRemovePropertyListenerSelect") } }
+public var kAudioUnitRemovePropertyListenerWithUserDataSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitRemovePropertyListenerWithUserDataSelect", []), "AudioToolbox.kAudioUnitRemovePropertyListenerWithUserDataSelect") } }
+public var kAudioUnitAddRenderNotifySelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitAddRenderNotifySelect", []), "AudioToolbox.kAudioUnitAddRenderNotifySelect") } }
+public var kAudioUnitRemoveRenderNotifySelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitRemoveRenderNotifySelect", []), "AudioToolbox.kAudioUnitRemoveRenderNotifySelect") } }
+public var kAudioUnitGetParameterSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitGetParameterSelect", []), "AudioToolbox.kAudioUnitGetParameterSelect") } }
+public var kAudioUnitSetParameterSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSetParameterSelect", []), "AudioToolbox.kAudioUnitSetParameterSelect") } }
+public var kAudioUnitScheduleParametersSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScheduleParametersSelect", []), "AudioToolbox.kAudioUnitScheduleParametersSelect") } }
+public var kAudioUnitRenderSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitRenderSelect", []), "AudioToolbox.kAudioUnitRenderSelect") } }
+public var kAudioUnitResetSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitResetSelect", []), "AudioToolbox.kAudioUnitResetSelect") } }
+public var kAudioUnitComplexRenderSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitComplexRenderSelect", []), "AudioToolbox.kAudioUnitComplexRenderSelect") } }
+public var kAudioUnitProcessSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProcessSelect", []), "AudioToolbox.kAudioUnitProcessSelect") } }
+public var kAudioUnitProcessMultipleSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProcessMultipleSelect", []), "AudioToolbox.kAudioUnitProcessMultipleSelect") } }
+public typealias AudioUnitInitializeProc = @convention(c) (UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioUnitUninitializeProc = @convention(c) (UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioUnitGetPropertyProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement, UnsafeMutableRawPointer, UnsafeMutablePointer<UInt32>) -> OSStatus
+public typealias AudioUnitSetPropertyProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement, UnsafeRawPointer, UInt32) -> OSStatus
+public typealias AudioUnitAddPropertyListenerProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitPropertyID, AudioUnitPropertyListenerProc, UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioUnitRemovePropertyListenerProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitPropertyID, AudioUnitPropertyListenerProc) -> OSStatus
+public typealias AudioUnitRemovePropertyListenerWithUserDataProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitPropertyID, AudioUnitPropertyListenerProc, UnsafeMutableRawPointer?) -> OSStatus
+public typealias AudioUnitResetProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitScope, AudioUnitElement) -> OSStatus
+public typealias AudioUnitGetParameterProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitParameterID, AudioUnitScope, AudioUnitElement, UnsafeMutablePointer<AudioUnitParameterValue>) -> OSStatus
+public typealias AudioUnitSetParameterProc = @convention(c) (UnsafeMutableRawPointer, AudioUnitParameterID, AudioUnitScope, AudioUnitElement, AudioUnitParameterValue, UInt32) -> OSStatus
+public var kAudioUnitErr_IllegalInstrument: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_IllegalInstrument", []), "AudioToolbox.kAudioUnitErr_IllegalInstrument") } }
+public var kAudioUnitErr_InstrumentTypeNotFound: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitErr_InstrumentTypeNotFound", []), "AudioToolbox.kAudioUnitErr_InstrumentTypeNotFound") } }
+public typealias AUGraph = OpaquePointer
+public typealias AUNode = Int32
+public var kAUGraphErr_NodeNotFound: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGraphErr_NodeNotFound", []), "AudioToolbox.kAUGraphErr_NodeNotFound") } }
+public var kAUGraphErr_InvalidConnection: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGraphErr_InvalidConnection", []), "AudioToolbox.kAUGraphErr_InvalidConnection") } }
+public var kAUGraphErr_OutputNodeErr: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGraphErr_OutputNodeErr", []), "AudioToolbox.kAUGraphErr_OutputNodeErr") } }
+public var kAUGraphErr_CannotDoInCurrentContext: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGraphErr_CannotDoInCurrentContext", []), "AudioToolbox.kAUGraphErr_CannotDoInCurrentContext") } }
+public var kAUGraphErr_InvalidAudioUnit: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGraphErr_InvalidAudioUnit", []), "AudioToolbox.kAUGraphErr_InvalidAudioUnit") } }
+public func NewAUGraph(_ outGraph: UnsafeMutablePointer<AUGraph?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.NewAUGraph(_:)", [outGraph]), "AudioToolbox.NewAUGraph(_:)") }
+public func DisposeAUGraph(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.DisposeAUGraph(_:)", [inGraph]), "AudioToolbox.DisposeAUGraph(_:)") }
+public func AUGraphAddNode(_ inGraph: AUGraph, _ inDescription: UnsafePointer<AudioComponentDescription>, _ outNode: UnsafeMutablePointer<AUNode>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphAddNode(_:_:_:)", [inGraph, inDescription, outNode]), "AudioToolbox.AUGraphAddNode(_:_:_:)") }
+public func AUGraphRemoveNode(_ inGraph: AUGraph, _ inNode: AUNode) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphRemoveNode(_:_:)", [inGraph, inNode]), "AudioToolbox.AUGraphRemoveNode(_:_:)") }
+public func AUGraphGetNodeCount(_ inGraph: AUGraph, _ outNumberOfNodes: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetNodeCount(_:_:)", [inGraph, outNumberOfNodes]), "AudioToolbox.AUGraphGetNodeCount(_:_:)") }
+public func AUGraphGetIndNode(_ inGraph: AUGraph, _ inIndex: UInt32, _ outNode: UnsafeMutablePointer<AUNode>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetIndNode(_:_:_:)", [inGraph, inIndex, outNode]), "AudioToolbox.AUGraphGetIndNode(_:_:_:)") }
+public func AUGraphNodeInfo(_ inGraph: AUGraph, _ inNode: AUNode, _ outDescription: UnsafeMutablePointer<AudioComponentDescription>?, _ outAudioUnit: UnsafeMutablePointer<AudioUnit?>?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphNodeInfo(_:_:_:_:)", [inGraph, inNode, outDescription, outAudioUnit]), "AudioToolbox.AUGraphNodeInfo(_:_:_:_:)") }
+public var kAUNodeInteraction_Connection: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNodeInteraction_Connection", []), "AudioToolbox.kAUNodeInteraction_Connection") } }
+public var kAUNodeInteraction_InputCallback: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNodeInteraction_InputCallback", []), "AudioToolbox.kAUNodeInteraction_InputCallback") } }
+public typealias AUNodeConnection = AudioUnitNodeConnection
+public func AUGraphConnectNodeInput(_ inGraph: AUGraph, _ inSourceNode: AUNode, _ inSourceOutputNumber: UInt32, _ inDestNode: AUNode, _ inDestInputNumber: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphConnectNodeInput(_:_:_:_:_:)", [inGraph, inSourceNode, inSourceOutputNumber, inDestNode, inDestInputNumber]), "AudioToolbox.AUGraphConnectNodeInput(_:_:_:_:_:)") }
+public func AUGraphSetNodeInputCallback(_ inGraph: AUGraph, _ inDestNode: AUNode, _ inDestInputNumber: UInt32, _ inInputCallback: UnsafePointer<AURenderCallbackStruct>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphSetNodeInputCallback(_:_:_:_:)", [inGraph, inDestNode, inDestInputNumber, inInputCallback]), "AudioToolbox.AUGraphSetNodeInputCallback(_:_:_:_:)") }
+public func AUGraphDisconnectNodeInput(_ inGraph: AUGraph, _ inDestNode: AUNode, _ inDestInputNumber: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphDisconnectNodeInput(_:_:_:)", [inGraph, inDestNode, inDestInputNumber]), "AudioToolbox.AUGraphDisconnectNodeInput(_:_:_:)") }
+public func AUGraphClearConnections(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphClearConnections(_:)", [inGraph]), "AudioToolbox.AUGraphClearConnections(_:)") }
+public func AUGraphGetNumberOfInteractions(_ inGraph: AUGraph, _ outNumInteractions: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetNumberOfInteractions(_:_:)", [inGraph, outNumInteractions]), "AudioToolbox.AUGraphGetNumberOfInteractions(_:_:)") }
+public func AUGraphGetInteractionInfo(_ inGraph: AUGraph, _ inInteractionIndex: UInt32, _ outInteraction: UnsafeMutablePointer<AUNodeInteraction>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetInteractionInfo(_:_:_:)", [inGraph, inInteractionIndex, outInteraction]), "AudioToolbox.AUGraphGetInteractionInfo(_:_:_:)") }
+public func AUGraphCountNodeInteractions(_ inGraph: AUGraph, _ inNode: AUNode, _ outNumInteractions: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphCountNodeInteractions(_:_:_:)", [inGraph, inNode, outNumInteractions]), "AudioToolbox.AUGraphCountNodeInteractions(_:_:_:)") }
+public func AUGraphGetNodeInteractions(_ inGraph: AUGraph, _ inNode: AUNode, _ ioNumInteractions: UnsafeMutablePointer<UInt32>, _ outInteractions: UnsafeMutablePointer<AUNodeInteraction>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetNodeInteractions(_:_:_:_:)", [inGraph, inNode, ioNumInteractions, outInteractions]), "AudioToolbox.AUGraphGetNodeInteractions(_:_:_:_:)") }
+public func AUGraphOpen(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphOpen(_:)", [inGraph]), "AudioToolbox.AUGraphOpen(_:)") }
+public func AUGraphClose(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphClose(_:)", [inGraph]), "AudioToolbox.AUGraphClose(_:)") }
+public func AUGraphInitialize(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphInitialize(_:)", [inGraph]), "AudioToolbox.AUGraphInitialize(_:)") }
+public func AUGraphUninitialize(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphUninitialize(_:)", [inGraph]), "AudioToolbox.AUGraphUninitialize(_:)") }
+public func AUGraphStart(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphStart(_:)", [inGraph]), "AudioToolbox.AUGraphStart(_:)") }
+public func AUGraphStop(_ inGraph: AUGraph) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphStop(_:)", [inGraph]), "AudioToolbox.AUGraphStop(_:)") }
+public func AUGraphGetCPULoad(_ inGraph: AUGraph, _ outAverageCPULoad: UnsafeMutablePointer<Float32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetCPULoad(_:_:)", [inGraph, outAverageCPULoad]), "AudioToolbox.AUGraphGetCPULoad(_:_:)") }
+public func AUGraphGetMaxCPULoad(_ inGraph: AUGraph, _ outMaxLoad: UnsafeMutablePointer<Float32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUGraphGetMaxCPULoad(_:_:)", [inGraph, outMaxLoad]), "AudioToolbox.AUGraphGetMaxCPULoad(_:_:)") }
+public typealias AUValue = Float
+public typealias AUParameterAddress = UInt64
+public typealias AUParameterObserver = (AUParameterAddress, AUValue) -> Void
+public typealias AUParameterRecordingObserver = (Int, UnsafePointer<AURecordedParameterEvent>) -> Void
+public typealias AUParameterAutomationObserver = (Int, UnsafePointer<AUParameterAutomationEvent>) -> Void
+public typealias AUParameterObserverToken = UnsafeMutableRawPointer
+public typealias AudioCodec = AudioComponentInstance
+public typealias AudioCodecPropertyID = UInt32
+public var kAudioCodecPropertySupportedInputFormats: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertySupportedInputFormats", []), "AudioToolbox.kAudioCodecPropertySupportedInputFormats") } }
+public var kAudioCodecPropertySupportedOutputFormats: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertySupportedOutputFormats", []), "AudioToolbox.kAudioCodecPropertySupportedOutputFormats") } }
+public var kAudioCodecPropertyAvailableInputSampleRates: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableInputSampleRates", []), "AudioToolbox.kAudioCodecPropertyAvailableInputSampleRates") } }
+public var kAudioCodecPropertyAvailableOutputSampleRates: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableOutputSampleRates", []), "AudioToolbox.kAudioCodecPropertyAvailableOutputSampleRates") } }
+public var kAudioCodecPropertyAvailableBitRateRange: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableBitRateRange", []), "AudioToolbox.kAudioCodecPropertyAvailableBitRateRange") } }
+public var kAudioCodecPropertyMinimumNumberInputPackets: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyMinimumNumberInputPackets", []), "AudioToolbox.kAudioCodecPropertyMinimumNumberInputPackets") } }
+public var kAudioCodecPropertyMinimumNumberOutputPackets: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyMinimumNumberOutputPackets", []), "AudioToolbox.kAudioCodecPropertyMinimumNumberOutputPackets") } }
+public var kAudioCodecPropertyAvailableNumberChannels: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableNumberChannels", []), "AudioToolbox.kAudioCodecPropertyAvailableNumberChannels") } }
+public var kAudioCodecPropertyDoesSampleRateConversion: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyDoesSampleRateConversion", []), "AudioToolbox.kAudioCodecPropertyDoesSampleRateConversion") } }
+public var kAudioCodecPropertyAvailableInputChannelLayoutTags: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableInputChannelLayoutTags", []), "AudioToolbox.kAudioCodecPropertyAvailableInputChannelLayoutTags") } }
+public var kAudioCodecPropertyAvailableOutputChannelLayoutTags: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableOutputChannelLayoutTags", []), "AudioToolbox.kAudioCodecPropertyAvailableOutputChannelLayoutTags") } }
+public var kAudioCodecPropertyInputFormatsForOutputFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyInputFormatsForOutputFormat", []), "AudioToolbox.kAudioCodecPropertyInputFormatsForOutputFormat") } }
+public var kAudioCodecPropertyOutputFormatsForInputFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyOutputFormatsForInputFormat", []), "AudioToolbox.kAudioCodecPropertyOutputFormatsForInputFormat") } }
+public var kAudioCodecPropertyFormatInfo: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyFormatInfo", []), "AudioToolbox.kAudioCodecPropertyFormatInfo") } }
+public var kAudioCodecPropertyInputBufferSize: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyInputBufferSize", []), "AudioToolbox.kAudioCodecPropertyInputBufferSize") } }
+public var kAudioCodecPropertyPacketFrameSize: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyPacketFrameSize", []), "AudioToolbox.kAudioCodecPropertyPacketFrameSize") } }
+public var kAudioCodecPropertyHasVariablePacketByteSizes: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyHasVariablePacketByteSizes", []), "AudioToolbox.kAudioCodecPropertyHasVariablePacketByteSizes") } }
+public var kAudioCodecPropertyEmploysDependentPackets: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyEmploysDependentPackets", []), "AudioToolbox.kAudioCodecPropertyEmploysDependentPackets") } }
+public var kAudioCodecPropertyMaximumPacketByteSize: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyMaximumPacketByteSize", []), "AudioToolbox.kAudioCodecPropertyMaximumPacketByteSize") } }
+public var kAudioCodecPropertyPacketSizeLimitForVBR: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyPacketSizeLimitForVBR", []), "AudioToolbox.kAudioCodecPropertyPacketSizeLimitForVBR") } }
+public var kAudioCodecPropertyCurrentInputFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentInputFormat", []), "AudioToolbox.kAudioCodecPropertyCurrentInputFormat") } }
+public var kAudioCodecPropertyCurrentOutputFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentOutputFormat", []), "AudioToolbox.kAudioCodecPropertyCurrentOutputFormat") } }
+public var kAudioCodecPropertyMagicCookie: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyMagicCookie", []), "AudioToolbox.kAudioCodecPropertyMagicCookie") } }
+public var kAudioCodecPropertyUsedInputBufferSize: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyUsedInputBufferSize", []), "AudioToolbox.kAudioCodecPropertyUsedInputBufferSize") } }
+public var kAudioCodecPropertyIsInitialized: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyIsInitialized", []), "AudioToolbox.kAudioCodecPropertyIsInitialized") } }
+public var kAudioCodecPropertyCurrentTargetBitRate: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentTargetBitRate", []), "AudioToolbox.kAudioCodecPropertyCurrentTargetBitRate") } }
+public var kAudioCodecPropertyCurrentInputSampleRate: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentInputSampleRate", []), "AudioToolbox.kAudioCodecPropertyCurrentInputSampleRate") } }
+public var kAudioCodecPropertyCurrentOutputSampleRate: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentOutputSampleRate", []), "AudioToolbox.kAudioCodecPropertyCurrentOutputSampleRate") } }
+public var kAudioCodecPropertyQualitySetting: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyQualitySetting", []), "AudioToolbox.kAudioCodecPropertyQualitySetting") } }
+public var kAudioCodecPropertyApplicableBitRateRange: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyApplicableBitRateRange", []), "AudioToolbox.kAudioCodecPropertyApplicableBitRateRange") } }
+public var kAudioCodecPropertyRecommendedBitRateRange: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyRecommendedBitRateRange", []), "AudioToolbox.kAudioCodecPropertyRecommendedBitRateRange") } }
+public var kAudioCodecPropertyApplicableInputSampleRates: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyApplicableInputSampleRates", []), "AudioToolbox.kAudioCodecPropertyApplicableInputSampleRates") } }
+public var kAudioCodecPropertyApplicableOutputSampleRates: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyApplicableOutputSampleRates", []), "AudioToolbox.kAudioCodecPropertyApplicableOutputSampleRates") } }
+public var kAudioCodecPropertyPaddedZeros: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyPaddedZeros", []), "AudioToolbox.kAudioCodecPropertyPaddedZeros") } }
+public var kAudioCodecPropertyPrimeMethod: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyPrimeMethod", []), "AudioToolbox.kAudioCodecPropertyPrimeMethod") } }
+public var kAudioCodecPropertyPrimeInfo: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyPrimeInfo", []), "AudioToolbox.kAudioCodecPropertyPrimeInfo") } }
+public var kAudioCodecPropertyCurrentInputChannelLayout: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentInputChannelLayout", []), "AudioToolbox.kAudioCodecPropertyCurrentInputChannelLayout") } }
+public var kAudioCodecPropertyCurrentOutputChannelLayout: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyCurrentOutputChannelLayout", []), "AudioToolbox.kAudioCodecPropertyCurrentOutputChannelLayout") } }
+public var kAudioCodecPropertySettings: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertySettings", []), "AudioToolbox.kAudioCodecPropertySettings") } }
+public var kAudioCodecPropertyFormatList: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyFormatList", []), "AudioToolbox.kAudioCodecPropertyFormatList") } }
+public var kAudioCodecPropertyBitRateControlMode: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyBitRateControlMode", []), "AudioToolbox.kAudioCodecPropertyBitRateControlMode") } }
+public var kAudioCodecPropertySoundQualityForVBR: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertySoundQualityForVBR", []), "AudioToolbox.kAudioCodecPropertySoundQualityForVBR") } }
+public var kAudioCodecPropertyBitRateForVBR: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyBitRateForVBR", []), "AudioToolbox.kAudioCodecPropertyBitRateForVBR") } }
+public var kAudioCodecPropertyDelayMode: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyDelayMode", []), "AudioToolbox.kAudioCodecPropertyDelayMode") } }
+public var kAudioCodecPropertyAdjustLocalQuality: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAdjustLocalQuality", []), "AudioToolbox.kAudioCodecPropertyAdjustLocalQuality") } }
+public var kAudioCodecPropertyDynamicRangeControlMode: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyDynamicRangeControlMode", []), "AudioToolbox.kAudioCodecPropertyDynamicRangeControlMode") } }
+public var kAudioCodecPropertyAdjustCompressionProfile: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAdjustCompressionProfile", []), "AudioToolbox.kAudioCodecPropertyAdjustCompressionProfile") } }
+public var kAudioCodecPropertyProgramTargetLevelConstant: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyProgramTargetLevelConstant", []), "AudioToolbox.kAudioCodecPropertyProgramTargetLevelConstant") } }
+public var kAudioCodecPropertyAdjustTargetLevelConstant: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAdjustTargetLevelConstant", []), "AudioToolbox.kAudioCodecPropertyAdjustTargetLevelConstant") } }
+public var kAudioCodecPropertyProgramTargetLevel: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyProgramTargetLevel", []), "AudioToolbox.kAudioCodecPropertyProgramTargetLevel") } }
+public var kAudioCodecPropertyAdjustTargetLevel: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAdjustTargetLevel", []), "AudioToolbox.kAudioCodecPropertyAdjustTargetLevel") } }
+public var kAudioCodecQuality_Max: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecQuality_Max", []), "AudioToolbox.kAudioCodecQuality_Max") } }
+public var kAudioCodecQuality_High: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecQuality_High", []), "AudioToolbox.kAudioCodecQuality_High") } }
+public var kAudioCodecQuality_Medium: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecQuality_Medium", []), "AudioToolbox.kAudioCodecQuality_Medium") } }
+public var kAudioCodecQuality_Low: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecQuality_Low", []), "AudioToolbox.kAudioCodecQuality_Low") } }
+public var kAudioCodecQuality_Min: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecQuality_Min", []), "AudioToolbox.kAudioCodecQuality_Min") } }
+public var kAudioCodecPrimeMethod_Pre: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPrimeMethod_Pre", []), "AudioToolbox.kAudioCodecPrimeMethod_Pre") } }
+public var kAudioCodecPrimeMethod_Normal: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPrimeMethod_Normal", []), "AudioToolbox.kAudioCodecPrimeMethod_Normal") } }
+public var kAudioCodecPrimeMethod_None: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPrimeMethod_None", []), "AudioToolbox.kAudioCodecPrimeMethod_None") } }
+public var kAudioCodecBitRateControlMode_Constant: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateControlMode_Constant", []), "AudioToolbox.kAudioCodecBitRateControlMode_Constant") } }
+public var kAudioCodecBitRateControlMode_LongTermAverage: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateControlMode_LongTermAverage", []), "AudioToolbox.kAudioCodecBitRateControlMode_LongTermAverage") } }
+public var kAudioCodecBitRateControlMode_VariableConstrained: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateControlMode_VariableConstrained", []), "AudioToolbox.kAudioCodecBitRateControlMode_VariableConstrained") } }
+public var kAudioCodecBitRateControlMode_Variable: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateControlMode_Variable", []), "AudioToolbox.kAudioCodecBitRateControlMode_Variable") } }
+public var kAudioCodecDelayMode_Compatibility: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecDelayMode_Compatibility", []), "AudioToolbox.kAudioCodecDelayMode_Compatibility") } }
+public var kAudioCodecDelayMode_Minimum: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecDelayMode_Minimum", []), "AudioToolbox.kAudioCodecDelayMode_Minimum") } }
+public var kAudioCodecDelayMode_Optimal: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecDelayMode_Optimal", []), "AudioToolbox.kAudioCodecDelayMode_Optimal") } }
+public var kProgramTargetLevel_None: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kProgramTargetLevel_None", []), "AudioToolbox.kProgramTargetLevel_None") } }
+public var kProgramTargetLevel_Minus31dB: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kProgramTargetLevel_Minus31dB", []), "AudioToolbox.kProgramTargetLevel_Minus31dB") } }
+public var kProgramTargetLevel_Minus23dB: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kProgramTargetLevel_Minus23dB", []), "AudioToolbox.kProgramTargetLevel_Minus23dB") } }
+public var kProgramTargetLevel_Minus20dB: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kProgramTargetLevel_Minus20dB", []), "AudioToolbox.kProgramTargetLevel_Minus20dB") } }
+public var kDynamicRangeControlMode_None: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeControlMode_None", []), "AudioToolbox.kDynamicRangeControlMode_None") } }
+public var kDynamicRangeControlMode_Light: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeControlMode_Light", []), "AudioToolbox.kDynamicRangeControlMode_Light") } }
+public var kDynamicRangeControlMode_Heavy: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeControlMode_Heavy", []), "AudioToolbox.kDynamicRangeControlMode_Heavy") } }
+public var kDynamicRangeCompressionProfile_None: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeCompressionProfile_None", []), "AudioToolbox.kDynamicRangeCompressionProfile_None") } }
+public var kDynamicRangeCompressionProfile_LateNight: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeCompressionProfile_LateNight", []), "AudioToolbox.kDynamicRangeCompressionProfile_LateNight") } }
+public var kDynamicRangeCompressionProfile_NoisyEnvironment: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeCompressionProfile_NoisyEnvironment", []), "AudioToolbox.kDynamicRangeCompressionProfile_NoisyEnvironment") } }
+public var kDynamicRangeCompressionProfile_LimitedPlaybackRange: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeCompressionProfile_LimitedPlaybackRange", []), "AudioToolbox.kDynamicRangeCompressionProfile_LimitedPlaybackRange") } }
+public var kDynamicRangeCompressionProfile_GeneralCompression: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicRangeCompressionProfile_GeneralCompression", []), "AudioToolbox.kDynamicRangeCompressionProfile_GeneralCompression") } }
+public var kAudioSettings_TopLevelKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_TopLevelKey", []), "AudioToolbox.kAudioSettings_TopLevelKey") } }
+public var kAudioSettings_Version: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_Version", []), "AudioToolbox.kAudioSettings_Version") } }
+public var kAudioSettings_Parameters: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_Parameters", []), "AudioToolbox.kAudioSettings_Parameters") } }
+public var kAudioSettings_SettingKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_SettingKey", []), "AudioToolbox.kAudioSettings_SettingKey") } }
+public var kAudioSettings_SettingName: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_SettingName", []), "AudioToolbox.kAudioSettings_SettingName") } }
+public var kAudioSettings_ValueType: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_ValueType", []), "AudioToolbox.kAudioSettings_ValueType") } }
+public var kAudioSettings_AvailableValues: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_AvailableValues", []), "AudioToolbox.kAudioSettings_AvailableValues") } }
+public var kAudioSettings_LimitedValues: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_LimitedValues", []), "AudioToolbox.kAudioSettings_LimitedValues") } }
+public var kAudioSettings_CurrentValue: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_CurrentValue", []), "AudioToolbox.kAudioSettings_CurrentValue") } }
+public var kAudioSettings_Summary: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_Summary", []), "AudioToolbox.kAudioSettings_Summary") } }
+public var kAudioSettings_Hint: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_Hint", []), "AudioToolbox.kAudioSettings_Hint") } }
+public var kAudioSettings_Unit: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSettings_Unit", []), "AudioToolbox.kAudioSettings_Unit") } }
+public var kAudioCodecProduceOutputPacketFailure: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputPacketFailure", []), "AudioToolbox.kAudioCodecProduceOutputPacketFailure") } }
+public var kAudioCodecProduceOutputPacketSuccess: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputPacketSuccess", []), "AudioToolbox.kAudioCodecProduceOutputPacketSuccess") } }
+public var kAudioCodecProduceOutputPacketSuccessHasMore: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputPacketSuccessHasMore", []), "AudioToolbox.kAudioCodecProduceOutputPacketSuccessHasMore") } }
+public var kAudioCodecProduceOutputPacketNeedsMoreInputData: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputPacketNeedsMoreInputData", []), "AudioToolbox.kAudioCodecProduceOutputPacketNeedsMoreInputData") } }
+public var kAudioCodecProduceOutputPacketAtEOF: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputPacketAtEOF", []), "AudioToolbox.kAudioCodecProduceOutputPacketAtEOF") } }
+public var kAudioCodecProduceOutputPacketSuccessConcealed: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputPacketSuccessConcealed", []), "AudioToolbox.kAudioCodecProduceOutputPacketSuccessConcealed") } }
+public var kAudioCodecGetPropertyInfoSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecGetPropertyInfoSelect", []), "AudioToolbox.kAudioCodecGetPropertyInfoSelect") } }
+public var kAudioCodecGetPropertySelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecGetPropertySelect", []), "AudioToolbox.kAudioCodecGetPropertySelect") } }
+public var kAudioCodecSetPropertySelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecSetPropertySelect", []), "AudioToolbox.kAudioCodecSetPropertySelect") } }
+public var kAudioCodecInitializeSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecInitializeSelect", []), "AudioToolbox.kAudioCodecInitializeSelect") } }
+public var kAudioCodecUninitializeSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecUninitializeSelect", []), "AudioToolbox.kAudioCodecUninitializeSelect") } }
+public var kAudioCodecAppendInputDataSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecAppendInputDataSelect", []), "AudioToolbox.kAudioCodecAppendInputDataSelect") } }
+public var kAudioCodecProduceOutputDataSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputDataSelect", []), "AudioToolbox.kAudioCodecProduceOutputDataSelect") } }
+public var kAudioCodecResetSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecResetSelect", []), "AudioToolbox.kAudioCodecResetSelect") } }
+public var kAudioCodecAppendInputBufferListSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecAppendInputBufferListSelect", []), "AudioToolbox.kAudioCodecAppendInputBufferListSelect") } }
+public var kAudioCodecProduceOutputBufferListSelect: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecProduceOutputBufferListSelect", []), "AudioToolbox.kAudioCodecProduceOutputBufferListSelect") } }
+public var kAudioCodecNoError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecNoError", []), "AudioToolbox.kAudioCodecNoError") } }
+public var kAudioCodecUnspecifiedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecUnspecifiedError", []), "AudioToolbox.kAudioCodecUnspecifiedError") } }
+public var kAudioCodecUnknownPropertyError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecUnknownPropertyError", []), "AudioToolbox.kAudioCodecUnknownPropertyError") } }
+public var kAudioCodecBadPropertySizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBadPropertySizeError", []), "AudioToolbox.kAudioCodecBadPropertySizeError") } }
+public var kAudioCodecIllegalOperationError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecIllegalOperationError", []), "AudioToolbox.kAudioCodecIllegalOperationError") } }
+public var kAudioCodecUnsupportedFormatError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecUnsupportedFormatError", []), "AudioToolbox.kAudioCodecUnsupportedFormatError") } }
+public var kAudioCodecStateError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecStateError", []), "AudioToolbox.kAudioCodecStateError") } }
+public var kAudioCodecNotEnoughBufferSpaceError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecNotEnoughBufferSpaceError", []), "AudioToolbox.kAudioCodecNotEnoughBufferSpaceError") } }
+public var kAudioCodecBadDataError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBadDataError", []), "AudioToolbox.kAudioCodecBadDataError") } }
+public func AudioCodecGetProperty(_ inCodec: AudioCodec, _ inPropertyID: AudioCodecPropertyID, _ ioPropertyDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioCodecGetProperty(_:_:_:_:)", [inCodec, inPropertyID, ioPropertyDataSize, outPropertyData]), "AudioToolbox.AudioCodecGetProperty(_:_:_:_:)") }
+public func AudioCodecSetProperty(_ inCodec: AudioCodec, _ inPropertyID: AudioCodecPropertyID, _ inPropertyDataSize: UInt32, _ inPropertyData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioCodecSetProperty(_:_:_:_:)", [inCodec, inPropertyID, inPropertyDataSize, inPropertyData]), "AudioToolbox.AudioCodecSetProperty(_:_:_:_:)") }
+public func AudioCodecUninitialize(_ inCodec: AudioCodec) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioCodecUninitialize(_:)", [inCodec]), "AudioToolbox.AudioCodecUninitialize(_:)") }
+public func AudioCodecReset(_ inCodec: AudioCodec) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioCodecReset(_:)", [inCodec]), "AudioToolbox.AudioCodecReset(_:)") }
+public typealias AudioCodecGetPropertyProc = @convention(c) (UnsafeMutableRawPointer, AudioCodecPropertyID, UnsafeMutablePointer<UInt32>, UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioCodecSetPropertyProc = @convention(c) (UnsafeMutableRawPointer, AudioCodecPropertyID, UInt32, UnsafeRawPointer) -> OSStatus
+public typealias AudioCodecUninitializeProc = @convention(c) (UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioCodecResetProc = @convention(c) (UnsafeMutableRawPointer) -> OSStatus
+public var kAudioCodecPropertyMinimumDelayMode: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyMinimumDelayMode", []), "AudioToolbox.kAudioCodecPropertyMinimumDelayMode") } }
+public var kAudioCodecPropertyNameCFString: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyNameCFString", []), "AudioToolbox.kAudioCodecPropertyNameCFString") } }
+public var kAudioCodecPropertyManufacturerCFString: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyManufacturerCFString", []), "AudioToolbox.kAudioCodecPropertyManufacturerCFString") } }
+public var kAudioCodecPropertyFormatCFString: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyFormatCFString", []), "AudioToolbox.kAudioCodecPropertyFormatCFString") } }
+public var kAudioCodecPropertyRequiresPacketDescription: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyRequiresPacketDescription", []), "AudioToolbox.kAudioCodecPropertyRequiresPacketDescription") } }
+public var kAudioCodecPropertyAvailableBitRates: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableBitRates", []), "AudioToolbox.kAudioCodecPropertyAvailableBitRates") } }
+public var kAudioCodecExtendFrequencies: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecExtendFrequencies", []), "AudioToolbox.kAudioCodecExtendFrequencies") } }
+public var kAudioCodecUseRecommendedSampleRate: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecUseRecommendedSampleRate", []), "AudioToolbox.kAudioCodecUseRecommendedSampleRate") } }
+public var kAudioCodecOutputPrecedence: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecOutputPrecedence", []), "AudioToolbox.kAudioCodecOutputPrecedence") } }
+public var kAudioCodecBitRateFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateFormat", []), "AudioToolbox.kAudioCodecBitRateFormat") } }
+public var kAudioCodecDoesSampleRateConversion: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecDoesSampleRateConversion", []), "AudioToolbox.kAudioCodecDoesSampleRateConversion") } }
+public var kAudioCodecInputFormatsForOutputFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecInputFormatsForOutputFormat", []), "AudioToolbox.kAudioCodecInputFormatsForOutputFormat") } }
+public var kAudioCodecOutputFormatsForInputFormat: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecOutputFormatsForInputFormat", []), "AudioToolbox.kAudioCodecOutputFormatsForInputFormat") } }
+public var kAudioCodecPropertyInputChannelLayout: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyInputChannelLayout", []), "AudioToolbox.kAudioCodecPropertyInputChannelLayout") } }
+public var kAudioCodecPropertyOutputChannelLayout: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyOutputChannelLayout", []), "AudioToolbox.kAudioCodecPropertyOutputChannelLayout") } }
+public var kAudioCodecPropertyAvailableInputChannelLayouts: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableInputChannelLayouts", []), "AudioToolbox.kAudioCodecPropertyAvailableInputChannelLayouts") } }
+public var kAudioCodecPropertyAvailableOutputChannelLayouts: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyAvailableOutputChannelLayouts", []), "AudioToolbox.kAudioCodecPropertyAvailableOutputChannelLayouts") } }
+public var kAudioCodecPropertyZeroFramesPadded: AudioCodecPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecPropertyZeroFramesPadded", []), "AudioToolbox.kAudioCodecPropertyZeroFramesPadded") } }
+public var kAudioCodecBitRateFormat_CBR: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateFormat_CBR", []), "AudioToolbox.kAudioCodecBitRateFormat_CBR") } }
+public var kAudioCodecBitRateFormat_ABR: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateFormat_ABR", []), "AudioToolbox.kAudioCodecBitRateFormat_ABR") } }
+public var kAudioCodecBitRateFormat_VBR: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecBitRateFormat_VBR", []), "AudioToolbox.kAudioCodecBitRateFormat_VBR") } }
+public var kAudioCodecOutputPrecedenceNone: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecOutputPrecedenceNone", []), "AudioToolbox.kAudioCodecOutputPrecedenceNone") } }
+public var kAudioCodecOutputPrecedenceBitRate: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecOutputPrecedenceBitRate", []), "AudioToolbox.kAudioCodecOutputPrecedenceBitRate") } }
+public var kAudioCodecOutputPrecedenceSampleRate: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioCodecOutputPrecedenceSampleRate", []), "AudioToolbox.kAudioCodecOutputPrecedenceSampleRate") } }
+@available(*, deprecated) public typealias MagicCookieInfo = AudioCodecMagicCookieInfo
+public var kHintBasic: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kHintBasic", []), "AudioToolbox.kHintBasic") } }
+public var kHintAdvanced: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kHintAdvanced", []), "AudioToolbox.kHintAdvanced") } }
+public var kHintHidden: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kHintHidden", []), "AudioToolbox.kHintHidden") } }
+public typealias AudioComponent = OpaquePointer
+public typealias AudioComponentInstance = OpaquePointer
+public typealias AudioComponentMethod = OpaquePointer
+public func AudioComponentFindNext(_ inComponent: AudioComponent?, _ inDesc: UnsafePointer<AudioComponentDescription>) -> AudioComponent? { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentFindNext(_:_:)", [inComponent, inDesc]), "AudioToolbox.AudioComponentFindNext(_:_:)") }
+public func AudioComponentCount(_ inDesc: UnsafePointer<AudioComponentDescription>) -> UInt32 { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentCount(_:)", [inDesc]), "AudioToolbox.AudioComponentCount(_:)") }
+public func AudioComponentCopyName(_ inComponent: AudioComponent, _ outName: UnsafeMutablePointer<Unmanaged<CFString>?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentCopyName(_:_:)", [inComponent, outName]), "AudioToolbox.AudioComponentCopyName(_:_:)") }
+public func AudioComponentGetDescription(_ inComponent: AudioComponent, _ outDesc: UnsafeMutablePointer<AudioComponentDescription>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentGetDescription(_:_:)", [inComponent, outDesc]), "AudioToolbox.AudioComponentGetDescription(_:_:)") }
+public func AudioComponentGetVersion(_ inComponent: AudioComponent, _ outVersion: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentGetVersion(_:_:)", [inComponent, outVersion]), "AudioToolbox.AudioComponentGetVersion(_:_:)") }
+public func AudioComponentInstanceNew(_ inComponent: AudioComponent, _ outInstance: UnsafeMutablePointer<AudioComponentInstance?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentInstanceNew(_:_:)", [inComponent, outInstance]), "AudioToolbox.AudioComponentInstanceNew(_:_:)") }
+public func AudioComponentInstantiate(_ inComponent: AudioComponent, _ inOptions: AudioComponentInstantiationOptions, _ inCompletionHandler: @escaping (AudioComponentInstance?, OSStatus) -> Void) { Behaviour.call("AudioToolbox.AudioComponentInstantiate(_:_:_:)", [inComponent, inOptions, inCompletionHandler]) }
+public func AudioComponentInstanceDispose(_ inInstance: AudioComponentInstance) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentInstanceDispose(_:)", [inInstance]), "AudioToolbox.AudioComponentInstanceDispose(_:)") }
+public func AudioComponentInstanceGetComponent(_ inInstance: AudioComponentInstance) -> AudioComponent { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentInstanceGetComponent(_:)", [inInstance]), "AudioToolbox.AudioComponentInstanceGetComponent(_:)") }
+public func AudioComponentInstanceCanDo(_ inInstance: AudioComponentInstance, _ inSelectorID: Int16) -> Bool { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentInstanceCanDo(_:_:)", [inInstance, inSelectorID]), "AudioToolbox.AudioComponentInstanceCanDo(_:_:)") }
+public func AudioComponentCopyConfigurationInfo(_ inComponent: AudioComponent, _ outConfigurationInfo: UnsafeMutablePointer<Unmanaged<CFDictionary>?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentCopyConfigurationInfo(_:_:)", [inComponent, outConfigurationInfo]), "AudioToolbox.AudioComponentCopyConfigurationInfo(_:_:)") }
+public var kAudioComponentConfigurationInfo_ValidationResult: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentConfigurationInfo_ValidationResult", []), "AudioToolbox.kAudioComponentConfigurationInfo_ValidationResult") } }
+public func AudioComponentValidate(_ inComponent: AudioComponent, _ inValidationParameters: CFDictionary?, _ outValidationResult: UnsafeMutablePointer<AudioComponentValidationResult>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentValidate(_:_:_:)", [inComponent, inValidationParameters, outValidationResult]), "AudioToolbox.AudioComponentValidate(_:_:_:)") }
+public func AudioComponentValidateWithResults(_ inComponent: AudioComponent, _ inValidationParameters: CFDictionary?, _ inCompletionHandler: @escaping (AudioComponentValidationResult, CFDictionary) -> Void) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioComponentValidateWithResults(_:_:_:)", [inComponent, inValidationParameters, inCompletionHandler]), "AudioToolbox.AudioComponentValidateWithResults(_:_:_:)") }
+public var kAudioComponentValidationParameter_TimeOut: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentValidationParameter_TimeOut", []), "AudioToolbox.kAudioComponentValidationParameter_TimeOut") } }
+public var kAudioComponentValidationParameter_ForceValidation: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentValidationParameter_ForceValidation", []), "AudioToolbox.kAudioComponentValidationParameter_ForceValidation") } }
+public var kAudioComponentValidationParameter_LoadOutOfProcess: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioComponentValidationParameter_LoadOutOfProcess", []), "AudioToolbox.kAudioComponentValidationParameter_LoadOutOfProcess") } }
+public typealias AudioConverterRef = OpaquePointer
+public typealias AudioConverterPropertyID = UInt32
+public var kAudioConverterPropertyMinimumInputBufferSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyMinimumInputBufferSize", []), "AudioToolbox.kAudioConverterPropertyMinimumInputBufferSize") } }
+public var kAudioConverterPropertyMinimumOutputBufferSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyMinimumOutputBufferSize", []), "AudioToolbox.kAudioConverterPropertyMinimumOutputBufferSize") } }
+public var kAudioConverterPropertyMaximumInputPacketSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyMaximumInputPacketSize", []), "AudioToolbox.kAudioConverterPropertyMaximumInputPacketSize") } }
+public var kAudioConverterPropertyMaximumOutputPacketSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyMaximumOutputPacketSize", []), "AudioToolbox.kAudioConverterPropertyMaximumOutputPacketSize") } }
+public var kAudioConverterPropertyCalculateInputBufferSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyCalculateInputBufferSize", []), "AudioToolbox.kAudioConverterPropertyCalculateInputBufferSize") } }
+public var kAudioConverterPropertyCalculateOutputBufferSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyCalculateOutputBufferSize", []), "AudioToolbox.kAudioConverterPropertyCalculateOutputBufferSize") } }
+public var kAudioConverterPropertyInputCodecParameters: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyInputCodecParameters", []), "AudioToolbox.kAudioConverterPropertyInputCodecParameters") } }
+public var kAudioConverterPropertyOutputCodecParameters: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyOutputCodecParameters", []), "AudioToolbox.kAudioConverterPropertyOutputCodecParameters") } }
+public var kAudioConverterSampleRateConverterComplexity: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterComplexity", []), "AudioToolbox.kAudioConverterSampleRateConverterComplexity") } }
+public var kAudioConverterSampleRateConverterQuality: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterQuality", []), "AudioToolbox.kAudioConverterSampleRateConverterQuality") } }
+public var kAudioConverterSampleRateConverterInitialPhase: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterInitialPhase", []), "AudioToolbox.kAudioConverterSampleRateConverterInitialPhase") } }
+public var kAudioConverterCodecQuality: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterCodecQuality", []), "AudioToolbox.kAudioConverterCodecQuality") } }
+public var kAudioConverterPrimeMethod: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPrimeMethod", []), "AudioToolbox.kAudioConverterPrimeMethod") } }
+public var kAudioConverterPrimeInfo: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPrimeInfo", []), "AudioToolbox.kAudioConverterPrimeInfo") } }
+public var kAudioConverterChannelMap: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterChannelMap", []), "AudioToolbox.kAudioConverterChannelMap") } }
+public var kAudioConverterDecompressionMagicCookie: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterDecompressionMagicCookie", []), "AudioToolbox.kAudioConverterDecompressionMagicCookie") } }
+public var kAudioConverterCompressionMagicCookie: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterCompressionMagicCookie", []), "AudioToolbox.kAudioConverterCompressionMagicCookie") } }
+public var kAudioConverterEncodeBitRate: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterEncodeBitRate", []), "AudioToolbox.kAudioConverterEncodeBitRate") } }
+public var kAudioConverterEncodeAdjustableSampleRate: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterEncodeAdjustableSampleRate", []), "AudioToolbox.kAudioConverterEncodeAdjustableSampleRate") } }
+public var kAudioConverterInputChannelLayout: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterInputChannelLayout", []), "AudioToolbox.kAudioConverterInputChannelLayout") } }
+public var kAudioConverterOutputChannelLayout: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterOutputChannelLayout", []), "AudioToolbox.kAudioConverterOutputChannelLayout") } }
+public var kAudioConverterApplicableEncodeBitRates: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterApplicableEncodeBitRates", []), "AudioToolbox.kAudioConverterApplicableEncodeBitRates") } }
+public var kAudioConverterAvailableEncodeBitRates: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterAvailableEncodeBitRates", []), "AudioToolbox.kAudioConverterAvailableEncodeBitRates") } }
+public var kAudioConverterApplicableEncodeSampleRates: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterApplicableEncodeSampleRates", []), "AudioToolbox.kAudioConverterApplicableEncodeSampleRates") } }
+public var kAudioConverterAvailableEncodeSampleRates: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterAvailableEncodeSampleRates", []), "AudioToolbox.kAudioConverterAvailableEncodeSampleRates") } }
+public var kAudioConverterAvailableEncodeChannelLayoutTags: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterAvailableEncodeChannelLayoutTags", []), "AudioToolbox.kAudioConverterAvailableEncodeChannelLayoutTags") } }
+public var kAudioConverterCurrentOutputStreamDescription: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterCurrentOutputStreamDescription", []), "AudioToolbox.kAudioConverterCurrentOutputStreamDescription") } }
+public var kAudioConverterCurrentInputStreamDescription: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterCurrentInputStreamDescription", []), "AudioToolbox.kAudioConverterCurrentInputStreamDescription") } }
+public var kAudioConverterPropertySettings: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertySettings", []), "AudioToolbox.kAudioConverterPropertySettings") } }
+public var kAudioConverterPropertyBitDepthHint: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyBitDepthHint", []), "AudioToolbox.kAudioConverterPropertyBitDepthHint") } }
+public var kAudioConverterPropertyFormatList: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyFormatList", []), "AudioToolbox.kAudioConverterPropertyFormatList") } }
+public var kAudioConverterQuality_Max: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterQuality_Max", []), "AudioToolbox.kAudioConverterQuality_Max") } }
+public var kAudioConverterQuality_High: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterQuality_High", []), "AudioToolbox.kAudioConverterQuality_High") } }
+public var kAudioConverterQuality_Medium: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterQuality_Medium", []), "AudioToolbox.kAudioConverterQuality_Medium") } }
+public var kAudioConverterQuality_Low: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterQuality_Low", []), "AudioToolbox.kAudioConverterQuality_Low") } }
+public var kAudioConverterQuality_Min: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterQuality_Min", []), "AudioToolbox.kAudioConverterQuality_Min") } }
+public var kAudioConverterSampleRateConverterComplexity_Linear: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterComplexity_Linear", []), "AudioToolbox.kAudioConverterSampleRateConverterComplexity_Linear") } }
+public var kAudioConverterSampleRateConverterComplexity_Normal: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterComplexity_Normal", []), "AudioToolbox.kAudioConverterSampleRateConverterComplexity_Normal") } }
+public var kAudioConverterSampleRateConverterComplexity_Mastering: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterComplexity_Mastering", []), "AudioToolbox.kAudioConverterSampleRateConverterComplexity_Mastering") } }
+public var kAudioConverterSampleRateConverterComplexity_MinimumPhase: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterComplexity_MinimumPhase", []), "AudioToolbox.kAudioConverterSampleRateConverterComplexity_MinimumPhase") } }
+public var kConverterPrimeMethod_Pre: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kConverterPrimeMethod_Pre", []), "AudioToolbox.kConverterPrimeMethod_Pre") } }
+public var kConverterPrimeMethod_Normal: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kConverterPrimeMethod_Normal", []), "AudioToolbox.kConverterPrimeMethod_Normal") } }
+public var kConverterPrimeMethod_None: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kConverterPrimeMethod_None", []), "AudioToolbox.kConverterPrimeMethod_None") } }
+public var kAudioConverterErr_FormatNotSupported: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_FormatNotSupported", []), "AudioToolbox.kAudioConverterErr_FormatNotSupported") } }
+public var kAudioConverterErr_OperationNotSupported: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_OperationNotSupported", []), "AudioToolbox.kAudioConverterErr_OperationNotSupported") } }
+public var kAudioConverterErr_PropertyNotSupported: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_PropertyNotSupported", []), "AudioToolbox.kAudioConverterErr_PropertyNotSupported") } }
+public var kAudioConverterErr_InvalidInputSize: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_InvalidInputSize", []), "AudioToolbox.kAudioConverterErr_InvalidInputSize") } }
+public var kAudioConverterErr_InvalidOutputSize: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_InvalidOutputSize", []), "AudioToolbox.kAudioConverterErr_InvalidOutputSize") } }
+public var kAudioConverterErr_UnspecifiedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_UnspecifiedError", []), "AudioToolbox.kAudioConverterErr_UnspecifiedError") } }
+public var kAudioConverterErr_BadPropertySizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_BadPropertySizeError", []), "AudioToolbox.kAudioConverterErr_BadPropertySizeError") } }
+public var kAudioConverterErr_RequiresPacketDescriptionsError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_RequiresPacketDescriptionsError", []), "AudioToolbox.kAudioConverterErr_RequiresPacketDescriptionsError") } }
+public var kAudioConverterErr_InputSampleRateOutOfRange: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_InputSampleRateOutOfRange", []), "AudioToolbox.kAudioConverterErr_InputSampleRateOutOfRange") } }
+public var kAudioConverterErr_OutputSampleRateOutOfRange: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_OutputSampleRateOutOfRange", []), "AudioToolbox.kAudioConverterErr_OutputSampleRateOutOfRange") } }
+public var kAudioConverterErr_HardwareInUse: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_HardwareInUse", []), "AudioToolbox.kAudioConverterErr_HardwareInUse") } }
+public var kAudioConverterErr_NoHardwarePermission: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterErr_NoHardwarePermission", []), "AudioToolbox.kAudioConverterErr_NoHardwarePermission") } }
+public func AudioConverterPrepare(_ inFlags: UInt32, _ ioReserved: UnsafeMutableRawPointer?, _ inCompletionBlock: ((OSStatus) -> Void)?) { Behaviour.call("AudioToolbox.AudioConverterPrepare(_:_:_:)", [inFlags, ioReserved, inCompletionBlock]) }
+public func AudioConverterDispose(_ inAudioConverter: AudioConverterRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioConverterDispose(_:)", [inAudioConverter]), "AudioToolbox.AudioConverterDispose(_:)") }
+public func AudioConverterReset(_ inAudioConverter: AudioConverterRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioConverterReset(_:)", [inAudioConverter]), "AudioToolbox.AudioConverterReset(_:)") }
+public func AudioConverterGetProperty(_ inAudioConverter: AudioConverterRef, _ inPropertyID: AudioConverterPropertyID, _ ioPropertyDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioConverterGetProperty(_:_:_:_:)", [inAudioConverter, inPropertyID, ioPropertyDataSize, outPropertyData]), "AudioToolbox.AudioConverterGetProperty(_:_:_:_:)") }
+public func AudioConverterSetProperty(_ inAudioConverter: AudioConverterRef, _ inPropertyID: AudioConverterPropertyID, _ inPropertyDataSize: UInt32, _ inPropertyData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioConverterSetProperty(_:_:_:_:)", [inAudioConverter, inPropertyID, inPropertyDataSize, inPropertyData]), "AudioToolbox.AudioConverterSetProperty(_:_:_:_:)") }
+public func AudioConverterConvertBuffer(_ inAudioConverter: AudioConverterRef, _ inInputDataSize: UInt32, _ inInputData: UnsafeRawPointer, _ ioOutputDataSize: UnsafeMutablePointer<UInt32>, _ outOutputData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioConverterConvertBuffer(_:_:_:_:_:)", [inAudioConverter, inInputDataSize, inInputData, ioOutputDataSize, outOutputData]), "AudioToolbox.AudioConverterConvertBuffer(_:_:_:_:_:)") }
+public var kAudioConverterPropertyMaximumInputBufferSize: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyMaximumInputBufferSize", []), "AudioToolbox.kAudioConverterPropertyMaximumInputBufferSize") } }
+public var kAudioConverterSampleRateConverterAlgorithm: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterSampleRateConverterAlgorithm", []), "AudioToolbox.kAudioConverterSampleRateConverterAlgorithm") } }
+public var kAudioConverterPropertyCanResumeFromInterruption: AudioConverterPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioConverterPropertyCanResumeFromInterruption", []), "AudioToolbox.kAudioConverterPropertyCanResumeFromInterruption") } }
+public typealias AudioConverterInputDataProc = @convention(c) (AudioConverterRef, UnsafeMutablePointer<UInt32>, UnsafeMutablePointer<UnsafeMutableRawPointer>, UnsafeMutableRawPointer?) -> OSStatus
+public typealias AudioFileTypeID = UInt32
+public var kAudioFileAIFFType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileAIFFType", []), "AudioToolbox.kAudioFileAIFFType") } }
+public var kAudioFileAIFCType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileAIFCType", []), "AudioToolbox.kAudioFileAIFCType") } }
+public var kAudioFileWAVEType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileWAVEType", []), "AudioToolbox.kAudioFileWAVEType") } }
+public var kAudioFileRF64Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileRF64Type", []), "AudioToolbox.kAudioFileRF64Type") } }
+public var kAudioFileBW64Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileBW64Type", []), "AudioToolbox.kAudioFileBW64Type") } }
+public var kAudioFileWave64Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileWave64Type", []), "AudioToolbox.kAudioFileWave64Type") } }
+public var kAudioFileSoundDesigner2Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileSoundDesigner2Type", []), "AudioToolbox.kAudioFileSoundDesigner2Type") } }
+public var kAudioFileNextType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileNextType", []), "AudioToolbox.kAudioFileNextType") } }
+public var kAudioFileMP3Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileMP3Type", []), "AudioToolbox.kAudioFileMP3Type") } }
+public var kAudioFileMP2Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileMP2Type", []), "AudioToolbox.kAudioFileMP2Type") } }
+public var kAudioFileMP1Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileMP1Type", []), "AudioToolbox.kAudioFileMP1Type") } }
+public var kAudioFileAC3Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileAC3Type", []), "AudioToolbox.kAudioFileAC3Type") } }
+public var kAudioFileAAC_ADTSType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileAAC_ADTSType", []), "AudioToolbox.kAudioFileAAC_ADTSType") } }
+public var kAudioFileMPEG4Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileMPEG4Type", []), "AudioToolbox.kAudioFileMPEG4Type") } }
+public var kAudioFileM4AType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileM4AType", []), "AudioToolbox.kAudioFileM4AType") } }
+public var kAudioFileM4BType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileM4BType", []), "AudioToolbox.kAudioFileM4BType") } }
+public var kAudioFileCAFType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileCAFType", []), "AudioToolbox.kAudioFileCAFType") } }
+public var kAudioFile3GPType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFile3GPType", []), "AudioToolbox.kAudioFile3GPType") } }
+public var kAudioFile3GP2Type: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFile3GP2Type", []), "AudioToolbox.kAudioFile3GP2Type") } }
+public var kAudioFileAMRType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileAMRType", []), "AudioToolbox.kAudioFileAMRType") } }
+public var kAudioFileFLACType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileFLACType", []), "AudioToolbox.kAudioFileFLACType") } }
+public var kAudioFileLATMInLOASType: AudioFileTypeID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileLATMInLOASType", []), "AudioToolbox.kAudioFileLATMInLOASType") } }
+public var kAudioFileUnspecifiedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileUnspecifiedError", []), "AudioToolbox.kAudioFileUnspecifiedError") } }
+public var kAudioFileUnsupportedFileTypeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileUnsupportedFileTypeError", []), "AudioToolbox.kAudioFileUnsupportedFileTypeError") } }
+public var kAudioFileUnsupportedDataFormatError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileUnsupportedDataFormatError", []), "AudioToolbox.kAudioFileUnsupportedDataFormatError") } }
+public var kAudioFileUnsupportedPropertyError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileUnsupportedPropertyError", []), "AudioToolbox.kAudioFileUnsupportedPropertyError") } }
+public var kAudioFileBadPropertySizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileBadPropertySizeError", []), "AudioToolbox.kAudioFileBadPropertySizeError") } }
+public var kAudioFilePermissionsError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePermissionsError", []), "AudioToolbox.kAudioFilePermissionsError") } }
+public var kAudioFileNotOptimizedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileNotOptimizedError", []), "AudioToolbox.kAudioFileNotOptimizedError") } }
+public var kAudioFileInvalidChunkError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileInvalidChunkError", []), "AudioToolbox.kAudioFileInvalidChunkError") } }
+public var kAudioFileDoesNotAllow64BitDataSizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileDoesNotAllow64BitDataSizeError", []), "AudioToolbox.kAudioFileDoesNotAllow64BitDataSizeError") } }
+public var kAudioFileInvalidPacketOffsetError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileInvalidPacketOffsetError", []), "AudioToolbox.kAudioFileInvalidPacketOffsetError") } }
+public var kAudioFileInvalidPacketDependencyError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileInvalidPacketDependencyError", []), "AudioToolbox.kAudioFileInvalidPacketDependencyError") } }
+public var kAudioFileInvalidFileError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileInvalidFileError", []), "AudioToolbox.kAudioFileInvalidFileError") } }
+public var kAudioFileOperationNotSupportedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileOperationNotSupportedError", []), "AudioToolbox.kAudioFileOperationNotSupportedError") } }
+public var kAudioFileNotOpenError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileNotOpenError", []), "AudioToolbox.kAudioFileNotOpenError") } }
+public var kAudioFileEndOfFileError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileEndOfFileError", []), "AudioToolbox.kAudioFileEndOfFileError") } }
+public var kAudioFilePositionError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePositionError", []), "AudioToolbox.kAudioFilePositionError") } }
+public var kAudioFileFileNotFoundError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileFileNotFoundError", []), "AudioToolbox.kAudioFileFileNotFoundError") } }
+public typealias AudioFileID = OpaquePointer
+public typealias AudioFilePropertyID = UInt32
+public var kAudioFileLoopDirection_NoLooping: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileLoopDirection_NoLooping", []), "AudioToolbox.kAudioFileLoopDirection_NoLooping") } }
+public var kAudioFileLoopDirection_Forward: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileLoopDirection_Forward", []), "AudioToolbox.kAudioFileLoopDirection_Forward") } }
+public var kAudioFileLoopDirection_ForwardAndBackward: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileLoopDirection_ForwardAndBackward", []), "AudioToolbox.kAudioFileLoopDirection_ForwardAndBackward") } }
+public var kAudioFileLoopDirection_Backward: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileLoopDirection_Backward", []), "AudioToolbox.kAudioFileLoopDirection_Backward") } }
+public var kAudioFileMarkerType_Generic: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileMarkerType_Generic", []), "AudioToolbox.kAudioFileMarkerType_Generic") } }
+public func NumBytesToNumAudioFileMarkers(_ inNumBytes: Int) -> Int { Stub.answer(Behaviour.value("AudioToolbox.NumBytesToNumAudioFileMarkers(_:)", [inNumBytes]), "AudioToolbox.NumBytesToNumAudioFileMarkers(_:)") }
+public func NumAudioFileMarkersToNumBytes(_ inNumMarkers: Int) -> Int { Stub.answer(Behaviour.value("AudioToolbox.NumAudioFileMarkersToNumBytes(_:)", [inNumMarkers]), "AudioToolbox.NumAudioFileMarkersToNumBytes(_:)") }
+public func NextAudioFileRegion(_ inAFRegionPtr: UnsafePointer<AudioFileRegion>) -> UnsafeMutablePointer<AudioFileRegion> { Stub.answer(Behaviour.value("AudioToolbox.NextAudioFileRegion(_:)", [inAFRegionPtr]), "AudioToolbox.NextAudioFileRegion(_:)") }
+public var kAFInfoDictionary_Album: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Album", []), "AudioToolbox.kAFInfoDictionary_Album") } }
+public var kAFInfoDictionary_ApproximateDurationInSeconds: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_ApproximateDurationInSeconds", []), "AudioToolbox.kAFInfoDictionary_ApproximateDurationInSeconds") } }
+public var kAFInfoDictionary_Artist: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Artist", []), "AudioToolbox.kAFInfoDictionary_Artist") } }
+public var kAFInfoDictionary_ChannelLayout: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_ChannelLayout", []), "AudioToolbox.kAFInfoDictionary_ChannelLayout") } }
+public var kAFInfoDictionary_Comments: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Comments", []), "AudioToolbox.kAFInfoDictionary_Comments") } }
+public var kAFInfoDictionary_Composer: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Composer", []), "AudioToolbox.kAFInfoDictionary_Composer") } }
+public var kAFInfoDictionary_Copyright: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Copyright", []), "AudioToolbox.kAFInfoDictionary_Copyright") } }
+public var kAFInfoDictionary_EncodingApplication: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_EncodingApplication", []), "AudioToolbox.kAFInfoDictionary_EncodingApplication") } }
+public var kAFInfoDictionary_Genre: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Genre", []), "AudioToolbox.kAFInfoDictionary_Genre") } }
+public var kAFInfoDictionary_ISRC: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_ISRC", []), "AudioToolbox.kAFInfoDictionary_ISRC") } }
+public var kAFInfoDictionary_KeySignature: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_KeySignature", []), "AudioToolbox.kAFInfoDictionary_KeySignature") } }
+public var kAFInfoDictionary_Lyricist: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Lyricist", []), "AudioToolbox.kAFInfoDictionary_Lyricist") } }
+public var kAFInfoDictionary_NominalBitRate: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_NominalBitRate", []), "AudioToolbox.kAFInfoDictionary_NominalBitRate") } }
+public var kAFInfoDictionary_RecordedDate: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_RecordedDate", []), "AudioToolbox.kAFInfoDictionary_RecordedDate") } }
+public var kAFInfoDictionary_SourceBitDepth: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_SourceBitDepth", []), "AudioToolbox.kAFInfoDictionary_SourceBitDepth") } }
+public var kAFInfoDictionary_SourceEncoder: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_SourceEncoder", []), "AudioToolbox.kAFInfoDictionary_SourceEncoder") } }
+public var kAFInfoDictionary_SubTitle: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_SubTitle", []), "AudioToolbox.kAFInfoDictionary_SubTitle") } }
+public var kAFInfoDictionary_Tempo: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Tempo", []), "AudioToolbox.kAFInfoDictionary_Tempo") } }
+public var kAFInfoDictionary_TimeSignature: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_TimeSignature", []), "AudioToolbox.kAFInfoDictionary_TimeSignature") } }
+public var kAFInfoDictionary_Title: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Title", []), "AudioToolbox.kAFInfoDictionary_Title") } }
+public var kAFInfoDictionary_TrackNumber: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_TrackNumber", []), "AudioToolbox.kAFInfoDictionary_TrackNumber") } }
+public var kAFInfoDictionary_Year: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAFInfoDictionary_Year", []), "AudioToolbox.kAFInfoDictionary_Year") } }
+public func AudioFileOpenURL(_ inFileRef: CFURL, _ inPermissions: AudioFilePermissions, _ inFileTypeHint: AudioFileTypeID, _ outAudioFile: UnsafeMutablePointer<AudioFileID?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileOpenURL(_:_:_:_:)", [inFileRef, inPermissions, inFileTypeHint, outAudioFile]), "AudioToolbox.AudioFileOpenURL(_:_:_:_:)") }
+public typealias AudioFile_ReadProc = @convention(c) (UnsafeMutableRawPointer, Int64, UInt32, UnsafeMutableRawPointer, UnsafeMutablePointer<UInt32>) -> OSStatus
+public typealias AudioFile_WriteProc = @convention(c) (UnsafeMutableRawPointer, Int64, UInt32, UnsafeRawPointer, UnsafeMutablePointer<UInt32>) -> OSStatus
+public typealias AudioFile_GetSizeProc = @convention(c) (UnsafeMutableRawPointer) -> Int64
+public typealias AudioFile_SetSizeProc = @convention(c) (UnsafeMutableRawPointer, Int64) -> OSStatus
+public func AudioFileOpenWithCallbacks(_ inClientData: UnsafeMutableRawPointer, _ inReadFunc: AudioFile_ReadProc, _ inWriteFunc: AudioFile_WriteProc?, _ inGetSizeFunc: AudioFile_GetSizeProc, _ inSetSizeFunc: AudioFile_SetSizeProc?, _ inFileTypeHint: AudioFileTypeID, _ outAudioFile: UnsafeMutablePointer<AudioFileID?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileOpenWithCallbacks(_:_:_:_:_:_:_:)", [inClientData, inReadFunc, inWriteFunc, inGetSizeFunc, inSetSizeFunc, inFileTypeHint, outAudioFile]), "AudioToolbox.AudioFileOpenWithCallbacks(_:_:_:_:_:_:_:)") }
+public func AudioFileClose(_ inAudioFile: AudioFileID) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileClose(_:)", [inAudioFile]), "AudioToolbox.AudioFileClose(_:)") }
+public func AudioFileOptimize(_ inAudioFile: AudioFileID) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileOptimize(_:)", [inAudioFile]), "AudioToolbox.AudioFileOptimize(_:)") }
+public func AudioFileReadBytes(_ inAudioFile: AudioFileID, _ inUseCache: Bool, _ inStartingByte: Int64, _ ioNumBytes: UnsafeMutablePointer<UInt32>, _ outBuffer: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileReadBytes(_:_:_:_:_:)", [inAudioFile, inUseCache, inStartingByte, ioNumBytes, outBuffer]), "AudioToolbox.AudioFileReadBytes(_:_:_:_:_:)") }
+public func AudioFileWriteBytes(_ inAudioFile: AudioFileID, _ inUseCache: Bool, _ inStartingByte: Int64, _ ioNumBytes: UnsafeMutablePointer<UInt32>, _ inBuffer: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileWriteBytes(_:_:_:_:_:)", [inAudioFile, inUseCache, inStartingByte, ioNumBytes, inBuffer]), "AudioToolbox.AudioFileWriteBytes(_:_:_:_:_:)") }
+public func AudioFileCountUserData(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ outNumberItems: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileCountUserData(_:_:_:)", [inAudioFile, inUserDataID, outNumberItems]), "AudioToolbox.AudioFileCountUserData(_:_:_:)") }
+public func AudioFileGetUserDataSize(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ inIndex: UInt32, _ outUserDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetUserDataSize(_:_:_:_:)", [inAudioFile, inUserDataID, inIndex, outUserDataSize]), "AudioToolbox.AudioFileGetUserDataSize(_:_:_:_:)") }
+public func AudioFileGetUserDataSize64(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ inIndex: UInt32, _ outUserDataSize: UnsafeMutablePointer<UInt64>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetUserDataSize64(_:_:_:_:)", [inAudioFile, inUserDataID, inIndex, outUserDataSize]), "AudioToolbox.AudioFileGetUserDataSize64(_:_:_:_:)") }
+public func AudioFileGetUserData(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ inIndex: UInt32, _ ioUserDataSize: UnsafeMutablePointer<UInt32>, _ outUserData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetUserData(_:_:_:_:_:)", [inAudioFile, inUserDataID, inIndex, ioUserDataSize, outUserData]), "AudioToolbox.AudioFileGetUserData(_:_:_:_:_:)") }
+public func AudioFileGetUserDataAtOffset(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ inIndex: UInt32, _ inOffset: Int64, _ ioUserDataSize: UnsafeMutablePointer<UInt32>, _ outUserData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetUserDataAtOffset(_:_:_:_:_:_:)", [inAudioFile, inUserDataID, inIndex, inOffset, ioUserDataSize, outUserData]), "AudioToolbox.AudioFileGetUserDataAtOffset(_:_:_:_:_:_:)") }
+public func AudioFileSetUserData(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ inIndex: UInt32, _ inUserDataSize: UInt32, _ inUserData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileSetUserData(_:_:_:_:_:)", [inAudioFile, inUserDataID, inIndex, inUserDataSize, inUserData]), "AudioToolbox.AudioFileSetUserData(_:_:_:_:_:)") }
+public func AudioFileRemoveUserData(_ inAudioFile: AudioFileID, _ inUserDataID: UInt32, _ inIndex: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileRemoveUserData(_:_:_:)", [inAudioFile, inUserDataID, inIndex]), "AudioToolbox.AudioFileRemoveUserData(_:_:_:)") }
+public var kAudioFilePropertyFileFormat: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyFileFormat", []), "AudioToolbox.kAudioFilePropertyFileFormat") } }
+public var kAudioFilePropertyDataFormat: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyDataFormat", []), "AudioToolbox.kAudioFilePropertyDataFormat") } }
+public var kAudioFilePropertyIsOptimized: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyIsOptimized", []), "AudioToolbox.kAudioFilePropertyIsOptimized") } }
+public var kAudioFilePropertyMagicCookieData: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyMagicCookieData", []), "AudioToolbox.kAudioFilePropertyMagicCookieData") } }
+public var kAudioFilePropertyAudioDataByteCount: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyAudioDataByteCount", []), "AudioToolbox.kAudioFilePropertyAudioDataByteCount") } }
+public var kAudioFilePropertyAudioDataPacketCount: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyAudioDataPacketCount", []), "AudioToolbox.kAudioFilePropertyAudioDataPacketCount") } }
+public var kAudioFilePropertyMaximumPacketSize: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyMaximumPacketSize", []), "AudioToolbox.kAudioFilePropertyMaximumPacketSize") } }
+public var kAudioFilePropertyDataOffset: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyDataOffset", []), "AudioToolbox.kAudioFilePropertyDataOffset") } }
+public var kAudioFilePropertyChannelLayout: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyChannelLayout", []), "AudioToolbox.kAudioFilePropertyChannelLayout") } }
+public var kAudioFilePropertyDeferSizeUpdates: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyDeferSizeUpdates", []), "AudioToolbox.kAudioFilePropertyDeferSizeUpdates") } }
+public var kAudioFilePropertyDataFormatName: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyDataFormatName", []), "AudioToolbox.kAudioFilePropertyDataFormatName") } }
+public var kAudioFilePropertyMarkerList: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyMarkerList", []), "AudioToolbox.kAudioFilePropertyMarkerList") } }
+public var kAudioFilePropertyRegionList: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyRegionList", []), "AudioToolbox.kAudioFilePropertyRegionList") } }
+public var kAudioFilePropertyPacketToFrame: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketToFrame", []), "AudioToolbox.kAudioFilePropertyPacketToFrame") } }
+public var kAudioFilePropertyFrameToPacket: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyFrameToPacket", []), "AudioToolbox.kAudioFilePropertyFrameToPacket") } }
+public var kAudioFilePropertyRestrictsRandomAccess: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyRestrictsRandomAccess", []), "AudioToolbox.kAudioFilePropertyRestrictsRandomAccess") } }
+public var kAudioFilePropertyPacketToRollDistance: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketToRollDistance", []), "AudioToolbox.kAudioFilePropertyPacketToRollDistance") } }
+public var kAudioFilePropertyPreviousIndependentPacket: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPreviousIndependentPacket", []), "AudioToolbox.kAudioFilePropertyPreviousIndependentPacket") } }
+public var kAudioFilePropertyNextIndependentPacket: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyNextIndependentPacket", []), "AudioToolbox.kAudioFilePropertyNextIndependentPacket") } }
+public var kAudioFilePropertyPacketToDependencyInfo: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketToDependencyInfo", []), "AudioToolbox.kAudioFilePropertyPacketToDependencyInfo") } }
+public var kAudioFilePropertyPacketToByte: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketToByte", []), "AudioToolbox.kAudioFilePropertyPacketToByte") } }
+public var kAudioFilePropertyByteToPacket: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyByteToPacket", []), "AudioToolbox.kAudioFilePropertyByteToPacket") } }
+public var kAudioFilePropertyChunkIDs: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyChunkIDs", []), "AudioToolbox.kAudioFilePropertyChunkIDs") } }
+public var kAudioFilePropertyInfoDictionary: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyInfoDictionary", []), "AudioToolbox.kAudioFilePropertyInfoDictionary") } }
+public var kAudioFilePropertyPacketTableInfo: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketTableInfo", []), "AudioToolbox.kAudioFilePropertyPacketTableInfo") } }
+public var kAudioFilePropertyFormatList: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyFormatList", []), "AudioToolbox.kAudioFilePropertyFormatList") } }
+public var kAudioFilePropertyPacketSizeUpperBound: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketSizeUpperBound", []), "AudioToolbox.kAudioFilePropertyPacketSizeUpperBound") } }
+public var kAudioFilePropertyPacketRangeByteCountUpperBound: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyPacketRangeByteCountUpperBound", []), "AudioToolbox.kAudioFilePropertyPacketRangeByteCountUpperBound") } }
+public var kAudioFilePropertyReserveDuration: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyReserveDuration", []), "AudioToolbox.kAudioFilePropertyReserveDuration") } }
+public var kAudioFilePropertyEstimatedDuration: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyEstimatedDuration", []), "AudioToolbox.kAudioFilePropertyEstimatedDuration") } }
+public var kAudioFilePropertyBitRate: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyBitRate", []), "AudioToolbox.kAudioFilePropertyBitRate") } }
+public var kAudioFilePropertyID3Tag: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyID3Tag", []), "AudioToolbox.kAudioFilePropertyID3Tag") } }
+public var kAudioFilePropertyID3TagOffset: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyID3TagOffset", []), "AudioToolbox.kAudioFilePropertyID3TagOffset") } }
+public var kAudioFilePropertySourceBitDepth: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertySourceBitDepth", []), "AudioToolbox.kAudioFilePropertySourceBitDepth") } }
+public var kAudioFilePropertyAlbumArtwork: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyAlbumArtwork", []), "AudioToolbox.kAudioFilePropertyAlbumArtwork") } }
+public var kAudioFilePropertyAudioTrackCount: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyAudioTrackCount", []), "AudioToolbox.kAudioFilePropertyAudioTrackCount") } }
+public var kAudioFilePropertyUseAudioTrack: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFilePropertyUseAudioTrack", []), "AudioToolbox.kAudioFilePropertyUseAudioTrack") } }
+public func AudioFileGetPropertyInfo(_ inAudioFile: AudioFileID, _ inPropertyID: AudioFilePropertyID, _ outDataSize: UnsafeMutablePointer<UInt32>?, _ isWritable: UnsafeMutablePointer<UInt32>?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetPropertyInfo(_:_:_:_:)", [inAudioFile, inPropertyID, outDataSize, isWritable]), "AudioToolbox.AudioFileGetPropertyInfo(_:_:_:_:)") }
+public func AudioFileGetProperty(_ inAudioFile: AudioFileID, _ inPropertyID: AudioFilePropertyID, _ ioDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetProperty(_:_:_:_:)", [inAudioFile, inPropertyID, ioDataSize, outPropertyData]), "AudioToolbox.AudioFileGetProperty(_:_:_:_:)") }
+public func AudioFileSetProperty(_ inAudioFile: AudioFileID, _ inPropertyID: AudioFilePropertyID, _ inDataSize: UInt32, _ inPropertyData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileSetProperty(_:_:_:_:)", [inAudioFile, inPropertyID, inDataSize, inPropertyData]), "AudioToolbox.AudioFileSetProperty(_:_:_:_:)") }
+public var kAudioFileGlobalInfo_ReadableTypes: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_ReadableTypes", []), "AudioToolbox.kAudioFileGlobalInfo_ReadableTypes") } }
+public var kAudioFileGlobalInfo_WritableTypes: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_WritableTypes", []), "AudioToolbox.kAudioFileGlobalInfo_WritableTypes") } }
+public var kAudioFileGlobalInfo_FileTypeName: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_FileTypeName", []), "AudioToolbox.kAudioFileGlobalInfo_FileTypeName") } }
+public var kAudioFileGlobalInfo_AvailableStreamDescriptionsForFormat: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_AvailableStreamDescriptionsForFormat", []), "AudioToolbox.kAudioFileGlobalInfo_AvailableStreamDescriptionsForFormat") } }
+public var kAudioFileGlobalInfo_AvailableFormatIDs: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_AvailableFormatIDs", []), "AudioToolbox.kAudioFileGlobalInfo_AvailableFormatIDs") } }
+public var kAudioFileGlobalInfo_AllExtensions: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_AllExtensions", []), "AudioToolbox.kAudioFileGlobalInfo_AllExtensions") } }
+public var kAudioFileGlobalInfo_AllHFSTypeCodes: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_AllHFSTypeCodes", []), "AudioToolbox.kAudioFileGlobalInfo_AllHFSTypeCodes") } }
+public var kAudioFileGlobalInfo_AllUTIs: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_AllUTIs", []), "AudioToolbox.kAudioFileGlobalInfo_AllUTIs") } }
+public var kAudioFileGlobalInfo_AllMIMETypes: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_AllMIMETypes", []), "AudioToolbox.kAudioFileGlobalInfo_AllMIMETypes") } }
+public var kAudioFileGlobalInfo_ExtensionsForType: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_ExtensionsForType", []), "AudioToolbox.kAudioFileGlobalInfo_ExtensionsForType") } }
+public var kAudioFileGlobalInfo_HFSTypeCodesForType: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_HFSTypeCodesForType", []), "AudioToolbox.kAudioFileGlobalInfo_HFSTypeCodesForType") } }
+public var kAudioFileGlobalInfo_UTIsForType: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_UTIsForType", []), "AudioToolbox.kAudioFileGlobalInfo_UTIsForType") } }
+public var kAudioFileGlobalInfo_MIMETypesForType: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_MIMETypesForType", []), "AudioToolbox.kAudioFileGlobalInfo_MIMETypesForType") } }
+public var kAudioFileGlobalInfo_TypesForMIMEType: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_TypesForMIMEType", []), "AudioToolbox.kAudioFileGlobalInfo_TypesForMIMEType") } }
+public var kAudioFileGlobalInfo_TypesForUTI: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_TypesForUTI", []), "AudioToolbox.kAudioFileGlobalInfo_TypesForUTI") } }
+public var kAudioFileGlobalInfo_TypesForHFSTypeCode: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_TypesForHFSTypeCode", []), "AudioToolbox.kAudioFileGlobalInfo_TypesForHFSTypeCode") } }
+public var kAudioFileGlobalInfo_TypesForExtension: AudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileGlobalInfo_TypesForExtension", []), "AudioToolbox.kAudioFileGlobalInfo_TypesForExtension") } }
+public func AudioFileGetGlobalInfoSize(_ inPropertyID: AudioFilePropertyID, _ inSpecifierSize: UInt32, _ inSpecifier: UnsafeMutableRawPointer?, _ outDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetGlobalInfoSize(_:_:_:_:)", [inPropertyID, inSpecifierSize, inSpecifier, outDataSize]), "AudioToolbox.AudioFileGetGlobalInfoSize(_:_:_:_:)") }
+public func AudioFileGetGlobalInfo(_ inPropertyID: AudioFilePropertyID, _ inSpecifierSize: UInt32, _ inSpecifier: UnsafeMutableRawPointer?, _ ioDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileGetGlobalInfo(_:_:_:_:_:)", [inPropertyID, inSpecifierSize, inSpecifier, ioDataSize, outPropertyData]), "AudioToolbox.AudioFileGetGlobalInfo(_:_:_:_:_:)") }
+public typealias AudioFileStreamPropertyID = UInt32
+public typealias AudioFileStreamID = OpaquePointer
+public var kAudioFileStreamError_UnsupportedFileType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_UnsupportedFileType", []), "AudioToolbox.kAudioFileStreamError_UnsupportedFileType") } }
+public var kAudioFileStreamError_UnsupportedDataFormat: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_UnsupportedDataFormat", []), "AudioToolbox.kAudioFileStreamError_UnsupportedDataFormat") } }
+public var kAudioFileStreamError_UnsupportedProperty: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_UnsupportedProperty", []), "AudioToolbox.kAudioFileStreamError_UnsupportedProperty") } }
+public var kAudioFileStreamError_BadPropertySize: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_BadPropertySize", []), "AudioToolbox.kAudioFileStreamError_BadPropertySize") } }
+public var kAudioFileStreamError_NotOptimized: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_NotOptimized", []), "AudioToolbox.kAudioFileStreamError_NotOptimized") } }
+public var kAudioFileStreamError_InvalidPacketOffset: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_InvalidPacketOffset", []), "AudioToolbox.kAudioFileStreamError_InvalidPacketOffset") } }
+public var kAudioFileStreamError_InvalidFile: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_InvalidFile", []), "AudioToolbox.kAudioFileStreamError_InvalidFile") } }
+public var kAudioFileStreamError_ValueUnknown: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_ValueUnknown", []), "AudioToolbox.kAudioFileStreamError_ValueUnknown") } }
+public var kAudioFileStreamError_DataUnavailable: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_DataUnavailable", []), "AudioToolbox.kAudioFileStreamError_DataUnavailable") } }
+public var kAudioFileStreamError_IllegalOperation: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_IllegalOperation", []), "AudioToolbox.kAudioFileStreamError_IllegalOperation") } }
+public var kAudioFileStreamError_UnspecifiedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_UnspecifiedError", []), "AudioToolbox.kAudioFileStreamError_UnspecifiedError") } }
+public var kAudioFileStreamError_DiscontinuityCantRecover: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamError_DiscontinuityCantRecover", []), "AudioToolbox.kAudioFileStreamError_DiscontinuityCantRecover") } }
+public var kAudioFileStreamProperty_ReadyToProducePackets: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_ReadyToProducePackets", []), "AudioToolbox.kAudioFileStreamProperty_ReadyToProducePackets") } }
+public var kAudioFileStreamProperty_FileFormat: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_FileFormat", []), "AudioToolbox.kAudioFileStreamProperty_FileFormat") } }
+public var kAudioFileStreamProperty_DataFormat: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_DataFormat", []), "AudioToolbox.kAudioFileStreamProperty_DataFormat") } }
+public var kAudioFileStreamProperty_FormatList: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_FormatList", []), "AudioToolbox.kAudioFileStreamProperty_FormatList") } }
+public var kAudioFileStreamProperty_MagicCookieData: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_MagicCookieData", []), "AudioToolbox.kAudioFileStreamProperty_MagicCookieData") } }
+public var kAudioFileStreamProperty_AudioDataByteCount: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_AudioDataByteCount", []), "AudioToolbox.kAudioFileStreamProperty_AudioDataByteCount") } }
+public var kAudioFileStreamProperty_AudioDataPacketCount: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_AudioDataPacketCount", []), "AudioToolbox.kAudioFileStreamProperty_AudioDataPacketCount") } }
+public var kAudioFileStreamProperty_MaximumPacketSize: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_MaximumPacketSize", []), "AudioToolbox.kAudioFileStreamProperty_MaximumPacketSize") } }
+public var kAudioFileStreamProperty_DataOffset: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_DataOffset", []), "AudioToolbox.kAudioFileStreamProperty_DataOffset") } }
+public var kAudioFileStreamProperty_ChannelLayout: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_ChannelLayout", []), "AudioToolbox.kAudioFileStreamProperty_ChannelLayout") } }
+public var kAudioFileStreamProperty_PacketToFrame: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PacketToFrame", []), "AudioToolbox.kAudioFileStreamProperty_PacketToFrame") } }
+public var kAudioFileStreamProperty_FrameToPacket: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_FrameToPacket", []), "AudioToolbox.kAudioFileStreamProperty_FrameToPacket") } }
+public var kAudioFileStreamProperty_RestrictsRandomAccess: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_RestrictsRandomAccess", []), "AudioToolbox.kAudioFileStreamProperty_RestrictsRandomAccess") } }
+public var kAudioFileStreamProperty_PacketToRollDistance: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PacketToRollDistance", []), "AudioToolbox.kAudioFileStreamProperty_PacketToRollDistance") } }
+public var kAudioFileStreamProperty_PreviousIndependentPacket: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PreviousIndependentPacket", []), "AudioToolbox.kAudioFileStreamProperty_PreviousIndependentPacket") } }
+public var kAudioFileStreamProperty_NextIndependentPacket: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_NextIndependentPacket", []), "AudioToolbox.kAudioFileStreamProperty_NextIndependentPacket") } }
+public var kAudioFileStreamProperty_PacketToDependencyInfo: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PacketToDependencyInfo", []), "AudioToolbox.kAudioFileStreamProperty_PacketToDependencyInfo") } }
+public var kAudioFileStreamProperty_PacketToByte: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PacketToByte", []), "AudioToolbox.kAudioFileStreamProperty_PacketToByte") } }
+public var kAudioFileStreamProperty_ByteToPacket: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_ByteToPacket", []), "AudioToolbox.kAudioFileStreamProperty_ByteToPacket") } }
+public var kAudioFileStreamProperty_PacketTableInfo: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PacketTableInfo", []), "AudioToolbox.kAudioFileStreamProperty_PacketTableInfo") } }
+public var kAudioFileStreamProperty_PacketSizeUpperBound: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_PacketSizeUpperBound", []), "AudioToolbox.kAudioFileStreamProperty_PacketSizeUpperBound") } }
+public var kAudioFileStreamProperty_AverageBytesPerPacket: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_AverageBytesPerPacket", []), "AudioToolbox.kAudioFileStreamProperty_AverageBytesPerPacket") } }
+public var kAudioFileStreamProperty_BitRate: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_BitRate", []), "AudioToolbox.kAudioFileStreamProperty_BitRate") } }
+public var kAudioFileStreamProperty_InfoDictionary: AudioFileStreamPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFileStreamProperty_InfoDictionary", []), "AudioToolbox.kAudioFileStreamProperty_InfoDictionary") } }
+public func AudioFileStreamParseBytes(_ inAudioFileStream: AudioFileStreamID, _ inDataByteSize: UInt32, _ inData: UnsafeRawPointer?, _ inFlags: AudioFileStreamParseFlags) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileStreamParseBytes(_:_:_:_:)", [inAudioFileStream, inDataByteSize, inData, inFlags]), "AudioToolbox.AudioFileStreamParseBytes(_:_:_:_:)") }
+public func AudioFileStreamSeek(_ inAudioFileStream: AudioFileStreamID, _ inPacketOffset: Int64, _ outDataByteOffset: UnsafeMutablePointer<Int64>, _ ioFlags: UnsafeMutablePointer<AudioFileStreamSeekFlags>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileStreamSeek(_:_:_:_:)", [inAudioFileStream, inPacketOffset, outDataByteOffset, ioFlags]), "AudioToolbox.AudioFileStreamSeek(_:_:_:_:)") }
+public func AudioFileStreamGetProperty(_ inAudioFileStream: AudioFileStreamID, _ inPropertyID: AudioFileStreamPropertyID, _ ioPropertyDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileStreamGetProperty(_:_:_:_:)", [inAudioFileStream, inPropertyID, ioPropertyDataSize, outPropertyData]), "AudioToolbox.AudioFileStreamGetProperty(_:_:_:_:)") }
+public func AudioFileStreamSetProperty(_ inAudioFileStream: AudioFileStreamID, _ inPropertyID: AudioFileStreamPropertyID, _ inPropertyDataSize: UInt32, _ inPropertyData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileStreamSetProperty(_:_:_:_:)", [inAudioFileStream, inPropertyID, inPropertyDataSize, inPropertyData]), "AudioToolbox.AudioFileStreamSetProperty(_:_:_:_:)") }
+public func AudioFileStreamClose(_ inAudioFileStream: AudioFileStreamID) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFileStreamClose(_:)", [inAudioFileStream]), "AudioToolbox.AudioFileStreamClose(_:)") }
+public typealias AudioFormatPropertyID = UInt32
+public var kAudioFormatProperty_FormatInfo: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatInfo", []), "AudioToolbox.kAudioFormatProperty_FormatInfo") } }
+public var kAudioFormatProperty_FormatName: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatName", []), "AudioToolbox.kAudioFormatProperty_FormatName") } }
+public var kAudioFormatProperty_EncodeFormatIDs: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_EncodeFormatIDs", []), "AudioToolbox.kAudioFormatProperty_EncodeFormatIDs") } }
+public var kAudioFormatProperty_DecodeFormatIDs: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_DecodeFormatIDs", []), "AudioToolbox.kAudioFormatProperty_DecodeFormatIDs") } }
+public var kAudioFormatProperty_FormatList: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatList", []), "AudioToolbox.kAudioFormatProperty_FormatList") } }
+public var kAudioFormatProperty_ASBDFromESDS: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ASBDFromESDS", []), "AudioToolbox.kAudioFormatProperty_ASBDFromESDS") } }
+public var kAudioFormatProperty_ChannelLayoutFromESDS: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelLayoutFromESDS", []), "AudioToolbox.kAudioFormatProperty_ChannelLayoutFromESDS") } }
+public var kAudioFormatProperty_OutputFormatList: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_OutputFormatList", []), "AudioToolbox.kAudioFormatProperty_OutputFormatList") } }
+public var kAudioFormatProperty_FirstPlayableFormatFromList: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FirstPlayableFormatFromList", []), "AudioToolbox.kAudioFormatProperty_FirstPlayableFormatFromList") } }
+public var kAudioFormatProperty_FormatIsVBR: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatIsVBR", []), "AudioToolbox.kAudioFormatProperty_FormatIsVBR") } }
+public var kAudioFormatProperty_FormatIsExternallyFramed: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatIsExternallyFramed", []), "AudioToolbox.kAudioFormatProperty_FormatIsExternallyFramed") } }
+public var kAudioFormatProperty_FormatEmploysDependentPackets: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatEmploysDependentPackets", []), "AudioToolbox.kAudioFormatProperty_FormatEmploysDependentPackets") } }
+public var kAudioFormatProperty_FormatIsEncrypted: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_FormatIsEncrypted", []), "AudioToolbox.kAudioFormatProperty_FormatIsEncrypted") } }
+public var kAudioFormatProperty_Encoders: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_Encoders", []), "AudioToolbox.kAudioFormatProperty_Encoders") } }
+public var kAudioFormatProperty_Decoders: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_Decoders", []), "AudioToolbox.kAudioFormatProperty_Decoders") } }
+public var kAudioFormatProperty_AvailableEncodeBitRates: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_AvailableEncodeBitRates", []), "AudioToolbox.kAudioFormatProperty_AvailableEncodeBitRates") } }
+public var kAudioFormatProperty_AvailableEncodeSampleRates: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_AvailableEncodeSampleRates", []), "AudioToolbox.kAudioFormatProperty_AvailableEncodeSampleRates") } }
+public var kAudioFormatProperty_AvailableEncodeChannelLayoutTags: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_AvailableEncodeChannelLayoutTags", []), "AudioToolbox.kAudioFormatProperty_AvailableEncodeChannelLayoutTags") } }
+public var kAudioFormatProperty_AvailableEncodeNumberChannels: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_AvailableEncodeNumberChannels", []), "AudioToolbox.kAudioFormatProperty_AvailableEncodeNumberChannels") } }
+public var kAudioFormatProperty_AvailableDecodeNumberChannels: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_AvailableDecodeNumberChannels", []), "AudioToolbox.kAudioFormatProperty_AvailableDecodeNumberChannels") } }
+public var kAudioFormatProperty_ASBDFromMPEGPacket: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ASBDFromMPEGPacket", []), "AudioToolbox.kAudioFormatProperty_ASBDFromMPEGPacket") } }
+public var kAudioFormatProperty_BitmapForLayoutTag: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_BitmapForLayoutTag", []), "AudioToolbox.kAudioFormatProperty_BitmapForLayoutTag") } }
+public var kAudioFormatProperty_MatrixMixMap: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_MatrixMixMap", []), "AudioToolbox.kAudioFormatProperty_MatrixMixMap") } }
+public var kAudioFormatProperty_ChannelMap: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelMap", []), "AudioToolbox.kAudioFormatProperty_ChannelMap") } }
+public var kAudioFormatProperty_NumberOfChannelsForLayout: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_NumberOfChannelsForLayout", []), "AudioToolbox.kAudioFormatProperty_NumberOfChannelsForLayout") } }
+public var kAudioFormatProperty_AreChannelLayoutsEquivalent: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_AreChannelLayoutsEquivalent", []), "AudioToolbox.kAudioFormatProperty_AreChannelLayoutsEquivalent") } }
+public var kAudioFormatProperty_ChannelLayoutHash: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelLayoutHash", []), "AudioToolbox.kAudioFormatProperty_ChannelLayoutHash") } }
+public var kAudioFormatProperty_ValidateChannelLayout: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ValidateChannelLayout", []), "AudioToolbox.kAudioFormatProperty_ValidateChannelLayout") } }
+public var kAudioFormatProperty_ChannelLayoutForTag: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelLayoutForTag", []), "AudioToolbox.kAudioFormatProperty_ChannelLayoutForTag") } }
+public var kAudioFormatProperty_TagForChannelLayout: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_TagForChannelLayout", []), "AudioToolbox.kAudioFormatProperty_TagForChannelLayout") } }
+public var kAudioFormatProperty_ChannelLayoutName: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelLayoutName", []), "AudioToolbox.kAudioFormatProperty_ChannelLayoutName") } }
+public var kAudioFormatProperty_ChannelLayoutSimpleName: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelLayoutSimpleName", []), "AudioToolbox.kAudioFormatProperty_ChannelLayoutSimpleName") } }
+public var kAudioFormatProperty_ChannelLayoutForBitmap: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelLayoutForBitmap", []), "AudioToolbox.kAudioFormatProperty_ChannelLayoutForBitmap") } }
+public var kAudioFormatProperty_ChannelName: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelName", []), "AudioToolbox.kAudioFormatProperty_ChannelName") } }
+public var kAudioFormatProperty_ChannelShortName: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ChannelShortName", []), "AudioToolbox.kAudioFormatProperty_ChannelShortName") } }
+public var kAudioFormatProperty_TagsForNumberOfChannels: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_TagsForNumberOfChannels", []), "AudioToolbox.kAudioFormatProperty_TagsForNumberOfChannels") } }
+public var kAudioFormatProperty_PanningMatrix: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_PanningMatrix", []), "AudioToolbox.kAudioFormatProperty_PanningMatrix") } }
+public var kAudioFormatProperty_BalanceFade: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_BalanceFade", []), "AudioToolbox.kAudioFormatProperty_BalanceFade") } }
+public var kAudioFormatProperty_ID3TagSize: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ID3TagSize", []), "AudioToolbox.kAudioFormatProperty_ID3TagSize") } }
+public var kAudioFormatProperty_ID3TagToDictionary: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_ID3TagToDictionary", []), "AudioToolbox.kAudioFormatProperty_ID3TagToDictionary") } }
+public var kAudioFormatProperty_HardwareCodecCapabilities: AudioFormatPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatProperty_HardwareCodecCapabilities", []), "AudioToolbox.kAudioFormatProperty_HardwareCodecCapabilities") } }
+public var kAudioDecoderComponentType: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioDecoderComponentType", []), "AudioToolbox.kAudioDecoderComponentType") } }
+public var kAudioEncoderComponentType: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioEncoderComponentType", []), "AudioToolbox.kAudioEncoderComponentType") } }
+public var kAppleSoftwareAudioCodecManufacturer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAppleSoftwareAudioCodecManufacturer", []), "AudioToolbox.kAppleSoftwareAudioCodecManufacturer") } }
+public var kAppleHardwareAudioCodecManufacturer: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAppleHardwareAudioCodecManufacturer", []), "AudioToolbox.kAppleHardwareAudioCodecManufacturer") } }
+public func AudioFormatGetPropertyInfo(_ inPropertyID: AudioFormatPropertyID, _ inSpecifierSize: UInt32, _ inSpecifier: UnsafeRawPointer?, _ outPropertyDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFormatGetPropertyInfo(_:_:_:_:)", [inPropertyID, inSpecifierSize, inSpecifier, outPropertyDataSize]), "AudioToolbox.AudioFormatGetPropertyInfo(_:_:_:_:)") }
+public func AudioFormatGetProperty(_ inPropertyID: AudioFormatPropertyID, _ inSpecifierSize: UInt32, _ inSpecifier: UnsafeRawPointer?, _ ioPropertyDataSize: UnsafeMutablePointer<UInt32>?, _ outPropertyData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioFormatGetProperty(_:_:_:_:_:)", [inPropertyID, inSpecifierSize, inSpecifier, ioPropertyDataSize, outPropertyData]), "AudioToolbox.AudioFormatGetProperty(_:_:_:_:_:)") }
+public var kAudioFormatUnspecifiedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatUnspecifiedError", []), "AudioToolbox.kAudioFormatUnspecifiedError") } }
+public var kAudioFormatUnsupportedPropertyError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatUnsupportedPropertyError", []), "AudioToolbox.kAudioFormatUnsupportedPropertyError") } }
+public var kAudioFormatBadPropertySizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatBadPropertySizeError", []), "AudioToolbox.kAudioFormatBadPropertySizeError") } }
+public var kAudioFormatBadSpecifierSizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatBadSpecifierSizeError", []), "AudioToolbox.kAudioFormatBadSpecifierSizeError") } }
+public var kAudioFormatUnsupportedDataFormatError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatUnsupportedDataFormatError", []), "AudioToolbox.kAudioFormatUnsupportedDataFormatError") } }
+public var kAudioFormatUnknownFormatError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioFormatUnknownFormatError", []), "AudioToolbox.kAudioFormatUnknownFormatError") } }
+public func AudioOutputUnitStart(_ ci: AudioUnit) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioOutputUnitStart(_:)", [ci]), "AudioToolbox.AudioOutputUnitStart(_:)") }
+public func AudioOutputUnitStop(_ ci: AudioUnit) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioOutputUnitStop(_:)", [ci]), "AudioToolbox.AudioOutputUnitStop(_:)") }
+public var kAudioOutputUnitRange: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitRange", []), "AudioToolbox.kAudioOutputUnitRange") } }
+public var kAudioOutputUnitStartSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitStartSelect", []), "AudioToolbox.kAudioOutputUnitStartSelect") } }
+public var kAudioOutputUnitStopSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitStopSelect", []), "AudioToolbox.kAudioOutputUnitStopSelect") } }
+public typealias AudioOutputUnitStartProc = @convention(c) (UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioOutputUnitStopProc = @convention(c) (UnsafeMutableRawPointer) -> OSStatus
+public typealias AudioQueuePropertyID = UInt32
+public typealias AudioQueueParameterID = UInt32
+public typealias AudioQueueParameterValue = Float32
+public typealias AudioQueueRef = OpaquePointer
+public typealias AudioQueueTimelineRef = OpaquePointer
+public var kAudioQueueErr_InvalidBuffer: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidBuffer", []), "AudioToolbox.kAudioQueueErr_InvalidBuffer") } }
+public var kAudioQueueErr_BufferEmpty: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_BufferEmpty", []), "AudioToolbox.kAudioQueueErr_BufferEmpty") } }
+public var kAudioQueueErr_DisposalPending: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_DisposalPending", []), "AudioToolbox.kAudioQueueErr_DisposalPending") } }
+public var kAudioQueueErr_InvalidProperty: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidProperty", []), "AudioToolbox.kAudioQueueErr_InvalidProperty") } }
+public var kAudioQueueErr_InvalidPropertySize: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidPropertySize", []), "AudioToolbox.kAudioQueueErr_InvalidPropertySize") } }
+public var kAudioQueueErr_InvalidParameter: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidParameter", []), "AudioToolbox.kAudioQueueErr_InvalidParameter") } }
+public var kAudioQueueErr_CannotStart: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_CannotStart", []), "AudioToolbox.kAudioQueueErr_CannotStart") } }
+public var kAudioQueueErr_InvalidDevice: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidDevice", []), "AudioToolbox.kAudioQueueErr_InvalidDevice") } }
+public var kAudioQueueErr_BufferInQueue: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_BufferInQueue", []), "AudioToolbox.kAudioQueueErr_BufferInQueue") } }
+public var kAudioQueueErr_InvalidRunState: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidRunState", []), "AudioToolbox.kAudioQueueErr_InvalidRunState") } }
+public var kAudioQueueErr_InvalidQueueType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidQueueType", []), "AudioToolbox.kAudioQueueErr_InvalidQueueType") } }
+public var kAudioQueueErr_Permissions: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_Permissions", []), "AudioToolbox.kAudioQueueErr_Permissions") } }
+public var kAudioQueueErr_InvalidPropertyValue: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidPropertyValue", []), "AudioToolbox.kAudioQueueErr_InvalidPropertyValue") } }
+public var kAudioQueueErr_PrimeTimedOut: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_PrimeTimedOut", []), "AudioToolbox.kAudioQueueErr_PrimeTimedOut") } }
+public var kAudioQueueErr_CodecNotFound: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_CodecNotFound", []), "AudioToolbox.kAudioQueueErr_CodecNotFound") } }
+public var kAudioQueueErr_InvalidCodecAccess: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidCodecAccess", []), "AudioToolbox.kAudioQueueErr_InvalidCodecAccess") } }
+public var kAudioQueueErr_QueueInvalidated: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_QueueInvalidated", []), "AudioToolbox.kAudioQueueErr_QueueInvalidated") } }
+public var kAudioQueueErr_TooManyTaps: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_TooManyTaps", []), "AudioToolbox.kAudioQueueErr_TooManyTaps") } }
+public var kAudioQueueErr_InvalidTapContext: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidTapContext", []), "AudioToolbox.kAudioQueueErr_InvalidTapContext") } }
+public var kAudioQueueErr_RecordUnderrun: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_RecordUnderrun", []), "AudioToolbox.kAudioQueueErr_RecordUnderrun") } }
+public var kAudioQueueErr_InvalidTapType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidTapType", []), "AudioToolbox.kAudioQueueErr_InvalidTapType") } }
+public var kAudioQueueErr_BufferEnqueuedTwice: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_BufferEnqueuedTwice", []), "AudioToolbox.kAudioQueueErr_BufferEnqueuedTwice") } }
+public var kAudioQueueErr_CannotStartYet: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_CannotStartYet", []), "AudioToolbox.kAudioQueueErr_CannotStartYet") } }
+public var kAudioQueueErr_EnqueueDuringReset: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_EnqueueDuringReset", []), "AudioToolbox.kAudioQueueErr_EnqueueDuringReset") } }
+public var kAudioQueueErr_InvalidOfflineMode: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueErr_InvalidOfflineMode", []), "AudioToolbox.kAudioQueueErr_InvalidOfflineMode") } }
+public var kAudioQueueProperty_IsRunning: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_IsRunning", []), "AudioToolbox.kAudioQueueProperty_IsRunning") } }
+public var kAudioQueueDeviceProperty_SampleRate: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueDeviceProperty_SampleRate", []), "AudioToolbox.kAudioQueueDeviceProperty_SampleRate") } }
+public var kAudioQueueDeviceProperty_NumberChannels: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueDeviceProperty_NumberChannels", []), "AudioToolbox.kAudioQueueDeviceProperty_NumberChannels") } }
+public var kAudioQueueProperty_CurrentDevice: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_CurrentDevice", []), "AudioToolbox.kAudioQueueProperty_CurrentDevice") } }
+public var kAudioQueueProperty_MagicCookie: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_MagicCookie", []), "AudioToolbox.kAudioQueueProperty_MagicCookie") } }
+public var kAudioQueueProperty_MaximumOutputPacketSize: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_MaximumOutputPacketSize", []), "AudioToolbox.kAudioQueueProperty_MaximumOutputPacketSize") } }
+public var kAudioQueueProperty_StreamDescription: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_StreamDescription", []), "AudioToolbox.kAudioQueueProperty_StreamDescription") } }
+public var kAudioQueueProperty_ChannelLayout: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_ChannelLayout", []), "AudioToolbox.kAudioQueueProperty_ChannelLayout") } }
+public var kAudioQueueProperty_EnableLevelMetering: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_EnableLevelMetering", []), "AudioToolbox.kAudioQueueProperty_EnableLevelMetering") } }
+public var kAudioQueueProperty_CurrentLevelMeter: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_CurrentLevelMeter", []), "AudioToolbox.kAudioQueueProperty_CurrentLevelMeter") } }
+public var kAudioQueueProperty_CurrentLevelMeterDB: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_CurrentLevelMeterDB", []), "AudioToolbox.kAudioQueueProperty_CurrentLevelMeterDB") } }
+public var kAudioQueueProperty_DecodeBufferSizeFrames: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_DecodeBufferSizeFrames", []), "AudioToolbox.kAudioQueueProperty_DecodeBufferSizeFrames") } }
+public var kAudioQueueProperty_ConverterError: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_ConverterError", []), "AudioToolbox.kAudioQueueProperty_ConverterError") } }
+public var kAudioQueueProperty_EnableTimePitch: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_EnableTimePitch", []), "AudioToolbox.kAudioQueueProperty_EnableTimePitch") } }
+public var kAudioQueueProperty_TimePitchAlgorithm: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_TimePitchAlgorithm", []), "AudioToolbox.kAudioQueueProperty_TimePitchAlgorithm") } }
+public var kAudioQueueProperty_TimePitchBypass: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_TimePitchBypass", []), "AudioToolbox.kAudioQueueProperty_TimePitchBypass") } }
+public var kAudioQueueTimePitchAlgorithm_Spectral: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueTimePitchAlgorithm_Spectral", []), "AudioToolbox.kAudioQueueTimePitchAlgorithm_Spectral") } }
+public var kAudioQueueTimePitchAlgorithm_TimeDomain: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueTimePitchAlgorithm_TimeDomain", []), "AudioToolbox.kAudioQueueTimePitchAlgorithm_TimeDomain") } }
+public var kAudioQueueTimePitchAlgorithm_Varispeed: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueTimePitchAlgorithm_Varispeed", []), "AudioToolbox.kAudioQueueTimePitchAlgorithm_Varispeed") } }
+public var kAudioQueueTimePitchAlgorithm_LowQualityZeroLatency: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueTimePitchAlgorithm_LowQualityZeroLatency", []), "AudioToolbox.kAudioQueueTimePitchAlgorithm_LowQualityZeroLatency") } }
+public var kAudioQueueProperty_HardwareCodecPolicy: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_HardwareCodecPolicy", []), "AudioToolbox.kAudioQueueProperty_HardwareCodecPolicy") } }
+public var kAudioQueueHardwareCodecPolicy_Default: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueHardwareCodecPolicy_Default", []), "AudioToolbox.kAudioQueueHardwareCodecPolicy_Default") } }
+public var kAudioQueueHardwareCodecPolicy_UseSoftwareOnly: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueHardwareCodecPolicy_UseSoftwareOnly", []), "AudioToolbox.kAudioQueueHardwareCodecPolicy_UseSoftwareOnly") } }
+public var kAudioQueueHardwareCodecPolicy_UseHardwareOnly: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueHardwareCodecPolicy_UseHardwareOnly", []), "AudioToolbox.kAudioQueueHardwareCodecPolicy_UseHardwareOnly") } }
+public var kAudioQueueHardwareCodecPolicy_PreferSoftware: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueHardwareCodecPolicy_PreferSoftware", []), "AudioToolbox.kAudioQueueHardwareCodecPolicy_PreferSoftware") } }
+public var kAudioQueueHardwareCodecPolicy_PreferHardware: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueHardwareCodecPolicy_PreferHardware", []), "AudioToolbox.kAudioQueueHardwareCodecPolicy_PreferHardware") } }
+public var kAudioQueueProperty_ChannelAssignments: AudioQueuePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueProperty_ChannelAssignments", []), "AudioToolbox.kAudioQueueProperty_ChannelAssignments") } }
+public var kAudioQueueParam_Volume: AudioQueueParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueParam_Volume", []), "AudioToolbox.kAudioQueueParam_Volume") } }
+public var kAudioQueueParam_PlayRate: AudioQueueParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueParam_PlayRate", []), "AudioToolbox.kAudioQueueParam_PlayRate") } }
+public var kAudioQueueParam_Pitch: AudioQueueParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueParam_Pitch", []), "AudioToolbox.kAudioQueueParam_Pitch") } }
+public var kAudioQueueParam_VolumeRampTime: AudioQueueParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueParam_VolumeRampTime", []), "AudioToolbox.kAudioQueueParam_VolumeRampTime") } }
+public var kAudioQueueParam_Pan: AudioQueueParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioQueueParam_Pan", []), "AudioToolbox.kAudioQueueParam_Pan") } }
+public typealias AudioQueueBufferRef = UnsafeMutablePointer<AudioQueueBuffer>
+public typealias AudioQueueProcessingTapRef = OpaquePointer
+public typealias AudioQueueOutputCallbackBlock = (AudioQueueRef, AudioQueueBufferRef) -> Void
+public typealias AudioQueuePropertyListenerProc = @convention(c) (UnsafeMutableRawPointer?, AudioQueueRef, AudioQueuePropertyID) -> Void
+public func AudioQueueDispose(_ inAQ: AudioQueueRef, _ inImmediate: Bool) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueDispose(_:_:)", [inAQ, inImmediate]), "AudioToolbox.AudioQueueDispose(_:_:)") }
+public func AudioQueueAllocateBuffer(_ inAQ: AudioQueueRef, _ inBufferByteSize: UInt32, _ outBuffer: UnsafeMutablePointer<AudioQueueBufferRef?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueAllocateBuffer(_:_:_:)", [inAQ, inBufferByteSize, outBuffer]), "AudioToolbox.AudioQueueAllocateBuffer(_:_:_:)") }
+public func AudioQueueAllocateBufferWithPacketDescriptions(_ inAQ: AudioQueueRef, _ inBufferByteSize: UInt32, _ inNumberPacketDescriptions: UInt32, _ outBuffer: UnsafeMutablePointer<AudioQueueBufferRef?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueAllocateBufferWithPacketDescriptions(_:_:_:_:)", [inAQ, inBufferByteSize, inNumberPacketDescriptions, outBuffer]), "AudioToolbox.AudioQueueAllocateBufferWithPacketDescriptions(_:_:_:_:)") }
+public func AudioQueueFreeBuffer(_ inAQ: AudioQueueRef, _ inBuffer: AudioQueueBufferRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueFreeBuffer(_:_:)", [inAQ, inBuffer]), "AudioToolbox.AudioQueueFreeBuffer(_:_:)") }
+public func AudioQueuePrime(_ inAQ: AudioQueueRef, _ inNumberOfFramesToPrepare: UInt32, _ outNumberOfFramesPrepared: UnsafeMutablePointer<UInt32>?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueuePrime(_:_:_:)", [inAQ, inNumberOfFramesToPrepare, outNumberOfFramesPrepared]), "AudioToolbox.AudioQueuePrime(_:_:_:)") }
+public func AudioQueueStop(_ inAQ: AudioQueueRef, _ inImmediate: Bool) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueStop(_:_:)", [inAQ, inImmediate]), "AudioToolbox.AudioQueueStop(_:_:)") }
+public func AudioQueuePause(_ inAQ: AudioQueueRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueuePause(_:)", [inAQ]), "AudioToolbox.AudioQueuePause(_:)") }
+public func AudioQueueFlush(_ inAQ: AudioQueueRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueFlush(_:)", [inAQ]), "AudioToolbox.AudioQueueFlush(_:)") }
+public func AudioQueueReset(_ inAQ: AudioQueueRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueReset(_:)", [inAQ]), "AudioToolbox.AudioQueueReset(_:)") }
+public func AudioQueueGetParameter(_ inAQ: AudioQueueRef, _ inParamID: AudioQueueParameterID, _ outValue: UnsafeMutablePointer<AudioQueueParameterValue>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueGetParameter(_:_:_:)", [inAQ, inParamID, outValue]), "AudioToolbox.AudioQueueGetParameter(_:_:_:)") }
+public func AudioQueueSetParameter(_ inAQ: AudioQueueRef, _ inParamID: AudioQueueParameterID, _ inValue: AudioQueueParameterValue) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueSetParameter(_:_:_:)", [inAQ, inParamID, inValue]), "AudioToolbox.AudioQueueSetParameter(_:_:_:)") }
+public func AudioQueueGetProperty(_ inAQ: AudioQueueRef, _ inID: AudioQueuePropertyID, _ outData: UnsafeMutableRawPointer, _ ioDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueGetProperty(_:_:_:_:)", [inAQ, inID, outData, ioDataSize]), "AudioToolbox.AudioQueueGetProperty(_:_:_:_:)") }
+public func AudioQueueSetProperty(_ inAQ: AudioQueueRef, _ inID: AudioQueuePropertyID, _ inData: UnsafeRawPointer, _ inDataSize: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueSetProperty(_:_:_:_:)", [inAQ, inID, inData, inDataSize]), "AudioToolbox.AudioQueueSetProperty(_:_:_:_:)") }
+public func AudioQueueGetPropertySize(_ inAQ: AudioQueueRef, _ inID: AudioQueuePropertyID, _ outDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueGetPropertySize(_:_:_:)", [inAQ, inID, outDataSize]), "AudioToolbox.AudioQueueGetPropertySize(_:_:_:)") }
+public func AudioQueueAddPropertyListener(_ inAQ: AudioQueueRef, _ inID: AudioQueuePropertyID, _ inProc: AudioQueuePropertyListenerProc, _ inUserData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueAddPropertyListener(_:_:_:_:)", [inAQ, inID, inProc, inUserData]), "AudioToolbox.AudioQueueAddPropertyListener(_:_:_:_:)") }
+public func AudioQueueRemovePropertyListener(_ inAQ: AudioQueueRef, _ inID: AudioQueuePropertyID, _ inProc: AudioQueuePropertyListenerProc, _ inUserData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueRemovePropertyListener(_:_:_:_:)", [inAQ, inID, inProc, inUserData]), "AudioToolbox.AudioQueueRemovePropertyListener(_:_:_:_:)") }
+public func AudioQueueCreateTimeline(_ inAQ: AudioQueueRef, _ outTimeline: UnsafeMutablePointer<AudioQueueTimelineRef?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueCreateTimeline(_:_:)", [inAQ, outTimeline]), "AudioToolbox.AudioQueueCreateTimeline(_:_:)") }
+public func AudioQueueDisposeTimeline(_ inAQ: AudioQueueRef, _ inTimeline: AudioQueueTimelineRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueDisposeTimeline(_:_:)", [inAQ, inTimeline]), "AudioToolbox.AudioQueueDisposeTimeline(_:_:)") }
+public func AudioQueueProcessingTapDispose(_ inAQTap: AudioQueueProcessingTapRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueProcessingTapDispose(_:)", [inAQTap]), "AudioToolbox.AudioQueueProcessingTapDispose(_:)") }
+public func AudioQueueProcessingTapGetQueueTime(_ inAQTap: AudioQueueProcessingTapRef, _ outQueueSampleTime: UnsafeMutablePointer<Float64>, _ outQueueFrameCount: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioQueueProcessingTapGetQueueTime(_:_:_:)", [inAQTap, outQueueSampleTime, outQueueFrameCount]), "AudioToolbox.AudioQueueProcessingTapGetQueueTime(_:_:_:)") }
+public var kAudioServicesNoError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesNoError", []), "AudioToolbox.kAudioServicesNoError") } }
+public var kAudioServicesUnsupportedPropertyError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesUnsupportedPropertyError", []), "AudioToolbox.kAudioServicesUnsupportedPropertyError") } }
+public var kAudioServicesBadPropertySizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesBadPropertySizeError", []), "AudioToolbox.kAudioServicesBadPropertySizeError") } }
+public var kAudioServicesBadSpecifierSizeError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesBadSpecifierSizeError", []), "AudioToolbox.kAudioServicesBadSpecifierSizeError") } }
+public var kAudioServicesSystemSoundUnspecifiedError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesSystemSoundUnspecifiedError", []), "AudioToolbox.kAudioServicesSystemSoundUnspecifiedError") } }
+public var kAudioServicesSystemSoundClientTimedOutError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesSystemSoundClientTimedOutError", []), "AudioToolbox.kAudioServicesSystemSoundClientTimedOutError") } }
+public var kAudioServicesSystemSoundExceededMaximumDurationError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesSystemSoundExceededMaximumDurationError", []), "AudioToolbox.kAudioServicesSystemSoundExceededMaximumDurationError") } }
+public typealias AudioServicesPropertyID = UInt32
+public typealias AudioServicesSystemSoundCompletionProc = @convention(c) (SystemSoundID, UnsafeMutableRawPointer?) -> Void
+public var kAudioServicesPropertyIsUISound: AudioServicesPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesPropertyIsUISound", []), "AudioToolbox.kAudioServicesPropertyIsUISound") } }
+public var kAudioServicesPropertyCompletePlaybackIfAppDies: AudioServicesPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesPropertyCompletePlaybackIfAppDies", []), "AudioToolbox.kAudioServicesPropertyCompletePlaybackIfAppDies") } }
+public func AudioServicesCreateSystemSoundID(_ inFileURL: CFURL, _ outSystemSoundID: UnsafeMutablePointer<SystemSoundID>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioServicesCreateSystemSoundID(_:_:)", [inFileURL, outSystemSoundID]), "AudioToolbox.AudioServicesCreateSystemSoundID(_:_:)") }
+public func AudioServicesDisposeSystemSoundID(_ inSystemSoundID: SystemSoundID) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioServicesDisposeSystemSoundID(_:)", [inSystemSoundID]), "AudioToolbox.AudioServicesDisposeSystemSoundID(_:)") }
+public func AudioServicesGetProperty(_ inPropertyID: AudioServicesPropertyID, _ inSpecifierSize: UInt32, _ inSpecifier: UnsafeRawPointer?, _ ioPropertyDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioServicesGetProperty(_:_:_:_:_:)", [inPropertyID, inSpecifierSize, inSpecifier, ioPropertyDataSize, outPropertyData]), "AudioToolbox.AudioServicesGetProperty(_:_:_:_:_:)") }
+public func AudioServicesSetProperty(_ inPropertyID: AudioServicesPropertyID, _ inSpecifierSize: UInt32, _ inSpecifier: UnsafeRawPointer?, _ inPropertyDataSize: UInt32, _ inPropertyData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioServicesSetProperty(_:_:_:_:_:)", [inPropertyID, inSpecifierSize, inSpecifier, inPropertyDataSize, inPropertyData]), "AudioToolbox.AudioServicesSetProperty(_:_:_:_:_:)") }
+public func AudioServicesAddSystemSoundCompletion(_ inSystemSoundID: SystemSoundID, _ inRunLoop: CFRunLoop?, _ inRunLoopMode: CFString?, _ inCompletionRoutine: AudioServicesSystemSoundCompletionProc, _ inClientData: UnsafeMutableRawPointer?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AudioServicesAddSystemSoundCompletion(_:_:_:_:_:)", [inSystemSoundID, inRunLoop, inRunLoopMode, inCompletionRoutine, inClientData]), "AudioToolbox.AudioServicesAddSystemSoundCompletion(_:_:_:_:_:)") }
+public func AudioServicesRemoveSystemSoundCompletion(_ inSystemSoundID: SystemSoundID) { Behaviour.call("AudioToolbox.AudioServicesRemoveSystemSoundCompletion(_:)", [inSystemSoundID]) }
+public var kAudioSessionNoError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionNoError", []), "AudioToolbox.kAudioSessionNoError") } }
+public var kAudioSessionNotInitialized: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionNotInitialized", []), "AudioToolbox.kAudioSessionNotInitialized") } }
+public var kAudioSessionAlreadyInitialized: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionAlreadyInitialized", []), "AudioToolbox.kAudioSessionAlreadyInitialized") } }
+public var kAudioSessionInitializationError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionInitializationError", []), "AudioToolbox.kAudioSessionInitializationError") } }
+public var kAudioSessionUnsupportedPropertyError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionUnsupportedPropertyError", []), "AudioToolbox.kAudioSessionUnsupportedPropertyError") } }
+public var kAudioSessionBadPropertySizeError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionBadPropertySizeError", []), "AudioToolbox.kAudioSessionBadPropertySizeError") } }
+public var kAudioSessionNotActiveError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionNotActiveError", []), "AudioToolbox.kAudioSessionNotActiveError") } }
+public var kAudioServicesNoHardwareError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioServicesNoHardwareError", []), "AudioToolbox.kAudioServicesNoHardwareError") } }
+public var kAudioSessionNoCategorySet: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionNoCategorySet", []), "AudioToolbox.kAudioSessionNoCategorySet") } }
+public var kAudioSessionIncompatibleCategory: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionIncompatibleCategory", []), "AudioToolbox.kAudioSessionIncompatibleCategory") } }
+public var kAudioSessionUnspecifiedError: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionUnspecifiedError", []), "AudioToolbox.kAudioSessionUnspecifiedError") } }
+public typealias AudioSessionPropertyID = UInt32
+public var kAudioSessionBeginInterruption: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionBeginInterruption", []), "AudioToolbox.kAudioSessionBeginInterruption") } }
+public var kAudioSessionEndInterruption: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionEndInterruption", []), "AudioToolbox.kAudioSessionEndInterruption") } }
+public var kAudioSessionCategory_AmbientSound: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_AmbientSound", []), "AudioToolbox.kAudioSessionCategory_AmbientSound") } }
+public var kAudioSessionCategory_SoloAmbientSound: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_SoloAmbientSound", []), "AudioToolbox.kAudioSessionCategory_SoloAmbientSound") } }
+public var kAudioSessionCategory_MediaPlayback: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_MediaPlayback", []), "AudioToolbox.kAudioSessionCategory_MediaPlayback") } }
+public var kAudioSessionCategory_RecordAudio: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_RecordAudio", []), "AudioToolbox.kAudioSessionCategory_RecordAudio") } }
+public var kAudioSessionCategory_PlayAndRecord: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_PlayAndRecord", []), "AudioToolbox.kAudioSessionCategory_PlayAndRecord") } }
+public var kAudioSessionCategory_AudioProcessing: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_AudioProcessing", []), "AudioToolbox.kAudioSessionCategory_AudioProcessing") } }
+public var kAudioSessionOverrideAudioRoute_None: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionOverrideAudioRoute_None", []), "AudioToolbox.kAudioSessionOverrideAudioRoute_None") } }
+public var kAudioSessionOverrideAudioRoute_Speaker: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionOverrideAudioRoute_Speaker", []), "AudioToolbox.kAudioSessionOverrideAudioRoute_Speaker") } }
+public var kAudioSessionRouteChangeReason_Unknown: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_Unknown", []), "AudioToolbox.kAudioSessionRouteChangeReason_Unknown") } }
+public var kAudioSessionRouteChangeReason_NewDeviceAvailable: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_NewDeviceAvailable", []), "AudioToolbox.kAudioSessionRouteChangeReason_NewDeviceAvailable") } }
+public var kAudioSessionRouteChangeReason_OldDeviceUnavailable: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_OldDeviceUnavailable", []), "AudioToolbox.kAudioSessionRouteChangeReason_OldDeviceUnavailable") } }
+public var kAudioSessionRouteChangeReason_CategoryChange: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_CategoryChange", []), "AudioToolbox.kAudioSessionRouteChangeReason_CategoryChange") } }
+public var kAudioSessionRouteChangeReason_Override: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_Override", []), "AudioToolbox.kAudioSessionRouteChangeReason_Override") } }
+public var kAudioSessionRouteChangeReason_WakeFromSleep: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_WakeFromSleep", []), "AudioToolbox.kAudioSessionRouteChangeReason_WakeFromSleep") } }
+public var kAudioSessionRouteChangeReason_NoSuitableRouteForCategory: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_NoSuitableRouteForCategory", []), "AudioToolbox.kAudioSessionRouteChangeReason_NoSuitableRouteForCategory") } }
+public var kAudioSessionRouteChangeReason_RouteConfigurationChange: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionRouteChangeReason_RouteConfigurationChange", []), "AudioToolbox.kAudioSessionRouteChangeReason_RouteConfigurationChange") } }
+public var kAudioSession_AudioRouteChangeKey_Reason: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSession_AudioRouteChangeKey_Reason", []), "AudioToolbox.kAudioSession_AudioRouteChangeKey_Reason") } }
+public var kAudioSessionInterruptionType_ShouldResume: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionInterruptionType_ShouldResume", []), "AudioToolbox.kAudioSessionInterruptionType_ShouldResume") } }
+public var kAudioSessionInterruptionType_ShouldNotResume: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionInterruptionType_ShouldNotResume", []), "AudioToolbox.kAudioSessionInterruptionType_ShouldNotResume") } }
+public typealias AudioSessionInterruptionType = UInt32
+public var kAudioSessionMode_Default: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionMode_Default", []), "AudioToolbox.kAudioSessionMode_Default") } }
+public var kAudioSessionMode_VoiceChat: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionMode_VoiceChat", []), "AudioToolbox.kAudioSessionMode_VoiceChat") } }
+public var kAudioSessionMode_VideoRecording: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionMode_VideoRecording", []), "AudioToolbox.kAudioSessionMode_VideoRecording") } }
+public var kAudioSessionMode_Measurement: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionMode_Measurement", []), "AudioToolbox.kAudioSessionMode_Measurement") } }
+public var kAudioSessionMode_GameChat: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionMode_GameChat", []), "AudioToolbox.kAudioSessionMode_GameChat") } }
+public var kAudioSessionProperty_PreferredHardwareSampleRate: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_PreferredHardwareSampleRate", []), "AudioToolbox.kAudioSessionProperty_PreferredHardwareSampleRate") } }
+public var kAudioSessionProperty_PreferredHardwareIOBufferDuration: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_PreferredHardwareIOBufferDuration", []), "AudioToolbox.kAudioSessionProperty_PreferredHardwareIOBufferDuration") } }
+public var kAudioSessionProperty_AudioCategory: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_AudioCategory", []), "AudioToolbox.kAudioSessionProperty_AudioCategory") } }
+public var kAudioSessionProperty_AudioRouteChange: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_AudioRouteChange", []), "AudioToolbox.kAudioSessionProperty_AudioRouteChange") } }
+public var kAudioSessionProperty_CurrentHardwareSampleRate: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareSampleRate", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareSampleRate") } }
+public var kAudioSessionProperty_CurrentHardwareInputNumberChannels: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareInputNumberChannels", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareInputNumberChannels") } }
+public var kAudioSessionProperty_CurrentHardwareOutputNumberChannels: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareOutputNumberChannels", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareOutputNumberChannels") } }
+public var kAudioSessionProperty_CurrentHardwareOutputVolume: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareOutputVolume", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareOutputVolume") } }
+public var kAudioSessionProperty_CurrentHardwareInputLatency: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareInputLatency", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareInputLatency") } }
+public var kAudioSessionProperty_CurrentHardwareOutputLatency: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareOutputLatency", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareOutputLatency") } }
+public var kAudioSessionProperty_CurrentHardwareIOBufferDuration: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_CurrentHardwareIOBufferDuration", []), "AudioToolbox.kAudioSessionProperty_CurrentHardwareIOBufferDuration") } }
+public var kAudioSessionProperty_OtherAudioIsPlaying: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OtherAudioIsPlaying", []), "AudioToolbox.kAudioSessionProperty_OtherAudioIsPlaying") } }
+public var kAudioSessionProperty_OverrideAudioRoute: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OverrideAudioRoute", []), "AudioToolbox.kAudioSessionProperty_OverrideAudioRoute") } }
+public var kAudioSessionProperty_AudioInputAvailable: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_AudioInputAvailable", []), "AudioToolbox.kAudioSessionProperty_AudioInputAvailable") } }
+public var kAudioSessionProperty_ServerDied: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_ServerDied", []), "AudioToolbox.kAudioSessionProperty_ServerDied") } }
+public var kAudioSessionProperty_OtherMixableAudioShouldDuck: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OtherMixableAudioShouldDuck", []), "AudioToolbox.kAudioSessionProperty_OtherMixableAudioShouldDuck") } }
+public var kAudioSessionProperty_OverrideCategoryMixWithOthers: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OverrideCategoryMixWithOthers", []), "AudioToolbox.kAudioSessionProperty_OverrideCategoryMixWithOthers") } }
+public var kAudioSessionProperty_OverrideCategoryDefaultToSpeaker: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OverrideCategoryDefaultToSpeaker", []), "AudioToolbox.kAudioSessionProperty_OverrideCategoryDefaultToSpeaker") } }
+public var kAudioSessionProperty_OverrideCategoryEnableBluetoothInput: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OverrideCategoryEnableBluetoothInput", []), "AudioToolbox.kAudioSessionProperty_OverrideCategoryEnableBluetoothInput") } }
+public var kAudioSessionProperty_InterruptionType: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_InterruptionType", []), "AudioToolbox.kAudioSessionProperty_InterruptionType") } }
+public var kAudioSessionProperty_Mode: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_Mode", []), "AudioToolbox.kAudioSessionProperty_Mode") } }
+public var kAudioSessionProperty_InputSources: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_InputSources", []), "AudioToolbox.kAudioSessionProperty_InputSources") } }
+public var kAudioSessionProperty_OutputDestinations: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OutputDestinations", []), "AudioToolbox.kAudioSessionProperty_OutputDestinations") } }
+public var kAudioSessionProperty_InputSource: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_InputSource", []), "AudioToolbox.kAudioSessionProperty_InputSource") } }
+public var kAudioSessionProperty_OutputDestination: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_OutputDestination", []), "AudioToolbox.kAudioSessionProperty_OutputDestination") } }
+public var kAudioSessionProperty_InputGainAvailable: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_InputGainAvailable", []), "AudioToolbox.kAudioSessionProperty_InputGainAvailable") } }
+public var kAudioSessionProperty_InputGainScalar: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_InputGainScalar", []), "AudioToolbox.kAudioSessionProperty_InputGainScalar") } }
+public var kAudioSessionProperty_AudioRouteDescription: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_AudioRouteDescription", []), "AudioToolbox.kAudioSessionProperty_AudioRouteDescription") } }
+public typealias AudioSessionInterruptionListener = @convention(c) (UnsafeMutableRawPointer?, UInt32) -> Void
+public typealias AudioSessionPropertyListener = @convention(c) (UnsafeMutableRawPointer?, AudioSessionPropertyID, UInt32, UnsafeRawPointer?) -> Void
+public var kAudioSessionSetActiveFlag_NotifyOthersOnDeactivation: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionSetActiveFlag_NotifyOthersOnDeactivation", []), "AudioToolbox.kAudioSessionSetActiveFlag_NotifyOthersOnDeactivation") } }
+public var kAudioSessionCategory_UserInterfaceSoundEffects: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_UserInterfaceSoundEffects", []), "AudioToolbox.kAudioSessionCategory_UserInterfaceSoundEffects") } }
+public var kAudioSessionCategory_LiveAudio: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionCategory_LiveAudio", []), "AudioToolbox.kAudioSessionCategory_LiveAudio") } }
+public var kAudioSessionProperty_AudioRoute: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSessionProperty_AudioRoute", []), "AudioToolbox.kAudioSessionProperty_AudioRoute") } }
+public var kAudioSession_AudioRouteChangeKey_OldRoute: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioSession_AudioRouteChangeKey_OldRoute", []), "AudioToolbox.kAudioSession_AudioRouteChangeKey_OldRoute") } }
+public var AUDIO_UNIT_VERSION: Int32 { get { Stub.answer(Behaviour.value("AudioToolbox.AUDIO_UNIT_VERSION", []), "AudioToolbox.AUDIO_UNIT_VERSION") } }
+public var kAUGroupParameterID_Volume: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Volume", []), "AudioToolbox.kAUGroupParameterID_Volume") } }
+public var kAUGroupParameterID_Sustain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Sustain", []), "AudioToolbox.kAUGroupParameterID_Sustain") } }
+public var kAUGroupParameterID_Sostenuto: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Sostenuto", []), "AudioToolbox.kAUGroupParameterID_Sostenuto") } }
+public var kAUGroupParameterID_AllNotesOff: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_AllNotesOff", []), "AudioToolbox.kAUGroupParameterID_AllNotesOff") } }
+public var kAUGroupParameterID_ModWheel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_ModWheel", []), "AudioToolbox.kAUGroupParameterID_ModWheel") } }
+public var kAUGroupParameterID_PitchBend: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_PitchBend", []), "AudioToolbox.kAUGroupParameterID_PitchBend") } }
+public var kAUGroupParameterID_AllSoundOff: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_AllSoundOff", []), "AudioToolbox.kAUGroupParameterID_AllSoundOff") } }
+public var kAUGroupParameterID_ResetAllControllers: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_ResetAllControllers", []), "AudioToolbox.kAUGroupParameterID_ResetAllControllers") } }
+public var kAUGroupParameterID_Pan: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Pan", []), "AudioToolbox.kAUGroupParameterID_Pan") } }
+public var kAUGroupParameterID_Foot: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Foot", []), "AudioToolbox.kAUGroupParameterID_Foot") } }
+public var kAUGroupParameterID_ChannelPressure: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_ChannelPressure", []), "AudioToolbox.kAUGroupParameterID_ChannelPressure") } }
+public var kAUGroupParameterID_KeyPressure: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_KeyPressure", []), "AudioToolbox.kAUGroupParameterID_KeyPressure") } }
+public var kAUGroupParameterID_Expression: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Expression", []), "AudioToolbox.kAUGroupParameterID_Expression") } }
+public var kAUGroupParameterID_DataEntry: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_DataEntry", []), "AudioToolbox.kAUGroupParameterID_DataEntry") } }
+public var kAUGroupParameterID_Volume_LSB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Volume_LSB", []), "AudioToolbox.kAUGroupParameterID_Volume_LSB") } }
+public var kAUGroupParameterID_ModWheel_LSB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_ModWheel_LSB", []), "AudioToolbox.kAUGroupParameterID_ModWheel_LSB") } }
+public var kAUGroupParameterID_Pan_LSB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Pan_LSB", []), "AudioToolbox.kAUGroupParameterID_Pan_LSB") } }
+public var kAUGroupParameterID_Foot_LSB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Foot_LSB", []), "AudioToolbox.kAUGroupParameterID_Foot_LSB") } }
+public var kAUGroupParameterID_Expression_LSB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_Expression_LSB", []), "AudioToolbox.kAUGroupParameterID_Expression_LSB") } }
+public var kAUGroupParameterID_DataEntry_LSB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_DataEntry_LSB", []), "AudioToolbox.kAUGroupParameterID_DataEntry_LSB") } }
+public var kAUGroupParameterID_KeyPressure_FirstKey: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_KeyPressure_FirstKey", []), "AudioToolbox.kAUGroupParameterID_KeyPressure_FirstKey") } }
+public var kAUGroupParameterID_KeyPressure_LastKey: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUGroupParameterID_KeyPressure_LastKey", []), "AudioToolbox.kAUGroupParameterID_KeyPressure_LastKey") } }
+public var kSpatialMixerParam_Azimuth: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_Azimuth", []), "AudioToolbox.kSpatialMixerParam_Azimuth") } }
+public var kSpatialMixerParam_Elevation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_Elevation", []), "AudioToolbox.kSpatialMixerParam_Elevation") } }
+public var kSpatialMixerParam_Distance: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_Distance", []), "AudioToolbox.kSpatialMixerParam_Distance") } }
+public var kSpatialMixerParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_Gain", []), "AudioToolbox.kSpatialMixerParam_Gain") } }
+public var kSpatialMixerParam_PlaybackRate: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_PlaybackRate", []), "AudioToolbox.kSpatialMixerParam_PlaybackRate") } }
+public var kSpatialMixerParam_Enable: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_Enable", []), "AudioToolbox.kSpatialMixerParam_Enable") } }
+public var kSpatialMixerParam_MinGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_MinGain", []), "AudioToolbox.kSpatialMixerParam_MinGain") } }
+public var kSpatialMixerParam_MaxGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_MaxGain", []), "AudioToolbox.kSpatialMixerParam_MaxGain") } }
+public var kSpatialMixerParam_ReverbBlend: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_ReverbBlend", []), "AudioToolbox.kSpatialMixerParam_ReverbBlend") } }
+public var kSpatialMixerParam_GlobalReverbGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_GlobalReverbGain", []), "AudioToolbox.kSpatialMixerParam_GlobalReverbGain") } }
+public var kSpatialMixerParam_OcclusionAttenuation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_OcclusionAttenuation", []), "AudioToolbox.kSpatialMixerParam_OcclusionAttenuation") } }
+public var kSpatialMixerParam_ObstructionAttenuation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_ObstructionAttenuation", []), "AudioToolbox.kSpatialMixerParam_ObstructionAttenuation") } }
+public var kSpatialMixerParam_HeadYaw: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_HeadYaw", []), "AudioToolbox.kSpatialMixerParam_HeadYaw") } }
+public var kSpatialMixerParam_HeadPitch: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_HeadPitch", []), "AudioToolbox.kSpatialMixerParam_HeadPitch") } }
+public var kSpatialMixerParam_HeadRoll: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSpatialMixerParam_HeadRoll", []), "AudioToolbox.kSpatialMixerParam_HeadRoll") } }
+public var kReverbParam_FilterFrequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverbParam_FilterFrequency", []), "AudioToolbox.kReverbParam_FilterFrequency") } }
+public var kReverbParam_FilterBandwidth: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverbParam_FilterBandwidth", []), "AudioToolbox.kReverbParam_FilterBandwidth") } }
+public var kReverbParam_FilterGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverbParam_FilterGain", []), "AudioToolbox.kReverbParam_FilterGain") } }
+public var kReverbParam_FilterType: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverbParam_FilterType", []), "AudioToolbox.kReverbParam_FilterType") } }
+public var kReverbParam_FilterEnable: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverbParam_FilterEnable", []), "AudioToolbox.kReverbParam_FilterEnable") } }
+public var k3DMixerParam_Azimuth: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_Azimuth", []), "AudioToolbox.k3DMixerParam_Azimuth") } }
+public var k3DMixerParam_Elevation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_Elevation", []), "AudioToolbox.k3DMixerParam_Elevation") } }
+public var k3DMixerParam_Distance: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_Distance", []), "AudioToolbox.k3DMixerParam_Distance") } }
+public var k3DMixerParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_Gain", []), "AudioToolbox.k3DMixerParam_Gain") } }
+public var k3DMixerParam_PlaybackRate: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_PlaybackRate", []), "AudioToolbox.k3DMixerParam_PlaybackRate") } }
+public var k3DMixerParam_BusEnable: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_BusEnable", []), "AudioToolbox.k3DMixerParam_BusEnable") } }
+public var k3DMixerParam_MinGainInDecibels: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_MinGainInDecibels", []), "AudioToolbox.k3DMixerParam_MinGainInDecibels") } }
+public var k3DMixerParam_MaxGainInDecibels: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_MaxGainInDecibels", []), "AudioToolbox.k3DMixerParam_MaxGainInDecibels") } }
+public var k3DMixerParam_DryWetReverbBlend: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_DryWetReverbBlend", []), "AudioToolbox.k3DMixerParam_DryWetReverbBlend") } }
+public var k3DMixerParam_GlobalReverbGainInDecibels: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_GlobalReverbGainInDecibels", []), "AudioToolbox.k3DMixerParam_GlobalReverbGainInDecibels") } }
+public var k3DMixerParam_OcclusionAttenuationInDecibels: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_OcclusionAttenuationInDecibels", []), "AudioToolbox.k3DMixerParam_OcclusionAttenuationInDecibels") } }
+public var k3DMixerParam_ObstructionAttenuationInDecibels: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_ObstructionAttenuationInDecibels", []), "AudioToolbox.k3DMixerParam_ObstructionAttenuationInDecibels") } }
+public var k3DMixerParam_Enable: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_Enable", []), "AudioToolbox.k3DMixerParam_Enable") } }
+public var k3DMixerParam_MinGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_MinGain", []), "AudioToolbox.k3DMixerParam_MinGain") } }
+public var k3DMixerParam_MaxGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_MaxGain", []), "AudioToolbox.k3DMixerParam_MaxGain") } }
+public var k3DMixerParam_ReverbBlend: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_ReverbBlend", []), "AudioToolbox.k3DMixerParam_ReverbBlend") } }
+public var k3DMixerParam_GlobalReverbGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_GlobalReverbGain", []), "AudioToolbox.k3DMixerParam_GlobalReverbGain") } }
+public var k3DMixerParam_OcclusionAttenuation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_OcclusionAttenuation", []), "AudioToolbox.k3DMixerParam_OcclusionAttenuation") } }
+public var k3DMixerParam_ObstructionAttenuation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_ObstructionAttenuation", []), "AudioToolbox.k3DMixerParam_ObstructionAttenuation") } }
+public var k3DMixerParam_PreAveragePower: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_PreAveragePower", []), "AudioToolbox.k3DMixerParam_PreAveragePower") } }
+public var k3DMixerParam_PrePeakHoldLevel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_PrePeakHoldLevel", []), "AudioToolbox.k3DMixerParam_PrePeakHoldLevel") } }
+public var k3DMixerParam_PostAveragePower: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_PostAveragePower", []), "AudioToolbox.k3DMixerParam_PostAveragePower") } }
+public var k3DMixerParam_PostPeakHoldLevel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.k3DMixerParam_PostPeakHoldLevel", []), "AudioToolbox.k3DMixerParam_PostPeakHoldLevel") } }
+public var kMultiChannelMixerParam_Volume: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_Volume", []), "AudioToolbox.kMultiChannelMixerParam_Volume") } }
+public var kMultiChannelMixerParam_Enable: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_Enable", []), "AudioToolbox.kMultiChannelMixerParam_Enable") } }
+public var kMultiChannelMixerParam_Pan: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_Pan", []), "AudioToolbox.kMultiChannelMixerParam_Pan") } }
+public var kMultiChannelMixerParam_PreAveragePower: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_PreAveragePower", []), "AudioToolbox.kMultiChannelMixerParam_PreAveragePower") } }
+public var kMultiChannelMixerParam_PrePeakHoldLevel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_PrePeakHoldLevel", []), "AudioToolbox.kMultiChannelMixerParam_PrePeakHoldLevel") } }
+public var kMultiChannelMixerParam_PostAveragePower: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_PostAveragePower", []), "AudioToolbox.kMultiChannelMixerParam_PostAveragePower") } }
+public var kMultiChannelMixerParam_PostPeakHoldLevel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMultiChannelMixerParam_PostPeakHoldLevel", []), "AudioToolbox.kMultiChannelMixerParam_PostPeakHoldLevel") } }
+public var kMatrixMixerParam_Volume: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_Volume", []), "AudioToolbox.kMatrixMixerParam_Volume") } }
+public var kMatrixMixerParam_Enable: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_Enable", []), "AudioToolbox.kMatrixMixerParam_Enable") } }
+public var kMatrixMixerParam_PreAveragePower: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PreAveragePower", []), "AudioToolbox.kMatrixMixerParam_PreAveragePower") } }
+public var kMatrixMixerParam_PrePeakHoldLevel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PrePeakHoldLevel", []), "AudioToolbox.kMatrixMixerParam_PrePeakHoldLevel") } }
+public var kMatrixMixerParam_PostAveragePower: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PostAveragePower", []), "AudioToolbox.kMatrixMixerParam_PostAveragePower") } }
+public var kMatrixMixerParam_PostPeakHoldLevel: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PostPeakHoldLevel", []), "AudioToolbox.kMatrixMixerParam_PostPeakHoldLevel") } }
+public var kMatrixMixerParam_PreAveragePowerLinear: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PreAveragePowerLinear", []), "AudioToolbox.kMatrixMixerParam_PreAveragePowerLinear") } }
+public var kMatrixMixerParam_PrePeakHoldLevelLinear: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PrePeakHoldLevelLinear", []), "AudioToolbox.kMatrixMixerParam_PrePeakHoldLevelLinear") } }
+public var kMatrixMixerParam_PostAveragePowerLinear: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PostAveragePowerLinear", []), "AudioToolbox.kMatrixMixerParam_PostAveragePowerLinear") } }
+public var kMatrixMixerParam_PostPeakHoldLevelLinear: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kMatrixMixerParam_PostPeakHoldLevelLinear", []), "AudioToolbox.kMatrixMixerParam_PostPeakHoldLevelLinear") } }
+public var kHALOutputParam_Volume: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kHALOutputParam_Volume", []), "AudioToolbox.kHALOutputParam_Volume") } }
+public var kTimePitchParam_Rate: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kTimePitchParam_Rate", []), "AudioToolbox.kTimePitchParam_Rate") } }
+public var kTimePitchParam_Pitch: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kTimePitchParam_Pitch", []), "AudioToolbox.kTimePitchParam_Pitch") } }
+public var kTimePitchParam_EffectBlend: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kTimePitchParam_EffectBlend", []), "AudioToolbox.kTimePitchParam_EffectBlend") } }
+public var kNewTimePitchParam_Rate: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_Rate", []), "AudioToolbox.kNewTimePitchParam_Rate") } }
+public var kNewTimePitchParam_Pitch: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_Pitch", []), "AudioToolbox.kNewTimePitchParam_Pitch") } }
+public var kNewTimePitchParam_Smoothness: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_Smoothness", []), "AudioToolbox.kNewTimePitchParam_Smoothness") } }
+public var kNewTimePitchParam_Overlap: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_Overlap", []), "AudioToolbox.kNewTimePitchParam_Overlap") } }
+public var kNewTimePitchParam_EnableSpectralCoherence: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_EnableSpectralCoherence", []), "AudioToolbox.kNewTimePitchParam_EnableSpectralCoherence") } }
+public var kNewTimePitchParam_EnablePeakLocking: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_EnablePeakLocking", []), "AudioToolbox.kNewTimePitchParam_EnablePeakLocking") } }
+public var kNewTimePitchParam_EnableTransientPreservation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kNewTimePitchParam_EnableTransientPreservation", []), "AudioToolbox.kNewTimePitchParam_EnableTransientPreservation") } }
+public var kAUSamplerParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerParam_Gain", []), "AudioToolbox.kAUSamplerParam_Gain") } }
+public var kAUSamplerParam_CoarseTuning: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerParam_CoarseTuning", []), "AudioToolbox.kAUSamplerParam_CoarseTuning") } }
+public var kAUSamplerParam_FineTuning: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerParam_FineTuning", []), "AudioToolbox.kAUSamplerParam_FineTuning") } }
+public var kAUSamplerParam_Pan: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerParam_Pan", []), "AudioToolbox.kAUSamplerParam_Pan") } }
+public var kBandpassParam_CenterFrequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kBandpassParam_CenterFrequency", []), "AudioToolbox.kBandpassParam_CenterFrequency") } }
+public var kBandpassParam_Bandwidth: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kBandpassParam_Bandwidth", []), "AudioToolbox.kBandpassParam_Bandwidth") } }
+public var kHipassParam_CutoffFrequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kHipassParam_CutoffFrequency", []), "AudioToolbox.kHipassParam_CutoffFrequency") } }
+public var kHipassParam_Resonance: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kHipassParam_Resonance", []), "AudioToolbox.kHipassParam_Resonance") } }
+public var kLowPassParam_CutoffFrequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kLowPassParam_CutoffFrequency", []), "AudioToolbox.kLowPassParam_CutoffFrequency") } }
+public var kLowPassParam_Resonance: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kLowPassParam_Resonance", []), "AudioToolbox.kLowPassParam_Resonance") } }
+public var kHighShelfParam_CutOffFrequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kHighShelfParam_CutOffFrequency", []), "AudioToolbox.kHighShelfParam_CutOffFrequency") } }
+public var kHighShelfParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kHighShelfParam_Gain", []), "AudioToolbox.kHighShelfParam_Gain") } }
+public var kAULowShelfParam_CutoffFrequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAULowShelfParam_CutoffFrequency", []), "AudioToolbox.kAULowShelfParam_CutoffFrequency") } }
+public var kAULowShelfParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAULowShelfParam_Gain", []), "AudioToolbox.kAULowShelfParam_Gain") } }
+public var kParametricEQParam_CenterFreq: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kParametricEQParam_CenterFreq", []), "AudioToolbox.kParametricEQParam_CenterFreq") } }
+public var kParametricEQParam_Q: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kParametricEQParam_Q", []), "AudioToolbox.kParametricEQParam_Q") } }
+public var kParametricEQParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kParametricEQParam_Gain", []), "AudioToolbox.kParametricEQParam_Gain") } }
+public var kLimiterParam_AttackTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kLimiterParam_AttackTime", []), "AudioToolbox.kLimiterParam_AttackTime") } }
+public var kLimiterParam_DecayTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kLimiterParam_DecayTime", []), "AudioToolbox.kLimiterParam_DecayTime") } }
+public var kLimiterParam_PreGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kLimiterParam_PreGain", []), "AudioToolbox.kLimiterParam_PreGain") } }
+public var kDynamicsProcessorParam_Threshold: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_Threshold", []), "AudioToolbox.kDynamicsProcessorParam_Threshold") } }
+public var kDynamicsProcessorParam_HeadRoom: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_HeadRoom", []), "AudioToolbox.kDynamicsProcessorParam_HeadRoom") } }
+public var kDynamicsProcessorParam_ExpansionRatio: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_ExpansionRatio", []), "AudioToolbox.kDynamicsProcessorParam_ExpansionRatio") } }
+public var kDynamicsProcessorParam_ExpansionThreshold: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_ExpansionThreshold", []), "AudioToolbox.kDynamicsProcessorParam_ExpansionThreshold") } }
+public var kDynamicsProcessorParam_AttackTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_AttackTime", []), "AudioToolbox.kDynamicsProcessorParam_AttackTime") } }
+public var kDynamicsProcessorParam_ReleaseTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_ReleaseTime", []), "AudioToolbox.kDynamicsProcessorParam_ReleaseTime") } }
+public var kDynamicsProcessorParam_OverallGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_OverallGain", []), "AudioToolbox.kDynamicsProcessorParam_OverallGain") } }
+public var kDynamicsProcessorParam_CompressionAmount: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_CompressionAmount", []), "AudioToolbox.kDynamicsProcessorParam_CompressionAmount") } }
+public var kDynamicsProcessorParam_InputAmplitude: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_InputAmplitude", []), "AudioToolbox.kDynamicsProcessorParam_InputAmplitude") } }
+public var kDynamicsProcessorParam_OutputAmplitude: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDynamicsProcessorParam_OutputAmplitude", []), "AudioToolbox.kDynamicsProcessorParam_OutputAmplitude") } }
+public var kVarispeedParam_PlaybackRate: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kVarispeedParam_PlaybackRate", []), "AudioToolbox.kVarispeedParam_PlaybackRate") } }
+public var kVarispeedParam_PlaybackCents: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kVarispeedParam_PlaybackCents", []), "AudioToolbox.kVarispeedParam_PlaybackCents") } }
+public var kDistortionParam_Delay: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_Delay", []), "AudioToolbox.kDistortionParam_Delay") } }
+public var kDistortionParam_Decay: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_Decay", []), "AudioToolbox.kDistortionParam_Decay") } }
+public var kDistortionParam_DelayMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_DelayMix", []), "AudioToolbox.kDistortionParam_DelayMix") } }
+public var kDistortionParam_Decimation: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_Decimation", []), "AudioToolbox.kDistortionParam_Decimation") } }
+public var kDistortionParam_Rounding: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_Rounding", []), "AudioToolbox.kDistortionParam_Rounding") } }
+public var kDistortionParam_DecimationMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_DecimationMix", []), "AudioToolbox.kDistortionParam_DecimationMix") } }
+public var kDistortionParam_LinearTerm: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_LinearTerm", []), "AudioToolbox.kDistortionParam_LinearTerm") } }
+public var kDistortionParam_SquaredTerm: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_SquaredTerm", []), "AudioToolbox.kDistortionParam_SquaredTerm") } }
+public var kDistortionParam_CubicTerm: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_CubicTerm", []), "AudioToolbox.kDistortionParam_CubicTerm") } }
+public var kDistortionParam_PolynomialMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_PolynomialMix", []), "AudioToolbox.kDistortionParam_PolynomialMix") } }
+public var kDistortionParam_RingModFreq1: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_RingModFreq1", []), "AudioToolbox.kDistortionParam_RingModFreq1") } }
+public var kDistortionParam_RingModFreq2: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_RingModFreq2", []), "AudioToolbox.kDistortionParam_RingModFreq2") } }
+public var kDistortionParam_RingModBalance: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_RingModBalance", []), "AudioToolbox.kDistortionParam_RingModBalance") } }
+public var kDistortionParam_RingModMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_RingModMix", []), "AudioToolbox.kDistortionParam_RingModMix") } }
+public var kDistortionParam_SoftClipGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_SoftClipGain", []), "AudioToolbox.kDistortionParam_SoftClipGain") } }
+public var kDistortionParam_FinalMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDistortionParam_FinalMix", []), "AudioToolbox.kDistortionParam_FinalMix") } }
+public var kDelayParam_WetDryMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDelayParam_WetDryMix", []), "AudioToolbox.kDelayParam_WetDryMix") } }
+public var kDelayParam_DelayTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDelayParam_DelayTime", []), "AudioToolbox.kDelayParam_DelayTime") } }
+public var kDelayParam_Feedback: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDelayParam_Feedback", []), "AudioToolbox.kDelayParam_Feedback") } }
+public var kDelayParam_LopassCutoff: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kDelayParam_LopassCutoff", []), "AudioToolbox.kDelayParam_LopassCutoff") } }
+public var kSampleDelayParam_DelayFrames: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kSampleDelayParam_DelayFrames", []), "AudioToolbox.kSampleDelayParam_DelayFrames") } }
+public var kAUNBandEQParam_GlobalGain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQParam_GlobalGain", []), "AudioToolbox.kAUNBandEQParam_GlobalGain") } }
+public var kAUNBandEQParam_BypassBand: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQParam_BypassBand", []), "AudioToolbox.kAUNBandEQParam_BypassBand") } }
+public var kAUNBandEQParam_FilterType: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQParam_FilterType", []), "AudioToolbox.kAUNBandEQParam_FilterType") } }
+public var kAUNBandEQParam_Frequency: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQParam_Frequency", []), "AudioToolbox.kAUNBandEQParam_Frequency") } }
+public var kAUNBandEQParam_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQParam_Gain", []), "AudioToolbox.kAUNBandEQParam_Gain") } }
+public var kAUNBandEQParam_Bandwidth: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQParam_Bandwidth", []), "AudioToolbox.kAUNBandEQParam_Bandwidth") } }
+public var kAUNBandEQFilterType_Parametric: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_Parametric", []), "AudioToolbox.kAUNBandEQFilterType_Parametric") } }
+public var kAUNBandEQFilterType_2ndOrderButterworthLowPass: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_2ndOrderButterworthLowPass", []), "AudioToolbox.kAUNBandEQFilterType_2ndOrderButterworthLowPass") } }
+public var kAUNBandEQFilterType_2ndOrderButterworthHighPass: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_2ndOrderButterworthHighPass", []), "AudioToolbox.kAUNBandEQFilterType_2ndOrderButterworthHighPass") } }
+public var kAUNBandEQFilterType_ResonantLowPass: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_ResonantLowPass", []), "AudioToolbox.kAUNBandEQFilterType_ResonantLowPass") } }
+public var kAUNBandEQFilterType_ResonantHighPass: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_ResonantHighPass", []), "AudioToolbox.kAUNBandEQFilterType_ResonantHighPass") } }
+public var kAUNBandEQFilterType_BandPass: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_BandPass", []), "AudioToolbox.kAUNBandEQFilterType_BandPass") } }
+public var kAUNBandEQFilterType_BandStop: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_BandStop", []), "AudioToolbox.kAUNBandEQFilterType_BandStop") } }
+public var kAUNBandEQFilterType_LowShelf: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_LowShelf", []), "AudioToolbox.kAUNBandEQFilterType_LowShelf") } }
+public var kAUNBandEQFilterType_HighShelf: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_HighShelf", []), "AudioToolbox.kAUNBandEQFilterType_HighShelf") } }
+public var kAUNBandEQFilterType_ResonantLowShelf: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_ResonantLowShelf", []), "AudioToolbox.kAUNBandEQFilterType_ResonantLowShelf") } }
+public var kAUNBandEQFilterType_ResonantHighShelf: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQFilterType_ResonantHighShelf", []), "AudioToolbox.kAUNBandEQFilterType_ResonantHighShelf") } }
+public var kNumAUNBandEQFilterTypes: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kNumAUNBandEQFilterTypes", []), "AudioToolbox.kNumAUNBandEQFilterTypes") } }
+public var kRoundTripAACParam_Format: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kRoundTripAACParam_Format", []), "AudioToolbox.kRoundTripAACParam_Format") } }
+public var kRoundTripAACParam_EncodingStrategy: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kRoundTripAACParam_EncodingStrategy", []), "AudioToolbox.kRoundTripAACParam_EncodingStrategy") } }
+public var kRoundTripAACParam_RateOrQuality: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kRoundTripAACParam_RateOrQuality", []), "AudioToolbox.kRoundTripAACParam_RateOrQuality") } }
+public var kAUSoundIsolationParam_WetDryMixPercent: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSoundIsolationParam_WetDryMixPercent", []), "AudioToolbox.kAUSoundIsolationParam_WetDryMixPercent") } }
+public var kAUSoundIsolationParam_SoundToIsolate: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSoundIsolationParam_SoundToIsolate", []), "AudioToolbox.kAUSoundIsolationParam_SoundToIsolate") } }
+public var kAUSoundIsolationSoundType_HighQualityVoice: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSoundIsolationSoundType_HighQualityVoice", []), "AudioToolbox.kAUSoundIsolationSoundType_HighQualityVoice") } }
+public var kAUSoundIsolationSoundType_Voice: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSoundIsolationSoundType_Voice", []), "AudioToolbox.kAUSoundIsolationSoundType_Voice") } }
+public var kRandomParam_BoundA: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kRandomParam_BoundA", []), "AudioToolbox.kRandomParam_BoundA") } }
+public var kRandomParam_BoundB: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kRandomParam_BoundB", []), "AudioToolbox.kRandomParam_BoundB") } }
+public var kRandomParam_Curve: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kRandomParam_Curve", []), "AudioToolbox.kRandomParam_Curve") } }
+public var kReverb2Param_DryWetMix: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_DryWetMix", []), "AudioToolbox.kReverb2Param_DryWetMix") } }
+public var kReverb2Param_Gain: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_Gain", []), "AudioToolbox.kReverb2Param_Gain") } }
+public var kReverb2Param_MinDelayTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_MinDelayTime", []), "AudioToolbox.kReverb2Param_MinDelayTime") } }
+public var kReverb2Param_MaxDelayTime: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_MaxDelayTime", []), "AudioToolbox.kReverb2Param_MaxDelayTime") } }
+public var kReverb2Param_DecayTimeAt0Hz: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_DecayTimeAt0Hz", []), "AudioToolbox.kReverb2Param_DecayTimeAt0Hz") } }
+public var kReverb2Param_DecayTimeAtNyquist: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_DecayTimeAtNyquist", []), "AudioToolbox.kReverb2Param_DecayTimeAtNyquist") } }
+public var kReverb2Param_RandomizeReflections: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kReverb2Param_RandomizeReflections", []), "AudioToolbox.kReverb2Param_RandomizeReflections") } }
+public var kAudioUnitScope_Global: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Global", []), "AudioToolbox.kAudioUnitScope_Global") } }
+public var kAudioUnitScope_Input: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Input", []), "AudioToolbox.kAudioUnitScope_Input") } }
+public var kAudioUnitScope_Output: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Output", []), "AudioToolbox.kAudioUnitScope_Output") } }
+public var kAudioUnitScope_Group: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Group", []), "AudioToolbox.kAudioUnitScope_Group") } }
+public var kAudioUnitScope_Part: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Part", []), "AudioToolbox.kAudioUnitScope_Part") } }
+public var kAudioUnitScope_Note: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Note", []), "AudioToolbox.kAudioUnitScope_Note") } }
+public var kAudioUnitScope_Layer: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_Layer", []), "AudioToolbox.kAudioUnitScope_Layer") } }
+public var kAudioUnitScope_LayerItem: AudioUnitScope { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitScope_LayerItem", []), "AudioToolbox.kAudioUnitScope_LayerItem") } }
+public var kAudioUnitProperty_ClassInfo: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ClassInfo", []), "AudioToolbox.kAudioUnitProperty_ClassInfo") } }
+public var kAudioUnitProperty_MakeConnection: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MakeConnection", []), "AudioToolbox.kAudioUnitProperty_MakeConnection") } }
+public var kAudioUnitProperty_SampleRate: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SampleRate", []), "AudioToolbox.kAudioUnitProperty_SampleRate") } }
+public var kAudioUnitProperty_ParameterList: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterList", []), "AudioToolbox.kAudioUnitProperty_ParameterList") } }
+public var kAudioUnitProperty_ParameterInfo: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterInfo", []), "AudioToolbox.kAudioUnitProperty_ParameterInfo") } }
+public var kAudioUnitProperty_CPULoad: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_CPULoad", []), "AudioToolbox.kAudioUnitProperty_CPULoad") } }
+public var kAudioUnitProperty_StreamFormat: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_StreamFormat", []), "AudioToolbox.kAudioUnitProperty_StreamFormat") } }
+public var kAudioUnitProperty_ElementCount: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ElementCount", []), "AudioToolbox.kAudioUnitProperty_ElementCount") } }
+public var kAudioUnitProperty_Latency: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_Latency", []), "AudioToolbox.kAudioUnitProperty_Latency") } }
+public var kAudioUnitProperty_SupportedNumChannels: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SupportedNumChannels", []), "AudioToolbox.kAudioUnitProperty_SupportedNumChannels") } }
+public var kAudioUnitProperty_MaximumFramesPerSlice: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MaximumFramesPerSlice", []), "AudioToolbox.kAudioUnitProperty_MaximumFramesPerSlice") } }
+public var kAudioUnitProperty_ParameterValueStrings: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterValueStrings", []), "AudioToolbox.kAudioUnitProperty_ParameterValueStrings") } }
+public var kAudioUnitProperty_AudioChannelLayout: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_AudioChannelLayout", []), "AudioToolbox.kAudioUnitProperty_AudioChannelLayout") } }
+public var kAudioUnitProperty_TailTime: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_TailTime", []), "AudioToolbox.kAudioUnitProperty_TailTime") } }
+public var kAudioUnitProperty_BypassEffect: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_BypassEffect", []), "AudioToolbox.kAudioUnitProperty_BypassEffect") } }
+public var kAudioUnitProperty_LastRenderError: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_LastRenderError", []), "AudioToolbox.kAudioUnitProperty_LastRenderError") } }
+public var kAudioUnitProperty_SetRenderCallback: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SetRenderCallback", []), "AudioToolbox.kAudioUnitProperty_SetRenderCallback") } }
+public var kAudioUnitProperty_FactoryPresets: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_FactoryPresets", []), "AudioToolbox.kAudioUnitProperty_FactoryPresets") } }
+public var kAudioUnitProperty_RenderQuality: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_RenderQuality", []), "AudioToolbox.kAudioUnitProperty_RenderQuality") } }
+public var kAudioUnitProperty_HostCallbacks: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_HostCallbacks", []), "AudioToolbox.kAudioUnitProperty_HostCallbacks") } }
+public var kAudioUnitProperty_InPlaceProcessing: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_InPlaceProcessing", []), "AudioToolbox.kAudioUnitProperty_InPlaceProcessing") } }
+public var kAudioUnitProperty_ElementName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ElementName", []), "AudioToolbox.kAudioUnitProperty_ElementName") } }
+public var kAudioUnitProperty_SupportedChannelLayoutTags: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SupportedChannelLayoutTags", []), "AudioToolbox.kAudioUnitProperty_SupportedChannelLayoutTags") } }
+public var kAudioUnitProperty_PresentPreset: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_PresentPreset", []), "AudioToolbox.kAudioUnitProperty_PresentPreset") } }
+public var kAudioUnitProperty_DependentParameters: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_DependentParameters", []), "AudioToolbox.kAudioUnitProperty_DependentParameters") } }
+public var kAudioUnitProperty_InputSamplesInOutput: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_InputSamplesInOutput", []), "AudioToolbox.kAudioUnitProperty_InputSamplesInOutput") } }
+public var kAudioUnitProperty_ShouldAllocateBuffer: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ShouldAllocateBuffer", []), "AudioToolbox.kAudioUnitProperty_ShouldAllocateBuffer") } }
+public var kAudioUnitProperty_FrequencyResponse: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_FrequencyResponse", []), "AudioToolbox.kAudioUnitProperty_FrequencyResponse") } }
+public var kAudioUnitProperty_ParameterHistoryInfo: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterHistoryInfo", []), "AudioToolbox.kAudioUnitProperty_ParameterHistoryInfo") } }
+public var kAudioUnitProperty_NickName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_NickName", []), "AudioToolbox.kAudioUnitProperty_NickName") } }
+public var kAudioUnitProperty_OfflineRender: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_OfflineRender", []), "AudioToolbox.kAudioUnitProperty_OfflineRender") } }
+public var kAudioUnitProperty_ParameterIDName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterIDName", []), "AudioToolbox.kAudioUnitProperty_ParameterIDName") } }
+public var kAudioUnitProperty_ParameterStringFromValue: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterStringFromValue", []), "AudioToolbox.kAudioUnitProperty_ParameterStringFromValue") } }
+public var kAudioUnitProperty_ParameterClumpName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterClumpName", []), "AudioToolbox.kAudioUnitProperty_ParameterClumpName") } }
+public var kAudioUnitProperty_ParameterValueFromString: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParameterValueFromString", []), "AudioToolbox.kAudioUnitProperty_ParameterValueFromString") } }
+public var kAudioUnitProperty_ContextName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ContextName", []), "AudioToolbox.kAudioUnitProperty_ContextName") } }
+public var kAudioUnitProperty_PresentationLatency: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_PresentationLatency", []), "AudioToolbox.kAudioUnitProperty_PresentationLatency") } }
+public var kAudioUnitProperty_ClassInfoFromDocument: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ClassInfoFromDocument", []), "AudioToolbox.kAudioUnitProperty_ClassInfoFromDocument") } }
+public var kAudioUnitProperty_RequestViewController: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_RequestViewController", []), "AudioToolbox.kAudioUnitProperty_RequestViewController") } }
+public var kAudioUnitProperty_ParametersForOverview: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ParametersForOverview", []), "AudioToolbox.kAudioUnitProperty_ParametersForOverview") } }
+public var kAudioUnitProperty_SupportsMPE: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SupportsMPE", []), "AudioToolbox.kAudioUnitProperty_SupportsMPE") } }
+public var kAudioUnitProperty_LastRenderSampleTime: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_LastRenderSampleTime", []), "AudioToolbox.kAudioUnitProperty_LastRenderSampleTime") } }
+public var kAudioUnitProperty_LoadedOutOfProcess: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_LoadedOutOfProcess", []), "AudioToolbox.kAudioUnitProperty_LoadedOutOfProcess") } }
+public var kAudioUnitProperty_MIDIOutputCallbackInfo: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MIDIOutputCallbackInfo", []), "AudioToolbox.kAudioUnitProperty_MIDIOutputCallbackInfo") } }
+public var kAudioUnitProperty_MIDIOutputCallback: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MIDIOutputCallback", []), "AudioToolbox.kAudioUnitProperty_MIDIOutputCallback") } }
+public var kAudioUnitProperty_MIDIOutputEventListCallback: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MIDIOutputEventListCallback", []), "AudioToolbox.kAudioUnitProperty_MIDIOutputEventListCallback") } }
+public var kAudioUnitProperty_AudioUnitMIDIProtocol: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_AudioUnitMIDIProtocol", []), "AudioToolbox.kAudioUnitProperty_AudioUnitMIDIProtocol") } }
+public var kAudioUnitProperty_HostMIDIProtocol: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_HostMIDIProtocol", []), "AudioToolbox.kAudioUnitProperty_HostMIDIProtocol") } }
+public var kAudioUnitProperty_MIDIOutputBufferSizeHint: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MIDIOutputBufferSizeHint", []), "AudioToolbox.kAudioUnitProperty_MIDIOutputBufferSizeHint") } }
+public var kAudioUnitProperty_RemoteControlEventListener: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_RemoteControlEventListener", []), "AudioToolbox.kAudioUnitProperty_RemoteControlEventListener") } }
+public var kAudioUnitProperty_IsInterAppConnected: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_IsInterAppConnected", []), "AudioToolbox.kAudioUnitProperty_IsInterAppConnected") } }
+public var kAudioUnitProperty_PeerURL: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_PeerURL", []), "AudioToolbox.kAudioUnitProperty_PeerURL") } }
+public var kAUPresetVersionKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetVersionKey", []), "AudioToolbox.kAUPresetVersionKey") } }
+public var kAUPresetTypeKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetTypeKey", []), "AudioToolbox.kAUPresetTypeKey") } }
+public var kAUPresetSubtypeKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetSubtypeKey", []), "AudioToolbox.kAUPresetSubtypeKey") } }
+public var kAUPresetManufacturerKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetManufacturerKey", []), "AudioToolbox.kAUPresetManufacturerKey") } }
+public var kAUPresetDataKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetDataKey", []), "AudioToolbox.kAUPresetDataKey") } }
+public var kAUPresetNameKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetNameKey", []), "AudioToolbox.kAUPresetNameKey") } }
+public var kAUPresetNumberKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetNumberKey", []), "AudioToolbox.kAUPresetNumberKey") } }
+public var kAUPresetRenderQualityKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetRenderQualityKey", []), "AudioToolbox.kAUPresetRenderQualityKey") } }
+public var kAUPresetCPULoadKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetCPULoadKey", []), "AudioToolbox.kAUPresetCPULoadKey") } }
+public var kAUPresetElementNameKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetElementNameKey", []), "AudioToolbox.kAUPresetElementNameKey") } }
+public var kAUPresetExternalFileRefs: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetExternalFileRefs", []), "AudioToolbox.kAUPresetExternalFileRefs") } }
+public var kAUPresetPartKey: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAUPresetPartKey", []), "AudioToolbox.kAUPresetPartKey") } }
+public var kRenderQuality_Max: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kRenderQuality_Max", []), "AudioToolbox.kRenderQuality_Max") } }
+public var kRenderQuality_High: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kRenderQuality_High", []), "AudioToolbox.kRenderQuality_High") } }
+public var kRenderQuality_Medium: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kRenderQuality_Medium", []), "AudioToolbox.kRenderQuality_Medium") } }
+public var kRenderQuality_Low: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kRenderQuality_Low", []), "AudioToolbox.kRenderQuality_Low") } }
+public var kRenderQuality_Min: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kRenderQuality_Min", []), "AudioToolbox.kRenderQuality_Min") } }
+public var kNumberOfResponseFrequencies: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kNumberOfResponseFrequencies", []), "AudioToolbox.kNumberOfResponseFrequencies") } }
+public typealias HostCallback_GetBeatAndTempo = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutablePointer<Float64>?, UnsafeMutablePointer<Float64>?) -> OSStatus
+public typealias HostCallback_GetMusicalTimeLocation = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutablePointer<UInt32>?, UnsafeMutablePointer<Float32>?, UnsafeMutablePointer<UInt32>?, UnsafeMutablePointer<Float64>?) -> OSStatus
+public typealias AUEventSampleTime = Int64
+public var kAudioUnitClumpID_System: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitClumpID_System", []), "AudioToolbox.kAudioUnitClumpID_System") } }
+public func GetAudioUnitParameterDisplayType(_ flags: AudioUnitParameterOptions) -> AudioUnitParameterOptions { Stub.answer(Behaviour.value("AudioToolbox.GetAudioUnitParameterDisplayType(_:)", [flags]), "AudioToolbox.GetAudioUnitParameterDisplayType(_:)") }
+public func SetAudioUnitParameterDisplayType(_ flags: AudioUnitParameterOptions, _ displayType: AudioUnitParameterOptions) -> AudioUnitParameterOptions { Stub.answer(Behaviour.value("AudioToolbox.SetAudioUnitParameterDisplayType(_:_:)", [flags, displayType]), "AudioToolbox.SetAudioUnitParameterDisplayType(_:_:)") }
+public var kAudioUnitParameterName_Full: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitParameterName_Full", []), "AudioToolbox.kAudioUnitParameterName_Full") } }
+public typealias AudioUnitParameterIDName = AudioUnitParameterNameInfo
+public typealias AudioUnitRemoteControlEventListener = (AudioUnitRemoteControlEvent) -> Void
+public var kAudioUnitConfigurationInfo_HasCustomView: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_HasCustomView", []), "AudioToolbox.kAudioUnitConfigurationInfo_HasCustomView") } }
+public var kAudioUnitConfigurationInfo_ChannelConfigurations: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_ChannelConfigurations", []), "AudioToolbox.kAudioUnitConfigurationInfo_ChannelConfigurations") } }
+public var kAudioUnitConfigurationInfo_InitialInputs: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_InitialInputs", []), "AudioToolbox.kAudioUnitConfigurationInfo_InitialInputs") } }
+public var kAudioUnitConfigurationInfo_InitialOutputs: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_InitialOutputs", []), "AudioToolbox.kAudioUnitConfigurationInfo_InitialOutputs") } }
+public var kAudioUnitConfigurationInfo_IconURL: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_IconURL", []), "AudioToolbox.kAudioUnitConfigurationInfo_IconURL") } }
+public var kAudioUnitConfigurationInfo_BusCountWritable: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_BusCountWritable", []), "AudioToolbox.kAudioUnitConfigurationInfo_BusCountWritable") } }
+public var kAudioUnitConfigurationInfo_SupportedChannelLayoutTags: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_SupportedChannelLayoutTags", []), "AudioToolbox.kAudioUnitConfigurationInfo_SupportedChannelLayoutTags") } }
+public var kAudioUnitConfigurationInfo_MIDIProtocol: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_MIDIProtocol", []), "AudioToolbox.kAudioUnitConfigurationInfo_MIDIProtocol") } }
+public var kAudioUnitConfigurationInfo_MigrateFromPlugin: String { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitConfigurationInfo_MigrateFromPlugin", []), "AudioToolbox.kAudioUnitConfigurationInfo_MigrateFromPlugin") } }
+public var kAudioUnitProperty_SampleRateConverterComplexity: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SampleRateConverterComplexity", []), "AudioToolbox.kAudioUnitProperty_SampleRateConverterComplexity") } }
+public var kAudioUnitSampleRateConverterComplexity_Linear: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSampleRateConverterComplexity_Linear", []), "AudioToolbox.kAudioUnitSampleRateConverterComplexity_Linear") } }
+public var kAudioUnitSampleRateConverterComplexity_Normal: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSampleRateConverterComplexity_Normal", []), "AudioToolbox.kAudioUnitSampleRateConverterComplexity_Normal") } }
+public var kAudioUnitSampleRateConverterComplexity_Mastering: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitSampleRateConverterComplexity_Mastering", []), "AudioToolbox.kAudioUnitSampleRateConverterComplexity_Mastering") } }
+public var kAudioOutputUnitProperty_CurrentDevice: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_CurrentDevice", []), "AudioToolbox.kAudioOutputUnitProperty_CurrentDevice") } }
+public var kAudioOutputUnitProperty_IsRunning: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_IsRunning", []), "AudioToolbox.kAudioOutputUnitProperty_IsRunning") } }
+public var kAudioOutputUnitProperty_ChannelMap: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_ChannelMap", []), "AudioToolbox.kAudioOutputUnitProperty_ChannelMap") } }
+public var kAudioOutputUnitProperty_EnableIO: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_EnableIO", []), "AudioToolbox.kAudioOutputUnitProperty_EnableIO") } }
+public var kAudioOutputUnitProperty_StartTime: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_StartTime", []), "AudioToolbox.kAudioOutputUnitProperty_StartTime") } }
+public var kAudioOutputUnitProperty_SetInputCallback: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_SetInputCallback", []), "AudioToolbox.kAudioOutputUnitProperty_SetInputCallback") } }
+public var kAudioOutputUnitProperty_HasIO: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_HasIO", []), "AudioToolbox.kAudioOutputUnitProperty_HasIO") } }
+public var kAudioOutputUnitProperty_StartTimestampsAtZero: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_StartTimestampsAtZero", []), "AudioToolbox.kAudioOutputUnitProperty_StartTimestampsAtZero") } }
+public var kAudioOutputUnitProperty_MIDICallbacks: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_MIDICallbacks", []), "AudioToolbox.kAudioOutputUnitProperty_MIDICallbacks") } }
+public var kAudioOutputUnitProperty_HostReceivesRemoteControlEvents: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_HostReceivesRemoteControlEvents", []), "AudioToolbox.kAudioOutputUnitProperty_HostReceivesRemoteControlEvents") } }
+public var kAudioOutputUnitProperty_RemoteControlToHost: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_RemoteControlToHost", []), "AudioToolbox.kAudioOutputUnitProperty_RemoteControlToHost") } }
+public var kAudioOutputUnitProperty_HostTransportState: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_HostTransportState", []), "AudioToolbox.kAudioOutputUnitProperty_HostTransportState") } }
+public var kAudioOutputUnitProperty_NodeComponentDescription: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioOutputUnitProperty_NodeComponentDescription", []), "AudioToolbox.kAudioOutputUnitProperty_NodeComponentDescription") } }
+public var kAUVoiceIOProperty_BypassVoiceProcessing: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_BypassVoiceProcessing", []), "AudioToolbox.kAUVoiceIOProperty_BypassVoiceProcessing") } }
+public var kAUVoiceIOProperty_VoiceProcessingEnableAGC: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_VoiceProcessingEnableAGC", []), "AudioToolbox.kAUVoiceIOProperty_VoiceProcessingEnableAGC") } }
+public var kAUVoiceIOProperty_MuteOutput: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_MuteOutput", []), "AudioToolbox.kAUVoiceIOProperty_MuteOutput") } }
+public typealias AUVoiceIOMutedSpeechActivityEventListener = (AUVoiceIOSpeechActivityEvent) -> Void
+public var kAUVoiceIOProperty_MutedSpeechActivityEventListener: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_MutedSpeechActivityEventListener", []), "AudioToolbox.kAUVoiceIOProperty_MutedSpeechActivityEventListener") } }
+public var kAUVoiceIOProperty_OtherAudioDuckingConfiguration: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_OtherAudioDuckingConfiguration", []), "AudioToolbox.kAUVoiceIOProperty_OtherAudioDuckingConfiguration") } }
+public var kAUVoiceIOProperty_DuckNonVoiceAudio: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_DuckNonVoiceAudio", []), "AudioToolbox.kAUVoiceIOProperty_DuckNonVoiceAudio") } }
+public var kAUVoiceIOProperty_VoiceProcessingQuality: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUVoiceIOProperty_VoiceProcessingQuality", []), "AudioToolbox.kAUVoiceIOProperty_VoiceProcessingQuality") } }
+public var kAUNBandEQProperty_NumberOfBands: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQProperty_NumberOfBands", []), "AudioToolbox.kAUNBandEQProperty_NumberOfBands") } }
+public var kAUNBandEQProperty_MaxNumberOfBands: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQProperty_MaxNumberOfBands", []), "AudioToolbox.kAUNBandEQProperty_MaxNumberOfBands") } }
+public var kAUNBandEQProperty_BiquadCoefficients: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUNBandEQProperty_BiquadCoefficients", []), "AudioToolbox.kAUNBandEQProperty_BiquadCoefficients") } }
+public var kAudioUnitProperty_MeteringMode: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MeteringMode", []), "AudioToolbox.kAudioUnitProperty_MeteringMode") } }
+public var kAudioUnitProperty_MatrixLevels: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MatrixLevels", []), "AudioToolbox.kAudioUnitProperty_MatrixLevels") } }
+public var kAudioUnitProperty_MatrixDimensions: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MatrixDimensions", []), "AudioToolbox.kAudioUnitProperty_MatrixDimensions") } }
+public var kAudioUnitProperty_MeterClipping: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_MeterClipping", []), "AudioToolbox.kAudioUnitProperty_MeterClipping") } }
+public var kAudioUnitProperty_InputAnchorTimeStamp: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_InputAnchorTimeStamp", []), "AudioToolbox.kAudioUnitProperty_InputAnchorTimeStamp") } }
+public var kAudioUnitProperty_ReverbRoomType: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ReverbRoomType", []), "AudioToolbox.kAudioUnitProperty_ReverbRoomType") } }
+public var kAudioUnitProperty_UsesInternalReverb: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_UsesInternalReverb", []), "AudioToolbox.kAudioUnitProperty_UsesInternalReverb") } }
+public var kAudioUnitProperty_SpatializationAlgorithm: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatializationAlgorithm", []), "AudioToolbox.kAudioUnitProperty_SpatializationAlgorithm") } }
+public var kAudioUnitProperty_SpatialMixerRenderingFlags: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerRenderingFlags", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerRenderingFlags") } }
+public var kAudioUnitProperty_SpatialMixerSourceMode: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerSourceMode", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerSourceMode") } }
+public var kAudioUnitProperty_SpatialMixerDistanceParams: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerDistanceParams", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerDistanceParams") } }
+public var kAudioUnitProperty_SpatialMixerAttenuationCurve: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerAttenuationCurve", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerAttenuationCurve") } }
+public var kAudioUnitProperty_SpatialMixerOutputType: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerOutputType", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerOutputType") } }
+public var kAudioUnitProperty_SpatialMixerPointSourceInHeadMode: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerPointSourceInHeadMode", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerPointSourceInHeadMode") } }
+public var kAudioUnitProperty_SpatialMixerEnableHeadTracking: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerEnableHeadTracking", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerEnableHeadTracking") } }
+public var kAudioUnitProperty_SpatialMixerPersonalizedHRTFMode: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerPersonalizedHRTFMode", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerPersonalizedHRTFMode") } }
+public var kAudioUnitProperty_SpatialMixerAnyInputIsUsingPersonalizedHRTF: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_SpatialMixerAnyInputIsUsingPersonalizedHRTF", []), "AudioToolbox.kAudioUnitProperty_SpatialMixerAnyInputIsUsingPersonalizedHRTF") } }
+public var kAudioUnitProperty_3DMixerDistanceParams: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_3DMixerDistanceParams", []), "AudioToolbox.kAudioUnitProperty_3DMixerDistanceParams") } }
+public var kAudioUnitProperty_3DMixerAttenuationCurve: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_3DMixerAttenuationCurve", []), "AudioToolbox.kAudioUnitProperty_3DMixerAttenuationCurve") } }
+public var kAudioUnitProperty_DopplerShift: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_DopplerShift", []), "AudioToolbox.kAudioUnitProperty_DopplerShift") } }
+public var kAudioUnitProperty_3DMixerRenderingFlags: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_3DMixerRenderingFlags", []), "AudioToolbox.kAudioUnitProperty_3DMixerRenderingFlags") } }
+public var kAudioUnitProperty_3DMixerDistanceAtten: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_3DMixerDistanceAtten", []), "AudioToolbox.kAudioUnitProperty_3DMixerDistanceAtten") } }
+public var kAudioUnitProperty_ReverbPreset: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ReverbPreset", []), "AudioToolbox.kAudioUnitProperty_ReverbPreset") } }
+public var kAudioUnitProperty_ScheduleAudioSlice: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduleAudioSlice", []), "AudioToolbox.kAudioUnitProperty_ScheduleAudioSlice") } }
+public var kAudioUnitProperty_ScheduleStartTimeStamp: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduleStartTimeStamp", []), "AudioToolbox.kAudioUnitProperty_ScheduleStartTimeStamp") } }
+public var kAudioUnitProperty_CurrentPlayTime: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_CurrentPlayTime", []), "AudioToolbox.kAudioUnitProperty_CurrentPlayTime") } }
+public var kAudioUnitProperty_ScheduledFileIDs: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduledFileIDs", []), "AudioToolbox.kAudioUnitProperty_ScheduledFileIDs") } }
+public var kAudioUnitProperty_ScheduledFileRegion: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduledFileRegion", []), "AudioToolbox.kAudioUnitProperty_ScheduledFileRegion") } }
+public var kAudioUnitProperty_ScheduledFilePrime: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduledFilePrime", []), "AudioToolbox.kAudioUnitProperty_ScheduledFilePrime") } }
+public var kAudioUnitProperty_ScheduledFileBufferSizeFrames: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduledFileBufferSizeFrames", []), "AudioToolbox.kAudioUnitProperty_ScheduledFileBufferSizeFrames") } }
+public var kAudioUnitProperty_ScheduledFileNumberBuffers: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_ScheduledFileNumberBuffers", []), "AudioToolbox.kAudioUnitProperty_ScheduledFileNumberBuffers") } }
+public var kMusicDeviceProperty_InstrumentName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceProperty_InstrumentName", []), "AudioToolbox.kMusicDeviceProperty_InstrumentName") } }
+public var kMusicDeviceProperty_InstrumentNumber: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceProperty_InstrumentNumber", []), "AudioToolbox.kMusicDeviceProperty_InstrumentNumber") } }
+public var kMusicDeviceProperty_InstrumentCount: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceProperty_InstrumentCount", []), "AudioToolbox.kMusicDeviceProperty_InstrumentCount") } }
+public var kMusicDeviceProperty_BankName: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceProperty_BankName", []), "AudioToolbox.kMusicDeviceProperty_BankName") } }
+public var kMusicDeviceProperty_SoundBankURL: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceProperty_SoundBankURL", []), "AudioToolbox.kMusicDeviceProperty_SoundBankURL") } }
+public var kAUMIDISynthProperty_EnablePreload: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUMIDISynthProperty_EnablePreload", []), "AudioToolbox.kAUMIDISynthProperty_EnablePreload") } }
+public var kAUSamplerProperty_LoadInstrument: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerProperty_LoadInstrument", []), "AudioToolbox.kAUSamplerProperty_LoadInstrument") } }
+public var kAUSamplerProperty_LoadAudioFiles: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerProperty_LoadAudioFiles", []), "AudioToolbox.kAUSamplerProperty_LoadAudioFiles") } }
+public var kInstrumentType_DLSPreset: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentType_DLSPreset", []), "AudioToolbox.kInstrumentType_DLSPreset") } }
+public var kInstrumentType_SF2Preset: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentType_SF2Preset", []), "AudioToolbox.kInstrumentType_SF2Preset") } }
+public var kInstrumentType_AUPreset: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentType_AUPreset", []), "AudioToolbox.kInstrumentType_AUPreset") } }
+public var kInstrumentType_Audiofile: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentType_Audiofile", []), "AudioToolbox.kInstrumentType_Audiofile") } }
+public var kInstrumentType_EXS24: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kInstrumentType_EXS24", []), "AudioToolbox.kInstrumentType_EXS24") } }
+public var kAUSampler_DefaultPercussionBankMSB: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSampler_DefaultPercussionBankMSB", []), "AudioToolbox.kAUSampler_DefaultPercussionBankMSB") } }
+public var kAUSampler_DefaultMelodicBankMSB: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSampler_DefaultMelodicBankMSB", []), "AudioToolbox.kAUSampler_DefaultMelodicBankMSB") } }
+public var kAUSampler_DefaultBankLSB: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSampler_DefaultBankLSB", []), "AudioToolbox.kAUSampler_DefaultBankLSB") } }
+public var kAudioUnitProperty_DeferredRendererPullSize: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_DeferredRendererPullSize", []), "AudioToolbox.kAudioUnitProperty_DeferredRendererPullSize") } }
+public var kAudioUnitProperty_DeferredRendererExtraLatency: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_DeferredRendererExtraLatency", []), "AudioToolbox.kAudioUnitProperty_DeferredRendererExtraLatency") } }
+public var kAudioUnitProperty_DeferredRendererWaitFrames: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioUnitProperty_DeferredRendererWaitFrames", []), "AudioToolbox.kAudioUnitProperty_DeferredRendererWaitFrames") } }
+public var kAUSamplerProperty_LoadPresetFromBank: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerProperty_LoadPresetFromBank", []), "AudioToolbox.kAUSamplerProperty_LoadPresetFromBank") } }
+public var kAUSamplerProperty_BankAndPreset: AudioUnitPropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUSamplerProperty_BankAndPreset", []), "AudioToolbox.kAUSamplerProperty_BankAndPreset") } }
+public var kAUParameterListener_AnyParameter: AudioUnitParameterID { get { Stub.answer(Behaviour.value("AudioToolbox.kAUParameterListener_AnyParameter", []), "AudioToolbox.kAUParameterListener_AnyParameter") } }
+public typealias AUParameterListenerRef = OpaquePointer
+public typealias AUEventListenerRef = AUParameterListenerRef
+public typealias AUParameterListenerBlock = (UnsafeMutableRawPointer?, UnsafePointer<AudioUnitParameter>, AudioUnitParameterValue) -> Void
+public typealias AUEventListenerBlock = (UnsafeMutableRawPointer?, UnsafePointer<AudioUnitEvent>, UInt64, AudioUnitParameterValue) -> Void
+public func AUListenerCreateWithDispatchQueue(_ outListener: UnsafeMutablePointer<AUParameterListenerRef?>, _ inNotificationInterval: Float32, _ inDispatchQueue: dispatch_queue_t, _ inBlock: @escaping AUParameterListenerBlock) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUListenerCreateWithDispatchQueue(_:_:_:_:)", [outListener, inNotificationInterval, inDispatchQueue, inBlock]), "AudioToolbox.AUListenerCreateWithDispatchQueue(_:_:_:_:)") }
+public func AUListenerDispose(_ inListener: AUParameterListenerRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUListenerDispose(_:)", [inListener]), "AudioToolbox.AUListenerDispose(_:)") }
+public func AUListenerAddParameter(_ inListener: AUParameterListenerRef, _ inObject: UnsafeMutableRawPointer?, _ inParameter: UnsafePointer<AudioUnitParameter>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUListenerAddParameter(_:_:_:)", [inListener, inObject, inParameter]), "AudioToolbox.AUListenerAddParameter(_:_:_:)") }
+public func AUListenerRemoveParameter(_ inListener: AUParameterListenerRef, _ inObject: UnsafeMutableRawPointer?, _ inParameter: UnsafePointer<AudioUnitParameter>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUListenerRemoveParameter(_:_:_:)", [inListener, inObject, inParameter]), "AudioToolbox.AUListenerRemoveParameter(_:_:_:)") }
+public func AUParameterSet(_ inSendingListener: AUParameterListenerRef?, _ inSendingObject: UnsafeMutableRawPointer?, _ inParameter: UnsafePointer<AudioUnitParameter>, _ inValue: AudioUnitParameterValue, _ inBufferOffsetInFrames: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUParameterSet(_:_:_:_:_:)", [inSendingListener, inSendingObject, inParameter, inValue, inBufferOffsetInFrames]), "AudioToolbox.AUParameterSet(_:_:_:_:_:)") }
+public func AUParameterListenerNotify(_ inSendingListener: AUParameterListenerRef?, _ inSendingObject: UnsafeMutableRawPointer?, _ inParameter: UnsafePointer<AudioUnitParameter>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUParameterListenerNotify(_:_:_:)", [inSendingListener, inSendingObject, inParameter]), "AudioToolbox.AUParameterListenerNotify(_:_:_:)") }
+public func AUEventListenerCreateWithDispatchQueue(_ outListener: UnsafeMutablePointer<AUEventListenerRef?>, _ inNotificationInterval: Float32, _ inValueChangeGranularity: Float32, _ inDispatchQueue: dispatch_queue_t, _ inBlock: @escaping AUEventListenerBlock) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUEventListenerCreateWithDispatchQueue(_:_:_:_:_:)", [outListener, inNotificationInterval, inValueChangeGranularity, inDispatchQueue, inBlock]), "AudioToolbox.AUEventListenerCreateWithDispatchQueue(_:_:_:_:_:)") }
+public func AUEventListenerAddEventType(_ inListener: AUEventListenerRef, _ inObject: UnsafeMutableRawPointer?, _ inEvent: UnsafePointer<AudioUnitEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUEventListenerAddEventType(_:_:_:)", [inListener, inObject, inEvent]), "AudioToolbox.AUEventListenerAddEventType(_:_:_:)") }
+public func AUEventListenerRemoveEventType(_ inListener: AUEventListenerRef, _ inObject: UnsafeMutableRawPointer?, _ inEvent: UnsafePointer<AudioUnitEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUEventListenerRemoveEventType(_:_:_:)", [inListener, inObject, inEvent]), "AudioToolbox.AUEventListenerRemoveEventType(_:_:_:)") }
+public func AUEventListenerNotify(_ inSendingListener: AUEventListenerRef?, _ inSendingObject: UnsafeMutableRawPointer?, _ inEvent: UnsafePointer<AudioUnitEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.AUEventListenerNotify(_:_:_:)", [inSendingListener, inSendingObject, inEvent]), "AudioToolbox.AUEventListenerNotify(_:_:_:)") }
+public func AUParameterValueFromLinear(_ inLinearValue: Float32, _ inParameter: UnsafePointer<AudioUnitParameter>) -> AudioUnitParameterValue { Stub.answer(Behaviour.value("AudioToolbox.AUParameterValueFromLinear(_:_:)", [inLinearValue, inParameter]), "AudioToolbox.AUParameterValueFromLinear(_:_:)") }
+public func AUParameterValueToLinear(_ inParameterValue: AudioUnitParameterValue, _ inParameter: UnsafePointer<AudioUnitParameter>) -> Float32 { Stub.answer(Behaviour.value("AudioToolbox.AUParameterValueToLinear(_:_:)", [inParameterValue, inParameter]), "AudioToolbox.AUParameterValueToLinear(_:_:)") }
+public func AUParameterFormatValue(_ inParameterValue: Float64, _ inParameter: UnsafePointer<AudioUnitParameter>, _ inTextBuffer: UnsafeMutablePointer<CChar>, _ inDigits: UInt32) -> UnsafeMutablePointer<CChar> { Stub.answer(Behaviour.value("AudioToolbox.AUParameterFormatValue(_:_:_:_:)", [inParameterValue, inParameter, inTextBuffer, inDigits]), "AudioToolbox.AUParameterFormatValue(_:_:_:_:)") }
+public var kCAF_FileType: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_FileType", []), "AudioToolbox.kCAF_FileType") } }
+public var kCAF_FileVersion_Initial: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_FileVersion_Initial", []), "AudioToolbox.kCAF_FileVersion_Initial") } }
+public var kCAF_StreamDescriptionChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_StreamDescriptionChunkID", []), "AudioToolbox.kCAF_StreamDescriptionChunkID") } }
+public var kCAF_AudioDataChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_AudioDataChunkID", []), "AudioToolbox.kCAF_AudioDataChunkID") } }
+public var kCAF_ChannelLayoutChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_ChannelLayoutChunkID", []), "AudioToolbox.kCAF_ChannelLayoutChunkID") } }
+public var kCAF_FillerChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_FillerChunkID", []), "AudioToolbox.kCAF_FillerChunkID") } }
+public var kCAF_MarkerChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_MarkerChunkID", []), "AudioToolbox.kCAF_MarkerChunkID") } }
+public var kCAF_RegionChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_RegionChunkID", []), "AudioToolbox.kCAF_RegionChunkID") } }
+public var kCAF_InstrumentChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_InstrumentChunkID", []), "AudioToolbox.kCAF_InstrumentChunkID") } }
+public var kCAF_MagicCookieID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_MagicCookieID", []), "AudioToolbox.kCAF_MagicCookieID") } }
+public var kCAF_InfoStringsChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_InfoStringsChunkID", []), "AudioToolbox.kCAF_InfoStringsChunkID") } }
+public var kCAF_EditCommentsChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_EditCommentsChunkID", []), "AudioToolbox.kCAF_EditCommentsChunkID") } }
+public var kCAF_PacketTableChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_PacketTableChunkID", []), "AudioToolbox.kCAF_PacketTableChunkID") } }
+public var kCAF_StringsChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_StringsChunkID", []), "AudioToolbox.kCAF_StringsChunkID") } }
+public var kCAF_UUIDChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_UUIDChunkID", []), "AudioToolbox.kCAF_UUIDChunkID") } }
+public var kCAF_PeakChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_PeakChunkID", []), "AudioToolbox.kCAF_PeakChunkID") } }
+public var kCAF_OverviewChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_OverviewChunkID", []), "AudioToolbox.kCAF_OverviewChunkID") } }
+public var kCAF_MIDIChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_MIDIChunkID", []), "AudioToolbox.kCAF_MIDIChunkID") } }
+public var kCAF_UMIDChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_UMIDChunkID", []), "AudioToolbox.kCAF_UMIDChunkID") } }
+public var kCAF_FormatListID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_FormatListID", []), "AudioToolbox.kCAF_FormatListID") } }
+public var kCAF_iXMLChunkID: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_iXMLChunkID", []), "AudioToolbox.kCAF_iXMLChunkID") } }
+public var kCAFMarkerType_Generic: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_Generic", []), "AudioToolbox.kCAFMarkerType_Generic") } }
+public var kCAFMarkerType_ProgramStart: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_ProgramStart", []), "AudioToolbox.kCAFMarkerType_ProgramStart") } }
+public var kCAFMarkerType_ProgramEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_ProgramEnd", []), "AudioToolbox.kCAFMarkerType_ProgramEnd") } }
+public var kCAFMarkerType_TrackStart: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_TrackStart", []), "AudioToolbox.kCAFMarkerType_TrackStart") } }
+public var kCAFMarkerType_TrackEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_TrackEnd", []), "AudioToolbox.kCAFMarkerType_TrackEnd") } }
+public var kCAFMarkerType_Index: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_Index", []), "AudioToolbox.kCAFMarkerType_Index") } }
+public var kCAFMarkerType_RegionStart: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_RegionStart", []), "AudioToolbox.kCAFMarkerType_RegionStart") } }
+public var kCAFMarkerType_RegionEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_RegionEnd", []), "AudioToolbox.kCAFMarkerType_RegionEnd") } }
+public var kCAFMarkerType_RegionSyncPoint: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_RegionSyncPoint", []), "AudioToolbox.kCAFMarkerType_RegionSyncPoint") } }
+public var kCAFMarkerType_SelectionStart: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_SelectionStart", []), "AudioToolbox.kCAFMarkerType_SelectionStart") } }
+public var kCAFMarkerType_SelectionEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_SelectionEnd", []), "AudioToolbox.kCAFMarkerType_SelectionEnd") } }
+public var kCAFMarkerType_EditSourceBegin: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_EditSourceBegin", []), "AudioToolbox.kCAFMarkerType_EditSourceBegin") } }
+public var kCAFMarkerType_EditSourceEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_EditSourceEnd", []), "AudioToolbox.kCAFMarkerType_EditSourceEnd") } }
+public var kCAFMarkerType_EditDestinationBegin: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_EditDestinationBegin", []), "AudioToolbox.kCAFMarkerType_EditDestinationBegin") } }
+public var kCAFMarkerType_EditDestinationEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_EditDestinationEnd", []), "AudioToolbox.kCAFMarkerType_EditDestinationEnd") } }
+public var kCAFMarkerType_SustainLoopStart: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_SustainLoopStart", []), "AudioToolbox.kCAFMarkerType_SustainLoopStart") } }
+public var kCAFMarkerType_SustainLoopEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_SustainLoopEnd", []), "AudioToolbox.kCAFMarkerType_SustainLoopEnd") } }
+public var kCAFMarkerType_ReleaseLoopStart: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_ReleaseLoopStart", []), "AudioToolbox.kCAFMarkerType_ReleaseLoopStart") } }
+public var kCAFMarkerType_ReleaseLoopEnd: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_ReleaseLoopEnd", []), "AudioToolbox.kCAFMarkerType_ReleaseLoopEnd") } }
+public var kCAFMarkerType_SavedPlayPosition: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_SavedPlayPosition", []), "AudioToolbox.kCAFMarkerType_SavedPlayPosition") } }
+public var kCAFMarkerType_Tempo: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_Tempo", []), "AudioToolbox.kCAFMarkerType_Tempo") } }
+public var kCAFMarkerType_TimeSignature: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_TimeSignature", []), "AudioToolbox.kCAFMarkerType_TimeSignature") } }
+public var kCAFMarkerType_KeySignature: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAFMarkerType_KeySignature", []), "AudioToolbox.kCAFMarkerType_KeySignature") } }
+public var kCAF_SMPTE_TimeTypeNone: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeTypeNone", []), "AudioToolbox.kCAF_SMPTE_TimeTypeNone") } }
+public var kCAF_SMPTE_TimeType24: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType24", []), "AudioToolbox.kCAF_SMPTE_TimeType24") } }
+public var kCAF_SMPTE_TimeType25: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType25", []), "AudioToolbox.kCAF_SMPTE_TimeType25") } }
+public var kCAF_SMPTE_TimeType30Drop: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType30Drop", []), "AudioToolbox.kCAF_SMPTE_TimeType30Drop") } }
+public var kCAF_SMPTE_TimeType30: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType30", []), "AudioToolbox.kCAF_SMPTE_TimeType30") } }
+public var kCAF_SMPTE_TimeType2997: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType2997", []), "AudioToolbox.kCAF_SMPTE_TimeType2997") } }
+public var kCAF_SMPTE_TimeType2997Drop: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType2997Drop", []), "AudioToolbox.kCAF_SMPTE_TimeType2997Drop") } }
+public var kCAF_SMPTE_TimeType60: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType60", []), "AudioToolbox.kCAF_SMPTE_TimeType60") } }
+public var kCAF_SMPTE_TimeType5994: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType5994", []), "AudioToolbox.kCAF_SMPTE_TimeType5994") } }
+public var kCAF_SMPTE_TimeType60Drop: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType60Drop", []), "AudioToolbox.kCAF_SMPTE_TimeType60Drop") } }
+public var kCAF_SMPTE_TimeType5994Drop: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType5994Drop", []), "AudioToolbox.kCAF_SMPTE_TimeType5994Drop") } }
+public var kCAF_SMPTE_TimeType50: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType50", []), "AudioToolbox.kCAF_SMPTE_TimeType50") } }
+public var kCAF_SMPTE_TimeType2398: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kCAF_SMPTE_TimeType2398", []), "AudioToolbox.kCAF_SMPTE_TimeType2398") } }
+public func CAShow(_ inObject: UnsafeMutableRawPointer) { Behaviour.call("AudioToolbox.CAShow(_:)", [inObject]) }
+public func CAShowFile(_ inObject: UnsafeMutableRawPointer, _ inFile: UnsafeMutablePointer<FILE>) { Behaviour.call("AudioToolbox.CAShowFile(_:_:)", [inObject, inFile]) }
+public typealias ExtAudioFileRef = OpaquePointer
+public typealias ExtAudioFilePacketTableInfoOverride = Int32
+public var kExtAudioFilePacketTableInfoOverride_UseFileValue: ExtAudioFilePacketTableInfoOverride { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFilePacketTableInfoOverride_UseFileValue", []), "AudioToolbox.kExtAudioFilePacketTableInfoOverride_UseFileValue") } }
+public var kExtAudioFilePacketTableInfoOverride_UseFileValueIfValid: ExtAudioFilePacketTableInfoOverride { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFilePacketTableInfoOverride_UseFileValueIfValid", []), "AudioToolbox.kExtAudioFilePacketTableInfoOverride_UseFileValueIfValid") } }
+public typealias ExtAudioFilePropertyID = UInt32
+public var kExtAudioFileProperty_FileDataFormat: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_FileDataFormat", []), "AudioToolbox.kExtAudioFileProperty_FileDataFormat") } }
+public var kExtAudioFileProperty_FileChannelLayout: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_FileChannelLayout", []), "AudioToolbox.kExtAudioFileProperty_FileChannelLayout") } }
+public var kExtAudioFileProperty_ClientDataFormat: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_ClientDataFormat", []), "AudioToolbox.kExtAudioFileProperty_ClientDataFormat") } }
+public var kExtAudioFileProperty_ClientChannelLayout: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_ClientChannelLayout", []), "AudioToolbox.kExtAudioFileProperty_ClientChannelLayout") } }
+public var kExtAudioFileProperty_CodecManufacturer: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_CodecManufacturer", []), "AudioToolbox.kExtAudioFileProperty_CodecManufacturer") } }
+public var kExtAudioFileProperty_AudioConverter: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_AudioConverter", []), "AudioToolbox.kExtAudioFileProperty_AudioConverter") } }
+public var kExtAudioFileProperty_AudioFile: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_AudioFile", []), "AudioToolbox.kExtAudioFileProperty_AudioFile") } }
+public var kExtAudioFileProperty_FileMaxPacketSize: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_FileMaxPacketSize", []), "AudioToolbox.kExtAudioFileProperty_FileMaxPacketSize") } }
+public var kExtAudioFileProperty_ClientMaxPacketSize: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_ClientMaxPacketSize", []), "AudioToolbox.kExtAudioFileProperty_ClientMaxPacketSize") } }
+public var kExtAudioFileProperty_FileLengthFrames: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_FileLengthFrames", []), "AudioToolbox.kExtAudioFileProperty_FileLengthFrames") } }
+public var kExtAudioFileProperty_ConverterConfig: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_ConverterConfig", []), "AudioToolbox.kExtAudioFileProperty_ConverterConfig") } }
+public var kExtAudioFileProperty_IOBufferSizeBytes: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_IOBufferSizeBytes", []), "AudioToolbox.kExtAudioFileProperty_IOBufferSizeBytes") } }
+public var kExtAudioFileProperty_IOBuffer: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_IOBuffer", []), "AudioToolbox.kExtAudioFileProperty_IOBuffer") } }
+public var kExtAudioFileProperty_PacketTable: ExtAudioFilePropertyID { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileProperty_PacketTable", []), "AudioToolbox.kExtAudioFileProperty_PacketTable") } }
+public var kExtAudioFileError_InvalidProperty: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_InvalidProperty", []), "AudioToolbox.kExtAudioFileError_InvalidProperty") } }
+public var kExtAudioFileError_InvalidPropertySize: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_InvalidPropertySize", []), "AudioToolbox.kExtAudioFileError_InvalidPropertySize") } }
+public var kExtAudioFileError_NonPCMClientFormat: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_NonPCMClientFormat", []), "AudioToolbox.kExtAudioFileError_NonPCMClientFormat") } }
+public var kExtAudioFileError_InvalidChannelMap: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_InvalidChannelMap", []), "AudioToolbox.kExtAudioFileError_InvalidChannelMap") } }
+public var kExtAudioFileError_InvalidOperationOrder: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_InvalidOperationOrder", []), "AudioToolbox.kExtAudioFileError_InvalidOperationOrder") } }
+public var kExtAudioFileError_InvalidDataFormat: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_InvalidDataFormat", []), "AudioToolbox.kExtAudioFileError_InvalidDataFormat") } }
+public var kExtAudioFileError_MaxPacketSizeUnknown: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_MaxPacketSizeUnknown", []), "AudioToolbox.kExtAudioFileError_MaxPacketSizeUnknown") } }
+public var kExtAudioFileError_InvalidSeek: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_InvalidSeek", []), "AudioToolbox.kExtAudioFileError_InvalidSeek") } }
+public var kExtAudioFileError_AsyncWriteTooLarge: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_AsyncWriteTooLarge", []), "AudioToolbox.kExtAudioFileError_AsyncWriteTooLarge") } }
+public var kExtAudioFileError_AsyncWriteBufferOverflow: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_AsyncWriteBufferOverflow", []), "AudioToolbox.kExtAudioFileError_AsyncWriteBufferOverflow") } }
+public var kExtAudioFileError_CodecUnavailableInputConsumed: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_CodecUnavailableInputConsumed", []), "AudioToolbox.kExtAudioFileError_CodecUnavailableInputConsumed") } }
+public var kExtAudioFileError_CodecUnavailableInputNotConsumed: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kExtAudioFileError_CodecUnavailableInputNotConsumed", []), "AudioToolbox.kExtAudioFileError_CodecUnavailableInputNotConsumed") } }
+public func ExtAudioFileOpenURL(_ inURL: CFURL, _ outExtAudioFile: UnsafeMutablePointer<ExtAudioFileRef?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileOpenURL(_:_:)", [inURL, outExtAudioFile]), "AudioToolbox.ExtAudioFileOpenURL(_:_:)") }
+public func ExtAudioFileWrapAudioFileID(_ inFileID: AudioFileID, _ inForWriting: Bool, _ outExtAudioFile: UnsafeMutablePointer<ExtAudioFileRef?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileWrapAudioFileID(_:_:_:)", [inFileID, inForWriting, outExtAudioFile]), "AudioToolbox.ExtAudioFileWrapAudioFileID(_:_:_:)") }
+public func ExtAudioFileDispose(_ inExtAudioFile: ExtAudioFileRef) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileDispose(_:)", [inExtAudioFile]), "AudioToolbox.ExtAudioFileDispose(_:)") }
+public func ExtAudioFileSeek(_ inExtAudioFile: ExtAudioFileRef, _ inFrameOffset: Int64) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileSeek(_:_:)", [inExtAudioFile, inFrameOffset]), "AudioToolbox.ExtAudioFileSeek(_:_:)") }
+public func ExtAudioFileTell(_ inExtAudioFile: ExtAudioFileRef, _ outFrameOffset: UnsafeMutablePointer<Int64>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileTell(_:_:)", [inExtAudioFile, outFrameOffset]), "AudioToolbox.ExtAudioFileTell(_:_:)") }
+public func ExtAudioFileGetProperty(_ inExtAudioFile: ExtAudioFileRef, _ inPropertyID: ExtAudioFilePropertyID, _ ioPropertyDataSize: UnsafeMutablePointer<UInt32>, _ outPropertyData: UnsafeMutableRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileGetProperty(_:_:_:_:)", [inExtAudioFile, inPropertyID, ioPropertyDataSize, outPropertyData]), "AudioToolbox.ExtAudioFileGetProperty(_:_:_:_:)") }
+public func ExtAudioFileSetProperty(_ inExtAudioFile: ExtAudioFileRef, _ inPropertyID: ExtAudioFilePropertyID, _ inPropertyDataSize: UInt32, _ inPropertyData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.ExtAudioFileSetProperty(_:_:_:_:)", [inExtAudioFile, inPropertyID, inPropertyDataSize, inPropertyData]), "AudioToolbox.ExtAudioFileSetProperty(_:_:_:_:)") }
+public typealias MusicDeviceInstrumentID = UInt32
+public var kMusicNoteEvent_UseGroupInstrument: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicNoteEvent_UseGroupInstrument", []), "AudioToolbox.kMusicNoteEvent_UseGroupInstrument") } }
+public var kMusicNoteEvent_Unused: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicNoteEvent_Unused", []), "AudioToolbox.kMusicNoteEvent_Unused") } }
+public typealias MusicDeviceGroupID = UInt32
+public typealias NoteInstanceID = UInt32
+public typealias MusicDeviceComponent = AudioComponentInstance
+public func MusicDeviceMIDIEvent(_ inUnit: MusicDeviceComponent, _ inStatus: UInt32, _ inData1: UInt32, _ inData2: UInt32, _ inOffsetSampleFrame: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicDeviceMIDIEvent(_:_:_:_:_:)", [inUnit, inStatus, inData1, inData2, inOffsetSampleFrame]), "AudioToolbox.MusicDeviceMIDIEvent(_:_:_:_:_:)") }
+public func MusicDeviceSysEx(_ inUnit: MusicDeviceComponent, _ inData: UnsafePointer<UInt8>, _ inLength: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicDeviceSysEx(_:_:_:)", [inUnit, inData, inLength]), "AudioToolbox.MusicDeviceSysEx(_:_:_:)") }
+public func MusicDeviceStartNote(_ inUnit: MusicDeviceComponent, _ inInstrument: MusicDeviceInstrumentID, _ inGroupID: MusicDeviceGroupID, _ outNoteInstanceID: UnsafeMutablePointer<NoteInstanceID>, _ inOffsetSampleFrame: UInt32, _ inParams: UnsafePointer<MusicDeviceNoteParams>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicDeviceStartNote(_:_:_:_:_:_:)", [inUnit, inInstrument, inGroupID, outNoteInstanceID, inOffsetSampleFrame, inParams]), "AudioToolbox.MusicDeviceStartNote(_:_:_:_:_:_:)") }
+public func MusicDeviceStopNote(_ inUnit: MusicDeviceComponent, _ inGroupID: MusicDeviceGroupID, _ inNoteInstanceID: NoteInstanceID, _ inOffsetSampleFrame: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicDeviceStopNote(_:_:_:_:)", [inUnit, inGroupID, inNoteInstanceID, inOffsetSampleFrame]), "AudioToolbox.MusicDeviceStopNote(_:_:_:_:)") }
+public var kMusicDeviceRange: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceRange", []), "AudioToolbox.kMusicDeviceRange") } }
+public var kMusicDeviceMIDIEventSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceMIDIEventSelect", []), "AudioToolbox.kMusicDeviceMIDIEventSelect") } }
+public var kMusicDeviceSysExSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceSysExSelect", []), "AudioToolbox.kMusicDeviceSysExSelect") } }
+public var kMusicDevicePrepareInstrumentSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDevicePrepareInstrumentSelect", []), "AudioToolbox.kMusicDevicePrepareInstrumentSelect") } }
+public var kMusicDeviceReleaseInstrumentSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceReleaseInstrumentSelect", []), "AudioToolbox.kMusicDeviceReleaseInstrumentSelect") } }
+public var kMusicDeviceStartNoteSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceStartNoteSelect", []), "AudioToolbox.kMusicDeviceStartNoteSelect") } }
+public var kMusicDeviceStopNoteSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceStopNoteSelect", []), "AudioToolbox.kMusicDeviceStopNoteSelect") } }
+public var kMusicDeviceMIDIEventListSelect: Int { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicDeviceMIDIEventListSelect", []), "AudioToolbox.kMusicDeviceMIDIEventListSelect") } }
+public typealias MusicDeviceMIDIEventProc = @convention(c) (UnsafeMutableRawPointer, UInt32, UInt32, UInt32, UInt32) -> OSStatus
+public typealias MusicDeviceSysExProc = @convention(c) (UnsafeMutableRawPointer, UnsafePointer<UInt8>, UInt32) -> OSStatus
+public typealias MusicDeviceStopNoteProc = @convention(c) (UnsafeMutableRawPointer, MusicDeviceGroupID, NoteInstanceID, UInt32) -> OSStatus
+public var kMusicEventType_NULL: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_NULL", []), "AudioToolbox.kMusicEventType_NULL") } }
+public var kMusicEventType_ExtendedNote: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_ExtendedNote", []), "AudioToolbox.kMusicEventType_ExtendedNote") } }
+public var kMusicEventType_ExtendedTempo: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_ExtendedTempo", []), "AudioToolbox.kMusicEventType_ExtendedTempo") } }
+public var kMusicEventType_User: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_User", []), "AudioToolbox.kMusicEventType_User") } }
+public var kMusicEventType_Meta: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_Meta", []), "AudioToolbox.kMusicEventType_Meta") } }
+public var kMusicEventType_MIDINoteMessage: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_MIDINoteMessage", []), "AudioToolbox.kMusicEventType_MIDINoteMessage") } }
+public var kMusicEventType_MIDIChannelMessage: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_MIDIChannelMessage", []), "AudioToolbox.kMusicEventType_MIDIChannelMessage") } }
+public var kMusicEventType_MIDIRawData: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_MIDIRawData", []), "AudioToolbox.kMusicEventType_MIDIRawData") } }
+public var kMusicEventType_Parameter: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_Parameter", []), "AudioToolbox.kMusicEventType_Parameter") } }
+public var kMusicEventType_AUPreset: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicEventType_AUPreset", []), "AudioToolbox.kMusicEventType_AUPreset") } }
+public typealias MusicEventType = UInt32
+public typealias MusicTimeStamp = Float64
+public var kMusicTimeStamp_EndOfTrack: Double { get { Stub.answer(Behaviour.value("AudioToolbox.kMusicTimeStamp_EndOfTrack", []), "AudioToolbox.kMusicTimeStamp_EndOfTrack") } }
+public typealias MusicPlayer = OpaquePointer
+public typealias MusicSequence = OpaquePointer
+public typealias MusicTrack = OpaquePointer
+public typealias MusicEventIterator = OpaquePointer
+public var kAudioToolboxErr_InvalidSequenceType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_InvalidSequenceType", []), "AudioToolbox.kAudioToolboxErr_InvalidSequenceType") } }
+public var kAudioToolboxErr_TrackIndexError: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_TrackIndexError", []), "AudioToolbox.kAudioToolboxErr_TrackIndexError") } }
+public var kAudioToolboxErr_TrackNotFound: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_TrackNotFound", []), "AudioToolbox.kAudioToolboxErr_TrackNotFound") } }
+public var kAudioToolboxErr_EndOfTrack: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_EndOfTrack", []), "AudioToolbox.kAudioToolboxErr_EndOfTrack") } }
+public var kAudioToolboxErr_StartOfTrack: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_StartOfTrack", []), "AudioToolbox.kAudioToolboxErr_StartOfTrack") } }
+public var kAudioToolboxErr_IllegalTrackDestination: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_IllegalTrackDestination", []), "AudioToolbox.kAudioToolboxErr_IllegalTrackDestination") } }
+public var kAudioToolboxErr_NoSequence: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_NoSequence", []), "AudioToolbox.kAudioToolboxErr_NoSequence") } }
+public var kAudioToolboxErr_InvalidEventType: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_InvalidEventType", []), "AudioToolbox.kAudioToolboxErr_InvalidEventType") } }
+public var kAudioToolboxErr_InvalidPlayerState: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_InvalidPlayerState", []), "AudioToolbox.kAudioToolboxErr_InvalidPlayerState") } }
+public var kAudioToolboxErr_CannotDoInCurrentContext: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxErr_CannotDoInCurrentContext", []), "AudioToolbox.kAudioToolboxErr_CannotDoInCurrentContext") } }
+public var kAudioToolboxError_NoTrackDestination: OSStatus { get { Stub.answer(Behaviour.value("AudioToolbox.kAudioToolboxError_NoTrackDestination", []), "AudioToolbox.kAudioToolboxError_NoTrackDestination") } }
+public var kSequenceTrackProperty_LoopInfo: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_LoopInfo", []), "AudioToolbox.kSequenceTrackProperty_LoopInfo") } }
+public var kSequenceTrackProperty_OffsetTime: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_OffsetTime", []), "AudioToolbox.kSequenceTrackProperty_OffsetTime") } }
+public var kSequenceTrackProperty_MuteStatus: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_MuteStatus", []), "AudioToolbox.kSequenceTrackProperty_MuteStatus") } }
+public var kSequenceTrackProperty_SoloStatus: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_SoloStatus", []), "AudioToolbox.kSequenceTrackProperty_SoloStatus") } }
+public var kSequenceTrackProperty_AutomatedParameters: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_AutomatedParameters", []), "AudioToolbox.kSequenceTrackProperty_AutomatedParameters") } }
+public var kSequenceTrackProperty_TrackLength: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_TrackLength", []), "AudioToolbox.kSequenceTrackProperty_TrackLength") } }
+public var kSequenceTrackProperty_TimeResolution: UInt32 { get { Stub.answer(Behaviour.value("AudioToolbox.kSequenceTrackProperty_TimeResolution", []), "AudioToolbox.kSequenceTrackProperty_TimeResolution") } }
+public func NewMusicPlayer(_ outPlayer: UnsafeMutablePointer<MusicPlayer?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.NewMusicPlayer(_:)", [outPlayer]), "AudioToolbox.NewMusicPlayer(_:)") }
+public func DisposeMusicPlayer(_ inPlayer: MusicPlayer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.DisposeMusicPlayer(_:)", [inPlayer]), "AudioToolbox.DisposeMusicPlayer(_:)") }
+public func MusicPlayerSetSequence(_ inPlayer: MusicPlayer, _ inSequence: MusicSequence?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerSetSequence(_:_:)", [inPlayer, inSequence]), "AudioToolbox.MusicPlayerSetSequence(_:_:)") }
+public func MusicPlayerGetSequence(_ inPlayer: MusicPlayer, _ outSequence: UnsafeMutablePointer<MusicSequence?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerGetSequence(_:_:)", [inPlayer, outSequence]), "AudioToolbox.MusicPlayerGetSequence(_:_:)") }
+public func MusicPlayerSetTime(_ inPlayer: MusicPlayer, _ inTime: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerSetTime(_:_:)", [inPlayer, inTime]), "AudioToolbox.MusicPlayerSetTime(_:_:)") }
+public func MusicPlayerGetTime(_ inPlayer: MusicPlayer, _ outTime: UnsafeMutablePointer<MusicTimeStamp>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerGetTime(_:_:)", [inPlayer, outTime]), "AudioToolbox.MusicPlayerGetTime(_:_:)") }
+public func MusicPlayerGetHostTimeForBeats(_ inPlayer: MusicPlayer, _ inBeats: MusicTimeStamp, _ outHostTime: UnsafeMutablePointer<UInt64>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerGetHostTimeForBeats(_:_:_:)", [inPlayer, inBeats, outHostTime]), "AudioToolbox.MusicPlayerGetHostTimeForBeats(_:_:_:)") }
+public func MusicPlayerGetBeatsForHostTime(_ inPlayer: MusicPlayer, _ inHostTime: UInt64, _ outBeats: UnsafeMutablePointer<MusicTimeStamp>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerGetBeatsForHostTime(_:_:_:)", [inPlayer, inHostTime, outBeats]), "AudioToolbox.MusicPlayerGetBeatsForHostTime(_:_:_:)") }
+public func MusicPlayerPreroll(_ inPlayer: MusicPlayer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerPreroll(_:)", [inPlayer]), "AudioToolbox.MusicPlayerPreroll(_:)") }
+public func MusicPlayerStart(_ inPlayer: MusicPlayer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerStart(_:)", [inPlayer]), "AudioToolbox.MusicPlayerStart(_:)") }
+public func MusicPlayerStop(_ inPlayer: MusicPlayer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerStop(_:)", [inPlayer]), "AudioToolbox.MusicPlayerStop(_:)") }
+public func MusicPlayerSetPlayRateScalar(_ inPlayer: MusicPlayer, _ inScaleRate: Float64) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerSetPlayRateScalar(_:_:)", [inPlayer, inScaleRate]), "AudioToolbox.MusicPlayerSetPlayRateScalar(_:_:)") }
+public func MusicPlayerGetPlayRateScalar(_ inPlayer: MusicPlayer, _ outScaleRate: UnsafeMutablePointer<Float64>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicPlayerGetPlayRateScalar(_:_:)", [inPlayer, outScaleRate]), "AudioToolbox.MusicPlayerGetPlayRateScalar(_:_:)") }
+public func NewMusicSequence(_ outSequence: UnsafeMutablePointer<MusicSequence?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.NewMusicSequence(_:)", [outSequence]), "AudioToolbox.NewMusicSequence(_:)") }
+public func DisposeMusicSequence(_ inSequence: MusicSequence) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.DisposeMusicSequence(_:)", [inSequence]), "AudioToolbox.DisposeMusicSequence(_:)") }
+public func MusicSequenceNewTrack(_ inSequence: MusicSequence, _ outTrack: UnsafeMutablePointer<MusicTrack?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceNewTrack(_:_:)", [inSequence, outTrack]), "AudioToolbox.MusicSequenceNewTrack(_:_:)") }
+public func MusicSequenceDisposeTrack(_ inSequence: MusicSequence, _ inTrack: MusicTrack) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceDisposeTrack(_:_:)", [inSequence, inTrack]), "AudioToolbox.MusicSequenceDisposeTrack(_:_:)") }
+public func MusicSequenceGetTrackCount(_ inSequence: MusicSequence, _ outNumberOfTracks: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetTrackCount(_:_:)", [inSequence, outNumberOfTracks]), "AudioToolbox.MusicSequenceGetTrackCount(_:_:)") }
+public func MusicSequenceGetIndTrack(_ inSequence: MusicSequence, _ inTrackIndex: UInt32, _ outTrack: UnsafeMutablePointer<MusicTrack?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetIndTrack(_:_:_:)", [inSequence, inTrackIndex, outTrack]), "AudioToolbox.MusicSequenceGetIndTrack(_:_:_:)") }
+public func MusicSequenceGetTrackIndex(_ inSequence: MusicSequence, _ inTrack: MusicTrack, _ outTrackIndex: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetTrackIndex(_:_:_:)", [inSequence, inTrack, outTrackIndex]), "AudioToolbox.MusicSequenceGetTrackIndex(_:_:_:)") }
+public func MusicSequenceGetTempoTrack(_ inSequence: MusicSequence, _ outTrack: UnsafeMutablePointer<MusicTrack?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetTempoTrack(_:_:)", [inSequence, outTrack]), "AudioToolbox.MusicSequenceGetTempoTrack(_:_:)") }
+public func MusicSequenceSetAUGraph(_ inSequence: MusicSequence, _ inGraph: AUGraph?) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceSetAUGraph(_:_:)", [inSequence, inGraph]), "AudioToolbox.MusicSequenceSetAUGraph(_:_:)") }
+public func MusicSequenceGetAUGraph(_ inSequence: MusicSequence, _ outGraph: UnsafeMutablePointer<AUGraph?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetAUGraph(_:_:)", [inSequence, outGraph]), "AudioToolbox.MusicSequenceGetAUGraph(_:_:)") }
+public func MusicSequenceSetSequenceType(_ inSequence: MusicSequence, _ inType: MusicSequenceType) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceSetSequenceType(_:_:)", [inSequence, inType]), "AudioToolbox.MusicSequenceSetSequenceType(_:_:)") }
+public func MusicSequenceGetSequenceType(_ inSequence: MusicSequence, _ outType: UnsafeMutablePointer<MusicSequenceType>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetSequenceType(_:_:)", [inSequence, outType]), "AudioToolbox.MusicSequenceGetSequenceType(_:_:)") }
+public func MusicSequenceFileLoad(_ inSequence: MusicSequence, _ inFileRef: CFURL, _ inFileTypeHint: MusicSequenceFileTypeID, _ inFlags: MusicSequenceLoadFlags) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceFileLoad(_:_:_:_:)", [inSequence, inFileRef, inFileTypeHint, inFlags]), "AudioToolbox.MusicSequenceFileLoad(_:_:_:_:)") }
+public func MusicSequenceFileLoadData(_ inSequence: MusicSequence, _ inData: CFData, _ inFileTypeHint: MusicSequenceFileTypeID, _ inFlags: MusicSequenceLoadFlags) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceFileLoadData(_:_:_:_:)", [inSequence, inData, inFileTypeHint, inFlags]), "AudioToolbox.MusicSequenceFileLoadData(_:_:_:_:)") }
+public func MusicSequenceSetSMPTEResolution(_ fps: Int8, _ ticks: UInt8) -> Int16 { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceSetSMPTEResolution(_:_:)", [fps, ticks]), "AudioToolbox.MusicSequenceSetSMPTEResolution(_:_:)") }
+public func MusicSequenceGetSMPTEResolution(_ inRes: Int16, _ fps: UnsafeMutablePointer<Int8>, _ ticks: UnsafeMutablePointer<UInt8>) { Behaviour.call("AudioToolbox.MusicSequenceGetSMPTEResolution(_:_:_:)", [inRes, fps, ticks]) }
+public func MusicSequenceFileCreate(_ inSequence: MusicSequence, _ inFileRef: CFURL, _ inFileType: MusicSequenceFileTypeID, _ inFlags: MusicSequenceFileFlags, _ inResolution: Int16) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceFileCreate(_:_:_:_:_:)", [inSequence, inFileRef, inFileType, inFlags, inResolution]), "AudioToolbox.MusicSequenceFileCreate(_:_:_:_:_:)") }
+public func MusicSequenceFileCreateData(_ inSequence: MusicSequence, _ inFileType: MusicSequenceFileTypeID, _ inFlags: MusicSequenceFileFlags, _ inResolution: Int16, _ outData: UnsafeMutablePointer<Unmanaged<CFData>?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceFileCreateData(_:_:_:_:_:)", [inSequence, inFileType, inFlags, inResolution, outData]), "AudioToolbox.MusicSequenceFileCreateData(_:_:_:_:_:)") }
+public func MusicSequenceReverse(_ inSequence: MusicSequence) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceReverse(_:)", [inSequence]), "AudioToolbox.MusicSequenceReverse(_:)") }
+public func MusicSequenceGetSecondsForBeats(_ inSequence: MusicSequence, _ inBeats: MusicTimeStamp, _ outSeconds: UnsafeMutablePointer<Float64>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetSecondsForBeats(_:_:_:)", [inSequence, inBeats, outSeconds]), "AudioToolbox.MusicSequenceGetSecondsForBeats(_:_:_:)") }
+public func MusicSequenceGetBeatsForSeconds(_ inSequence: MusicSequence, _ inSeconds: Float64, _ outBeats: UnsafeMutablePointer<MusicTimeStamp>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetBeatsForSeconds(_:_:_:)", [inSequence, inSeconds, outBeats]), "AudioToolbox.MusicSequenceGetBeatsForSeconds(_:_:_:)") }
+public func MusicSequenceBeatsToBarBeatTime(_ inSequence: MusicSequence, _ inBeats: MusicTimeStamp, _ inSubbeatDivisor: UInt32, _ outBarBeatTime: UnsafeMutablePointer<CABarBeatTime>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceBeatsToBarBeatTime(_:_:_:_:)", [inSequence, inBeats, inSubbeatDivisor, outBarBeatTime]), "AudioToolbox.MusicSequenceBeatsToBarBeatTime(_:_:_:_:)") }
+public func MusicSequenceBarBeatTimeToBeats(_ inSequence: MusicSequence, _ inBarBeatTime: UnsafePointer<CABarBeatTime>, _ outBeats: UnsafeMutablePointer<MusicTimeStamp>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceBarBeatTimeToBeats(_:_:_:)", [inSequence, inBarBeatTime, outBeats]), "AudioToolbox.MusicSequenceBarBeatTimeToBeats(_:_:_:)") }
+public func MusicSequenceGetInfoDictionary(_ inSequence: MusicSequence) -> CFDictionary { Stub.answer(Behaviour.value("AudioToolbox.MusicSequenceGetInfoDictionary(_:)", [inSequence]), "AudioToolbox.MusicSequenceGetInfoDictionary(_:)") }
+public func MusicTrackGetSequence(_ inTrack: MusicTrack, _ outSequence: UnsafeMutablePointer<MusicSequence?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackGetSequence(_:_:)", [inTrack, outSequence]), "AudioToolbox.MusicTrackGetSequence(_:_:)") }
+public func MusicTrackSetDestNode(_ inTrack: MusicTrack, _ inNode: AUNode) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackSetDestNode(_:_:)", [inTrack, inNode]), "AudioToolbox.MusicTrackSetDestNode(_:_:)") }
+public func MusicTrackGetDestNode(_ inTrack: MusicTrack, _ outNode: UnsafeMutablePointer<AUNode>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackGetDestNode(_:_:)", [inTrack, outNode]), "AudioToolbox.MusicTrackGetDestNode(_:_:)") }
+public func MusicTrackSetProperty(_ inTrack: MusicTrack, _ inPropertyID: UInt32, _ inData: UnsafeMutableRawPointer, _ inLength: UInt32) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackSetProperty(_:_:_:_:)", [inTrack, inPropertyID, inData, inLength]), "AudioToolbox.MusicTrackSetProperty(_:_:_:_:)") }
+public func MusicTrackGetProperty(_ inTrack: MusicTrack, _ inPropertyID: UInt32, _ outData: UnsafeMutableRawPointer, _ ioLength: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackGetProperty(_:_:_:_:)", [inTrack, inPropertyID, outData, ioLength]), "AudioToolbox.MusicTrackGetProperty(_:_:_:_:)") }
+public func MusicTrackMoveEvents(_ inTrack: MusicTrack, _ inStartTime: MusicTimeStamp, _ inEndTime: MusicTimeStamp, _ inMoveTime: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackMoveEvents(_:_:_:_:)", [inTrack, inStartTime, inEndTime, inMoveTime]), "AudioToolbox.MusicTrackMoveEvents(_:_:_:_:)") }
+public func MusicTrackClear(_ inTrack: MusicTrack, _ inStartTime: MusicTimeStamp, _ inEndTime: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackClear(_:_:_:)", [inTrack, inStartTime, inEndTime]), "AudioToolbox.MusicTrackClear(_:_:_:)") }
+public func MusicTrackCut(_ inTrack: MusicTrack, _ inStartTime: MusicTimeStamp, _ inEndTime: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackCut(_:_:_:)", [inTrack, inStartTime, inEndTime]), "AudioToolbox.MusicTrackCut(_:_:_:)") }
+public func MusicTrackCopyInsert(_ inSourceTrack: MusicTrack, _ inSourceStartTime: MusicTimeStamp, _ inSourceEndTime: MusicTimeStamp, _ inDestTrack: MusicTrack, _ inDestInsertTime: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackCopyInsert(_:_:_:_:_:)", [inSourceTrack, inSourceStartTime, inSourceEndTime, inDestTrack, inDestInsertTime]), "AudioToolbox.MusicTrackCopyInsert(_:_:_:_:_:)") }
+public func MusicTrackMerge(_ inSourceTrack: MusicTrack, _ inSourceStartTime: MusicTimeStamp, _ inSourceEndTime: MusicTimeStamp, _ inDestTrack: MusicTrack, _ inDestInsertTime: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackMerge(_:_:_:_:_:)", [inSourceTrack, inSourceStartTime, inSourceEndTime, inDestTrack, inDestInsertTime]), "AudioToolbox.MusicTrackMerge(_:_:_:_:_:)") }
+public func MusicTrackNewMIDINoteEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inMessage: UnsafePointer<MIDINoteMessage>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewMIDINoteEvent(_:_:_:)", [inTrack, inTimeStamp, inMessage]), "AudioToolbox.MusicTrackNewMIDINoteEvent(_:_:_:)") }
+public func MusicTrackNewMIDIChannelEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inMessage: UnsafePointer<MIDIChannelMessage>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewMIDIChannelEvent(_:_:_:)", [inTrack, inTimeStamp, inMessage]), "AudioToolbox.MusicTrackNewMIDIChannelEvent(_:_:_:)") }
+public func MusicTrackNewMIDIRawDataEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inRawData: UnsafePointer<MIDIRawData>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewMIDIRawDataEvent(_:_:_:)", [inTrack, inTimeStamp, inRawData]), "AudioToolbox.MusicTrackNewMIDIRawDataEvent(_:_:_:)") }
+public func MusicTrackNewExtendedNoteEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inInfo: UnsafePointer<ExtendedNoteOnEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewExtendedNoteEvent(_:_:_:)", [inTrack, inTimeStamp, inInfo]), "AudioToolbox.MusicTrackNewExtendedNoteEvent(_:_:_:)") }
+public func MusicTrackNewParameterEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inInfo: UnsafePointer<ParameterEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewParameterEvent(_:_:_:)", [inTrack, inTimeStamp, inInfo]), "AudioToolbox.MusicTrackNewParameterEvent(_:_:_:)") }
+public func MusicTrackNewExtendedTempoEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inBPM: Float64) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewExtendedTempoEvent(_:_:_:)", [inTrack, inTimeStamp, inBPM]), "AudioToolbox.MusicTrackNewExtendedTempoEvent(_:_:_:)") }
+public func MusicTrackNewMetaEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inMetaEvent: UnsafePointer<MIDIMetaEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewMetaEvent(_:_:_:)", [inTrack, inTimeStamp, inMetaEvent]), "AudioToolbox.MusicTrackNewMetaEvent(_:_:_:)") }
+public func MusicTrackNewUserEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inUserData: UnsafePointer<MusicEventUserData>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewUserEvent(_:_:_:)", [inTrack, inTimeStamp, inUserData]), "AudioToolbox.MusicTrackNewUserEvent(_:_:_:)") }
+public func MusicTrackNewAUPresetEvent(_ inTrack: MusicTrack, _ inTimeStamp: MusicTimeStamp, _ inPresetEvent: UnsafePointer<AUPresetEvent>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicTrackNewAUPresetEvent(_:_:_:)", [inTrack, inTimeStamp, inPresetEvent]), "AudioToolbox.MusicTrackNewAUPresetEvent(_:_:_:)") }
+public func NewMusicEventIterator(_ inTrack: MusicTrack, _ outIterator: UnsafeMutablePointer<MusicEventIterator?>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.NewMusicEventIterator(_:_:)", [inTrack, outIterator]), "AudioToolbox.NewMusicEventIterator(_:_:)") }
+public func DisposeMusicEventIterator(_ inIterator: MusicEventIterator) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.DisposeMusicEventIterator(_:)", [inIterator]), "AudioToolbox.DisposeMusicEventIterator(_:)") }
+public func MusicEventIteratorSeek(_ inIterator: MusicEventIterator, _ inTimeStamp: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorSeek(_:_:)", [inIterator, inTimeStamp]), "AudioToolbox.MusicEventIteratorSeek(_:_:)") }
+public func MusicEventIteratorNextEvent(_ inIterator: MusicEventIterator) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorNextEvent(_:)", [inIterator]), "AudioToolbox.MusicEventIteratorNextEvent(_:)") }
+public func MusicEventIteratorPreviousEvent(_ inIterator: MusicEventIterator) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorPreviousEvent(_:)", [inIterator]), "AudioToolbox.MusicEventIteratorPreviousEvent(_:)") }
+public func MusicEventIteratorGetEventInfo(_ inIterator: MusicEventIterator, _ outTimeStamp: UnsafeMutablePointer<MusicTimeStamp>, _ outEventType: UnsafeMutablePointer<MusicEventType>, _ outEventData: UnsafeMutablePointer<UnsafeRawPointer?>, _ outEventDataSize: UnsafeMutablePointer<UInt32>) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorGetEventInfo(_:_:_:_:_:)", [inIterator, outTimeStamp, outEventType, outEventData, outEventDataSize]), "AudioToolbox.MusicEventIteratorGetEventInfo(_:_:_:_:_:)") }
+public func MusicEventIteratorSetEventInfo(_ inIterator: MusicEventIterator, _ inEventType: MusicEventType, _ inEventData: UnsafeRawPointer) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorSetEventInfo(_:_:_:)", [inIterator, inEventType, inEventData]), "AudioToolbox.MusicEventIteratorSetEventInfo(_:_:_:)") }
+public func MusicEventIteratorSetEventTime(_ inIterator: MusicEventIterator, _ inTimeStamp: MusicTimeStamp) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorSetEventTime(_:_:)", [inIterator, inTimeStamp]), "AudioToolbox.MusicEventIteratorSetEventTime(_:_:)") }
+public func MusicEventIteratorDeleteEvent(_ inIterator: MusicEventIterator) -> OSStatus { Stub.answer(Behaviour.value("AudioToolbox.MusicEventIteratorDeleteEvent(_:)", [inIterator]), "AudioToolbox.MusicEventIteratorDeleteEvent(_:)") }

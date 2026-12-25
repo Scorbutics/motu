@@ -11,7 +11,7 @@
 //   @Model           Sources/Device/SwiftDataMacros: the engine's Observation, and PersistentModel
 //
 // Not kept: schema options (unique, external storage, indices), inverse relationships and delete rules,
-// migrations, history, CloudKit. A model's own properties are observed, so a fetched model that changes
+// migrations (a plan is taken and never run), history, CloudKit. A model's own properties are observed, so a fetched model that changes
 // redraws the view that shows it.
 @_exported import Foundation
 @_exported import Observation
@@ -49,7 +49,7 @@ public macro Index<T>(_ indices: [PartialKeyPath<T>]...) = #externalMacro(module
 public protocol PersistentModel: AnyObject, Observable, Hashable, Identifiable {}
 
 /// A model's identity in its store.
-public struct PersistentIdentifier: Hashable, Comparable, Sendable, CustomStringConvertible {
+public struct PersistentIdentifier: Hashable, Comparable, Codable, Sendable, CustomStringConvertible {
     let number: Int
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.number < rhs.number }
     public var description: String { "PersistentIdentifier(\(number))" }
@@ -112,14 +112,18 @@ public final class Schema: Hashable {
     public convenience init(_ types: any PersistentModel.Type..., version: Version = Version(1, 0, 0)) {
         self.init(types, version: version)
     }
+    public convenience init(versionedSchema: any VersionedSchema.Type) {
+        self.init(versionedSchema.models, version: versionedSchema.versionIdentifier)
+    }
     public var version: Version
     public static func == (lhs: Schema, rhs: Schema) -> Bool { lhs.entities == rhs.entities }
     public func hash(into hasher: inout Hasher) { hasher.combine(entities) }
 
-    public struct Version: Hashable, Codable, Sendable, CustomStringConvertible {
+    public struct Version: Hashable, Comparable, Codable, Sendable, CustomStringConvertible {
         public let major: Int, minor: Int, patch: Int
         public init(_ major: Int, _ minor: Int, _ patch: Int) { self.major = major; self.minor = minor; self.patch = patch }
         public var description: String { "\(major).\(minor).\(patch)" }
+        public static func < (lhs: Version, rhs: Version) -> Bool { (lhs.major, lhs.minor, lhs.patch) < (rhs.major, rhs.minor, rhs.patch) }
     }
 
     public enum Attribute {
@@ -143,11 +147,33 @@ public final class Schema: Hashable {
     }
 }
 
+// MARK: - Versions
+
+/// The models of one version of an app's store.
+public protocol VersionedSchema {
+    static var models: [any PersistentModel.Type] { get }
+    static var versionIdentifier: Schema.Version { get }
+}
+
+/// What takes a store from one version to the next. The store here is new at every launch: no stage ever runs.
+public protocol SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { get }
+    static var stages: [MigrationStage] { get }
+}
+
+public enum MigrationStage {
+    case lightweight(fromVersion: any VersionedSchema.Type, toVersion: any VersionedSchema.Type)
+    case custom(fromVersion: any VersionedSchema.Type, toVersion: any VersionedSchema.Type, willMigrate: ((_ context: ModelContext) throws -> Void)?, didMigrate: ((_ context: ModelContext) throws -> Void)?)
+}
+
 // MARK: - Container
 
 public struct ModelConfiguration: Identifiable, Hashable {
-    public var id: String { name }
+    public var id: URL { url }
     public let name: String
+    public let url: URL
+    public let groupContainer: GroupContainer
+    public let cloudKitDatabase: CloudKitDatabase
     public let isStoredInMemoryOnly: Bool
     public let allowsSave: Bool
     public var schema: Schema?
@@ -155,14 +181,34 @@ public struct ModelConfiguration: Identifiable, Hashable {
     public init(for forTypes: any PersistentModel.Type..., isStoredInMemoryOnly: Bool = false) {
         self.init(nil, schema: Schema(forTypes), isStoredInMemoryOnly: isStoredInMemoryOnly)
     }
-    public init(_ name: String? = nil, schema: Schema? = nil, isStoredInMemoryOnly: Bool = false, allowsSave: Bool = true) {
-        self.name = name ?? "default"
-        self.schema = schema
-        self.isStoredInMemoryOnly = isStoredInMemoryOnly
-        self.allowsSave = allowsSave
+    public init(
+        _ name: String? = nil, schema: Schema? = nil, isStoredInMemoryOnly: Bool = false, allowsSave: Bool = true,
+        groupContainer: GroupContainer = .automatic, cloudKitDatabase: CloudKitDatabase = .automatic
+    ) {
+        let name = name ?? "default"
+        self.init(name, schema, isStoredInMemoryOnly ? URL(fileURLWithPath: "/dev/null") : URL.applicationSupportDirectory.appendingPathComponent("\(name).store"),
+                  isStoredInMemoryOnly, allowsSave, groupContainer, cloudKitDatabase)
     }
-    public init(_ name: String? = nil, schema: Schema? = nil, url: URL, allowsSave: Bool = true) {
-        self.init(name, schema: schema, isStoredInMemoryOnly: false, allowsSave: allowsSave)
+    public init(_ name: String? = nil, schema: Schema? = nil, url: URL, allowsSave: Bool = true, cloudKitDatabase: CloudKitDatabase = .automatic) {
+        self.init(name ?? "default", schema, url, false, allowsSave, .automatic, cloudKitDatabase)
+    }
+    private init(_ name: String, _ schema: Schema?, _ url: URL, _ inMemory: Bool, _ allowsSave: Bool, _ group: GroupContainer, _ cloud: CloudKitDatabase) {
+        self.name = name; self.schema = schema; self.url = url; isStoredInMemoryOnly = inMemory
+        self.allowsSave = allowsSave; groupContainer = group; cloudKitDatabase = cloud
+    }
+
+    /// Where the store would be synchronized: nowhere, here.
+    public struct CloudKitDatabase: Hashable, Sendable {
+        let name: String
+        public static let automatic = CloudKitDatabase(name: "automatic")
+        public static let none = CloudKitDatabase(name: "none")
+        public static func `private`(_ privateDBName: String) -> CloudKitDatabase { CloudKitDatabase(name: "private \(privateDBName)") }
+    }
+    public struct GroupContainer: Hashable, Sendable {
+        let name: String
+        public static let automatic = GroupContainer(name: "automatic")
+        public static let none = GroupContainer(name: "none")
+        public static func identifier(_ groupName: String) -> GroupContainer { GroupContainer(name: "identifier \(groupName)") }
     }
 }
 
@@ -171,14 +217,17 @@ public final class ModelContainer: Equatable, @unchecked Sendable {
     public var configurations: Set<ModelConfiguration>
     private var main: ModelContext?
 
-    public convenience init(for forTypes: any PersistentModel.Type..., configurations: ModelConfiguration...) throws {
-        try self.init(for: Schema(forTypes), configurations: configurations)
+    public let migrationPlan: (any SchemaMigrationPlan.Type)?
+
+    public convenience init(for forTypes: any PersistentModel.Type..., migrationPlan: (any SchemaMigrationPlan.Type)? = nil, configurations: ModelConfiguration...) throws {
+        try self.init(for: Schema(forTypes), migrationPlan: migrationPlan, configurations: configurations)
     }
-    public convenience init(for givenSchema: Schema, configurations: ModelConfiguration...) throws {
-        try self.init(for: givenSchema, configurations: configurations)
+    public convenience init(for givenSchema: Schema, migrationPlan: (any SchemaMigrationPlan.Type)? = nil, configurations: ModelConfiguration...) throws {
+        try self.init(for: givenSchema, migrationPlan: migrationPlan, configurations: configurations)
     }
-    public init(for givenSchema: Schema, configurations: [ModelConfiguration]) throws {
+    public init(for givenSchema: Schema, migrationPlan: (any SchemaMigrationPlan.Type)? = nil, configurations: [ModelConfiguration]) throws {
         schema = givenSchema
+        self.migrationPlan = migrationPlan
         self.configurations = Set(configurations.isEmpty ? [ModelConfiguration()] : configurations)
     }
 
@@ -191,6 +240,7 @@ public final class ModelContainer: Equatable, @unchecked Sendable {
     }
 
     public func deleteAllData() { main?.removeAll() }
+    public func erase() throws { main?.removeAll() }
     public static func == (lhs: ModelContainer, rhs: ModelContainer) -> Bool { lhs === rhs }
 }
 
@@ -235,7 +285,10 @@ public final class ModelContext: Equatable, Observable {
         registrar.access(self, keyPath: \.generation)
         return pending > 0
     }
-    public var insertedModelsArray: [any PersistentModel] { [] }
+    /// What was inserted and deleted since the last save. (A change to a model is not told: SwiftData's would list it.)
+    public private(set) var insertedModelsArray: [any PersistentModel] = []
+    public private(set) var deletedModelsArray: [any PersistentModel] = []
+    public var changedModelsArray: [any PersistentModel] { [] }
 
     public func insert<T: PersistentModel>(_ model: T) {
         changing {
@@ -251,6 +304,7 @@ public final class ModelContext: Equatable, Observable {
         if Store.context(of: model) !== self {
             models[type, default: []].append(model)
             Store.attach(model, to: self)
+            if let model = model as? any PersistentModel { insertedModelsArray.append(model) }
         }
         for child in Mirror(reflecting: model).children {
             for related in Self.models(in: child.value) { add(related, seen: &seen) }
@@ -271,6 +325,7 @@ public final class ModelContext: Equatable, Observable {
             let type = ObjectIdentifier(T.self)
             models[type]?.removeAll { $0 === model }
             Store.attach(model, to: nil)
+            deletedModelsArray.append(model)
         }
     }
 
@@ -281,6 +336,8 @@ public final class ModelContext: Equatable, Observable {
     public func save() throws {
         registrar.withMutation(of: self, keyPath: \.generation) {
             pending = 0
+            insertedModelsArray = []
+            deletedModelsArray = []
             generation += 1
         }
     }

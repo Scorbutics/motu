@@ -10,7 +10,7 @@
  "interfaces": [
   "AuthenticationServices.synthesized.swift"
  ],
- "summary": "AuthenticationServices (whole): 150 types, 881 declarations written of 150 types",
+ "summary": "AuthenticationServices (whole): 149 types, 868 declarations written of 150 types",
  "whole": true,
  "used": 19,
  "dropped": {
@@ -29,8 +29,8 @@
   "ASExtensionError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "ASWebAuthenticationSessionError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "ASWebAuthenticationSessionErrorDomain": "invalid redeclaration of 'ASWebAuthenticationSessionErrorDomain'",
-  "SignInWithAppleButton.Body": "'some' types are only permitted in properties, subscripts, and functions",
-  "SignInWithAppleButton: View": "type 'SignInWithAppleButton' does not conform to protocol 'View'",
+  "SignInWithAppleButton": "motu declares it (frameworks.json leave)",
+  "View.signInWithAppleButtonStyle(_:)": "motu declares it (frameworks.json leave)",
   "again: ASAuthorizationErrorDomain": "invalid redeclaration of 'ASAuthorizationErrorDomain'",
   "again: ASCredentialExchangeActivity": "invalid redeclaration of 'ASCredentialExchangeActivity'",
   "again: ASCredentialImportToken": "invalid redeclaration of 'ASCredentialImportToken'",

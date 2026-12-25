@@ -64,3 +64,10 @@ public struct PasteButton: View {
 
     public var body: some View { Button(action: paste) { Label("Paste", systemImage: "doc.on.clipboard") } }
 }
+
+/// An image can be offered; it is not drawn to be sent.
+extension Image: @retroactive Transferable {
+    public static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { (_: Image) -> Data in throw CocoaError(.featureUnsupported) }
+    }
+}

@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import CoreVideo
 @_exported import MotuCoreGraphics
 
 public class CMBlockBuffer {
@@ -170,6 +171,7 @@ public class CMBufferQueue {
 extension CMBufferQueue.Handlers.Builder: StubDefault { public static var stubDefault: CMBufferQueue.Handlers.Builder { CMBufferQueue.Handlers.Builder() } }
 extension CMBufferQueue.Handlers: StubDefault { public static var stubDefault: CMBufferQueue.Handlers { CMBufferQueue.Handlers() } }
 extension CMBufferQueue.Error: StubDefault { public static var stubDefault: CMBufferQueue.Error { CMBufferQueue.Error() } }
+extension CMBufferQueue.TriggerCondition: StubFirstCase { public static var stubDefault: CMBufferQueue.TriggerCondition { .whenMinPresentationTimeStampChanges } }
 extension CMBufferQueue.Buffers.Iterator: StubDefault { public static var stubDefault: CMBufferQueue.Buffers.Iterator { CMBufferQueue.Buffers.Iterator() } }
 extension CMBufferQueue.Buffers: StubDefault { public static var stubDefault: CMBufferQueue.Buffers { CMBufferQueue.Buffers() } }
 extension CMBufferQueue: _StubMakeable {}
@@ -201,6 +203,7 @@ public class CMFormatDescription: @unchecked Sendable {
     public func presentationDimensions(usePixelAspectRatio: Bool = true, useCleanAperture: Bool = true) -> CGSize { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.presentationDimensions(usePixelAspectRatio:useCleanAperture:)", [self, usePixelAspectRatio, useCleanAperture]), "CoreMedia.CMFormatDescription.presentationDimensions(usePixelAspectRatio:useCleanAperture:)") }
     public func cleanAperture(originIsAtTopLeft: Bool) -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.cleanAperture(originIsAtTopLeft:)", [self, originIsAtTopLeft]), "CoreMedia.CMFormatDescription.cleanAperture(originIsAtTopLeft:)") }
     public static var extensionKeysCommonWithImageBuffers: [CMFormatDescription.Extensions.Key] { get { Stub.statics.get("CMFormatDescription.extensionKeysCommonWithImageBuffers", "CoreMedia.CMFormatDescription.extensionKeysCommonWithImageBuffers", Behaviour.value("CoreMedia.CMFormatDescription.extensionKeysCommonWithImageBuffers", [])) } }
+    public func matchesImageBuffer(_ imageBuffer: CVImageBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.matchesImageBuffer(_:)", [self, imageBuffer]), "CoreMedia.CMFormatDescription.matchesImageBuffer(_:)") }
     public var tagCollections: [[CMTag]]? { get { _stubValues.get("CMFormatDescription.tagCollections", "CoreMedia.CMFormatDescription.tagCollections", Behaviour.value("CoreMedia.CMFormatDescription.tagCollections", [self])) } }
     public func matchesTaggedBufferGroup(_ taggedBuffers: [CMTaggedBuffer]) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.matchesTaggedBufferGroup(_:)", [self, taggedBuffers]), "CoreMedia.CMFormatDescription.matchesTaggedBufferGroup(_:)") }
     public func displayFlags() throws -> CMFormatDescription.Extensions.Value.TextDisplayFlags { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.displayFlags()", [self]), "CoreMedia.CMFormatDescription.displayFlags()") }
@@ -710,6 +713,7 @@ public class CMSampleBuffer {
     public static var typeID: CFTypeID { get { Stub.statics.get("CMSampleBuffer.typeID", "CoreMedia.CMSampleBuffer.typeID", Behaviour.value("CoreMedia.CMSampleBuffer.typeID", [])) } }
     public func setDataBuffer(_ dataBuffer: CMBlockBuffer) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setDataBuffer(_:)", [self, dataBuffer]) }
     public var dataBuffer: CMBlockBuffer? { get { _stubValues.get("CMSampleBuffer.dataBuffer", "CoreMedia.CMSampleBuffer.dataBuffer", Behaviour.value("CoreMedia.CMSampleBuffer.dataBuffer", [self])) } }
+    public var imageBuffer: CVImageBuffer? { get { _stubValues.get("CMSampleBuffer.imageBuffer", "CoreMedia.CMSampleBuffer.imageBuffer", Behaviour.value("CoreMedia.CMSampleBuffer.imageBuffer", [self])) } }
     public var taggedBuffers: [CMTaggedBuffer]? { get { _stubValues.get("CMSampleBuffer.taggedBuffers", "CoreMedia.CMSampleBuffer.taggedBuffers", Behaviour.value("CoreMedia.CMSampleBuffer.taggedBuffers", [self])) } }
     public var dataReadiness: CMSampleBuffer.DataReadiness { get { _stubValues.get("CMSampleBuffer.dataReadiness", "CoreMedia.CMSampleBuffer.dataReadiness", Behaviour.value("CoreMedia.CMSampleBuffer.dataReadiness", [self])) } }
     public func setDataReadiness(_ newValue: CMSampleBuffer.DataReadiness) throws { Behaviour.call("CoreMedia.CMSampleBuffer.setDataReadiness(_:)", [self, newValue]) }
@@ -862,6 +866,7 @@ public class CMSampleBuffer {
     }
 }
 extension CMSampleBuffer.Error: StubDefault { public static var stubDefault: CMSampleBuffer.Error { CMSampleBuffer.Error() } }
+extension CMSampleBuffer.DataReadiness: StubFirstCase { public static var stubDefault: CMSampleBuffer.DataReadiness { .notReady } }
 extension CMSampleBuffer.PerSampleAttachmentsDictionary.Key: StubDefault { public static var stubDefault: CMSampleBuffer.PerSampleAttachmentsDictionary.Key { CMSampleBuffer.PerSampleAttachmentsDictionary.Key() } }
 extension CMSampleBuffer.PerSampleAttachmentsDictionary.Iterator: StubDefault { public static var stubDefault: CMSampleBuffer.PerSampleAttachmentsDictionary.Iterator { CMSampleBuffer.PerSampleAttachmentsDictionary.Iterator() } }
 extension CMSampleBuffer.PerSampleAttachmentsDictionary: StubDefault { public static var stubDefault: CMSampleBuffer.PerSampleAttachmentsDictionary { CMSampleBuffer.PerSampleAttachmentsDictionary() } }
@@ -1066,13 +1071,14 @@ public struct CMAttachmentBearerAttachments {
     public enum Mode: CMAttachmentMode, Sendable {
         case shouldNotPropagate
         case shouldPropagate
-        public init?(rawValue: CMAttachmentMode) { self = Stub.value("CoreMedia.CMAttachmentBearerAttachments.Mode.init(rawValue:)") }
+        public init?(rawValue: CMAttachmentMode) { self = Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.Mode.init(rawValue:)", [rawValue]), "CoreMedia.CMAttachmentBearerAttachments.Mode.init(rawValue:)") }
         public typealias RawValue = CMAttachmentMode
         public var rawValue: CMAttachmentMode { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerAttachments.Mode.rawValue", [self]), "CoreMedia.CMAttachmentBearerAttachments.Mode.rawValue") } }
     }
 }
+extension CMAttachmentBearerAttachments.Mode: StubFirstCase { public static var stubDefault: CMAttachmentBearerAttachments.Mode { .shouldNotPropagate } }
 extension CMAttachmentBearerAttachments: StubDefault { public static var stubDefault: CMAttachmentBearerAttachments { CMAttachmentBearerAttachments() } }
-public protocol CMAttachmentBearerProtocol {
+public protocol CMAttachmentBearerProtocol: AnyObject {
     var attachments: CMAttachmentBearerAttachments { get }
     func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol
 }
@@ -1080,7 +1086,7 @@ extension CMAttachmentBearerProtocol {
     public var attachments: CMAttachmentBearerAttachments { get { Stub.answer(Behaviour.value("CoreMedia.CMAttachmentBearerProtocol.attachments", [self]), "CoreMedia.CMAttachmentBearerProtocol.attachments") } }
     public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMAttachmentBearerProtocol.propagateAttachments(to:)", [destination]) }
 }
-public protocol CMBlockBufferProtocol {
+public protocol CMBlockBufferProtocol: AnyObject {
     var owner: CMBlockBuffer { get }
     var startIndex: Int { get }
     var endIndex: Int { get }
@@ -1102,7 +1108,7 @@ public struct CMSync: Sendable {
 }
 extension CMSync.Error: StubDefault { public static var stubDefault: CMSync.Error { CMSync.Error() } }
 extension CMSync: StubDefault { public static var stubDefault: CMSync { CMSync() } }
-public protocol CMSyncProtocol: Sendable {
+public protocol CMSyncProtocol: AnyObject, Sendable {
     func rate<T>(relativeTo clockOrTimebase: T) -> Double where T : CMSyncProtocol
     func rateAndAnchorTime<T>(relativeTo clockOrTimebase: T) throws -> (rate: Double, anchorTime: CMTime, referenceTime: CMTime) where T : CMSyncProtocol
     func convertTime<T>(_ time: CMTime, to clockOrTimebase: T) -> CMTime where T : CMSyncProtocol
@@ -1152,9 +1158,11 @@ public struct CMTaggedBuffer: CustomStringConvertible {
     public var buffer: CMTaggedBuffer.Buffer = Stub.value("CoreMedia.CMTaggedBuffer.buffer")
     public init(tags: [CMTag], buffer: CMTaggedBuffer.Buffer) { self.tags = tags ; self.buffer = buffer }
     public init(tags: [CMTag], sampleBuffer: CMSampleBuffer) { self.tags = tags }
+    public init(tags: [CMTag], pixelBuffer: CVPixelBuffer) { self.tags = tags }
     public var description: String { get { Stub.answer(Behaviour.value("CoreMedia.CMTaggedBuffer.description", [self]), "CoreMedia.CMTaggedBuffer.description") } }
     public enum Buffer {
         case sampleBuffer(CMSampleBuffer)
+        case pixelBuffer(CVPixelBuffer)
     }
 }
 extension CMTaggedBuffer: StubDefault { public static var stubDefault: CMTaggedBuffer { CMTaggedBuffer() } }
@@ -1164,6 +1172,7 @@ public class CMTypedTag<TypedValue>: CMTag where TypedValue : Sendable {
     public var category: CMTypedTag<TypedValue>.Category { get { _stubValues.get("CMTypedTag.category", "CoreMedia.CMTypedTag.category", Behaviour.value("CoreMedia.CMTypedTag.category", [self])) } }
     public var value: TypedValue { get { _stubValues.get("CMTypedTag.value", "CoreMedia.CMTypedTag.value", Behaviour.value("CoreMedia.CMTypedTag.value", [self])) } }
     public init(category: CMTypedTag<TypedValue>.Category, value: TypedValue) { super.init(); _stubValues.set("CMTypedTag.category", category as CMTypedTag<TypedValue>.Category); _stubValues.set("CMTypedTag.value", value as TypedValue); Behaviour.call("CoreMedia.CMTypedTag.init(category:value:)", [self, category, value]) }
+    public override init(rawCategory: CMTag.RawCategory, rawTagValue: CMTag.Value) { super.init(rawCategory: rawCategory, rawTagValue: rawTagValue) }
     public struct Category: Sendable {
         public init() {}
         public var rawCategory: CMTypedTag<TypedValue>.RawCategory = Stub.value("CoreMedia.CMTypedTag.Category.rawCategory")
@@ -1573,6 +1582,7 @@ public var kCMFormatDescriptionExtension_ViewPackingKind: CFString { get { Stub.
 public var kCMFormatDescriptionViewPackingKind_SideBySide: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionViewPackingKind_SideBySide", []), "CoreMedia.kCMFormatDescriptionViewPackingKind_SideBySide") } }
 public var kCMFormatDescriptionViewPackingKind_OverUnder: CFString { get { Stub.answer(Behaviour.value("CoreMedia.kCMFormatDescriptionViewPackingKind_OverUnder", []), "CoreMedia.kCMFormatDescriptionViewPackingKind_OverUnder") } }
 public func CMVideoFormatDescriptionCreate(allocator: CFAllocator?, codecType: CMVideoCodecType, width: Int32, height: Int32, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMVideoFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreate(allocator:codecType:width:height:extensions:formatDescriptionOut:)", [allocator, codecType, width, height, extensions, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreate(allocator:codecType:width:height:extensions:formatDescriptionOut:)") }
+public func CMVideoFormatDescriptionCreateForImageBuffer(allocator: CFAllocator?, imageBuffer: CVImageBuffer, formatDescriptionOut: UnsafeMutablePointer<CMVideoFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateForImageBuffer(allocator:imageBuffer:formatDescriptionOut:)", [allocator, imageBuffer, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateForImageBuffer(allocator:imageBuffer:formatDescriptionOut:)") }
 public func CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator: CFAllocator?, parameterSetCount: Int, parameterSetPointers: UnsafePointer<UnsafePointer<UInt8>>, parameterSetSizes: UnsafePointer<Int>, nalUnitHeaderLength NALUnitHeaderLength: Int32, formatDescriptionOut: UnsafeMutablePointer<CMFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:formatDescriptionOut:)", [allocator, parameterSetCount, parameterSetPointers, parameterSetSizes, NALUnitHeaderLength, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:formatDescriptionOut:)") }
 public func CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator: CFAllocator?, parameterSetCount: Int, parameterSetPointers: UnsafePointer<UnsafePointer<UInt8>>, parameterSetSizes: UnsafePointer<Int>, nalUnitHeaderLength NALUnitHeaderLength: Int32, extensions: CFDictionary?, formatDescriptionOut: UnsafeMutablePointer<CMFormatDescription?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:extensions:formatDescriptionOut:)", [allocator, parameterSetCount, parameterSetPointers, parameterSetSizes, NALUnitHeaderLength, extensions, formatDescriptionOut]), "CoreMedia.CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator:parameterSetCount:parameterSetPointers:parameterSetSizes:nalUnitHeaderLength:extensions:formatDescriptionOut:)") }
 public func CMVideoFormatDescriptionGetH264ParameterSetAtIndex(_ videoDesc: CMFormatDescription, parameterSetIndex: Int, parameterSetPointerOut: UnsafeMutablePointer<UnsafePointer<UInt8>?>?, parameterSetSizeOut: UnsafeMutablePointer<Int>?, parameterSetCountOut: UnsafeMutablePointer<Int>?, nalUnitHeaderLengthOut NALUnitHeaderLengthOut: UnsafeMutablePointer<Int32>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetH264ParameterSetAtIndex(_:parameterSetIndex:parameterSetPointerOut:parameterSetSizeOut:parameterSetCountOut:nalUnitHeaderLengthOut:)", [videoDesc, parameterSetIndex, parameterSetPointerOut, parameterSetSizeOut, parameterSetCountOut, NALUnitHeaderLengthOut]), "CoreMedia.CMVideoFormatDescriptionGetH264ParameterSetAtIndex(_:parameterSetIndex:parameterSetPointerOut:parameterSetSizeOut:parameterSetCountOut:nalUnitHeaderLengthOut:)") }
@@ -1581,6 +1591,7 @@ public func CMVideoFormatDescriptionGetDimensions(_ videoDesc: CMVideoFormatDesc
 public func CMVideoFormatDescriptionGetPresentationDimensions(_ videoDesc: CMVideoFormatDescription, usePixelAspectRatio: Bool, useCleanAperture: Bool) -> CGSize { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetPresentationDimensions(_:usePixelAspectRatio:useCleanAperture:)", [videoDesc, usePixelAspectRatio, useCleanAperture]), "CoreMedia.CMVideoFormatDescriptionGetPresentationDimensions(_:usePixelAspectRatio:useCleanAperture:)") }
 public func CMVideoFormatDescriptionGetCleanAperture(_ videoDesc: CMVideoFormatDescription, originIsAtTopLeft: Bool) -> CGRect { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetCleanAperture(_:originIsAtTopLeft:)", [videoDesc, originIsAtTopLeft]), "CoreMedia.CMVideoFormatDescriptionGetCleanAperture(_:originIsAtTopLeft:)") }
 public func CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers() -> CFArray { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers()", []), "CoreMedia.CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers()") }
+public func CMVideoFormatDescriptionMatchesImageBuffer(_ desc: CMVideoFormatDescription, imageBuffer: CVImageBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMVideoFormatDescriptionMatchesImageBuffer(_:imageBuffer:)", [desc, imageBuffer]), "CoreMedia.CMVideoFormatDescriptionMatchesImageBuffer(_:imageBuffer:)") }
 public typealias CMTaggedBufferGroupFormatDescription = CMFormatDescription
 public typealias CMTaggedBufferGroupFormatType = FourCharCode
 public typealias CMMuxedFormatDescription = CMFormatDescription
@@ -1647,6 +1658,7 @@ public var kCMFormatDescriptionExtension_AmbientViewingEnvironment: CFString { g
 public func CMTextFormatDescriptionGetDisplayFlags(_ desc: CMFormatDescription, displayFlagsOut: UnsafeMutablePointer<CMTextDisplayFlags>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetDisplayFlags(_:displayFlagsOut:)", [desc, displayFlagsOut]), "CoreMedia.CMTextFormatDescriptionGetDisplayFlags(_:displayFlagsOut:)") }
 public func CMTextFormatDescriptionGetJustification(_ desc: CMFormatDescription, horizontalOut horizontaJustificationlOut: UnsafeMutablePointer<CMTextJustificationValue>?, verticalOut verticalJustificationOut: UnsafeMutablePointer<CMTextJustificationValue>?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetJustification(_:horizontalOut:verticalOut:)", [desc, horizontaJustificationlOut, verticalJustificationOut]), "CoreMedia.CMTextFormatDescriptionGetJustification(_:horizontalOut:verticalOut:)") }
 public func CMTextFormatDescriptionGetDefaultTextBox(_ desc: CMFormatDescription, originIsAtTopLeft: Bool, heightOfTextTrack: CGFloat, defaultTextBoxOut: UnsafeMutablePointer<CGRect>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetDefaultTextBox(_:originIsAtTopLeft:heightOfTextTrack:defaultTextBoxOut:)", [desc, originIsAtTopLeft, heightOfTextTrack, defaultTextBoxOut]), "CoreMedia.CMTextFormatDescriptionGetDefaultTextBox(_:originIsAtTopLeft:heightOfTextTrack:defaultTextBoxOut:)") }
+public func CMTextFormatDescriptionGetFontName(_ desc: CMFormatDescription, localFontID: UInt16, fontNameOut: AutoreleasingUnsafeMutablePointer<CFString?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMTextFormatDescriptionGetFontName(_:localFontID:fontNameOut:)", [desc, localFontID, fontNameOut]), "CoreMedia.CMTextFormatDescriptionGetFontName(_:localFontID:fontNameOut:)") }
 public typealias CMSubtitleFormatType = FourCharCode
 public var kCMSubtitleFormatType_3GText: CMSubtitleFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMSubtitleFormatType_3GText", []), "CoreMedia.kCMSubtitleFormatType_3GText") } }
 public var kCMSubtitleFormatType_WebVTT: CMSubtitleFormatType { get { Stub.answer(Behaviour.value("CoreMedia.kCMSubtitleFormatType_WebVTT", []), "CoreMedia.kCMSubtitleFormatType_WebVTT") } }
@@ -1835,12 +1847,15 @@ extension CMSampleTimingInfo {
 public typealias CMSampleBufferMakeDataReadyHandler = (CMSampleBuffer) -> OSStatus
 public func CMSampleBufferCreateWithMakeDataReadyHandler(_ allocator: CFAllocator?, _ dataBuffer: CMBlockBuffer?, _ dataReady: Bool, _ formatDescription: CMFormatDescription?, _ numSamples: CMItemCount, _ numSampleTimingEntries: CMItemCount, _ sampleTimingArray: UnsafePointer<CMSampleTimingInfo>?, _ numSampleSizeEntries: CMItemCount, _ sampleSizeArray: UnsafePointer<Int>?, _ sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>, _ makeDataReadyHandler: CMSampleBufferMakeDataReadyHandler?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateWithMakeDataReadyHandler(_:_:_:_:_:_:_:_:_:_:_:)", [allocator, dataBuffer, dataReady, formatDescription, numSamples, numSampleTimingEntries, sampleTimingArray, numSampleSizeEntries, sampleSizeArray, sampleBufferOut, makeDataReadyHandler]), "CoreMedia.CMSampleBufferCreateWithMakeDataReadyHandler(_:_:_:_:_:_:_:_:_:_:_:)") }
 public func CMSampleBufferCreateReady(allocator: CFAllocator?, dataBuffer: CMBlockBuffer?, formatDescription: CMFormatDescription?, sampleCount numSamples: CMItemCount, sampleTimingEntryCount numSampleTimingEntries: CMItemCount, sampleTimingArray: UnsafePointer<CMSampleTimingInfo>?, sampleSizeEntryCount numSampleSizeEntries: CMItemCount, sampleSizeArray: UnsafePointer<Int>?, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateReady(allocator:dataBuffer:formatDescription:sampleCount:sampleTimingEntryCount:sampleTimingArray:sampleSizeEntryCount:sampleSizeArray:sampleBufferOut:)", [allocator, dataBuffer, formatDescription, numSamples, numSampleTimingEntries, sampleTimingArray, numSampleSizeEntries, sampleSizeArray, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateReady(allocator:dataBuffer:formatDescription:sampleCount:sampleTimingEntryCount:sampleTimingArray:sampleSizeEntryCount:sampleSizeArray:sampleBufferOut:)") }
+public func CMSampleBufferCreateForImageBufferWithMakeDataReadyHandler(_ allocator: CFAllocator?, _ imageBuffer: CVImageBuffer, _ dataReady: Bool, _ formatDescription: CMVideoFormatDescription, _ sampleTiming: UnsafePointer<CMSampleTimingInfo>, _ sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>, _ makeDataReadyHandler: CMSampleBufferMakeDataReadyHandler?) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateForImageBufferWithMakeDataReadyHandler(_:_:_:_:_:_:_:)", [allocator, imageBuffer, dataReady, formatDescription, sampleTiming, sampleBufferOut, makeDataReadyHandler]), "CoreMedia.CMSampleBufferCreateForImageBufferWithMakeDataReadyHandler(_:_:_:_:_:_:_:)") }
+public func CMSampleBufferCreateReadyWithImageBuffer(allocator: CFAllocator?, imageBuffer: CVImageBuffer, formatDescription: CMVideoFormatDescription, sampleTiming: UnsafePointer<CMSampleTimingInfo>, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateReadyWithImageBuffer(allocator:imageBuffer:formatDescription:sampleTiming:sampleBufferOut:)", [allocator, imageBuffer, formatDescription, sampleTiming, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateReadyWithImageBuffer(allocator:imageBuffer:formatDescription:sampleTiming:sampleBufferOut:)") }
 public func CMSampleBufferCreateCopy(allocator: CFAllocator?, sampleBuffer sbuf: CMSampleBuffer, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateCopy(allocator:sampleBuffer:sampleBufferOut:)", [allocator, sbuf, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateCopy(allocator:sampleBuffer:sampleBufferOut:)") }
 public func CMSampleBufferCreateCopyWithNewTiming(allocator: CFAllocator?, sampleBuffer originalSBuf: CMSampleBuffer, sampleTimingEntryCount numSampleTimingEntries: CMItemCount, sampleTimingArray: UnsafePointer<CMSampleTimingInfo>?, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCreateCopyWithNewTiming(allocator:sampleBuffer:sampleTimingEntryCount:sampleTimingArray:sampleBufferOut:)", [allocator, originalSBuf, numSampleTimingEntries, sampleTimingArray, sampleBufferOut]), "CoreMedia.CMSampleBufferCreateCopyWithNewTiming(allocator:sampleBuffer:sampleTimingEntryCount:sampleTimingArray:sampleBufferOut:)") }
 public func CMSampleBufferCopySampleBufferForRange(allocator: CFAllocator?, sampleBuffer sbuf: CMSampleBuffer, sampleRange: CFRange, sampleBufferOut: UnsafeMutablePointer<CMSampleBuffer?>) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferCopySampleBufferForRange(allocator:sampleBuffer:sampleRange:sampleBufferOut:)", [allocator, sbuf, sampleRange, sampleBufferOut]), "CoreMedia.CMSampleBufferCopySampleBufferForRange(allocator:sampleBuffer:sampleRange:sampleBufferOut:)") }
 public func CMSampleBufferGetTypeID() -> CFTypeID { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetTypeID()", []), "CoreMedia.CMSampleBufferGetTypeID()") }
 public func CMSampleBufferSetDataBuffer(_ sbuf: CMSampleBuffer, newValue dataBuffer: CMBlockBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetDataBuffer(_:newValue:)", [sbuf, dataBuffer]), "CoreMedia.CMSampleBufferSetDataBuffer(_:newValue:)") }
 public func CMSampleBufferGetDataBuffer(_ sbuf: CMSampleBuffer) -> CMBlockBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetDataBuffer(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetDataBuffer(_:)") }
+public func CMSampleBufferGetImageBuffer(_ sbuf: CMSampleBuffer) -> CVImageBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferGetImageBuffer(_:)", [sbuf]), "CoreMedia.CMSampleBufferGetImageBuffer(_:)") }
 public func CMSampleBufferSetDataReady(_ sbuf: CMSampleBuffer) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetDataReady(_:)", [sbuf]), "CoreMedia.CMSampleBufferSetDataReady(_:)") }
 public func CMSampleBufferDataIsReady(_ sbuf: CMSampleBuffer) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferDataIsReady(_:)", [sbuf]), "CoreMedia.CMSampleBufferDataIsReady(_:)") }
 public func CMSampleBufferSetDataFailed(_ sbuf: CMSampleBuffer, status: OSStatus) -> OSStatus { Stub.answer(Behaviour.value("CoreMedia.CMSampleBufferSetDataFailed(_:status:)", [sbuf, status]), "CoreMedia.CMSampleBufferSetDataFailed(_:status:)") }
@@ -2055,8 +2070,8 @@ public typealias CMTimeScale = Int32
 public var kCMTimeMaxTimescale: Int { get { Stub.answer(Behaviour.value("CoreMedia.kCMTimeMaxTimescale", []), "CoreMedia.kCMTimeMaxTimescale") } }
 public typealias CMTimeEpoch = Int64
 extension CMTime {
-    public init(seconds: Double, preferredTimescale: CMTimeScale) { self = Stub.value("CoreMedia.CMTime.init(seconds:preferredTimescale:)") }
-    public init(value: CMTimeValue, timescale: CMTimeScale) { self = Stub.value("CoreMedia.CMTime.init(value:timescale:)") }
+    public init(seconds: Double, preferredTimescale: CMTimeScale) { self = Stub.answer(Behaviour.value("CoreMedia.CMTime.init(seconds:preferredTimescale:)", [seconds, preferredTimescale]), "CoreMedia.CMTime.init(seconds:preferredTimescale:)") }
+    public init(value: CMTimeValue, timescale: CMTimeScale) { self = Stub.answer(Behaviour.value("CoreMedia.CMTime.init(value:timescale:)", [value, timescale]), "CoreMedia.CMTime.init(value:timescale:)") }
 }
 extension CMTime {
     public var isValid: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTime.isValid", [self]), "CoreMedia.CMTime.isValid") } }
@@ -2114,7 +2129,7 @@ public var kCMTimeFlagsKey: CFString { get { Stub.answer(Behaviour.value("CoreMe
 public func CMTimeCopyDescription(allocator: CFAllocator?, time: CMTime) -> CFString? { Stub.answer(Behaviour.value("CoreMedia.CMTimeCopyDescription(allocator:time:)", [allocator, time]), "CoreMedia.CMTimeCopyDescription(allocator:time:)") }
 public func CMTimeShow(_ time: CMTime) { Behaviour.call("CoreMedia.CMTimeShow(_:)", [time]) }
 extension CMTimeRange {
-    public init(start: CMTime, end: CMTime) { self = Stub.value("CoreMedia.CMTimeRange.init(start:end:)") }
+    public init(start: CMTime, end: CMTime) { self = Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.init(start:end:)", [start, end]), "CoreMedia.CMTimeRange.init(start:end:)") }
     public var isValid: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isValid", [self]), "CoreMedia.CMTimeRange.isValid") } }
     public var isIndefinite: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isIndefinite", [self]), "CoreMedia.CMTimeRange.isIndefinite") } }
     public var isEmpty: Bool { get { Stub.answer(Behaviour.value("CoreMedia.CMTimeRange.isEmpty", [self]), "CoreMedia.CMTimeRange.isEmpty") } }
@@ -2215,6 +2230,10 @@ extension CMTypedTag.Category {
     public static var projectionType: CMTypedTag<CMProjectionType>.Category { get { Stub.statics.get("CMTypedTag.Category.projectionType", "CoreMedia.CMTypedTag.Category.projectionType", Behaviour.value("CoreMedia.CMTypedTag.Category.projectionType", [])) } }
     public static var stereoView: CMTypedTag<CMStereoViewComponents>.Category { get { Stub.statics.get("CMTypedTag.Category.stereoView", "CoreMedia.CMTypedTag.Category.stereoView", Behaviour.value("CoreMedia.CMTypedTag.Category.stereoView", [])) } }
     public static var stereoViewInterpretation: CMTypedTag<CMStereoViewInterpretationOptions>.Category { get { Stub.statics.get("CMTypedTag.Category.stereoViewInterpretation", "CoreMedia.CMTypedTag.Category.stereoViewInterpretation", Behaviour.value("CoreMedia.CMTypedTag.Category.stereoViewInterpretation", [])) } }
+}
+extension CVBuffer {
+    public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CVBuffer.attachments", "CoreMedia.CVBuffer.attachments", Behaviour.value("CoreMedia.CVBuffer.attachments", [self])) } set { _stubValues.set("CVBuffer.attachments", newValue); Behaviour.call("CoreMedia.CVBuffer.attachments=", [self, newValue]) } }
+    public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CVBuffer.propagateAttachments(to:)", [self, destination]) }
 }
 extension Sequence where Self.Element : CMTag {
     public func filter<T>(matchingCategory category: CMTypedTag<T>.Category) -> [CMTypedTag<T>] where T : Sendable { Stub.answer(Behaviour.value("CoreMedia.Sequence.filter(matchingCategory:)", [self, category]), "CoreMedia.Sequence.filter(matchingCategory:)") }

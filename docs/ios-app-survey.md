@@ -723,3 +723,26 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Kinder than the third ten in size**: four have under 2,000 lines, where the third had two. The other six have 3,000 to 25,000.
 - **Their screens** (`screens.json`, `"unseen": 4`) were chosen from their sources. The bar is the same, and an app that does not compile fails.
 - **What cannot be alike on both sides**: Candy-Crush deals its board and GenerativeArt draws its picture at random; what is chance is judged by eye for its kind, not its place.
+
+- **iOS's side cannot build Mocolamma nor nextcloud-passwords-ios**: both ask for an SDK newer than the image's (run [51817837496](https://github.com/Scorbutics/motu/actions/runs/51817837496)). tube-status-ios is in, and no other is left:
+  **nine are scored**. Three were recorded in a second run ([51821589681](https://github.com/Scorbutics/motu/actions/runs/51821589681)) for what their project files lack (LightBulb's preview folder, Clendar's pods, tube-status-ios's workspace), and Candy-Crush
+  again with its board dealt, a screen added after seeing it on Linux because an icon looked wrong there.
+
+**The score, with nothing fixed: 0 of 9 pass; 6 of 9 compile, open and stay open** (2026-12-25, motu `472de328`, the engine at `97387e44`).
+
+| App | On Linux | Within 4 points | Its main task | What fails it |
+| --- | --- | --- | --- | --- |
+| Candy-Crush-iOS-Game | runs | 8 of 8 (the board, dealt at random, lies the same) | a match dragged, scored | one icon: `oval.portrait.fill` is drawn hollow. The nearest to passing |
+| LightBulb | runs | 3 of 3 | not tried | white where iOS is dark (`preferredColorScheme` at the app's root); the lamp's light covers where it should tint |
+| GenerativeArt-SwiftUI | runs | 18 of 18 | fails | the picture it makes is black; Share stops it |
+| KnotClock | runs | 9 of 14 | a countdown added | the bar's buttons lie closer than iOS's; a swipe does not put its sheet away; its settings are not compared for that |
+| Cards | runs | 11 of 20 | a card added | the bar's buttons again; a material twice as dark; fields' prompts not centred; an icon's badge missing |
+| tube-status-ios | runs | 3 of 3, without its content | not known | its lines come from a server this machine does not reach; a tab's icon is missing |
+| HandDrawn | does not compile | - | - | 17 errors: Core Image, Vision, gestures' touches |
+| Clendar | does not compile | - | - | Siri's shortcut buttons, a receipt pod |
+| AetherPlayer | does not compile | - | - | FFmpeg, as compiled libraries for Apple's systems |
+
+- **Compiling is what the hundred apps changed**: 2, 2 and 0 of the first three rounds, 6 of 9 here (these are smaller: the six have 300 to 3,800 lines).
+- **Looking right is not**: none of the six passes, and five of them for what is drawn. Of the 66 things paired by what they say outside the random board, 52 are within 4 points, and the 14 others are mostly one cause: **the spacing of
+  a navigation bar's buttons**, in both apps that have several.
+- **The causes are few and general**: the bar's buttons, a root's colour scheme, a picture drawn with Core Graphics, prompts' alignment, a sheet's swipe, three icons.

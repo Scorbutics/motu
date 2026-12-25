@@ -786,7 +786,7 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 
 - **iOS's side cannot build four of the fourteen** (run [51857508525](https://github.com/Scorbutics/motu/actions/runs/51857508525)): box2boxcam-ios (its models are not in its repository, which its sources did not say), yuyin (the image's compiler
   finds an operator ambiguous), NSChat (one of its packages is gone) and QR-Share-Pro (Xcode refuses its shortcuts' phrases). Backtrack, QuickCode and StitchCounter are in, in the order written. The three taken out would not have compiled on Linux either.
-- **Recap is asked again in a second run** ([51862506462](https://github.com/Scorbutics/motu/actions/runs/51862506462), not finished when this was written; it does not compile on Linux, whatever iOS shows): its scheme bears another name than its project, which was written wrong here.
+- **Recap was recorded in a second run** ([51862506462](https://github.com/Scorbutics/motu/actions/runs/51862506462)): its scheme bears another name than its project, which was written wrong here.
 
 **The score, with nothing fixed: 1 of 10 passes; 2 of 10 compile, and one of the two never shows a screen** (2026-12-25, motu `c51dd730`, the engine at `5ca5209f`).
 

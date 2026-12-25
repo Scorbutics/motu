@@ -534,6 +534,25 @@ the button's language were wrong on our side.
 its two "Attenir Oil" crossed. With it the fourteen apps above are 564 of 581 within 4 points, 545 within 1.5, and only
 github-contributions (33 of 33) changes side.
 
+### Four of them and RLLM, once fixed (2026-12-25)
+
+They needed what other apps need too: maps with pins and lines, drag and drop, document groups and exporters, disclosure groups, low
+sheets, materials, Alamofire. Beside the same recordings (within 4 points, at 402 by 874):
+
+| App | Pairs within 4 points | By eye |
+| --- | --- | --- |
+| pwnagotchi.app | 32 of 33, six screens | alike; its face, a line of rare signs, is drawn in another font at another size |
+| EasyCrypto | 43 of 44, two screens | alike; iOS leaves out "Back" beside the chevron, ours writes it |
+| CFPanel | 36 of 36, three screens | alike |
+| RLLM | 46 of 46, four screens | alike |
+| SwiftUI-TrelloClone | 13 of 14, three of its screens | alike; iOS 18 shows no cards in this version of the app either |
+
+All five were also walked through but EasyCrypto, whose price server refuses after a few runs. One crash, the app's own: pwnagotchi
+unwraps a user name nobody has set. **PetNote-oss** compiles and launches too, but its content server cannot be reached from the machine that
+draws it here, so it is not compared, and not counted. azooKey, Kedi and GistHub are left for later.
+
+These five are now tuned on, like the fourteen before them (563 of 579, no crash): they say that the gaps close, not what the next app does.
+
 ## Ten more unseen apps (chosen 2026-12-24)
 
 **Written before any of them was run, on iOS or on Linux**, while the first ten's gaps are being closed: do the fixes help an app nobody looked at?
@@ -553,3 +572,28 @@ github-contributions (33 of 33) changes side.
   SwiftUI-2048. Passed over there: Swift-Evolution-Browser (its author's Firebase), SwiftUI-AI-Voice-Assistant (a key), MedoDelirio and
   romm-ios-app (over 80,000 lines), darrarski-app (no project of its own).
 - **Their screens** (`screens.json`, `"unseen": 2`) were chosen from their sources. The bar is the same, and an app that does not compile fails.
+- **InfiniLink is out as well, decided before any was run on Linux:** both its recorded screens show Apple's own Health sheet, never the app.
+  So the ten are reeve, SwiftUICraft, ember-hackernews, SeerrClient-iOS, Counder, Bean-Juice, Instagram-Clone-SwiftUI, Impressia, Milestones
+  and SwiftUI-2048.
+
+**The score, with nothing fixed: 0 of 10 pass** (2026-12-25, at the commit before this section, the first ten's fixes all in).
+
+| App | On Linux | What stops it |
+| --- | --- | --- |
+| Instagram-Clone-SwiftUI | runs | **fails by the second rule**: 24 of 24 pairs within 4 points and alike by eye, but the green message button at the top is laid out and not painted (a symbol with `renderingMode(.original)`) |
+| SwiftUI-2048 | compiles, does not start | its window is made in the app delegate (`@UIApplicationMain`, no scene): `launch.mjs` knows only an `App` or a scene delegate |
+| Counder | does not compile, 1 error | `Timer()`, the empty initializer |
+| SeerrClient-iOS | does not compile, 3 errors | two causes: `gridCellColumns`, and `GridItem` is not `Equatable` |
+| Milestones | does not compile, 4 errors | one cause: its own framework target, MilestonesCore, is not found by our build |
+| SwiftUICraft | does not compile, 5 errors | one cause: `gridCellUnsizedAxes` |
+| Impressia | does not compile, 12 errors of its own, 8 of OAuthSwift's | `gridCellColumns`, imports iOS brings along, CFString and CFData beside Foundation's |
+| Bean-Juice | does not compile, 20 errors | CloudKit records' subscripts, the message composer (MessageUI) |
+| reeve | does not compile, 25 errors, some 2,000 of its packages' | DES of CommonCrypto; SwiftNIO and its own C |
+| ember-hackernews | not tried by the compiler | it has no Xcode project, only xcodegen's `project.yml`, which our build does not read |
+
+- **The fixes made for the first ten do not show in the score.** Two of ten compile, as in the first ten.
+- **What is left is mostly small**: in the nine apps the compiler was given, 572 of 594 of their own files are clean, and six apps
+  (Instagram-Clone-SwiftUI, SwiftUI-2048, Counder, SeerrClient-iOS, Milestones, SwiftUICraft) are stopped by one or two causes each, as far as is seen
+  before they run. Three of
+  the ten are stopped by our tools (a project's own framework, xcodegen, the app delegate), not by anything drawn.
+- **Compiling still decides, not drawing**: what gets as far as a screen is close to iOS.

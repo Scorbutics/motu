@@ -52,6 +52,8 @@ for (let i = 1; i < args.length; i++) {
   if (args[i].startsWith('-I/')) shared.push(args[i]);
   if (args[i] === '-load-plugin-executable') { shared.push('-Xfrontend', args[i], '-Xfrontend', args[i + 2]); i += 2; }
 }
+// Foundation's own macros (#Predicate, #bundle), as SwiftPM gives them.
+shared.push('-plugin-path', resolve(dirname(swiftc), '../lib/swift/host/plugins'));
 shared.push('-I', modules, '-Xfrontend', '-load-plugin-executable', '-Xfrontend', join(build, 'debug/SwiftDataMacros-tool#SwiftDataMacros'));
 // What an app's imports bring on iOS and not yet on Linux, given here so that what is behind is seen:
 // Foundation (SwiftUI, UIKit and Combine re-export it), URLSession (Foundation's own on iOS, in

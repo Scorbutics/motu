@@ -659,3 +659,9 @@ second ten that are stopped by one or two causes: Instagram-Clone-SwiftUI, Swift
   near iOS in the tables above, with what still differs written beside them.
 - **Five of the nine are one or two causes away** (the first five), as six of the second ten were. Closing the gaps of the apps just looked at does
   not reach the next ones: the list to work from is what stops the most apps of many, which the survey counts without a Mac.
+
+## A hundred apps at once (2026-12-25)
+
+**Written before any was fetched.** The gaps to close are now chosen by how many apps each stops, not by the last apps looked at. From the second ten's own list of 734,
+in its order: the third ten ended at the 326th. The next 308 are surveyed (those that hold an iPhone app drawn by SwiftUI, at most 30,000 lines, not for
+iOS 26 only). **The last 100 are left untouched**, neither fetched nor read: the next unseen apps to score come from them.

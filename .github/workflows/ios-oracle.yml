@@ -344,7 +344,7 @@ jobs:
             synth=/Library/Developer/Toolchains/swift-6.3.3-RELEASE.xctoolchain/usr/bin/swift-synthesize-interface
           fi
           "$synth" -help | head -1 | tee -a "$log"
-          for f in $(node -p 'require("./oracle/stubs/frameworks.json").frameworks.map(f => f.name).join(" ")'); do
+          for f in $(node -p 'const f = require("./oracle/stubs/frameworks.json"); [...f.frameworks.map(f => f.name), ...f.requested].join(" ")'); do
             dir="$sdk/System/Library/Frameworks/$f.framework"
             [ -d "$dir" ] || { echo "$f: not in the SDK" | tee -a "$log"; continue; }
             i="$(find "$dir" -name 'arm64-apple-ios-simulator.swiftinterface' | head -1)"

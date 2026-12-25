@@ -61,5 +61,6 @@
     { "name": "QuickLook", "swiftUI": true, "kind": "A", "apps": 2 },
     { "name": "GameKit", "kind": "B", "apps": 0, "heldOut": true },
     { "name": "Speech", "kind": "B", "apps": 0, "heldOut": true, "imports": ["AVFAudio"], "importsWhy": "its API names AVFAudio's AVAudioPCMBuffer and AVAudioFormat, which its synthesized interface does not import" }
-  ]
+  ],
+  "requested": ["MessageUI", "CoreBluetooth", "MediaPlayer", "PencilKit", "Compression", "CoreML", "Contacts", "ContactsUI", "Translation", "Metal", "MetalKit", "CoreNFC", "EventKit", "EventKitUI", "NaturalLanguage", "SpriteKit", "SceneKit", "CoreLocationUI", "DeviceCheck", "PassKit", "MusicKit", "CoreVideo", "JavaScriptCore", "CarPlay", "AppTrackingTransparency", "AdSupport", "CoreTelephony", "MetricKit", "MultipeerConnectivity", "NetworkExtension", "GameController", "SoundAnalysis", "ShazamKit", "HealthKit", "HealthKitUI", "WatchConnectivity", "VisionKit", "FamilyControls", "ManagedSettings", "DeviceActivity", "RealityKit", "ARKit", "WeatherKit", "UserNotificationsUI", "SystemConfiguration", "Accelerate"]
 }

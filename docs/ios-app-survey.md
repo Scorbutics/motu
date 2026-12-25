@@ -709,3 +709,17 @@ they are no longer unseen: most of what stopped them was on the list above.
 with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are walked without a stop (pwnagotchi.app reads a file it does not have).
 
 **What this does not say**: whether an unseen app passes the bar. That is the next ten, from the 100 left untouched.
+
+## A fourth ten, unseen (chosen 2026-12-25)
+
+**Written before any of them was run, on iOS or on Linux**, after the hundred apps' gaps were closed: did working on many at once help an app nobody looked at?
+
+- **From** the 100 left untouched at the end of the list, in its order, by the same rules. 29 of them were fetched to be checked; the others say themselves that they are libraries, samples,
+  notes, agents' tools or React Native's. Passed over: samples and demos (NCDP2023, SwiftUI_Demos, legendary-Animo, NewsAppSwiftUI's lessons, tube-status-ios, which calls itself one), what asks for
+  iOS 26 (PocketDex, Clipbara, HomeRoll, uPic, JalaliCalendar), what has over 30,000 lines (ETOS-LLM-Studio, coucou, Swiftfin, legado-ios, sonleaf, Surround), what needs keys its repository leaves out
+  (caaaption), a project the image's Xcode has no reader for (CCIP-iOS, whose project has no project.pbxproj), no iPhone app (ios-calculator-clone, iPad only; spiro, a playground; Gepetto, a package), and tools that go around iOS's protections (Eagle, StikDebug).
+- **The ten left are all there are**: Cards, Mocolamma, GenerativeArt-SwiftUI, Candy-Crush-iOS-Game, nextcloud-passwords-ios, AetherPlayer, LightBulb, KnotClock, HandDrawn, Clendar.
+  tube-status-ios stands in only for one that iOS's side cannot build or run. After it the list is used up: a next batch needs a new search.
+- **Kinder than the third ten in size**: four have under 2,000 lines, where the third had two. The other six have 3,000 to 25,000.
+- **Their screens** (`screens.json`, `"unseen": 4`) were chosen from their sources. The bar is the same, and an app that does not compile fails.
+- **What cannot be alike on both sides**: Candy-Crush deals its board and GenerativeArt draws its picture at random; what is chance is judged by eye for its kind, not its place.

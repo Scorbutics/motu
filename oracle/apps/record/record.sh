@@ -63,6 +63,8 @@ node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) =>
 
 # An app that keeps its project as xcodegen's description, or its pods as their list, only.
 gen="$(get xcodegen)"; [ -z "$gen" ] || (cd "$src/$gen" && xcodegen generate --quiet)
+# (`pods`: they are kept, and not all of them: fetched again.)
+[ -z "$(get pods)" ] || rm -rf "$src/Pods"
 if [ -f "$src/Podfile" ] && [ ! -d "$src/Pods" ]; then
   (cd "$src" && LANG=en_US.UTF-8 pod install > "$out/pods.log" 2>&1) || { echo "::error::$app: its pods"; tail -20 "$out/pods.log"; exit 2; }
 fi

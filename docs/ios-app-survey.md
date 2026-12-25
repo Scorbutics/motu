@@ -665,3 +665,47 @@ second ten that are stopped by one or two causes: Instagram-Clone-SwiftUI, Swift
 **Written before any was fetched.** The gaps to close are now chosen by how many apps each stops, not by the last apps looked at. From the second ten's own list of 734,
 in its order: the third ten ended at the 326th. The next 308 are surveyed (those that hold an iPhone app drawn by SwiftUI, at most 30,000 lines, not for
 iOS 26 only). **The last 100 are left untouched**, neither fetched nor read: the next unseen apps to score come from them.
+
+**166 apps held up to those rules.** Every round fixed the gaps that stopped the most apps first, in the frameworks and in how a source is read, never for one app:
+
+| | Compile whole | Lost |
+| --- | --- | --- |
+| Before anything | 50 of 165 (30 %) | |
+| Round 1: 26 more Apple frameworks, zlib, everyday calls | 79 of 166 | none |
+| Round 2: stand-ins for Firebase and SDWebImage, packages with C of their own | 85 of 166 | none |
+| Round 3: what one or two lines asked | 91 of 166 | none |
+| Round 3 again: two modules had not been rebuilt, four small gaps | **95 of 166 (57 %)** | none |
+
+**Size decides.** Many of the 166 are samples and small demos, kinder than the apps picked by hand:
+
+| An app's own files | Before | After |
+| --- | --- | --- |
+| 1 to 9 | 17 of 33 | 24 of 29 |
+| 10 to 29 | 25 of 67 | 43 of 71 |
+| 30 to 99 | 8 of 49 | 24 of 50 |
+| 100 and more | 0 of 16 | 4 of 16 |
+
+(More is read of some apps than at first, which moves a few between rows.) 5,959 of their 6,443 own files have no error.
+
+**Compiling is not running, so a sample was run**: every fourth of the apps that compile now and did not before, by name, and social-network, a client of Firebase:
+SwiftNFC, duology, Calculator_UI, Inpenso, ColorStripe, SwiftTheming, nuk-unofficial-app, sim-agentation, SwiftUI-experiments, MakeItSo, SwiftUIGraphs, SwiftUIKit, social-network.
+
+- **All 13 build and link. 10 opened at first; 3 stopped as they started**, each for something any app may ask: an enum's value that no stand-in had an answer for
+  (now its first case, said once in the log), one that asked itself for ever by its raw value, the group a keychain item belongs to. **All 13 now open and are walked for up to a minute, every
+  control tapped, without a stop.**
+- **They have not been compared with iOS**: nobody recorded them there. By eye their first screens are whole, but for the page sim-agentation makes in UIKit, which is empty, and nuk-unofficial-app's weather and news, which wait for a server that was not reached.
+- **Icons**: of the 2,053 places where the 166 name a symbol, 87 % had a drawing; 121 more from the same open sets make it 92 %.
+
+**What stands in, and what it does not do.** Firebase is a signed-out account and a database in memory; nothing is sent. SDWebImage loads as AsyncImage does. StoreKit's
+signatures, Bluetooth, NFC, music and Live Activities compile and find nothing. An app whose use is one of these opens, and cannot do its main task here.
+
+**What still stops the other 71**: 17 have five errors or fewer, 38 twenty or fewer, 16 over a hundred (most of those in large packages: MLX, llama, AWS's, NIO's TLS). What is left is
+seldom shared: no gap stops more than a few apps, so another round of this kind would win fewer than these did. Named most: Objective-C's run time (asking an object for a value by name), Accelerate, HealthKit's samples,
+Core Text glyph by glyph, and packages in C++ or already compiled for iOS (Realm, Lottie).
+**The third ten, measured again without working on it: 4 of 9 compile** (SwiftUI-Music-Player, qmreader-ios, SwiftUI_Tasks, DBMultiverse), 0 before. They are not run or compared here, and
+they are no longer unseen: most of what stopped them was on the list above.
+
+**Nothing that worked is lost**: the corpus beside iOS is the same on every count (1595 · 1382 · 1360 · 1346 of 1652; held out 220 · 174 · 165 · 163 of 275; iPad 1380 · 1198 · 1158 · 1148), the 14 apps compared
+with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are walked without a stop (pwnagotchi.app reads a file it does not have).
+
+**What this does not say**: whether an unseen app passes the bar. That is the next ten, from the 100 left untouched.

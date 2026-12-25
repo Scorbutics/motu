@@ -597,3 +597,16 @@ These five are now tuned on, like the fourteen before them (563 of 579, no crash
   before they run. Three of
   the ten are stopped by our tools (a project's own framework, xcodegen, the app delegate), not by anything drawn.
 - **Compiling still decides, not drawing**: what gets as far as a screen is close to iOS.
+
+## A third ten, unseen (chosen 2026-12-25)
+
+**Written before any of them was run, on iOS or on Linux, and before the second ten's gaps are closed.** Fixed in between are the six of the
+second ten that are stopped by one or two causes: Instagram-Clone-SwiftUI, SwiftUI-2048, Counder, SeerrClient-iOS, Milestones, SwiftUICraft.
+
+- **From** the second ten's own list, further down its order, by the same rules: no iPhone app drawn by SwiftUI is passed over (libraries, samples and demos,
+  Mac apps, UIKit's Tote, SpriteKit's Flappy-Bird-Game), what asks for iOS 26 (iDex, OnsideTV, Loopr, OpenIntelligence, nimbra, Countdown) or for a
+  key (UnsplashPhotosApp, ChatGPTSwiftUI, SwiftAI), what has over 30,000 lines (open-prompter, hermes-conduit, yourpods, dictus, Enve,
+  PizzaHelperUnited), what is described for Tuist only (Whisperboard, dodamdodam), app stores and clients that go around a service's own app.
+- **The first ten left**: qmreader-ios, freeband, Linkeeper, SwiftUI-Music-Player, Marconio, EchoRead, Harmony, reminders-app, ProseKeyAI, Reveil.
+  SwiftUI_Tasks, DBMultiverse and MovieCatalog, the next ones, stand in, in this order, only for one that iOS's side cannot build or run.
+- **Their screens** (`screens.json`, `"unseen": 3`) were chosen from their sources. The bar is the same, and an app that does not compile fails.

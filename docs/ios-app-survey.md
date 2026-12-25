@@ -638,3 +638,24 @@ second ten that are stopped by one or two causes: Instagram-Clone-SwiftUI, Swift
   (`respells`, `settings`; runs 51745427454 and 51755791950).
 - **Another app's question lies over the first screens of DBMultiverse and MovieCatalog** ("Tasks" asks to send notifications): what is behind is read as usual, and
   judged by eye through it.
+
+**The score, with nothing fixed: 0 of 9 pass; none compiles** (2026-12-25, motu `fce92e0b`, the engine at `4b412785`).
+
+| App | Own files clean | What stops it |
+| --- | --- | --- |
+| SwiftUI-Music-Player | 2 of 3 | one cause: colours written as `#colorLiteral` |
+| SwiftUI_Tasks | 7 of 8 | one cause: a date written in a text with its formatter, `"\(date, formatter: f)"` |
+| qmreader-ios | 12 of 13 | one cause: the Translation framework |
+| reminders-app | 26 of 26 | its packages (ComposableArchitecture, CombineSchedulers, CustomDump): 15 errors, the Darwin process calls among them |
+| DBMultiverse | 70 of 73 | SwiftData's versioned schemas and migration plans; one closure |
+| ProseKeyAI | 32 of 36 | CFString and its notifications; AIProxy's audio |
+| freeband | 67 of 100 | Bluetooth, zlib, CommonCrypto's AES, charts' descriptions for VoiceOver; 52 errors are `#Predicate`, whose macro the survey does not load: ours |
+| Harmony | 78 of 93 | MusicKit, MediaPlayer, iCloud files; swift-collections |
+| MovieCatalog | 180 of 184 | Realm, a database written in C++ |
+
+- **Three rounds say the same: 2, 2 and 0 apps compile at first sight.** 474 of these nine's 536 own files are clean (88 %; 407 of 436 without
+  freeband), but an app needs all of its files, and each app asks for one thing nobody asked for before.
+- **How close drawing is to iOS is not what is measured here:** none gets as far as a screen. The 26 apps compared so far were each fixed first; they are
+  near iOS in the tables above, with what still differs written beside them.
+- **Five of the nine are one or two causes away** (the first five), as six of the second ten were. Closing the gaps of the apps just looked at does
+  not reach the next ones: the list to work from is what stops the most apps of many, which the survey counts without a Mac.
